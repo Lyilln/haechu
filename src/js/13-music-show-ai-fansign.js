@@ -483,11 +483,11 @@ function fsAlbBar(ev,sign,need){ const n=sign&&sign.sigs?Object.keys(sign.sigs).
   return `${fsAlbum(ev,sign,{sm:true,fan:true})}<div><b>簽名專輯</b><small>${n?`已經有 ${n}／${need} 位簽名了 ✨`:"成員簽名後會出現在這裡"}</small></div>`; }
 function viewSigned(){
   const l=S.get(K.signedAlbums,[]);
-  return coreHead("簽名專輯")+`<main class="page fs-shelf">${l.length?l.map(x=>`<button class="fs-shelf-i" data-a="fsView" data-v="${x.id}">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to})}<small>${esc(x.title)}・${ymd(x.ts)}</small></button>`).join(""):emptyBox("✍️","還沒有簽名專輯","抽中簽售後，簽好的專輯會收在這裡")}</main>`;
+  return coreHead("簽名專輯")+`<main class="page fs-shelf fs-shelf2">${l.length?`<p class="fs-shelf-h">${l.length} 張簽名專輯・點開看那天的通話</p>`+l.map(x=>{ const g=groupOf(x.group); return `<button class="fs-shelf-i" data-a="fsView" data-v="${x.id}">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to})}<b>${esc(g?g.name:"")}</b><small>${esc(x.title)}・${ymd(x.ts)}</small></button>`; }).join(""):emptyBox("✍️","還沒有簽名專輯","抽中簽售後，簽好的專輯會收在這裡")}</main>`;
 }
 function openSignedView(id){
   const x=S.get(K.signedAlbums,[]).find(a=>a.id===id); if(!x) return;
-  setLayer(`<div class="ph-view fs-v" data-a="tCloseLayer" role="dialog" aria-label="簽名專輯"><button class="ph-x" data-a="tCloseLayer" aria-label="關閉">${XI}</button>
+  setLayer(`<div class="ph-view fs-v dk-keep-pop" data-a="tCloseLayer" role="dialog" aria-label="簽名專輯"><button class="ph-x" data-a="tCloseLayer" aria-label="關閉">${XI}</button>
     <div class="fs-v-in">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{big:true,to:x.to})}
       ${Object.entries(x.msgs||{}).filter(([,v])=>v).length?`<div class="fs-v-msgs">${Object.entries(x.msgs).filter(([,v])=>v).map(([mid,t])=>`<p><em>${esc(MEMBERS[mid]?artName(mid,"feed"):"")}</em>${esc(t).split(NICK_TK).join(esc(x.to||""))}</p>`).join("")}</div>`:""}
       <div class="fs-v-chat"><b>那天的通話</b>${(x.chat||[]).map(c=>`<p class="${c.from==="fan"?"me":""} ${c.kind?"mv":""}"><em>${c.from==="fan"?"我":esc(MEMBERS[c.mid]?artName(c.mid,"feed"):"")}</em>${esc(c.text)}${c.zh&&!isZhText(c.text)?`<span class="fs-v-tr">${esc(c.zh)}</span>`:""}</p>`).join("")||"<p>（沒有對話）</p>"}</div></div></div>`,"signed");

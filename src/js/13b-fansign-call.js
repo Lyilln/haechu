@@ -32,8 +32,8 @@ function fsSay(id,fk,from,text,mid,extra){ const ev=fsGet(id); if(!ev) return; c
   if(!msg.kind&&text&&!isZhText(text)&&!ev.demo) (async()=>{ try{ let out=await translateMany([hasHangul(text)?koPre(text):text],"zh"); const zh=out&&aiClean(out[0]); if(!zh) return; const e2=fsGet(id), m2=e2&&(e2.chats[fk]||[]).find(y=>y.ts===ts&&y.text===text); if(m2){ m2.zh=zh; fsSave(e2); if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=e2.chats[fk]; }); S.set(K.signedAlbums,l); } } }catch(e){} })(); }
 /* ---------- 共用：通話畫面 ---------- */
 function fsCallView(ev,{desk,i,s,mid}){
-  const fanName=s.name||"", me=desk?mid:null, swap=desk&&ui.fsSwap===ev.id, M=ev.members||[], key=fsSignKey(ev,s), sign=ev.signed[key];
-  const artBig=!desk||swap, big=artBig?fsArtImg(mid,"big"):fsFanImg(s,"big blur"), small=artBig?(desk?fsFanImg(s,"pip"):fsFanImg({fk:FS_ME},"pip")):fsArtImg(mid,"pip");
+  const fanName=s.name||"", me=desk?mid:null, swap=ui.fsSwap===ev.id, M=ev.members||[], key=fsSignKey(ev,s), sign=ev.signed[key];
+  const artBig=desk?swap:!swap, fanS=desk?s:{fk:FS_ME}, big=artBig?fsArtImg(mid,"big"):fsFanImg(fanS,desk?"big blur":"big"), small=artBig?fsFanImg(fanS,"pip"):fsArtImg(mid,"pip");
   const title=desk?`${s.special?"⭐ ":""}${esc(fanName)}`:esc(artName(mid,"feed"));
   let pills="";
   if(desk){ const nx=[]; for(let j=i;j<(ev.slots||[]).length&&nx.length<4;j++){ const x=ev.slots[j]; if(!x||x.absent) continue; if(ev.type==="solo"&&x.mid!==me) continue; nx.push(x); } pills=nx.map((x,k)=>`<span class="${k?"":"cur"}">${x.special?"⭐":""}${esc(x.name)}</span>`).join("<i>›</i>"); }
@@ -43,10 +43,10 @@ function fsCallView(ev,{desk,i,s,mid}){
   return `<div class="fs-room ${desk?"desk":""} fsx dk-keep-fsx" data-fs="${ev.id}" data-fk="${esc(s.fk)}" data-mid="${mid}" data-sub="${last?last.ts+":"+(last.zh?1:0):""}">
     ${big}<i class="fsx-sh"></i>
     <header class="fsx-top">${desk?"":`<button class="fsx-back" data-a="back" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${String(i+1).padStart(2,"0")} / ${String((ev.slots||[]).length).padStart(2,"0")}</small><b>${title}</b><span class="fsx-st"><i></i>通話中${desk&&s.special?"・特別粉絲":""}</span></div>
-      <div class="fsx-tr"><div class="fsx-ring" id="fsTimer">${fsCallRing(ev)}</div><div class="fsx-pipw" ${desk?`data-a="fsSwap" data-v="${ev.id}"`:""}>${small}${desk?`<span class="fsx-swi">⇄</span>`:""}</div></div></header>
+      <div class="fsx-tr"><div class="fsx-ring" id="fsTimer">${fsCallRing(ev)}</div><div class="fsx-pipw" data-a="fsSwap" data-v="${ev.id}">${small}<span class="fsx-swi">⇄</span></div></div></header>
     ${pills?`<div class="fsx-pills">${pills}</div>`:""}
     ${desk&&ev.toSign?`<div class="fsx-to">✍️ To. ${esc(fsToOf(s))}${(s.greet||[]).length?"・"+s.greet.map(g=>esc(g)).join("、"):""}</div>`:""}
-    <div class="fsx-rqw" id="fsRqC">${desk?fsRqHtml(ev,s.fk,mid,fanName):""}</div>
+    <div class="fsx-cut" id="fsCutC">${desk?fsCutHtml(ev,s.fk,mid,fanName):""}</div><div class="fsx-rqw" id="fsRqC">${desk?fsRqHtml(ev,s.fk,mid,fanName):""}</div>
     <div class="fsx-sub" id="fsSub">${last?`<div class="fsx-ln">${fsSubHtml(ev,last,fanName)}</div>`:`<div class="fsx-ln hint"><span class="t">${desk?"打聲招呼吧 👋":"說聲你好吧 👋"}</span></div>`}</div>
     <form class="fsx-in" id="fsForm"><label class="fsx-inb"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="輸入文字" aria-label="輸入訊息"></textarea></label><button type="submit" id="fsSend" class="fsx-send" aria-label="送出">${TI.send}</button></form>
     <nav class="fsx-ctl">
@@ -95,8 +95,14 @@ function fsMvSend(id,mv,req){ const ev=fsGet(id); if(!ev||ev.status!=="live") re
   const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; fsSay(id,ev.slots[i].fk,"artist",`${m[1]} ${m[2]}`,me,{kind:"mv",mv}); }
 /* 切小屏：粉絲看不出來；有機率被發現 → 新聞 */
 function fsSwap(id){ const ev=fsGet(id); if(!ev) return; const on=ui.fsSwap!==id; ui.fsSwap=on?id:null; render();
-  if(!on||ev.demo||ev.id==="fsshow") return; const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; const cut=ev.cut||(ev.cut={}); if(cut[me]) return;
-  if(Math.random()<.2){ cut[me]=Date.now(); fsSave(ev); try{ fsCutNews(ev,me); }catch(e){} } }
+  if(!on||ev.demo||ev.id==="fsshow") return; const desk=(session()||{}).role==="artist";
+  if(desk){ const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; const cut=ev.cut||(ev.cut={}); if(cut[me]) return;
+    if(Math.random()<.2){ cut[me]=Date.now(); fsSave(ev); try{ fsCutNews(ev,me); }catch(e){} } return; }
+  /* 粉絲也能切小屏（花錢的是粉絲）；有機率被這位成員發現 */
+  const c=fsMyCall(ev); if(!c) return; const k=FS_ME+"|"+c.mid, fc=ev.fcut||(ev.fcut={}); if(fc[k]) return; if(Math.random()<.2){ fc[k]=Date.now(); fsSave(ev); } }
+/* 藝人端：發現粉絲把自己切成小窗（10 秒） */
+function fsCutHtml(ev,fk,mid,fanName){ const t=((ev.fcut||{})[fk+"|"+mid])||0; if(!t||Date.now()-t>10e3) return ""; return `<span class="fsx-cutc">👀 ${esc(fanName)} 好像把你切成小窗了…</span>`; }
+
 function fsCutNews(ev,mid){ const nm=artName(mid,"feed"), gn=fsName(ev), d=new Date();
   const title=`${gn} ${nm} 視訊簽售疑似「切小屏」　粉絲錄影曝光引熱議`;
   const body=[`${gn} 成員 ${nm} 日前在「${ev.title}」視訊簽售中，被一名參加的粉絲指出疑似有「切小屏」的情形。所謂切小屏，是指偶像在視訊簽售時把粉絲的畫面縮到角落的小視窗，讓自己的畫面佔滿螢幕；在粉絲圈中，這被普遍視為不夠專心、不尊重粉絲的行為。`,
@@ -127,6 +133,7 @@ setInterval(()=>{ const room=document.querySelector(".fsx[data-fk]"); if(!room) 
     else { const olds=[...sub.querySelectorAll(".fsx-ln")]; olds.forEach(x=>{ x.classList.add("out"); setTimeout(()=>x.remove(),420); });
       const go=()=>{ const d=document.createElement("div"); d.className="fsx-ln in"; d.innerHTML=fsSubHtml(ev,last,nm); sub.appendChild(d); requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove("in"))); }; olds.length?setTimeout(go,360):go(); } }
   const fx=document.getElementById("fsFx"); if(fx){ const h=fsFxHtml(ev,fk,mid); if(fx.dataset.h!==h){ fx.dataset.h=h; fx.innerHTML=h; } }
+  const cu=document.getElementById("fsCutC"); if(cu&&desk){ const h=fsCutHtml(ev,fk,mid,nm); if(cu.dataset.h!==h){ cu.dataset.h=h; cu.innerHTML=h; } }
   const rq=document.getElementById("fsRqC"); if(rq&&desk){ const h=fsRqHtml(ev,fk,mid,nm); if(rq.dataset.h!==h){ rq.dataset.h=h; rq.innerHTML=h; } }
   const sg=ev.signed[fsSignKey(ev,s)], ns=sg&&sg.sigs?Object.keys(sg.sigs).length:0, at=document.getElementById("fsAlbT");
   if(at&&at.dataset.n!==String(ns)){ const grow=at.dataset.n!=null&&ns>+at.dataset.n; at.dataset.n=ns; at.innerHTML=fsAlbum(ev,sg,{sm:true,fan:!desk,to:fsToOf(s)}); const an=document.getElementById("fsAlbN"); if(an) an.textContent=`${ns}/${ev.type==="solo"?1:(ev.members||[]).length} 簽名`;
@@ -143,3 +150,28 @@ function fsPickMidSheet(pid,ms){ const qty=ui.pQty||1;
     <p class="fsx-pk-t">現在有個人簽售在報名。這次買的 ${qty} 張專輯，${qty>1?"每張":""}都算給你選的成員，抽籤機會 +${qty}</p>
     <div class="fsx-pk">${ms.map(m=>`<button data-a="fsPickMid" data-v="${m}" data-p="${esc(pid)}">${fsMav(m)}<b>${esc(artName(m,"feed"))}</b></button>`).join("")}</div>
     <button class="btn btn-soft btn-block" data-a="fsPickMid" data-v="" data-p="${esc(pid)}">這次不應募，直接買</button></div></div>`,"fspick"); }
+
+/* 分享到 SNS：直接分享拿到的那張簽名專輯 */
+async function fsShareAlbum(evId){ try{
+  const rec=S.get(K.signedAlbums,[]).filter(x=>x.ev===evId).slice(-1)[0]; const ev0=fsGet(evId);
+  if(!rec){ return false; } const ev={group:rec.group,title:rec.title,type:rec.type,members:rec.members||[],toSign:rec.toSign}, c=fsColor(ev), g=groupOf(rec.group);
+  const W=1080,H=1350,cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
+  let bg=x.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#1a1422"); bg.addColorStop(1,"#0e0b13"); x.fillStyle=bg; x.fillRect(0,0,W,H);
+  const glow=x.createRadialGradient(W/2,560,60,W/2,560,620); glow.addColorStop(0,c[0]+"88"); glow.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=glow; x.fillRect(0,0,W,H);
+  const A=760,ax=(W-A)/2,ay=170, rr=(X,Y,w,h,r)=>{ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); };
+  x.save(); x.shadowColor="rgba(0,0,0,.55)"; x.shadowBlur=60; x.shadowOffsetY=30; rr(ax,ay,A,A,40); const ag=x.createLinearGradient(ax,ay,ax+A,ay+A); ag.addColorStop(0,c[0]); ag.addColorStop(1,c[1]); x.fillStyle=ag; x.fill(); x.restore();
+  x.fillStyle="rgba(255,255,255,.95)"; x.font="800 40px system-ui,-apple-system,sans-serif"; x.textBaseline="top"; x.fillText(String(g?g.name:"").toUpperCase(),ax+44,ay+40);
+  x.font="500 26px system-ui,-apple-system,sans-serif"; x.fillStyle="rgba(255,255,255,.8)"; x.fillText(rec.title||"",ax+44,ay+92);
+  const order=(ev.members.length?ev.members:Object.keys(rec.sigs||{})), mids=Object.keys(rec.sigs||{}), cells=fsSigCells(Math.max(1,ev.type==="solo"?1:order.length||mids.length));
+  for(const mid of mids){ const i=ev.type==="solo"?0:Math.max(0,order.indexOf(mid)), p=cells[Math.min(i,cells.length-1)], im=new Image(); im.src=rec.sigs[mid]; await new Promise(r=>{ im.onload=r; im.onerror=r; setTimeout(r,1500); });
+    const w=p.w*A, cx=ax+p.x*A, cy=ay+p.y*A, rot=((strHash(mid)%13)-6)*Math.PI/180; x.save(); x.translate(cx,cy); x.rotate(rot);
+    if(ev.toSign&&rec.to){ x.font="italic 600 "+Math.round(w*.11)+"px Georgia,serif"; x.fillStyle="rgba(20,14,30,.85)"; x.textAlign="center"; x.fillText("To. "+rec.to,0,-w*.5); }
+    try{ x.drawImage(im,-w/2,-w/2+w*.08,w,w*(im.height/im.width||1)*.84); }catch(e){}
+    const msg=(rec.msgs||{})[mid]; if(ev.toSign&&msg){ x.font="600 "+Math.round(w*.09)+"px system-ui,sans-serif"; x.fillStyle="rgba(20,14,30,.85)"; x.textAlign="center"; x.fillText(String(msg).split(NICK_TK).join(rec.to||""),0,w*.42); }
+    x.restore(); }
+  x.textAlign="center"; x.fillStyle="#fff"; x.font="800 54px system-ui,-apple-system,sans-serif"; x.fillText("拿到簽名專輯了 💜",W/2,ay+A+80);
+  x.font="500 30px system-ui,-apple-system,sans-serif"; x.fillStyle="rgba(255,255,255,.7)"; x.fillText(`${g?g.name:""}〈${rec.title||""}〉${ev0?fsTypeName(ev0):""}`,W/2,ay+A+160);
+  x.font="700 24px system-ui,sans-serif"; x.fillStyle="rgba(255,255,255,.4)"; x.fillText("HAECHU",W/2,H-70);
+  const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",.92)), id="sn"+Date.now()+"f"; await MDB.put(id,blob);
+  ui.snDraft={media:[{mid:id,w:W,h:H}],cap:`${g?g.name:""}〈${rec.title||""}〉${ev0?fsTypeName(ev0):""}\n拿到簽名專輯了 💜${rec.to?`\nTo. ${rec.to}`:""}`,mode:"post"}; try{ layer.innerHTML=""; }catch(e){} navTo("#/fan/sns?p=new"); return true;
+}catch(e){ return false; } }
