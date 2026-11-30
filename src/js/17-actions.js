@@ -746,15 +746,17 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsDemoSkip": { const ev=fsGet(t.dataset.v); if(!ev||!ev.demo||ev.status!=="live") break; const me=(ev.slots||[]).findIndex(x=>x.fk===FS_ME); if(ev.cur<me){ ev.cur=me; ev.mi=0; ev.curStart=Date.now(); } else ev.curStart=Date.now()-99e3; fsSave(ev); render(); break; }
     case "fsDemoDesk": fsDemoLive(true); navTo("#/artist?tab=foc&p=fansign&id=fsshow"); window.scrollTo(0,0); break;
     case "fsJoin": if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！目前 1 次機會`); } break;
-    case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; ask(`買一張 ${esc(fsName(ev))} 專輯（${fmt(MERCH.find(x=>x.k==="album").pts)} 積分），${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
+    case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; const al=fsShopAlb(ev.group), v=al&&al.vers[0];
+      if(!al){ ask(`買一張 ${esc(fsName(ev))} 專輯（${fmt(MERCH.find(x=>x.k==="album").pts)} 積分），${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
+      ask(`買一張《${esc(al.title)}》${esc(v.name)}（${fmt(v.pts)} 積分）。跟在 SHOP 買的一樣會收進你的專輯、拿到小卡，${mid?esc(artName(mid,"feed"))+" 的":""}簽售抽籤機會也多 1 次。`,()=>{ ui.fsBuyMid=mid||null; const r=buyAlbumV(al.id,v.id,1); ui.fsBuyMid=null; if(r.err){ toast(r.err); return; } abStart(r,0); },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
     case "fsNote": { const ev=fsGet(t.dataset.v); if(!ev) break; const x=(fsMySlots(ev)[0]||{}).s||{}; ui.fsGreet=[...(x.greet||[])];
-      tieModal(ev.toSign?"簽售資料":"想問的話",`${ev.toSign?`<span class="fs-f-lab">To 簽的名字（只能用韓文或英文，不能有符號）</span><input id="fsToIn" class="a-nick-in" maxlength="12" placeholder="輸入文字" value="${esc(x.toName||"")}">
+      tieModal("To 簽資料",`${ev.toSign?`<span class="fs-f-lab">To 簽的名字（只能用韓文或英文，不能有符號）</span><input id="fsToIn" class="a-nick-in" maxlength="12" placeholder="輸入文字" value="${esc(x.toName||"")}">
         <span class="fs-f-lab">想要的祝福語（最多選 2 個，不選就交給成員發揮）</span><span class="fs-greets">${FS_GREETS.map(g=>`<button class="chip ${ui.fsGreet.includes(g)?"on":""}" data-a="fsGreet" data-v="${g}">${g}</button>`).join("")}</span>`:""}
-        <span class="fs-f-lab">想問的話（通話開始前會先給成員看）</span><textarea id="fsNoteIn" class="t-wel-ta" placeholder="輸入文字">${esc(x.note||"")}</textarea>`,`<button class="t-mbtn main" data-a="fsNoteSave" data-v="${ev.id}">儲存</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }
+        `,`<button class="t-mbtn main" data-a="fsNoteSave" data-v="${ev.id}">儲存</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }
     case "fsGreet": { const g=t.dataset.v, l=ui.fsGreet||(ui.fsGreet=[]); if(l.includes(g)) l.splice(l.indexOf(g),1); else { if(l.length>=2){ toast("最多選 2 個"); break; } l.push(g); } t.classList.toggle("on",l.includes(g)); break; }
-    case "fsNoteSave": { const ev=fsGet(t.dataset.v); if(!ev) break; const v=(document.getElementById("fsNoteIn").value||"").trim(), ti=document.getElementById("fsToIn"), to=ti?ti.value.trim():"";
+    case "fsNoteSave": { const ev=fsGet(t.dataset.v); if(!ev) break; const ti=document.getElementById("fsToIn"), to=ti?ti.value.trim():"";
       if(ti&&!fsToOk(to)){ toast("To 名字只能用韓文或英文，1～12 個字"); break; }
-      ev.slots.forEach(x=>{ if(x.fk===FS_ME){ x.note=v; if(ti){ x.toName=to; x.greet=[...(ui.fsGreet||[])]; } } }); fsSave(ev); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("存好了"); break; }
+      ev.slots.forEach(x=>{ if(x.fk===FS_ME){ if(ti){ x.toName=to; x.greet=[...(ui.fsGreet||[])]; } } }); fsSave(ev); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("存好了"); break; }
     case "fsRoom": layer.innerHTML=""; navTo("#/fan/core?p=fansign&id="+t.dataset.v); window.scrollTo(0,0); break;
     case "fsDesk": navTo("#/artist?tab=foc&p=fansign&id="+t.dataset.v); break;
     case "fsTo": ui.fsCreate={...(ui.fsCreate||{}),title:(document.getElementById("fsTitle")||{}).value||"",start:(document.getElementById("fsStartAt")||{}).value,toSign:t.dataset.v==="1"}; lsRerender(); break;
@@ -770,11 +772,15 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsAdmEnd": ask("要提早結束這場簽售嗎？還沒輪到的粉絲就簽不到了。",()=>{ const ev=fsGet(t.dataset.v); if(ev){ ev.status="done"; fsSave(ev); } lsRerender(); },{ok:"結束簽售"}); break;
     case "fsDel": ask("確定要刪除這場簽售嗎？",()=>{ S.set(K.fs,fsAll().filter(e=>e.id!==t.dataset.v)); lsRerender(); }); break;
     case "fsPad": openSignPad(t.dataset.v); break;
+    case "fsMv": case "fsRq": fsMvSheet(t.dataset.v,a==="fsRq"); break;
+    case "fsMvPick": fsMvSend(t.dataset.v,t.dataset.m,t.dataset.r==="1"); break;
+    case "fsSwap": fsSwap(t.dataset.v); break;
+    case "fsPhotos": fsPhotoSheet(); break;
     case "fsPen": ui.fsPen=t.dataset.v; layer.querySelectorAll('[data-a="fsPen"]').forEach(b=>b.classList.toggle("on",b===t)); break;
     case "fsPadClear": { if(ui.kp&&ui.kp.alive()) ui.kp.clear(); const cv=document.getElementById("fsCanvas"); if(cv){ cv.getContext("2d").clearRect(0,0,cv.width,cv.height); ui.fsInk=false; } break; }
     case "fsPadDone": { const cv=document.getElementById("fsCanvas"), ev=fsGet(t.dataset.v); if(!cv||!ev) break; if(ui.kp&&ui.kp.alive()){ ui.fsInk=ui.kp.has(); if(ui.fsInk) ui.kp.exportTo(cv); } if(!ui.fsInk){ toast("還沒有簽名喔"); break; }
       const o=document.createElement("canvas"); o.width=300; o.height=300; o.getContext("2d").drawImage(cv,0,0,300,300);
-      const s2=fsSlot(ev), m0=((document.getElementById("fsPadMsg")||{}).value||"").trim(); fsSign(ev.id,fsSignKey(ev,s2),session().member,{sig:o.toDataURL("image/png"),msg:m0}); layer.innerHTML=""; toast(`簽好了，${s2.name} 會收到簽名專輯`); break; }
+      const pi=fsPairIdx(ev,session().member); if(pi<0){ layer.innerHTML=""; break; } const s2=ev.slots[pi], m0=((document.getElementById("fsPadMsg")||{}).value||"").trim(); fsSign(ev.id,fsSignKey(ev,s2),session().member,{sig:o.toDataURL("image/png"),msg:m0}); layer.innerHTML=""; toast(`簽好了，${s2.name} 會收到簽名專輯`); break; }
     case "demoToggle": S.set(K.demoOn,!demoOn()); lsRerender(); toast(demoOn()?"示範按鈕顯示中":"示範按鈕已隱藏，成員看不到了"); break;
     default: return CLICK_NO;
   } }

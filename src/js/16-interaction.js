@@ -63,8 +63,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("submit",e=>{
   if(e.target.classList.contains("al-form")){ e.preventDefault(); const v=e.target.querySelector(".al-in").value.trim(); const l=getLive(e.target.dataset.id); if(!v||!l) return; l.title=v; saveLive(l); render(); toast("直播主題已同步到粉絲與藝人端"); return; }
   if(e.target.id==="fsForm"){ e.preventDefault(); const i=document.getElementById("fsIn"), text=(i.value||"").trim(), room=document.querySelector(".fs-room[data-fs]"); if(!text||!room) return;
-    const ev=fsGet(room.dataset.fs); if(!ev||ev.status!=="live") return; const desk=room.classList.contains("desk"), sl=fsSlot(ev);
-    if(!desk&&meBlocked()) return; if(desk&&fsTalking(ev)!==session().member) return; fsSay(ev.id,desk?sl.fk:FS_ME,desk?"artist":"fan",text,desk?session().member:null); i.value=""; i.focus(); return; }
+    const ev=fsGet(room.dataset.fs); if(!ev||ev.status!=="live") return; const desk=room.classList.contains("desk");
+    if(!desk&&meBlocked()) return; if(desk){ const pi=fsPairIdx(ev,session().member); if(pi<0) return; fsSay(ev.id,ev.slots[pi].fk,"artist",text,session().member); } else { const c=fsMyCall(ev); if(!c) return; fsSay(ev.id,FS_ME,"fan",text,c.mid); } i.value=""; return; }
   if(e.target.id==="lform"){ e.preventDefault();
     const text=(ui.lDraft||"").trim(); if(!text) return; if(session().role==="fan"&&banBlock(text)) return; ui.lDraft="";
     const s=session(), r=route(), id=s.role==="artist"?(myLive(s.member)||{}).id:r.id; if(!id) return;

@@ -254,7 +254,7 @@ let FS_ME="fan:me"; const FS_ALL_SEC=60, FS_SOLO_SEC=90;
 const fsAll=()=>S.get(K.fs,[]);
 const fsGet=id=>fsAll().find(e=>e.id===id);
 function fsSave(ev){ const l=fsAll(), i=l.findIndex(e=>e.id===ev.id); if(i>=0) l[i]=ev; else l.push(ev); S.set(K.fs,l); }
-const fsActiveGroup=gid=>getMShow().songs.some(s=>s.gid===gid);
+const fsActiveGroup=gid=>(typeof sbxOn==="function"&&sbxOn())||getMShow().songs.some(s=>s.gid===gid);   /* 12/1 試玩中：任何團都能開簽售（HUSSEY 自己測） */
 const fsMembersOf=gid=>Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===gid&&!MEMBERS[id].official);
 const fsMyName=gid=>{ const sub=fsMembersOf(gid).find(id=>subs()[id]); return sub?tieSet(sub).nickname||ME.name:ME.name; };
 const fsSec=ev=>ev.demo?((fsSlot(ev)||{}).fk===FS_ME?14:3):ev.type==="solo"?FS_SOLO_SEC:FS_ALL_SEC;   /* 示範：別人 3 秒、輪到你每位成員 14 秒 */
@@ -262,10 +262,19 @@ const fsLeft=ev=>ev.status==="live"?Math.max(0,fsSec(ev)-Math.floor((Date.now()-
 const fsColor=ev=>{ const g=groupOf(ev.group); return GRADS[(g?g.g:0)%GRADS.length]; };
 const fsName=ev=>{ const g=groupOf(ev.group); return g?g.name:""; };
 const fsTypeName=ev=>ev.type==="solo"?"個人簽售":"全體簽售";
-const fsSlot=ev=>(ev.slots||[])[ev.cur];
+/* 12/1 全體簽售改成真的「接力」：每位成員各自一條線，粉絲一個接一個往下傳（成員 k 在第 step 步跟第 step-k 位粉絲通話），
+   所以成員聊完一位，下一位粉絲馬上接上；只有等第一位粉絲時才會等。示範（ev.demo）照舊一次只有一組在聊 */
+const fsPipe=ev=>!!ev&&ev.type!=="solo"&&!ev.demo;
+const fsSlot=ev=>fsPipe(ev)?(ev.slots||[])[ev.step||0]:(ev.slots||[])[ev.cur];
 const fsTalking=ev=>{ const s=fsSlot(ev); if(!s) return null; return ev.type==="solo"?s.mid:ev.members[ev.mi||0]; };   // 現在在通話的成員
 const fsMySlots=ev=>(ev.slots||[]).map((s,i)=>({s,i})).filter(x=>x.s.fk===FS_ME);
-const fsMyNext=ev=>{ const l=fsMySlots(ev).filter(x=>x.i>=Math.max(0,ev.cur)); return l.length?l[0].i:-1; };
+const fsMyNext=ev=>{ const l=fsMySlots(ev).filter(x=>fsPipe(ev)?(ev.step||0)-x.i<ev.members.length:x.i>=Math.max(0,ev.cur)); return l.length?l[0].i:-1; };
+/* 成員 mid 現在在跟第幾位粉絲通話（沒有就 -1） */
+function fsPairIdx(ev,mid){ if(!ev||ev.status!=="live") return -1; if(fsPipe(ev)){ const k=ev.members.indexOf(mid), i=(ev.step||0)-k, s=k>=0&&i>=0?(ev.slots||[])[i]:null; return s&&!s.absent?i:-1; } const s=(ev.slots||[])[ev.cur]; return s&&fsTalking(ev)===mid?ev.cur:-1; }
+/* 我（粉絲）現在的通話：{i,s,mid} */
+function fsMyCall(ev){ if(!ev||ev.status!=="live") return null; if(fsPipe(ev)){ const M=ev.members.length, st=ev.step||0; for(const x of fsMySlots(ev)){ const k=st-x.i; if(k>=0&&k<M&&!x.s.absent) return {i:x.i,s:x.s,mid:ev.members[k]}; } return null; } const s=fsSlot(ev); return s&&s.fk===FS_ME?{i:ev.cur,s,mid:fsTalking(ev)}:null; }
+const fsAhead=ev=>{ const nx=fsMyNext(ev); return nx<0?-1:fsPipe(ev)?Math.max(0,nx-(ev.step||0)):nx-ev.cur; };
+const fsIdxDone=(ev,i)=>ev.status==="done"||(fsPipe(ev)?(ev.step||0)-i>=ev.members.length:i<ev.cur);
 const fsSignKey=(ev,slot)=>ev.type==="solo"?slot.fk+"|"+slot.mid:slot.fk;
 const fsEntries=(ev,mid)=>ev.type==="solo"?((ev.entries||{})[mid]||{}):(ev.entries||{});
 function fsNotify(text,gid){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now()+Math.random().toString(36).slice(2,5),kind:"core",direct:true,group:gid,text,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
@@ -305,19 +314,21 @@ function fsBuy(id,mid){
   const o=S.get(K.owned,{}); o[g.id]={...(o[g.id]||{}),album:Date.now()}; S.set(K.owned,o);
   ent[FS_ME]=(ent[FS_ME]||0)+1; fsSave(ev); return true;
 }
-function fsStart(id){ const ev=fsGet(id); if(!ev||!ev.slots.length) return; ev.status="live"; ev.cur=0; ev.mi=0; ev.curStart=Date.now(); fsSave(ev);
+function fsStart(id){ const ev=fsGet(id); if(!ev||!ev.slots.length) return; ev.status="live"; ev.cur=0; ev.mi=0; ev.step=0; ev.curStart=Date.now(); fsSave(ev);
   if(fsMySlots(ev).length) fsNotify(`✍️ ${fsName(ev)} 的簽售開始了！你排第 ${fsMyNext(ev)+1} 位`,ev.group); }
 function fsNext(id,{wholeFan=false}={}){
   const ev=fsGet(id); if(!ev||ev.status!=="live") return;
+  if(fsPipe(ev)){ const M=ev.members.length; ev.step=(ev.step||0)+1; ev.curStart=Date.now(); ev.cur=Math.max(0,ev.step-(M-1)); if(ev.step-(M-1)>=ev.slots.length){ ev.status="done"; ev.cur=ev.slots.length; } fsSave(ev);
+    const s=ev.status==="live"&&ev.slots[ev.step]; if(s&&s.fk===FS_ME) fsNotify(`💜 輪到你了！快進簽售室`,ev.group); return; }
   if(ev.type!=="solo"&&!wholeFan&&(ev.mi||0)<ev.members.length-1){ ev.mi=(ev.mi||0)+1; ev.curStart=Date.now(); fsSave(ev); return; }
   ev.cur++; ev.mi=0; ev.curStart=Date.now();
   if(ev.cur>=ev.slots.length){ ev.status="done"; ev.cur=ev.slots.length; } fsSave(ev);
   if(ev.status==="live"&&fsSlot(ev).fk===FS_ME) fsNotify(`💜 輪到你了！快進簽售室`,ev.group);
 }
 function fsSkip(id){
-  const ev=fsGet(id); if(!ev||ev.status!=="live") return null; const s=fsSlot(ev); s.absent=true; const key=ev.type==="solo"?s.mid:"all", wl=(ev.wait||{})[key]||[]; let sub=null;
+  const ev=fsGet(id); if(!ev||ev.status!=="live") return null; const s=fsSlot(ev); if(!s) return null; s.absent=true; const key=ev.type==="solo"?s.mid:"all", wl=(ev.wait||{})[key]||[]; let sub=null;
   if(wl.length){ sub=wl.shift(); ev.slots.push(sub); if(sub.fk===FS_ME) fsNotify(`🎉 有人缺席，你從候補遞補進 ${ev.title} 了！`,ev.group); }
-  fsSave(ev); fsNext(id,{wholeFan:true}); return sub;
+  fsSave(ev); if(!fsPipe(ev)) fsNext(id,{wholeFan:true}); return sub;
 }
 function fsTick(){
   let changed=false; fsAll().forEach(ev=>{
@@ -325,12 +336,11 @@ function fsTick(){
     if(ev.status!=="live") return;
     if(ev.demo){ const s0=fsSlot(ev), t0=Date.now()-ev.curStart; if(s0&&s0.fk===FS_ME) fsDemoTalk(ev,t0); if(t0>=fsSec(ev)*1000){ fsNext(ev.id,{wholeFan:!(s0&&s0.fk===FS_ME)}); changed=true; } return; }
     if(Date.now()-ev.curStart>=fsSec(ev)*1000){ fsNext(ev.id); changed=true; return; }
-    const s=fsSlot(ev); if(s&&!s.fk.startsWith("demo:")&&!s.absent&&!(ev.mi>0)&&Date.now()-ev.curStart>20e3&&((ev.seen||{})[s.fk]||0)<ev.curStart){
+    const s=fsSlot(ev); if(s&&!(typeof sbxOn==="function"&&sbxOn())&&!s.fk.startsWith("demo:")&&!s.absent&&!(ev.mi>0)&&Date.now()-ev.curStart>20e3&&((ev.seen||{})[s.fk]||0)<ev.curStart){
       if(s.fk===FS_ME) fsNotify(`輪到你的時候沒有進簽售室，這次算缺席了 🥲`,ev.group); fsSkip(ev.id); changed=true; } });
   return changed;
 }
-function fsSay(id,fk,from,text,mid){ const ev=fsGet(id); if(!ev) return; (ev.chats[fk]=ev.chats[fk]||[]).push({from,text,ts:Date.now(),...(mid?{mid}:{})}); fsSave(ev);
-  if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=ev.chats[fk]; }); S.set(K.signedAlbums,l); } }
+/* fsSay 搬到 13b（多了翻譯、動作） */
 function fsSign(id,key,mid,{sig,msg}){
   const ev=fsGet(id); if(!ev) return; const s=ev.signed[key]||(ev.signed[key]={sigs:{},msgs:{}});
   if(sig!=null) s.sigs[mid]=sig; if(msg!=null) s.msgs[mid]=msg; s.ts=Date.now(); fsSave(ev);
@@ -409,12 +419,12 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
     else if(!mine.length){ const w=Object.entries(ev.wait||{}).map(([k,l])=>({k,i:l.findIndex(x=>x.fk===FS_ME)})).find(x=>x.i>=0);
       body=`<p class="fs-tip">${w&&ev.status!=="done"?`你在${w.k!=="all"&&MEMBERS[w.k]?" "+esc(artName(w.k,"feed"))+" 的":""}候補第 ${w.i+1} 位，有人缺席就會遞補你`:ev.status==="live"?"簽售進行中":"這次沒有抽中，下次再試試 💜"}</p>`; }
     else { const nx=fsMyNext(ev);
-      const lines=mine.map(x=>`<span class="${x.i<ev.cur||ev.status==="done"?"done":""}">${x.s.mid?esc(artName(x.s.mid,"feed"))+"・":""}第 ${x.i+1} 位${x.s.special?" ⭐":""}</span>`).join("");
+      const lines=mine.map(x=>`<span class="${fsIdxDone(ev,x.i)?"done":""}">${x.s.mid?esc(artName(x.s.mid,"feed"))+"・":""}第 ${x.i+1} 位${x.s.special?" ⭐":""}</span>`).join("");
       if(ev.status==="drawn") body=`<div class="fs-win">🎉 你抽中了！</div><div class="fs-mine">${lines}</div>
         ${(()=>{ const x=mine[0].s, need=ev.toSign&&!x.toName; return `${ev.toSign?`<p class="fs-tip">${x.toName?`To 簽名字：<b>${esc(x.toName)}</b>${(x.greet||[]).length?"・祝福語："+x.greet.map(g=>esc(g.split(" ")[0])).join("、"):""}`:"這場有 To 簽，請先填寫你想要成員寫的名字"}</p>`:""}
-        <button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">📝 ${ev.toSign?(need?"填寫簽售資料（To 名字、祝福語、想問的話）":"修改簽售資料"):(x.note?"修改想問的話":"寫下想問的話（會先給成員看）")}</button>`; })()}`;
-      else if(ev.status==="live"&&nx===ev.cur) body=`<button class="btn btn-main btn-block fs-go" data-a="fsRoom" data-v="${ev.id}">📞 輪到你了！進入簽售室</button>`;
-      else if(ev.status==="live"&&nx>ev.cur) body=`<div class="fs-win">前面還有 <b>${nx-ev.cur}</b> 位</div><div class="fs-mine">${lines}</div><button class="btn btn-soft btn-block" data-a="fsRoom" data-v="${ev.id}">進入等候室</button>`;
+        ${ev.toSign?`<button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">✍️ ${need?"填寫 To 簽資料（名字、祝福語）":"修改 To 簽資料"}</button>`:""}`; })()}`;
+      else if(fsMyCall(ev)) body=`<button class="btn btn-main btn-block fs-go" data-a="fsRoom" data-v="${ev.id}">📞 輪到你了！進入簽售室</button>`;
+      else if(ev.status==="live"&&nx>=0) body=`<div class="fs-win">前面還有 <b>${fsAhead(ev)}</b> 位</div><div class="fs-mine">${lines}</div><button class="btn btn-soft btn-block" data-a="fsRoom" data-v="${ev.id}">進入等候室</button>`;
       else body=`<div class="fs-win">已完成 ✔ 簽名專輯收在 ME</div>`; }
     return body; }
 const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
@@ -423,11 +433,11 @@ function fsFanCards(){
   const demo=demoOn()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">👀 示範：直接進簽售室看看</button>`:"";
   const how=xvSh("要怎麼參加","買專輯每張多 1 次")+xvHow([["✍️","免費報名"],["💿","買專輯<br>加機會"],["🎲","開始前 5 天<br>抽籤"],["📹","時間到<br>進簽售室"]]);
   if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"目前沒有簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;
-  const pri=ev=>{ const nx=fsMyNext(ev); return ev.status==="live"&&nx===ev.cur?0:ev.status==="live"&&fsMySlots(ev).length?1:ev.status==="open"?2:ev.status==="drawn"&&fsMySlots(ev).length?3:ev.status==="done"?6:4; };
+  const pri=ev=>{ return fsMyCall(ev)?0:ev.status==="live"&&fsMySlots(ev).length?1:ev.status==="open"?2:ev.status==="drawn"&&fsMySlots(ev).length?3:ev.status==="done"?6:4; };
   const ev=list.find(e=>e.id===ui.fsFeat)||list.slice().sort((a,b)=>pri(a)-pri(b)||a.startTs-b.startTs)[0], rest=list.filter(e=>e!==ev);
   const my=ev.type==="solo"?ev.members.reduce((n,m)=>n+(fsEntries(ev,m)[FS_ME]||0),0):(ev.entries||{})[FS_ME]||0, mine=fsMySlots(ev), nx=fsMyNext(ev);
   const ppl=ev.type==="solo"?new Set(ev.members.flatMap(m=>Object.keys(fsEntries(ev,m)))).size:Object.keys(ev.entries||{}).length;
-  const cd=ev.status==="open"?[...xvCd(ev.closeTs),[`${my} 次`,"我的抽籤機會",2]]:ev.status==="drawn"?[...xvCd(ev.startTs),[mine.length?`第 ${mine[0].i+1} 位`:"沒抽中",mine.length?"我的順序":"下次再試",2]]:ev.status==="live"&&mine.length&&nx>=0?[[nx===ev.cur?"輪到你":`${nx-ev.cur} 位`,nx===ev.cur?"快進簽售室":"前面還有",3]]:[];
+  const cd=ev.status==="open"?[...xvCd(ev.closeTs),[`${my} 次`,"我的抽籤機會",2]]:ev.status==="drawn"?[...xvCd(ev.startTs),[mine.length?`第 ${mine[0].i+1} 位`:"沒抽中",mine.length?"我的順序":"下次再試",2]]:ev.status==="live"&&mine.length&&nx>=0?[[fsMyCall(ev)?"輪到你":`${fsAhead(ev)} 位`,fsMyCall(ev)?"快進簽售室":"前面還有",3]]:[];
   const st=FS_ST[ev.status]||["",""];
   const hero=xvHero({tag:st[0],small:`${esc(fsName(ev))}・${fsTypeName(ev)}`,title:esc(ev.title),meta:`${fsWhen(ev.startTs)}・${ev.type==="solo"?`每位成員抽 ${ev.quota} 名・一人 90 秒`:`抽 ${ev.quota} 名・每位成員 60 秒`}・${ev.toSign?"To 簽":"盲簽"}`,cd});
   return `<div class="xv fs2">${hero}${xvStats([[ppl,"已報名"],[ev.type==="solo"?`${ev.quota}×${ev.members.length}`:ev.quota,"名額"],["+100","參加積分"]])}
@@ -437,7 +447,7 @@ function fsFanCards(){
     ${demo}</div>`;
 }
 /* ---------- 粉絲端：簽售室（像視訊通話） ---------- */
-function viewFsFanRoom(id){
+function viewFsFanRoom0(id){
   const ev=fsGet(id); if(!ev) return coreHead("簽售")+`<main class="page">${emptyBox("✍️","這場簽售已經不在了","")}</main>`;
   const top=`<header class="fs-top"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><b>${esc(ev.title)}</b><span class="sh-sp"></span><span class="fs-cnt">${fsTypeName(ev)}</span></header>`;
   const nx=fsMyNext(ev), mine=fsMySlots(ev), g=groupOf(ev.group);
@@ -465,7 +475,7 @@ function viewFsFanRoom(id){
     <div class="fs2-note"><b>先想好要說什麼</b>${me0.note?`<p>📝 ${esc(me0.note)}</p>`:""}${ev.toSign?`<p>✍️ To 簽：${esc(fsToOf(me0))}</p>`:""}${!me0.note&&!ev.toSign?`<p>還沒寫想問的話</p>`:""}${ev.status!=="live"?`<button class="xv-bt g" data-a="fsNote" data-v="${ev.id}">改</button>`:""}</div>
     <p class="fs2-tip">${ev.demo?"示範：前面每位只算 3 秒":"輪到你時 20 秒內沒進來，會換候補的人"}</p>${ev.demo?`<button class="xv-bt g" data-a="fsDemoSkip" data-v="${ev.id}">跳過，直接輪到我 ⏭</button>`:""}</main></div>`;
 }
-function fsCallRing(ev,mid){ const left=fsLeft(ev), total=fsSec(ev), r=21, C=2*Math.PI*r;
+function fsCallRing(ev){ const left=fsLeft(ev), total=fsSec(ev), r=21, C=2*Math.PI*r;
   return `<svg class="fs3-ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="${r}" class="bg"/><circle cx="24" cy="24" r="${r}" class="fg" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-left/total)}"/></svg><em>${left}</em>`; }
 const fsFace=mid=>{ try{ return (artProf(mid)||{}).avatar||mPhoto(mid)||""; }catch(e){ return ""; } };
 function fsAlbBar(ev,sign,need){ const n=sign&&sign.sigs?Object.keys(sign.sigs).length:0;
@@ -492,16 +502,16 @@ function fsArtistCard(mid){
   else { const st=FS_ST[ev.status]||["",""], q=myQ(ev);
     top=xvHero({tag:st[0],small:`${esc(ev.title)}・${fsTypeName(ev)}`,title:fsWhen(ev.startTs),meta:ev.status==="open"?`報名中・${ev.type==="solo"?"選你的有 ":""}${cnt(ev)} 人・${fsWhen(ev.closeTs)} 抽籤`:ev.status==="drawn"?`${q.length} 位粉絲・${ev.type==="solo"?"每位跟你聊 90 秒":"每位跟你聊 60 秒"}・等公司方開場`:`簽售中・第 ${ev.cur+1}／${ev.slots.length} 位`,
       cd:ev.status!=="live"?xvCd(ev.startTs):[],btns:ev.status==="live"?[["進簽售台",`data-a="fsDesk" data-v="${ev.id}"`]]:[]})
-      +(ev.status==="drawn"||ev.status==="live"?xvSh("中籤名單",`${ev.toSign?"To 簽":"盲簽"}・照順序`)+q.map((w,k)=>xvRow({av:k+1,title:esc(w.name),sub:[w.toName&&ev.toSign?`To. ${esc(w.toName)}`:"",w.note?`📝 ${esc(w.note)}`:""].filter(Boolean).join("<br>"),right:w.special?xvChip("⭐ 特別粉絲","on"):""})).join(""):""); }
+      +(ev.status==="drawn"||ev.status==="live"?xvSh("中籤名單",`${ev.toSign?"To 簽":"盲簽"}・照順序`)+q.map((w,k)=>xvRow({av:k+1,title:esc(w.name),sub:w.toName&&ev.toSign?`To. ${esc(w.toName)}`:"",right:w.special?xvChip("⭐ 特別粉絲","on"):""})).join(""):""); }
   return `<div class="xv fs2">${top}${xvStats([[past.length,"辦過"],[ev?myQ(ev).length||cnt(ev):0,ev&&ev.status==="open"?"報名中":"這場名單"],[all.filter(e=>e.status!=="done").length,"排好的"]])}
     ${up.filter(e=>e!==ev).length?xvSh("接下來")+up.filter(e=>e!==ev).map(e=>{ const s2=FS_ST[e.status]||["",""]; return xvRow({av:"✍️",sq:1,avStyle:"background:var(--s2)",title:esc(e.title),sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}`,right:xvChip(s2[0],s2[1])}); }).join(""):""}
     ${past.length?xvSh("之前的簽售")+past.slice(0,5).map(e=>xvRow({av:"✔",sq:1,avStyle:"background:var(--s2);color:var(--ink-3)",title:esc(e.title),sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}・${(e.slots||[]).length} 位粉絲`})).join(""):""}
-    <p class="xv-note">簽售當天記得上線，開場後按「進簽售台」</p>${demo}</div>`;
+    ${xvRow({av:"📷",sq:1,avStyle:"background:var(--s2)",title:"簽售照片",sub:`簽售照、動作照（兔子耳朵、比愛心…）・${PCI["fsp|"+mid]?"已放簽售照":"還沒放簽售照"}`,right:"›",attrs:`data-a="fsPhotos"`})}<p class="xv-note">簽售當天記得上線，開場後按「進簽售台」</p>${demo}</div>`;
 }
 /* ---------- 藝人端：簽售台 ---------- */
 function fsSignTxt(ev,key){ const me=(session()||{}).member, sg=ev.signed[key], mine=sg&&sg.sigs&&sg.sigs[me], msg=sg&&sg.msgs&&sg.msgs[me], others=sg&&sg.sigs?Object.keys(sg.sigs).filter(x=>x!==me).length:0;
   return `<b>${mine?"你簽好了 ✔":"還沒簽名"}</b><small>${mine?(msg?`「${nickTag(esc(msg))}」`:ev.toSign?"To 簽":"盲簽"):ev.toSign?"按右邊的按鈕簽名（會附 To 簽）":"按右邊的按鈕簽名（盲簽）"}${others?`・另外 ${others} 位團員簽了`:""}</small>`; }
-function viewFsDesk(id){
+function viewFsDesk0(id){
   const ev=fsGet(id); if(!ev||ev.status!=="live") return null; const me=(session()||{}).member, s=fsSlot(ev), talking=fsTalking(ev), mine=talking===me;
   const top=`<header class="fs-top"><button class="icon-btn" data-a="tab" data-v="foc" aria-label="離開簽售台">${I.back}</button><b>簽售台</b><span class="sh-sp"></span><span class="fs-cnt">${fsTypeName(ev)}・第 ${ev.cur+1}／${ev.slots.length} 位</span></header>`;
   if(!mine){ const myNext=ev.type==="solo"?ev.slots.findIndex((x,i)=>i>=ev.cur&&x.mid===me):-1, tm=MEMBERS[talking];
@@ -526,7 +536,7 @@ function adminFsHtml(){
   const O=list.filter(e=>e.status==="open"), W=list.filter(e=>e.status==="drawn"||e.status==="live"), D=list.filter(e=>e.status==="done"), cur=xvSegCur("fs",W.some(e=>e.status==="live")?"wait":O.length?"open":W.length?"wait":"open"), L=cur==="open"?O:cur==="wait"?W:D;
   const rows=L.map(ev=>{ const s=fsSlot(ev), st=FS_ST[ev.status]||["",""];
     return `<section class="tr2-c">${xvRow({...xvGAv(ev.group),title:`${esc(fsName(ev))}・${esc(ev.title)}`,sub:`${fsTypeName(ev)}・${fsWhen(ev.startTs)}・${stx(ev)}`,right:xvChip(st[0],st[1])})}
-      ${ev.status==="live"&&s?`<p class="fs-adm-now">現在：${s.special?"⭐":""}${esc(s.name)}・正在跟 ${esc(MEMBERS[fsTalking(ev)]?artName(fsTalking(ev),"feed"):"")} 通話・輪到後 20 秒沒進簽售室會自動算缺席、由候補遞補</p>`:""}
+      ${ev.status==="live"&&s?`<p class="fs-adm-now">現在：${fsPipe(ev)?`接力中・${ev.members.map(m=>{ const i=fsPairIdx(ev,m); return `${esc(artName(m,"feed"))} ↔ ${i>=0?esc(ev.slots[i].name):"—"}`; }).join("・")}・`:`${s.special?"⭐":""}${esc(s.name)}・正在跟 ${esc(MEMBERS[fsTalking(ev)]?artName(fsTalking(ev),"feed"):"")} 通話・`}輪到後 20 秒沒進簽售室會自動算缺席、由候補遞補</p>`:""}
       <div class="tr2-b">${ev.status==="open"?`<button class="xv-bt g" data-a="fsDraw" data-v="${ev.id}">立即抽籤</button>`:""}${ev.status==="drawn"?`<button class="xv-bt" data-a="fsStartAdm" data-v="${ev.id}">開始</button>`:""}${ev.status==="live"?`<button class="xv-bt g" data-a="fsAdmSkip" data-v="${ev.id}">缺席</button><button class="xv-bt g" data-a="fsAdmNext" data-v="${ev.id}">下一位</button><button class="xv-bt g" data-a="fsAdmEnd" data-v="${ev.id}">結束</button>`:""}${ev.status!=="live"?`<button class="xv-bt g" data-a="fsDel" data-v="${ev.id}">刪除</button>`:""}</div></section>`; }).join("");
   return `<div class="xv fs2">${xvStats([[O.length,"報名中"],[W.length,"等開始・進行中"],[D.length,"30 天內結束"]])}
     <div style="margin-top:12px">${xvSeg("fs",[["open",`報名中 ${O.length}`],["wait",`等開始 ${W.length}`],["done",`已結束 ${D.length}`]],cur)}</div>
@@ -548,7 +558,7 @@ function adminFsHtml(){
 }
 /* 手寫簽名板 */
 function openSignPad(id){
-  const ev=fsGet(id); if(!ev) return; const c=fsColor(ev), s=fsSlot(ev), key=fsSignKey(ev,s), me=(session()||{}).member, oldMsg=((ev.signed[key]||{}).msgs||{})[me]||"";
+  const ev=fsGet(id); if(!ev) return; const me=(session()||{}).member, pi=fsPairIdx(ev,me); if(pi<0) return; const c=fsColor(ev), s=ev.slots[pi], key=fsSignKey(ev,s), oldMsg=((ev.signed[key]||{}).msgs||{})[me]||"";
   setLayer(`<div class="fs-pad-w" role="dialog" aria-label="簽名"><div class="fs-pad"><b>在 ${esc(s.name)} 的專輯上簽名</b><small class="fs-pad-sub">${ev.type==="solo"?"":"全體簽售：每位成員簽在專輯上自己的位置"}</small>
     <div class="fs-pad-c" style="--c1:${c[0]};--c2:${c[1]}"><canvas id="fsCanvas" width="600" height="600"></canvas></div>
     <div class="fs-pens">${["#111827","#FFFFFF","#EC4899","#6F2FE6","#F59E0B"].map((p,i)=>`<button class="${i===0?"on":""}" style="background:${p}" data-a="fsPen" data-v="${p}" aria-label="筆的顏色"></button>`).join("")}</div>
@@ -571,9 +581,9 @@ setInterval(()=>{
   const ev=fsGet(room.dataset.fs); if(!ev) return; const desk=room.classList.contains("desk");
   if(!desk&&Date.now()-(ui.fsBeat||0)>3000){ ui.fsBeat=Date.now(); ev.seen={...(ev.seen||{}),[FS_ME]:Date.now()}; fsSave(ev); }
   const s=fsSlot(ev), fk=desk?(s||{}).fk:FS_ME, key=s?fsSignKey(ev,s):"", sg=ev.signed[key];
-  const stateSig=ev.status+":"+ev.cur+":"+(ev.mi||0)+":"+(ev.slots||[]).length;
+  const stateSig=ev.status+":"+ev.cur+":"+(ev.mi||0)+":"+(ev.step||0)+":"+(ev.slots||[]).length+":"+(ev.slots||[]).filter(x=>x.absent).length;
   if(room.dataset.st&&room.dataset.st!==stateSig){ if(!layer.innerHTML) render(); return; } room.dataset.st=stateSig;
-  const t=document.getElementById("fsTimer"); if(t&&ev.status==="live") t.innerHTML=desk?fsRing(fsLeft(ev),fsSec(ev)):fsCallRing(ev,fsTalking(ev));
+  const t=document.getElementById("fsTimer"); if(t&&ev.status==="live") t.innerHTML=fsCallRing(ev);
   const sig=[(ev.chats[fk]||[]).length,sg?sg.ts:0].join(":");
   if(sig!==fsSig){ fsSig=sig; const ch=document.getElementById("fsChat"); if(ch){ ch.innerHTML=fsChatHtml(ev.chats[fk],desk?"artist":"fan"); ch.scrollTop=ch.scrollHeight; }
     const al=document.getElementById("fsAlb"); if(al&&desk){ al.innerHTML=fsAlbum(ev,sg,{sm:true,to:fsToOf(s)}); const st=document.getElementById("fsSignTxt"); if(st) st.innerHTML=fsSignTxt(ev,key); }

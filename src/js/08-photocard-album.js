@@ -278,7 +278,7 @@ const PCI={};
    ・上傳時同時傳一份到雲端（R2），網址記在共用的 ALBU（照片 key → 網址），大家的手機都讀得到
    ・每次畫面重畫時把雲端網址補進 PCI；自己剛傳的那張先用手機裡的，別人換過的就改用雲端的
    ・以前傳過、只在這支手機裡的：開 App 後自動補傳一次 */
-const ALBU="daisuki_alb_img_u", ALB_K=/^(ph|ib|vc|vb|pc|alc|cbk|alb|msc|awrc)\|/;
+const ALBU="daisuki_alb_img_u", ALB_K=/^(ph|ib|vc|vb|pc|alc|cbk|alb|msc|awrc|fsp|fsm)\|/;
 const albMine=()=>{ try{ return JSON.parse(localStorage.getItem("hc_alb_mine")||"{}")||{}; }catch(e){ return {}; } };
 async function albImgUp(key,blob){ if(!ALB_K.test(key)||!HB_ON||!blob) return; try{ const url=await hbImgUrl("alb_"+key.replace(/[^a-z0-9]/gi,"_")+"_"+Date.now().toString(36)+".jpg",blob); if(!url) return;
   const M={...(S.get(ALBU,{})||{})}, old=M[key]; M[key]=url; S.set(ALBU,M); const my=albMine(); my[key]=url; try{ localStorage.setItem("hc_alb_mine",JSON.stringify(my)); }catch(e){} if(old&&old!==url) mediaDel(old); }catch(e){} }
@@ -304,7 +304,7 @@ document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList|
     if(cr){ const c=await cropImg(f,cr); t.value=""; if(!c) return; f=c; } }
   if(cell) cell.classList.add("busy");
   try{ const b=await shrinkImg(f, key.startsWith("vc")||key.startsWith("vb")?1400:1000); if(!b) throw 0; await PIMG.put(key,b); if(key.startsWith("cmav|")) cmAvSync(key.slice(5),b); if(key.startsWith("vc|")) await aeCoverAuto(key); else toast("照片上傳好了"); }catch(err){ toast("這張照片讀不出來，換一張試試"); }
-  if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".ash")) artShopSheet(); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(/^(cm(av|bg)|vth)\|/.test(key)) render(); });
+  if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".ash")) artShopSheet(); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(layer.querySelector(".fsph")) fsPhotoSheet(); else if(/^(cm(av|bg)|vth|fsp|fsm)\|/.test(key)) render(); });
 /* ===== 自由轉：手指往哪拖就往哪轉，放開會順著慣性轉一下；正面、背面都看得到 ===== */
 function spin3d(obj,host,{onTap,auto=false,rx=-6,ry=-18}={}){ let vx=0, vy=0, drag=null, raf=0, alive=true, idle=performance.now();
   const apply=()=>{ obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`; const r=ry*Math.PI/180, q=rx*Math.PI/180; obj.style.setProperty("--ang",(ry*1.5+rx)+"deg"); obj.style.setProperty("--mx",(50+Math.sin(r)*45)+"%"); obj.style.setProperty("--my",(45-Math.sin(q)*45)+"%"); };
@@ -418,7 +418,7 @@ function buyAlbumV(aid,vid,qty,sid){ const a=albumOf(aid), v=a&&verOf(a,vid); if
     if(vPre(v)&&q===0){ ld.forEach(e=>{ if((e.cap||0)-(ldG[e.id]||0)<=0||ldWin) return; ldTry=true; if(Math.random()*100<(e.odds||10)){ const p=drawFrom(e,1)[0]; if(p){ ldWin=true; ldG[e.id]=(ldG[e.id]||0)+1; extra.push(`it|${aid}|${e.id}|${p.id}`); } } });
       if(!ldWin) pob.forEach(e=>{ if(e.cap&&(e.cap-(ldG[e.id]||0))<=0) return; drawFrom(e,1).forEach(p=>{ extra.push(`it|${aid}|${e.id}|${p.id}`); if(e.cap) ldG[e.id]=(ldG[e.id]||0)+1; }); }); }
     cnt[aid]=(cnt[aid]||0)+1; opens.push({got,extra,fresh:giveItem(got),xfresh:giveItem(extra),n:cnt[aid],ldTry,ldWin}); }
-  S.set(K.albBuy,cnt); S.set(K.ldGiven,ldG); const o=S.get(K.owned,{}); o[a.gid]={...(o[a.gid]||{}),album:Date.now()}; S.set(K.owned,o);
+  S.set(K.albBuy,cnt); S.set(K.ldGiven,ldG); try{ fsAlbEntry(a.gid,qty,ui.fsBuyMid); }catch(e){} const o=S.get(K.owned,{}); o[a.gid]={...(o[a.gid]||{}),album:Date.now()}; S.set(K.owned,o);
   const log=S.get(K.gachaLog,[]); opens.forEach(x=>log.unshift({ts:Date.now(),aid,vid,sid,cards:x.got,extra:x.extra})); S.set(K.gachaLog,log.slice(0,50));
   logSelf("core",null,`你在${stn||"SHOP"}買了 ${g.name}《${a.title}》${v.name} ${qty} 張`);
   return {aid,vid,sid,opens}; }

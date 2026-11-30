@@ -1,0 +1,87 @@
+/* 12/1 視訊簽售（藝人簽售台＋粉絲簽售室）：像視訊通話、字幕對話 */
+.dk-keep-fsx.fsx{position:fixed;inset:0;z-index:30;display:block;background:#14111a;color:#fff;overflow:hidden;font-family:inherit}
+.dk-keep-fsx .fsx-img{position:absolute;overflow:hidden;background:#2a2430}
+.dk-keep-fsx .fsx-img>i{position:absolute;inset:0;background-size:cover;background-position:50% 22%}
+.dk-keep-fsx .fsx-img.big{inset:0}
+.dk-keep-fsx .fsx-img.big.blur>i{-webkit-filter:blur(5px);filter:blur(5px);transform:scale(1.06)}
+.dk-keep-fsx .fsx-img.big.blur2>i{-webkit-filter:blur(26px);filter:blur(26px);transform:scale(1.15);opacity:.75}
+.dk-keep-fsx .fsx-fb{position:absolute;inset:0;display:grid;place-items:center}
+.dk-keep-fsx .fsx-fb>svg{width:70%;height:auto;max-width:360px}
+.dk-keep-fsx .fsx-img.big .fsx-fb>svg{-webkit-filter:blur(3px);filter:blur(3px);opacity:.85}
+.dk-keep-fsx .fsx-fb>span{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800}
+.dk-keep-fsx .fsx-img.pip .fsx-fb>span{font-size:22px}
+.dk-keep-fsx .fsx-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 48%,rgba(0,0,0,.78));pointer-events:none}
+.dk-keep-fsx .fsx-top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0 18px;display:flex;align-items:flex-start;gap:10px;z-index:3}
+.dk-keep-fsx .fsx-back{border:0;background:rgba(0,0,0,.3);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.dk-keep-fsx .fsx-back svg{width:18px;height:18px}
+.dk-keep-fsx .fsx-hd{flex:1;min-width:0;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.dk-keep-fsx .fsx-hd small{display:block;font-size:9.5px;letter-spacing:.22em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-fsx .fsx-hd b{display:block;font-size:23px;font-weight:800;margin:5px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-fsx .fsx-st{font-size:12px;opacity:.92}.dk-keep-fsx .fsx-st i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7CE38B;margin-right:6px;vertical-align:1px}
+.dk-keep-fsx .fsx-st.w i{background:#F5C45E}
+.dk-keep-fsx .fsx-tr{display:flex;align-items:flex-start;gap:8px;flex:none}
+.dk-keep-fsx .fsx-ring{position:relative;width:46px;height:46px;flex:none}
+.dk-keep-fsx .fsx-ring .fs3-ring{width:46px;height:46px;transform:rotate(-90deg)}
+.dk-keep-fsx .fsx-ring .fs3-ring circle{fill:none;stroke-width:3.5}.dk-keep-fsx .fsx-ring .fs3-ring .bg{stroke:rgba(255,255,255,.22)}.dk-keep-fsx .fsx-ring .fs3-ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.dk-keep-fsx .fsx-ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.dk-keep-fsx .fsx-pipw{position:relative;width:92px;height:126px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px -10px rgba(0,0,0,.6);flex:none}
+.dk-keep-fsx .fsx-img.pip{inset:0}
+.dk-keep-fsx .fsx-swi{position:absolute;right:7px;bottom:6px;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.dk-keep-fsx .fsx-pills{position:absolute;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + 150px);display:flex;flex-wrap:wrap;align-items:center;gap:5px;z-index:3;font-size:11.5px}
+.dk-keep-fsx .fsx-pills span{padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,255,255,.85)}
+.dk-keep-fsx .fsx-pills span.cur{background:rgba(255,255,255,.9);color:#1d1a24;font-weight:700}.dk-keep-fsx .fsx-pills span.done{opacity:.55}
+.dk-keep-fsx .fsx-pills i{font-style:normal;opacity:.6}
+.dk-keep-fsx .fsx-to{position:absolute;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + 186px);font-size:11.5px;opacity:.85;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.dk-keep-fsx .fsx-rqw{position:absolute;left:0;right:0;top:44%;display:flex;justify-content:center;z-index:4}
+.dk-keep-fsx .fsx-rq{border:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:12.5px;padding:8px 8px 8px 14px;border-radius:999px;-webkit-animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1);animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1)}
+.dk-keep-fsx .fsx-rq em{font-style:normal;background:#fff;color:#1d1a24;font-weight:700;padding:4px 10px;border-radius:999px;font-size:11.5px}
+@-webkit-keyframes fsxPop{from{opacity:0;-webkit-transform:scale(.8)}to{opacity:1;-webkit-transform:none}}@keyframes fsxPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+/* 字幕：在打字框上面，一次一句 */
+.dk-keep-fsx .fsx-sub{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 176px);height:130px;-webkit-perspective:600px;perspective:600px;z-index:3;pointer-events:none}
+.dk-keep-fsx .fsx-ln{position:absolute;left:0;right:0;bottom:0;text-align:center;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .5s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.dk-keep-fsx .fsx-ln .who{display:block;font-size:9px;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
+.dk-keep-fsx .fsx-ln .t{display:block;font-size:10px;font-weight:700;line-height:1.55;word-break:break-word}
+.dk-keep-fsx .fsx-ln .tr{display:inline-block;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.8);font-size:10px;opacity:.88;line-height:1.55}
+.dk-keep-fsx .fsx-ln .tr.wait{opacity:.5}
+.dk-keep-fsx .fsx-ln.hint .t{font-weight:500;opacity:.6}
+.dk-keep-fsx .fsx-ln.in{-webkit-transform:rotateX(-75deg) translateY(30px);transform:rotateX(-75deg) translateY(30px);opacity:0}
+.dk-keep-fsx .fsx-ln.out{-webkit-transform:rotateX(75deg) translateY(-30px);transform:rotateX(75deg) translateY(-30px);opacity:0;transition-duration:.4s}
+.dk-keep-fsx .fsx-in{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);display:flex;gap:8px;align-items:center;z-index:3}
+.dk-keep-fsx .fsx-in textarea{flex:1;min-width:0;height:42px;resize:none;border:0;border-radius:21px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:16px;padding:10px 16px;line-height:22px;outline:0}
+.dk-keep-fsx .fsx-in textarea::placeholder{color:rgba(255,255,255,.6)}
+.dk-keep-fsx .fsx-in button{border:0;width:42px;height:42px;border-radius:50%;background:#fff;color:#1d1a24;display:grid;place-items:center;flex:none;padding:0}
+.dk-keep-fsx .fsx-in button svg{width:18px;height:18px}
+.dk-keep-fsx .fsx-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:space-around;align-items:flex-start;padding:0 12px;z-index:3}
+.dk-keep-fsx .fsx-c,.dk-keep-fsx .fsx-albt{border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;width:72px}
+.dk-keep-fsx .fsx-c i{width:56px;height:56px;border-radius:50%;background:#fff;color:#1d1a24;display:grid;place-items:center;font-style:normal;font-size:21px}
+.dk-keep-fsx .fsx-c.main i{background:var(--violet,#8843FB);color:#fff}.dk-keep-fsx .fsx-c.red i{background:#E5534B;color:#fff}
+.dk-keep-fsx .fsx-c small,.dk-keep-fsx .fsx-albt small{font-size:11px;opacity:.9}
+.dk-keep-fsx .fsx-albw{display:block;width:56px;height:56px;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.dk-keep-fsx .fsx-albw .fs-alb{position:absolute;left:0;top:0;width:170px!important;height:170px;-webkit-transform:scale(.33);transform:scale(.33);-webkit-transform-origin:0 0;transform-origin:0 0;margin:0}
+/* 動作效果 */
+.dk-keep-fsx .fsx-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.dk-keep-fsx .fsx-pose{position:absolute;inset:0;background-size:cover;background-position:50% 22%;-webkit-animation:fsxIn .35s ease;animation:fsxIn .35s ease}
+@-webkit-keyframes fsxIn{from{opacity:0}to{opacity:1}}@keyframes fsxIn{from{opacity:0}to{opacity:1}}
+.dk-keep-fsx .fsx-ears{position:absolute;left:50%;top:4%;width:58%;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.dk-keep-fsx .fsx-img.big .fsx-ears{width:46%;top:10%}
+@-webkit-keyframes fsxBounce{from{-webkit-transform:translateX(-50%) scale(0)}to{-webkit-transform:translateX(-50%) scale(1)}}@keyframes fsxBounce{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+.dk-keep-fsx .fsx-fx .fsx-crown{position:absolute;left:50%;top:2%;font-style:normal;font-size:34px;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1)}
+.dk-keep-fsx .fsx-img.big .fsx-fx .fsx-crown{font-size:80px;top:8%}
+.dk-keep-fsx .fsx-emo{position:absolute;right:8%;bottom:10%;font-style:normal;font-size:38px;-webkit-animation:fsxPop .45s cubic-bezier(.3,1.6,.5,1);animation:fsxPop .45s cubic-bezier(.3,1.6,.5,1)}
+.dk-keep-fsx .fsx-img.big .fsx-emo{font-size:96px;bottom:34%}
+/* 等待畫面 */
+.dk-keep-fsx .fsx-wc{position:absolute;left:18px;right:18px;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;z-index:3;text-align:center}
+.dk-keep-fsx .fsx-big{font-size:64px;font-weight:800;line-height:1;text-shadow:0 2px 16px rgba(0,0,0,.4)}.dk-keep-fsx .fsx-big em{font-style:normal;font-size:20px;margin-left:4px}.dk-keep-fsx .fsx-big span{font-size:26px}
+.dk-keep-fsx .fsx-gl{width:100%;background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:18px;padding:14px 16px;font-size:13px;line-height:1.7}
+.dk-keep-fsx .fsx-gl small{display:block;font-size:11.5px;opacity:.72}.dk-keep-fsx .fsx-gl p{margin:2px 0}
+.dk-keep-fsx .fsx-ed{border:0;background:rgba(255,255,255,.9);color:#1d1a24;font:inherit;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:4px}
+.dk-keep-fsx .fsx-q{display:flex;align-items:center;justify-content:center;gap:0}
+.dk-keep-fsx .fsx-q i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.16)}
+.dk-keep-fsx .fsx-q i.done{opacity:.4}.dk-keep-fsx .fsx-q i.cur{background:#fff;color:#1d1a24}.dk-keep-fsx .fsx-q i.me{background:var(--violet,#8843FB);color:#fff}
+.dk-keep-fsx .fsx-q s{width:12px;height:1px;background:rgba(255,255,255,.35)}
+/* 動作選單、簽售照片 */
+.fsx-mvs .fsx-mvt{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.fsx-mvg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:10px}
+.fsx-mvg button{border:0;background:var(--s2);border-radius:14px;padding:12px 0 9px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit}
+.fsx-mvg button i{font-style:normal;font-size:24px}.fsx-mvg button small{font-size:10.5px;color:var(--ink-2)}
+.fsph .fsph-one{max-width:150px}.fsph .fsph-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
