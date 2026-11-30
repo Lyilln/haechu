@@ -33,7 +33,7 @@
 .dk-keep-fsx .fsx-pills i{font-style:normal;opacity:.6}
 .dk-keep-fsx .fsx-to{position:absolute;left:18px;right:18px;top:calc(env(safe-area-inset-top,0px) + 186px);font-size:11.5px;opacity:.85;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .dk-keep-fsx .fsx-rqw{position:absolute;left:0;right:0;top:44%;display:flex;justify-content:center;z-index:4}
-.dk-keep-fsx .fsx-rq{border:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:12.5px;padding:8px 8px 8px 14px;border-radius:999px;-webkit-animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1);animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1)}
+.dk-keep-fsx .fsx-rq{border:0;display:flex;align-items:center;gap:8px;background:rgba(18,14,24,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:12.5px;padding:8px 8px 8px 14px;border-radius:999px;-webkit-animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1);animation:fsxPop .4s cubic-bezier(.3,1.5,.5,1)}
 .dk-keep-fsx .fsx-rq em{font-style:normal;background:#fff;color:#1d1a24;font-weight:700;padding:4px 10px;border-radius:999px;font-size:11.5px}
 @-webkit-keyframes fsxPop{from{opacity:0;-webkit-transform:scale(.8)}to{opacity:1;-webkit-transform:none}}@keyframes fsxPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 /* 字幕：在打字框上面，一次一句 */
@@ -50,7 +50,7 @@
 .dk-keep-fsx .fsx-inb{flex:1;min-width:0;display:flex;align-items:center;height:44px;border-radius:22px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:0 6px 0 16px}
 .dk-keep-fsx .fsx-inb textarea{flex:1;min-width:0;height:24px;resize:none;border:0;background:none;color:#fff;font:inherit;font-size:16px;padding:0;line-height:24px;outline:0}
 .dk-keep-fsx .fsx-inb textarea::placeholder{color:rgba(255,255,255,.6)}
-.dk-keep-fsx .fsx-send{border:0;background:none!important;width:36px;height:36px;display:grid;place-items:center;flex:none;padding:0;color:rgba(255,255,255,.4);transition:color .15s,transform .15s}
+.dk-keep-fsx .fsx-send{border:0;background:none!important;width:40px;height:44px;display:grid;place-items:center;flex:none;padding:0;color:rgba(255,255,255,.4);transition:color .15s,transform .15s}
 .dk-keep-fsx .fsx-send.on{color:#fff;transform:scale(1.1)}
 .dk-keep-fsx .fsx-send svg{width:20px;height:20px}
 .dk-keep-fsx .fsx-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:space-around;align-items:flex-start;padding:0 12px;z-index:3}
@@ -118,3 +118,10 @@
 .fsx-pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .fsx-pk button{border:1px solid var(--line);background:var(--s1);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font:inherit}
 .fsx-pk button b{font-size:12.5px}
+
+/* 12/1 擠在一起的地方 */
+.fs-art-ph{margin:14px 0 4px!important}
+.xv .fs-demo,.fs2 .fs-demo,.fs-demo{margin-top:14px!important}
+.dk-keep-fsx .fsx-done .fs-alb{height:230px!important}
+.fs-v-chat p.mv{opacity:.7;font-size:12px}
+.fs-v-tr{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed currentColor;opacity:.75;font-size:12px}

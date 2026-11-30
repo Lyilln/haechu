@@ -490,7 +490,7 @@ function openSignedView(id){
   setLayer(`<div class="ph-view fs-v" data-a="tCloseLayer" role="dialog" aria-label="簽名專輯"><button class="ph-x" data-a="tCloseLayer" aria-label="關閉">${XI}</button>
     <div class="fs-v-in">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{big:true,to:x.to})}
       ${Object.entries(x.msgs||{}).filter(([,v])=>v).length?`<div class="fs-v-msgs">${Object.entries(x.msgs).filter(([,v])=>v).map(([mid,t])=>`<p><em>${esc(MEMBERS[mid]?artName(mid,"feed"):"")}</em>${esc(t).split(NICK_TK).join(esc(x.to||""))}</p>`).join("")}</div>`:""}
-      <div class="fs-v-chat"><b>那天的通話</b>${(x.chat||[]).map(c=>`<p class="${c.from==="fan"?"me":""}"><em>${c.from==="fan"?"我":esc(MEMBERS[c.mid]?artName(c.mid,"feed"):"")}</em>${esc(c.text)}</p>`).join("")||"<p>（沒有對話）</p>"}</div></div></div>`,"signed");
+      <div class="fs-v-chat"><b>那天的通話</b>${(x.chat||[]).map(c=>`<p class="${c.from==="fan"?"me":""} ${c.kind?"mv":""}"><em>${c.from==="fan"?"我":esc(MEMBERS[c.mid]?artName(c.mid,"feed"):"")}</em>${esc(c.text)}${c.zh&&!isZhText(c.text)?`<span class="fs-v-tr">${esc(c.zh)}</span>`:""}</p>`).join("")||"<p>（沒有對話）</p>"}</div></div></div>`,"signed");
 }
 /* ---------- 藝人端：FOC 卡片 ---------- */
 function fsArtistCard(mid){
@@ -507,7 +507,7 @@ function fsArtistCard(mid){
   return `<div class="xv fs2">${top}${xvStats([[past.length,"辦過"],[ev?myQ(ev).length||cnt(ev):0,ev&&ev.status==="open"?"報名中":"這場名單"],[all.filter(e=>e.status!=="done").length,"排好的"]])}
     ${up.filter(e=>e!==ev).length?xvSh("接下來")+up.filter(e=>e!==ev).map(e=>{ const s2=FS_ST[e.status]||["",""]; return xvRow({av:"✍️",sq:1,avStyle:"background:var(--s2)",title:esc(e.title),sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}`,right:xvChip(s2[0],s2[1])}); }).join(""):""}
     ${past.length?xvSh("之前的簽售")+past.slice(0,5).map(e=>xvRow({av:"✔",sq:1,avStyle:"background:var(--s2);color:var(--ink-3)",title:esc(e.title),sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}・${(e.slots||[]).length} 位粉絲`})).join(""):""}
-    ${xvRow({av:"📷",sq:1,avStyle:"background:var(--s2)",title:"簽售照片",sub:`簽售照、動作照（兔子耳朵、比愛心…）・${PCI["fsp|"+mid]?"已放簽售照":"還沒放簽售照"}`,right:"›",attrs:`data-a="fsPhotos"`})}<p class="xv-note">簽售當天記得上線，開場後按「進簽售台」</p>${demo}</div>`;
+    ${xvRow({cls:"fs-art-ph",av:"📷",sq:1,avStyle:"background:var(--s2)",title:"簽售照片",sub:`簽售照、動作照（兔子耳朵、比愛心…）・${PCI["fsp|"+mid]?"已放簽售照":"還沒放簽售照"}`,right:"›",attrs:`data-a="fsPhotos"`})}<p class="xv-note">簽售當天記得上線，開場後按「進簽售台」</p>${demo}</div>`;
 }
 /* ---------- 藝人端：簽售台 ---------- */
 function fsSignTxt(ev,key){ const me=(session()||{}).member, sg=ev.signed[key], mine=sg&&sg.sigs&&sg.sigs[me], msg=sg&&sg.msgs&&sg.msgs[me], others=sg&&sg.sigs?Object.keys(sg.sigs).filter(x=>x!==me).length:0;

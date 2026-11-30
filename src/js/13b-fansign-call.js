@@ -15,6 +15,7 @@ const fsArtImg=(mid,cls)=>{ const m=MEMBERS[mid]; return fsImg(fsArtPh(mid),`<sp
 const fsFanImg=(s,cls)=>fsImg(fsFanPh(s.fk),mascot(s.fk),cls,"");
 /* 這一組（粉絲 fk × 成員 mid）的對話 */
 const fsPairMsgs=(ev,fk,mid)=>((ev.chats||{})[fk]||[]).filter(x=>!x.mid||x.mid===mid);
+const fsSubMsgs=(ev,fk,mid)=>fsPairMsgs(ev,fk,mid).filter(x=>!x.kind);   /* 字幕只放講的話，動作、請求不出字 */
 function fsSubHtml(ev,x,fanName){ if(!x) return ""; const who=x.from==="fan"?fanName:(MEMBERS[x.mid]?artName(x.mid,"feed"):""), tr=x.zh&&!isZhText(x.text)?x.zh:"", wait=!tr&&!x.kind&&!isZhText(x.text);
   return `<span class="who">${esc(who)}</span><span class="t">${esc(x.text)}</span>${tr?`<span class="tr">${esc(tr)}</span>`:wait?`<span class="tr wait">翻譯中…</span>`:""}`; }
 /* 動作效果：最後一個動作 12 秒內有效 */
@@ -28,7 +29,7 @@ function fsRqHtml(ev,fk,mid,fanName){ const x=[...fsPairMsgs(ev,fk,mid)].reverse
   const m=fsMvOf(x.mv); return `<button class="fsx-rq" data-a="fsMvPick" data-v="${ev.id}" data-m="${x.mv}">${m[1]} ${esc(fanName)} 想看：${esc(m[2])}<em>做給他看</em></button>`; }
 function fsSay(id,fk,from,text,mid,extra){ const ev=fsGet(id); if(!ev) return; const ts=Date.now(), msg={from,text,ts,...(mid?{mid}:{}),...(extra||{})}; (ev.chats[fk]=ev.chats[fk]||[]).push(msg); fsSave(ev);
   if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=ev.chats[fk]; }); S.set(K.signedAlbums,l); }
-  if(!msg.kind&&text&&!isZhText(text)&&!ev.demo) (async()=>{ try{ let out=await translateMany([hasHangul(text)?koPre(text):text],"zh"); const zh=out&&aiClean(out[0]); if(!zh) return; const e2=fsGet(id), m2=e2&&(e2.chats[fk]||[]).find(y=>y.ts===ts&&y.text===text); if(m2){ m2.zh=zh; fsSave(e2); } }catch(e){} })(); }
+  if(!msg.kind&&text&&!isZhText(text)&&!ev.demo) (async()=>{ try{ let out=await translateMany([hasHangul(text)?koPre(text):text],"zh"); const zh=out&&aiClean(out[0]); if(!zh) return; const e2=fsGet(id), m2=e2&&(e2.chats[fk]||[]).find(y=>y.ts===ts&&y.text===text); if(m2){ m2.zh=zh; fsSave(e2); if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=e2.chats[fk]; }); S.set(K.signedAlbums,l); } } }catch(e){} })(); }
 /* ---------- 共用：通話畫面 ---------- */
 function fsCallView(ev,{desk,i,s,mid}){
   const fanName=s.name||"", me=desk?mid:null, swap=desk&&ui.fsSwap===ev.id, M=ev.members||[], key=fsSignKey(ev,s), sign=ev.signed[key];
@@ -38,7 +39,7 @@ function fsCallView(ev,{desk,i,s,mid}){
   if(desk){ const nx=[]; for(let j=i;j<(ev.slots||[]).length&&nx.length<4;j++){ const x=ev.slots[j]; if(!x||x.absent) continue; if(ev.type==="solo"&&x.mid!==me) continue; nx.push(x); } pills=nx.map((x,k)=>`<span class="${k?"":"cur"}">${x.special?"⭐":""}${esc(x.name)}</span>`).join("<i>›</i>"); }
   else if(ev.type!=="solo"){ const k=M.indexOf(mid); pills=M.map((x,j)=>`<span class="${j<k?"done":j===k?"cur":""}">${j<k?"✔ ":""}${esc(artName(x,"feed"))}</span>`).join("<i>›</i>"); }
   const n=sign&&sign.sigs?Object.keys(sign.sigs).length:0, need=ev.type==="solo"?1:M.length, mine=desk&&sign&&sign.sigs&&sign.sigs[me];
-  const L=fsPairMsgs(ev,s.fk,mid), last=L[L.length-1];
+  const L=fsSubMsgs(ev,s.fk,mid), last=L[L.length-1];
   return `<div class="fs-room ${desk?"desk":""} fsx dk-keep-fsx" data-fs="${ev.id}" data-fk="${esc(s.fk)}" data-mid="${mid}" data-sub="${last?last.ts+":"+(last.zh?1:0):""}">
     ${big}<i class="fsx-sh"></i>
     <header class="fsx-top">${desk?"":`<button class="fsx-back" data-a="back" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${String(i+1).padStart(2,"0")} / ${String((ev.slots||[]).length).padStart(2,"0")}</small><b>${title}</b><span class="fsx-st"><i></i>通話中${desk&&s.special?"・特別粉絲":""}</span></div>
@@ -47,7 +48,7 @@ function fsCallView(ev,{desk,i,s,mid}){
     ${desk&&ev.toSign?`<div class="fsx-to">✍️ To. ${esc(fsToOf(s))}${(s.greet||[]).length?"・"+s.greet.map(g=>esc(g)).join("、"):""}</div>`:""}
     <div class="fsx-rqw" id="fsRqC">${desk?fsRqHtml(ev,s.fk,mid,fanName):""}</div>
     <div class="fsx-sub" id="fsSub">${last?`<div class="fsx-ln">${fsSubHtml(ev,last,fanName)}</div>`:`<div class="fsx-ln hint"><span class="t">${desk?"打聲招呼吧 👋":"說聲你好吧 👋"}</span></div>`}</div>
-    <form class="fsx-in" id="fsForm"><label class="fsx-inb"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="輸入文字" aria-label="輸入訊息"></textarea><button type="submit" id="fsSend" class="fsx-send" aria-label="送出">${TI.send}</button></label></form>
+    <form class="fsx-in" id="fsForm"><label class="fsx-inb"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="輸入文字" aria-label="輸入訊息"></textarea></label><button type="submit" id="fsSend" class="fsx-send" aria-label="送出">${TI.send}</button></form>
     <nav class="fsx-ctl">
       <button class="fsx-albt" ${desk?`data-a="fsPad" data-v="${ev.id}"`:""} aria-label="簽名專輯"><span class="fsx-albw" id="fsAlbT">${fsAlbum(ev,sign,{sm:true,fan:!desk,to:fsToOf(s)})}</span><small id="fsAlbN">${n}/${need} 簽名</small></button>
       <button class="fsx-c" data-a="${desk?"fsMv":"fsRq"}" data-v="${ev.id}"><i>🐰</i><small>${desk?"動作":"請求動作"}</small></button>
@@ -120,7 +121,7 @@ function fsAlbEntry(gid,qty,mid){ let got=0; fsAll().filter(e=>e.group===gid&&e.
 /* 即時更新：字幕（往上翻）、專輯、動作、請求 */
 setInterval(()=>{ const room=document.querySelector(".fsx[data-fk]"); if(!room) return; const ev=fsGet(room.dataset.fs); if(!ev) return;
   const fk=room.dataset.fk, mid=room.dataset.mid, desk=room.classList.contains("desk"), s=(ev.slots||[]).find(x=>x.fk===fk&&(ev.type!=="solo"||x.mid===mid))||{}, nm=s.name||"";
-  const L=fsPairMsgs(ev,fk,mid), last=L[L.length-1], sig=last?last.ts+":"+(last.zh?1:0):"", sub=document.getElementById("fsSub");
+  const L=fsSubMsgs(ev,fk,mid), last=L[L.length-1], sig=last?last.ts+":"+(last.zh?1:0):"", sub=document.getElementById("fsSub");
   if(sub&&sig!==room.dataset.sub){ const same=last&&room.dataset.sub.split(":")[0]===String(last.ts); room.dataset.sub=sig;
     if(same){ const ln=sub.querySelector(".fsx-ln:not(.out)"); if(ln) ln.innerHTML=fsSubHtml(ev,last,nm); }
     else { const olds=[...sub.querySelectorAll(".fsx-ln")]; olds.forEach(x=>{ x.classList.add("out"); setTimeout(()=>x.remove(),420); });
