@@ -560,7 +560,7 @@ function adminFsHtml(){
 /* 手寫簽名板 */
 function openSignPad(id){
   const ev=fsGet(id); if(!ev) return; const me=(session()||{}).member, pi=fsPairIdx(ev,me); if(pi<0) return; const c=fsColor(ev), s=ev.slots[pi], key=fsSignKey(ev,s), oldMsg=((ev.signed[key]||{}).msgs||{})[me]||"";
-  setLayer(`<div class="fs-pad-w" role="dialog" aria-label="簽名"><div class="fs-pad"><b>在 ${esc(s.name)} 的專輯上簽名</b><small class="fs-pad-sub">${ev.type==="solo"?"":"全體簽售：每位成員簽在專輯上自己的位置"}</small>
+  setLayer(`<div class="fs-pad-w ${document.querySelector(".fsx")?"dk-keep-pop":""}" role="dialog" aria-label="簽名"><div class="fs-pad"><b>在 ${esc(s.name)} 的專輯上簽名</b><small class="fs-pad-sub">${ev.type==="solo"?"":"全體簽售：每位成員簽在專輯上自己的位置"}</small>
     <div class="fs-pad-c" style="--c1:${c[0]};--c2:${c[1]}"><canvas id="fsCanvas" width="600" height="600"></canvas></div>
     <div class="fs-pens">${["#111827","#FFFFFF","#EC4899","#6F2FE6","#F59E0B"].map((p,i)=>`<button class="${i===0?"on":""}" style="background:${p}" data-a="fsPen" data-v="${p}" aria-label="筆的顏色"></button>`).join("")}</div>
     ${ev.toSign?`<p class="fs-pad-to">這場有 To 簽：簽名上方會自動寫「To. ${esc(fsToOf(s))}」和日期</p><input id="fsPadMsg" class="fs-pad-msg" maxlength="20" placeholder="輸入文字" value="${esc(oldMsg||(s.greet||[]).map(g=>g.split(" ")[1]||g).join(" "))}">`:`<p class="fs-pad-to">這場是盲簽：只簽名字，不寫粉絲的名字</p>`}

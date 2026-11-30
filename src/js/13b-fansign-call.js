@@ -18,7 +18,7 @@ const fsPairMsgs=(ev,fk,mid)=>((ev.chats||{})[fk]||[]).filter(x=>!x.mid||x.mid==
 function fsSubHtml(ev,x,fanName){ if(!x) return ""; const who=x.from==="fan"?fanName:(MEMBERS[x.mid]?artName(x.mid,"feed"):""), tr=x.zh&&!isZhText(x.text)?x.zh:"", wait=!tr&&!x.kind&&!isZhText(x.text);
   return `<span class="who">${esc(who)}</span><span class="t">${esc(x.text)}</span>${tr?`<span class="tr">${esc(tr)}</span>`:wait?`<span class="tr wait">翻譯中…</span>`:""}`; }
 /* 動作效果：最後一個動作 12 秒內有效 */
-function fsFxHtml(ev,fk,mid){ const L=fsPairMsgs(ev,fk,mid), x=[...L].reverse().find(y=>y.kind==="mv"&&y.mid===mid); if(!x||Date.now()-x.ts>12e3) return "";
+function fsFxHtml(ev,fk,mid){ const L=fsPairMsgs(ev,fk,mid), x=[...L].reverse().find(y=>y.kind==="mv"&&y.mid===mid); if(!x||Date.now()-x.ts>7e3) return "";
   const ph=PCI["fsm|"+mid+"|"+x.mv]; if(ph) return `<i class="fsx-pose" style="background-image:url('${esc(ph)}')"></i>`;
   if(x.mv==="ear"||x.mv==="cat") return `<svg class="fsx-ears" viewBox="0 0 70 44">${x.mv==="ear"?`<ellipse cx="20" cy="22" rx="9" ry="21" fill="#fff" transform="rotate(-12 20 22)"/><ellipse cx="20" cy="24" rx="4.5" ry="15" fill="#f7b6c8" transform="rotate(-12 20 24)"/><ellipse cx="50" cy="22" rx="9" ry="21" fill="#fff" transform="rotate(12 50 22)"/><ellipse cx="50" cy="24" rx="4.5" ry="15" fill="#f7b6c8" transform="rotate(12 50 24)"/>`:`<path d="M8 42 14 4l20 24z" fill="#2b2530"/><path d="M62 42 56 4 36 28z" fill="#2b2530"/><path d="M14 36 17 14l10 13z" fill="#f7b6c8"/><path d="M56 36 53 14 43 27z" fill="#f7b6c8"/>`}</svg>`;
   if(x.mv==="crown") return `<em class="fsx-crown">👑</em>`;
@@ -72,7 +72,11 @@ function viewFsDesk(id){
 }
 function viewFsFanRoom(id){
   const ev=fsGet(id); if(!ev) return coreHead("簽售")+`<main class="page">${emptyBox("✍️","這場簽售已經不在了","")}</main>`;
-  const mine=fsMySlots(ev); if(!mine.length||ev.status==="done"||(ev.status==="live"&&fsMyNext(ev)<0)) return viewFsFanRoom0(id);
+  const mine=fsMySlots(ev); if(!mine.length) return viewFsFanRoom0(id);
+  if(ev.status==="done"||(ev.status==="live"&&fsMyNext(ev)<0)){ const g0=groupOf(ev.group), sg=mine.map(x=>ev.signed[fsSignKey(ev,x.s)]).filter(Boolean);
+    return fsWaitView(ev,{desk:false,title:esc(fsName(ev)),sub:"通話結束",photo:fsImg(g0?gPhoto(g0.id):"","","big blur2",""),big:"",
+      card:`<div class="fsx-done">${sg.map(x=>fsAlbum(ev,x,{fan:true,big:true})).join("")||`<span class="fsx-done-e">✍️</span>`}</div><b class="fsx-dt">${sg.length?"拿到簽名專輯了 💜":"簽售結束了"}</b><small class="fsx-ds">${sg.length?"已收進 ME 的「簽名專輯」・參加積分 +100":"謝謝你的參加"}</small>
+        <div class="fsx-db"><button class="fsx-gb" data-a="openSigned">看簽名專輯</button>${sg.length?`<button class="fsx-wb" data-a="fsShare" data-v="${ev.id}">分享到 SNS</button>`:""}</div>`}); }
   const c=fsMyCall(ev); if(c) return fsCallView(ev,{desk:false,i:c.i,s:c.s,mid:c.mid});
   const g=groupOf(ev.group), nx=fsMyNext(ev), photo=fsImg(g?gPhoto(g.id):"","","big blur2",""), live=ev.status==="live", n=live?fsAhead(ev):nx+1, me0=mine[0].s;
   const per=fsSec(ev)*(ev.type==="solo"?1:1), mins=Math.max(1,Math.round(n*per/60));
@@ -83,7 +87,7 @@ function viewFsFanRoom(id){
 }
 /* 動作選單（藝人做動作／粉絲請求） */
 function fsMvSheet(id,req){ const me=(session()||{}).member;
-  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet fsx-mvs" role="dialog" aria-label="動作"><div class="grab"></div><div class="cs-h"><h3>${req?"想看什麼動作？":"做個動作"}</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
+  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet fsx-mvs dk-keep-pop" role="dialog" aria-label="動作"><div class="grab"></div><div class="cs-h"><h3>${req?"想看什麼動作？":"做個動作"}</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
     ${req?"":`<p class="fsx-mvt">📷 是你上傳過的動作照；其他用濾鏡</p>`}<div class="fsx-mvg">${FS_MV.map(([k,e,n])=>`<button data-a="fsMvPick" data-v="${id}" data-m="${k}" data-r="${req?1:0}"><i>${e}</i><small>${n}${!req&&PCI["fsm|"+me+"|"+k]?" 📷":""}</small></button>`).join("")}</div></div></div>`,"fsmv"); }
 function fsMvSend(id,mv,req){ const ev=fsGet(id); if(!ev||ev.status!=="live") return; const m=fsMvOf(mv); layer.innerHTML="";
   if(req){ const c=fsMyCall(ev); if(!c) return; fsSay(id,FS_ME,"fan",`${m[1]} 想看：${m[2]}`,c.mid,{kind:"rq",mv}); toast(`已經跟 ${artName(c.mid,"feed")} 說了`); return; }

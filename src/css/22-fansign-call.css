@@ -39,9 +39,9 @@
 /* 字幕：在打字框上面，一次一句 */
 .dk-keep-fsx .fsx-sub{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 176px);height:130px;-webkit-perspective:600px;perspective:600px;z-index:3;pointer-events:none}
 .dk-keep-fsx .fsx-ln{position:absolute;left:0;right:0;bottom:0;text-align:center;-webkit-transform-origin:50% 100%;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .5s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.dk-keep-fsx .fsx-ln .who{display:block;font-size:9px;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
-.dk-keep-fsx .fsx-ln .t{display:block;font-size:10px;font-weight:700;line-height:1.55;word-break:break-word}
-.dk-keep-fsx .fsx-ln .tr{display:inline-block;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.8);font-size:10px;opacity:.88;line-height:1.55}
+.dk-keep-fsx .fsx-ln .who{display:block;font-size:10px;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
+.dk-keep-fsx .fsx-ln .t{display:block;font-size:13px;font-weight:700;line-height:1.55;word-break:break-word}
+.dk-keep-fsx .fsx-ln .tr{display:inline-block;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.8);font-size:11.5px;opacity:.88;line-height:1.55}
 .dk-keep-fsx .fsx-ln .tr.wait{opacity:.5}
 .dk-keep-fsx .fsx-ln.hint .t{font-weight:500;opacity:.6}
 .dk-keep-fsx .fsx-ln.in{-webkit-transform:rotateX(-75deg) translateY(30px);transform:rotateX(-75deg) translateY(30px);opacity:0}
@@ -62,8 +62,8 @@
 .dk-keep-fsx .fsx-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
 .dk-keep-fsx .fsx-pose{position:absolute;inset:0;background-size:cover;background-position:50% 22%;-webkit-animation:fsxIn .35s ease;animation:fsxIn .35s ease}
 @-webkit-keyframes fsxIn{from{opacity:0}to{opacity:1}}@keyframes fsxIn{from{opacity:0}to{opacity:1}}
-.dk-keep-fsx .fsx-ears{position:absolute;left:50%;top:4%;width:58%;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
-.dk-keep-fsx .fsx-img.big .fsx-ears{width:40%;top:19%}
+.dk-keep-fsx .fsx-ears{position:absolute;left:50%;top:-2%;width:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.dk-keep-fsx .fsx-img.big .fsx-ears{width:30%;top:15%}
 @-webkit-keyframes fsxBounce{from{-webkit-transform:translateX(-50%) scale(0)}to{-webkit-transform:translateX(-50%) scale(1)}}@keyframes fsxBounce{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
 .dk-keep-fsx .fsx-fx .fsx-crown{position:absolute;left:50%;top:2%;font-style:normal;font-size:34px;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1)}
 .dk-keep-fsx .fsx-img.big .fsx-fx .fsx-crown{font-size:80px;top:8%}
@@ -85,3 +85,29 @@
 .fsx-mvg button{border:0;background:var(--s2);border-radius:14px;padding:12px 0 9px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit}
 .fsx-mvg button i{font-style:normal;font-size:24px}.fsx-mvg button small{font-size:10.5px;color:var(--ink-2)}
 .fsph .fsph-one{max-width:150px}.fsph .fsph-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* 12/1 從通話裡打開的東西（動作選單、簽名板）也是同一套深色玻璃 */
+.dk-keep-pop.sheet{background:rgba(24,20,30,.88)!important;-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);color:#fff!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important}
+.dk-keep-pop.sheet h3{color:#fff!important;font-size:17px}.dk-keep-pop.sheet .grab{background:rgba(255,255,255,.3)!important}
+.dk-keep-pop.sheet .icon-btn{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.dk-keep-pop .fsx-mvt{color:rgba(255,255,255,.6)!important}
+.dk-keep-pop .fsx-mvg button{background:rgba(255,255,255,.09)!important;color:#fff!important;border:1px solid rgba(255,255,255,.08)!important}
+.dk-keep-pop .fsx-mvg button small{color:rgba(255,255,255,.75)!important}
+.dk-keep-pop .fsx-mvg button:active{background:rgba(255,255,255,.2)!important}
+.fs-pad-w.dk-keep-pop{background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fs-pad-w.dk-keep-pop .fs-pad{background:rgba(24,20,30,.9)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.fs-pad-w.dk-keep-pop .fs-pad>b{color:#fff!important}.fs-pad-w.dk-keep-pop .fs-pad-sub,.fs-pad-w.dk-keep-pop .fs-pad-to{color:rgba(255,255,255,.65)!important}
+.fs-pad-w.dk-keep-pop .fs-pad-msg{background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;border-radius:999px!important}
+.fs-pad-w.dk-keep-pop .fs-pad-msg::placeholder{color:rgba(255,255,255,.5)}
+.fs-pad-w.dk-keep-pop .fs-pens button.on{box-shadow:0 0 0 3px rgba(24,20,30,.9),0 0 0 5px #fff!important;outline:0!important}
+.fs-pad-w.dk-keep-pop .ls-btns .btn{border-radius:999px!important;border:0!important;background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:none!important}
+.fs-pad-w.dk-keep-pop .ls-btns .btn-main{background:#fff!important;color:#1d1a24!important}
+/* 粉絲端：簽售結束 */
+.dk-keep-fsx .fsx-done{display:flex;justify-content:center}.dk-keep-fsx .fsx-done .fs-alb{width:230px!important;box-shadow:0 24px 50px -20px rgba(0,0,0,.7)}
+.dk-keep-fsx .fsx-done-e{font-size:54px}
+.dk-keep-fsx .fsx-dt{font-size:19px;font-weight:800}.dk-keep-fsx .fsx-ds{font-size:12px;opacity:.7;margin-top:-8px}
+.dk-keep-fsx .fsx-db{display:flex;gap:10px;width:100%}
+.dk-keep-fsx .fsx-gb,.dk-keep-fsx .fsx-wb{flex:1;border:0;border-radius:999px;padding:13px;font:inherit;font-size:14px;font-weight:700}
+.dk-keep-fsx .fsx-gb{background:rgba(255,255,255,.14);color:#fff}.dk-keep-fsx .fsx-wb{background:#fff;color:#1d1a24}
+.fs-pad-w.dk-keep-pop .kp-bar button{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+.dk-keep-pop.sheet>.grab{background:rgba(255,255,255,.28)!important;height:4px!important;width:38px!important}
