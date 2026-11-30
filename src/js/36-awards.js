@@ -126,7 +126,7 @@ function viewAwards(head){ head=head||coreHead; if(!awFestShow()) return head("�
     const shown=awShown(cur), myIn=gid&&cur.cats.some(k=>awNoms(k).some(x=>x.gid===gid)), fv=AW_CAT.filter(x=>x.fv).map(x=>x.k);   /* 11/30 投票期間三場的粉絲投票項目一起開（年度歌曲在 MELON，但一樣 12/1～12/20 投） */
     const st=awVoting()?`<b>粉絲投票中</b><span>${awMd(c.voteFrom)}～${awMd(c.voteTo-1)}・還有 ${awLeft(c.voteTo-n)}</span>`:shown?`<b>典禮進行中</b><span>${awMd(cur.at)} 20:00 開場</span>`:`<b>典禮倒數 ${awLeft(cur.at-n)}</b><span>${awMd(cur.at)} 20:00 開場</span>`;
     const pre=n<c.voteFrom, tgt=pre?c.voteFrom:awVoting()?c.voteTo:cur.at, tlb=pre?"粉絲投票開始":awVoting()?"粉絲投票截止":"頒獎典禮開始", L0=Math.max(0,tgt-n), cdn=[[Math.floor(L0/864e5),"天"],[Math.floor(L0%864e5/36e5),"時"],[Math.floor(L0%36e5/6e4),"分"]];
-    const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>${cur.n}</h1><p class="aw-hero-p">${awMd(cur.at)} 20:00 頒獎</p>${!shown&&n>=cur.at-36e5?`<button class="aw-enter" data-a="awLiveIn"><span>●</span><b>紅毯直播中・進場</b><i>›</i></button>`:""}${shown?(()=>{ const shE=cur.at+awSecOf(awSteps(cur))*1e3; if(n<shE) return `<button class="aw-enter" data-a="awLiveIn" data-v="${cur.k}"><span>●</span><b>進場看直播</b><i>›</i></button>`;
+    const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>${cur.n}</h1><p class="aw-hero-p">${awMd(cur.at)} 20:00 頒獎</p>${!shown&&n>=cur.at-AW_RC*1e3?`<button class="aw-enter" data-a="awLiveIn"><span>●</span><b>紅毯直播中・進場</b><i>›</i></button>`:""}${shown?(()=>{ const shE=cur.at+awSecOf(awSteps(cur))*1e3; if(n<shE) return `<button class="aw-enter" data-a="awLiveIn" data-v="${cur.k}"><span>●</span><b>進場看直播</b><i>›</i></button>`;
       const C=awCers(), nx=C[C.findIndex(x=>x.k===cur.k)+1], L1=nx?Math.max(0,nx.at-n):0;
       return `<button class="aw-enter" data-a="awShow" data-v="${cur.k}"><span>🎬</span><b>看重播</b><i>›</i></button>${nx?`<p class="aw-cdl" style="margin-top:14px">下一場 ${nx.n}・${awMd(nx.at)} 20:00</p><div class="aw-cdn">${[[Math.floor(L1/864e5),"天"],[Math.floor(L1%864e5/36e5),"時"],[Math.floor(L1%36e5/6e4),"分"]].map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`:""}`; })():`<p class="aw-cdl">${tlb}還有</p><div class="aw-cdn">${cdn.map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`}</section>`;
     const stp=`<div class="aw-steps">${[["粉絲投票",n<c.voteTo,n>=c.voteTo],["等頒獎",n>=c.voteTo&&!shown,shown],["頒獎典禮",shown,false]].map(([t,on,ok],i)=>`<span class="${on?"on":ok?"ok":""}">${ok?"✓":"①②③"[i]} ${t}</span>`).join("")}</div>`;
@@ -156,7 +156,7 @@ function awArtHtml(gid,cer){ const c=awCfg(), sp=awDemo()?(ui.awSp||{}):c.sp, st
   return `<section class="aw-card aw-me"><div class="aw-h"><b>你入圍了 ${mine.length} 項 🎉</b><span>只有你看得到</span></div><p class="aw-how">入圍不代表得獎，得獎名單在典禮上才會揭曉。</p>
     <div class="aw-h sub"><b>得獎感言</b><span>如果得獎，會出現在典禮上</span></div>
     ${mine.map(k=>{ const t=sp[gid+"|"+k]||""; return `<button class="aw-sp" data-a="awSpeech" data-v="${k}"><b>${awCatOf(k).n}</b><small>${t?esc(t.slice(0,40))+(t.length>40?"…":""):"還沒寫"}</small><i>${t?"改":"寫"}</i></button>`; }).join("")}
-    <div class="aw-h sub"><b>紅毯照</b><span>選填・典禮前一小時的紅毯會用；沒放就用專輯封面</span></div>
+    <div class="aw-h sub"><b>紅毯照</b><span>選填・典禮前的紅毯會用；沒放就用專輯封面</span></div>
     <div class="aw-rcup">${upCell("awrc|"+gid,"","3/4")}</div>
     <div class="aw-h sub"><b>年末舞台</b><span>選填・典禮中間播</span></div>
     <button class="aw-sp" data-a="awUp" data-c="${cer.k}"><b>${String(myV||"").startsWith("u:")?"已上傳舞台影片":"上傳舞台影片"}</b><small id="awUpP">${String(myV||"").startsWith("u:")?"典禮上會播這支":"直接從手機選影片"}</small><i>${String(myV||"").startsWith("u:")?"換":"選"}</i></button>
@@ -165,7 +165,7 @@ function awArtHtml(gid,cer){ const c=awCfg(), sp=awDemo()?(ui.awSp||{}):c.sp, st
 /* 得獎名單（典禮後） */
 function awResHtml(cer){ const W=awWinners(), P=awPool(), find=(k,id)=>awList(P,awCatOf(k).kind).find(x=>x.id===id);
   return `<section class="aw-card"><div class="aw-h"><b>得獎名單</b><span>${cer.sn}</span></div>${cer.cats.slice().reverse().map(k=>{ const c=awCatOf(k); return `<div class="aw-rw ${c.ds?"ds":""}"><small>${c.n}${c.ds?"・大賞":""}</small>${(W[k]||[]).map(id=>{ const x=find(k,id); return x?`<span class="aw-n">${awCov4(x)}${awNm(x)}</span>`:""; }).join("")||`<span class="aw-none">從缺</span>`}</div>`; }).join("")}</section>`; }
-function awRehBar(){ if(awReh()){ const c=awCfg(), C=awCers(), n=awT(), d=new Date(n); return `<div class="aw-demo"><b>大賞預演中（只在這支手機，不會傳到雲端）・現在是 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</b><div>${[["投票第 1 天",c.voteFrom+36e5],["投票最後一天",c.voteTo-6*36e5],["投票截止",c.voteTo+36e5],...C.flatMap(x=>[[x.sn+" 紅毯",x.at-30*6e4],[x.sn+" 開場",x.at],[x.sn+" 播完後",x.at+3*36e5]]),["全部結束",C[2].at+864e5+36e5]].sort((p,q)=>p[1]-q[1]).map(([t,at])=>`<button data-a="awRehGo" data-v="${at}">${t}</button>`).join("")}</div><div><button data-a="awRehEnd">結束預演（全部清掉）</button></div></div>`; }
+function awRehBar(){ if(awReh()){ const c=awCfg(), C=awCers(), n=awT(), d=new Date(n); return `<div class="aw-demo"><b>大賞預演中（只在這支手機，不會傳到雲端）・現在是 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</b><div>${[["投票第 1 天",c.voteFrom+36e5],["投票最後一天",c.voteTo-6*36e5],["投票截止",c.voteTo+36e5],...C.flatMap(x=>[[x.sn+" 紅毯",x.at-AW_RC*1e3+3e4],[x.sn+" 開場",x.at],[x.sn+" 播完後",x.at+3*36e5]]),["全部結束",C[2].at+864e5+36e5]].sort((p,q)=>p[1]-q[1]).map(([t,at])=>`<button data-a="awRehGo" data-v="${at}">${t}</button>`).join("")}</div><div><button data-a="awRehEnd">結束預演（全部清掉）</button></div></div>`; }
   if((isAdminAcct()||awTester())&&!sbxOn()) return `<div class="aw-demo"><b>大賞預演</b><p style="margin:4px 0 8px;font-size:12px;opacity:.75">開了之後，這支手機進入試玩模式（不會傳到雲端），可以換成 text 之類的帳號，照真正的流程跑：投票、入圍藝人寫感言、上傳舞台、互評、三場典禮。</p><div><button data-a="awRehOn">開始預演</button></div></div>`; return ""; }
 function awDemoBar(){ const rb=awRehBar(); if(rb) return rb; if(!awDemoOk()||awLive()) return ""; return `<div class="aw-demo"><b>示範（只有你看得到）</b><div>${[["vote","投票期"],["wait","等典禮"],["show","典禮當晚"],["done","三場都結束"]].map(([k,n])=>`<button class="${ui.awDemo===k?"on":""}" data-a="awDemoPh" data-v="${k}">${n}</button>`).join("")}</div><div>${[["","粉絲畫面"],["1","入圍藝人畫面"]].map(([k,n])=>`<button class="${(ui.awDemoA?"1":"")===k?"on":""}" data-a="awDemoA" data-v="${k}">${n}</button>`).join("")}</div></div>`; }
 
@@ -180,14 +180,15 @@ const awEpK=()=>"hc_aw_ep@"+String((session()||{}).email||"").toLowerCase()+"@"+
 const awEpSeen=()=>{ try{ return JSON.parse(localStorage.getItem(awEpK())||"{}")||{}; }catch(e){ return {}; } };
 const awEpMark=id=>{ const o=awEpSeen(); o[id]=Date.now(); try{ localStorage.setItem(awEpK(),JSON.stringify(o)); }catch(e){} };
 const awSecOf=st=>st.reduce((n,x)=>n+(x.d||AW_SEC[x.t]||8),0);
-function awRcSteps(cer){ const gs=[...new Set(cer.cats.flatMap(k=>awNoms(k).map(x=>x.gid)))], n=Math.max(1,gs.length), slot=(3600-20-20)/n, ads=awAds(), st=[{t:"rco",d:20}]; let k=0, l=0;
+function awRcSteps(cer){ const gs=[...new Set(cer.cats.flatMap(k=>awNoms(k).map(x=>x.gid)))], n=Math.max(1,gs.length), slot=(AW_RC-20-20)/n, ads=awAds(), st=[{t:"rco",d:20}]; let k=0, l=0;
   gs.forEach((g,i)=>{ st.push({t:"rcw",g,d:15}); let rest=slot-15; if(ads.length&&i%3===2&&rest>40){ for(let j=0;j<2;j++) st.push({t:"ad",a:ads[(k++)%ads.length],d:15}); rest-=30; }   /* 11/30 每三組到場才進一次廣告（一次兩支），其他時間是紅毯現場 */
     const m=Math.max(1,Math.round(rest/25)); for(let j=0;j<m;j++) st.push({t:"rcl",l:l++,d:rest/m}); }); st.push({t:"rce",d:20}); return st; }
 const awAds=()=>AW_ADS.map((x,i)=>i).filter(i=>AW_ADS[i][0]!=="PRODUCE DAY"||(typeof svVoting==="function"&&(()=>{ try{ return svVoting(); }catch(e){ return false; } })()));   /* 選秀沒在播就不打選秀的廣告 */   /* 11/30 紅毯一小時：藝人一組一組到場，中間插 App 內的廣告；最後一組到場後直接接開場 */
+const AW_RC=600;   /* 11/30 紅毯 10 分鐘（典禮本身十幾分鐘，紅毯不要等太久）：19:50 開始 */
 const AW_ADS=[["TIE","跟喜歡的藝人一對一聊天","TIE 券・SHOP 販售中"],["MEMBERSHIP","加入後演唱會直接擁有官方應援棒","SHOP → Membership"],["ALBUM","年末限定，專輯小卡現在入手","SHOP"],["PRODUCE DAY","國民製作人，今天的票投了嗎？","FEST → 選秀"],["打歌舞台","每週投出你的一位","打歌舞台"]];   /* 演唱會還沒有人開過，先不打廣告 */
 function awNomSteps(){ const st=[{t:"nopen"}]; awCers().forEach(cer=>{ st.push({t:"ncer",ck:cer.k}); cer.cats.forEach(k=>st.push({t:"ncat",k,ck:cer.k})); }); st.push({t:"nend"}); return st; }
 function awEpDue(){ if(awDemo()) return null; const n=awNow();   /* 11/30 只有直播現場（紅毯＋典禮）才全屏；投票、等頒獎都不全屏 */
-  for(const cer of awCers()){ const rc=awRcSteps(cer), sh=awSteps(cer), rcS=cer.at-36e5, shE=cer.at+awSecOf(sh)*1e3;
+  for(const cer of awCers()){ const rc=awRcSteps(cer), sh=awSteps(cer), rcS=cer.at-AW_RC*1e3, shE=cer.at+awSecOf(sh)*1e3;
     if(n>=rcS&&n<cer.at) return {id:"rc_"+cer.k,cer,st:rc,live:1,rc:1,t0:rcS};   /* 紅毯：一小時內一直輪播到場畫面，什麼時候進來都是「現在」那一段 */
     if(n>=cer.at&&n<shE) return {id:"show_"+cer.k,cer,st:sh,live:1,t0:cer.at}; }
   return null; }
@@ -321,10 +322,10 @@ ${C.map(x=>`【${x.n}】\n${x.cats.map(k=>`・${awCatOf(k).n}${awCatOf(k).ds?"�
 
 接下來，得獎者將在三場典禮上揭曉。首先登場的是 ${awDt(C[0].at)}晚上 8 點的「${C[0].n}」，將頒發${C[0].cats.map(k=>`「${awCatOf(k).n}」`).join("、")}；${C.slice(1).map(x=>`${awDt(x.at)}的「${x.n}」將頒發${x.cats.map(k=>`「${awCatOf(k).n}」`).join("、")}`).join("；")}。
 
-每場典禮開場前一小時都會進行紅毯直播，入圍藝人將一組一組抵達現場。典禮為直播形式，錯過直播的粉絲可以在典禮結束後觀看重播。`)) return;
+每場典禮開場前 10 分鐘都會進行紅毯直播，入圍藝人將一組一組抵達現場。典禮為直播形式，錯過直播的粉絲可以在典禮結束後觀看重播。`)) return;
   for(const cer of C){ const sh=awSteps(cer), shE=cer.at+awSecOf(sh)*1e3, gs=[...new Set(cer.cats.flatMap(k=>awNoms(k).map(x=>x.name)))], H=awHosts(cer.k);
-    if(n>=cer.at-36e5&&n<shE&&awNews("rc_"+cer.k,`「${cer.n}」紅毯直播開始！${gs.slice(0,3).join("、")}等入圍藝人陸續抵達`,
-`「${y} ${cer.n}」的紅毯直播在今晚 7 點準時開始。今年的主持人由 ${H.join("、")} 擔任，入圍藝人 ${gs.join("、")} 將在典禮開始前陸續走上紅毯。
+    if(n>=cer.at-AW_RC*1e3&&n<shE&&awNews("rc_"+cer.k,`「${cer.n}」紅毯直播開始！${gs.slice(0,3).join("、")}等入圍藝人陸續抵達`,
+`「${y} ${cer.n}」的紅毯直播在今晚 7 點 50 分準時開始。今年的主持人由 ${H.join("、")} 擔任，入圍藝人 ${gs.join("、")} 將在典禮開始前陸續走上紅毯。
 
 紅毯開始後，現場就湧入大批粉絲，每當有藝人抵達，尖叫聲幾乎蓋過了現場的音樂。藝人們也紛紛停下腳步，向守候已久的粉絲揮手致意。
 
