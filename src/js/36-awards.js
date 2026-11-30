@@ -12,9 +12,9 @@
    ========================================================= */
 const AWK="daisuki_awards", AWV="daisuki_aw_votes";
 const AW_CAT=[
-  {k:"new",n:"新人賞",en:"BEST NEW ARTIST",kind:"act",w:{j:.4,m:.3,a:.3},nw:1},
+  {k:"new",n:"新人賞",en:"BEST NEW ARTIST",kind:"act",w:{j:.35,m:.25,a:.25,f:.15},nw:1},
   {k:"fan",n:"年度粉絲票選",en:"FANS' CHOICE OF THE YEAR",kind:"act",w:{f:1},ds:1,fv:1},
-  {k:"art",n:"年度藝人",en:"ARTIST OF THE YEAR",kind:"act",w:{j:.4,m:.3,a:.3},ds:1},
+  {k:"art",n:"年度藝人",en:"ARTIST OF THE YEAR",kind:"act",w:{j:.35,m:.25,a:.25,f:.15},ds:1},
   {k:"bon",n:"本賞 TOP 3",en:"TOP 3",kind:"act",w:{m:.6,f:.2,j:.2},top:3},
   {k:"song",n:"年度歌曲",en:"SONG OF THE YEAR",kind:"song",w:{m:.6,f:.2,j:.2},ds:1,fv:1},
   {k:"abon",n:"唱片本賞",en:"ALBUM BONSANG",kind:"alb",w:{a:.6,j:.4},top:3},
@@ -301,7 +301,7 @@ function awNewsTick(){ if(awDemo()||(!isAdminAcct()&&!awReh())) return; const c=
 各獎項入圍名單如下：
 ${C.map(x=>`【${x.n}】\n${x.cats.map(k=>`・${awCatOf(k).n}${awCatOf(k).ds?"（大賞）":""}：${nomTx(k)}`).join("\n")}`).join("\n\n")}
 
-粉絲投票從今天起到 ${awDt(c.voteTo-1)}晚上 11 點 59 分為止，開放「年度粉絲票選」與「年度歌曲」兩個項目，每人每天每個項目可以投 1 票。主辦單位也提醒，「年度粉絲票選」完全由粉絲的票數決定，「本賞」與「年度歌曲」也會參考粉絲投票，其他獎項則綜合評審、打歌成績與專輯銷量評選。
+粉絲投票從今天起到 ${awDt(c.voteTo-1)}晚上 11 點 59 分為止，開放「年度粉絲票選」與「年度歌曲」兩個項目，每人每天每個項目可以投 1 票。主辦單位也提醒，「年度粉絲票選」完全由粉絲的票數決定，「新人賞」、「年度藝人」、「本賞」與「年度歌曲」也都會參考粉絲投票，專輯類獎項則以評審與專輯銷量評選。
 
 今年究竟會由誰抱走代表一整年榮耀的大賞？答案將在三場典禮的舞台上一一揭曉。`)) return;
   if(n>=c.voteFrom+10*864e5){ const fan=awList(P,"act").map(x=>({x,v:awFanCount("fan",x.gid)})).sort((a,b)=>b.v-a.v), tot=fan.reduce((a,b)=>a+b.v,0);
