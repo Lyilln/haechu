@@ -361,3 +361,4 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .awrp-v{z-index:0}.awrp-x{z-index:10}
 .aws2 .aws-ad{box-sizing:border-box;width:auto;align-self:stretch;margin:0}.aws-rcw{text-align:center;margin:10px 0 0;font-size:13px;opacity:.7}
 .aw-vt{display:block;width:100%;min-width:0}.aw-vt .aw-cv{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:14px!important}.aw-vt .aw-cv>*{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+.aw-vg.sw{-webkit-animation:none!important;animation:none!important}.aw-vg.sw .aw-vt{-webkit-animation:awSwO .25s ease both;animation:awSwO .25s ease both}@-webkit-keyframes awSwO{from{opacity:0}to{opacity:1}}@keyframes awSwO{from{opacity:0}to{opacity:1}}
