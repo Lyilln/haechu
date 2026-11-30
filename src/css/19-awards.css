@@ -360,3 +360,4 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .awrp-c.on{color:#ff6fa8}.awrp-c.on i,.awrp-c.on em{opacity:1}
 .awrp-v{z-index:0}.awrp-x{z-index:10}
 .aws2 .aws-ad{box-sizing:border-box;width:auto;align-self:stretch;margin:0}.aws-rcw{text-align:center;margin:10px 0 0;font-size:13px;opacity:.7}
+.aw-vt{display:block;width:100%;min-width:0}.aw-vt .aw-cv{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:14px!important}.aw-vt .aw-cv>*{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
