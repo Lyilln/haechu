@@ -363,7 +363,7 @@ function tourCheck(){ if(ui.noTour||ui.coach||layer.innerHTML||document.getEleme
   ui.coach={kind:"tour",key:k,steps,i:0}; coachShow(); }
 
 /* ===== 新手教學：每一端一次教完（不用每個分頁各跳一次） ===== */
-const TOUR_LBL={ops:"營運",artist:"藝人",home:"LOVE",live:"直播",whisper:"TIE",core:"FEST",shop:"SHOP",sns:"SNS",me:"ME",foc:"FOC",content:"內容",people:"人員",chat:"TIE 聊天室",grp:"社群",write:"撰寫貼文",reports:"內容",posts:"內容",announce:"內容",shopadm:"商店",artist:"藝人",ops:"營運"};
+const TOUR_LBL={ops:"營運",artist:"藝人",home:"LOVE",live:"直播",whisper:"TIE",core:"FEST",shop:"SHOP",sns:"SNS",me:"ME",foc:"FOC",content:"內容",people:"人員",chat:"TIE 聊天室",grp:"社群",write:"撰寫貼文",reports:"內容",posts:"內容",announce:"內容",shopadm:"商店"};
 /* 11/11 改：一個分頁裡的東西全部教完才換下一個。
    有入口的地方（例如 FEST 的每一格）：先指那一格 → 馬上進去教那一頁 → 回來指下一格（照畫面上的順序，不會跳來跳去） */
 const TOUR_SUB={
