@@ -65,7 +65,9 @@ function awPool(){ if(awDemo()) return awDemoPool(); const y=awYear(), from=+new
     albs:albs.map(a=>({id:a.id,gid:a.gid,name:a.title||"",art:(groupOf(a.gid)||{}).name||"",a:awAlbN(a.gid,a.title,from)}))};
   return awAddNpc(P,y); }
 function awAddNpc(P,y){ const ms=P.acts.map(x=>x.m).sort((a,b)=>a-b), base=Math.max(300,ms.length?ms[Math.floor(ms.length/2)]:300), amax=Math.max(10,...P.acts.map(x=>x.a));
-  awNpcs(y,base,amax).forEach(o=>{ const g="npc:"+o.n; P.acts.push({id:g,gid:g,name:o.n,m:o.m,a:o.a,nw:o.nw,npc:1,ttl:o.t}); P.songs.push({id:"npcs:"+o.n,gid:g,name:o.t,art:o.n,m:o.m,npc:1}); P.albs.push({id:"npca:"+o.n,gid:g,name:o.al,art:o.n,a:o.a,npc:1,ttl:o.t}); });
+  /* 11/30 她選 B：公平比分數，但虛擬歌手的成績壓在真人最高分以下（打歌成績、歌、專輯銷量都一樣），不會被「配」得比真人高 */
+  const capM=Math.max(0,...P.acts.map(x=>x.m||0))*.95, capS=Math.max(0,...P.songs.map(x=>x.m||0))*.95, capA=Math.max(0,...P.acts.map(x=>x.a||0),...P.albs.map(x=>x.a||0))*.95;
+  awNpcs(y,base,amax).map(o=>({...o,m:Math.min(o.m,capM),ms:Math.min(o.m,capS),a:Math.min(o.a,capA)})).forEach(o=>{ const g="npc:"+o.n; P.acts.push({id:g,gid:g,name:o.n,m:o.m,a:o.a,nw:o.nw,npc:1,ttl:o.t}); P.songs.push({id:"npcs:"+o.n,gid:g,name:o.t,art:o.n,m:o.ms,npc:1}); P.albs.push({id:"npca:"+o.n,gid:g,name:o.al,art:o.n,a:o.a,npc:1,ttl:o.t}); });
   return P; }
 function awDemoPool(){ if(ui.awDP) return ui.awDP; const names=(typeof GROUPS!=="undefined"?GROUPS:[]).filter(g=>g&&g.name&&g.id!=="tdm_g").slice(0,5).map(g=>[g.id,g.name]);
   const L=names.length>=3?names:[["dA","HUSSEY"],["dB","veres"],["dC","Yonni"],["dD","TW-IN"]], h=x=>strHash("aw"+x);
