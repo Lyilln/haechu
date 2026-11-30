@@ -301,3 +301,13 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aws-wn{white-space:nowrap;font-size:min(36px,9.5vw)}.aws-win.multi .aws-wn{font-size:13px;letter-spacing:0}
 .aws-win.multi .aws-wc{min-width:0}.aws-win.multi .aws-wc p{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .aws-cam b{top:8px;bottom:auto;font-size:11.5px}.aws-cam{opacity:.5;-webkit-filter:saturate(.5);filter:saturate(.5)}.aws-cam.hot,.aws-cams.all .aws-cam,.aws-cams.n1 .aws-cam{-webkit-filter:none;filter:none}
+/* 11/30 第二輪修正 */
+.aws-on #sbxPill{top:calc(env(safe-area-inset-top) + 14px)!important;bottom:auto!important;left:50%;-webkit-transform:translateX(-50%) scale(.85);transform:translateX(-50%) scale(.85);z-index:400}
+.aw-cdl{margin:0 0 6px;font-size:12px;opacity:.8}
+.aws-cams.n4~*{}.aws-cams{grid-template-columns:repeat(2,1fr)}
+.aws-cams.many{grid-template-columns:repeat(3,1fr);gap:8px}.aws-cams.many .aws-cam b{font-size:10.5px;padding:2px 6px}
+.aw-nl{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible!important}.aw-nl .aw-n{min-width:0}.aw-nl .aw-cv{width:100%!important;height:auto!important;aspect-ratio:1}
+.aw-nl .aw-n b{font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-nl .aw-n small{display:none}
+/* FEST 入口：海報感，不再是小方塊 */
+.aw-fz{padding:16px 18px;min-height:96px;background:#120a1c}.aw-fz-t{display:none}.aw-fz-s b{font-size:20px;font-weight:900;display:block}.aw-fz-s small{font-size:12.5px;opacity:.85}
+.aw-vote .aw-seg{display:flex;gap:6px;margin:10px 0 2px}.aw-vote .aw-seg button{flex:1;border:0;border-radius:999px;padding:9px 0;font:inherit;font-size:13px;font-weight:700;background:var(--s2,#f1eef5);color:var(--mu,#8a8496)}.aw-vote .aw-seg button.on{background:var(--d1);color:#fff}
