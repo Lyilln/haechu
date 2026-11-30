@@ -301,7 +301,7 @@ function awNewsTick(){ if(awDemo()||(!isAdminAcct()&&!awReh())) return; const c=
 各獎項入圍名單如下：
 ${C.map(x=>`【${x.n}】\n${x.cats.map(k=>`・${awCatOf(k).n}${awCatOf(k).ds?"（大賞）":""}：${nomTx(k)}`).join("\n")}`).join("\n\n")}
 
-粉絲投票從今天起到 ${awDt(c.voteTo-1)}晚上 11 點 59 分為止，開放「年度粉絲票選」與「年度歌曲」兩個項目，每人每天每個項目可以投 1 票。主辦單位也提醒，「年度粉絲票選」完全由粉絲的票數決定，其他獎項則會綜合評審、打歌成績、專輯銷量與粉絲投票評選。
+粉絲投票從今天起到 ${awDt(c.voteTo-1)}晚上 11 點 59 分為止，開放「年度粉絲票選」與「年度歌曲」兩個項目，每人每天每個項目可以投 1 票。主辦單位也提醒，「年度粉絲票選」完全由粉絲的票數決定，「本賞」與「年度歌曲」也會參考粉絲投票，其他獎項則綜合評審、打歌成績與專輯銷量評選。
 
 今年究竟會由誰抱走代表一整年榮耀的大賞？答案將在三場典禮的舞台上一一揭曉。`)) return;
   if(n>=c.voteFrom+10*864e5){ const fan=awList(P,"act").map(x=>({x,v:awFanCount("fan",x.gid)})).sort((a,b)=>b.v-a.v), tot=fan.reduce((a,b)=>a+b.v,0);
