@@ -113,12 +113,12 @@ const awCur=n=>awCers().find(x=>(n||awNow())<x.at+864e5)||null;
 function viewAwards(head){ head=head||coreHead; if(!awFestShow()) return head("年末大賞")+`<main class="page"><p class="me-none">年末大賞還沒開始</p></main>`;
   if(!awDemo()&&awDemoOk()&&!awLive()) ui.awDemo="vote";
   const c=awCfg(), C=awCers(), n=awNow(), cur=awCur(n), gid=awMyGid();
-  if(!ui.awSeen){ ui.awSeen=1; setTimeout(()=>{ const ep=awEpDue(); if(ep&&/p=awards|tab=foc/.test(location.hash)) awEpPlay(ep); else awSplash(cur); },30); }   /* 11/30 有該播的節目就先播（粉絲、藝人一樣） */   /* 一點開：滿屏告訴大家現在是哪一場 */
+  if(!ui.awSeen){ ui.awSeen=1; setTimeout(()=>{ const ep=awEpDue(); if(ep&&/p=awards|tab=foc/.test(location.hash)) awEpPlay(ep); },30); }   /* 11/30 有該播的節目就先播（粉絲、藝人一樣） */   /* 一點開：滿屏告訴大家現在是哪一場 */
   if(cur){   /* 還在進行中：只顯示當下這一場 */
     const shown=awShown(cur), myIn=gid&&cur.cats.some(k=>awNoms(k).some(x=>x.gid===gid)), fv=cur.cats.filter(k=>awCatOf(k).fv);
     const st=awVoting()?`<b>粉絲投票中</b><span>${awMd(c.voteFrom)}～${awMd(c.voteTo-1)}・還有 ${awLeft(c.voteTo-n)}</span>`:shown?`<b>典禮進行中</b><span>${awMd(cur.at)} 20:00 開場</span>`:`<b>典禮倒數 ${awLeft(cur.at-n)}</b><span>${awMd(cur.at)} 20:00 開場</span>`;
     const L0=Math.max(0,cur.at-n), cdn=[[Math.floor(L0/864e5),"天"],[Math.floor(L0%864e5/36e5),"時"],[Math.floor(L0%36e5/6e4),"分"]];
-    const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>${cur.n}</h1><p class="aw-hero-p">${awMd(cur.at)} 20:00 頒獎</p>${shown?(()=>{ const shE=cur.at+awSecOf(awSteps(cur))*1e3, left=awEpSeen()["show_"+cur.k]; if(n<shE) return left?`<div class="aw-enter off"><span>🚪</span><b>你已經離開直播現場</b><small>播完後可以看重播</small></div>`:`<button class="aw-enter" data-a="awLiveIn" data-v="${cur.k}"><span>●</span><b>進場看直播</b><i>›</i></button>`;
+    const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>${cur.n}</h1><p class="aw-hero-p">${awMd(cur.at)} 20:00 頒獎</p>${!shown&&n>=cur.at-36e5?`<button class="aw-enter" data-a="awLiveIn"><span>●</span><b>紅毯直播中・進場</b><i>›</i></button>`:""}${shown?(()=>{ const shE=cur.at+awSecOf(awSteps(cur))*1e3; if(n<shE) return `<button class="aw-enter" data-a="awLiveIn" data-v="${cur.k}"><span>●</span><b>進場看直播</b><i>›</i></button>`;
       return `<button class="aw-enter" data-a="awShow" data-v="${cur.k}"><span>🎬</span><b>看重播</b><i>›</i></button>`; })():`<div class="aw-cdn">${cdn.map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`}</section>`;
     const stp=`<div class="aw-steps">${[["粉絲投票",awVoting(),n>=c.voteTo],["等頒獎",!awVoting()&&!shown,shown],["頒獎典禮",shown,false]].map(([t,on,ok],i)=>`<span class="${on?"on":ok?"ok":""}">${ok?"✓":"①②③"[i]} ${t}</span>`).join("")}</div>`;
     return head("年末大賞","awards")+`<main class="page aw aw-c-${cur.k}">${hero}${stp}${shown?awResHtml(cur):""}${awVoting()&&fv.length?(route().role==="artist"?`<details class="aw-card aw-fold"><summary>年度粉絲票選・粉絲投票中</summary>${awVoteHtml(fv)}</details>`:awVoteHtml(fv)):""}${myIn&&!shown?awArtHtml(gid,cur):""}${shown?"":awNomsHtml(cur)}${awDemoBar()}</main>`; }
@@ -175,17 +175,14 @@ const awEpMark=id=>{ const o=awEpSeen(); o[id]=Date.now(); try{ localStorage.set
 const awSecOf=st=>st.reduce((n,x)=>n+(AW_SEC[x.t]||8),0);
 function awRcSteps(cer){ const gs=[...new Set(cer.cats.flatMap(k=>awNoms(k).map(x=>x.gid)))]; return [{t:"rco"},...gs.map(g=>({t:"rcw",g})),{t:"rce"}]; }
 function awNomSteps(){ const st=[{t:"nopen"}]; awCers().forEach(cer=>{ st.push({t:"ncer",ck:cer.k}); cer.cats.forEach(k=>st.push({t:"ncat",k,ck:cer.k})); }); st.push({t:"nend"}); return st; }
-function awEpDue(){ if(awDemo()) return null; const n=awNow(), c=awCfg(), seen=awEpSeen();
+function awEpDue(){ if(awDemo()) return null; const n=awNow();   /* 11/30 只有直播現場（紅毯＋典禮）才全屏；投票、等頒獎都不全屏 */
   for(const cer of awCers()){ const rc=awRcSteps(cer), sh=awSteps(cer), rcS=cer.at-36e5, shE=cer.at+awSecOf(sh)*1e3;
-    if(n>=rcS&&n<cer.at) return seen["rc_"+cer.k]?null:{id:"rc_"+cer.k,cer,st:rc,rc:1};   /* 紅毯：這一小時內進來都從頭看（一組一組到場），可以點著往下 */
-    if(n>=cer.at&&n<shE) return seen["show_"+cer.k]?null:{id:"show_"+cer.k,cer,st:sh,live:1,t0:cer.at}; }
-  if(n>=c.voteFrom&&!seen.nom) return {id:"nom",cer:awCers()[0],st:awNomSteps(),nom:1};
-  const last=awCers().filter(x=>n>=x.at+awSecOf(awSteps(x))*1e3&&n<x.at+3*864e5).pop();
-  if(last&&!seen["show_"+last.k]) return {id:"show_"+last.k,cer:last,st:awSteps(last)};
+    if(n>=rcS&&n<cer.at) return {id:"rc_"+cer.k,cer,st:rc,live:1,loop:1,t0:rcS};   /* 紅毯：一小時內一直輪播到場畫面，什麼時候進來都是「現在」那一段 */
+    if(n>=cer.at&&n<shE) return {id:"show_"+cer.k,cer,st:sh,live:1,t0:cer.at}; }
   return null; }
 /* 跟時鐘走：算出現在播到第幾段、這一段還剩幾秒 */
-function awLivePos(S0){ let e=(awNow()-S0.t0)/1e3; for(let i=0;i<S0.st.length;i++){ const d=AW_SEC[S0.st[i].t]||8; if(e<d) return {i,left:d-e}; e-=d; } return {i:S0.st.length-1,left:0}; }
-function awEpPlay(ep){ awEpMark(ep.id); clearInterval(ui.awCamT); ui.awS={cer:ep.cer,st:ep.st,i:0,live:!!ep.live,t0:ep.t0,ep:ep.id,nom:!!ep.nom,rc:!!ep.rc}; if(ep.live) ui.awS.i=awLivePos(ui.awS).i; awShowDraw(); }
+function awLivePos(S0){ let e=(awNow()-S0.t0)/1e3; if(S0.loop) e=e%Math.max(1,awSecOf(S0.st)); for(let i=0;i<S0.st.length;i++){ const d=AW_SEC[S0.st[i].t]||8; if(e<d) return {i,left:d-e}; e-=d; } return {i:S0.st.length-1,left:0}; }
+function awEpPlay(ep){ awEpMark(ep.id); clearInterval(ui.awCamT); ui.awS={cer:ep.cer,st:ep.st,i:0,live:!!ep.live,t0:ep.t0,ep:ep.id,loop:!!ep.loop}; if(ep.live) ui.awS.i=awLivePos(ui.awS).i; awShowDraw(); }
 function awShow(k){ const cer=awCers().find(x=>x.k===k); if(!cer) return; ui.awS={cer,i:0,st:awSteps(cer)}; awShowDraw(); }
 const awCams=(L,all)=>`<div class="aws-cams n${Math.min(L.length,4)} ${all?"all":""}">${L.map(x=>`<div class="aws-cam">${awCov4(x)}<b>${esc(x.art||x.name)}</b></div>`).join("")}</div>`;
 const awLetters=t=>`<h2 class="aws-wn">${[...String(t)].map((ch,i)=>`<span style="-webkit-animation-delay:${(.35+i*.07).toFixed(2)}s;animation-delay:${(.35+i*.07).toFixed(2)}s">${ch===" "?"&nbsp;":esc(ch)}</span>`).join("")}</h2>`;
@@ -211,11 +208,11 @@ function awShowDraw(){ const S0=ui.awS; if(!S0) return; const cer=S0.cer, s=S0.s
     else if(s.t==="noms"||s.t==="drum") body=head+(L.length?awCams(L):`<p class="aws-none">今年沒有入圍者，從缺</p>`)+(s.t==="noms"?awSay(pr[0],"入圍的是……"):awSay(pr[1],cat.top?`「${cat.n}」的得主是……`:`${c.y} ${cat.n}，得獎的是……`));
     else if(s.t==="win") body=head+(win.length?`<div class="aws-win ${win.length>1?"multi":""}">${win.map(x=>`<div class="aws-wc">${awCov4(x)}<small>WINNER</small>${awLetters(x.art||x.name)}${x.art?`<p>${esc(x.name)}</p>`:""}</div>`).join("")}</div>${awSay(pr[0],`恭喜 ${win.map(x=>esc(x.art||x.name)).join("、")}！`)}${win.filter(x=>!x.npc).map(x=>{ const t=sp[x.gid+"|"+s.k]; return `<div class="aws-sp"><small>得獎感言・${esc(x.art||x.name)}</small><p>${t?esc(t):awDemo()?"（入圍藝人事先寫好的得獎感言會出現在這裡）":"謝謝一直支持我們的粉絲！這個獎是大家一起拿到的！"}</p></div>`; }).join("")}`:`<p class="aws-none">從缺</p>`); }
   const ck=s.ck||cer.k, last=S0.i>=S0.st.length-1;
-  setLayer(`<div class="aws aws2 aw-c-${ck} ${s.t==="win"?"lit":""}" data-a="awNext"><div class="aws-beams"><i></i><i></i><i></i></div><span class="aws-live ${S0.live||S0.rc?"":"re"}">${S0.live||S0.rc?"● LIVE":S0.nom?"特輯":"重播"}</span><div class="aws-in">${body}</div>${S0.live?"":!last&&s.t!=="drum"?`<p class="aws-tap">點一下繼續</p>`:""}</div>`);
+  setLayer(`<div class="aws aws2 aw-c-${ck} ${s.t==="win"?"lit":""}" data-a="awNext"><div class="aws-beams"><i></i><i></i><i></i></div><span class="aws-live ${S0.live?"":"re"}">${S0.live?"":""}${S0.live?"● LIVE":"重播"}</span>${S0.live?`<button class="aws-x" data-a="awShowX" aria-label="離場">✕</button>`:""}<div class="aws-in">${body}</div>${S0.live?"":!last&&s.t!=="drum"?`<p class="aws-tap">點一下繼續</p>`:""}</div>`);
   { const root=layer.querySelector(".aws"), lt=document.createElement("div"); lt.className="aws-lt"; root.querySelectorAll(".aws-in .aws-say,.aws-in .aws-sp").forEach(e=>lt.appendChild(e)); if(lt.children.length) root.appendChild(lt); }   /* 11/30 主持人的話＝畫面下面的字幕條 */
   clearInterval(ui.awCamT); { const cams=[...layer.querySelectorAll(".aws-cams:not(.all) .aws-cam")]; if(cams.length>1){ let i=0; const tick=()=>{ cams.forEach(c=>c.classList.remove("hot")); cams[i%cams.length].classList.add("hot"); i+=1+Math.floor(Math.random()*(cams.length-1)); }; tick(); ui.awCamT=setInterval(()=>{ if(!document.body.contains(cams[0])) return clearInterval(ui.awCamT); tick(); },s.t==="drum"?320:1100); } }   /* 鏡頭在入圍者之間跳 */
   layer.querySelectorAll("video[data-awmid]").forEach(async el=>{ try{ const u=el.dataset.awmid&&await mediaSrc(el.dataset.awmid); if(u) el.src=u; }catch(e){} });
-  clearTimeout(ui.awT); if(S0.live){ const p=awLivePos(S0); ui.awT=setTimeout(()=>{ if(ui.awS!==S0) return; const q=awLivePos(S0); if(q.i!==S0.i){ S0.i=q.i; awShowDraw(); } else if(q.left<=0){ S0.live=0; awShowDraw(); } else { S0.i=Math.min(S0.st.length-1,S0.i+1); awShowDraw(); } },Math.max(300,p.left*1e3)); }
+  clearTimeout(ui.awT); if(S0.live){ const p=awLivePos(S0); ui.awT=setTimeout(()=>{ if(ui.awS!==S0) return; if(S0.loop&&awNow()>=S0.cer.at){ const ep=awEpDue(); if(ep) return awEpPlay(ep); } const q=awLivePos(S0); if(q.i!==S0.i){ S0.i=q.i; awShowDraw(); } else if(q.left<=0){ S0.live=0; awShowDraw(); } else { S0.i=Math.min(S0.st.length-1,S0.i+1); awShowDraw(); } },Math.max(300,p.left*1e3)); }
   else if(s.t!=="end"&&s.t!=="nend"&&s.t!=="rce"&&!(s.t==="perf"&&(s.v||s.u))) ui.awT=setTimeout(()=>{ if(ui.awS===S0&&S0.st[S0.i]===s&&S0.i<S0.st.length-1){ S0.i++; awShowDraw(); } },s.t==="drum"?2400:s.t==="win"?6000:4000);   /* 不點也會自己往下走（得獎畫面多停一下讓大家看感言；有影片的舞台等看完自己點） */
   if(s.t==="win"){ try{ sfx("t3"); }catch(e){} setTimeout(()=>{ try{ const cs=getComputedStyle(layer.querySelector(".aws")), a=cs.getPropertyValue("--c1").trim()||"#FFD86B", b=cs.getPropertyValue("--c2").trim()||"#FFFFFF", cat=awCatOf(s.k); confetti(innerWidth/2,innerHeight*.35,{cols:[a,b,"#FFFFFF",a,b]}); if(cat.ds) setTimeout(()=>confetti(innerWidth*.3,innerHeight*.3,{cols:[a,b,"#FFFFFF"]}),450); }catch(e){} },120); } }
 function awSave(fn){ return mkEdit(AWK,o=>{ const n={...(o||{})}; if(n.y!==awYear()){ n.y=awYear(); n.sp={}; n.st={}; n.res={}; } fn(n); return {v:n}; }); }
@@ -234,7 +231,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="awDemoPh"){ ui.awDemo=t.dataset.v; keep(); return; }
   if(a==="awDemoA"){ ui.awDemoA=!!t.dataset.v; keep(); return; }
   if(a==="awShow"){ awShow(t.dataset.v); return; }
-  if(a==="awLiveIn"){ const ep=awEpDue(); if(ep&&ep.live) awEpPlay(ep); else keep(); return; }   /* 11/30 直播中：沒進過場的才能進；離開了就是離開了 */
+  if(a==="awLiveIn"){ const ep=awEpDue(); if(ep&&ep.live) awEpPlay(ep); else keep(); return; }   /* 11/30 直播中：離場後再進來＝回到「現在」播到的地方，不是離開時的畫面 */
   if(a==="awShowX"){ e.preventDefault(); clearTimeout(ui.awT); ui.awS=null; layer.innerHTML=""; return; }
   if(a==="awNext"){ if(e.target.closest("video,.aws-v,.aws-btn")) return; const S0=ui.awS; if(!S0||S0.live) return;   /* 直播中不能往前跳（跟電視一樣） */ const s=S0.st[S0.i]; if(s.t==="drum"||s.t==="end") return; if(S0.i<S0.st.length-1){ S0.i++; awShowDraw(); } return; }
   if(a==="awVote"){ const cat=t.dataset.c, id=t.dataset.v; if(awMyFan(cat)) return; const s=session()||{};
