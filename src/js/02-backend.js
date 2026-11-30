@@ -170,8 +170,9 @@ function sbxStart(){ try{ const bak={}; Object.keys(localStorage).forEach(k=>{ i
 async function sbxOff(){ if(!(HB_ON&&HB.tok)){ toast("要連上網路才能還原，等一下再按結束"); return; }
   toast("試玩結束，正在還原…"); document.getElementById("sbxPill")?.remove();
   try{ const raw=localStorage.getItem("hc_sbx_bak"), bak=JSON.parse(raw||"{}");
-    if(raw) Object.keys(localStorage).forEach(k=>{ if(k==="hc_sbx_bak"||hbSyncable(k)) return; if(!(k in bak)) localStorage.removeItem(k); });   // 試玩時才出現的本機資料：刪掉
-    Object.entries(bak).forEach(([k,v])=>{ try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); }catch(e){}
+    const keepK=k=>k==="daisuki_hb_auth"||k==="daisuki_session";   /* 11/30 登入狀態不還原：試玩中登入憑證會換新，還原成舊的會被登出 */
+    if(raw) Object.keys(localStorage).forEach(k=>{ if(k==="hc_sbx_bak"||hbSyncable(k)||keepK(k)) return; if(!(k in bak)) localStorage.removeItem(k); });   // 試玩時才出現的本機資料：刪掉
+    Object.entries(bak).forEach(([k,v])=>{ if(keepK(k)) return; try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); }catch(e){}
   try{ await hbPullAll({clean:1}); }catch(e){}   // 雲端上的：完全照雲端（試玩時沒有上傳任何東西）
   try{ localStorage.removeItem("hc_sbx_bak"); }catch(e){} location.reload(); }
 function hbMark(k){ try{ if(sbxOn()) return; if(!HB_ON||!(HB.tok||HB.ref)||HB.applying||!hbSyncable(k)) return; HB.dirty.add(k);
