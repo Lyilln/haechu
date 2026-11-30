@@ -326,3 +326,16 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aw-nl{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}.aw-nl .aw-n b{font-size:10px}
 .aw-cat{padding:10px 0}
 .aw-nl{gap:8px 6px!important}.aw-nl .aw-n{border:0!important;background:none!important}.aw-nl .aw-cv{border-radius:10px;overflow:hidden}
+/* 11/30 第四輪 */
+.aws-lt .aws-say>div,.aws-lt .aws-sp{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+.aws-lt .aws-say small,.aws-lt .aws-sp small{display:table;background:#fff!important;color:#111!important;margin:0 0 8px!important}
+.aws-lt{gap:16px;padding-left:22px;padding-right:22px}
+.aw-nl{display:flex!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:10px!important;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}.aw-nl::-webkit-scrollbar{display:none}
+.aw-nl .aw-n{flex:0 0 88px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;border:0!important;outline:0!important;box-shadow:none!important}
+.aw-nl .aw-cv{width:88px!important;height:88px!important;border-radius:12px;overflow:hidden;display:block;border:0!important}.aw-nl .aw-cv>*{width:100%;height:100%;object-fit:cover}
+.aw-nl .aw-n b{font-size:12px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.aws-ad{width:100%;border-radius:22px;padding:34px 24px;background:linear-gradient(150deg,var(--c1),var(--c2));color:#fff;text-align:center;position:relative;box-shadow:0 20px 60px -20px var(--c1)}
+.aws-ad em{position:absolute;top:12px;left:14px;font-style:normal;font-size:10px;font-weight:800;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:4px;letter-spacing:.1em}
+.aws-ad small{display:block;font-size:11px;letter-spacing:.3em;opacity:.85}.aws-ad h2{margin:8px 0 6px;font-size:34px;font-weight:900;letter-spacing:.02em}.aws-ad p{margin:0 0 16px;font-size:15px}.aws-ad b{display:inline-block;background:#fff;color:#111;border-radius:999px;padding:8px 16px;font-size:13px}
+.aws-adn{text-align:center;font-size:12px;opacity:.6;margin:0}
+.aw-nl .aw-n *{border:0!important;box-shadow:none!important;outline:0!important}
