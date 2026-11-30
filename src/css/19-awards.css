@@ -296,3 +296,4 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aws-rc img,.aws-rc .aw-cv{width:72%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:16px;box-shadow:0 0 60px var(--c1)}.aws-rc .aw-cv{aspect-ratio:1}.aws-rc .aw-cv>*{width:100%;height:100%;object-fit:cover}
 .aws-rc b{font-size:28px;font-weight:900;color:#fff}
 .aw-rcup{padding:0 0 8px}.aw-rcup .ap-cell{width:120px;border-radius:12px}
+.aw-enter.off{opacity:.75;flex-direction:column;align-items:flex-start;gap:2px}.aw-enter.off small{font-size:12px;opacity:.8}
