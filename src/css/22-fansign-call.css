@@ -63,7 +63,7 @@
 .dk-keep-fsx .fsx-pose{position:absolute;inset:0;background-size:cover;background-position:50% 22%;-webkit-animation:fsxIn .35s ease;animation:fsxIn .35s ease}
 @-webkit-keyframes fsxIn{from{opacity:0}to{opacity:1}}@keyframes fsxIn{from{opacity:0}to{opacity:1}}
 .dk-keep-fsx .fsx-ears{position:absolute;left:50%;top:4%;width:58%;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
-.dk-keep-fsx .fsx-img.big .fsx-ears{width:46%;top:10%}
+.dk-keep-fsx .fsx-img.big .fsx-ears{width:40%;top:19%}
 @-webkit-keyframes fsxBounce{from{-webkit-transform:translateX(-50%) scale(0)}to{-webkit-transform:translateX(-50%) scale(1)}}@keyframes fsxBounce{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
 .dk-keep-fsx .fsx-fx .fsx-crown{position:absolute;left:50%;top:2%;font-style:normal;font-size:34px;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1);animation:fsxBounce .5s cubic-bezier(.3,1.6,.5,1)}
 .dk-keep-fsx .fsx-img.big .fsx-fx .fsx-crown{font-size:80px;top:8%}

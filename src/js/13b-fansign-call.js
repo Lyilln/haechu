@@ -90,7 +90,7 @@ function fsMvSend(id,mv,req){ const ev=fsGet(id); if(!ev||ev.status!=="live") re
   const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; fsSay(id,ev.slots[i].fk,"artist",`${m[1]} ${m[2]}`,me,{kind:"mv",mv}); }
 /* 切小屏：粉絲看不出來；有機率被發現 → 新聞 */
 function fsSwap(id){ const ev=fsGet(id); if(!ev) return; const on=ui.fsSwap!==id; ui.fsSwap=on?id:null; render();
-  if(!on||ev.demo) return; const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; const cut=ev.cut||(ev.cut={}); if(cut[me]) return;
+  if(!on||ev.demo||ev.id==="fsshow") return; const me=(session()||{}).member, i=fsPairIdx(ev,me); if(i<0) return; const cut=ev.cut||(ev.cut={}); if(cut[me]) return;
   if(Math.random()<.2){ cut[me]=Date.now(); fsSave(ev); try{ fsCutNews(ev,me); }catch(e){} } }
 function fsCutNews(ev,mid){ const nm=artName(mid,"feed"), gn=fsName(ev), d=new Date();
   const title=`${gn} ${nm} 視訊簽售疑似「切小屏」　粉絲錄影曝光引熱議`;

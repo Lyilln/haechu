@@ -257,14 +257,14 @@ function fsSave(ev){ const l=fsAll(), i=l.findIndex(e=>e.id===ev.id); if(i>=0) l
 const fsActiveGroup=gid=>(typeof sbxOn==="function"&&sbxOn())||getMShow().songs.some(s=>s.gid===gid);   /* 12/1 試玩中：任何團都能開簽售（HUSSEY 自己測） */
 const fsMembersOf=gid=>Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===gid&&!MEMBERS[id].official);
 const fsMyName=gid=>{ const sub=fsMembersOf(gid).find(id=>subs()[id]); return sub?tieSet(sub).nickname||ME.name:ME.name; };
-const fsSec=ev=>ev.demo?((fsSlot(ev)||{}).fk===FS_ME?14:3):ev.type==="solo"?FS_SOLO_SEC:FS_ALL_SEC;   /* 示範：別人 3 秒、輪到你每位成員 14 秒 */
+const fsSec=ev=>ev.demo?(fsMyCall(ev)?14:3):ev.type==="solo"?FS_SOLO_SEC:FS_ALL_SEC;   /* 示範：別人 3 秒、輪到你每位成員 14 秒 */
 const fsLeft=ev=>ev.status==="live"?Math.max(0,fsSec(ev)-Math.floor((Date.now()-ev.curStart)/1000)):fsSec(ev);
 const fsColor=ev=>{ const g=groupOf(ev.group); return GRADS[(g?g.g:0)%GRADS.length]; };
 const fsName=ev=>{ const g=groupOf(ev.group); return g?g.name:""; };
 const fsTypeName=ev=>ev.type==="solo"?"個人簽售":"全體簽售";
 /* 12/1 全體簽售改成真的「接力」：每位成員各自一條線，粉絲一個接一個往下傳（成員 k 在第 step 步跟第 step-k 位粉絲通話），
    所以成員聊完一位，下一位粉絲馬上接上；只有等第一位粉絲時才會等。示範（ev.demo）照舊一次只有一組在聊 */
-const fsPipe=ev=>!!ev&&ev.type!=="solo"&&!ev.demo;
+const fsPipe=ev=>!!ev&&ev.type!=="solo";   /* 12/1 示範也一樣是接力 */
 const fsSlot=ev=>fsPipe(ev)?(ev.slots||[])[ev.step||0]:(ev.slots||[])[ev.cur];
 const fsTalking=ev=>{ const s=fsSlot(ev); if(!s) return null; return ev.type==="solo"?s.mid:ev.members[ev.mi||0]; };   // 現在在通話的成員
 const fsMySlots=ev=>(ev.slots||[]).map((s,i)=>({s,i})).filter(x=>x.s.fk===FS_ME);
@@ -334,7 +334,7 @@ function fsTick(){
   let changed=false; fsAll().forEach(ev=>{
     if(ev.status==="open"&&Date.now()>=ev.closeTs){ fsDraw(ev); changed=true; return; }
     if(ev.status!=="live") return;
-    if(ev.demo){ const s0=fsSlot(ev), t0=Date.now()-ev.curStart; if(s0&&s0.fk===FS_ME) fsDemoTalk(ev,t0); if(t0>=fsSec(ev)*1000){ fsNext(ev.id,{wholeFan:!(s0&&s0.fk===FS_ME)}); changed=true; } return; }
+    if(ev.demo){ const c0=fsMyCall(ev), t0=Date.now()-ev.curStart; if(c0) fsDemoTalk(ev,t0,c0.mid); if(t0>=fsSec(ev)*1000){ fsNext(ev.id); changed=true; } return; }
     if(Date.now()-ev.curStart>=fsSec(ev)*1000){ fsNext(ev.id); changed=true; return; }
     const s=fsSlot(ev); if(s&&!(typeof sbxOn==="function"&&sbxOn())&&!s.fk.startsWith("demo:")&&!s.absent&&!(ev.mi>0)&&Date.now()-ev.curStart>20e3&&((ev.seen||{})[s.fk]||0)<ev.curStart){
       if(s.fk===FS_ME) fsNotify(`輪到你的時候沒有進簽售室，這次算缺席了 🥲`,ev.group); fsSkip(ev.id); changed=true; } });
@@ -360,22 +360,23 @@ function fsDemoSig(seed){ const c=document.createElement("canvas"); c.width=300;
 function fsDemoLive(asArtist){
   const now=Date.now(), me=FS_ME, mm=MEMBERS[demoMid()], f=(typeof followed==="function"?followed():[])||[];
   const gid=(mm&&mm.group)||f.find(g=>groupOf(g)&&fsMembersOf(g).length)||(GROUPS.find(g=>fsMembersOf(g.id).length)||{}).id||"lumina", members=fsMembersOf(gid), a=members[0];
-  if(asArtist){   /* 藝人端：直接看簽售台 */
-    const ev={id:"fsshow",group:gid,type:"all",toSign:true,title:"示範全體簽售",startTs:now,closeTs:now-5*864e5,quota:5,specials:2,members,entries:{},names:{},notes:{},status:"live",
-      slots:[{fk:"demo:s1",name:"晴天娃娃",note:"最近練習最開心的是哪一首？",special:true},{fk:"demo:s0",name:"小湯圓",note:"可以幫我寫「加油」嗎？",special:true,toName:"Mallow",greet:["加油 화이팅"]},{fk:"demo:s2",name:"布丁",note:"最喜歡的零食是什麼？"}],
-      wait:{all:[{fk:"demo:s5",name:"果凍",note:""}]},cur:1,mi:0,curStart:now,signed:{},seen:{},chats:{"demo:s0":[{from:"fan",text:"啊啊啊我好緊張",ts:now-6e3}]}};
+  if(asArtist){   /* 藝人端：直接看簽售台（接力：你正在跟 小湯圓 通話） */
+    const k=Math.max(0,members.indexOf(demoMid())), ev={id:"fsshow",group:gid,type:"all",toSign:true,title:"示範全體簽售",startTs:now,closeTs:now-5*864e5,quota:5,specials:2,members,entries:{},names:{},notes:{},status:"live",
+      slots:[{fk:"demo:s1",name:"晴天娃娃",special:true},{fk:"demo:s0",name:"小湯圓",special:true,toName:"Mallow",greet:["加油 화이팅"]},{fk:"demo:s2",name:"布丁"},{fk:"demo:s3",name:"果凍"}],
+      wait:{},cur:0,mi:0,step:k+1,curStart:now,signed:{},seen:{},chats:{"demo:s0":[{from:"fan",text:"啊啊啊我好緊張",ts:now-6e3,mid:demoMid()},{from:"fan",text:"🐰 想看：兔子耳朵",ts:now-2e3,mid:demoMid(),kind:"rq",mv:"ear"}]}};
     fsSave(ev); return ev; }
   /* 粉絲端：從等候室開始走完整個流程（前面 3 位、輪到你、通話、簽名專輯） */
   const ev={id:"fsshow",demo:1,group:gid,type:"all",toSign:true,title:"示範全體簽售",startTs:now,closeTs:now-5*864e5,quota:5,specials:2,members,entries:{},names:{},notes:{},status:"live",
-    slots:[{fk:"demo:s1",name:"晴天娃娃",note:""},{fk:"demo:s2",name:"布丁",note:""},{fk:"demo:s3",name:"月亮汽水",note:""},{fk:me,name:fsMyName(gid),note:"最近練習最開心的是哪一首？",special:true,toName:"Mallow",greet:["加油 화이팅"]},{fk:"demo:s4",name:"果凍",note:""}],
-    wait:{},cur:0,mi:0,curStart:now,signed:{},seen:{[me]:now},chats:{[me]:[]},dt:{}};
+    slots:[{fk:"demo:s1",name:"晴天娃娃"},{fk:"demo:s2",name:"布丁"},{fk:"demo:s3",name:"月亮汽水"},{fk:me,name:fsMyName(gid),special:true,toName:"Mallow",greet:["加油 화이팅"]},{fk:"demo:s4",name:"果凍"}],
+    wait:{},cur:0,mi:0,step:0,curStart:now,signed:{},seen:{[me]:now},chats:{[me]:[]},dt:{}};
   S.set(K.signedAlbums,(S.get(K.signedAlbums,[])||[]).filter(x=>x.ev!=="fsshow")); fsSave(ev); return ev;
 }
 /* 示範通話：成員自己會打招呼、回話、簽名 */
-function fsDemoTalk(ev,t){ const mid=fsTalking(ev), k=(ev.mi||0)+":", d=ev.dt||(ev.dt={}), nm=fsMyName(ev.group), say=(n,ms,txt)=>{ if(t>=ms&&!d[k+n]){ d[k+n]=1; fsSave(ev); fsSay(ev.id,FS_ME,"artist",txt,mid); } };
-  const L=[[`${nm}～你來了！我等你好久了 💜`,`嗨嗨 ${nm}！今天好可愛 🥹`,`${nm} 你好～謝謝你來看我們！`],["最近練習最開心的是這次的主打！你喜歡嗎？","我都有看到你的留言喔，謝謝你 💜","打歌期間要多喝水喔～"]], j=(ev.mi||0)%3;
-  say("a",800,L[0][j]); say("b",5500,L[1][j]);
-  if(t>=8500&&!d[k+"s"]){ d[k+"s"]=1; fsSave(ev); fsSign(ev.id,FS_ME,mid,{sig:fsDemoSig(ev.mi||0),msg:["화이팅!","항상 고마워 💜","사랑해 🫶"][j]}); } }
+function fsDemoTalk(ev,t,mid){ const j=Math.max(0,ev.members.indexOf(mid))%3, k=mid+":", d=ev.dt||(ev.dt={}), nm=fsMyName(ev.group), say=(n,ms,txt,zh,x)=>{ if(t>=ms&&!d[k+n]){ d[k+n]=1; fsSave(ev); fsSay(ev.id,FS_ME,"artist",txt,mid,{...(zh?{zh}:{}),...(x||{})}); } };
+  const A=[[`${nm}～ 와줬구나! 기다렸어 💜`,`${nm}～你來了！我等你好久了 💜`],[`${nm} 안녕! 오늘 너무 귀엽다 🥹`,`嗨 ${nm}！今天好可愛 🥹`],[`${nm} 반가워～ 와줘서 고마워!`,`${nm} 很高興見到你～謝謝你來！`]],
+    B=[["이번 타이틀곡 연습할 때 제일 행복했어! 좋아해?","練這次主打的時候最開心了！你喜歡嗎？"],["네 댓글 다 보고 있어, 고마워 💜","你的留言我都有看，謝謝你 💜"],["활동 기간 동안 물 많이 마셔～","打歌期間要多喝水喔～"]];
+  say("a",800,A[j][0],A[j][1]); say("m",3600,`${fsMvOf(["ear","heart","v"][j])[1]} ${fsMvOf(["ear","heart","v"][j])[2]}`,"",{kind:"mv",mv:["ear","heart","v"][j]}); say("b",6500,B[j][0],B[j][1]);
+  if(t>=9500&&!d[k+"s"]){ d[k+"s"]=1; fsSave(ev); fsSign(ev.id,FS_ME,mid,{sig:fsDemoSig(j),msg:["화이팅!","항상 고마워 💜","사랑해 🫶"][j]}); } }
 /* ---------- 共用畫面 ---------- */
 /* 專輯上的簽名：每位成員一個位置，簽名縮小排開，不會疊在一起；To 簽的場次在簽名下寫「To. 粉絲名字」 */
 const FS_GREETS=["加油 화이팅","天天開心 행복해","保重身體 건강해","謝謝你 고마워","愛你 사랑해","生日快樂 생일 축하해"];
