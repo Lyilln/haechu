@@ -10992,6 +10992,7 @@ function snActTxt(ts){ if(!ts) return ""; const m=(Date.now()-ts)/60000; if(m<5)
 const snAgoS=ts=>{ const m=Math.floor((Date.now()-ts)/60000); return m<60?`${Math.max(1,m)} 分鐘`:m<1440?`${Math.floor(m/60)} 小時`:m<10080?`${Math.floor(m/1440)} 天`:`${Math.floor(m/10080)} 週`; };
 const snMutual=(d,id)=>{ const me=snMeId(); return snFol(d,me).filter(x=>(d.fol[x]||[]).includes(id)).length; };
 /* 推薦卡：跟 IG 一樣大頭貼、共同朋友的小頭像 */
+
 /* =========================================================
    官方帳號（公司、團體）＋還沒開通個人 SNS 的藝人投稿
    ・公司官方帳號：帳號名稱照真實公司；全部自動發（出道／回歸宣傳、MV、一位祝賀、巡演、公告）
@@ -11295,6 +11296,7 @@ document.addEventListener("submit",e=>{ if(e.target.id!=="snStReF") return; e.pr
   dmAppend(snMeId(),e.target.dataset.u,{text:v,story:e.target.dataset.id,ts:Date.now()}); i.value=""; i.blur(); toast("已傳送"); const st=ui.snStory; if(st){ clearTimeout(ui.snStT); ui.snStT=setTimeout(()=>{ if(ui.snStory===st){ st.si++; snShowStory(); } },2500); } });
 /* 私訊傳照片 */
 document.addEventListener("change",async e=>{ if(!(e.target.id==="snDmPic"||(e.target.classList&&e.target.classList.contains("sn-dmpic2")))) return; const f=e.target.files&&e.target.files[0], to=e.target.dataset.id; if(!f||!to) return; try{ const {blob,w,h}=await prepPhoto(f), id="sdm"+Date.now(); await MDB.put(id,blob); dmAppend(snMeId(),to,{text:"",mid:id,w,h,ts:Date.now()}); render(); }catch(err){ toast("這張照片讀不出來"); } });
+
 
 /* =========================================================
    SNS 影片（Reels）＋ 雲端用量 ＋ 把 kv 裡的大圖片搬到 R2
