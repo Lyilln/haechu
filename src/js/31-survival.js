@@ -95,7 +95,9 @@ const svLeftTxt=ms=>{ ms=Math.max(0,ms); const d=Math.floor(ms/864e5), h=Math.fl
 const svDay18=t=>{ const d=new Date(t); d.setHours(18,0,0,0); return d.getTime(); };   /* 同一天的 18:00 */
 const svAt18=t=>{ const d=new Date(t); d.setHours(18,0,0,0); return d.getTime()<t-36e5?d.getTime()+864e5:d.getTime(); };
 /* ---------- 時間到了 → 公布（只在管理員的手機上算，大家看到的才會一樣） ---------- */
-function svTick(){ return svRealDo(svTick0); }
+/* 11/30 雲端的資料還沒讀到之前，選秀一律不准自己動（舊手機拿很久以前存的那一份，會以為還沒開播 → 直接重新開播、把時間改成現在、再蓋回雲端） */
+const svCloudOk=()=>{ try{ if(typeof HB_ON==="undefined"||!HB_ON) return true; if(typeof sbxOn==="function"&&sbxOn()) return true; return !!HB.pulled&&HB.ver[SVS]!=null; }catch(e){ return false; } };
+function svTick(){ if(!svCloudOk()) return; return svRealDo(svTick0); }
 function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(); if(!s||!svAdmOk()||!s.end||Date.now()<s.end) return; svAdvance(false); }catch(e){} }
 /* 等級：任務交件期限一到，管理員的手機自動公布（等級評價→主題曲重新評價） */
 function svOutTick(){ const s=svReal(); if(!s||!svAdmOk()||!svVoting()) return; const d=(Date.now()-svPhT0(s))/864e5, chk=s.outChk||{};
@@ -136,7 +138,18 @@ function svReAir3(){ const s=svReal(); if(!s||svRehOn()||!isAdminAcct()) return;
   S.set(SVS,{...s,ph:"recruit",t0:t0s.recruit||s.t0,t0s,ends,end:A,grade:null,grade0:null,grPub:{},grCen:null,out:[],outChk:{},newsDone:{},at18:1,reair1:1,reair2:1,reair3:1,airAt:A,airN:(s.airN||0)+1}); }
 /* 11/24 20:00 正式開播後，節目新聞照新的時間重發一次（18:30 那批被刪掉了，記號還在所以沒重發） */
 function svNews8(){ const s=svReal(); if(!s||s.news8||!svAdmOk()||svRehOn()||s.ph!=="r1"||!s.airAt||Date.now()<s.airAt) return; S.set(SVS,{...s,newsDone:{},news8:1}); }
-function svGrTick(){ try{ svNews8(); }catch(e){} try{ svReAir3(); }catch(e){} try{ svReAir2(); }catch(e){} try{ svReAir(); }catch(e){} try{ svOutUndo2(); }catch(e){} try{ svOutUndo(); }catch(e){} try{ svAt18Fix(); }catch(e){} try{ svOutTick(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
+/* 11/30 救回：某支手機用很久以前存的舊資料，在 11/30 19:16 把第一輪「重新開播」（時間變成現在、等級被清掉、發了首播新聞）
+   → 時間改回 11/24 原本的時間表、等級照原本的舞台重算（公布時間不變，不會再跳一次）、撤掉那則首播新聞和通知（只做一次） */
+function svFix1130(){ const s=svReal(); if(!s||s.fix1130||svRehOn()||!isAdminAcct()) return; const bad=new Date(2026,10,30,0,0,0,0).getTime(), r1=(s.t0s||{}).r1||s.t0;
+  const old=(s.airAt&&s.airAt<bad)||((s.t0s||{}).recruit&&s.t0s.recruit<bad);   /* 只救 11/24 開播的這一季，之後新開的季不會被動到 */
+  if(s.ph!=="r1"||!r1||r1<bad||!old){ S.set(SVS,{...s,fix1130:1}); return; }
+  const air=s.airAt&&s.airAt<bad?s.airAt:new Date(2026,10,24,20,0,0,0).getTime(), T=svDay18(air), E=T+SV_DUR.r1*864e5;
+  let x={...s,t0:T,t0s:{...(s.t0s||{}),r1:T},end:E,ends:{...(s.ends||{}),r1:E},airAt:air,ann:s.ann,fix1130:1};
+  const P={...(s.grPub||{})}; if(P.lv&&!x.grade){ try{ x=svGrPub(x,"lv"); if(P.th) x=svGrPub(x,"th"); }catch(e){} x={...x,grPub:P}; }
+  try{ const NW=S.get(K.news,[])||[], rm=new Set(NW.filter(n=>n&&n.pd&&(n.ts||0)>=bad&&/首播|登場|騷動/.test(n.title||"")).map(n=>n.id)); if(rm.size){ S.set(K.news,NW.filter(n=>!rm.has(n.id))); const F=S.get(K.feed,[])||[]; S.set(K.feed,F.filter(x=>!(x&&x.newsId&&rm.has(x.newsId)))); } }catch(e){}
+  x.newsDone={...(x.newsDone||{}),air:x.newsDone&&x.newsDone.air||1,big:x.newsDone&&x.newsDone.big||1}; x.news8=1;
+  S.set(SVS,x); }
+function svGrTick(){ try{ svFix1130(); }catch(e){} try{ svNews8(); }catch(e){} try{ svReAir3(); }catch(e){} try{ svReAir2(); }catch(e){} try{ svReAir(); }catch(e){} try{ svOutUndo2(); }catch(e){} try{ svOutUndo(); }catch(e){} try{ svAt18Fix(); }catch(e){} try{ svOutTick(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
 function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
@@ -953,7 +966,7 @@ addEventListener("hashchange",()=>{ if(!/p=survival/.test(location.hash)) ui.svS
 addEventListener("popstate",e=>{ if(ui.svSh&&!(e.state&&e.state.svsh)){ ui.svSh=null; layer.innerHTML=""; } });   /* 節目中按返回＝關掉節目回到選秀頁 */
 
 /* 11/24 管理員的 App 開著就會準時開播（不用等換頁） */
-setInterval(()=>{ try{ if(!isAdminAcct()||document.hidden) return; const s=svReal(); if(s&&s.end&&s.ph!=="done"&&Date.now()>=s.end){ const b=JSON.stringify(s); svTick(); const a2=svReal(); if(a2&&JSON.stringify(a2)!==b&&a2.ph!==s.ph&&!document.querySelector(".sb-moving")) render(); } }catch(e){} },15000);   /* 只有真的換階段才重畫，不會在滑動時一直重畫 */
+setInterval(()=>{ try{ if(!isAdminAcct()||document.hidden||!svCloudOk()) return; const s=svReal(); if(s&&s.end&&s.ph!=="done"&&Date.now()>=s.end){ const b=JSON.stringify(s); svTick(); const a2=svReal(); if(a2&&JSON.stringify(a2)!==b&&a2.ph!==s.ph&&!document.querySelector(".sb-moving")) render(); } }catch(e){} },15000);   /* 只有真的換階段才重畫，不會在滑動時一直重畫 */
 
 /* 交舞台：影片取景（拖曳＝移動，滑桿＝放大） */
 (function(){ let d=null; const ap=()=>{ const f=ui.svU, v=document.querySelector("#svFr video"); if(f&&v) v.setAttribute("style",svFp(f)); };
