@@ -164,7 +164,7 @@ const snN=n=>n?fmtW(n).replace(" 萬","萬"):"";   /* IG 的數字：0 不顯示
 
 /* 標註的人（照 IG）：平常只在照片左下角放一個人像小圖示，點了才在照片上跳出黑色名牌，點名牌去他的個人檔案 */
 /* 11/24 照 IG：外語貼文下面「查看翻譯」，按了內文直接換成中文，按鈕變「查看原文」。虛擬歌手用自帶的翻譯，其他人的外語貼文自動翻 */
-function snCapHtml(p,u){ const by=p.by&&(p.uid==="o:pd"||p.uid==="o:pdg")?snUser(p.by):null, byH=by?`<p class="sn-by">✍️ ${esc(by.name||by.u)}</p>`:""; if(!p.cap) return byH; return snCapHtml0(p,u)+byH; }
+function snCapHtml(p,u){ const by=p.by&&(p.uid==="o:pd"||p.uid==="o:pdg")?snUser(p.by):null; let bn=by?(by.name||by.u):""; if(by){ try{ const em=String(p.by).replace(/^u:/,"").toLowerCase(), e=svEntries().find(x=>String(x.email||"").toLowerCase()===em); if(e&&e.name) bn=e.name; }catch(e){} } const byH=by?`<p class="sn-by">✍️ ${esc(bn)}</p>`:"";   /* 11/30 官方帳號的署名用選秀報名時填的名字，不是帳號暱稱 */ if(!p.cap) return byH; return snCapHtml0(p,u)+byH; }
 function snCapHtml0(p,u){ const k="sn:"+p.id; let z="";
   try{ z=p.npc?(p.capZ&&p.capZ!==p.cap?p.capZ:""):(anyLang(p.cap)?(cmTrGet(k)||(trNeedT(k,p.cap),"")):""); }catch(e){}
   const on=!!z&&!!(ui.nlCapTr&&ui.nlCapTr[p.id]);
