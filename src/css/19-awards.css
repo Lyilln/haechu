@@ -311,3 +311,18 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 /* FEST 入口：海報感，不再是小方塊 */
 .aw-fz{padding:16px 18px;min-height:96px;background:#120a1c}.aw-fz-t{display:none}.aw-fz-s b{font-size:20px;font-weight:900;display:block}.aw-fz-s small{font-size:12.5px;opacity:.85}
 .aw-vote .aw-seg{display:flex;gap:6px;margin:10px 0 2px}.aw-vote .aw-seg button{flex:1;border:0;border-radius:999px;padding:9px 0;font:inherit;font-size:13px;font-weight:700;background:var(--s2,#f1eef5);color:var(--mu,#8a8496)}.aw-vote .aw-seg button.on{background:var(--d1);color:#fff}
+/* 11/30 第三輪：典禮內容置中、不擠在上面；主頁變短 */
+.aws2{justify-content:center;padding-top:calc(env(safe-area-inset-top) + 70px);padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
+.aws2 .aws-in{margin:auto 0;gap:18px}
+.aws2 .aws-cat{align-self:stretch;text-align:center}.aws2 .aws-cat small,.aws2 .aws-cat em{display:block;text-align:center}
+.aws2 .aws-open,.aws2 .aws-pres{text-align:center;align-self:center}
+.aws2 .aws-wc small{opacity:1;color:var(--c2);font-weight:800}
+.aws-cam{-webkit-transition:opacity .35s,box-shadow .35s,-webkit-filter .35s;transition:opacity .35s,box-shadow .35s,filter .35s}
+.aws-cam b{font-size:12.5px}
+.aw-vg{grid-template-columns:repeat(3,1fr);gap:8px}.aw-vt-n b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-vt-n small{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-vt-ck{width:22px;height:22px;top:6px;right:6px;font-size:12px}
+.aw-vg.sw{-webkit-animation:awSw .28s ease both;animation:awSw .28s ease both}
+@-webkit-keyframes awSw{from{opacity:0;-webkit-transform:translateY(6px)}to{opacity:1;-webkit-transform:none}}@keyframes awSw{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.aw-nl{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px}.aw-nl .aw-n b{font-size:10px}
+.aw-cat{padding:10px 0}
+.aw-nl{gap:8px 6px!important}.aw-nl .aw-n{border:0!important;background:none!important}.aw-nl .aw-cv{border-radius:10px;overflow:hidden}
