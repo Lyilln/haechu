@@ -373,3 +373,11 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aw-enter{background:var(--violet)!important;color:#fff!important}
 .aw-nl .aw-n b{color:var(--ink)}
 .aw-ch em,.aw-cat.ds .aw-ch em{background:var(--violet)!important;color:#fff!important}.aw-vt.sel{box-shadow:0 0 0 3px var(--violet);border-radius:14px}
+/* 11/30 投票格：不靠圖片自己的尺寸撐開（iPhone 切換時整格縮成一小團）；選取只框照片，名字變主題色 */
+.aw-vote .aw-vg{display:grid!important;width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px!important}
+.aw-vote .aw-vt{-webkit-appearance:none;appearance:none;display:block!important;width:100%!important;min-width:0;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.aw-vote .aw-vt .aw-cv{position:relative!important;width:100%!important;height:0!important;padding-top:100%!important;aspect-ratio:auto!important;border-radius:14px!important;overflow:hidden!important;outline:0!important}
+.aw-vote .aw-vt .aw-cv>*{position:absolute!important;top:0;left:0;width:100%!important;height:100%!important;object-fit:cover}
+.aw-vote .aw-vt.sel .aw-cv{box-shadow:inset 0 0 0 3px var(--violet)!important}.aw-vote .aw-vt.sel .aw-cv::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 3px var(--violet);pointer-events:none}
+.aw-vote .aw-vt.sel .aw-vt-n b{color:var(--violet)}
+.aw-vote .aw-vt-n{padding:6px 2px 0}
