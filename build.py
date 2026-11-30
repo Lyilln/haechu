@@ -50,9 +50,22 @@ def _cmx(src):
         saved = (t, n); t, n = body, len(body); block(0, media); t, n = saved
     block(0, "")
     return out
-import json as _json
+import json as _json, subprocess, shutil
+# ===== 壓縮（esbuild）：src/ 保持好讀，產生出來的 app.js / app.css / lazy 才壓小；target=safari15 → 不會產生 iPhone 7 看不懂的寫法
+#   第一次跑會自動 npm install；裝不起來就照舊輸出沒壓縮的版本（App 一樣能跑，只是檔案大一點）
+#   python3 build.py --nomin：不壓縮（要對照原始碼找錯時用）
+_ESB = os.path.join(R, "node_modules", ".bin", "esbuild")
+if "--nomin" not in sys.argv and not os.path.exists(_ESB) and shutil.which("npm"):
+    subprocess.run(["npm", "install", "--no-audit", "--no-fund", "--silent"], cwd=R)
+_MIN = "--nomin" not in sys.argv and os.path.exists(_ESB)
+def mini(src, loader):
+    if not _MIN: return src
+    r = subprocess.run([_ESB, "--minify", "--target=safari15", "--charset=utf8", "--log-level=error", "--loader=" + loader], input=src.encode(), capture_output=True)
+    if r.returncode: sys.exit("build 停止：壓縮失敗\n" + r.stderr.decode()[:2000])
+    return r.stdout.decode()
 _cm = _cmx(css)
 js += "\n/* ===== 舊 iPhone（iOS 15）看不懂 color-mix：build.py 自動整理清單，由 cmxPoly() 補上算好的顏色 ===== */\nconst CMX_RULES=" + _json.dumps(_cm, ensure_ascii=False) + ";\n"
+css_raw = css; css = mini(css, "css")
 open(os.path.join(R, "app.css"), "w", encoding="utf-8").write(css)
 # 舊 iPhone（iOS 15）看不懂的寫法：出現就不准產生 app.js（不然整支 App 白畫面）
 _code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
@@ -65,8 +78,9 @@ for _f in sorted(glob.glob(os.path.join(R, "src/lazy/*.js"))):
     _n = os.path.splitext(os.path.basename(_f))[0]; _t = open(_f, encoding="utf-8").read(); _c = re.sub(r"/\*.*?\*/", "", _t, flags=re.S)
     for _bad, _why in [(r"\(\?<[=!]", "正規式的 (?<= / (?<!"), (r"\bstructuredClone\(", "structuredClone"), (r"\.findLast(Index)?\(", ".findLast"), (r"\.to(Sorted|Reversed|Spliced)\(", ".toSorted 之類")]:
         if re.search(_bad, _c): sys.exit(f"build 停止：lazy/{_n}.js 用了 iOS 15 看不懂的 {_why}")
-    open(os.path.join(R, "lazy", _n + ".js"), "w", encoding="utf-8").write(_t); _lz[_n] = f"lazy/{_n}.js?v={h(_t)}"
+    _t = mini(_t, "js"); open(os.path.join(R, "lazy", _n + ".js"), "w", encoding="utf-8").write(_t); _lz[_n] = f"lazy/{_n}.js?v={h(_t)}"
 js += "\nwindow.LAZY=" + _json.dumps(_lz) + ";\n"
+js_raw = js; js = mini(js, "js")
 open(os.path.join(R, "app.js"), "w", encoding="utf-8").write(js)
 build = time.strftime("%Y%m%d%H%M%S", time.gmtime())
 shell = open(os.path.join(R, "src/index.html"), encoding="utf-8").read()
@@ -75,4 +89,4 @@ shell = shell.replace("<head>", f'<head>\n<script>window.HC_BUILD="{build}";</sc
 open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(shell)
 open(os.path.join(R, "version.txt"), "w").write(build + (" quiet" if "--quiet" in sys.argv else "") + "\n")   # --quiet：只改管理員端的東西，不跳「有新版本」，大家下次回到 App 時安靜換新
 # 試玩頁（try/）的樣式和手感是固定複製版，不跟 App 聯動，這裡不碰
-print(f"built {build}: {len(cf)} css → app.css ({len(css)//1024}KB), {len(jf)} js → app.js ({len(js)//1024}KB)")
+print(f"built {build}: {len(cf)} css → app.css ({len(css_raw)//1024}→{len(css)//1024}KB), {len(jf)} js → app.js ({len(js_raw)//1024}→{len(js)//1024}KB)" + ("" if _MIN else "（沒壓縮）"))

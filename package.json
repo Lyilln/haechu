@@ -1,0 +1,6 @@
+{
+  "name": "haechu",
+  "private": true,
+  "description": "只用來壓縮 app.js / app.css（build.py 會自動呼叫）",
+  "devDependencies": { "esbuild": "0.24.2" }
+}
