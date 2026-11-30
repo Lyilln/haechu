@@ -233,7 +233,6 @@ function openTieArtDrawer(mid,still){ const m=MEMBERS[mid], p=tieProf(mid); ui.t
       <div class="ad-name">${artBadge(mid)}<b>${esc(artName(mid,"tie"))}</b></div>
       <div class="ad-list">
         <button class="ad-row" data-a="artNameEd" data-v="tie">${TI.tag}<span>TIE 聊天室名稱</span><em>${esc(artName(mid,"tie"))}</em><i>›</i></button>
-        <button class="ad-row" data-a="artAvEd" data-v="tie">${I.camera}<span>頭貼</span><i>›</i></button>
         <button class="ad-row" data-a="artBioEd" data-v="tie">${TI.star}<span>個人簡介</span><em>${esc(p.bio||"還沒寫")}</em><i>›</i></button>
         <button class="ad-row" data-a="aTieBg">${TI.star}<span>聊天室背景</span><i>›</i></button>
         <button class="ad-row" data-a="tWelcome">${TI.bell}<span>TIE歡迎語</span><i>›</i></button>
