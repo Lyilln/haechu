@@ -362,3 +362,14 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aws2 .aws-ad{box-sizing:border-box;width:auto;align-self:stretch;margin:0}.aws-rcw{text-align:center;margin:10px 0 0;font-size:13px;opacity:.7}
 .aw-vt{display:block;width:100%;min-width:0}.aw-vt .aw-cv{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:14px!important}.aw-vt .aw-cv>*{display:block;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 .aw-vg.sw{-webkit-animation:none!important;animation:none!important}.aw-vg.sw .aw-vt{-webkit-animation:awSwO .25s ease both;animation:awSwO .25s ease both}@-webkit-keyframes awSwO{from{opacity:0}to{opacity:1}}@keyframes awSwO{from{opacity:0}to{opacity:1}}
+/* 11/30 按鈕、選取、步驟一律跟「主題主色」（--violet）和主題的深淺色；典禮配色只用在海報和典禮畫面 */
+.aw-steps span{background:var(--s2);color:var(--ink-3)}.aw-steps .on{background:var(--violet);color:#fff}.aw-steps .ok{color:var(--violet)}
+.aw-vote .aw-seg button{background:var(--s2);color:var(--ink-3)}.aw-vote .aw-seg button.on{background:var(--violet);color:#fff}
+.aw-vt.sel .aw-cv{outline:3px solid var(--violet)!important;outline-offset:-3px}.aw-vt-ck{background:var(--violet)}
+.aw-vcta{background:var(--violet);color:#fff}.aw-vcta.off{background:var(--s2);color:var(--ink-3)}.aw-vcta.done{background:none;color:var(--violet)}
+.aw-vt-n b{color:var(--ink)}.aw-vt-n small{color:var(--ink-3)}
+.aw-rp{background:var(--s2);color:var(--ink)}.aw-rp-tx small span{color:var(--ink-3);opacity:1}
+.aw-rph b{color:var(--ink)}.aw-rph small{color:var(--ink-3);opacity:1}.aw-cdl{color:inherit}
+.aw-enter{background:var(--violet)!important;color:#fff!important}
+.aw-nl .aw-n b{color:var(--ink)}
+.aw-ch em,.aw-cat.ds .aw-ch em{background:var(--violet)!important;color:#fff!important}.aw-vt.sel{box-shadow:0 0 0 3px var(--violet);border-radius:14px}
