@@ -149,7 +149,13 @@ function svFix1130(){ const s=svReal(); if(!s||s.fix1130||svRehOn()||!isAdminAcc
   try{ const NW=S.get(K.news,[])||[], rm=new Set(NW.filter(n=>n&&n.pd&&(n.ts||0)>=bad&&/首播|登場|騷動/.test(n.title||"")).map(n=>n.id)); if(rm.size){ S.set(K.news,NW.filter(n=>!rm.has(n.id))); const F=S.get(K.feed,[])||[]; S.set(K.feed,F.filter(x=>!(x&&x.newsId&&rm.has(x.newsId)))); } }catch(e){}
   x.newsDone={...(x.newsDone||{}),air:x.newsDone&&x.newsDone.air||1,big:x.newsDone&&x.newsDone.big||1}; x.news8=1;
   S.set(SVS,x); }
-function svGrTick(){ try{ svFix1130(); }catch(e){} try{ svNews8(); }catch(e){} try{ svReAir3(); }catch(e){} try{ svReAir2(); }catch(e){} try{ svReAir(); }catch(e){} try{ svOutUndo2(); }catch(e){} try{ svOutUndo(); }catch(e){} try{ svAt18Fix(); }catch(e){} try{ svOutTick(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
+/* 11/30 救回 2：那支舊手機重新開播時，用它自己的舊名單算虛擬練習生人數（以為沒有真人）→ 雲端合併後變成 35 人。
+   改回「真人＋虛擬＝24」，等級照正確人數重算（公布時間不變，不會再跳一次）（只做一次） */
+function svFix1130b(){ const s=svReal(); if(!s||s.fix1130b||svRehOn()||!isAdminAcct()) return; const reals=svEntries().length, want=Math.max(0,SV_N-reals);
+  if(s.ph==="recruit"||s.demo||s.npcN==null||s.npcN===want){ S.set(SVS,{...s,fix1130b:1}); return; }
+  let x={...s,npcN:want,fix1130b:1}; const P={...(s.grPub||{})}; if(P.lv){ try{ x=svGrPub(x,"lv"); if(P.th) x=svGrPub(x,"th"); }catch(e){} x={...x,grPub:P}; }
+  S.set(SVS,x); }
+function svGrTick(){ try{ svFix1130(); }catch(e){} try{ svFix1130b(); }catch(e){} try{ svNews8(); }catch(e){} try{ svReAir3(); }catch(e){} try{ svReAir2(); }catch(e){} try{ svReAir(); }catch(e){} try{ svOutUndo2(); }catch(e){} try{ svOutUndo(); }catch(e){} try{ svAt18Fix(); }catch(e){} try{ svOutTick(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
 function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
