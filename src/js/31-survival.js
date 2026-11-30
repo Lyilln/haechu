@@ -75,7 +75,7 @@ function svScores(ph){ const s=svSeason(); if(!s) return {}; ph=ph||s.ph; const 
   const live=svAlive(ph), reals=all.filter(t=>t.real&&live.has(t.id)), avg=reals.length?reals.reduce((a,t)=>a+(V[t.id]||0)+(B[t.id]||0),0)/reals.length:0, BN=svFull||s.demo?svBenefit(ph,avg):{};
   const t0=(s.t0s||{})[ph]||s.t0||Date.now(), days=Math.max(1,Math.ceil((Math.min(Date.now(),(s.ends||{})[ph]||Date.now())-t0)/864e5));
   const VP=ph==='final'&&!s.demo?(((S.get(SVV,{})||{})[s.id]||{}).pr||{}):{}, BP=ph==='final'&&(svFull||s.demo)?svBenefit('pr',(()=>{ const P=((S.get(SVV,{})||{})[s.id]||{}).pr||{}, n=Object.keys(P).length; return n?Object.values(P).reduce((a,b)=>a+b,0)/n:0; })()):{};   /* 決賽：PR 週的票和加分票一起帶進來 */
-  all.forEach(t=>{ if(!live.has(t.id)) return; out[t.id]=t.real?(V[t.id]||0)+(B[t.id]||0)+(BN[t.id]||0)+(VP[t.id]||0)+(BP[t.id]||0):Math.round(days*(2+svHash(t.id+ph)%6)+avg*(.25+svHash(ph+t.id)%55/100))+(B[t.id]||0); });
+  all.forEach(t=>{ if(!live.has(t.id)) return; out[t.id]=t.real?(V[t.id]||0)+(B[t.id]||0)+(BN[t.id]||0)+(VP[t.id]||0)+(BP[t.id]||0):Math.round(Math.min(days*(2+svHash(t.id+ph)%6),avg)+avg*(.25+svHash(ph+t.id)%55/100))+(B[t.id]||0); });   /* 11/30 每天自己長的票最多到真人平均（跟大賞一樣：不會被配得比真人高） */
   return svFull&&typeof svSnsBonus==="function"?svSnsBonus(s,ph,out):out; }
 /* 這一輪還在比的人 */
 function svAlive(ph){ const s=svSeason(); if(!s) return new Set(); ph=ph||s.ph; const K0=s.keep||{};
