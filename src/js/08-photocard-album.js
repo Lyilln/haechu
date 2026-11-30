@@ -278,7 +278,7 @@ const PCI={};
    ・上傳時同時傳一份到雲端（R2），網址記在共用的 ALBU（照片 key → 網址），大家的手機都讀得到
    ・每次畫面重畫時把雲端網址補進 PCI；自己剛傳的那張先用手機裡的，別人換過的就改用雲端的
    ・以前傳過、只在這支手機裡的：開 App 後自動補傳一次 */
-const ALBU="daisuki_alb_img_u", ALB_K=/^(ph|ib|vc|vb|pc|alc|cbk|alb)\|/;
+const ALBU="daisuki_alb_img_u", ALB_K=/^(ph|ib|vc|vb|pc|alc|cbk|alb|msc)\|/;
 const albMine=()=>{ try{ return JSON.parse(localStorage.getItem("hc_alb_mine")||"{}")||{}; }catch(e){ return {}; } };
 async function albImgUp(key,blob){ if(!ALB_K.test(key)||!HB_ON||!blob) return; try{ const url=await hbImgUrl("alb_"+key.replace(/[^a-z0-9]/gi,"_")+"_"+Date.now().toString(36)+".jpg",blob); if(!url) return;
   const M={...(S.get(ALBU,{})||{})}, old=M[key]; M[key]=url; S.set(ALBU,M); const my=albMine(); my[key]=url; try{ localStorage.setItem("hc_alb_mine",JSON.stringify(my)); }catch(e){} if(old&&old!==url) mediaDel(old); }catch(e){} }

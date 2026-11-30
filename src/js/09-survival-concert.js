@@ -893,7 +893,7 @@ function lockedBody(p,kind){ const m=MEMBERS[p.member];
 function msGate(gid){ setLayer(`<div class="pv-w" data-a="tCloseLayer"><div class="pv-d" role="dialog"><h3>💎 Membership 內容</h3><p>立刻加入官方 Membership，享有特別權益！</p><button class="pv-pri" data-a="msIntro" data-g="${gid}">加入 Membership</button><button class="pv-sec" data-a="tCloseLayer">取消</button></div></div>`,"msgate"); }
 function openMsIntro(gid){ const g=groupOf(gid); if(!g) return;
   setLayer(`<div class="msi" role="dialog" aria-label="Membership"><header><span></span><b>Membership</b><button data-a="msiClose" aria-label="關閉">${XI}</button></header>
-    <div class="msi-b"><section class="msi-p"><div class="msi-card" style="--gt:${gTheme(gid)}"><span class="msi-top"><i>💎</i></span><b>${esc(g.name)}</b><small>${esc(g.name)}<br>OFFICIAL FANCLUB MEMBERSHIP</small></div>
+    <div class="msi-b"><section class="msi-p"><div class="msi-card ${PCI["msc|"+gid]?"has-img":""}" style="--gt:${gTheme(gid)}${PCI["msc|"+gid]?`;background:url(${PCI["msc|"+gid]}) center/cover`:""}"><span class="msi-top"><i>💎</i></span><b>${esc(g.name)}</b><small>${esc(g.name)}<br>OFFICIAL FANCLUB MEMBERSHIP</small></div>
       <h3>💎 ${esc(g.name)}</h3><p>立刻加入官方 Membership，享有特別權益！</p></section>
       <h4>Membership Benefits</h4><ul><li>${esc(g.name)} 會員限定貼文、照片與影片</li><li>官方應援棒（演唱會燈海可以舉起來）</li><li>TIE 暱稱專屬流光、留言 💎 會員徽章</li><li>簽售、演唱會等活動的會員優先資格</li><li>Online Membership Card</li></ul></div>
     <footer><button class="pv-pri" data-a="msJoin" data-g="${gid}">在 SHOP 加入 Membership</button></footer></div>`,"msi"); }
