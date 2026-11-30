@@ -304,7 +304,7 @@ document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList|
     if(cr){ const c=await cropImg(f,cr); t.value=""; if(!c) return; f=c; } }
   if(cell) cell.classList.add("busy");
   try{ const b=await shrinkImg(f, key.startsWith("vc")||key.startsWith("vb")?1400:1000); if(!b) throw 0; await PIMG.put(key,b); if(key.startsWith("cmav|")) cmAvSync(key.slice(5),b); if(key.startsWith("vc|")) await aeCoverAuto(key); else toast("照片上傳好了"); }catch(err){ toast("這張照片讀不出來，換一張試試"); }
-  if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(/^(cm(av|bg)|vth)\|/.test(key)) render(); });
+  if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".ash")) artShopSheet(); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(/^(cm(av|bg)|vth)\|/.test(key)) render(); });
 /* ===== 自由轉：手指往哪拖就往哪轉，放開會順著慣性轉一下；正面、背面都看得到 ===== */
 function spin3d(obj,host,{onTap,auto=false,rx=-6,ry=-18}={}){ let vx=0, vy=0, drag=null, raf=0, alive=true, idle=performance.now();
   const apply=()=>{ obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`; const r=ry*Math.PI/180, q=rx*Math.PI/180; obj.style.setProperty("--ang",(ry*1.5+rx)+"deg"); obj.style.setProperty("--mx",(50+Math.sin(r)*45)+"%"); obj.style.setProperty("--my",(45-Math.sin(q)*45)+"%"); };
@@ -554,6 +554,15 @@ function aeItemHtml(a,it,ex){ const ms=groupArtists(a.gid);
     <div class="ae-row"><span class="ae-lab">卡背設計（這一項整套共用；單張沒傳背面時就用這張）</span>${upCell(`ib|${a.id}|${it.id}`,"",`${it.w}/${it.h}`)}</div></div>`; }
 /* 11/17 藝人（要出道／回歸的人）也能編自己團的專輯、上傳小卡卡面；價格、預購天數只有管理員能改（藝人不能動自己商品的價格） */
 const aeArt=()=>{ const s=session()||{}; return s.role==="artist"&&!isAdminAcct(); };
+/* 11/30 藝人的「我的 SHOP」：專輯・小卡、官方應援棒、Membership 會員卡放在一起（從藝人首頁「編輯個人檔案」旁邊進來） */
+function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; const st=(getSticks()||{})[gid]||{}, mk=PCI["msc|"+gid];
+  const row=(a,ic,t,d,r,miss)=>`<button class="ash-r" data-a="${a}"><i class="ash-ic">${ic}</i><span><b>${t}</b><small>${d}</small></span><em class="${miss?"miss":""}">${r}</em></button>`;
+  setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
+    <p class="ash-tip">放設計圖就好，價格由管理員設定</p>
+    ${row("artAlb","💿","專輯・小卡","封面、小卡卡面、公放卡",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
+    ${row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false)}
+    <div class="ash-r ash-ms"><i class="ash-ic">💳</i><span><b>Membership 會員卡</b><small>橫式卡片，跟信用卡同比例；上傳後 SHOP 和會員卡都換成這張</small></span><em>${mk?"已上傳":""}</em></div>
+    <div class="ash-up">${upCell("msc|"+gid,"",'85.6/54')}</div></div></div>`); }
 function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; ui.albG=gid; const L=getAlbums().filter(a=>a.gid===gid);
   const mc=mcAlb(gid), sh=SHOWS.some(x=>x.id===ui.mcSh)?ui.mcSh:SHOWS[0].id, mce=mc?mc.ex.find(e=>e.show===sh):null, mcp=mce?mce.pool:[];   /* 11/17 公放卡（投票拿到的卡）也由藝人自己上傳：每位成員一款，正面＋背面 */
   setLayer(`<div class="tiei art-alb"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>專輯・小卡</b><span class="sh-sp"></span></header><div class="tiei-body">

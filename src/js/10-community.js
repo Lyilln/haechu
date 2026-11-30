@@ -529,12 +529,7 @@ function viewArtist(tab){
         <button class="list-btn" data-a="aNick">${I.star}Membership 粉絲的愛稱<span class="r">${esc(artistNick(mid)||"還沒設定")}</span></button>
         <button class="list-btn" data-a="thMine">${I.star}申請主題<span class="r">${TH_STORE}</span></button>
         <button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">${I.star}積分收入</button>
-      </section>
-      <div class="section-h">SHOP 商品</div>
-      <section class="card">
-        <button class="list-btn" data-a="artAlb">${I.star}專輯・小卡<span class="r">${mcDone(m.group)?"上傳卡面":`<b class="mc-miss">公放卡還沒放</b>`}</span></button>
-        <button class="list-btn" data-a="focGo" data-v="stick">${I.star}官方應援棒<span class="r">上傳設計圖</span></button>
-        <div class="msc-up"><b>Membership 會員卡</b><small>橫式卡片（跟信用卡一樣的比例），上傳後 SHOP 和會員卡都會換成這張</small>${upCell("msc|"+m.group,"",'85.6/54')}</div>
+        <button class="list-btn" data-a="artShop">${I.star}我的 SHOP<span class="r">${mcDone(m.group)?"專輯・應援棒・會員卡":`<b class="mc-miss">公放卡還沒放</b>`}</span></button>
       </section>
       <div class="section-h">團體</div>
       <section class="card">

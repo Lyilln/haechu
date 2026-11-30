@@ -426,6 +426,8 @@ function clickCm(a,t,e,r){ switch(a){
     case "aeOpen": openAlbumEditor(t.dataset.v); break;
     case "aeClose": ui.aeId=null; layer.innerHTML=""; if(aeArt()) artAlbumsSheet(); render(); break;
     case "artAlb": artAlbumsSheet(); break;
+    case "artShop": artShopSheet(); break;
+    case "artShopStick": layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
     case "mcPv": ui.cvSid=""; ui.itPv=t.dataset.v; openItemView(t.dataset.v); break;
     case "mcShT": { ui.mcSh=t.dataset.v; const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; artAlbumsSheet(); const b=layer.querySelector(".tiei-body"); if(b) b.scrollTop=y; break; }
     case "mcGrantOpen": ui.mcSel=null; mcGrantSheet(); break;
