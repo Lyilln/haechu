@@ -76,16 +76,22 @@ function viewPointsOne(mid){ const since=ptSince(), p=pointsOf(mid,since), m=MEM
 const NOG_HTML=()=>`<div class="t-empty"><span class="t-empty-ico">${I.user}</span><p>還沒有藝人</p><button class="t-pill" data-a="uniGo" data-v="#/admin?tab=roster&p=new">新增藝人</button></div>`;
 /* 帳號：所有帳號都由管理員建立；忘記密碼也由管理員重設 */
 const ROLE_ZH={admin:"管理員",artist:"藝人",fan:"粉絲"};
+/* 11/30 暱稱自動編號：一般粉絲帳號、暱稱是純數字的（管理員編的號）→ 照加入先後 0001 起；自己改過名字的不算、不動 */
+const acNumAccs=()=>Object.entries(ACCOUNTS).filter(([k,a])=>a&&a.role==="fan"&&/^\d{1,5}$/.test(String(a.name||"").trim())).sort((x,y)=>(x[1].cts||9e15)-(y[1].cts||9e15)||x[0].localeCompare(y[0]));
+const acPad=n=>String(n).padStart(4,"0");
+const acNickPlan=()=>acNumAccs().map(([k,a],i)=>({k,o:String(a.name).trim(),n:acPad(i+1)})).filter(x=>x.o!==x.n);
+const acNumNext=()=>acPad(acNumAccs().length+1);
 function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort((a,b)=>(a[1].role==="admin"?0:a[1].role==="artist"?1:2)-(b[1].role==="admin"?0:b[1].role==="artist"?1:2)||acctUser(a[0]).localeCompare(acctUser(b[0])));
   return `<main class="page roster">
     <section class="card studio"><h3>建立帳號</h3>
       <span class="fld-lab">帳號</span><label class="field">${I.user}<input id="acUser" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入文字" value="${esc((ui.acDraft||{}).un||"")}"></label>
+      <span class="fld-lab">密碼</span><label class="field">${I.lock}<input id="acPw" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入文字" value="${esc((ui.acDraft||{}).pw||"")}"></label>
       <span class="fld-lab">本名（只有管理員看得到）</span><label class="field">${I.user}<input id="acReal" maxlength="20" placeholder="輸入文字" value="${esc((ui.acDraft||{}).rn||"")}"></label>
-      <span class="fld-lab">暱稱（大家看到的名字，本人之後可以改）</span><label class="field">${I.heart}<input id="acName" maxlength="20" placeholder="輸入文字" value="${esc((ui.acDraft||{}).nm||"")}"></label>
+      <span class="fld-lab">暱稱（自動編號，本人之後可以改）</span><div class="field" style="opacity:.75">${I.heart}<span style="padding:0 4px">${acNumNext()}</span></div>
       <span class="fld-lab">公司（照填單時選的；沒選就留空＝選秀裡的個人練習生）</span><label class="field"><select id="acCo" class="svco-sel"><option value="">沒有（個人練習生）</option>${SK_COS.map(c=>`<option ${((ui.acDraft||{}).co||"")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
       <span class="fld-lab">等級表（只想當粉絲、不出道的選財富榜）</span><label class="field"><select id="acWl" class="svco-sel"><option value="">練習生</option><option value="1" ${(ui.acDraft||{}).wl?"selected":""}>財富榜（粉絲）</option></select></label>
-      <span class="fld-lab">密碼</span><label class="field">${I.lock}<input id="acPw" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入文字" value="${esc((ui.acDraft||{}).pw||"")}"></label>
       <button class="btn btn-main btn-block" data-a="acCreate" ${ui.acBusy?"disabled":""}>${ui.acBusy?"建立中…":"建立帳號"}</button></section>
+    ${(()=>{ const P=acNickPlan(); return P.length?`<section class="card studio"><h3>暱稱整理</h3><p class="muted" style="font-size:13px;margin:4px 0 10px">管理員編的號碼有 ${P.length} 個重複或跳號。照加入的先後重新編成 0001 起。自己改過名字的人不會動。</p><button class="btn btn-main btn-block" data-a="acNickFix">看要改哪些</button></section>`:""; })()}
     <div class="section-h">全部帳號<span class="muted">${L.length} 個</span>${calPick("ac")}</div>
     ${(()=>{ const L2=calFilter("ac",L,([k,a])=>a.cts||0); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
       /* 11/12：管理員、藝人、粉絲分三塊 */

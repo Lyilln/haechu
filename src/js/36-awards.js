@@ -37,8 +37,8 @@ const awCfg=()=>{ const y=awYear(), v=S.get(AWK,{})||{}, C=awCers(y); return {y,
 const awDemoOk=()=>{ try{ return typeof isHussey==="function"&&isHussey(); }catch(e){ return false; } };
 const awDemo=()=>!!ui.awDemo&&awDemoOk();
 /* 11/30 大賞預演：管理員在這支手機開（試玩模式，什麼都不會傳到雲端），換成 text 之類的帳號跑真正的流程；可以快轉到投票、典禮、結束 */
-/* 11/30 測試帳號 text：不用管理員先開，自己登入就能開預演跑真正的大賞（粉絲端） */
-const awTester=()=>{ try{ const x=session()||{}, em=String(x.email||"").toLowerCase(), a=ACCOUNTS[em]||ACCOUNTS[x.email]||{}; return /^text$/i.test(em)||/^text$/i.test(String(a.name||"")); }catch(e){ return false; } };
+/* 11/30 測試帳號 test：不用管理員先開，自己登入就能開預演跑真正的大賞（粉絲端） */
+const awTester=()=>{ try{ const x=session()||{}, em=String(x.email||"").toLowerCase(), a=ACCOUNTS[em]||ACCOUNTS[x.email]||{}; return /^te[sx]t$/i.test(em)||/^te[sx]t$/i.test(String(a.name||"")); }catch(e){ return false; } };
 const awReh=()=>{ try{ return sbxOn()&&localStorage.getItem("hc_aw_reh")==="1"; }catch(e){ return false; } };
 const awT=()=>Date.now()+(awReh()?(+localStorage.getItem("hc_aw_off")||0):0);
 const awNow=()=>awDemo()?(ui.awDemo==="vote"?awCfg().voteFrom+3*864e5:ui.awDemo==="wait"?awCfg().voteTo+864e5:ui.awDemo==="show"?awCers()[0].at+3600e3:awCers()[2].at+2*864e5):awT();

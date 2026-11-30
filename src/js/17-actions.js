@@ -595,8 +595,8 @@ function clickAdm(a,t,e,r){ switch(a){
     case "appReload": { try{ navSave&&navSave(); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(ui.verNew||Date.now().toString(36))+location.hash); break; }   /* 帶新版本號重新載入，才不會拿到瀏覽器暫存的舊版 */
     case "pushToggle": if(ui.pushOn) pushDisable(); else pushEnable(); break;
     case "maintToggle": { const on=maintOn(); ask(on?"要結束維修，讓大家可以登入嗎？":"要開始維修嗎？除了管理員，大家都不能登入，正在用的人也會被登出。",()=>{ S.set(K.maint,{on:!on,ts:Date.now()}); lsRerender(); toast(on?"維修結束":"維修中"); },{title:on?"結束維修":"開始維修",ok:on?"結束":"開始",danger:!on}); break; }
-    case "acCreate": { const un=(document.getElementById("acUser").value||"").trim(), rn=((document.getElementById("acReal")||{}).value||"").trim(), nm=(document.getElementById("acName").value||"").trim(), pw=(document.getElementById("acPw").value||"").trim(), co=((document.getElementById("acCo")||{}).value||""), wl=!!((document.getElementById("acWl")||{}).value);
-      if(!un||/[\s@\/\\]/.test(un)||un.length>20){ toast("帳號不能有空白、@、/，最多 20 個字"); break; } if(!rn){ toast("請輸入本名"); break; } if(!nm){ toast("請輸入暱稱"); break; } if(nameBlock(nm)||nameBlock(un)) break; if(pw.length<4){ toast("密碼至少要 4 個字"); break; }
+    case "acCreate": { const un=(document.getElementById("acUser").value||"").trim(), rn=((document.getElementById("acReal")||{}).value||"").trim(), nm=acNumNext(), pw=(document.getElementById("acPw").value||"").trim(), co=((document.getElementById("acCo")||{}).value||""), wl=!!((document.getElementById("acWl")||{}).value);
+      if(!un||/[\s@\/\\]/.test(un)||un.length>20){ toast("帳號不能有空白、@、/，最多 20 個字"); break; } if(!rn){ toast("請輸入本名"); break; } if(nameBlock(un)) break; if(pw.length<4){ toast("密碼至少要 4 個字"); break; }
       const key=un.toLowerCase(); if(acctKey(un)){ toast("這個帳號已經有人用了"); break; }
       ui.acBusy=true; ui.acDraft={un,rn,nm,pw,co,wl}; lsRerender();
       const role="fan";   // 只建一般帳號（不再從這裡新增管理員）
@@ -606,6 +606,11 @@ function clickAdm(a,t,e,r){ switch(a){
         else { try{ await hbLoadProfiles(); }catch(e){} }
         await setNote(key,{real_name:rn,pw}); if(co) S.set("daisuki_acc_co",{...(S.get("daisuki_acc_co",{})||{}),[key]:co}); if(wl) S.set(WLK,{...(S.get(WLK,{})||{}),[key]:1}); ui.acDraft=null; render(); toast(`已建立 ${un}`); }); break; }
     
+    case "acNickFix": { const P=acNickPlan(); if(!P.length){ toast("暱稱都是照順序的"); break; }
+      ask(`照加入的先後重新編號（共 ${P.length} 個）：\n\n${P.map(x=>`${acctUser(x.k)}：${x.o} → ${x.n}`).join("\n")}`,async()=>{ let ok=0;
+        for(const x of P){ if(await hbSetProfile(x.k,{name:x.n})){ ACCOUNTS[x.k]={...ACCOUNTS[x.k],name:x.n}; ok++; } }
+        saveRoster(r=>{ r.accounts=r.accounts||{}; P.forEach(x=>{ if(r.accounts[x.k]) r.accounts[x.k].name=x.n; }); });
+        try{ await hbLoadProfiles(); }catch(e){} const bad=P.filter(x=>String((ACCOUNTS[x.k]||{}).name)!==x.n).length; render(); toast(bad?`有 ${bad} 個沒改成功，請再按一次`:`整理好了，改了 ${ok} 個`); },{title:"暱稱整理",ok:"改",danger:false}); break; }
     case "calClr": { const c={...(ui.calF||{})}; delete c[t.dataset.v]; ui.calF=c; const y=scrollY; render(); scrollTo(0,y); break; }
     case "calAll": { ui.calAll={...(ui.calAll||{}),[t.dataset.v]:!(ui.calAll||{})[t.dataset.v]}; const y=scrollY; render(); scrollTo(0,y); break; }
     case "acEdit": { const k=t.dataset.v, a=ACCOUNTS[k]||{}; ui.acFor=k; const pw=knownPw(k)||(a.pw||""), self=k===String((session()||{}).email||"").toLowerCase();

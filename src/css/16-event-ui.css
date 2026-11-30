@@ -575,3 +575,4 @@ html[data-theme="dark"] .fv2-ti,html[data-theme="dark"] .fv2-ti b,html[data-them
 .page.sv2{--bg:#FFFFFF;--s1:#FFFFFF;--s2:#F8F4F6;--s3:#F1EAEE;--ink:#2B2129;--ink-2:#6E5F69;--ink-3:#A0929B;--line:#F1E5EB;color:var(--ink);position:relative}
 .page.sv2:before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;background:var(--bg);z-index:0;pointer-events:none}
 .page.sv2>*:not(.sv6-tabs){position:relative;z-index:1}
+#askLayer .t-modal p{white-space:pre-line;max-height:50vh;overflow:auto}
