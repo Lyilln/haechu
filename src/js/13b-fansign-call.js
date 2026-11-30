@@ -47,7 +47,7 @@ function fsCallView(ev,{desk,i,s,mid}){
     ${desk&&ev.toSign?`<div class="fsx-to">✍️ To. ${esc(fsToOf(s))}${(s.greet||[]).length?"・"+s.greet.map(g=>esc(g)).join("、"):""}</div>`:""}
     <div class="fsx-rqw" id="fsRqC">${desk?fsRqHtml(ev,s.fk,mid,fanName):""}</div>
     <div class="fsx-sub" id="fsSub">${last?`<div class="fsx-ln">${fsSubHtml(ev,last,fanName)}</div>`:`<div class="fsx-ln hint"><span class="t">${desk?"打聲招呼吧 👋":"說聲你好吧 👋"}</span></div>`}</div>
-    <form class="fsx-in" id="fsForm"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="輸入文字" aria-label="輸入訊息"></textarea><button type="submit" aria-label="送出">${TI.send}</button></form>
+    <form class="fsx-in" id="fsForm"><label class="fsx-inb"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="輸入文字" aria-label="輸入訊息"></textarea><button type="submit" id="fsSend" class="fsx-send" aria-label="送出">${TI.send}</button></label></form>
     <nav class="fsx-ctl">
       <button class="fsx-albt" ${desk?`data-a="fsPad" data-v="${ev.id}"`:""} aria-label="簽名專輯"><span class="fsx-albw" id="fsAlbT">${fsAlbum(ev,sign,{sm:true,fan:!desk,to:fsToOf(s)})}</span><small id="fsAlbN">${n}/${need} 簽名</small></button>
       <button class="fsx-c" data-a="${desk?"fsMv":"fsRq"}" data-v="${ev.id}"><i>🐰</i><small>${desk?"動作":"請求動作"}</small></button>
@@ -87,7 +87,7 @@ function viewFsFanRoom(id){
 }
 /* 動作選單（藝人做動作／粉絲請求） */
 function fsMvSheet(id,req){ const me=(session()||{}).member;
-  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet fsx-mvs dk-keep-pop" role="dialog" aria-label="動作"><div class="grab"></div><div class="cs-h"><h3>${req?"想看什麼動作？":"做個動作"}</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
+  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet fsx-mvs dk-keep-pop" role="dialog" aria-label="動作"><div class="cs-h"><h3>${req?"想看什麼動作？":"做個動作"}</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
     ${req?"":`<p class="fsx-mvt">📷 是你上傳過的動作照；其他用濾鏡</p>`}<div class="fsx-mvg">${FS_MV.map(([k,e,n])=>`<button data-a="fsMvPick" data-v="${id}" data-m="${k}" data-r="${req?1:0}"><i>${e}</i><small>${n}${!req&&PCI["fsm|"+me+"|"+k]?" 📷":""}</small></button>`).join("")}</div></div></div>`,"fsmv"); }
 function fsMvSend(id,mv,req){ const ev=fsGet(id); if(!ev||ev.status!=="live") return; const m=fsMvOf(mv); layer.innerHTML="";
   if(req){ const c=fsMyCall(ev); if(!c) return; fsSay(id,FS_ME,"fan",`${m[1]} 想看：${m[2]}`,c.mid,{kind:"rq",mv}); toast(`已經跟 ${artName(c.mid,"feed")} 說了`); return; }
@@ -114,7 +114,7 @@ function fsPhotoSheet(){ const me=(session()||{}).member; if(!me) return;
 const fsShopAlb=gid=>{ try{ const L=getAlbums().filter(a=>a.gid===gid&&(a.vers||[]).length); return L.sort((a,b)=>(b.rel||b.ts||0)-(a.rel||a.ts||0))[0]||null; }catch(e){ return null; } };
 /* 在 SHOP 買這團的專輯：每張＝這團報名中的簽售抽籤機會 +1（個人簽售：加在你報名的成員；從簽售頁買的就加在那位） */
 function fsAlbEntry(gid,qty,mid){ let got=0; fsAll().filter(e=>e.group===gid&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(ev=>{
-    if(ev.type==="solo"){ const ms=mid?[mid]:ev.members.filter(m=>(ev.entries[m]||{})[FS_ME]); ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }
+    if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }
     else { ev.entries[FS_ME]=(ev.entries[FS_ME]||0)+qty; got+=qty; } fsSave(ev); });
   if(got) setTimeout(()=>toast(`🎟️ 簽售抽籤機會 +${got}`),400); }
 /* 即時更新：字幕（往上翻）、專輯、動作、請求 */
@@ -131,3 +131,14 @@ setInterval(()=>{ const room=document.querySelector(".fsx[data-fk]"); if(!room) 
   if(at&&at.dataset.n!==String(ns)){ const grow=at.dataset.n!=null&&ns>+at.dataset.n; at.dataset.n=ns; at.innerHTML=fsAlbum(ev,sg,{sm:true,fan:!desk,to:fsToOf(s)}); const an=document.getElementById("fsAlbN"); if(an) an.textContent=`${ns}/${ev.type==="solo"?1:(ev.members||[]).length} 簽名`;
     if(grow&&!desk){ const b=at.getBoundingClientRect(); try{ confetti(b.left+28,b.top+20); }catch(e){} } }
 },350);
+
+/* 送出鈕跟 TIE 一樣：沒字是淡的、有字變亮 */
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="fsIn"){ const b=document.getElementById("fsSend"); if(b) b.classList.toggle("on",!!e.target.value.trim()); } });
+document.addEventListener("submit",()=>{ setTimeout(()=>{ const b=document.getElementById("fsSend"), i=document.getElementById("fsIn"); if(b&&i) b.classList.toggle("on",!!i.value.trim()); },0); },true);
+/* 個人簽售報名中：買專輯時先選這張要算給哪位成員（一張只算一位） */
+function fsSoloMs(gid){ const set=[]; fsAll().filter(e=>e.group===gid&&e.type==="solo"&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(e=>e.members.forEach(m=>{ if(!set.includes(m)) set.push(m); })); return set; }
+function fsPickMidSheet(pid,ms){ const qty=ui.pQty||1;
+  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet" role="dialog" aria-label="選成員"><div class="cs-h"><h3>要應募誰的簽售？</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
+    <p class="fsx-pk-t">現在有個人簽售在報名。這次買的 ${qty} 張專輯，${qty>1?"每張":""}都算給你選的成員，抽籤機會 +${qty}</p>
+    <div class="fsx-pk">${ms.map(m=>`<button data-a="fsPickMid" data-v="${m}" data-p="${esc(pid)}">${fsMav(m)}<b>${esc(artName(m,"feed"))}</b></button>`).join("")}</div>
+    <button class="btn btn-soft btn-block" data-a="fsPickMid" data-v="" data-p="${esc(pid)}">這次不應募，直接買</button></div></div>`,"fspick"); }

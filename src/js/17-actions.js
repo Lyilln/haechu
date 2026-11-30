@@ -400,7 +400,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "pBuy": { const p=prodBy(t.dataset.v); if(!p) break; const g=groupOf(p.gid); if(isSelfGid(p.gid)){ toast(selfBuyMsg()); break; }
       if(p.kind==="tie"&&p.grp){ ui.prod=null; layer.innerHTML=""; ui.tg={gid:p.gid,n:1,plan:"d30",sel:[]}; tgSheet(); break; }
       if(p.kind==="tie"){ ui.prod=null; layer.innerHTML=""; openBuySheet(p.mid); break; }
-      if(p.kind==="album"){ const r=buyAlbumV(p.aid,p.vid,ui.pQty||1,ui.pStore); if(r.err){ toast(r.err); break; } ui.prod=null; ui.pQty=1; abStart(r,0); break; }
+      if(p.kind==="album"){ const fm=fsSoloMs(p.gid); if(fm.length&&ui.fsBuyMid===undefined){ fsPickMidSheet(p.id,fm); break; } const r=buyAlbumV(p.aid,p.vid,ui.pQty||1,ui.pStore); ui.fsBuyMid=undefined; if(r.err){ toast(r.err); break; } ui.prod=null; ui.pQty=1; abStart(r,0); break; }
       if(p.kind==="ms"){ const pid=ui.prodPlan||MS_PLANS[0].id; if(!buyMS(p.gid,pid)){ toast("積分不夠，先補充積分吧"); break; } toast(`已加入 ${g.name} Membership`); }
       else { const it=MERCH.find(x=>x.k===p.k); if(points()<it.pts){ toast("積分不夠，先補充積分吧"); break; } S.set(K.points,points()-it.pts); recordSale("merch",{gid:p.gid,pts:it.pts,label:`${g.name}・${it.name}`}); const o=S.get(K.owned,{}); o[p.gid]={...(o[p.gid]||{}),[it.k]:Date.now()}; S.set(K.owned,o);
         logSelf("core",null,`你買了 ${g.name} 的${it.name}`); toast(it.k==="stick"?`已擁有 ${g.name} 官方應援棒，演唱會時可以舉起來了 ✨`:`已購買 ${g.name}・${it.name}`); }
@@ -748,7 +748,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsJoin": if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！目前 1 次機會`); } break;
     case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; const al=fsShopAlb(ev.group), v=al&&al.vers[0];
       if(!al){ ask(`買一張 ${esc(fsName(ev))} 專輯（${fmt(MERCH.find(x=>x.k==="album").pts)} 積分），${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
-      ask(`買一張《${esc(al.title)}》${esc(v.name)}（${fmt(v.pts)} 積分）。跟在 SHOP 買的一樣會收進你的專輯、拿到小卡，${mid?esc(artName(mid,"feed"))+" 的":""}簽售抽籤機會也多 1 次。`,()=>{ ui.fsBuyMid=mid||null; const r=buyAlbumV(al.id,v.id,1); ui.fsBuyMid=null; if(r.err){ toast(r.err); return; } abStart(r,0); },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
+      ask(`買一張《${esc(al.title)}》${esc(v.name)}（${fmt(v.pts)} 積分）。跟在 SHOP 買的一樣會收進你的專輯、拿到小卡，${mid?esc(artName(mid,"feed"))+" 的":""}簽售抽籤機會也多 1 次。`,()=>{ ui.fsBuyMid=mid||null; const r=buyAlbumV(al.id,v.id,1); ui.fsBuyMid=undefined; if(r.err){ toast(r.err); return; } abStart(r,0); },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
     case "fsNote": { const ev=fsGet(t.dataset.v); if(!ev) break; const x=(fsMySlots(ev)[0]||{}).s||{}; ui.fsGreet=[...(x.greet||[])];
       tieModal("To 簽資料",`${ev.toSign?`<span class="fs-f-lab">To 簽的名字（只能用韓文或英文，不能有符號）</span><input id="fsToIn" class="a-nick-in" maxlength="12" placeholder="輸入文字" value="${esc(x.toName||"")}">
         <span class="fs-f-lab">想要的祝福語（最多選 2 個，不選就交給成員發揮）</span><span class="fs-greets">${FS_GREETS.map(g=>`<button class="chip ${ui.fsGreet.includes(g)?"on":""}" data-a="fsGreet" data-v="${g}">${g}</button>`).join("")}</span>`:""}
@@ -775,6 +775,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsMv": case "fsRq": fsMvSheet(t.dataset.v,a==="fsRq"); break;
     case "fsMvPick": fsMvSend(t.dataset.v,t.dataset.m,t.dataset.r==="1"); break;
     case "fsSwap": fsSwap(t.dataset.v); break;
+    case "fsPickMid": { ui.fsBuyMid=t.dataset.v||null; const b=document.createElement("button"); b.dataset.a="pBuy"; b.dataset.v=t.dataset.p; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); break; }
     case "fsPhotos": fsPhotoSheet(); break;
     case "fsPen": ui.fsPen=t.dataset.v; layer.querySelectorAll('[data-a="fsPen"]').forEach(b=>b.classList.toggle("on",b===t)); break;
     case "fsPadClear": { if(ui.kp&&ui.kp.alive()) ui.kp.clear(); const cv=document.getElementById("fsCanvas"); if(cv){ cv.getContext("2d").clearRect(0,0,cv.width,cv.height); ui.fsInk=false; } break; }

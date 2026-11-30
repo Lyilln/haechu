@@ -47,10 +47,12 @@
 .dk-keep-fsx .fsx-ln.in{-webkit-transform:rotateX(-75deg) translateY(30px);transform:rotateX(-75deg) translateY(30px);opacity:0}
 .dk-keep-fsx .fsx-ln.out{-webkit-transform:rotateX(75deg) translateY(-30px);transform:rotateX(75deg) translateY(-30px);opacity:0;transition-duration:.4s}
 .dk-keep-fsx .fsx-in{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);display:flex;gap:8px;align-items:center;z-index:3}
-.dk-keep-fsx .fsx-in textarea{flex:1;min-width:0;height:42px;resize:none;border:0;border-radius:21px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:16px;padding:10px 16px;line-height:22px;outline:0}
-.dk-keep-fsx .fsx-in textarea::placeholder{color:rgba(255,255,255,.6)}
-.dk-keep-fsx .fsx-in button{border:0;width:42px;height:42px;border-radius:50%;background:#fff;color:#1d1a24;display:grid;place-items:center;flex:none;padding:0}
-.dk-keep-fsx .fsx-in button svg{width:18px;height:18px}
+.dk-keep-fsx .fsx-inb{flex:1;min-width:0;display:flex;align-items:center;height:44px;border-radius:22px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:0 6px 0 16px}
+.dk-keep-fsx .fsx-inb textarea{flex:1;min-width:0;height:24px;resize:none;border:0;background:none;color:#fff;font:inherit;font-size:16px;padding:0;line-height:24px;outline:0}
+.dk-keep-fsx .fsx-inb textarea::placeholder{color:rgba(255,255,255,.6)}
+.dk-keep-fsx .fsx-send{border:0;background:none!important;width:36px;height:36px;display:grid;place-items:center;flex:none;padding:0;color:rgba(255,255,255,.4);transition:color .15s,transform .15s}
+.dk-keep-fsx .fsx-send.on{color:#fff;transform:scale(1.1)}
+.dk-keep-fsx .fsx-send svg{width:20px;height:20px}
 .dk-keep-fsx .fsx-ctl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:space-around;align-items:flex-start;padding:0 12px;z-index:3}
 .dk-keep-fsx .fsx-c,.dk-keep-fsx .fsx-albt{border:0;background:none;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;width:72px}
 .dk-keep-fsx .fsx-c i{width:56px;height:56px;border-radius:50%;background:#fff;color:#1d1a24;display:grid;place-items:center;font-style:normal;font-size:21px}
@@ -111,3 +113,8 @@
 .dk-keep-fsx .fsx-gb{background:rgba(255,255,255,.14);color:#fff}.dk-keep-fsx .fsx-wb{background:#fff;color:#1d1a24}
 .fs-pad-w.dk-keep-pop .kp-bar button{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;box-shadow:none!important}
 .dk-keep-pop.sheet>.grab{background:rgba(255,255,255,.28)!important;height:4px!important;width:38px!important}
+
+.fsx-pk-t{font-size:13px;color:var(--ink-2);margin:0 0 12px;line-height:1.6}
+.fsx-pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.fsx-pk button{border:1px solid var(--line);background:var(--s1);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);font:inherit}
+.fsx-pk button b{font-size:12.5px}
