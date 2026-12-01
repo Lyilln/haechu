@@ -91,7 +91,7 @@ function viewCafe(mid,emb){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,
   if(fan&&w.open&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
   if(!(ui.cfIn===mid)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;
   return `<main class="page cf cf-inside"><div class="${full}">${cfxIn(c,w,mine,fan)}</div></main>`; }
-const cfxUpRows=up=>up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("");
+const cfxUpRows=up=>up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span class="cf-upt"><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("");
 
 /* ---- 跟簽售一樣的深色玻璃面板 ---- */
 function cfxSheet(title,body){ setLayer(`<div class="scrim cfx-scrim" data-a="cfxClose"><div class="sheet dk-keep-pop cfx-sh" role="dialog" aria-label="${esc(title)}"><h3>${title}</h3>${body}</div></div>`,"cfxsh"); }
