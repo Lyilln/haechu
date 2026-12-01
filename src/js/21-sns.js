@@ -80,10 +80,15 @@ function snSeed(){ return; const d=snDB(); if(d.seeded&&d.seed2) return; if(d.se
   d.dm["f:lulu.goodnight"]=[{from:"f:lulu.goodnight",text:"這張小卡可以跟你換嗎 🥺",ts:now-26*3600e3}];
   d.seeded=true; snSave(d); }
 /* 預設追蹤：只追自己加入社群的那幾團的藝人（藝人帳號：自己團的團員） */
-const snFolDef=()=>{ const s=session()||{}, G=s.role==="artist"&&MEMBERS[s.member]?[MEMBERS[s.member].group]:followed(); return Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official&&G.includes(MEMBERS[id].group)&&"m:"+id!==snMeId()).map(id=>"m:"+id); };
+/* 12/2 粉絲一開始不自動追蹤任何人（之前會把加入的團、或登入時自動加入的全部團的藝人都追蹤起來）；藝人照舊追蹤自己的隊友 */
+const snFolDef=()=>{ const s=session()||{}; if(!(s.role==="artist"&&MEMBERS[s.member])) return []; const G=[MEMBERS[s.member].group]; return Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official&&G.includes(MEMBERS[id].group)&&"m:"+id!==snMeId()).map(id=>"m:"+id); };
 const snFol=(d,uid)=>{ if(!d.fol[uid]){ d.fol[uid]=uid===snMeId()?snFolDef():[]; } return d.fol[uid]; };
 /* 舊版預設是「全部藝人」：沒自己改過的，換成新的預設（只做一次） */
-function snFolFix(d){ const me=snMeId(), k="daisuki_sn_folfix", done=S.get(k,{})||{}; if(done[me]) return; done[me]=1; S.set(k,done); const L=d.fol[me]; if(!L) return;
+/* 12/2 粉絲被自動追蹤了一大堆藝人（追蹤的藝人帳號佔全部藝人 8 成以上）→ 藝人的部分清空；追蹤的一般粉絲帳號、公司帳號保留（每個帳號只做一次） */
+function snFolFix2(d){ try{ const s=session()||{}; if(s.role==="artist") return; const me=snMeId(), k="daisuki_sn_folfix2", done=S.get(k,{})||{}; if(done[me]) return; done[me]=1; S.set(k,done); const L=d.fol[me]; if(!L||!L.length) return;
+  const all=new Set(Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official).map(id=>"m:"+id)), mine=L.filter(x=>all.has(x));
+  if(all.size>=8&&mine.length>=all.size*.8){ d.fol[me]=L.filter(x=>!all.has(x)); snSave(d); } }catch(e){} }
+function snFolFix(d){ snFolFix2(d); const me=snMeId(), k="daisuki_sn_folfix", done=S.get(k,{})||{}; if(done[me]) return; done[me]=1; S.set(k,done); const L=d.fol[me]; if(!L) return;
   const all=Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official).map(id=>"m:"+id); if(L.length===all.length&&all.every(x=>L.includes(x))){ d.fol[me]=snFolDef(); snSave(d); } }
 /* 推薦追蹤：還沒追蹤的藝人，粉絲多的排前面 */
 function snSuggest(d){ const me=snMeId(), fol=snFol(d,me); let dis=[]; try{ dis=JSON.parse(localStorage.getItem("hc_sndis_"+me)||"[]"); }catch(e){} return Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official&&"m:"+id!==me&&!fol.includes("m:"+id)&&!dis.includes("m:"+id)&&!snLockOf(id)).map(id=>"m:"+id).sort((a,b)=>snFollowers(d,b)-snFollowers(d,a)).slice(0,12); }
