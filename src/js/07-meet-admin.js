@@ -390,13 +390,19 @@ function spendLog(nv){ const s=session(); if(!s||s.role!=="fan"||SPEND_SYS||(typ
   const L=S.get(SPEND_K,[])||[]; L.unshift({id:"sp"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),u:em,n:d,w:(typeof ptWhere==="function"?ptWhere():"").replace(/^：/,""),l:ls,ts:Date.now()}); S.set(SPEND_K,L.slice(0,5000)); }
 function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").trim().toLowerCase();
   /* 開始記錄以前的：從購買紀錄補（那時只記得到有買東西的） */
-  const first=L.length?L[L.length-1].ts:Date.now(); (S.get(K.sales,[])||[]).filter(x=>x.ts<first&&x.buyer&&x.buyer!=="me").forEach(x=>L.push({id:x.id,u:x.buyer,n:x.pts,w:"",l:saleLbl?saleLbl(x):x.label,ts:x.ts}));
-  L.sort((a,b)=>b.ts-a.ts); const nm=e=>{ const a=ACCOUNTS[e]||{}; return a.name||a.user||e; };
-  const F=q?L.filter(x=>String(x.u).toLowerCase().includes(q)||String(nm(x.u)).toLowerCase().includes(q)):L;
-  const by={}; F.forEach(x=>{ by[x.u]=(by[x.u]||0)+x.n; }); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8), tot=F.reduce((s,x)=>s+x.n,0);
-  return `<main class="page"><input class="input" id="spQ" placeholder="搜尋帳號" value="${esc(ui.spQ||"")}" style="margin-bottom:12px">
-    <section class="card"><div class="row-between"><b>花掉的積分</b><b>${fmt(tot)}</b></div><p class="muted" style="font-size:12px;margin:4px 0 10px">${F.length} 筆・${Object.keys(by).length} 個帳號</p>
-    ${top.map(([u,n])=>`<button class="list-btn" data-a="spWho" data-v="${esc(u)}"><span>${esc(nm(u))}</span><span class="r">${fmt(n)}</span></button>`).join("")}</section>
-    <div class="section-h">每一筆</div><section class="card">${F.slice(0,300).map(x=>`<div class="me-row"><span class="me-t"><b>${esc(nm(x.u))}・${esc(x.l||x.w||"其他")}</b><small>${x.l&&x.w?esc(x.w)+"・":""}${evWhen(x.ts)}</small></span><span class="me-p">−${fmt(x.n)}</span></div>`).join("")||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
+  const first=L.length?L[L.length-1].ts:Date.now(); (S.get(K.sales,[])||[]).filter(x=>x.ts<first&&x.buyer&&x.buyer!=="me").forEach(x=>L.push({id:x.id,u:x.buyer,n:x.pts,w:"",l:saleLbl(x),ts:x.ts}));
+  L.sort((a,b)=>b.ts-a.ts);
+  /* 12/1 一律顯示本名（沒設本名才顯示帳號） */
+  const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e);
+  const F=q?L.filter(x=>[x.u,acc(x.u),nm(x.u)].some(v=>String(v).toLowerCase().includes(q))):L;
+  const by={}; F.forEach(x=>{ by[x.u]=(by[x.u]||0)+x.n; }); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,q?1:10), tot=F.reduce((s,x)=>s+x.n,0), mx=top.length?top[0][1]:1;
+  const day=ts=>{ const d=new Date(ts); return `${d.getMonth()+1} 月 ${d.getDate()} 日`; }; let last="";
+  const rows=F.slice(0,300).map(x=>{ const d=day(x.ts), h=d!==last?`<p class="sp-day">${d}</p>`:""; last=d; const t=new Date(x.ts);
+    return `${h}<div class="sp-r"><span class="sp-av">${esc((nm(x.u)||"?").slice(0,1))}</span><span class="sp-t"><b>${esc(x.l||x.w||"其他")}</b><small>${esc(nm(x.u))}${nm(x.u)!==acc(x.u)?` <i>@${esc(acc(x.u))}</i>`:""}${x.l&&x.w?"・"+esc(x.w):""}</small></span><span class="sp-n">−${fmt(x.n)}<small>${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</small></span></div>`; }).join("");
+  return `<main class="page sp">
+    <label class="field sp-q">${I.search||""}<input id="spQ" placeholder="搜尋本名或帳號" value="${esc(ui.spQ||"")}">${q?`<button class="sp-x" data-a="spWho" data-v="" aria-label="清除">✕</button>`:""}</label>
+    <section class="sp-hero"><small>${q?esc(top[0]?nm(top[0][0]):"找不到這個人"):"大家花掉的積分"}</small><b>${fmt(tot)}</b><span>${F.length} 筆・${Object.keys(by).length} 個人</span></section>
+    ${q?"":`<div class="section-h">花最多的人</div><section class="card sp-top">${top.map(([u,n],k)=>`<button class="sp-tr" data-a="spWho" data-v="${esc(acc(u))}"><em>${k+1}</em><span class="sp-tn"><b>${esc(nm(u))}</b>${nm(u)!==acc(u)?`<small>@${esc(acc(u))}</small>`:""}<i style="width:${Math.max(4,Math.round(n/mx*100))}%"></i></span><span class="sp-tv">${fmt(n)}</span></button>`).join("")}</section>`}
+    <div class="section-h">每一筆</div><section class="card sp-list">${rows||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="spQ"){ ui.spQ=e.target.value; clearTimeout(ui.spT); ui.spT=setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); const i=document.getElementById("spQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },350); } });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="spWho"]'); if(!t) return; e.stopImmediatePropagation(); ui.spQ=t.dataset.v; render(); window.scrollTo(0,0); },true);
