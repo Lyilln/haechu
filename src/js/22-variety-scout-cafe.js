@@ -524,7 +524,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "cfSign": cfSignPad(mid); break;
     case "cfPadClr": { const cv=document.getElementById("cfPad"); if(cv) cv.getContext("2d").clearRect(0,0,cv.width,cv.height); break; }
     case "cfPadOk": { const cv=document.getElementById("cfPad"); if(!cv) break; if(cv._n&&cv._n()<3){ toast("先簽個名吧"); break; } const id="cfs"+Date.now().toString(36), b=b64Blob(cv.toDataURL("image/png")); MDB.put(id,b); const c=cfCur(mid); c.art.sig=id; cfArrive(c); cfPut(c); layer.innerHTML=""; rr(); toast("簽好了"); break; }
-    case "cfVoice": { mediaSrc(mid).then(u=>{ if(!u){ toast("語音讀不到"); return; } const au=new Audio(u); au.play().catch(()=>toast("播放失敗")); }); break; }
+    case "cfVoice": { playVoice(mid); break; }
   } });
 /* 藝人第一次在這間店做任何事 → 算「到店」，通知追蹤這團的粉絲 */
 function cfArrive(c){ if(c.art.at) return; c.art.at=Date.now(); if(c.demo) return; try{ const m=MEMBERS[c.mid]; feedPush({kind:"system",member:c.mid,group:m.group,text:`🎂 ${m.name} 到生日咖啡廳了！快去看看留下了什麼`},"g:"+m.group);

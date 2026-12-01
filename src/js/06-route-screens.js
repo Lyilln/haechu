@@ -198,14 +198,25 @@ const VP={a:null,mid:null};
 const VPLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l12-7.4c.6-.4.6-1.3 0-1.7l-12-7.4C7.9 3.3 7 3.8 7 4.6z"/></svg>';
 const VPAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg>';
 const fmtDur2=s=>{ s=Math.max(0,Math.round(s||0)); return pad(Math.floor(s/60))+":"+pad(s%60); };
-function vpUI(){ document.querySelectorAll(".t-vc").forEach(v=>{ const on=v.dataset.vid===VP.mid&&VP.a&&!VP.a.paused; const b=v.querySelector(".t-vplay"); if(b) b.innerHTML=on?VPAUSE:VPLAY; v.classList.toggle("playing",!!on);
-  const bars=v.querySelectorAll(".t-wave i"), p=v.dataset.vid===VP.mid&&VP.a&&VP.a.duration?VP.a.currentTime/VP.a.duration:0; bars.forEach((x,i)=>x.classList.toggle("on",i/bars.length<p)); }); }
+function vpUI(){ document.querySelectorAll(".t-vc,.vp-w").forEach(v=>{ const on=v.dataset.vid===VP.mid&&VP.a&&!VP.a.paused; const b=v.querySelector(".t-vplay"); if(b) b.innerHTML=on?VPAUSE:VPLAY; v.classList.toggle("playing",!!on);
+  const bars=v.querySelectorAll(".t-wave i"), p=v.dataset.vid===VP.mid&&VP.a&&VP.a.duration?VP.a.currentTime/VP.a.duration:0; bars.forEach((x,i)=>x.classList.toggle("on",i/bars.length<p)); vpBars(bars,on); }); }
+/* 語音頻譜（12/01）：先把音檔解碼、算出每 1/40 秒低中高三段的音量，播放時 5 根條照聲音跳。
+   不把聲音接進 Web Audio（iPhone 靜音模式下 Web Audio 會沒聲音），只拿來看，所以不影響播放 */
+const VPE={};
+function vpEnv(mid,u){ if(VPE[mid]) return; VPE[mid]="busy"; try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; fetch(u).then(r=>r.arrayBuffer()).then(buf=>{ const ctx=new C();
+    ctx.decodeAudioData(buf,ab=>{ try{ const d=ab.getChannelData(0), hop=Math.max(1,Math.floor(ab.sampleRate/40)), n=Math.floor(d.length/hop), L=new Float32Array(n), M=new Float32Array(n), H=new Float32Array(n);
+      for(let f=0;f<n;f++){ let sl=0,sm=0,sh=0,av=0,pv=0; for(let j=f*hop,e=j+hop;j<e;j++){ const x=d[j]; av+=(x-av)*.06; sl+=av*av; sm+=x*x; const df=x-pv; sh+=df*df; pv=x; } L[f]=Math.sqrt(sl/hop); M[f]=Math.sqrt(sm/hop); H[f]=Math.sqrt(sh/hop); }
+      const nz=a=>{ const s=Array.from(a).sort((x,y)=>x-y), q=s[Math.floor(s.length*.95)]||1; for(let i=0;i<a.length;i++) a[i]=Math.min(1,a[i]/q); };
+      nz(L); nz(M); nz(H); VPE[mid]={L,M,H}; }catch(e){ VPE[mid]=null; } try{ ctx.close(); }catch(e){} },()=>{ VPE[mid]=null; try{ ctx.close(); }catch(e){} }); }).catch(()=>{ VPE[mid]=null; }); }catch(e){ VPE[mid]=null; } }
+function vpBars(bars,on){ const E=on&&VPE[VP.mid]; if(!E||typeof E!=="object"||!VP.a){ bars.forEach(x=>{ if(x.style.transform) x.style.transform=""; }); return; }
+  const f=Math.min(E.M.length-1,Math.floor(VP.a.currentTime*40)), l=E.L[f], m=E.M[f], h=E.H[f], W=[l,(l+m)/2,m,(m+h)/2,h], t=performance.now()/1000;
+  bars.forEach((x,i)=>{ const v=W[Math.round(i/(bars.length-1)*4)]||0, j=.08*Math.sin(t*17+i*2.1); x.style.transform=`scaleY(${Math.max(.18,Math.min(1.25,.22+v*1.05+j)).toFixed(3)})`; }); }
 function playVoice(mid){   // iPhone 要在點下去的那一刻就開始播，所以先準備好音檔網址
   if(!VP.a){ VP.a=new Audio(); VP.a.preload="auto"; VP.a.ontimeupdate=vpUI; VP.a.onended=()=>{ VP.a.currentTime=0; vpUI(); }; VP.a.onpause=vpUI; VP.a.onplay=()=>{ vpUI(); const f=()=>{ if(VP.a&&!VP.a.paused){ vpUI(); requestAnimationFrame(f); } }; requestAnimationFrame(f); }; }
   const A=VP.a;
   if(VP.mid===mid&&A.src){ if(A.paused) A.play().catch(()=>{}); else A.pause(); vpUI(); return; }
   A.pause(); VP.mid=mid;
-  const go=u=>{ A.src=u; A.currentTime=0; A.play().then(vpUI).catch(err=>{ if(err&&err.name==="NotAllowedError") toast("再點一次就能播放"); else toast("這個音檔格式無法播放，換成 m4a 或 mp3 試試"); vpUI(); }); };
+  const go=u=>{ vpEnv(mid,u); A.src=u; A.currentTime=0; A.play().then(vpUI).catch(err=>{ if(err&&err.name==="NotAllowedError") toast("再點一次就能播放"); else toast("這個音檔格式無法播放，換成 m4a 或 mp3 試試"); vpUI(); }); };
   if(mediaURL[mid]) go(mediaURL[mid]);
   else { A.play().catch(()=>{}); mediaSrc(mid).then(u=>{ if(!u){ toast("這則語音已經不在這支手機上了"); return; } if(VP.mid===mid) go(u); }); }
   vpUI();
