@@ -170,3 +170,12 @@ html[data-theme="dark"] .toast,html[data-theme="dark"] body .toast{background:rg
 .sp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sp-t b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-t small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-t small i{font-style:normal;opacity:.75}
 .sp-n{text-align:right;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column}.sp-n small{font-weight:500;font-size:10.5px;color:var(--ink-3)}
+
+.sp-p{border-bottom:1px solid var(--line)}.sp-p:last-child{border-bottom:0}
+.sp-p summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}.sp-p summary::-webkit-details-marker{display:none}
+.sp-p summary em{font-style:normal;width:22px;text-align:center;font-weight:800;color:var(--ink-3);font-size:13px}
+.sp-p:nth-child(-n+3) summary em{color:var(--violet)}
+.sp-ch{text-decoration:none;color:var(--ink-3);font-size:18px;transition:transform .2s;width:14px;text-align:center}
+.sp-p[open] .sp-ch{transform:rotate(90deg)}
+.sp-pl{margin:0 0 10px 34px;padding:2px 12px;border-radius:14px;background:var(--s1)}
+.sp-hint{font-weight:500;font-size:11.5px;color:var(--ink-3);margin-left:8px}

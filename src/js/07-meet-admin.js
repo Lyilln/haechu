@@ -395,14 +395,14 @@ function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").tr
   /* 12/1 一律顯示本名（沒設本名才顯示帳號） */
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e);
   const F=q?L.filter(x=>[x.u,acc(x.u),nm(x.u)].some(v=>String(v).toLowerCase().includes(q))):L;
-  const by={}; F.forEach(x=>{ by[x.u]=(by[x.u]||0)+x.n; }); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,q?1:10), tot=F.reduce((s,x)=>s+x.n,0), mx=top.length?top[0][1]:1;
-  const day=ts=>{ const d=new Date(ts); return `${d.getMonth()+1} 月 ${d.getDate()} 日`; }; let last="";
-  const rows=F.slice(0,300).map(x=>{ const d=day(x.ts), h=d!==last?`<p class="sp-day">${d}</p>`:""; last=d; const t=new Date(x.ts);
-    return `${h}<div class="sp-r"><span class="sp-av">${esc((nm(x.u)||"?").slice(0,1))}</span><span class="sp-t"><b>${esc(x.l||x.w||"其他")}</b><small>${esc(nm(x.u))}${nm(x.u)!==acc(x.u)?` <i>@${esc(acc(x.u))}</i>`:""}${x.l&&x.w?"・"+esc(x.w):""}</small></span><span class="sp-n">−${fmt(x.n)}<small>${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</small></span></div>`; }).join("");
+  /* 12/1 改成「一個人一列」：點開才看到他每一筆花在哪（折疊） */
+  const G={}; F.forEach(x=>{ (G[x.u]=G[x.u]||[]).push(x); }); const P=Object.entries(G).map(([u,l])=>({u,l,n:l.reduce((a,x)=>a+x.n,0)})).sort((a,b)=>b.n-a.n), tot=F.reduce((a,x)=>a+x.n,0), mx=P.length?P[0].n:1;
+  const day=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; }, hm=ts=>{ const t=new Date(ts); return `${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`; };
+  const person=(p,k)=>`<details class="sp-p"${q?" open":""}><summary><em>${k+1}</em><span class="sp-tn"><b>${esc(nm(p.u))}</b><small>${nm(p.u)!==acc(p.u)?`@${esc(acc(p.u))}・`:""}${p.l.length} 筆</small><i style="width:${Math.max(4,Math.round(p.n/mx*100))}%"></i></span><span class="sp-tv">${fmt(p.n)}</span><s class="sp-ch">›</s></summary>
+    <div class="sp-pl">${p.l.slice(0,200).map(x=>`<div class="sp-r"><span class="sp-t"><b>${esc(x.l||x.w||"其他")}</b><small>${day(x.ts)} ${hm(x.ts)}${x.l&&x.w?"・"+esc(x.w):""}</small></span><span class="sp-n">−${fmt(x.n)}</span></div>`).join("")}</div></details>`;
   return `<main class="page sp">
     <label class="field sp-q">${I.search||""}<input id="spQ" placeholder="搜尋本名或帳號" value="${esc(ui.spQ||"")}">${q?`<button class="sp-x" data-a="spWho" data-v="" aria-label="清除">✕</button>`:""}</label>
-    <section class="sp-hero"><small>${q?esc(top[0]?nm(top[0][0]):"找不到這個人"):"大家花掉的積分"}</small><b>${fmt(tot)}</b><span>${F.length} 筆・${Object.keys(by).length} 個人</span></section>
-    ${q?"":`<div class="section-h">花最多的人</div><section class="card sp-top">${top.map(([u,n],k)=>`<button class="sp-tr" data-a="spWho" data-v="${esc(acc(u))}"><em>${k+1}</em><span class="sp-tn"><b>${esc(nm(u))}</b>${nm(u)!==acc(u)?`<small>@${esc(acc(u))}</small>`:""}<i style="width:${Math.max(4,Math.round(n/mx*100))}%"></i></span><span class="sp-tv">${fmt(n)}</span></button>`).join("")}</section>`}
-    <div class="section-h">每一筆</div><section class="card sp-list">${rows||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
+    <section class="sp-hero"><small>大家總共花掉的積分</small><b>${fmt(tot)}</b><span>${P.length} 個人・${F.length} 筆</span></section>
+    <div class="section-h">每個人花了多少<small class="sp-hint">點名字看他每一筆</small></div><section class="card sp-top">${P.map(person).join("")||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="spQ"){ ui.spQ=e.target.value; clearTimeout(ui.spT); ui.spT=setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); const i=document.getElementById("spQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },350); } });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="spWho"]'); if(!t) return; e.stopImmediatePropagation(); ui.spQ=t.dataset.v; render(); window.scrollTo(0,0); },true);
