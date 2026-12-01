@@ -474,9 +474,11 @@ const CF_KEY="daisuki_cafe", CF_DAYS=3, CF_GIFT=[100,300,500,1000];
 const cfAll=()=>S.get(CF_KEY,{})||{};
 const cfIdOf=(mid,y)=>mid+"_"+y;
 /* 生日：今年（或剛過完年的那一年）的那一天；前後三天內就開店 */
+/* 12/1 咖啡廳示範：HUSSEY 藝人端（原本就有）＋ HUSSEY、test 帳號在任何身分都看得到 HUSSEY 的示範店（資料只放這支手機） */
+function cfDemoMid(){ try{ if(demoOn()) return demoMid(); const em=String((session()||{}).email||"").toLowerCase(); if(!/^(husay|te[sx]t)$/.test(em)) return ""; return Object.keys(MEMBERS).find(k=>String(MEMBERS[k].name).toUpperCase()==="HUSSEY")||""; }catch(e){ return ""; } }
 function cfWindow(mid){ const b=getBdays()[mid]||(MEMBERS[mid]||{}).bday;
   /* HUSSEY 示範／試玩：不管生日，店一直開著（資料只放這支手機） */
-  if(demoOn()&&mid===demoMid()){ const real=b?cfWindowReal(mid,b):null; if(!real||!real.open){ const d=new Date(); d.setHours(0,0,0,0); return {y:"demo",day:d,diff:0,open:true,demo:true}; } return real; }
+  if(mid===cfDemoMid()){ const real=b?cfWindowReal(mid,b):null; if(!real||!real.open){ const d=new Date(); d.setHours(0,0,0,0); return {y:"demo",day:d,diff:0,open:true,demo:true}; } return real; }
   if(!b) return null; return cfWindowReal(mid,b); }
 function cfWindowReal(mid,b){ const [mm,dd]=String(b).split("-").map(Number); if(!mm||!dd) return null;
   const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
