@@ -572,7 +572,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
   if(a==="prImg"){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
     inp.onchange=async()=>{ const f0=inp.files&&inp.files[0]; if(!f0) return; f.busy="上傳中…"; dbReform();
       try{ const {url,prev}=await prImgUp(f0), k=t.dataset.k;
-        if(k==="sched"){ pr.sched=url; pr.schedP=prev; } else if(k==="trk"){ pr.trkImg=url; pr.trkP=prev; } else if(k==="cov"){ pr.cov=url; pr.covP=prev; }
+        if(k==="sched"){ pr.sched=url; pr.schedP=prev; } else if(k==="trk"){ pr.trkImg=url; pr.trkP=prev; } else if(k==="cov"){ pr.cov=url; pr.covP=prev; } else if(k==="pc"){ pr.pc=pr.pc||{}; pr.pcP=pr.pcP||{}; pr.pc[t.dataset.m]=url; pr.pcP[t.dataset.m]=prev; }
         else { const c=pr.cv[+t.dataset.i]; if(c){ const j=+t.dataset.j; c.ph=c.ph||[]; c.phP=c.phP||[]; c.ph[j]=url; c.phP[j]=prev; } }
         f.busy=""; dbReform(); }catch(err){ f.busy=""; dbReform(); toast("這張圖讀不出來"); } }; pickClick(inp); return; }
   if(a==="prVid"){ const inp=document.createElement("input"); inp.type="file"; inp.accept="video/*";

@@ -63,6 +63,7 @@ function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-
 function dbWorkF(f,songId,songLab){ const pr=prOf(f), X=k=>esc(pr[k]||""), sv=songId==="cbTitle"?(f.title||""):(f.song||""), rc=relCfg(f.rtype);
   return `${rc.alb?`<span class="fs-f-lab">專輯名稱 <em>選填</em></span><input id="prX_album" class="a-nick-in" maxlength="40" placeholder="例：The 1st Mini Album『Sequence 01』" value="${X("album")}">`:""}
     <span class="fs-f-lab">專輯封面 <em>選填</em></span><div class="db-up4 one">${prImgSlot(pr.covP||pr.cov,'data-k="cov"',"")}</div><p class="dbx-d">會用在打歌排行、SNS 加入音樂、出道／回歸當天的官方貼文和 MEET 相簿。</p>
+    <span class="fs-f-lab">小卡卡面 <em>選填</em></span><div class="db-up4 db-pcs">${dbPcList(f).map(([k,lab])=>prImgSlot(((pr.pcP||{})[k])||((pr.pc||{})[k]),`data-k="pc" data-m="${esc(k)}"`,esc(lab))).join("")}</div><p class="dbx-d">每位成員先放一張，核准後在「專輯・小卡」開專輯時會自動放進隨機小卡；之後還可以加更多張、上傳背面。</p>
     <span class="fs-f-lab">${songLab}</span><input id="${songId}" class="a-nick-in" maxlength="30" placeholder="輸入文字" value="${esc(sv)}">
     <span class="fs-f-lab">第二首主打（雙主打）<em>選填</em></span><input id="prX_t2" class="a-nick-in" maxlength="30" placeholder="例：BOOMBAYAH＋WHISTLE 這種" value="${X("t2")}"><p class="dbx-d">兩首主打會一起打歌、互相比分數；之後回歸才會一起下檔。</p>
     <span class="fs-f-lab">發行型態</span>${relChips(f.rtype||"",songId==="cbTitle"?"cbrRel":"dbRel")}${rc.tip?`<p class="dbx-d">${rc.tip}</p>`:""}${promoTrk(f)}
@@ -77,6 +78,8 @@ function dbPromoF(f,dateF){ const tp=f.tPrev||f.teaser, vid=(v,pv)=>v?(pv?`<img 
     <span class="fs-f-lab">概念照 <em>${relCfg(f.rtype).cv>1?`至少 ${relCfg(f.rtype).cv} 個版本`:"可以有好幾個版本"}</em></span>${prCvF(f)}
     <span class="fs-f-lab">${relCfg(f.rtype).hl?"Highlight Medley／預告影片":"預告影片 <em>選填</em>"}</span>${prVidF(f)}
     <span class="fs-f-lab">MV</span><div class="db-up"><button class="db-slot v" data-a="dbMvt" aria-label="MV Teaser">${vid(f.mvt,f.mtPrev)}<small>MV Teaser</small></button><button class="db-slot v" data-a="dbMv" aria-label="MV">${vid(f.mv,f.mPrev)}<small>MV</small></button></div><div class="db-up"><button class="db-slot v" data-a="dbMv2" aria-label="第二首主打 MV">${vid(prOf(f).mv2,prOf(f).mv2P)}<small>${String(prOf(f).t2||"").trim()?`《${esc(prOf(f).t2)}》MV`:"第二首主打 MV（雙主打才要）"}</small></button><span class="db-slot ghost" aria-hidden="true"></span></div>`; }
+/* 申請表的小卡：成員幾位就幾格（回歸用真的成員，出道用表單上填的名字） */
+function dbPcList(f){ if(f.cb) return groupArtists(f.gid).slice().sort().map(m=>[m,stageNm(m)]); return [["me",(f.name||"").trim()||(f.kind==="group"?"你":"藝名")],...(f.kind==="group"?(f.mems||[]).map((m,i)=>["m"+i,(m.name||"").trim()||`成員 ${i+1}`]):[])]; }
 /* 結尾妖精：成員幾位就幾格，每位先放好自己的片段 */
 function dbFairyF(f){ const fy=prOf(f).fy||{}; let L;
   if(f.cb){ L=groupArtists(f.gid).slice().sort().map(m=>[m,stageNm(m)]); }
@@ -295,7 +298,7 @@ const PIMG={
 };
 async function shrinkImg(file,max=1000){ const url=URL.createObjectURL(file);
   try{ const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; }); const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
-    c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return await new Promise(r=>c.toBlob(r,"image/jpeg",.86)); }
+    c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc); p3ctx(c).drawImage(img,0,0,c.width,c.height); return await new Promise(r=>c.toBlob(r,"image/jpeg",.86)); }
   finally{ URL.revokeObjectURL(url); } }
 document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList||!t.classList.contains("ap-in")) return; let f=t.files&&t.files[0]; if(!f) return;
   const key=t.dataset.pk, cell=t.closest(".ap-cell");

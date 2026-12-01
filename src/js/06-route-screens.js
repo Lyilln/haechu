@@ -230,7 +230,7 @@ function openPhoto(mid,ts){
 async function prepPhoto(file){   // 縮到長邊 1280，省空間
   const url=URL.createObjectURL(file); const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
   const k=Math.min(1,1080/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  p3ctx(c).drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
   const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.8)); return {blob,w:c.width,h:c.height};
 }
 function audioDur(blob){ return new Promise(res=>{ const a=new Audio(), u=URL.createObjectURL(blob); let done=false; const fin=v=>{ if(done) return; done=true; URL.revokeObjectURL(u); res(v); };

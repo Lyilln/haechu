@@ -422,7 +422,15 @@ function clickCm(a,t,e,r){ switch(a){
       /* 11/17 照這個團接下來的出道／回歸自動帶：發行型態是「數位單曲」→ 只開平台版（沒有 CD、只有小卡），其他照一般寫真書；也自動接上「跟著發行上架」 */
       const src=(typeof promoSrcs==="function"?promoSrcs():[]).filter(s=>s.gid===gid&&s.day>now-864e5).sort((a,b)=>a.day-b.day)[0], dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
       const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:3000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:9000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
-      const a={id:uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src&&src.day>now?{rel:src.id}:{})}; saveAlbum(a); openAlbumEditor(a.id); if(dg) toast("數位單曲：先幫你開好平台版（只有小卡）"); break; }
+      const a={id:uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src&&src.day>now?{rel:src.id}:{})}; /* 申請表放的封面、小卡直接帶進專輯 */
+      try{ const pr=(src&&src.pr)||{}, M={...(S.get(ALBU,{})||{})}, put=(k,u)=>{ if(!u||/^blob:/.test(u)) return; M[k]=u; PCI[k]=u; };
+        put(`vc|${a.id}|${v.id}`,pr.cov);
+        const pcs=pr.pc||{}, ms=groupArtists(gid), me=(session()||{}).member, nm=s=>String(s||"").trim().toLowerCase();
+        Object.keys(pcs).forEach(k=>{ const u=pcs[k]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(ms.includes(me)?me:ms[0]||null):null;
+          if(!mid&&/^m\d+$/.test(k)){ const lab=(((src.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; }
+          const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); });
+        S.set(ALBU,M); }catch(e){}
+      saveAlbum(a); openAlbumEditor(a.id); if(dg) toast("數位單曲：先幫你開好平台版（只有小卡）"); break; }
     case "aeOpen": openAlbumEditor(t.dataset.v); break;
     case "aeClose": ui.aeId=null; layer.innerHTML=""; if(aeArt()) artAlbumsSheet(); render(); break;
     case "artAlb": artAlbumsSheet(); break;

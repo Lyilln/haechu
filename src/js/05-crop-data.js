@@ -6,6 +6,8 @@
    ・cropImg(檔案或 Blob,{ratio,round,max,free}) → Blob（取消是 null）
    ・free：貼文照片用，可以選 原比例／1:1／4:5／16:9
    ========================================================= */
+/* 縮圖、裁圖用廣色域（Display P3）的畫布：iPhone 拍的照片是廣色域，轉成一般色域會變灰變淡（小卡色差） */
+function p3ctx(c){ let x=null; try{ x=c.getContext("2d",{colorSpace:"display-p3"}); }catch(e){} return x||c.getContext("2d"); }
 function cropImg(src,{ratio=1,round=false,max=1600,free=false,png=false}={}){ return new Promise(async done=>{
   let url, img; try{ url=URL.createObjectURL(src); img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; }); }catch(e){ toast("這張照片讀不出來"); done(null); return; }
   const IW=img.naturalWidth, IH=img.naturalHeight, R0=IW/IH, RATIOS=[["原比例",R0],["1:1",1],["4:5",.8],["16:9",16/9]];
@@ -40,7 +42,7 @@ function cropImg(src,{ratio=1,round=false,max=1600,free=false,png=false}={}){ re
   const close=v=>{ removeEventListener("resize",onRs); w.classList.add("out"); setTimeout(()=>{ w.remove(); URL.revokeObjectURL(url); },200); done(v); };
   w.querySelector(".crp-x").onclick=()=>close(null);
   w.querySelector(".crp-ok").onclick=async()=>{ const sx=(F.x-x)/s, sy=(F.y-y)/s, sw=F.w/s, sh=F.h/s, k=Math.min(1,max/Math.max(sw,sh)), c=document.createElement("canvas");
-    c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); const ctx=c.getContext("2d"); ctx.imageSmoothingQuality="high"; ctx.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+    c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); const ctx=p3ctx(c); ctx.imageSmoothingQuality="high"; ctx.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
     const b=await new Promise(res=>c.toBlob(res,png?"image/png":"image/jpeg",.9)); close(b); };
   if(free) w.querySelector(".crp-rs").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; w.querySelectorAll(".crp-rs button").forEach(x2=>x2.classList.toggle("on",x2===b)); r=RATIOS[+b.dataset.k][1]; layout(false); });
 }); }
