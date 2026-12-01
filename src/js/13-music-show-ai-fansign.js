@@ -416,7 +416,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
       else { const my=ev.entries[FS_ME]||0, ppl=Object.keys(ev.entries).length;
         body=`<div class="fs-st"><span>報名中・${fsWhen(ev.closeTs)} 截止抽籤</span><span>${ppl} 人報名／抽 ${ev.quota} 名</span></div>
         <p class="fs-tip">${my?`已報名・目前 <b>${my}</b> 次機會`:"抽中後全體成員會輪流跟你通話。免費報名＝1 次機會，買專輯每張再多 1 次"}</p>
-        ${my?`<button class="btn btn-soft btn-block" data-a="fsBuy" data-v="${ev.id}">💿 買專輯多 1 次機會・${fmt(MERCH.find(x=>x.k==="album").pts)} 積分</button>`:`<button class="btn btn-main btn-block" data-a="fsJoin" data-v="${ev.id}">免費報名</button>`}`; } }
+        ${my?`<button class="btn btn-soft btn-block" data-a="fsBuy" data-v="${ev.id}">💿 買專輯多 1 次機會・${fmt(((a=>a&&a.vers[0])(fsShopAlb(ev.group))||MERCH.find(x=>x.k==="album")).pts)} 積分</button>`:`<button class="btn btn-main btn-block" data-a="fsJoin" data-v="${ev.id}">免費報名</button>`}`; } }
     else if(!mine.length){ const w=Object.entries(ev.wait||{}).map(([k,l])=>({k,i:l.findIndex(x=>x.fk===FS_ME)})).find(x=>x.i>=0);
       body=`<p class="fs-tip">${w&&ev.status!=="done"?`你在${w.k!=="all"&&MEMBERS[w.k]?" "+esc(artName(w.k,"feed"))+" 的":""}候補第 ${w.i+1} 位，有人缺席就會遞補你`:ev.status==="live"?"簽售進行中":"這次沒有抽中，下次再試試 💜"}</p>`; }
     else { const nx=fsMyNext(ev);
@@ -430,7 +430,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
     return body; }
 const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
 function fsFanCards(){
-  const f=followed(), list=fsAll().filter(e=>f.includes(e.group)&&groupOf(e.group)&&e.id!=="fsshow"&&(e.status!=="done"||(fsMySlots(e).length&&Date.now()-e.startTs<3*864e5))).sort((a,b)=>a.startTs-b.startTs);
+  const f=followed(), inE=e=>{ try{ return e.type==="solo"?Object.values(e.entries||{}).some(x=>x&&x[FS_ME]):!!(e.entries||{})[FS_ME]; }catch(_){ return false; } }, list=fsAll().filter(e=>(f.includes(e.group)||inE(e))&&groupOf(e.group)&&e.id!=="fsshow"&&(e.status!=="done"||(fsMySlots(e).length&&Date.now()-e.startTs<3*864e5))).sort((a,b)=>a.startTs-b.startTs);
   const demo=demoOn()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">👀 示範：直接進簽售室看看</button>`:"";
   const how=xvSh("要怎麼參加","買專輯每張多 1 次")+xvHow([["✍️","免費報名"],["💿","買專輯<br>加機會"],["🎲","開始前 5 天<br>抽籤"],["📹","時間到<br>進簽售室"]]);
   if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"目前沒有簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;

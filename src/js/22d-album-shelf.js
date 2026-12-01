@@ -33,7 +33,7 @@ try{ jcMo.observe(document.body||document.documentElement,{childList:true,subtre
 function jcPull(sid,i,btn){ const x=((ui.jcItems||{})[sid]||[])[i]; if(!x) return; const r=btn.getBoundingClientRect(); btn.classList.add("out");
   const cov=x.cov?`<img src="${x.cov}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b></div>`;
   const back=x.signed?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.v.name||"")}</b></div>`);
-  setLayer(`<div class="jcp dk-keep-jc" data-a="jcBack" role="dialog" aria-label="${esc(x.a.title)}"><div class="jcp-cd" style="--lab:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"></div>
+  setLayer(`<div class="jcp dk-keep-jc" data-a="jcBack" role="dialog" aria-label="${esc(x.a.title)}">${x.v.shape==="platform"||x.v.shape==="kit"?"":`<div class="jcp-cd" style="--lab:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"></div>`}
     <div class="jcp-cv" data-a="jcFlip"><div class="f">${cov}</div><div class="b">${back}</div></div>
     <div class="jcp-tb"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b><p>${[x.signed?"SIGNED":"",esc(x.v.name||""),x.n>1?"× "+x.n:"",x.when||""].filter(Boolean).join(" · ")}</p></div>
     <p class="jcp-h">${x.signed?"點封面翻到背面看簽名・":"點封面看封底・"}點旁邊收回去</p></div>`,"jcp");

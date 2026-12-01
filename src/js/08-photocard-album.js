@@ -404,6 +404,24 @@ function cbDemoArt(aid,pid,name,gi,kind,gname){ const C=GRADS[(gi||0)%GRADS.leng
 function cbDemoCover(aid,gname,gi){ const C=GRADS[(gi||0)%GRADS.length], c=document.createElement("canvas"); c.width=760; c.height=1000; const x=c.getContext("2d"), gr=x.createLinearGradient(0,0,760,1000); gr.addColorStop(0,C[0]); gr.addColorStop(1,C[1]); x.fillStyle=gr; x.fillRect(0,0,760,1000);
   x.fillStyle="rgba(255,255,255,.9)"; x.font="800 96px sans-serif"; x.textAlign="center"; x.fillText(gname,380,520); x.font="500 34px sans-serif"; x.fillText("The Preview Album",380,580); PCI[`vc|${aid}|v1`]=c.toDataURL("image/jpeg",.85); }
 const saveAlbum=a=>{ const L=S.get(K.albums2,[]), i=L.findIndex(x=>x.id===a.id); if(i>=0) L[i]=a; else L.push(a); S.set(K.albums2,L); };
+/* 12/1 出道／回歸申請 → 專輯：發行型態是「數位單曲」→ 只開平台版（沒有 CD、只有小卡），其他照一般寫真書；申請表放的封面、小卡直接帶進來；跟著發行上架（OUT NOW 前粉絲看不到） */
+function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
+  const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:3000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:9000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
+  const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src?{rel:src.id}:{})};
+  try{ const pr=(src&&src.pr)||{}, M={...(S.get(ALBU,{})||{})}, put=(k,u)=>{ if(!u||/^blob:/.test(u)) return; M[k]=u; PCI[k]=u; };
+    put(`vc|${a.id}|${v.id}`,pr.cov);
+    const pcs=pr.pc||{}, ms=groupArtists(gid), me=(session()||{}).member, nm=s=>String(s||"").trim().toLowerCase(), meMid=src&&src.k==="db"?((getDebut().find(d=>d.id===src.id)||{}).mid):null;
+    Object.keys(pcs).forEach(k=>{ const u=pcs[k]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(meMid&&ms.includes(meMid)?meMid:ms.includes(me)?me:ms[0]||null):null;
+      if(!mid&&/^m\d+$/.test(k)){ const lab=(((src.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; }
+      const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); });
+    S.set(ALBU,M); }catch(e){}
+  return a; }
+/* 管理員端每分鐘：核准的出道／回歸還沒有專輯 → 自動建好（同一筆申請只會有一張，id 固定） */
+function albAuto(){ try{ if(!isAdminAcct()||typeof promoSrcs!=="function") return; const now=Date.now(), L=S.get(K.albums2,[]), used=new Set(L.map(x=>x.rel).filter(Boolean)), nm=t=>String(t||"").trim().toLowerCase(); let n=0;
+  promoSrcs().forEach(s=>{ if(!s.gid||!groupOf(s.gid)||s.auto||!s.title||s.day<now-3*864e5||used.has(s.id)) return; const id="ab_"+String(s.id).replace(/[^\w]/g,""); if(L.some(x=>x.id===id||(x.gid===s.gid&&nm(x.title)===nm(((s.pr||{}).album)||s.title)))) return;
+    saveAlbum(albFromSrc(s.gid,s,id)); used.add(s.id); n++; });
+  if(n) render(); }catch(e){} }
+setInterval(albAuto,60e3); setTimeout(albAuto,12e3);
 const verOf=(a,vid)=>(a.vers||[]).find(v=>v.id===vid);
 const itemOf=(a,iid)=>{ for(const v of a.vers||[]){ const it=v.inc.find(x=>x.id===iid); if(it) return {it,v}; } const e=(a.ex||[]).find(x=>x.id===iid); return e?{it:e,v:null}:null; };
 const photoOf=(it,pid)=>(it.pool||[]).find(p=>p.id===pid);

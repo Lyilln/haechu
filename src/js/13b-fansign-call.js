@@ -121,7 +121,7 @@ function fsPhotoSheet(){ const me=(session()||{}).member; if(!me) return;
 const fsShopAlb=gid=>{ try{ const L=getAlbums().filter(a=>a.gid===gid&&(a.vers||[]).length); return L.sort((a,b)=>(b.rel||b.ts||0)-(a.rel||a.ts||0))[0]||null; }catch(e){ return null; } };
 /* 在 SHOP 買這團的專輯：每張＝這團報名中的簽售抽籤機會 +1（個人簽售：加在你報名的成員；從簽售頁買的就加在那位） */
 function fsAlbEntry(gid,qty,mid){ let got=0; fsAll().filter(e=>e.group===gid&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(ev=>{
-    if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }
+    if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:ev.members.length===1?ev.members:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }
     else { ev.entries[FS_ME]=(ev.entries[FS_ME]||0)+qty; got+=qty; } fsSave(ev); });
   if(got) setTimeout(()=>toast(`🎟️ 簽售抽籤機會 +${got}`),400); }
 /* 即時更新：字幕（往上翻）、專輯、動作、請求 */
