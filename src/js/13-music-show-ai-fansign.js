@@ -423,7 +423,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
       const lines=mine.map(x=>`<span class="${fsIdxDone(ev,x.i)?"done":""}">${x.s.mid?esc(artName(x.s.mid,"feed"))+"・":""}第 ${x.i+1} 位${x.s.special?" ⭐":""}</span>`).join("");
       if(ev.status==="drawn"){ fsCelOnce(ev); } if(ev.status==="drawn") body=`<div class="fs-win">🎉 你抽中了！</div><div class="fs-mine">${lines}</div>
         ${(()=>{ const x=mine[0].s, need=ev.toSign&&!x.toName; return `${ev.toSign?`<p class="fs-tip">${x.toName?`To 簽名字：<b>${esc(x.toName)}</b>${(x.greet||[]).length?"・祝福語："+x.greet.map(g=>esc(g.split(" ")[0])).join("、"):""}`:"這場有 To 簽，請先填寫你想要成員寫的名字"}</p>`:""}
-        ${ev.toSign?`<button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">✍️ ${need?"填寫 To 簽資料（名字、祝福語）":"修改 To 簽資料"}</button>`:""}`; })()}`;
+        ${ev.toSign?`<button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">${si("pen","ib")} ${need?"填寫 To 簽資料（名字、祝福語）":"修改 To 簽資料"}</button>`:""}`; })()}`;
       else if(fsMyCall(ev)) body=`<button class="btn btn-main btn-block fs-go" data-a="fsRoom" data-v="${ev.id}">📞 輪到你了！進入簽售室</button>`;
       else if(ev.status==="live"&&nx>=0) body=`<div class="fs-win">前面還有 <b>${fsAhead(ev)}</b> 位</div><div class="fs-mine">${lines}</div><button class="btn btn-soft btn-block" data-a="fsRoom" data-v="${ev.id}">進入等候室</button>`;
       else body=`<div class="fs-win">已完成 ✔ 簽名專輯收在 ME</div>`; }
@@ -526,7 +526,7 @@ function viewFsDesk0(id){
       <div class="fs-note pin"><small>📝 他想問</small>${s.note?esc(s.note):"（沒有寫）"}</div>
       ${ev.toSign?`<div class="fs-tobar">✍️ To 簽：<b>${esc(fsToOf(s))}</b>${(s.greet||[]).length?`・想要：${s.greet.map(g=>esc(g)).join("、")}`:"・祝福語交給你發揮"}</div>`:""}</section>
     <main class="fs-chat" id="fsChat">${fsChatHtml(ev.chats[s.fk],"artist")}</main>
-    <div class="fs-signbar"><div id="fsAlb">${fsAlbum(ev,sign,{sm:true,to:fsToOf(s)})}</div><div class="fs-signtxt" id="fsSignTxt">${fsSignTxt(ev,key)}</div><button class="btn ${mySig?"btn-soft":"btn-main"} btn-sm" data-a="fsPad" data-v="${ev.id}">✍️ ${mySig?"重簽":"簽名"}</button></div>
+    <div class="fs-signbar"><div id="fsAlb">${fsAlbum(ev,sign,{sm:true,to:fsToOf(s)})}</div><div class="fs-signtxt" id="fsSignTxt">${fsSignTxt(ev,key)}</div><button class="btn ${mySig?"btn-soft":"btn-main"} btn-sm" data-a="fsPad" data-v="${ev.id}">${si("pen","ib")} ${mySig?"重簽":"簽名"}</button></div>
     <form class="fs-foot" id="fsForm"><textarea rows="1" class="ag" id="fsIn" autocomplete="off" aria-label="輸入訊息"></textarea><button class="mr-send on" type="submit" aria-label="送出">${TI.send}</button></form></div>`;
 }
 /* ---------- 管理員：安排與控場 ---------- */

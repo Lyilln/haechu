@@ -59,9 +59,9 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
       ${A.sig?`<span class="cfx-sig">${cfImg(A.sig)}</span>`:""}${A.selfie?`<button class="cfx-pol" data-a="cfPh" data-v="${A.selfie}">${cfImg(A.selfie)}<i>${esc(m.name)}</i></button>`:""}
       ${P.map((p,i)=>{ const [x,y,wd,ar,r]=CFX_PSL[i]; return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}
       ${c.posters.length?"":`<p class="cfx-empty">牆上還空空的，貼第一張海報吧</p>`}
-      ${A.voice?`<button class="cfx-radio" data-a="cfVoice" data-v="${A.voice}">📻 聽 ${esc(m.name)} 的語音</button>`:""}`;
+      ${A.voice?`<button class="cfx-radio" data-a="cfVoice" data-v="${A.voice}">${si("sound","ib")} 聽 ${esc(m.name)} 的語音</button>`:""}`;
     over=c.posters.length>4?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
-    if(mine) fab=`<div class="cfx-arts"><button data-a="cfSign" data-v="${mid}">✍️ ${A.sig?"重簽":"簽名"}</button><label>🎙️ ${A.voice?"換語音":"語音"}<input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label><label>📸 ${A.selfie?"換自拍":"自拍"}<input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>`;
+    if(mine) fab=`<div class="cfx-arts"><button data-a="cfSign" data-v="${mid}">${si("pen","ib")} ${A.sig?"重簽":"簽名"}</button><label>${si("mic","ib")} ${A.voice?"換語音":"語音"}<input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label><label>${si("cam","ib")} ${A.selfie?"換自拍":"自拍"}<input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>`;
     else fab=fan&&on?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
     card=`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>${mine&&!on?"開店期間才能到店":`大家一起送給 ${esc(m.name)} 的`}</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
   else if(z==="bar"){ const M=c.menu.slice().reverse(), C=c.cups.slice().reverse();

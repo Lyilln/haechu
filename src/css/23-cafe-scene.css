@@ -176,3 +176,4 @@
 .dk-keep-cf .cfx-lps{position:absolute;inset:0;pointer-events:none}
 .dk-keep-cf .cfx-lp{position:absolute;top:0;background-size:100% 100%;transform-origin:50% 0}
 .dk-keep-cf .cfx-lp .g{position:absolute;left:50%;width:calc(var(--u) * 31);height:calc(var(--u) * 31);margin:calc(var(--u) * -15.5) 0 0 calc(var(--u) * -15.5);border-radius:50%;background:radial-gradient(circle,rgba(255,220,160,.55),rgba(255,195,120,.18) 38%,rgba(255,190,110,0) 64%);mix-blend-mode:screen}
+.si.ib{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
