@@ -7,14 +7,16 @@
 const JC_LG=n=>{ const s=String(n||"").replace(/[^A-Za-z0-9가-힣一-鿿]/g,""); return s.length<=4?s:s.slice(0,3).toUpperCase(); };
 /* 一張書背需要的資料 */
 function jcItem(a,v,extra){ const g=groupOf(a.gid)||{}, C=GRADS[(g.g||0)%GRADS.length]; return {a,v,g,C,sp:PCI[`vs|${a.id}|${v.id}`]||"",cov:PCI[`vc|${a.id}|${v.id}`]||"",...(extra||{})}; }
-function jcShelf(items,{maxH=230,id="jcs"}={}){ if(!items.length) return "";
+function jcShelf(items,{maxH=230,id="jcs",wall=0}={}){ if(!items.length) return "";
   const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=Math.min(13,maxH/H);
   ui.jcItems=ui.jcItems||{}; ui.jcItems[id]=items;
-  return `<div class="jcs dk-keep-jc" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
+  return `<div class="jcs dk-keep-jc${wall?" on-wall":""}" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
     return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
 /* 畫書背：畫面出現後才畫 */
 /* 層板照片：專輯底部對準照片裡層板的上緣（照片 940 寬，層板上緣在 y=1162） */
-function jcFit(){ document.querySelectorAll(".jcs").forEach(el=>{ const row=el.querySelector(".jcs-row"); if(!row||!el.clientWidth) return; const k=el.clientWidth/940, rb=row.offsetTop+row.offsetHeight; el.style.backgroundPosition=`0 ${Math.round(rb-1162*k)}px`; }); }
+function jcFit(){ document.querySelectorAll(".jcw").forEach(w=>{ const W=w.clientWidth, H=w.clientHeight; if(!W||!H) return; const k=Math.max(W/940,1.255*H/844), sy=Math.round(H*.8), y=sy-1162*k, x=Math.min(0,Math.max(W-940*k,W/2-470*k)), bg=w.querySelector(".jcw-bg"), sh=w.querySelector(".jcs.on-wall");
+    if(bg){ bg.style.backgroundSize=`${Math.round(940*k)}px auto`; bg.style.backgroundPosition=`${Math.round(x)}px ${Math.round(y)}px`; } if(sh) sh.style.bottom=`${H-sy}px`; });
+  document.querySelectorAll(".jcs:not(.on-wall)").forEach(el=>{ const row=el.querySelector(".jcs-row"); if(!row||!el.clientWidth) return; const k=el.clientWidth/940, rb=row.offsetTop+row.offsetHeight; el.style.backgroundPosition=`0 ${Math.round(rb-1162*k)}px`; }); }
 addEventListener("resize",()=>requestAnimationFrame(jcFit));
 function jcPaint(){ jcFit(); document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
   const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");
@@ -55,8 +57,12 @@ function myAlbumItems(){ const cnt=S.get(K.albBuy,{})||{}, log=S.get(K.gachaLog,
     let sh=""; try{ sh=fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to}); }catch(e){}
     out.push(jcItem(a,v,{signed:1,signHtml:sh,when:ymd(x.ts)})); });
   return out; }
-function viewMyAlbums(){ const L=myAlbumItems();
-  return coreHead("我的專輯櫃")+`<main class="page jc-page">${L.length?`<p class="jc-h">${L.length} 張・點一張抽出來看</p>${jcShelf(L,{id:"jcMe",maxH:330})}`:emptyBox("💿","還沒有專輯","在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡")}</main>`; }
+function viewMyAlbums(){ const L=myAlbumItems(), nm=String(ME.name||"");
+  setTimeout(jcFit,0);
+  return `<main class="page"><div class="jcw dk-keep-jc"><div class="jcw-bg"></div>
+    <header class="jcw-hd"><button class="jcw-bk" data-a="back" aria-label="返回">${I.back}</button><span class="jcw-av">${esc(nm[0]||"")}</span><div class="jcw-t"><b>${esc(nm)}</b><small>我的專輯・${L.length} 張</small></div></header>
+    ${L.length?jcShelf(L,{id:"jcMe",maxH:Math.round(innerHeight*.5),wall:1}):`<p class="jcw-empty">還沒有專輯<small>在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡</small></p>`}
+    ${L.length?`<p class="jcw-tip">點一張抽出來看</p>`:""}</div></main>`; }
 /* 團體頁：這個團出過的專輯，照時間排 */
 function grpDisco(gid){ const L=getAlbums().filter(a=>a.gid===gid&&a.vers&&a.vers.length).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(a=>jcItem(a,a.vers[0]));
   return L.length?`<div class="cm-sh"><h3>專輯 <span>${L.length}</span></h3></div>${jcShelf(L,{id:"jcG"+gid,maxH:200})}`:""; }
