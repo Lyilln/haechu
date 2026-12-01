@@ -87,7 +87,9 @@ const snFol=(d,uid)=>{ if(!d.fol[uid]){ d.fol[uid]=uid===snMeId()?snFolDef():[];
 /* 12/2 粉絲被自動追蹤了一大堆藝人（追蹤的藝人帳號佔全部藝人 8 成以上）→ 藝人的部分清空；追蹤的一般粉絲帳號、公司帳號保留（每個帳號只做一次） */
 function snFolFix2(d){ try{ const s=session()||{}; if(s.role==="artist") return; const me=snMeId(), k="daisuki_sn_folfix2", done=S.get(k,{})||{}; if(done[me]) return; done[me]=1; S.set(k,done); const L=d.fol[me]; if(!L||!L.length) return;
   const all=new Set(Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official).map(id=>"m:"+id)), mine=L.filter(x=>all.has(x));
-  if(all.size>=8&&mine.length>=all.size*.8){ d.fol[me]=L.filter(x=>!all.has(x)); snSave(d); } }catch(e){} }
+  const npc=new Set([...all].filter(x=>MEMBERS[x.slice(2)].npc)), myN=L.filter(x=>npc.has(x));
+  if(all.size>=8&&mine.length>=all.size*.8){ d.fol[me]=L.filter(x=>!all.has(x)); snSave(d); }
+  else if(npc.size>=8&&myN.length>=npc.size*.8){ d.fol[me]=L.filter(x=>!npc.has(x)); snSave(d); } }catch(e){} }   /* 只被自動追了整批虛擬藝人，也清掉 */
 function snFolFix(d){ snFolFix2(d); const me=snMeId(), k="daisuki_sn_folfix", done=S.get(k,{})||{}; if(done[me]) return; done[me]=1; S.set(k,done); const L=d.fol[me]; if(!L) return;
   const all=Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official).map(id=>"m:"+id); if(L.length===all.length&&all.every(x=>L.includes(x))){ d.fol[me]=snFolDef(); snSave(d); } }
 /* 推薦追蹤：還沒追蹤的藝人，粉絲多的排前面 */
