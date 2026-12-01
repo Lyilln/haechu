@@ -1,0 +1,145 @@
+/* 生日咖啡廳（12/01 改版）：照片場景。全部規則都掛在 .dk-keep-cf 底下，深色模式自動轉色會跳過 */
+.page.cf-list,.page.cf{padding-top:0}
+.dk-keep-cf{--ser:"Cormorant Garamond","Noto Serif TC",serif;--zh:"Noto Serif TC",serif;--ck:"Caveat","LXGW WenKai TC",cursive;--gd:linear-gradient(180deg,#FFFFFF 10%,#FFE9C9 55%,#E9C08A 100%);--H:calc(100vh - 60px);--u:3.9px}
+.cfx-rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cfx-rail::-webkit-scrollbar{display:none}
+.cfx-rail>.cfx.dk-keep-cf{flex:0 0 100%;margin:0;scroll-snap-align:center}
+.cfx.dk-keep-cf{position:relative;height:var(--H);min-height:520px;margin:0 -16px;overflow:hidden;background:#1a120c;color:#fff;font-family:var(--zh);-webkit-user-select:none;user-select:none}
+.dk-keep-cf .cfx-stage{position:absolute;left:50%;top:50%;width:max(100%,calc(var(--H) * .5628));aspect-ratio:941/1672;transform:translate(-50%,-50%);transform-origin:71% 54%;transition:transform 1.05s cubic-bezier(.6,0,.4,1),filter 1.05s}
+.dk-keep-cf .cfx-bg{position:absolute;inset:0;background-size:100% 100%;background-color:#2a1d14}
+.dk-keep-cf .cfx-bg.blur{filter:blur(6px) brightness(.55);transform:scale(1.06)}
+.dk-keep-cf .cfx-aw{position:absolute;inset:0;background:var(--aw);mix-blend-mode:color;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.dk-keep-cf .cfx-aw.m{mix-blend-mode:multiply;opacity:.28}
+.dk-keep-cf .cfx-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* 店外 */
+.dk-keep-cf .cfx-sign{position:absolute;left:21.8%;top:14.6%;width:57.9%;height:9.4%;display:flex;align-items:center;justify-content:center;font-family:var(--ser);font-style:italic;font-weight:600;color:#F6EAD6;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.55),0 -1px 0 rgba(255,255,255,.12);letter-spacing:.01em}
+.dk-keep-cf.ph-night .cfx-sign{color:#FFF4FA;text-shadow:0 0 calc(var(--u)*.8) #fff,0 0 calc(var(--u)*2) var(--aw),0 0 calc(var(--u)*4.5) var(--aw),0 0 calc(var(--u)*9) var(--aw)}
+.dk-keep-cf.ph-dawn .cfx-sign{opacity:.75}
+.dk-keep-cf .cfx-lamp{position:absolute;top:12.6%;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.55),rgba(255,190,110,0) 62%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+.dk-keep-cf .cfx-lamp.l{left:31.3%}.dk-keep-cf .cfx-lamp.r{left:70.1%}
+.dk-keep-cf.ph-dusk .cfx-lamp{opacity:.55}.dk-keep-cf.ph-night .cfx-lamp{opacity:1}
+.dk-keep-cf .cfx-wing{position:absolute;left:3%;top:35%;width:50%;height:29%;background:radial-gradient(ellipse at 50% 40%,rgba(255,200,130,.35),rgba(255,200,130,0) 70%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+.dk-keep-cf.ph-night .cfx-wing{opacity:1}
+.dk-keep-cf .cfx-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,70,92,.55),rgba(40,46,58,.35));mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.dk-keep-cf.ph-dusk.wet .cfx-dim{opacity:.55}.dk-keep-cf.ph-dusk.wet .cfx-bg{filter:saturate(.7) brightness(.85)}
+.dk-keep-cf.ph-dawn.wet .cfx-dim,.dk-keep-cf.ph-night.wet .cfx-dim{opacity:.3}.dk-keep-cf.ph-day.wx-storm .cfx-dim{opacity:.45}
+.dk-keep-cf.ph-day.wx-fog .cfx-bg{filter:saturate(.8) contrast(.88) brightness(1.06)}
+.dk-keep-cf .cfx-shine{position:absolute;left:0;right:0;top:73%;bottom:0;background:linear-gradient(100deg,transparent 30%,rgba(255,215,160,.18) 45%,transparent 60%);background-size:200% 100%;mix-blend-mode:screen;opacity:0;animation:cfxShine 9s linear infinite;pointer-events:none}
+.dk-keep-cf.ph-night .cfx-shine,.dk-keep-cf.wet .cfx-shine{opacity:1}
+@keyframes cfxShine{from{background-position:200% 0}to{background-position:-200% 0}}
+.dk-keep-cf .cfx-fog{position:absolute;inset:0;background:radial-gradient(ellipse 70% 25% at 20% 62%,rgba(235,232,245,.55),transparent),radial-gradient(ellipse 80% 22% at 75% 78%,rgba(235,232,245,.5),transparent),radial-gradient(ellipse 60% 20% at 50% 40%,rgba(235,232,245,.35),transparent);opacity:0;pointer-events:none;z-index:2;animation:cfxFog 16s ease-in-out infinite alternate}
+.dk-keep-cf.ph-dawn .cfx-fog{opacity:.8}.dk-keep-cf.wx-fog .cfx-fog{opacity:1}
+@keyframes cfxFog{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.dk-keep-cf .cfx-bolt{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(235,240,255,.95),rgba(200,210,255,.35) 60%,transparent);opacity:0;pointer-events:none;mix-blend-mode:screen;z-index:4}
+.dk-keep-cf .cfx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.dk-keep-cf.push .cfx-stage{transform:translate(-50%,-50%) scale(3.4);filter:blur(3px) brightness(1.4)}
+.dk-keep-cf.push .cfx-flash{opacity:1;transition:opacity .5s ease .55s}
+.dk-keep-cf.push .cfx-top,.dk-keep-cf.push .cfx-card{opacity:0;transition:opacity .3s}
+/* 上方標題、時間 */
+.dk-keep-cf .cfx-top{position:absolute;left:18px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.dk-keep-cf .cfx-top small,.dk-keep-cf .cfx-ihd small{display:flex;align-items:center;gap:8px;font-family:var(--ser);font-style:italic;font-weight:500;font-size:11px;letter-spacing:.42em;opacity:.88}
+.dk-keep-cf .cfx-top small::before,.dk-keep-cf .cfx-ihd small::before{content:"";width:18px;height:1px;background:linear-gradient(90deg,transparent,#fff)}
+.dk-keep-cf .cfx-top small::after,.dk-keep-cf .cfx-ihd small::after{content:"✦";font-style:normal;font-size:8px;letter-spacing:0}
+.dk-keep-cf .cfx-top b{display:block;margin-top:5px;font-weight:500;font-size:13px;letter-spacing:.18em}
+.dk-keep-cf .cfx-clk{font-style:italic;font-family:var(--ser);font-size:12.5px;letter-spacing:.06em;padding:5px 11px;border-radius:2px;background:rgba(20,12,6,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,232,200,.22);white-space:nowrap}
+.dk-keep-cf .cfx-dots{position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:6px;z-index:6}
+.dk-keep-cf .cfx-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.45);transition:width .3s}
+.dk-keep-cf .cfx-dots i.on{width:18px;background:#fff}
+/* 下方卡片：深色玻璃＋金色細框＋角飾 */
+.dk-keep-cf .cfx-card{position:absolute;left:14px;right:14px;bottom:18px;z-index:7;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-radius:4px;background:linear-gradient(180deg,rgba(28,18,12,.66),rgba(14,9,6,.78));border:1px solid rgba(255,226,186,.38);box-shadow:inset 0 0 0 3px rgba(0,0,0,.15),inset 0 0 0 4px rgba(255,226,186,.12),0 20px 40px -18px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dk-keep-cf .cfx-card::before,.dk-keep-cf .cfx-card::after{content:"✦";position:absolute;top:-8px;font-size:10px;color:#FFE2B8;text-shadow:0 0 6px #FFC98A}
+.dk-keep-cf .cfx-card::before{left:12px}.dk-keep-cf .cfx-card::after{right:12px}
+.dk-keep-cf .cfx-card>div{flex:1;min-width:0}
+.dk-keep-cf .cfx-card b{display:block;font-weight:500;font-size:15px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-cf .cfx-card small{display:block;margin-top:4px;font-weight:300;font-size:11.5px;letter-spacing:.06em;color:rgba(255,240,225,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-cf .cfx-go{position:relative;flex:none;border:0;font-family:var(--zh);font-weight:500;font-size:14px;letter-spacing:.2em;padding:11px 20px 11px 22px;background:linear-gradient(180deg,#FFF6E8,#F0DABA);color:#3A2213;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);cursor:pointer;overflow:hidden}
+.dk-keep-cf .cfx-go.off{background:rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+.dk-keep-cf label.cfx-go input,.dk-keep-cf .cfx-fab input{position:absolute;inset:0;opacity:0;font-size:0}
+/* 店內：標題、分頁 */
+.dk-keep-cf .cfx-ihd{position:absolute;left:18px;right:18px;top:14px;z-index:6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.dk-keep-cf .cfx-ihd b{display:block;font-family:var(--ser);font-style:italic;font-weight:600;font-size:36px;line-height:1.15;background:var(--gd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,214,160,.45)) drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:cfxIn 1.1s cubic-bezier(.2,.7,.2,1) both}
+.dk-keep-cf .cfx-ihd em{display:inline-block;margin-top:4px;font-style:normal;font-size:11px;letter-spacing:.12em;padding:3px 9px;background:rgba(20,12,6,.45);border:1px solid rgba(255,226,186,.3)}
+@keyframes cfxIn{from{opacity:0;filter:blur(8px);letter-spacing:.3em}to{opacity:1}}
+.dk-keep-cf .cfx-seg{position:absolute;left:0;right:0;top:110px;z-index:6;display:flex;background:linear-gradient(90deg,rgba(20,12,6,0),rgba(20,12,6,.5) 20%,rgba(20,12,6,.5) 80%,rgba(20,12,6,0));border-top:1px solid rgba(255,232,200,.35);border-bottom:1px solid rgba(255,232,200,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dk-keep-cf .cfx-seg button{flex:1;border:0;background:none;position:relative;font-family:var(--zh);font-weight:300;font-size:12.5px;letter-spacing:.3em;padding:10px 0;color:rgba(255,240,225,.6)}
+.dk-keep-cf .cfx-seg button.on{color:#fff;font-weight:500;text-shadow:0 0 10px rgba(255,214,160,.8)}
+.dk-keep-cf .cfx-seg button.on::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;background:#FFE9C9;transform:rotate(45deg);box-shadow:0 0 8px #FFD9A0}
+.dk-keep-cf .cfx-bulb{position:absolute;width:31%;aspect-ratio:1;margin:-15.5% 0 0 -15.5%;border-radius:50%;background:radial-gradient(circle,rgba(255,215,150,.5),rgba(255,190,110,0) 62%);mix-blend-mode:screen;pointer-events:none;animation:cfxBulb 4s ease-in-out infinite alternate}
+@keyframes cfxBulb{from{opacity:.75}to{opacity:1}}
+.dk-keep-cf .cfx-fab{position:absolute;right:16px;bottom:108px;z-index:7;font-weight:500;font-size:13px;letter-spacing:.16em;padding:10px 18px;background:linear-gradient(180deg,#FFF6E8,#F0DABA);color:#3A2213;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);overflow:hidden}
+.dk-keep-cf .cfx-empty{position:absolute;left:10%;right:10%;top:44%;text-align:center;font-family:var(--zh);font-size:calc(var(--u)*3.4);letter-spacing:.12em;color:rgba(90,60,40,.7)}
+.dk-keep-cf .cfx-empty.b{top:52%;color:rgba(255,240,225,.75);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.dk-keep-cf .cfx-empty.n{position:static;color:rgba(255,240,225,.75);padding-top:40px}
+/* 海報 */
+.dk-keep-cf .cfx-pst{position:absolute;background:#FBF8F1;padding:calc(var(--u)*1) calc(var(--u)*1) calc(var(--u)*4.2);transform-origin:50% 0;box-shadow:0 18px 26px -14px rgba(40,18,5,.75);z-index:1}
+.dk-keep-cf .cfx-pin{position:absolute;left:50%;top:calc(var(--u)*-1.3);width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);margin-left:calc(var(--u)*-1.3);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa8,#c0394c 60%,#7a1f2c);box-shadow:0 2px 3px rgba(0,0,0,.45);z-index:2}
+.dk-keep-cf .cfx-ph{display:block;position:relative;width:100%;height:0;border:0;padding:0;overflow:hidden;background:#e9e2d6}
+.dk-keep-cf .cfx-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-keep-cf .cfx-pst em{position:absolute;left:calc(var(--u)*1.4);bottom:calc(var(--u)*.6);font-style:italic;font-family:var(--ck);font-size:calc(var(--u)*2.7);color:#8a6a56;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-cf .cfx-stamp{position:absolute;right:calc(var(--u)*-2.4);bottom:calc(var(--u)*2.4);width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;border:2px solid #C23A48;color:#C23A48;font-family:var(--ser);font-weight:600;font-size:calc(var(--u)*1.8);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;transform:rotate(-14deg);background:rgba(255,255,255,.55);transition:transform .35s cubic-bezier(.3,1.8,.5,1);z-index:3}
+.dk-keep-cf .cfx-stamp.pre{transform:rotate(-14deg) scale(0)}
+.dk-keep-cf .cfx-star{position:absolute;right:calc(var(--u)*-2);top:calc(var(--u)*-2);width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,226,186,.6);background:rgba(20,12,6,.6);color:rgba(255,255,255,.6);font-size:14px;z-index:4;display:flex;align-items:center;justify-content:center;padding:0}
+.dk-keep-cf .cfx-star.on{color:#FFD36E;border-color:#FFD36E;box-shadow:0 0 10px rgba(255,211,110,.7)}
+.dk-keep-cf .cfx-sig{position:absolute;left:56%;top:12%;width:36%;opacity:.85;z-index:1}
+.dk-keep-cf .cfx-sig img{width:100%;display:block;filter:sepia(.3)}
+.dk-keep-cf .cfx-pol{position:absolute;left:5%;top:13%;width:19%;padding:calc(var(--u)*.9) calc(var(--u)*.9) calc(var(--u)*4);background:#fff;border:0;transform:rotate(-6deg);box-shadow:0 10px 18px -8px rgba(40,18,5,.7);z-index:1}
+.dk-keep-cf .cfx-pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.dk-keep-cf .cfx-pol i{position:absolute;left:0;right:0;bottom:calc(var(--u)*.6);font-style:normal;font-family:var(--ck);font-size:calc(var(--u)*2.6);color:#6b4b3a;text-align:center}
+.dk-keep-cf .cfx-more,.dk-keep-cf .cfx-radio{position:absolute;z-index:2;border:1px solid rgba(255,226,186,.45);background:rgba(20,12,6,.55);color:#FFEFDA;font-family:var(--zh);font-size:12px;letter-spacing:.12em;padding:7px 13px;border-radius:2px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cfx.dk-keep-cf .cfx-more{position:absolute;left:16px;bottom:110px;z-index:7}
+.dk-keep-cf .cfx-radio{left:6%;top:79%}
+/* 吧台 */
+.dk-keep-cf .cfx-menu{position:absolute;left:16.6%;top:22.4%;width:66.8%;height:18%;border:0;background:none;padding:0;text-align:left;font-family:var(--ck);color:rgba(246,242,234,.92);filter:url(#cfxChalk);z-index:1}
+.dk-keep-cf .cfx-menu small{display:block;font-size:calc(var(--u)*3.1);letter-spacing:.12em;opacity:.8;margin-bottom:calc(var(--u)*1.2)}
+.dk-keep-cf .cfx-menu p,.dk-keep-cf .cfx-board p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 calc(var(--u)*1.4);font-size:calc(var(--u)*3.7);letter-spacing:.06em}
+.dk-keep-cf .cfx-menu p span,.dk-keep-cf .cfx-board p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-cf .cfx-menu p i,.dk-keep-cf .cfx-board p i{font-style:normal;font-size:.78em;opacity:.65;white-space:nowrap}
+.dk-keep-cf .cfx-menu em{display:block;font-style:normal;font-size:calc(var(--u)*2.6);opacity:.75;letter-spacing:.1em}
+.dk-keep-cf .cfx-menu.write p,.dk-keep-cf .cfx-menu.write em{animation:cfxWrite 1.1s steps(22) both}
+.dk-keep-cf .cfx-menu.write p:nth-of-type(2){animation-delay:.6s}.dk-keep-cf .cfx-menu.write p:nth-of-type(3){animation-delay:1.2s}.dk-keep-cf .cfx-menu.write p:nth-of-type(4){animation-delay:1.8s}.dk-keep-cf .cfx-menu.write em{animation-delay:2.4s}
+@keyframes cfxWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.dk-keep-cf .cfx-cups{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.dk-keep-cf .cfx-cup{position:absolute;top:calc(61.9% - var(--u)*21.6);width:12.9%;height:calc(var(--u)*21.6);pointer-events:auto}
+.dk-keep-cf .cfx-cup .cv{position:absolute;inset:0;border:0;background:none;padding:0;transform-origin:50% 100%}
+.dk-keep-cf .cfx-cup .lid{position:absolute;left:3%;right:3%;top:0;height:10.5%;border-radius:5px 5px 2px 2px;background:linear-gradient(#fff,#E9E3DA)}
+.dk-keep-cf .cfx-cup .bd{position:absolute;left:10%;right:10%;top:10.5%;bottom:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:linear-gradient(90deg,#DCD5CB,#FFFFFF 38%,#E7E0D6)}
+.dk-keep-cf .cfx-cup .sl{position:absolute;left:13%;right:13%;top:31%;height:44%;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%);overflow:hidden;background:#ddd}
+.dk-keep-cf .cfx-cup .sl img{width:100%;height:100%;object-fit:cover;display:block}
+.dk-keep-cf .cfx-cup .sh{position:absolute;left:10%;right:10%;bottom:-4px;height:8px;border-radius:50%;background:rgba(30,12,2,.45);filter:blur(3px)}
+.dk-keep-cf .cfx-cup small{position:absolute;left:-20%;right:-20%;top:calc(100% + 6px);text-align:center;font-family:var(--ck);font-size:calc(var(--u)*2.6);color:rgba(255,240,225,.85);text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-keep-cf .cfx-cup .cfx-star{right:-8px;top:-10px;width:26px;height:26px}
+.dk-keep-cf .cfx-cpk{position:absolute;right:-4px;top:-6px;color:#FFD36E;text-shadow:0 0 6px rgba(255,211,110,.8);font-size:14px}
+.dk-keep-cf .cfx-cnt{position:absolute;left:0;right:0;top:69%;text-align:center;z-index:2;font-size:11px;letter-spacing:.16em;color:rgba(255,240,225,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+.dk-keep-cf .cfx-board{position:absolute;inset:0;z-index:12;background:rgba(10,6,3,.45);opacity:0;pointer-events:none;transition:opacity .45s}
+.dk-keep-cf.bdon .cfx-board{opacity:1;pointer-events:auto}
+.dk-keep-cf.bdon .cfx-stage{transform:translate(-50%,-50%) scale(1.35);filter:blur(4px) brightness(.6)}
+.dk-keep-cf .cfx-board .bd{position:absolute;left:14px;right:14px;top:70px;bottom:96px;border-radius:12px;border:10px solid #7A5236;background:radial-gradient(ellipse at 40% 30%,#3A3632,#22201D 70%);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6);padding:20px 22px 74px;font-family:var(--ck);color:rgba(246,242,234,.92);transform:scale(.92);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.dk-keep-cf.bdon .cfx-board .bd{transform:none}
+.dk-keep-cf .cfx-board small{font-size:15px;letter-spacing:.12em;opacity:.8;filter:url(#cfxChalk)}
+.dk-keep-cf .cfx-board .bl{margin-top:12px;height:calc(100% - 30px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dk-keep-cf .cfx-board p{font-size:19px;border-bottom:1px dashed rgba(255,255,255,.08);padding-bottom:7px;position:relative}
+.dk-keep-cf .cfx-board p span,.dk-keep-cf .cfx-board p i{filter:url(#cfxChalk)}
+.dk-keep-cf .cfx-board p b{color:#FFD36E;font-size:14px}
+.dk-keep-cf .cfx-board .cfx-star{position:static;flex:none;width:26px;height:26px}
+.dk-keep-cf .cfx-board .add{position:absolute;left:22px;right:22px;bottom:18px;border:0;font-family:var(--zh);font-weight:500;letter-spacing:.16em;font-size:13.5px;padding:12px;background:linear-gradient(180deg,#FFF6E8,#F0DABA);color:#3A2213;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.dk-keep-cf .cfx-menu p.e,.dk-keep-cf .cfx-board p.e{justify-content:center;opacity:.7}
+/* 留言卡 */
+.dk-keep-cf .cfx-notes{position:absolute;left:0;right:0;top:152px;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 110px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;z-index:2}
+.dk-keep-cf .cfx-note{position:relative;background:linear-gradient(180deg,#FFFBF2,#F5ECDD);color:#4A3426;padding:14px 12px 12px;transform:rotate(var(--r));box-shadow:0 12px 20px -10px rgba(0,0,0,.7);font-family:var(--zh);border-top:3px solid rgba(214,170,120,.6)}
+.dk-keep-cf .cfx-note::before{content:"";position:absolute;left:50%;top:-9px;width:44px;height:14px;margin-left:-22px;background:rgba(255,236,210,.55);transform:rotate(-3deg)}
+.dk-keep-cf .cfx-note p{margin:0;font-size:13px;line-height:1.6;letter-spacing:.04em;word-break:break-word}
+.dk-keep-cf .cfx-note small{display:block;margin-top:8px;text-align:right;font-family:var(--ser);font-style:italic;font-size:12px;color:#8a6a56}
+.dk-keep-cf .cfx-npk{position:absolute;left:8px;top:-8px;font-size:10px;letter-spacing:.06em;padding:2px 7px;background:#C23A48;color:#fff}
+.dk-keep-cf .cfx-note .cfx-star{right:-8px;top:-10px;width:26px;height:26px}
+.dk-keep-cf .cfx-rep{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(122,82,54,.35);font-size:12px;line-height:1.55}
+.dk-keep-cf .cfx-rep b{font-family:var(--ser);font-style:italic;color:#9c4a5a;margin-right:4px}
+.dk-keep-cf .cfx-rb{margin-top:8px;border:1px solid rgba(122,82,54,.4);background:none;color:#7A5236;font-size:11.5px;letter-spacing:.12em;padding:4px 12px}
+/* 全部海報 */
+.dk-keep-cf.cfx-allp{overflow-y:auto;padding:56px 14px 30px;font-family:"Noto Serif TC",serif}
+.dk-keep-cf.cfx-allp>b{display:block;color:#fff;font-weight:500;letter-spacing:.16em;margin-bottom:14px;text-align:center}
+.dk-keep-cf.cfx-allp .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dk-keep-cf.cfx-allp .g button{border:0;padding:4px 4px 18px;background:#FBF8F1;position:relative}
+.dk-keep-cf.cfx-allp .g img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.dk-keep-cf.cfx-allp .g small{position:absolute;left:5px;bottom:2px;font-size:10px;color:#8a6a56}
+.cfx.dk-keep-cf.z-wall .cfx-card{bottom:calc(var(--fl,60px) + 4px)}
+.cfx.dk-keep-cf.z-wall .cfx-fab,.cfx.dk-keep-cf.z-wall .cfx-more{bottom:calc(var(--fl,60px) + 96px)}

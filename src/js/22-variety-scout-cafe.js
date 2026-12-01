@@ -495,61 +495,7 @@ const cfImg=(id,cls="")=>id?`<img class="cf-im ${cls}" data-mid="${id}" alt="">`
 const cfFav=(c,k)=>(c.art.favs||[]).includes(k);
 function cfTileSub(){ const o=cfOpenNow(); if(o.length) return `● ${o.map(x=>MEMBERS[x.m].name).slice(0,2).join("、")}${o.length>2?" 等":""} 營業中`; const nx=cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w).sort((a,b)=>a.w.diff-b.w.diff)[0]; return nx?`${MEMBERS[nx.m].name}・${nx.w.diff-CF_DAYS} 天後開店`:"還沒有藝人生日"; }
 
-/* 店門口：整間小店的門面 */
-function cfFront(c,w,enter){ const m=MEMBERS[c.mid], g=groupOf(m.group), name=m.name, tot=Object.values(c.pts).reduce((s,n)=>s+n,0), cup=c.cups[c.cups.length-1];
-  const ac=(GRADS[(m.g||0)%GRADS.length]||["#B9A2E8"])[0], open=w.open;
-  const winIn=`<span class="cfs-in"><i class="cfs-pend a"></i><i class="cfs-pend b"></i><i class="cfs-pend c"></i><i class="cfs-shelf"></i><i class="cfs-cnt"></i><i class="cfs-cake"></i></span>`;
-  const posters=c.posters.slice(-2).map((p,i)=>`<span class="cfs-pst p${i}">${cfImg(p.img)}</span>`).join("");
-  const door=`<span class="cfs-dglass"></span><span class="cfs-hang">${open?"OPEN":"CLOSED"}</span><i class="cfs-handle"></i>`;
-  return `<section class="cf-shop cfs ${open?"on":""}" style="--ac:${ac}">
-    <div class="cfs-awn"></div>
-    <div class="cfs-sign"><i class="cfs-lamp l"></i><i class="cfs-lamp r"></i><small>BIRTHDAY CAFÉ</small><b>${esc(name)}</b></div>
-    <div class="cfs-front"><div class="cfs-win">${winIn}${posters}${c.art.selfie?`<span class="cf-pol cfs-pol">${cfImg(c.art.selfie)}<i>${esc(name)}</i></span>`:""}</div>
-      ${enter&&open?`<button class="cfs-door" data-a="cfIn" data-v="${c.mid}" aria-label="進店">${door}</button><span class="cfs-tip" aria-hidden="true">按這裡開門進入店裡</span>`:`<div class="cfs-door">${door}</div>`}
-      <i class="cfs-tree"></i></div>
-    <div class="cfs-step"></div>
-    <div class="cf-stat"><span><b>${fmt(Object.keys(c.visits).length)}</b>位來過</span><span><b>${fmt(tot)}</b>積分應援</span><span><b>${fmt(c.cards.length)}</b>張卡片</span></div>
-    <p class="cf-when">${w.open?(w.diff===0?"🎉 今天生日！":w.diff>0?`生日倒數 ${w.diff} 天`:`生日過後第 ${-w.diff} 天`)+`・營業到 ${ymd(+w.day+CF_DAYS*864e5)}`:`${ymd(+w.day-CF_DAYS*864e5)} 開店`}${g&&!g.solo?`・${esc(g.name)}`:""}</p></section>`; }
-function cfSec(t,sub,body,act=""){ return `<section class="cf-sec"><div class="cf-sh"><b>${t}</b>${sub?`<small>${sub}</small>`:""}${act}</div>${body}</section>`; }
-function viewCafe(mid){ const L=cfOpenNow();
-  if(!mid){ const up=cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&!x.w.open).sort((a,b)=>a.w.diff-b.w.diff).slice(0,6);
-    return `<main class="page cf-list">${L.length?L.map(({m,w})=>{ const c=cfGet(m,w.y); return `<div class="cf-card">${cfFront(c,w,1)}</div>`;   /* 只有門能按（她 10/28：點門以外不要有任何動作） */ }).join(""):`<div class="ux-empty"><span>☕</span><b>現在沒有營業中的生日咖啡廳</b></div>`}
-      ${up.length?`<div class="section-h">即將開店</div><section class="card cf-up">${up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("")}</section>`:""}</main>`; }
-  const w=cfWindow(mid); if(!w) return `<main class="page"><div class="ux-empty"><span>☕</span><b>這位藝人還沒設定生日</b></div></main>`;
-  const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid, on=w.open, A=c.art||{};
-  if(fan&&on&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
-  const got=fan&&em&&cfGot(c,em);
-  const star=(k)=>mine&&on?`<button class="cf-star ${cfFav(c,k)?"on":""}" data-a="cfFav" data-v="${mid}" data-k="${k}" aria-label="藝人最愛">★</button>`:cfFav(c,k)?`<i class="cf-stamp">${esc(MEMBERS[mid].name)}<br>最愛</i>`:"";
-  if(!(ui.cfIn===mid)) return `<main class="page cf">${cfFront(c,w,1)}
-    ${fan&&on?`<section class="cf-sec cf-gift"><div class="cf-sh"><b>生日應援</b><small>你有 ${fmt(points())} 積分</small></div><div class="cf-gb">${CF_GIFT.map(n=>`<button data-a="cfGift" data-v="${mid}" data-n="${n}">☕ ${fmt(n)}</button>`).join("")}</div>
-      ${c.pts[em]?`<button class="cf-vch" data-a="meSecGo" data-v="tie"><span class="tv-tk">🎫<b>TIE</b><i>7 DAYS</i></span><p><b>${WHISPER_NAME} 7 天體驗券</b><small>已放進 ME 的「我的 ${WHISPER_NAME} 券」</small></p></button>`:`<p class="cf-hint">在這家咖啡廳第一次捐積分，送你一張 ${WHISPER_NAME} 7 天體驗券（每家店只送一張，多捐不會多送）</p>`}</section>`:""}
-  </main>`;
-  const sig=A.sig?`<div class="cfr-sig">${cfImg(A.sig,"sig")}<small>${esc(MEMBERS[mid].name)}・${c.y==="demo"?"":c.y}</small></div>`:"";
-  return `<main class="page cf cf-inside" style="--cc:${grad(MEMBERS[mid].g||0)}">
-    <div class="cfr-bar"><button data-a="cfOut" data-v="${mid}" aria-label="回到門口">${I.back}</button><b>${esc(MEMBERS[mid].name)} café</b><span>${A.at?`✨ ${esc(MEMBERS[mid].name)} 來過了`:""}</span></div>
-    <nav class="cfr-tabs">${[["wall","牆面"],["bar","吧台"],["seat","窗邊"]].map(([k,l],i)=>`<button class="${i?"":"on"}" data-a="cfZone" data-v="${k}">${l}</button>`).join("")}</nav>
-    <div class="cfr-room" id="cfRoom">
-      <section class="cfr-z cfr-wall" data-z="wall"><i class="cfr-lamp"></i><i class="cfr-lamp r"></i>${sig}
-    ${cfSec("海報牆",`${c.posters.length} 張`,`<div class="cf-wall">${c.posters.slice().reverse().map((p,i)=>`<figure class="cf-pst" style="--r:${(strHash(p.id)%7)-3}deg">${cfImg(p.img)}${star("p:"+p.id)}<figcaption>${esc(p.name||"")}</figcaption></figure>`).join("")||`<p class="cf-hint">還沒有海報</p>`}</div>`,fan&&on?`<label class="cf-add">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"")}
-      <i class="cfr-wain"></i></section>
-      <section class="cfr-z cfr-bar2" data-z="bar"><i class="cfr-shelf"></i>
-    ${cfSec("菜單","",`<div class="cf-board"><b>BIRTHDAY MENU</b>${c.menu.map(x=>`<div class="cf-mi"><span>${esc(x.name)}</span><i></i><small>${esc(x.by_n||"")}</small>${star("m:"+x.id)}</div>`).join("")||`<p>— 還沒有特調 —</p>`}</div>`,fan&&on?`<button class="cf-add" data-a="cfMenu" data-v="${mid}">＋ 生日特調</button>`:"")}
-    ${cfSec("杯套",`${c.cups.length} 款`,`<div class="cf-cups">${c.cups.slice().reverse().map(x=>`<div class="cf-cup"><span class="cf-lid"></span><span class="cf-sleeve">${cfImg(x.img)}</span><span class="cf-body"></span>${star("c:"+x.id)}<small>${esc(x.name||"")}</small></div>`).join("")||`<p class="cf-hint">還沒有杯套</p>`}</div>`,fan&&on?`<label class="cf-add">＋ 做杯套<input type="file" accept="image/*" id="cfCup" data-v="${mid}"></label>`:"")}
-        <div class="cfr-counter"><i class="cfr-mach"></i><span class="cfr-case">🎂${c.posters.length+c.cards.length>5?"🍰":""}🧁</span></div></section>
-      <section class="cfr-z cfr-seat" data-z="seat"><div class="cfr-win"><i class="cfr-vase"></i></div>
-        ${A.selfie?`<span class="cf-pol cfr-pol">${cfImg(A.selfie)}<i>${esc(MEMBERS[mid].name)}</i></span>`:""}${A.voice?`<button class="cfr-radio" data-a="cfVoice" data-v="${A.voice}">📻<span>聽 ${esc(MEMBERS[mid].name)} 的語音</span></button>`:""}
-    ${cfSec("留言板",`${c.cards.length} 張`,`<div class="cf-cork">${c.cards.slice().reverse().map(x=>`<div class="cf-note" style="--r:${(strHash(x.id)%9)-4}deg;--nc:${["#FFF3B0","#FFD6E7","#D7F0FF","#E2FFD9","#EBDDFF"][strHash(x.id)%5]}"><p>${fan&&x.by===em?esc(x.text):trT("cf:"+x.id,x.text,"","span")}</p><small>— ${esc(x.name||"")}</small>${star("n:"+x.id)}
-        ${x.reply?`<div class="cf-rep"><b>${esc(MEMBERS[mid].name)}</b> ${fan?trT("cfr:"+x.id,x.reply,"","span"):esc(x.reply)}</div>`:mine&&on?`<button class="cf-rb" data-a="cfReply" data-v="${mid}" data-k="${x.id}">回覆</button>`:""}</div>`).join("")||`<p class="cf-hint">還沒有留言卡</p>`}</div>`,fan&&on?`<button class="cf-add" data-a="cfCard" data-v="${mid}">＋ 寫卡片</button>`:"")}
-        <i class="cfr-table"></i></section>
-    </div>
-    ${mine?`<section class="cf-sec cf-me"><div class="cf-sh"><b>到店</b><small>想做哪個就做哪個</small></div><div class="cf-acts">
-      <button data-a="cfSign" data-v="${mid}">✍️<span>${A.sig?"重新簽名":"牆上簽名"}</span></button>
-      <label>🎙️<span>${A.voice?"換語音":"語音感謝"}</span><input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label>
-      <label>📸<span>${A.selfie?"換自拍":"到店自拍"}</span><input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>
-      ${on?"":`<p class="cf-hint">開店期間才能到店</p>`}</section>`:""}
-    ${fan&&on?`<section class="cf-sec cf-gift"><div class="cf-sh"><b>生日應援</b><small>你有 ${fmt(points())} 積分</small></div><div class="cf-gb">${CF_GIFT.map(n=>`<button data-a="cfGift" data-v="${mid}" data-n="${n}">☕ ${fmt(n)}</button>`).join("")}</div>
-      ${c.pts[em]?`<button class="cf-vch" data-a="meSecGo" data-v="tie"><span class="tv-tk">🎫<b>TIE</b><i>7 DAYS</i></span><p><b>${WHISPER_NAME} 7 天體驗券</b><small>已放進 ME 的「我的 ${WHISPER_NAME} 券」</small></p></button>`:`<p class="cf-hint">在這家咖啡廳第一次捐積分，送你一張 ${WHISPER_NAME} 7 天體驗券（每家店只送一張，多捐不會多送）</p>`}</section>`:""}
-  </main>`; }
+/* 店門口、店內的畫面在 22c-cafe-scene.js（12/01 改版成照片場景） */
 /* 簽名板 */
 function cfSignPad(mid){ setLayer(`<div class="fs-pad-w cf-padw" role="dialog" aria-label="簽名"><div class="fs-pad"><b>在咖啡廳的牆上簽名</b><div class="cf-padc"><canvas id="cfPad" width="600" height="360"></canvas></div><div class="t-mb mrow"><button class="t-mbtn" data-a="cfPadClr">重簽</button><button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="cfPadOk" data-v="${mid}">完成</button></div></div></div>`,"cfpad");
   const cv=document.getElementById("cfPad"), x=cv.getContext("2d"); x.lineCap="round"; x.lineJoin="round"; x.lineWidth=7; x.strokeStyle="#3B2A1E"; let dn=false, n=0;
@@ -563,15 +509,11 @@ const cfCur=mid=>{ const w=cfWindow(mid); return w?cfGet(mid,w.y):null; };
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^cf[A-Z]/.test(a)) return;
   const mid=t.dataset.v, rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); };
   switch(a){
-    case "cfIn": { const d=t.closest(".cfs-door"); if(d) d.classList.add("opening"); setTimeout(()=>{ ui.cfIn=mid; const h=(session().role==="artist"?"#/artist?tab=foc&p=cafe&id=":"#/fan/core?p=cafe&id=")+encodeURIComponent(mid); if(route().id!==mid) navTo(h); else render(); window.scrollTo(0,0); },420); break; }
+    case "cfIn": { const sc=t.closest(".cfx"); if(sc) sc.classList.add("push"); setTimeout(()=>{ ui.cfIn=mid; ui.cfZone="wall"; const h=(session().role==="artist"?"#/artist?tab=foc&p=cafe&id=":"#/fan/core?p=cafe&id=")+encodeURIComponent(mid); if(route().id!==mid) navTo(h); else render(); window.scrollTo(0,0); },sc&&!cfxLow?1050:300); break; }   /* 推門：鏡頭推進門裡再進店 */
     case "cfOut": { ui.cfIn=null; const art=(session()||{}).role==="artist", skip=h=>/[?&]p=cafe&id=/.test(h)||(art&&/[?&]p=cafe(&|$)/.test(h)), cur=NAV_BASE+NAV_D; let to=null;   /* 店裡按返回：一次就離開咖啡廳，回到進來前的那一頁 */
       for(let i=cur-1;i>=0;i--){ if(NAV_STK[i]&&!skip(NAV_STK[i])){ to=NAV_STK[i]; break; } } navBackTo(to||(art?"#/artist?tab=foc":"#/fan/core?p=cafe")); break; }
-    case "cfZone": { const r=document.getElementById("cfRoom"), z=r&&r.querySelector(`[data-z="${t.dataset.v}"]`); if(z) r.scrollTo({left:z.offsetLeft-r.offsetLeft,behavior:"smooth"}); break; }
-    case "cfGo": { const dr=e.target.closest(".cfs-door"), op=!!t.querySelector(".cfs.on");   /* 列表上直接點門：開門動畫後直接進店，不用再按一次 */
-      if(dr&&op){ dr.classList.add("opening"); setTimeout(()=>{ ui.cfIn=mid; navTo((session().role==="artist"?"#/artist?tab=foc&p=cafe&id=":"#/fan/core?p=cafe&id=")+encodeURIComponent(mid)); window.scrollTo(0,0); },420); break; } }
-      ui.cfIn=null; navTo((session().role==="artist"?"#/artist?tab=foc&p=cafe&id=":"#/fan/core?p=cafe&id=")+encodeURIComponent(mid)); window.scrollTo(0,0); break;
     case "cfGift": { const n=+t.dataset.n, c=cfCur(mid), em=cfMe(); if(!c||!em) break; if(points()<n){ toast("積分不夠，先補充積分吧"); break; }
-      ask(`送 ${fmt(n)} 積分當 ${MEMBERS[mid].name} 的生日應援？`,()=>{ const c2=cfCur(mid); S.set(K.points,points()-n); c2.pts[em]=(c2.pts[em]||0)+n; cfPut(c2); if(!c2.demo) recordSale("cafe",{mid,pts:n,label:`生日咖啡廳・${MEMBERS[mid].name}`}); const gv=tvGive("cf_"+c2.id,`${MEMBERS[mid].name} 生日咖啡廳`); rr(); toast(gv?`生日應援送出了 🎂 拿到 ${WHISPER_NAME} 7 天體驗券`:"生日應援送出了 🎂"); },{ok:"送出",danger:false}); break; }
+      ask(`送 ${fmt(n)} 積分當 ${MEMBERS[mid].name} 的生日應援？`,()=>{ const c2=cfCur(mid); S.set(K.points,points()-n); c2.pts[em]=(c2.pts[em]||0)+n; cfPut(c2); ui.cfPetal=Date.now(); if(!c2.demo) recordSale("cafe",{mid,pts:n,label:`生日咖啡廳・${MEMBERS[mid].name}`}); const gv=tvGive("cf_"+c2.id,`${MEMBERS[mid].name} 生日咖啡廳`); rr(); toast(gv?`生日應援送出了 🎂 拿到 ${WHISPER_NAME} 7 天體驗券`:"生日應援送出了 🎂"); },{ok:"送出",danger:false}); break; }
     case "cfMenu": tieModal("生日特調",`<input id="cfMenuIn" class="a-nick-in" maxlength="16" placeholder="輸入文字">`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="cfMenuOk" data-v="${mid}">加到菜單</button>`,"row"); setTimeout(()=>document.getElementById("cfMenuIn")?.focus(),200); break;
     case "cfMenuOk": { const v=((document.getElementById("cfMenuIn")||{}).value||"").trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; const c=cfCur(mid); c.menu.push({id:"m"+Date.now().toString(36),name:v,by:cfMe(),by_n:ME.name,ts:Date.now()}); c.menu=c.menu.slice(-30); cfPut(c); fanEarn("cfdeco_"+c.id,50,{cap:150,life:1,why:"幫忙佈置咖啡廳"}); layer.innerHTML=""; rr(); break; }
     case "cfCard": tieModal("生日卡片",`<textarea id="cfCardIn" class="a-nick-in sn-caped" rows="4" maxlength="150" placeholder="輸入文字"></textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="cfCardOk" data-v="${mid}">貼上去</button>`,"row"); setTimeout(()=>document.getElementById("cfCardIn")?.focus(),200); break;
@@ -592,8 +534,6 @@ document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfPost
     if(id==="cfVoiceIn"){ if(f.size>15*1024*1024){ toast("語音檔太大了"); return; } const vid="cfv"+Date.now().toString(36); await MDB.put(vid,f.slice(0,f.size,f.type||"audio/mp4")); c.art.voice=vid; cfArrive(c); }
     else { const r=await cfUp(f,id==="cfSelfie"?"cfsl":"cfp"); if(id==="cfSelfie"){ c.art.selfie=r.id; cfArrive(c); } else{ fanEarn("cfdeco_"+c.id,50,{cap:150,life:1,why:"幫忙佈置咖啡廳"}); } if(id!=="cfSelfie") (id==="cfPoster"?c.posters:c.cups).push({id:"x"+Date.now().toString(36),img:r.id,by:cfMe(),name:ME.name,ts:Date.now()}); }
     c.posters=c.posters.slice(-60); c.cups=c.cups.slice(-30); cfPut(c); render(); toast("好了"); }catch(err){ toast("這個檔案讀不出來"); } });
-/* 店內左右滑：上面的分頁跟著亮 */
-document.addEventListener("scroll",e=>{ const r=e.target; if(!r||r.id!=="cfRoom") return; const i=Math.round(r.scrollLeft/Math.max(1,r.clientWidth*.86)); document.querySelectorAll(".cfr-tabs button").forEach((b,k)=>b.classList.toggle("on",k===i)); },true);
 
 /* =========================================================
    二代綜藝（復古風）
