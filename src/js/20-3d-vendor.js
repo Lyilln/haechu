@@ -302,8 +302,8 @@ const C3={
     const edge=PF?new THREE.MeshStandardMaterial({color:X3.C(sp),roughness:.7}):paper, body=new THREE.Mesh(new THREE.BoxGeometry(w,h,t-cvT),[edge,PF?edge:gloss(spT),edge,edge,(PF?Object.assign(new THREE.MeshBasicMaterial({map:inT}),{emissiveIntensity:0}):new THREE.MeshStandardMaterial({map:inT,roughness:.6,emissive:new THREE.Color(0xffffff),emissiveMap:inT,emissiveIntensity:0})),gloss(bk)]);
     body.position.z=-cvT/2; obj.add(body);
     /* 封面：以書背那邊當軸，翻開 */
-    const hinge=new THREE.Group(); if(PF) hinge.position.set(0,h/2,(t-cvT)/2); else hinge.position.set(-w/2,0,(t-cvT)/2); obj.add(hinge);
-    const cover=new THREE.Mesh(new THREE.BoxGeometry(w,h,cvT),[plain,plain,plain,plain,gloss(cov),new THREE.MeshStandardMaterial({color:X3.C(PF?sp:"#FBF8F4"),roughness:.7})]); if(PF) cover.position.set(0,-h/2,cvT/2); else cover.position.set(w/2,0,cvT/2); hinge.add(cover);
+    const hinge=new THREE.Group(); hinge.position.set(-w/2,0,(t-cvT)/2); obj.add(hinge);
+    const cover=new THREE.Mesh(new THREE.BoxGeometry(w,h,cvT),[plain,plain,plain,plain,gloss(cov),new THREE.MeshStandardMaterial({color:X3.C(PF?sp:"#FBF8F4"),roughness:.7})]); cover.position.set(w/2,0,cvT/2); hinge.add(cover);
     /* 收縮膜 */
     const wrap=new THREE.Mesh(new THREE.BoxGeometry(w+.08,h+.08,t+.08),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.4,depthWrite:false})); obj.add(wrap);
     /* 打開時裡面的光 */
@@ -314,8 +314,8 @@ const C3={
     let opening=null;
     const api=C3.spin(st,obj,host,{auto:true,rx:-12,ry:-28,onTap,tick:()=>{ if(!opening) return; const k=Math.max(0,Math.min(1,(performance.now()-opening)/1050)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
       const wk=Math.min(1,k*3); wrap.material.opacity=.14*(1-wk); wrap.scale.setScalar(1+wk*.08);
-      const ck=Math.max(0,Math.min(1,(k-.15)/.85)), ce=1-Math.pow(1-ck,3); if(PF) hinge.rotation.x=-ce*Math.PI*.82; else hinge.rotation.y=-ce*Math.PI*.9;
-      glow.material.opacity=ce*(PF?0:.55); glow.scale.set(w*(2+ce*.6),h*(2+ce*.6),1); pl.intensity=ce*(PF?.8:1.1); body.material[4].emissiveIntensity=ce*(PF?.08:.18); if(PF) obj.position.y=-ce*h*.28; else obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
+      const ck=Math.max(0,Math.min(1,(k-.15)/.85)), ce=1-Math.pow(1-ck,3); hinge.rotation.y=-ce*Math.PI*.9;
+      glow.material.opacity=ce*(PF?0:.55); glow.scale.set(w*(2+ce*.6),h*(2+ce*.6),1); pl.intensity=ce*(PF?.8:1.1); body.material[4].emissiveIntensity=ce*(PF?.08:.18); obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
     api.open=()=>{ const {ry}=api.get(); api.to(8,Math.round(ry/360)*360-10,500); opening=performance.now()+120; };
     return api; },
   upAlbum(host,a,v,st0,onTap){ C3.swap(host,()=>C3.album(host,a,v,{onTap})).then(api=>{ if(!api) return; const st=ui.ab; if(st!==st0||st.open||!host.isConnected){ api.stop(); return; } if(st.spin) st.spin.stop(); st.spin=api; st.gl=api; }); },

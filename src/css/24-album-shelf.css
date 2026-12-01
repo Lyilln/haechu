@@ -43,3 +43,5 @@
 
 .ab-sc .gd-new,.ab-xc .gd-new{left:4px;top:4px;z-index:2;padding:1px 6px;font-size:8.5px}
 .ab-scene.c3-on canvas{-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 62%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 62%,rgba(0,0,0,0) 100%)}
+.ab-skip{height:34px;padding:0 4px;border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:rgba(255,255,255,.85);letter-spacing:.02em}
+.ab-w.cards .ab-scene{transform:none;opacity:0;transition:opacity .3s ease;pointer-events:none}

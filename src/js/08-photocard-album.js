@@ -477,7 +477,7 @@ function albumBox(a,v,{id="",maxPx=200}={}){ const g=groupOf(a.gid), C=GRADS[g.g
 /* ===== 拆專輯：可以一次買很多張，一張一張拆 ===== */
 function abStart(r,idx=0){ cancelAnimationFrame(gcRaf); const a=albumOf(r.aid), v=verOf(a,r.vid); if(ui.ab&&ui.ab.spin) ui.ab.spin.stop(); ui.ab={r,idx,open:false,flipped:0}; const N=r.opens.length;
   setLayer(`<div class="ab-w" id="abW" role="dialog" aria-label="拆專輯"><canvas id="gcCv"></canvas>
-    <div class="gc-tb">${N>1?`<span class="ab-cnt">${idx+1} / ${N}</span>`:""}<button class="gc-ib" data-a="gdSnd" aria-label="音效開關">${sfxOn()?"🔊":"🔈"}</button><button class="gc-ib gc-skip" data-a="abSkip">${N>1?"全部拆開 ››":"跳過 ››"}</button></div>
+    <div class="gc-tb">${N>1?`<span class="ab-cnt">${idx+1} / ${N}</span>`:""}<button class="gc-skip ab-skip" data-a="abSkip">${N>1?"全部拆開 ››":"跳過 ››"}</button></div>
     <div class="ab-stage"><div class="ab-scene" id="abSc">${albumBox(a,v,{id:"abBox",maxPx:Math.min(230,innerWidth*.55)})}</div><div class="ab-cards" id="abCards"></div></div><div class="ab-xs" id="abXs"></div>
     <p class="ab-hint" id="abHint">拖動專輯轉一轉，看看封面和封底<br><small>點一下專輯，拆開它</small></p><div class="ab-foot" id="abFoot"></div></div>`,"ab"+Date.now());
   gcBg(); ui.ab.spin=spin3d(document.getElementById("abBox"),document.getElementById("abSc"),{auto:true,rx:-12,ry:-28,onTap:()=>abOpen()}); C3.upAlbum(document.getElementById("abSc"),a,v,ui.ab,()=>abOpen());
