@@ -1,20 +1,25 @@
 /* ===== 連號開獎：要跳出來時才載入（主程式的 lazy("lot")）=====*/
-const LOT_PZ=[{k:"p35",n:"積分 +35",pt:35,w:25},{k:"p50",n:"積分 +50",pt:50,w:22},{k:"p75",n:"積分 +75",pt:75,w:18},{k:"p100",n:"積分 +100",pt:100,w:14},{k:"p200",n:"積分 +200",pt:200,w:9},{k:"p500",n:"積分 +500",pt:500,w:5,big:1},
-  {k:"tie",n:"TIE 一個月體驗券",w:4,big:1},{k:"c85",n:"8.5 折折價券",w:2.5,big:1},{k:"p1000",n:"積分 +1000",pt:1000,w:.5,big:2}];
-const LOT_RANK=["p35","p50","p75","p100","p200","p500","tie","c85","p1000"];
+const LOT_PZ=[{k:"p35",n:"積分 +35",pt:35,w:22},{k:"p50",n:"積分 +50",pt:50,w:22},{k:"p75",n:"積分 +75",pt:75,w:18},{k:"p100",n:"積分 +100",pt:100,w:14},{k:"p200",n:"積分 +200",pt:200,w:9},{k:"p500",n:"積分 +500",pt:500,w:5,big:1},
+  {k:"tie",n:"TIE 一個月體驗券",w:4,big:1},{k:"c85",n:"8.5 折折價券",w:2.5,big:1},{k:"p1000",n:"積分 +1000",pt:1000,w:.5,big:2},{k:"pc",n:"市場熱門小卡",w:3,big:2}];
+const LOT_RANK=["p35","p50","p75","p100","p200","p500","tie","c85","p1000","pc"];
+/* 12/2 市場熱門小卡：近 31 天交易市場成交價最高的 5 張卡（同一款取最高成交價）；抽中拿一張全新的同款卡（另外配序號） */
+function lotHot(){ const lim=Date.now()-31*864e5, M={}; (typeof mkAll==="function"?mkAll():[]).forEach(x=>{ if(x.st!=="sold"||(x.soldTs||0)<lim||!x.cid||!parseIt(x.cid)) return; if(!M[x.cid]||x.price>M[x.cid]) M[x.cid]=x.price; });
+  return Object.keys(M).map(cid=>({cid,price:M[cid]})).sort((a,b)=>b.price-a.price).slice(0,5); }
+const lotPcHtml=cid=>{ const o=parseIt(cid), u=o&&pcImg(o.a,o.p,"f"); return u?`<span class="gm-pc${o.p.sp?" sp":""}" style="background-image:url('${esc(u)}')"></span>`:`<span class="gm-pc gm-pc-f">${itemFace(cid)}</span>`; };
+const lotW=(p,H)=>p.k==="pc"?(H.length?p.w:0):p.k==="p35"&&!H.length?p.w+3:p.w;
 const lotPz=k=>LOT_PZ.find(x=>x.k===k)||LOT_PZ[0];
 function lotRedeem(r){ if(!r) return; const tid=uid("lt"), L=getSerials();
   r.cs.forEach(c=>{ const x=(L[c.cid]||[]).find(z=>z.id===c.id); if(x) x.rd=tid; }); S.set(K.serials,L);
   const T=lotTix(); T.push({id:tid,ts:Date.now(),lab:r.lab,ns:r.cs.map(c=>c.n)}); S.set(K.lotTix,T);
   toast(`換到 1 張扭蛋券，${lotWhen(lotNextAt())} 開獎`); }
-function lotRoll(){ let r=Math.random()*LOT_PZ.reduce((s,x)=>s+x.w,0); for(const x of LOT_PZ){ r-=x.w; if(r<=0) return x; } return LOT_PZ[0]; }
+function lotRoll(){ const H=lotHot(); let r=Math.random()*LOT_PZ.reduce((s,x)=>s+lotW(x,H),0); for(const x of LOT_PZ){ r-=lotW(x,H); if(r<=0) return x.k==="pc"?{...x,cid:H[Math.random()*H.length|0].cid}:x; } return LOT_PZ[0]; }
 /* 抽一張券：決定獎品、發獎、記到大家看得到的結果 */
 function lotDraw(demo){ const pz=lotRoll(); if(demo) return pz; const t=lotReady()[0]; if(!t) return null; const T=lotTix(), x=T.find(z=>z.id===t.id), now=Date.now(), rd=lotRound(lotOpenAt());
-  x.drawn={ts:now,pz:pz.k,r:rd}; S.set(K.lotTix,T);
+  x.drawn={ts:now,pz:pz.k,r:rd,...(pz.cid?{cid:pz.cid}:{})}; S.set(K.lotTix,T); if(pz.cid) giveItem([pz.cid]);
   if(pz.pt){ S.set(K.points,points()+pz.pt); try{ const lg=S.get(K.earnLog,[])||[], lim=now-60*864e5; lg.push({k:"lot",n:pz.pt,why:"連號開獎",ts:now}); S.set(K.earnLog,lg.filter(z=>z.ts>lim).slice(-600)); }catch(e){} }
   if(pz.k==="tie"){ const V=tvAll(); V.push({id:"tv_lot_"+t.id,from:"連號開獎",days:30,ts:now,exp:now+TV_LIFE}); S.set(K.tieVch,V); }
   if(pz.k==="c85"){ const C=coupons(); C.push({id:"cp_"+t.id,pay:.85,n:"8.5 折折價券",from:"連號開獎",ts:now}); S.set(K.coupons,C); }
-  const s=session()||{}, R=S.get(K.lotRes,[])||[]; R.unshift({id:t.id,r:rd,who:(ACCOUNTS[s.email]||{}).name||"粉絲",lab:t.lab,pz:pz.k,ts:now}); S.set(K.lotRes,R.slice(0,400));
+  const s=session()||{}, R=S.get(K.lotRes,[])||[]; R.unshift({id:t.id,r:rd,who:(ACCOUNTS[s.email]||{}).name||"粉絲",lab:t.lab,pz:pz.k,ts:now,...(pz.cid?{cid:pz.cid}:{})}); S.set(K.lotRes,R.slice(0,400));
   return pz; }
 /* ===== 扭蛋機：玻璃罩裡的扭蛋會滾、轉把手機器會晃，轉滿一圈掉一顆出來 ===== */
 const GM_C=["#C7AEFF","#F9A8D4","#93E1C6","#FCD98A","#9CC9FF","#B79BFF","#FDB4A0"];
@@ -44,8 +49,7 @@ function gmMount(host,{can,demo}){ if(!host) return; const cv=host.querySelector
     out.innerHTML=`<button class="gm-cap" style="--c:${c}" aria-label="打開扭蛋"><i class="t"></i><i class="b"></i></button><small class="gm-tap">點扭蛋打開</small>`;
     const cap=out.querySelector(".gm-cap"); requestAnimationFrame(()=>cap.classList.add("in"));
     cap.addEventListener("click",()=>{ if(cap.classList.contains("op")) return; cap.classList.add("op"); sfx("flip"); out.querySelector(".gm-tap").remove();
-      setTimeout(()=>{ const r=cap.getBoundingClientRect(); out.insertAdjacentHTML("beforeend",`<div class="gm-pz ${pz.big?"big":""}"><small>${demo?"試轉（不算數）":"恭喜抽到"}</small><b>${esc(pz.n)}</b><button data-a="lotAgain">${demo||lotReady().length?"再轉一次":"好"}</button></div>`);
-        if(pz.big&&!rm) confetti(r.left+r.width/2,r.top+r.height/2); },380); },{once:false}); } }
+      setTimeout(()=>{ lotReveal(pz,demo,!!pz.big); },380); },{once:false}); } }
 function gmBall(ctx,x,y,r,c,a){ ctx.save(); ctx.translate(x,y); ctx.rotate(a);
   ctx.beginPath(); ctx.arc(0,0,r,Math.PI,0); ctx.closePath(); ctx.fillStyle=c; ctx.fill();
   ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI); ctx.closePath(); ctx.fillStyle="#FBFAFD"; ctx.fill();
@@ -61,6 +65,14 @@ function lotRunPop(r){ ui.lotRun=r; const o=parseIt(r.cs[0].cid), nx=lotNextAt()
     <p>No.${n4(r.cs[0].n)}～${n4(r.cs[4].n)} 可以換 <b>1 張扭蛋券</b><br>${lotWhen(nx)} 開獎</p>
     <div class="lp-bt"><button class="no" data-a="lotRunNo">先不要</button><button class="go" data-a="lotRunGo">換扭蛋券</button></div></div></div>`,"lotrun"); setTimeout(()=>{ try{ confetti(0,0,{mode:"snow",shape:"star",cols:["#FFD36E","#FFFFFF","#C9B8F0","#F5C6D8","#BFE3F0"]}); }catch(e){} },350); }
 /* 扭蛋機：1 號 21:00～24:00 手上有券（demo＝管理員試轉，不算數） */
+/* 12/2 抽到的獎品另外跳一個框（扭蛋機在後面變暗）；只有一顆按鈕，按了框收起來回到扭蛋機 */
+function lotReveal(pz,demo,big){ const host=layer, cid=pz.cid, lab=cid?mkLab(cid):null, more=demo||lotReady().length, rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prize=cid?`<div class="gm-flip${rm?" on":""}"><i class="bk"><b>HAECHU</b></i>${lotPcHtml(cid)}</div><em class="gm-pcn">${esc([lab.who,lab.alb,lab.kind].filter(Boolean).join("・"))}</em>`
+    :`<div class="gm-pzc k-${pz.k.replace(/\d+/,"")}"><b>${esc(pz.pt?"+"+fmt(pz.pt):pz.k==="tie"?"TIE":pz.k==="c85"?"8.5 折":"")}</b><small>${esc(pz.pt?"積分":pz.k==="tie"?"一個月體驗券":"折價券")}</small></div>`;
+  host.insertAdjacentHTML("beforeend",`<div class="gm-rv dk-keep-pop"><div class="gm-rv-c ${big?"big":""}" role="dialog" aria-label="抽到的獎品"><button class="gm-rv-x" data-a="lotAgain" aria-label="關閉">✕</button><small>${demo?"試轉（不算數）":"恭喜抽到"}</small><b class="gm-rv-n">${esc(pz.n)}</b>${prize}${more?`<button class="gm-rv-go" data-a="lotAgain">再轉一次</button>`:`<p class="gm-rv-none">沒有扭蛋券了</p>`}</div></div>`);
+  const rv=host.querySelector(".gm-rv:last-child"); requestAnimationFrame(()=>rv.classList.add("in"));
+  if(cid&&!rm) setTimeout(()=>{ const f=rv.querySelector(".gm-flip"); if(f){ f.classList.add("on"); sfx("flip"); } },650);
+  if(big&&!rm) setTimeout(()=>{ const r=rv.querySelector(".gm-rv-c").getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height*.35); },cid?900:250); }
 function lotPop(demo){ const ready=lotReady(), rd=lotRound(lotOpenAt()); ui.lotDemo=!!demo;
   if(!demo&&!ready.length){ layer.innerHTML=""; return; }
   const res=(S.get(K.lotRes,[])||[]).filter(x=>x.r===rd).sort((a,b)=>LOT_RANK.indexOf(b.pz)-LOT_RANK.indexOf(a.pz)||b.ts-a.ts);
@@ -68,8 +80,8 @@ function lotPop(demo){ const ready=lotReady(), rd=lotRound(lotOpenAt()); ui.lotD
     <h2>${demo?"試轉扭蛋機":lotM(lotOpenAt())+" 月開獎"}</h2><div class="lp-sub">${demo?"不算數，不會用掉券、不會發獎":`你有 <b>${ready.length}</b> 張券・今晚 24:00 前轉完`}</div>
     <div class="gm lp-gm" id="gm"></div>
     <div class="lp-tabs"><button data-a="lotTab" data-v="res">這期大家抽到什麼</button><button data-a="lotTab" data-v="odds">機率</button></div>
-    <div class="lp-pan" id="lpPan" hidden><div data-p="res">${res.length?`<ul class="lot-res">${res.slice(0,60).map(x=>{ const p=lotPz(x.pz); return `<li class="${p.big?"big":""}"><b>${esc(x.who)}</b><span>${esc(p.n)}</span></li>`; }).join("")}</ul>`:`<p class="lot-none">還沒有人轉開</p>`}</div>
-    <div data-p="odds"><ul class="lp-odds">${LOT_PZ.map(p=>`<li><span>${esc(p.n)}</span><b>${p.w}%</b></li>`).join("")}</ul><p class="lot-none">8.5 折折價券只能用一次、不能轉賣，只能折官方商品。TIE 體驗券用在一位藝人，開通 30 天。沒轉完的券留到下個月 1 號。</p></div></div>
+    <div class="lp-pan" id="lpPan" hidden><div data-p="res">${res.length?`<ul class="lot-res">${res.slice(0,60).map(x=>{ const p=lotPz(x.pz); return `<li class="${p.big?"big":""}"><b>${esc(x.who)}</b><span>${esc(x.cid?(mkLab(x.cid).who||"")+" 小卡":p.n)}</span></li>`; }).join("")}</ul>`:`<p class="lot-none">還沒有人轉開</p>`}</div>
+    <div data-p="odds">${(H=>`<ul class="lp-odds">${LOT_PZ.filter(p=>lotW(p,H)).map(p=>`<li><span>${esc(p.n)}</span><b>${lotW(p,H)}%</b></li>`).join("")}</ul>${H.length?`<p class="lp-hot-h">本期熱門小卡（近 31 天市場最高成交價）</p><div class="lp-hot">${H.map(h=>`<div>${lotPcHtml(h.cid)}<small>${esc(mkLab(h.cid).who||"")}</small><b>${fmt(h.price)}</b></div>`).join("")}</div>`:""}`)(lotHot())}<p class="lot-none">8.5 折折價券只能用一次、不能轉賣，只能折官方商品。TIE 體驗券用在一位藝人，開通 30 天。沒轉完的券留到下個月 1 號。</p></div></div>
     </div></div>`,"lotpop");
   gmAuto(layer.querySelector("#gm"),{can:true,demo}); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^lot(RunNo|RunGo|Close|Again|Tab)$/.test(a)) return;
@@ -78,7 +90,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     layer.innerHTML=""; if(a==="lotRunGo") lotRedeem(r); ui.lotRun=null; try{ render(); }catch(_){} }
   else if(a==="lotClose"){ layer.innerHTML=""; if(!ui.lotDemo) ui.lotClosed=1; try{ render(); }catch(_){} }
   else if(a==="lotTab"){ const P=document.getElementById("lpPan"); if(!P) return; const on=!P.hidden&&P.dataset.v===t.dataset.v; P.hidden=on; P.dataset.v=t.dataset.v; P.querySelectorAll("[data-p]").forEach(x=>x.hidden=x.dataset.p!==t.dataset.v); document.querySelectorAll(".lp-tabs button").forEach(b=>b.classList.toggle("on",!on&&b===t)); if(!on) setTimeout(()=>P.scrollIntoView({block:"nearest",behavior:"smooth"}),30); }
-  else if(a==="lotAgain"){ if(ui.lotDemo||lotReady().length) lotPop(ui.lotDemo); else { layer.innerHTML=""; try{ render(); }catch(_){} } } });
+  else if(a==="lotAgain"){ const go=()=>{ if(ui.lotDemo||lotReady().length) lotPop(ui.lotDemo); else { layer.innerHTML=""; try{ render(); }catch(_){} } }, rv=document.querySelector(".gm-rv"); if(rv){ rv.classList.remove("in"); rv.classList.add("out"); setTimeout(go,240); } else go(); } });
 /* ===== 11/18 3D 扭蛋機（three.js，跟應援棒、應援餐車同一套）=====
    ・固定正面，跟著手指輕輕傾斜；亮面烤漆的紫色 HAECHU 機器、透明玻璃罩，扭蛋在裡面滾、互相碰撞
    ・轉把手：手指在把手上轉一圈（或點一下自動轉），機器會晃、扭蛋會跳
@@ -162,6 +174,6 @@ function gm3Mount(host,{can,demo},T){ const wrap=host.querySelector(".gm3"), cv=
       else { op+=dt; const k=Math.min(1,op/.45); c.userData.top.position.y=k*.5; c.userData.top.rotation.z=k*.8; c.userData.bot.position.y=-k*.25; c.userData.top.material.transparent=true; c.userData.top.material.opacity=1-k; c.userData.bot.material=c.userData.bot.material===shell?shell.clone():c.userData.bot.material; c.userData.bot.material.transparent=true; c.userData.bot.material.opacity=1-k; if(glow) glow.intensity=2.4*(1-k*.5); } };
     const ob=host.querySelector(".gm-out"); setTimeout(()=>{ ob.innerHTML=`<small class="gm-tap">${big?"金色扭蛋！":""}點扭蛋打開</small>`; },1100);
     const openIt=()=>{ if(opened) return; opened=true; sfx("flip"); const tp=ob.querySelector(".gm-tap"); if(tp) tp.remove();
-      setTimeout(()=>{ ob.innerHTML=""; ob.insertAdjacentHTML("beforeend",`<div class="gm-pz ${big?"big":""}"><small>${demo?"試轉（不算數）":"恭喜抽到"}</small><b>${esc(pz.n)}</b><button data-a="lotAgain">${demo||lotReady().length?"再轉一次":"好"}</button></div>`); const r=cv.getBoundingClientRect(); if(big&&!rm) confetti(r.left+r.width/2,r.top+r.height*.75); },380); };
+      setTimeout(()=>{ ob.innerHTML=""; lotReveal(pz,demo,big); },380); };
     wrap.addEventListener("click",()=>{ if(tm>.9) openIt(); }); }
 }
