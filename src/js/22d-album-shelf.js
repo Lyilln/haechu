@@ -10,8 +10,8 @@ function jcItem(a,v,extra){ const g=groupOf(a.gid)||{}, C=GRADS[(g.g||0)%GRADS.l
 function jcShelf(items,{maxH=230,id="jcs"}={}){ if(!items.length) return "";
   const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=Math.min(13,maxH/H);
   ui.jcItems=ui.jcItems||{}; ui.jcItems[id]=items;
-  return `<div class="jcs dk-keep-jc" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const w=Math.max(14,(+x.v.t||1)*PX)+6, h=(+x.v.h||12.5)*PX+26;
-    return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
+  return `<div class="jcs dk-keep-jc" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
+    return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
 /* 畫書背：畫面出現後才畫 */
 function jcPaint(){ document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
   const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");

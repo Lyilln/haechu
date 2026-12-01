@@ -282,7 +282,7 @@ const C3={
   upItem(host,cid,maxPx,after){ const old=ui.s3; C3.swap(host,()=>C3.item(host,cid,maxPx)).then(api=>{ if(!api) return; if(ui.s3!==old||!host.isConnected){ api.stop(); return; } if(old) old.stop(); ui.s3=api; if(after) after(api); }); },
   /* ---------- 專輯 ---------- */
   async album(host,a,v,{onTap}={}){ const g=groupOf(a.gid)||{name:"",g:0}, C=GRADS[g.g%GRADS.length], sp=v.spine||C[0];
-    const w=v.w, h=v.h, t=Math.max(.35,v.t), cvT=Math.min(.14,t*.12);
+    const PF=v.shape==="platform", w=v.w, h=v.h, t=Math.max(PF?.6:.35,v.t), cvT=PF?.05:Math.min(.14,t*.12);
     const [TW,TH]=C3.dims(w,h,1024), trk=[a.title,"Intro","Midnight Call","Every Moment","Outro"];
     const [cov,bk]=await Promise.all([
       C3.pic(PCI[`vc|${a.id}|${v.id}`],TW,TH,(x,W,H)=>{ C3.grad(x,W,H,C[0],C[1]); const U=Math.min(W,H); C3.txt(x,a.ord,W*.08,H*.08,`600 ${U*.045}px ${SANS}`,"rgba(255,255,255,.85)",W*.8,"left");
@@ -293,16 +293,17 @@ const C3={
         x.fillStyle="#fff"; x.fillRect(W*.62,H*.82,W*.28,H*.1); x.fillStyle="#111"; for(let i=0,X=W*.635;X<W*.88;i++){ const bw=U*(.003+((i*7)%5)*.0018); x.fillRect(X,H*.835,bw,H*.07); X+=bw+U*.004; } }) ]);
     if(!host.isConnected){ cov.dispose(); bk.dispose(); return null; }
     const spT=X3.ctex(128,Math.round(128*h/t),(x,W,H)=>{ x.fillStyle=sp; x.fillRect(0,0,W,H); x.save(); x.translate(W/2,H/2); x.rotate(-Math.PI/2); C3.txt(x,`${g.name}・${a.title}・${v.name}`,0,0,`700 ${W*.42}px ${SANS}`,"#fff",H*.9); x.restore(); });
-    const inT=X3.ctex(512,Math.round(512*h/w),(x,W,H)=>{ const gr=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7); gr.addColorStop(0,"#FFFFFF"); gr.addColorStop(.5,C[0]); gr.addColorStop(1,C[1]); x.fillStyle=gr; x.fillRect(0,0,W,H); });
+    const pc0=PF?(()=>{ for(const it of v.inc||[]) for(const q of it.pool||[]){ const u=PCI[`ph|${a.id}|${q.id}|f`]; if(u) return u; } return ""; })():"";
+    const inT=PF?await C3.pic(pc0,TW,TH,(x,W,H)=>{ C3.grad(x,W,H,C[0],C[1]); C3.txt(x,g.name,W/2,H/2,`800 ${Math.min(W,H)*.12}px ${SERIF}`,"#fff",W*.8); }):X3.ctex(512,Math.round(512*h/w),(x,W,H)=>{ const gr=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7); gr.addColorStop(0,"#FFFFFF"); gr.addColorStop(.5,C[0]); gr.addColorStop(1,C[1]); x.fillStyle=gr; x.fillRect(0,0,W,H); });
     const z=(typeof ZM==="function"?ZM():1)||1, VW=Math.round(innerWidth/z), VH=Math.round(Math.min(innerHeight/z*.62,640));
     const st=C3.stage(host,VW,VH), obj=new THREE.Group(); st.sc.add(obj); st.disp.push(cov,bk,spT,inT);
     const paper=new THREE.MeshStandardMaterial({color:X3.C("#F3EEE6"),roughness:.85,envMapIntensity:.5}), gloss=(map)=>new THREE.MeshPhysicalMaterial({map,roughness:.3,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.85}), plain=new THREE.MeshPhysicalMaterial({color:X3.C(sp),roughness:.35,clearcoat:.6,envMapIntensity:.7});
     /* 內頁（盒身）：+x 右側紙邊、-x 書背、上下紙邊、+z 裡面那頁、-z 封底 */
-    const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,t-cvT),[paper,gloss(spT),paper,paper,new THREE.MeshStandardMaterial({map:inT,roughness:.6,emissive:new THREE.Color(0xffffff),emissiveMap:inT,emissiveIntensity:0}),gloss(bk)]);
+    const edge=PF?new THREE.MeshStandardMaterial({color:X3.C(sp),roughness:.7}):paper, body=new THREE.Mesh(new THREE.BoxGeometry(w,h,t-cvT),[edge,PF?edge:gloss(spT),edge,edge,(PF?Object.assign(new THREE.MeshBasicMaterial({map:inT}),{emissiveIntensity:0}):new THREE.MeshStandardMaterial({map:inT,roughness:.6,emissive:new THREE.Color(0xffffff),emissiveMap:inT,emissiveIntensity:0})),gloss(bk)]);
     body.position.z=-cvT/2; obj.add(body);
     /* 封面：以書背那邊當軸，翻開 */
-    const hinge=new THREE.Group(); hinge.position.set(-w/2,0,(t-cvT)/2); obj.add(hinge);
-    const cover=new THREE.Mesh(new THREE.BoxGeometry(w,h,cvT),[plain,plain,plain,plain,gloss(cov),new THREE.MeshStandardMaterial({color:X3.C("#FBF8F4"),roughness:.7})]); cover.position.set(w/2,0,cvT/2); hinge.add(cover);
+    const hinge=new THREE.Group(); if(PF) hinge.position.set(0,h/2,(t-cvT)/2); else hinge.position.set(-w/2,0,(t-cvT)/2); obj.add(hinge);
+    const cover=new THREE.Mesh(new THREE.BoxGeometry(w,h,cvT),[plain,plain,plain,plain,gloss(cov),new THREE.MeshStandardMaterial({color:X3.C(PF?sp:"#FBF8F4"),roughness:.7})]); if(PF) cover.position.set(0,-h/2,cvT/2); else cover.position.set(w/2,0,cvT/2); hinge.add(cover);
     /* 收縮膜 */
     const wrap=new THREE.Mesh(new THREE.BoxGeometry(w+.08,h+.08,t+.08),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.4,depthWrite:false})); obj.add(wrap);
     /* 打開時裡面的光 */
@@ -313,8 +314,8 @@ const C3={
     let opening=null;
     const api=C3.spin(st,obj,host,{auto:true,rx:-12,ry:-28,onTap,tick:()=>{ if(!opening) return; const k=Math.max(0,Math.min(1,(performance.now()-opening)/1050)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
       const wk=Math.min(1,k*3); wrap.material.opacity=.14*(1-wk); wrap.scale.setScalar(1+wk*.08);
-      const ck=Math.max(0,Math.min(1,(k-.15)/.85)), ce=1-Math.pow(1-ck,3); hinge.rotation.y=-ce*Math.PI*.9;
-      glow.material.opacity=ce*.95; glow.scale.set(w*(2.4+ce*1.2),h*(2.4+ce*1.2),1); pl.intensity=ce*2.2; body.material[4].emissiveIntensity=ce*.55; obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
+      const ck=Math.max(0,Math.min(1,(k-.15)/.85)), ce=1-Math.pow(1-ck,3); if(PF) hinge.rotation.x=-ce*Math.PI*.82; else hinge.rotation.y=-ce*Math.PI*.9;
+      glow.material.opacity=ce*(PF?0:.95); glow.scale.set(w*(2.4+ce*1.2),h*(2.4+ce*1.2),1); pl.intensity=ce*(PF?.8:2.2); body.material[4].emissiveIntensity=ce*(PF?.08:.55); if(PF) obj.position.y=-ce*h*.28; else obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
     api.open=()=>{ const {ry}=api.get(); api.to(8,Math.round(ry/360)*360-10,500); opening=performance.now()+120; };
     return api; },
   upAlbum(host,a,v,st0,onTap){ C3.swap(host,()=>C3.album(host,a,v,{onTap})).then(api=>{ if(!api) return; const st=ui.ab; if(st!==st0||st.open||!host.isConnected){ api.stop(); return; } if(st.spin) st.spin.stop(); st.spin=api; st.gl=api; }); },

@@ -63,7 +63,7 @@ function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-
 function dbWorkF(f,songId,songLab){ const pr=prOf(f), X=k=>esc(pr[k]||""), sv=songId==="cbTitle"?(f.title||""):(f.song||""), rc=relCfg(f.rtype);
   return `${rc.alb?`<span class="fs-f-lab">專輯名稱 <em>選填</em></span><input id="prX_album" class="a-nick-in" maxlength="40" placeholder="例：The 1st Mini Album『Sequence 01』" value="${X("album")}">`:""}
     <span class="fs-f-lab">專輯封面 <em>選填</em></span><div class="db-up4 one">${prImgSlot(pr.covP||pr.cov,'data-k="cov"',"")}</div><p class="dbx-d">會用在打歌排行、SNS 加入音樂、出道／回歸當天的官方貼文和 MEET 相簿。</p>
-    <span class="fs-f-lab">小卡卡面 <em>選填</em></span><div class="db-up4 db-pcs">${dbPcList(f).map(([k,lab])=>prImgSlot(((pr.pcP||{})[k])||((pr.pc||{})[k]),`data-k="pc" data-m="${esc(k)}"`,esc(lab))).join("")}</div><p class="dbx-d">每位成員先放一張，核准後在「專輯・小卡」開專輯時會自動放進隨機小卡；之後還可以加更多張、上傳背面。</p>
+    <span class="fs-f-lab">小卡卡面 <em>選填</em></span><div class="db-up4 db-pcs">${dbPcList(f).map(([k,lab])=>{ const u=j=>{ const kk=j?k+"#"+(j+1):k; return ((pr.pcP||{})[kk])||((pr.pc||{})[kk]); }; let n=0; while(n<PC_MAX&&u(n)) n++; return [...Array(Math.min(PC_MAX,n+1)).keys()].map(j=>prImgSlot(u(j),`data-k="pc" data-m="${esc(j?k+"#"+(j+1):k)}"`,esc(lab)+(j?" "+(j+1):""))).join(""); }).join("")}</div><p class="dbx-d">每位成員最多 ${PC_MAX} 張，放越多張，粉絲拆專輯越不會一直抽到同一張。核准後會自動做成專輯、放進隨機小卡；之後還可以在「專輯・小卡」加更多張、上傳背面。</p>
     <span class="fs-f-lab">${songLab}</span><input id="${songId}" class="a-nick-in" maxlength="30" placeholder="輸入文字" value="${esc(sv)}">
     <span class="fs-f-lab">第二首主打（雙主打）<em>選填</em></span><input id="prX_t2" class="a-nick-in" maxlength="30" placeholder="例：BOOMBAYAH＋WHISTLE 這種" value="${X("t2")}"><p class="dbx-d">兩首主打會一起打歌、互相比分數；之後回歸才會一起下檔。</p>
     <span class="fs-f-lab">發行型態</span>${relChips(f.rtype||"",songId==="cbTitle"?"cbrRel":"dbRel")}${rc.tip?`<p class="dbx-d">${rc.tip}</p>`:""}${promoTrk(f)}
@@ -405,13 +405,14 @@ function cbDemoCover(aid,gname,gi){ const C=GRADS[(gi||0)%GRADS.length], c=docum
   x.fillStyle="rgba(255,255,255,.9)"; x.font="800 96px sans-serif"; x.textAlign="center"; x.fillText(gname,380,520); x.font="500 34px sans-serif"; x.fillText("The Preview Album",380,580); PCI[`vc|${aid}|v1`]=c.toDataURL("image/jpeg",.85); }
 const saveAlbum=a=>{ const L=S.get(K.albums2,[]), i=L.findIndex(x=>x.id===a.id); if(i>=0) L[i]=a; else L.push(a); S.set(K.albums2,L); };
 /* 12/1 出道／回歸申請 → 專輯：發行型態是「數位單曲」→ 只開平台版（沒有 CD、只有小卡），其他照一般寫真書；申請表放的封面、小卡直接帶進來；跟著發行上架（OUT NOW 前粉絲看不到） */
+const PC_MAX=4;
 function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
   const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:3000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:9000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
   const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src?{rel:src.id}:{})};
   try{ const pr=(src&&src.pr)||{}, M={...(S.get(ALBU,{})||{})}, put=(k,u)=>{ if(!u||/^blob:/.test(u)) return; M[k]=u; PCI[k]=u; };
     put(`vc|${a.id}|${v.id}`,pr.cov);
     const pcs=pr.pc||{}, ms=groupArtists(gid), me=(session()||{}).member, nm=s=>String(s||"").trim().toLowerCase(), meMid=src&&src.k==="db"?((getDebut().find(d=>d.id===src.id)||{}).mid):null;
-    Object.keys(pcs).forEach(k=>{ const u=pcs[k]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(meMid&&ms.includes(meMid)?meMid:ms.includes(me)?me:ms[0]||null):null;
+    Object.keys(pcs).forEach(k0=>{ const u=pcs[k0], k=k0.split("#")[0]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(meMid&&ms.includes(meMid)?meMid:ms.includes(me)?me:ms[0]||null):null;
       if(!mid&&/^m\d+$/.test(k)){ const lab=(((src.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; }
       const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); });
     S.set(ALBU,M); }catch(e){}
