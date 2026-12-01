@@ -421,7 +421,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
       body=`<p class="fs-tip">${w&&ev.status!=="done"?`你在${w.k!=="all"&&MEMBERS[w.k]?" "+esc(artName(w.k,"feed"))+" 的":""}候補第 ${w.i+1} 位，有人缺席就會遞補你`:ev.status==="live"?"簽售進行中":"這次沒有抽中，下次再試試 💜"}</p>`; }
     else { const nx=fsMyNext(ev);
       const lines=mine.map(x=>`<span class="${fsIdxDone(ev,x.i)?"done":""}">${x.s.mid?esc(artName(x.s.mid,"feed"))+"・":""}第 ${x.i+1} 位${x.s.special?" ⭐":""}</span>`).join("");
-      if(ev.status==="drawn") body=`<div class="fs-win">🎉 你抽中了！</div><div class="fs-mine">${lines}</div>
+      if(ev.status==="drawn"){ fsCelOnce(ev); } if(ev.status==="drawn") body=`<div class="fs-win">🎉 你抽中了！</div><div class="fs-mine">${lines}</div>
         ${(()=>{ const x=mine[0].s, need=ev.toSign&&!x.toName; return `${ev.toSign?`<p class="fs-tip">${x.toName?`To 簽名字：<b>${esc(x.toName)}</b>${(x.greet||[]).length?"・祝福語："+x.greet.map(g=>esc(g.split(" ")[0])).join("、"):""}`:"這場有 To 簽，請先填寫你想要成員寫的名字"}</p>`:""}
         ${ev.toSign?`<button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">✍️ ${need?"填寫 To 簽資料（名字、祝福語）":"修改 To 簽資料"}</button>`:""}`; })()}`;
       else if(fsMyCall(ev)) body=`<button class="btn btn-main btn-block fs-go" data-a="fsRoom" data-v="${ev.id}">📞 輪到你了！進入簽售室</button>`;
@@ -674,3 +674,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ if(RPB.o
 function gnBackfill(){ try{ if(!isAdminAcct()) return; if(HB_ON&&(HB.ver[K.mshow]==null||HB.ver[K.gNotices]==null)) return; const W=getMShow().wins||{};
   Object.keys(W).forEach(wk=>Object.keys(W[wk]||{}).forEach(show=>{ const sid=W[wk][show], s=songOf(sid), sh=SHOWS.find(x=>x.id===show); if(!s||!sh) return; const text=`🏆 ${sh.name} 一位：${songName(s)}！`; gnAuto(s.gid,text,"",wk+"|"+text,Math.min(Date.now(),showEndTs(show,wk))); })); }catch(e){} }
 setTimeout(gnBackfill,16e3); setInterval(gnBackfill,5*60e3);
+
+/* 抽中簽售：粉絲第一次看到結果時撒愛心紙花（每場只撒一次） */
+function fsCelOnce(ev){ const k="fscel_"+ev.id; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,"1"); }catch(e){ return; }
+  setTimeout(()=>{ let col="#F472B6"; try{ const m=Object.keys(MEMBERS).find(x=>MEMBERS[x].group===ev.gid)||ev.mid; col=cfxCol(ev.mid||m); }catch(e){} confetti(innerWidth/2,innerHeight*.42,{cols:[col,"#FFFFFF",col,"#FFD3DF"],shape:"heart",n:80}); },450); }

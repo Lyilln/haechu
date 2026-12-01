@@ -59,7 +59,7 @@ function lotRunPop(r){ ui.lotRun=r; const o=parseIt(r.cs[0].cid), nx=lotNextAt()
     <h2>湊到連號了！</h2><div class="lp-sub">${esc(r.lab)}</div>
     <div class="lp-fan">${r.cs.map((c,i)=>`<span style="transform:rotate(${(i-2)*8}deg) translateY(${Math.abs(i-2)*6}px)">${itemFace(c.cid)}<em>No.${n4(c.n)}</em></span>`).join("")}</div>
     <p>No.${n4(r.cs[0].n)}～${n4(r.cs[4].n)} 可以換 <b>1 張扭蛋券</b><br>${lotWhen(nx)} 開獎</p>
-    <div class="lp-bt"><button class="no" data-a="lotRunNo">先不要</button><button class="go" data-a="lotRunGo">換扭蛋券</button></div></div></div>`,"lotrun"); }
+    <div class="lp-bt"><button class="no" data-a="lotRunNo">先不要</button><button class="go" data-a="lotRunGo">換扭蛋券</button></div></div></div>`,"lotrun"); setTimeout(()=>{ try{ confetti(0,0,{mode:"snow",shape:"star",cols:["#FFD36E","#FFFFFF","#C9B8F0","#F5C6D8","#BFE3F0"]}); }catch(e){} },350); }
 /* 扭蛋機：1 號 21:00～24:00 手上有券（demo＝管理員試轉，不算數） */
 function lotPop(demo){ const ready=lotReady(), rd=lotRound(lotOpenAt()); ui.lotDemo=!!demo;
   if(!demo&&!ready.length){ layer.innerHTML=""; return; }

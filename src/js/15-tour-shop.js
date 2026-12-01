@@ -168,18 +168,37 @@ function viewCoreSub(page,id){
   if(page==="signed") return viewSigned();
   go("fan",null,"core"); return "";
 }
-/* 彩紙 */
+/* 彩紙（12/01 改寫）：紙片會翻面、左右飄、受空氣阻力慢慢落下，像真的紙花
+   confetti(x,y,{cols,n,mode,shape})
+   ・mode："burst"（預設，從 x,y 爆開）、"cannon"（左右下方兩邊斜噴，頒獎禮炮）、"snow"（從上面慢慢飄下來）
+   ・shape："heart" 混愛心、"star" 混星星
+   ・同時呼叫好幾次會疊在一起，用同一張畫布；開「減少動態效果」就不撒 */
+const CFT={P:[],run:0,c:null};
 function confetti(x,y,o={}){
+  try{ if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
   let c=document.getElementById("confetti"); if(!c){ c=document.createElement("canvas"); c.id="confetti"; document.body.appendChild(c); }
-  c.width=innerWidth; c.height=innerHeight; const ctx=c.getContext("2d"); const cols=o.cols||["#C084FC","#8843FB","#8843FB","#D8B4FE","#E9D5FF","#F472B6","#FFFFFF"];
-  const P=Array.from({length:o.n||45},()=>{const a=Math.random()*Math.PI*2,sp=4+Math.random()*8;return {x,y,s:5+Math.random()*8,c:cols[Math.random()*cols.length|0],sh:Math.random()*3|0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-5,r:Math.random()*6,vr:(Math.random()-.5)*.3,o:1,d:.015+Math.random()*.015}});
-  (function f(){ ctx.clearRect(0,0,c.width,c.height); let alive=0;
-    P.forEach(p=>{ if(p.o<=0) return; alive++; p.x+=p.vx; p.y+=p.vy; p.vy+=.22; p.vx*=.98; p.r+=p.vr; p.o-=p.d;
-      ctx.save(); ctx.globalAlpha=Math.max(0,p.o); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c;
-      if(p.sh===0) ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); else if(p.sh===1){ctx.beginPath();ctx.arc(0,0,p.s/2,0,7);ctx.fill();} else {ctx.beginPath();ctx.moveTo(0,-p.s/2);ctx.lineTo(p.s/2,p.s/2);ctx.lineTo(-p.s/2,p.s/2);ctx.fill();}
+  const dpr=Math.min(2,devicePixelRatio||1); if(c.width!==Math.round(innerWidth*dpr)||c.height!==Math.round(innerHeight*dpr)){ c.width=Math.round(innerWidth*dpr); c.height=Math.round(innerHeight*dpr); }
+  CFT.c=c; const cols=o.cols||["#C084FC","#8843FB","#D8B4FE","#E9D5FF","#F472B6","#FFFFFF"], mode=o.mode||"burst", n=o.n||(mode==="snow"?70:mode==="cannon"?110:60);
+  const mk=(px,py,ang,sp,i)=>({x:px,y:py,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,c:cols[i%cols.length],w:6+Math.random()*6,h:4+Math.random()*5,
+    sh:o.shape&&Math.random()<.35?o.shape:(Math.random()<.18?"dot":"paper"),tilt:Math.random()*6,tv:(Math.random()-.5)*14,wob:Math.random()*6,wv:3+Math.random()*5,rot:Math.random()*6,rv:(Math.random()-.5)*8,
+    g:mode==="snow"?.9:1,life:0,max:mode==="snow"?5+Math.random()*2:2.6+Math.random()*1.4});
+  for(let i=0;i<n;i++){
+    if(mode==="cannon"){ const L=i%2===0; CFT.P.push(mk(L?-10:innerWidth+10,innerHeight*.78,(L?-58:-122)*Math.PI/180+(Math.random()-.5)*.55,900+Math.random()*700,i)); }
+    else if(mode==="snow"){ const p=mk(Math.random()*innerWidth,-20-Math.random()*innerHeight*.6,Math.PI/2,40+Math.random()*60,i); CFT.P.push(p); }
+    else CFT.P.push(mk(x,y,-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,350+Math.random()*650,i)); }
+  if(CFT.run) return; CFT.run=1; let last=performance.now();
+  (function f(now){ const dt=Math.min(.033,(now-last)/1000); last=now; const ctx=CFT.c.getContext("2d"), W=CFT.c.width, H=CFT.c.height, k=W/innerWidth; ctx.clearRect(0,0,W,H);
+    CFT.P=CFT.P.filter(p=>p.life<p.max&&p.y<innerHeight+40);
+    CFT.P.forEach(p=>{ p.life+=dt; const drag=p.sh==="dot"?1.2:2.6; p.vx-=p.vx*drag*dt; p.vy+=(620*p.g-p.vy*drag)*dt; p.wob+=p.wv*dt; p.tilt+=p.tv*dt; p.rot+=p.rv*dt;
+      const flut=p.sh==="paper"?Math.sin(p.wob)*28:0; p.x+=(p.vx+flut)*dt; p.y+=p.vy*dt; const a=Math.min(1,(p.max-p.life)/.6);
+      ctx.save(); ctx.globalAlpha=a; ctx.translate(p.x*k,p.y*k); ctx.rotate(p.rot); ctx.fillStyle=p.c;
+      if(p.sh==="dot"){ ctx.beginPath(); ctx.arc(0,0,p.h*.45*k,0,7); ctx.fill(); }
+      else if(p.sh==="heart"||p.sh==="star"){ const s=p.w*.11*k; ctx.scale(s,s*Math.max(.25,Math.abs(Math.cos(p.tilt)))); ctx.beginPath();
+        if(p.sh==="heart"){ ctx.moveTo(0,3); ctx.bezierCurveTo(-6,-1,-4,-7,0,-4); ctx.bezierCurveTo(4,-7,6,-1,0,3); }
+        else { for(let j=0;j<10;j++){ const r=j%2?2.2:5, an=j*Math.PI/5-Math.PI/2; ctx[j?"lineTo":"moveTo"](Math.cos(an)*r,Math.sin(an)*r); } ctx.closePath(); } ctx.fill(); }
+      else { const sy=Math.cos(p.tilt); ctx.scale(1,sy); ctx.fillRect(-p.w/2*k,-p.h/2*k,p.w*k,p.h*k); if(Math.abs(sy)<.35){ ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(-p.w/2*k,-p.h/2*k,p.w*k,p.h*k); } }
       ctx.restore(); });
-    if(alive) requestAnimationFrame(f); else ctx.clearRect(0,0,c.width,c.height); })();
-}
+    if(CFT.P.length) requestAnimationFrame(f); else { ctx.clearRect(0,0,W,H); CFT.run=0; } })(last); }
 /* 體感演唱會：應援棒模式 */
 let concertTimer=null;
 /* ---------- SHOP：TIE 券 ---------- */
