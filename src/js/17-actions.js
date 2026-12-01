@@ -775,6 +775,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsMv": case "fsRq": fsMvSheet(t.dataset.v,a==="fsRq"); break;
     case "fsMvPick": fsMvSend(t.dataset.v,t.dataset.m,t.dataset.r==="1"); break;
     case "fsSwap": fsSwap(t.dataset.v); break;
+    case "fsLeave": { ui.fsSwap=null; const art=(session()||{}).role==="artist"&&route().role==="artist"; navBackTo(art?"#/artist?tab=foc&p=sign":"#/fan/core?p=fsl"); window.scrollTo(0,0); break; }   /* 12/1 離開簽售室／簽售台：一律回簽售列表，不會在紀錄裡繞回簽售室 */
     case "fsPickMid": { ui.fsBuyMid=t.dataset.v||null; const b=document.createElement("button"); b.dataset.a="pBuy"; b.dataset.v=t.dataset.p; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); break; }
     case "fsPhotos": fsPhotoSheet(); break;
     case "fsPen": ui.fsPen=t.dataset.v; layer.querySelectorAll('[data-a="fsPen"]').forEach(b=>b.classList.toggle("on",b===t)); break;

@@ -42,7 +42,7 @@ function fsCallView(ev,{desk,i,s,mid}){
   const L=fsSubMsgs(ev,s.fk,mid), last=L[L.length-1];
   return `<div class="fs-room ${desk?"desk":""} fsx dk-keep-fsx" data-fs="${ev.id}" data-fk="${esc(s.fk)}" data-mid="${mid}" data-sub="${last?last.ts+":"+(last.zh?1:0):""}">
     ${big}<i class="fsx-sh"></i>
-    <header class="fsx-top">${desk?"":`<button class="fsx-back" data-a="back" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${String(i+1).padStart(2,"0")} / ${String((ev.slots||[]).length).padStart(2,"0")}</small><b>${title}</b><span class="fsx-st"><i></i>通話中${desk&&s.special?"・特別粉絲":""}</span></div>
+    <header class="fsx-top">${desk?"":`<button class="fsx-back" data-a="fsLeave" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${String(i+1).padStart(2,"0")} / ${String((ev.slots||[]).length).padStart(2,"0")}</small><b>${title}</b><span class="fsx-st"><i></i>通話中${desk&&s.special?"・特別粉絲":""}</span></div>
       <div class="fsx-tr"><div class="fsx-ring" id="fsTimer">${fsCallRing(ev)}</div><div class="fsx-pipw" data-a="fsSwap" data-v="${ev.id}">${small}<span class="fsx-swi">⇄</span></div></div></header>
     ${pills?`<div class="fsx-pills">${pills}</div>`:""}
     ${desk&&ev.toSign?`<div class="fsx-to">✍️ To. ${esc(fsToOf(s))}${(s.greet||[]).length?"・"+s.greet.map(g=>esc(g)).join("、"):""}</div>`:""}
@@ -53,12 +53,12 @@ function fsCallView(ev,{desk,i,s,mid}){
       <button class="fsx-albt" ${desk?`data-a="fsPad" data-v="${ev.id}"`:""} aria-label="簽名專輯"><span class="fsx-albw" id="fsAlbT">${fsAlbum(ev,sign,{sm:true,fan:!desk,to:fsToOf(s)})}</span><small id="fsAlbN">${n}/${need} 簽名</small></button>
       <button class="fsx-c" data-a="${desk?"fsMv":"fsRq"}" data-v="${ev.id}"><i>🐰</i><small>${desk?"動作":"請求動作"}</small></button>
       ${desk?`<button class="fsx-c main" data-a="fsPad" data-v="${ev.id}"><i>✍️</i><small>${mine?"重簽":"簽名"}</small></button>`:""}
-      <button class="fsx-c red" data-a="${desk?"tab":"back"}" ${desk?`data-v="foc"`:""}><i>✕</i><small>離開</small></button></nav></div>`;
+      <button class="fsx-c red" data-a="fsLeave"><i>✕</i><small>離開</small></button></nav></div>`;
 }
 /* ---------- 共用：等待畫面（藝人、粉絲同一個樣子） ---------- */
 function fsWaitView(ev,{desk,title,big,sub,card,photo,dots}){
   return `<div class="fs-room ${desk?"desk":""} fsx fsx-w dk-keep-fsx" data-fs="${ev.id}">${photo}<i class="fsx-sh"></i>
-    <header class="fsx-top">${desk?`<button class="fsx-back" data-a="tab" data-v="foc" aria-label="離開">${I.back}</button>`:`<button class="fsx-back" data-a="back" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${esc(fsTypeName(ev))}</small><b>${title}</b><span class="fsx-st w"><i></i>${sub}</span></div></header>
+    <header class="fsx-top">${desk?`<button class="fsx-back" data-a="fsLeave" aria-label="離開">${I.back}</button>`:`<button class="fsx-back" data-a="fsLeave" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${esc(fsTypeName(ev))}</small><b>${title}</b><span class="fsx-st w"><i></i>${sub}</span></div></header>
     <div class="fsx-wc">${big?`<div class="fsx-big">${big}</div>`:""}${card}${dots||""}</div></div>`; }
 function viewFsDesk(id){
   const ev=fsGet(id); if(!ev||ev.status!=="live") return null; const me=(session()||{}).member, i=fsPairIdx(ev,me);
