@@ -105,7 +105,7 @@ function viewArtistFoc(mid,p){
       <p class="xv-note">演唱會積分一個月算一場（世巡的站另外算），再開不會多加分</p></main>`; }
   if(p==="truck") return focHead("應援餐車")+viewTruckArtist(mid);
   if(p==="biz") return focHead("代言・雜誌")+viewBizArtist(mid,route().id);
-  if(p==="cafe") return focHead("生日咖啡廳")+viewCafe(route().id||mid);
+  if(p==="cafe") return viewCafe(route().id||mid);
   if(p==="wiki") return focHead("SKpedia")+viewWiki(route().id||("m:"+mid));
   if(p==="awards") return viewAwards(focHead);
   if(p==="survival") return viewSurvival(route().id);

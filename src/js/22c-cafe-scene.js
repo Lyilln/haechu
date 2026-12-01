@@ -29,7 +29,7 @@ function cfxWxFetch(){ if(cfxWxBusy||!navigator.geolocation) return; let o=null;
 const CFX_WXI={clear:"☀︎",cloud:"☁︎",rain:"☂︎",storm:"ϟ",fog:"≋"};
 
 /* ---- 店外 ---- */
-function cfxExt(c,w,enter,idx,total){ const m=MEMBERS[c.mid], name=m.name, open=w.open, ph=cfxPhase(), wx=cfxWx(), k=wx?wx.k:"clear";
+function cfxExt(c,w,enter,idx,total,upN){ const m=MEMBERS[c.mid], name=m.name, open=w.open, ph=cfxPhase(), wx=cfxWx(), k=wx?wx.k:"clear";
   const base=ph==="day"&&k!=="clear"?"rain":ph, wet=k==="rain"||k==="storm", col=cfxCol(c.mid), lab=name+" café";
   const fs=Math.min(9.6,54/Math.max(5,lab.length*.5)).toFixed(2), d=new Date(), hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   const ic=wx?CFX_WXI[k]:ph==="night"?"☾":ph==="day"?"☀︎":"☁︎", clk=`${ic} ${hm}${wx?` · ${wx.c?esc(wx.c)+" ":""}${wx.t}°`:""}`;
@@ -39,7 +39,8 @@ function cfxExt(c,w,enter,idx,total){ const m=MEMBERS[c.mid], name=m.name, open=
       <i class="cfx-dim"></i><i class="cfx-lamp l"></i><i class="cfx-lamp r"></i><i class="cfx-wing"></i>
       <b class="cfx-sign" style="font-size:calc(var(--u) * ${fs})">${esc(lab)}</b><i class="cfx-shine"></i></div>
     <canvas class="cfx-fx"></canvas><i class="cfx-fog"></i><i class="cfx-bolt"></i><i class="cfx-flash"></i>
-    <div class="cfx-top"><span><small>BIRTHDAY CAFÉ</small><b>${total>1?`${total} 家正在營業`:open?"營業中":"準備中"}</b></span><em class="cfx-clk">${clk}</em></div>
+    <button class="cfx-back" data-a="back" aria-label="返回">${I.back}</button>
+    <div class="cfx-top"><span><small>BIRTHDAY CAFÉ</small><b>${total>1?`${total} 家正在營業`:open?"營業中":"準備中"}</b></span><span class="cfx-tr"><em class="cfx-clk">${clk}</em>${upN?`<button class="cfx-up" data-a="cfUpList">即將開店 ${upN} ›</button>`:""}</span></div>
     ${total>1?`<div class="cfx-dots">${Array.from({length:total},(_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>`:""}
     <div class="cfx-card"><div><b>${esc(lab)}</b><small>${sub}</small></div>${enter&&open?`<button class="cfx-go" data-a="cfIn" data-v="${c.mid}">推門進去</button>`:`<span class="cfx-go off">${open?"營業中":"還沒開店"}</span>`}</div></section>`; }
 
@@ -57,8 +58,9 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
       ${c.posters.length?"":`<p class="cfx-empty">牆上還空空的，貼第一張海報吧</p>`}
       ${A.voice?`<button class="cfx-radio" data-a="cfVoice" data-v="${A.voice}">📻 聽 ${esc(m.name)} 的語音</button>`:""}`;
     over=c.posters.length>4?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
-    fab=fan&&on?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
-    card=`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>大家一起送給 ${esc(m.name)} 的</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
+    if(mine) fab=`<div class="cfx-arts"><button data-a="cfSign" data-v="${mid}">✍️ ${A.sig?"重簽":"簽名"}</button><label>🎙️ ${A.voice?"換語音":"語音"}<input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label><label>📸 ${A.selfie?"換自拍":"自拍"}<input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>`;
+    else fab=fan&&on?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
+    card=`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>${mine&&!on?"開店期間才能到店":`大家一起送給 ${esc(m.name)} 的`}</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
   else if(z==="bar"){ const M=c.menu.slice().reverse(), C=c.cups.slice().reverse();
     scene=`<div class="cfx-bg cfx-pan" style="background-image:url(${CFX_IMG("bar")})"></div>${[[10.8,18.2],[50.8,16.1],[89.2,18.2]].map(([x,y])=>`<i class="cfx-bulb" style="left:${x}%;top:${y}%"></i>`).join("")}
       <button class="cfx-menu cfx-pan" data-a="cfBoard"><small>TODAY'S MENU</small>${M.slice(0,4).map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i></p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}${M.length>4?`<em>還有 ${M.length-4} 杯 · 點黑板看全部 ›</em>`:M.length?"":`<em>點黑板加第一杯 ›</em>`}</button>
@@ -70,30 +72,34 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
         ${x.reply?`<div class="cfx-rep"><b>${esc(m.name)}</b> ${fan?trT("cfr:"+x.id,x.reply,"","span"):esc(x.reply)}</div>`:mine&&on?`<button class="cfx-rb" data-a="cfReply" data-v="${mid}" data-k="${x.id}">回覆</button>`:""}</div>`).join("")||`<p class="cfx-empty n">還沒有留言卡</p>`}</div>`;
     card=fan&&on?`<div><b>寫一張生日卡片</b><small>${N.length} 張・${esc(m.name)} 可能會回你</small></div><button class="cfx-go" data-a="cfCard" data-v="${mid}">寫卡片</button>`:`<div><b>留言卡</b><small>${N.length} 張${mine&&on?"・按「回覆」回粉絲":""}</small></div>`; }
   return `<section class="cfx cfx-inr dk-keep-cf z-${z}${z==="bar"&&ui.cfBd===mid?" bdon":""}" data-mid="${mid}" data-z="${z}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cfxChalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -0.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg><div class="cfx-stage">${scene}</div>${over}<canvas class="cfx-fx"></canvas>
+    <button class="cfx-back" data-a="cfOut" data-v="${mid}" aria-label="回到門口">${I.back}</button>
     <div class="cfx-ihd"><small>INSIDE · ${dts}</small><b>${esc(m.name)} café</b>${A.at?`<em>✨ ${esc(m.name)} 來過了</em>`:""}</div>
     <nav class="cfx-seg">${[["wall","海報牆"],["bar","吧台"],["seat","留言卡"]].map(([k,l])=>`<button class="${k===z?"on":""}" data-a="cfTab" data-v="${k}">${l}</button>`).join("")}</nav>
     ${fab}<div class="cfx-card">${card}</div>
     ${z==="bar"?`<div class="cfx-board" data-a="cfBoardX"><div class="bd"><small>TODAY'S MENU · ${c.menu.length} 杯</small><div class="bl">${c.menu.slice().reverse().map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i>${cfFav(c,"m:"+x.id)?"<b>★</b>":""}${star("m:"+x.id)}</p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}</div>${fan&&on?`<button class="add" data-a="cfMenu" data-v="${mid}">＋ 加一杯生日特調</button>`:""}</div></div>`:""}</section>`; }
 
-function viewCafe(mid){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,0); if(L.length||mid) setTimeout(cfxWxFetch,600);
-  if(!mid){ const up=cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&!x.w.open).sort((a,b)=>a.w.diff-b.w.diff).slice(0,6);
-    return `<main class="page cf-list">${L.length?`<div class="cfx-rail" id="cfxRail">${L.map(({m,w},i)=>cfxExt(cfGet(m,w.y),w,1,i,L.length)).join("")}</div>`:`<div class="ux-empty"><span>☕</span><b>現在沒有營業中的生日咖啡廳</b></div>`}
-      ${up.length?`<div class="section-h">即將開店</div><section class="card cf-up">${up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("")}</section>`:""}</main>`; }
-  const w=cfWindow(mid); if(!w) return `<main class="page"><div class="ux-empty"><span>☕</span><b>這位藝人還沒設定生日</b></div></main>`;
-  const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid, on=w.open, A=c.art||{};
-  if(fan&&on&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
-  if(!(ui.cfIn===mid)) return `<main class="page cf">${cfxExt(c,w,1,0,1)}</main>`;
-  return `<main class="page cf cf-inside">${cfxIn(c,w,mine,fan)}
-    ${mine?`<section class="cf-sec cf-me"><div class="cf-sh"><b>到店</b><small>想做哪個就做哪個</small></div><div class="cf-acts">
-      <button data-a="cfSign" data-v="${mid}">✍️<span>${A.sig?"重新簽名":"牆上簽名"}</span></button>
-      <label>🎙️<span>${A.voice?"換語音":"語音感謝"}</span><input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label>
-      <label>📸<span>${A.selfie?"換自拍":"到店自拍"}</span><input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>
-      ${on?"":`<p class="cf-hint">開店期間才能到店</p>`}</section>`:""}</main>`; }
+function viewCafe(mid,emb){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,0); if(L.length||mid) setTimeout(cfxWxFetch,600); const full=emb?"cf-emb":"cf-full";
+  if(!mid){ const up=cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&!x.w.open).sort((a,b)=>a.w.diff-b.w.diff).slice(0,6); ui.cfUpL=up;
+    if(L.length) return `<main class="page cf-list"><div class="${full}"><div class="cfx-rail" id="cfxRail">${L.map(({m,w},i)=>cfxExt(cfGet(m,w.y),w,1,i,L.length,up.length)).join("")}</div></div></main>`;
+    return `${emb?"":focHead("生日咖啡廳")}<main class="page cf-list"><div class="ux-empty"><span>☕</span><b>現在沒有營業中的生日咖啡廳</b></div>
+      ${up.length?`<div class="section-h">即將開店</div><section class="card cf-up">${cfxUpRows(up)}</section>`:""}</main>`; }
+  const w=cfWindow(mid); if(!w) return `${focHead("生日咖啡廳")}<main class="page"><div class="ux-empty"><span>☕</span><b>這位藝人還沒設定生日</b></div></main>`;
+  const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid;
+  if(fan&&w.open&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
+  if(!(ui.cfIn===mid)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;
+  return `<main class="page cf cf-inside"><div class="${full}">${cfxIn(c,w,mine,fan)}</div></main>`; }
+const cfxUpRows=up=>up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("");
+
+/* ---- 跟簽售一樣的深色玻璃面板 ---- */
+function cfxSheet(title,body){ setLayer(`<div class="scrim cfx-scrim" data-a="cfxClose"><div class="sheet dk-keep-pop cfx-sh" role="dialog" aria-label="${esc(title)}"><h3>${title}</h3>${body}</div></div>`,"cfxsh"); }
+function cfxGive(mid,n){ const c=cfCur(mid), em=cfMe(); if(!c||!em) return; if(points()<n){ toast("積分不夠，先補充積分吧"); return; }
+  S.set(K.points,points()-n); c.pts[em]=(c.pts[em]||0)+n; cfPut(c); ui.cfPetal=Date.now(); if(!c.demo) recordSale("cafe",{mid,pts:n,label:`生日咖啡廳・${MEMBERS[mid].name}`});
+  const gv=tvGive("cf_"+c.id,`${MEMBERS[mid].name} 生日咖啡廳`); layer.innerHTML=""; ui.cfSeen=ui.cfSeen||{}; render(); toast(gv?`生日應援送出了 🎂 拿到 ${WHISPER_NAME} 7 天體驗券`:"生日應援送出了 🎂"); }
 
 /* ---- 動畫引擎：畫面上有咖啡廳才跑 ---- */
 const CFX={run:0,last:0,st:null};
 function cfxBoot(){ const el=document.querySelector(".cfx"); if(!el) return; document.querySelectorAll(".cfx").forEach(cfxSize); if(!CFX.run){ CFX.run=1; CFX.last=performance.now(); requestAnimationFrame(cfxFrame); } }
-function cfxSize(s){ const st=s.querySelector(".cfx-stage"); if(st){ s.style.setProperty("--u",(st.offsetWidth/100).toFixed(3)+"px"); const H=s.offsetHeight, Hs=st.offsetHeight; s.style.setProperty("--fl",Math.max(8,H-((H-Hs)/2+Hs*.918)).toFixed(0)+"px"); } const cv=s.querySelector(".cfx-fx"); if(cv){ cv.width=s.offsetWidth; cv.height=s.offsetHeight; } }
+function cfxSize(s){ const st=s.querySelector(".cfx-stage"); if(st){ s.style.setProperty("--H",s.offsetHeight+"px"); s.style.setProperty("--u",(st.offsetWidth/100).toFixed(3)+"px"); const H=s.offsetHeight, Hs=st.offsetHeight; s.style.setProperty("--fl",Math.max(8,H-((H-Hs)/2+Hs*.918)).toFixed(0)+"px"); } const cv=s.querySelector(".cfx-fx"); if(cv){ cv.width=s.offsetWidth; cv.height=s.offsetHeight; } }
 window.addEventListener("resize",()=>document.querySelectorAll(".cfx").forEach(cfxSize));
 function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, st=s.querySelector(".cfx-stage"), W=st.offsetWidth, Hs=st.offsetHeight, R=st.getBoundingClientRect(), SR=s.getBoundingClientRect();
   const o={s,st,cv:s.querySelector(".cfx-fx"),t0:performance.now(),ox:R.left-SR.left,oy:R.top-SR.top,W,Hs,P:[],pets:[],cups:[],drops:[],spl:[],drips:[],gust:0,pan:0,panT:0,panV:0,panA:0,bolt:0};
@@ -146,9 +152,21 @@ function cfxStep(o,dt,t){ const s=o.s, cx=o.cx, Wc=s.offsetWidth, Hc=s.offsetHei
   /* 雨：雨絲、地上水花、遮陽棚邊緣滴水；雷雨偶爾閃電 */
   if(o.drops.length){ const gy=o.oy+o.Hs*.75; cx.strokeStyle="rgba(220,230,255,.33)"; cx.lineWidth=1; cx.beginPath();
     o.drops.forEach(d=>{ d.y+=d.v*dt; d.x-=d.v*dt*.12; if(d.y>gy+Math.random()*Hc*.2){ if(Math.random()<.5) o.spl.push({x:d.x,y:d.y,r:1,a:.5}); d.y=-20; d.x=Math.random()*Wc*1.1; } cx.moveTo(d.x,d.y); cx.lineTo(d.x+d.l*.12,d.y-d.l); }); cx.stroke();
-    if(Math.random()<dt*9) o.drips.push({x:o.ox+(.02+Math.random()*.95)*o.W,y:o.oy+o.Hs*.345,v:0,h:0});
-    cx.fillStyle="rgba(230,236,255,.7)"; for(let i=o.drips.length-1;i>=0;i--){ const d=o.drips[i]; if(d.h<1){ d.h+=dt*2.2; cx.beginPath(); cx.ellipse(d.x,d.y+d.h*2,1.3,1.3+d.h*1.5,0,0,7); cx.fill(); continue; } d.v+=1500*dt; d.y+=d.v*dt; cx.fillRect(d.x-.6,d.y,1.2,5); if(d.y>gy){ o.spl.push({x:d.x,y:d.y,r:1,a:.6}); o.drips.splice(i,1); } }
-    for(let i=o.spl.length-1;i>=0;i--){ const p=o.spl[i]; p.r+=dt*26; p.a-=dt*1.4; if(p.a<=0){ o.spl.splice(i,1); continue; } cx.strokeStyle=`rgba(255,226,190,${p.a.toFixed(2)})`; cx.beginPath(); cx.ellipse(p.x,p.y,p.r,p.r*.3,0,0,7); cx.stroke(); }
+    /* 遮陽棚滴水：水珠在每個波浪邊的尖端慢慢長大、拉出水柱後斷開，往下掉越來越快（拉長成一條），落地濺出水花跟小水珠 */
+    if(!o.tips){ o.tips=[]; for(let i=0;i<13;i++) o.tips.push({x:.035+i*.0745+(Math.random()-.5)*.01,y:.347+Math.sin(i*1.7)*.003,g:Math.random(),rate:.35+Math.random()*.6}); o.bits=[]; }
+    const kk=o.W/482, G=o.Hs*1.9;
+    o.tips.forEach(p=>{ p.g+=dt*p.rate*(s.classList.contains("wx-storm")?1.8:1); const X=o.ox+p.x*o.W, Y=o.oy+p.y*o.Hs, r=1.7*kk+.6;
+      if(p.g>=1){ p.g=0; p.rate=.35+Math.random()*.6; o.drips.push({x:X,y:Y+r*2.2,v:o.Hs*.05,gy:o.oy+o.Hs*(.74+Math.random()*.05),r}); }
+      const sw=Math.max(0,p.g), neck=Math.max(0,(sw-.75)/.25), cy=Y+r*(.4+sw*1.6+neck*1.2), rr=r*(.35+sw*.75);
+      if(sw>.08){ cx.fillStyle="rgba(225,235,255,.55)"; cx.beginPath(); cx.moveTo(X-rr*.55,Y); cx.quadraticCurveTo(X-rr*(1-neck*.5),cy-rr*.4,X-rr,cy); cx.arc(X,cy,rr,Math.PI,0,true); cx.quadraticCurveTo(X+rr*(1-neck*.5),cy-rr*.4,X+rr*.55,Y); cx.closePath(); cx.fill();
+        cx.fillStyle="rgba(255,255,255,.85)"; cx.beginPath(); cx.arc(X-rr*.35,cy-rr*.25,rr*.28,0,7); cx.fill(); } });
+    for(let i=o.drips.length-1;i>=0;i--){ const d=o.drips[i]; d.v+=G*dt; const y0=d.y; d.y+=d.v*dt; d.x+=Math.sin(d.y*.05)*.05;
+      const len=Math.min(d.r*14,Math.max(d.r*2.2,d.v*.028)), w=d.r*(d.v<o.Hs*.4?1.1:.8);
+      const gr=cx.createLinearGradient(d.x,d.y-len,d.x,d.y); gr.addColorStop(0,"rgba(220,232,255,0)"); gr.addColorStop(.75,"rgba(225,235,255,.45)"); gr.addColorStop(1,"rgba(255,255,255,.95)");
+      cx.fillStyle=gr; cx.beginPath(); cx.moveTo(d.x-w*.35,d.y-len); cx.lineTo(d.x+w*.35,d.y-len); cx.lineTo(d.x+w,d.y-w); cx.arc(d.x,d.y-w,w,0,Math.PI); cx.closePath(); cx.fill();
+      if(d.y>=d.gy){ o.spl.push({x:d.x,y:d.gy,r:1,a:.7}); for(let j=0;j<4+Math.floor(Math.random()*3);j++){ const an=-Math.PI/2+(Math.random()-.5)*2.2, sp=(.15+Math.random()*.25)*o.Hs*.35; o.bits.push({x:d.x,y:d.gy,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,gy:d.gy,r:.5+Math.random()*.9,a:.9}); } o.drips.splice(i,1); } }
+    for(let i=o.bits.length-1;i>=0;i--){ const b=o.bits[i]; b.vy+=G*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.a-=dt*1.6; if(b.y>b.gy+2||b.a<=0){ o.bits.splice(i,1); continue; } cx.fillStyle=`rgba(240,245,255,${b.a.toFixed(2)})`; cx.beginPath(); cx.arc(b.x,b.y,b.r*kk+.3,0,7); cx.fill(); }
+    for(let i=o.spl.length-1;i>=0;i--){ const p=o.spl[i]; p.r+=dt*26; p.a-=dt*1.4; if(p.a<=0){ o.spl.splice(i,1); continue; } cx.strokeStyle=`rgba(255,236,210,${p.a.toFixed(2)})`; cx.beginPath(); cx.ellipse(p.x,p.y,p.r,p.r*.28,0,0,7); cx.stroke(); if(p.r>5){ cx.strokeStyle=`rgba(255,236,210,${(p.a*.5).toFixed(2)})`; cx.beginPath(); cx.ellipse(p.x,p.y,p.r*.55,p.r*.16,0,0,7); cx.stroke(); } }
     if(s.classList.contains("wx-storm")){ o.bolt-=dt; if(o.bolt<=0&&Math.random()<dt*.3){ o.bolt=3; const b=s.querySelector(".cfx-bolt"); if(b){ b.style.transition="none"; b.style.opacity=1; setTimeout(()=>{ b.style.transition="opacity .12s"; b.style.opacity=.1; },80); setTimeout(()=>{ b.style.opacity=.85; },200); setTimeout(()=>{ b.style.transition="opacity .9s"; b.style.opacity=0; },280); } } } }
   /* 晚上霓虹偶爾閃一下 */
   if(o.ext&&s.classList.contains("ph-night")){ const g=s.querySelector(".cfx-sign"); if(g) g.style.opacity=Math.random()<.012?.55:1; } }
@@ -161,7 +179,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
   else if(a==="cfPh"){ if(t.dataset.v) openPhoto(t.dataset.v); }
   else if(a==="cfAllP"){ const c=cfCur(t.dataset.v); if(!c) return; setLayer(`<div class="ph-view cfx-allp dk-keep-cf" role="dialog" aria-label="全部海報"><button class="ph-x" data-a="tCloseLayer" aria-label="關閉">${XI}</button><b>海報牆・${c.posters.length} 張</b><div class="g">${c.posters.slice().reverse().map(p=>`<button data-a="cfPh" data-v="${p.img}">${cfImg(p.img)}<small>${esc(p.name||"")}</small></button>`).join("")}</div></div>`,"cfallp"); hydrateMedia(layer); }
   else if(a==="cfCheer"){ const mid=t.dataset.v, c=cfCur(mid), em=cfMe(); if(!c) return;
-    tieModal("生日應援",`<p class="cf-q">你有 ${fmt(points())} 積分</p><div class="cf-gb">${CF_GIFT.map(n=>`<button data-a="cfGift" data-v="${mid}" data-n="${n}">☕ ${fmt(n)}</button>`).join("")}</div>${c.pts[em]?"":`<p class="cf-hint">在這家咖啡廳第一次捐積分，送你一張 ${WHISPER_NAME} 7 天體驗券（每家店只送一張）</p>`}`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button>`); }
+    cfxSheet("生日應援",`<p class="cfx-sh-s">送積分給 ${esc(MEMBERS[mid].name)} 當生日禮物<br>你有 <b>${fmt(points())}</b> 積分</p><div class="cfx-amt">${CF_GIFT.map(n=>`<button data-a="cfAmt" data-v="${mid}" data-n="${n}"><span>☕</span>${fmt(n)}</button>`).join("")}</div>${c.pts[em]?"":`<p class="cfx-sh-h"><span>第一次在這家店應援</span><span>送你一張 ${WHISPER_NAME} 7 天體驗券</span></p>`}`); }
+  else if(a==="cfAmt"){ const mid=t.dataset.v, n=+t.dataset.n;
+    cfxSheet("確認一下",`<p class="cfx-sh-q">送 <b>${fmt(n)}</b> 積分<br>當 ${esc(MEMBERS[mid].name)} 的生日應援？</p><div class="cfx-sh-btns"><button class="ok" data-a="cfGiveOk" data-v="${mid}" data-n="${n}">送出</button><button data-a="cfxClose">取消</button></div>`); }
+  else if(a==="cfGiveOk"){ cfxGive(t.dataset.v,+t.dataset.n); }
+  else if(a==="cfxClose"){ if(e.target===t||t.tagName==="BUTTON") layer.innerHTML=""; }
+  else if(a==="cfUpList"){ cfxSheet("即將開店",`<div class="cfx-upl">${cfxUpRows(ui.cfUpL||[])}</div>`); }
 });
 /* 店外列表左右滑：圓點跟著亮 */
 document.addEventListener("scroll",e=>{ const r=e.target; if(!r||r.id!=="cfxRail") return; const i=Math.round(r.scrollLeft/Math.max(1,r.clientWidth)); r.querySelectorAll(".cfx-dots").forEach(d=>d.querySelectorAll("i").forEach((x,k)=>x.classList.toggle("on",k===i))); },true);
