@@ -156,7 +156,7 @@ function markRoomRead(member){ const r=S.get(K.wRead,{}); r[member]=Date.now(); 
      舊對話先收起來，可在聊天室設定「載入歷史對話」找回
    ========================================================= */
 const GRACE=DAY;
-const PLANS=[{id:"d7",days:7,pts:1000,name:"7 天"},{id:"d30",days:30,pts:3500,name:"30 天"},{id:"d365",days:365,pts:35000,name:"365 天"}];
+const PLANS=[{id:"d7",days:7,pts:500,name:"7 天"},{id:"d30",days:30,pts:1500,name:"30 天"},{id:"d365",days:365,pts:15000,name:"365 天"}];   /* 12/01 降價（參考真實泡泡：一位藝人一個月很便宜） */
 /* 管理員自己的藝人身分：粉絲訂 TIE 免費，2026/12/25 00:00（台灣時間）起改成跟一般藝人一樣收費 */
 const TIE_FREE_END=Date.UTC(2026,11,24,16,0,0);
 const tieAdminMid=mid=>Object.keys(ACCOUNTS).some(k=>ACCOUNTS[k]&&ACCOUNTS[k].member===mid&&ACCOUNTS[k].role==="admin");
@@ -165,8 +165,8 @@ const tieFree=mid=>Date.now()<TIE_FREE_END&&tieAdminMid(mid);
 function tieFreeCap(){ try{ if(Date.now()<TIE_FREE_END||localStorage.getItem("tie_free_cap_"+((session()||{}).email||""))) return; const all=subs(); let ch=0;
   Object.keys(all).forEach(mid=>{ const r=all[mid]; if(r&&tieAdminMid(mid)&&r.expires>TIE_FREE_END){ r.expires=TIE_FREE_END; ch=1; } }); if(ch) S.set(K.tieSubs,all); localStorage.setItem("tie_free_cap_"+((session()||{}).email||""),"1"); }catch(e){} }
 const planPts=(mid,p)=>tieFree(mid)?0:p.pts;
-/* TIE 全團方案：一次訂整團每位成員 30 天，價格＝成員人數 × 2,500（免費的成員不算錢） */
-const TIE_GRP=2500;
+/* TIE 全團方案：一次訂整團每位成員 30 天，價格＝成員人數 × 1,500（跟單買一樣，折扣等大型活動再開；免費的成員不算錢） */
+const TIE_GRP=1500;
 const grpTie=mid=>{ const m=MEMBERS[mid], ids=m?groupArtists(m.group):[]; return ids.length>1?{id:"grp",days:30,name:"全團 30 天",ids,pts:ids.reduce((a,id)=>a+(tieFree(id)?0:TIE_GRP),0)}:null; };
 const tiePlans=mid=>{ const g=grpTie(mid); return g?[...PLANS,g]:PLANS; };
 const subs=()=>S.get(K.tieSubs,{});

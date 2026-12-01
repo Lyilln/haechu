@@ -121,7 +121,7 @@ const NICK_TK="@@@";
 /* 購買紀錄的名稱：Membership 一律顯示現在的藝名／團名（舊紀錄可能存到社群名字） */
 const saleLbl=x=>{ const g=x&&x.gid&&groupOf(x.gid); return x&&x.type==="membership"&&g?String(x.label||"").replace(/^.*? Membership/,g.name+" Membership"):String((x&&x.label)||""); };
 function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ ui.lastSale={lbl:label,ts:Date.now()}; const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,pts,label,ts:Date.now(),buyer:myEmail()||"me"}); /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,l.slice(0,2000)); }
-const MS_PLANS=[{id:"m30",days:30,pts:3500,name:"30 天"},{id:"m365",days:365,pts:35000,name:"365 天"}];
+const MS_PLANS=[{id:"m30",days:30,pts:1500,name:"30 天"},{id:"m365",days:365,pts:15000,name:"365 天"}];
 const getMS=()=>S.get(K.membership,{});
 const isMember=gid=>{ const r=getMS()[gid]; return !!(r&&r.expires>Date.now()); };
 /* 藝人的手機看不到粉絲自己的 Membership，所以每個粉絲把「哪一團、到期日」公開記一份（只有到期日，沒有別的資料） */
