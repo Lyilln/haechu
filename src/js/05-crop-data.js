@@ -157,8 +157,13 @@ function markRoomRead(member){ const r=S.get(K.wRead,{}); r[member]=Date.now(); 
    ========================================================= */
 const GRACE=DAY;
 const PLANS=[{id:"d7",days:7,pts:1000,name:"7 天"},{id:"d30",days:30,pts:3500,name:"30 天"},{id:"d365",days:365,pts:35000,name:"365 天"}];
-/* 管理員自己的藝人身分：粉絲訂 TIE 免費 */
-const tieFree=mid=>Object.keys(ACCOUNTS).some(k=>ACCOUNTS[k]&&ACCOUNTS[k].member===mid&&ACCOUNTS[k].role==="admin");
+/* 管理員自己的藝人身分：粉絲訂 TIE 免費，2026/12/25 00:00（台灣時間）起改成跟一般藝人一樣收費 */
+const TIE_FREE_END=Date.UTC(2026,11,24,16,0,0);
+const tieAdminMid=mid=>Object.keys(ACCOUNTS).some(k=>ACCOUNTS[k]&&ACCOUNTS[k].member===mid&&ACCOUNTS[k].role==="admin");
+const tieFree=mid=>Date.now()<TIE_FREE_END&&tieAdminMid(mid);
+/* 免費期間訂的管理員 TIE：到 12/25 00:00 就結束（不會白拿 30 天）；之後要續就照一般價格 */
+function tieFreeCap(){ try{ if(Date.now()<TIE_FREE_END||localStorage.getItem("tie_free_cap_"+((session()||{}).email||""))) return; const all=subs(); let ch=0;
+  Object.keys(all).forEach(mid=>{ const r=all[mid]; if(r&&tieAdminMid(mid)&&r.expires>TIE_FREE_END){ r.expires=TIE_FREE_END; ch=1; } }); if(ch) S.set(K.tieSubs,all); localStorage.setItem("tie_free_cap_"+((session()||{}).email||""),"1"); }catch(e){} }
 const planPts=(mid,p)=>tieFree(mid)?0:p.pts;
 /* TIE 全團方案：一次訂整團每位成員 30 天，價格＝成員人數 × 2,500（免費的成員不算錢） */
 const TIE_GRP=2500;
@@ -223,11 +228,11 @@ function buyTie(mid,days,pts){
   logSelf("whisper",mid,`你買了 ${WHISPER_NAME} 券・${artName(mid,"tie")}（${days} 天）`);
   const all=subs(), rec=all[mid], now=Date.now();
   if(rec&&now<=rec.expires+GRACE){            // 連續訂閱（含還沒到期就先續）
-    rec.expires=Math.max(rec.expires,now)+days*DAY; S.set(K.tieSubs,all); return {type:"renew",days:subDays(mid)};
+    rec.expires=Math.max(rec.expires,now)+days*DAY; if(!pts&&tieFree(mid)) rec.expires=Math.min(rec.expires,TIE_FREE_END); S.set(K.tieSubs,all); return {type:"renew",days:subDays(mid)};
   }
   const periods=rec?rec.periods.map((p,i,a)=>i===a.length-1&&p.end==null?{...p,end:Math.max(rec.expires,rec.seenUntil||0)}:p):[];
   periods.push({start:now,end:null});
-  all[mid]={since:now,expires:now+days*DAY,periods}; S.set(K.tieSubs,all);
+  all[mid]={since:now,expires:(!pts&&tieFree(mid))?Math.min(now+days*DAY,TIE_FREE_END):now+days*DAY,periods}; S.set(K.tieSubs,all);
   const c=S.get(K.tieCleared,{}); c[mid]=now-1; S.set(K.tieCleared,c);              // 舊紀錄先收起來
   const r=S.get(K.wRead,{}); r[mid]=now; S.set(K.wRead,r);
   const text=welcomeOf(mid);

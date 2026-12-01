@@ -205,7 +205,7 @@ let concertTimer=null;
 /* 我的 TIE 券：同一團、同一種狀態的成員合成一張「N 人券」（SOLO 就是 1 人券） */
 function passGroups(ids){ const M={}; ids.forEach(id=>{ const st=passStatus(id)||{cls:"off"}, k=((MEMBERS[id]||{}).group||id)+"|"+st.cls; (M[k]=M[k]||{gid:(MEMBERS[id]||{}).group,ids:[]}).ids.push(id); }); return Object.values(M); }
 function passStatus(mid){
-  const r=subs()[mid]; if(!r) return null; const now=Date.now();
+  tieFreeCap(); const r=subs()[mid]; if(!r) return null; const now=Date.now();
   if(now<=r.expires){ const d=daysLeft(r.expires); return {cls:"on",txt:`運行中・剩餘 ${d} 天`}; }
   if(now<=r.expires+GRACE){ const h=Math.max(1,Math.ceil((r.expires+GRACE-now)/3600e3)); return {cls:"grace",txt:`已到期・${h} 小時內續訂可保留愛心天數`}; }
   return {cls:"off",txt:"已到期・現在購買會變成全新訂閱"};
