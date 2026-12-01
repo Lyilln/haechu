@@ -26,7 +26,7 @@ function gmMount(host,{can,demo}){ if(!host) return; const cv=host.querySelector
   const step=()=>{ if(!cv.isConnected){ cancelAnimationFrame(raf); return; }
     B.forEach(b=>{ b.vy+=.5; if(shake>0){ b.vx+=(Math.random()-.5)*shake; b.vy-=Math.random()*shake*.9; } b.vx*=.985; b.vy*=.985; b.x+=b.vx; b.y+=b.vy; b.a+=b.vx*.03;
       const dx=b.x-W/2, dy=b.y-W/2, d=Math.hypot(dx,dy), lim=R-br; if(d>lim){ const nx=dx/d, ny=dy/d, vn=b.vx*nx+b.vy*ny; b.x=W/2+nx*lim; b.y=W/2+ny*lim; if(vn>0){ b.vx-=1.5*vn*nx; b.vy-=1.5*vn*ny; } } });
-    for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const p=B[i], q=B[j], dx=q.x-p.x, dy=q.y-p.y, d=Math.hypot(dx,dy)||.01, o=2*br-d; if(o>0){ const nx=dx/d, ny=dy/d; p.x-=nx*o/2; p.y-=ny*o/2; q.x+=nx*o/2; q.y+=ny*o/2; const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny; if(rv<0){ const k=rv*.6; p.vx+=k*nx; p.vy+=k*ny; q.vx-=k*nx; q.vy-=k*ny; } } }
+    for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const p=B[i], q=B[j]; if(p.gone||q.gone) continue; const dx=q.x-p.x, dy=q.y-p.y, d=Math.hypot(dx,dy)||.01, o=2*br-d; if(o>0){ const nx=dx/d, ny=dy/d; p.x-=nx*o/2; p.y-=ny*o/2; q.x+=nx*o/2; q.y+=ny*o/2; const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny; if(rv<0){ const k=rv*.6; p.vx+=k*nx; p.vy+=k*ny; q.vx-=k*nx; q.vy-=k*ny; } } }
     shake*=.9; ctx.clearRect(0,0,W,W); B.forEach(b=>gmBall(ctx,b.x,b.y,br,b.c,b.a)); raf=requestAnimationFrame(step); };
   step();
   if(!can) return;
@@ -55,7 +55,7 @@ function gmBall(ctx,x,y,r,c,a){ ctx.save(); ctx.translate(x,y); ctx.rotate(a);
 const lotM=t=>{ const d=new Date(t+8*36e5); return d.getUTCMonth()+1; };
 /* 湊到連號了：放那 5 張真正的卡面 */
 function lotRunPop(r){ ui.lotRun=r; const o=parseIt(r.cs[0].cid), nx=lotNextAt(), n4=n=>String(n).padStart(4,"0");
-  setLayer(`<div class="lp-ov" data-a="lotRunNo"><div class="lp-sh" role="dialog" aria-label="湊到連號了"><button class="lp-x" data-a="lotRunNo" aria-label="關閉">✕</button>
+  setLayer(`<div class="lp-ov lp-gx lp-run dk-keep-pop" data-a="lotRunNo"><div class="lp-sh" role="dialog" aria-label="湊到連號了"><button class="lp-x" data-a="lotRunNo" aria-label="關閉">✕</button>
     <h2>湊到連號了！</h2><div class="lp-sub">${esc(r.lab)}</div>
     <div class="lp-fan">${r.cs.map((c,i)=>`<span style="transform:rotate(${(i-2)*8}deg) translateY(${Math.abs(i-2)*6}px)">${itemFace(c.cid)}<em>No.${n4(c.n)}</em></span>`).join("")}</div>
     <p>No.${n4(r.cs[0].n)}～${n4(r.cs[4].n)} 可以換 <b>1 張扭蛋券</b><br>${lotWhen(nx)} 開獎</p>
@@ -64,18 +64,20 @@ function lotRunPop(r){ ui.lotRun=r; const o=parseIt(r.cs[0].cid), nx=lotNextAt()
 function lotPop(demo){ const ready=lotReady(), rd=lotRound(lotOpenAt()); ui.lotDemo=!!demo;
   if(!demo&&!ready.length){ layer.innerHTML=""; return; }
   const res=(S.get(K.lotRes,[])||[]).filter(x=>x.r===rd).sort((a,b)=>LOT_RANK.indexOf(b.pz)-LOT_RANK.indexOf(a.pz)||b.ts-a.ts);
-  setLayer(`<div class="lp-ov" data-a="lotClose"><div class="lp-sh" role="dialog" aria-label="開獎"><button class="lp-x" data-a="lotClose" aria-label="關閉">✕</button>
+  setLayer(`<div class="lp-ov lp-gx dk-keep-pop" data-a="lotClose"><div class="lp-sh" role="dialog" aria-label="開獎"><button class="lp-x" data-a="lotClose" aria-label="關閉">✕</button>
     <h2>${demo?"試轉扭蛋機":lotM(lotOpenAt())+" 月開獎"}</h2><div class="lp-sub">${demo?"不算數，不會用掉券、不會發獎":`你有 <b>${ready.length}</b> 張券・今晚 24:00 前轉完`}</div>
-    <div class="gm lp-gm" id="gm"></div><p class="lp-tip">手指轉一圈把手</p>
-    <div class="lp-more"><details><summary>這期大家抽到什麼</summary>${res.length?`<ul class="lot-res">${res.slice(0,60).map(x=>{ const p=lotPz(x.pz); return `<li class="${p.big?"big":""}"><b>${esc(x.who)}</b><span>${esc(p.n)}</span></li>`; }).join("")}</ul>`:`<p class="lot-none">還沒有人轉開</p>`}</details>
-    <details><summary>機率</summary><ul class="lp-odds">${LOT_PZ.map(p=>`<li><span>${esc(p.n)}</span><b>${p.w}%</b></li>`).join("")}</ul><p class="lot-none">8.5 折折價券只能用一次、不能轉賣，只能折官方商品。TIE 體驗券用在一位藝人，開通 30 天。沒轉完的券留到下個月 1 號。</p></details></div>
+    <div class="gm lp-gm" id="gm"></div>
+    <div class="lp-tabs"><button data-a="lotTab" data-v="res">這期大家抽到什麼</button><button data-a="lotTab" data-v="odds">機率</button></div>
+    <div class="lp-pan" id="lpPan" hidden><div data-p="res">${res.length?`<ul class="lot-res">${res.slice(0,60).map(x=>{ const p=lotPz(x.pz); return `<li class="${p.big?"big":""}"><b>${esc(x.who)}</b><span>${esc(p.n)}</span></li>`; }).join("")}</ul>`:`<p class="lot-none">還沒有人轉開</p>`}</div>
+    <div data-p="odds"><ul class="lp-odds">${LOT_PZ.map(p=>`<li><span>${esc(p.n)}</span><b>${p.w}%</b></li>`).join("")}</ul><p class="lot-none">8.5 折折價券只能用一次、不能轉賣，只能折官方商品。TIE 體驗券用在一位藝人，開通 30 天。沒轉完的券留到下個月 1 號。</p></div></div>
     </div></div>`,"lotpop");
   gmAuto(layer.querySelector("#gm"),{can:true,demo}); }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^lot(RunNo|RunGo|Close|Again)$/.test(a)) return;
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^lot(RunNo|RunGo|Close|Again|Tab)$/.test(a)) return;
   if(t.classList.contains("lp-ov")&&e.target!==t) return; e.stopImmediatePropagation();
   if(a==="lotRunNo"||a==="lotRunGo"){ const r=ui.lotRun; if(r){ let seen=[]; try{ seen=JSON.parse(localStorage.getItem(lotSeenK())||"[]"); }catch(_){} seen.push(lotRunKey(r)); try{ localStorage.setItem(lotSeenK(),JSON.stringify(seen.slice(-200))); }catch(_){} }
     layer.innerHTML=""; if(a==="lotRunGo") lotRedeem(r); ui.lotRun=null; try{ render(); }catch(_){} }
   else if(a==="lotClose"){ layer.innerHTML=""; if(!ui.lotDemo) ui.lotClosed=1; try{ render(); }catch(_){} }
+  else if(a==="lotTab"){ const P=document.getElementById("lpPan"); if(!P) return; const on=!P.hidden&&P.dataset.v===t.dataset.v; P.hidden=on; P.dataset.v=t.dataset.v; P.querySelectorAll("[data-p]").forEach(x=>x.hidden=x.dataset.p!==t.dataset.v); document.querySelectorAll(".lp-tabs button").forEach(b=>b.classList.toggle("on",!on&&b===t)); if(!on) setTimeout(()=>P.scrollIntoView({block:"nearest",behavior:"smooth"}),30); }
   else if(a==="lotAgain"){ if(ui.lotDemo||lotReady().length) lotPop(ui.lotDemo); else { layer.innerHTML=""; try{ render(); }catch(_){} } } });
 /* ===== 11/18 3D 扭蛋機（three.js，跟應援棒、應援餐車同一套）=====
    ・固定正面，跟著手指輕輕傾斜；亮面烤漆的紫色 HAECHU 機器、透明玻璃罩，扭蛋在裡面滾、互相碰撞
@@ -85,7 +87,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const GM_BIG_C="#E8B931";
 function gmAuto(host,o){ if(!host) return; let ok=false; try{ const c=document.createElement("canvas"); ok=!!(c.getContext("webgl")||c.getContext("experimental-webgl")); }catch(e){}
   if(!ok||ui.gm2d){ host.innerHTML=gmHtml(); gmMount(host,o); return; }
-  host.classList.add("gm3w"); host.innerHTML=`<div class="gm3"><canvas></canvas><b class="gm3-ld">扭蛋機準備中…</b></div><div class="gm-out"></div>`;
+  host.classList.add("gm3w"); host.innerHTML=`<div class="gm3"><canvas></canvas><b class="gm3-ld">扭蛋機準備中…</b></div><div class="gm-out"><small class="gm-tap">${o.can?"手指轉一圈把手":""}</small></div>`;
   loadThree().then(T=>gm3Mount(host,o,T)).catch(()=>{ host.classList.remove("gm3w"); host.innerHTML=gmHtml(); gmMount(host,o); }); }
 function gm3Mount(host,{can,demo},T){ const wrap=host.querySelector(".gm3"), cv=wrap.querySelector("canvas"); const ld=wrap.querySelector(".gm3-ld"); if(ld) ld.remove();
   const W=wrap.clientWidth||300, H=wrap.clientHeight||360, rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,8 +108,8 @@ function gm3Mount(host,{can,demo},T){ const wrap=host.querySelector(".gm3"), cv=
   /* 玻璃罩 */
   const DY=1.8, DR=1.02;
   const glass=new T.Mesh(new T.SphereGeometry(DR,40,28),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.05,metalness:0,transparent:true,opacity:.05,clearcoat:.4,clearcoatRoughness:.2,depthWrite:false})); glass.position.y=DY; M.add(glass);
-  const shine=new T.Mesh(new T.TorusGeometry(DR*.86,.035,8,40,Math.PI*.42),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false})); shine.position.set(0,DY,DR*.42); shine.rotation.z=Math.PI*.58; M.add(shine);
-  const rim=new T.Mesh(new T.SphereGeometry(DR*1.002,40,28),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.05,side:T.BackSide,depthWrite:false})); rim.position.y=DY; M.add(rim);
+  const shine=new T.Mesh(new T.TorusGeometry(DR*.88,.018,8,40,Math.PI*.36),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false})); shine.position.set(0,DY,DR*.42); shine.rotation.z=Math.PI*.58; M.add(shine);
+  const rim=new T.Mesh(new T.SphereGeometry(DR*1.002,40,28),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.FrontSide,uniforms:{},vertexShader:"varying vec3 n;varying vec3 v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}",fragmentShader:"varying vec3 n;varying vec3 v;void main(){float f=pow(1.-max(dot(n,v),0.),2.6);gl_FragColor=vec4(.92,.9,1.,f*.55);}"})); rim.position.y=DY; M.add(rim);
   const cap0=new T.Mesh(new T.CylinderGeometry(.16,.2,.12,24),paint); cap0.position.y=DY+DR-.01; M.add(cap0); const cap1=new T.Mesh(new T.SphereGeometry(.1,16,12),paint); cap1.position.y=DY+DR+.09; M.add(cap1);
   /* 名牌 */
   const pc=document.createElement("canvas"); pc.width=256; pc.height=64; const px=pc.getContext("2d"); px.fillStyle="rgba(255,255,255,.22)"; px.beginPath(); if(px.roundRect) px.roundRect(0,0,256,64,18); else px.rect(0,0,256,64); px.fill(); px.fillStyle="#fff"; px.font="700 34px Fredoka, system-ui, sans-serif"; px.textAlign="center"; px.textBaseline="middle"; px.fillText("HAECHU",128,34);
@@ -123,15 +125,15 @@ function gm3Mount(host,{can,demo},T){ const wrap=host.querySelector(".gm3"), cv=
   /* 扭蛋 */
   const COL=GM_C.map(c=>new T.Color(c)), shell=new T.MeshPhysicalMaterial({color:0xFBFAFD,roughness:.25,clearcoat:.8});
   const mkCap=(col,r,mat)=>{ const g=new T.Group(); const top=new T.Mesh(new T.SphereGeometry(r,22,12,0,Math.PI*2,0,Math.PI/2),mat||new T.MeshPhysicalMaterial({color:col,roughness:.28,clearcoat:1,clearcoatRoughness:.15,emissive:col,emissiveIntensity:.12})); const bot=new T.Mesh(new T.SphereGeometry(r,22,12,0,Math.PI*2,Math.PI/2,Math.PI/2),shell); g.add(top); g.add(bot); g.userData={top,bot}; return g; };
-  const CR=.23, B=[]; for(let i=0;i<16;i++){ const g=mkCap(COL[i%COL.length],CR); g.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6); M.add(g); B.push({g,p:new T.Vector3((Math.random()-.5)*.9,-.3+Math.random()*.5,(Math.random()-.5)*.9),v:new T.Vector3(),w:new T.Vector3()}); }
+  const CR=.2, B=[]; for(let i=0;i<30;i++){ const g=mkCap(COL[i%COL.length],CR); g.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6); M.add(g); B.push({g,p:new T.Vector3((Math.random()-.5)*1.1,-.2+Math.random()*.9,(Math.random()-.5)*1.1),v:new T.Vector3(),w:new T.Vector3()}); }
   const FLOOR=-.62;   /* 罩子底下那一圈 */
   let last=null, tick=0, moved=0, shake=0, ang=0, busy=false, alive=true, tilt={x:0,y:0}, tt={x:0,y:0}, out=null, frames=0, slow=0, t0=performance.now(), lt=t0;
-  const step=dt=>{ const g=-6.5*dt; B.forEach(b=>{ b.v.y+=g; if(shake>0){ b.v.x+=(Math.random()-.5)*shake*dt*9; b.v.z+=(Math.random()-.5)*shake*dt*9; b.v.y+=Math.random()*shake*dt*8; b.w.set((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake); }
+  let stir=0; const step=dt=>{ const g=-6.5*dt; B.forEach(b=>{ if(b.gone) return; b.v.y+=g; if(stir>.05){ b.v.x+=-b.p.z*stir*dt*7; b.v.z+=b.p.x*stir*dt*7; if(b.p.y<FLOOR+CR*1.5) b.v.y+=Math.random()*stir*dt*6; } if(shake>0){ b.v.x+=(Math.random()-.5)*shake*dt*9; b.v.z+=(Math.random()-.5)*shake*dt*9; b.v.y+=Math.random()*shake*dt*8; b.w.set((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake); }
       b.v.multiplyScalar(.992); b.p.addScaledVector(b.v,dt); const lim=DR-CR-.03, d=b.p.length(); if(d>lim){ const n=b.p.clone().divideScalar(d); b.p.copy(n).multiplyScalar(lim); const vn=b.v.dot(n); if(vn>0) b.v.addScaledVector(n,-1.45*vn); }
       if(b.p.y<FLOOR){ b.p.y=FLOOR; if(b.v.y<0) b.v.y*=-.35; b.v.x*=.96; b.v.z*=.96; } });
-    for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const p=B[i], q=B[j], dd=q.p.clone().sub(p.p), d=dd.length()||.001, o=2*CR-d; if(o>0){ dd.divideScalar(d); p.p.addScaledVector(dd,-o/2); q.p.addScaledVector(dd,o/2); const rv=q.v.clone().sub(p.v).dot(dd); if(rv<0){ p.v.addScaledVector(dd,rv*.6); q.v.addScaledVector(dd,-rv*.6); } } }
-    B.forEach(b=>{ b.g.position.set(b.p.x,b.p.y+DY,b.p.z); b.g.rotation.x+=b.w.x*dt+b.v.z*dt*2; b.g.rotation.z-=b.v.x*dt*2; b.w.multiplyScalar(.9); });
-    shake*=Math.pow(.05,dt); };
+    for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const p=B[i], q=B[j]; if(p.gone||q.gone) continue; const dd=q.p.clone().sub(p.p), d=dd.length()||.001, o=2*CR-d; if(o>0){ dd.divideScalar(d); p.p.addScaledVector(dd,-o/2); q.p.addScaledVector(dd,o/2); const rv=q.v.clone().sub(p.v).dot(dd); if(rv<0){ p.v.addScaledVector(dd,rv*.6); q.v.addScaledVector(dd,-rv*.6); } } }
+    B.forEach(b=>{ if(b.gone) return; b.v.x*=Math.pow(.6,dt); b.v.z*=Math.pow(.6,dt); b.g.position.set(b.p.x,b.p.y+DY,b.p.z); b.g.rotation.x+=b.w.x*dt+b.v.z*dt*2; b.g.rotation.z-=b.v.x*dt*2; b.w.multiplyScalar(.9); });
+    shake*=Math.pow(.05,dt); stir*=Math.pow(.15,dt); };
   const loop=now=>{ if(!alive) return; if(!cv.isConnected){ alive=false; R.dispose(); return; } const dt=Math.min(.05,(now-lt)/1000); lt=now;
     frames++; if(frames>20&&frames<80&&dt>.045) slow++; if(frames===80&&slow>40&&!window.__gm3force){ alive=false; R.dispose(); ui.gm2d=1; host.classList.remove("gm3w"); host.innerHTML=gmHtml(); gmMount(host,{can,demo}); return; }   /* 跑不動：換平面版 */
     step(dt); tilt.x+=(tt.x-tilt.x)*.08; tilt.y+=(tt.y-tilt.y)*.08; M.rotation.y=tilt.x*.22; M.rotation.x=tilt.y*.08;
@@ -143,19 +145,23 @@ function gm3Mount(host,{can,demo},T){ const wrap=host.querySelector(".gm3"), cv=
   if(!can) return;
   /* 把手在螢幕上的位置 */
   const kScr=()=>{ const v=new T.Vector3(); knob.getWorldPosition(v); v.project(cam); const r=cv.getBoundingClientRect(); return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height,r.width*.11]; };
-  const turn=d=>{ if(busy||d<=0) return; ang+=d; knob.rotation.z=-ang*Math.PI/180; shake=Math.min(6,shake+d*.06); const t=Math.floor(ang/90); if(t>tick){ tick=t; sfx("flip"); } if(ang>=360){ busy=true; done(); } };
+  const turn=d=>{ if(busy||d<=0) return; ang+=d; knob.rotation.z=-ang*Math.PI/180; shake=Math.min(3,shake+d*.02); stir=Math.min(3,stir+d*.03); const t=Math.floor(ang/90); if(t>tick){ tick=t; sfx("flip"); } if(ang>=360){ busy=true; done(); } };
   wrap.addEventListener("pointerdown",e=>{ if(busy) return; const [cx,cy,kr]=kScr(); if(Math.hypot(e.clientX-cx,e.clientY-cy)>kr*1.9) return; e.preventDefault(); wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId); last=Math.atan2(e.clientY-cy,e.clientX-cx); moved=0; });
   wrap.addEventListener("pointermove",e=>{ if(last==null||busy) return; const [cx,cy]=kScr(), a=Math.atan2(e.clientY-cy,e.clientX-cx); let d=(a-last)*180/Math.PI; if(d>180) d-=360; if(d<-180) d+=360; last=a; moved+=Math.abs(d); turn(Math.max(0,d)); });
-  const up=()=>{ if(last==null) return; last=null; if(busy) return; if(moved<6){ busy=true; const a0=ang, s0=performance.now(); (function f(n){ const k=Math.min(1,(n-s0)/1100), e2=1-Math.pow(1-k,3), a=a0+(360-a0)*e2; shake=Math.min(6,shake+.5); knob.rotation.z=-a*Math.PI/180; if(Math.floor(a/90)>tick){ tick=Math.floor(a/90); sfx("flip"); } if(k<1) requestAnimationFrame(f); else { ang=360; done(); } })(s0); } };
+  const up=()=>{ if(last==null) return; last=null; if(busy) return; if(moved<6){ busy=true; const a0=ang, s0=performance.now(); (function f(n){ const k=Math.min(1,(n-s0)/1100), e2=1-Math.pow(1-k,3), a=a0+(360-a0)*e2; shake=Math.min(3,shake+.2); stir=Math.min(3,stir+.25); knob.rotation.z=-a*Math.PI/180; if(Math.floor(a/90)>tick){ tick=Math.floor(a/90); sfx("flip"); } if(k<1) requestAnimationFrame(f); else { ang=360; done(); } })(s0); } };
   wrap.addEventListener("pointerup",up); wrap.addEventListener("pointercancel",up);
-  function done(){ const pz=lotDraw(demo); if(!pz){ toast("沒有可以轉的券"); return; } shake=8; sfx("whoosh");
+  function done(){ const pz=lotDraw(demo); if(!pz){ toast("沒有可以轉的券"); return; } shake=2; sfx("whoosh");
+    /* 底部中間那顆從洞口掉下去 */
+    let pick=null, bd=1e9; B.forEach(b=>{ if(b.gone) return; const d=Math.hypot(b.p.x,b.p.z)+(b.p.y-FLOOR)*2; if(d<bd){ bd=d; pick=b; } });
+    if(pick){ pick.gone=true; const g0=pick.g, y0=g0.position.y; let k=0; (function sink(){ k+=1/30; g0.position.y=y0-k*.6; g0.scale.setScalar(Math.max(.01,1-k*1.6)); if(k<.65) requestAnimationFrame(sink); else M.remove(g0); })(); }
+    const tp0=host.querySelector(".gm-tap"); if(tp0) tp0.textContent="";
     const big=!!pz.big, gold=new T.MeshPhysicalMaterial({color:new T.Color(GM_BIG_C),metalness:.25,roughness:.2,clearcoat:1,clearcoatRoughness:.05,emissive:new T.Color("#8a5d00"),emissiveIntensity:.55});   /* 沒有環境貼圖，金屬感太高會變黑：用亮面＋微微自發光做金色 */
-    const c=mkCap(COL[Math.random()*COL.length|0],.3,big?gold:null); c.position.set(.62,-.4,.98); M.add(c); let tm=0, opened=false, op=0;
+    const c=mkCap(pick?pick.g.userData.top.material.color:COL[Math.random()*COL.length|0],.3,big?gold:null); c.position.set(.62,-.4,.98); M.add(c); let tm=0, opened=false, op=0;
     let glow=null; if(big){ glow=new T.PointLight(0xFFD36B,0,4); glow.position.set(0,-.2,1.6); M.add(glow); }
     out=dt=>{ tm+=dt; if(!opened){ const k=Math.min(1,tm/.9), e2=1-Math.pow(1-k,3); c.position.set(.62-.62*e2,-.4-.15*Math.sin(k*Math.PI)+(-.1)*e2,.95+.9*e2); c.rotation.x+=dt*6*(1-k); c.rotation.z-=dt*4*(1-k); if(k>=1){ c.position.y=-.5+Math.abs(Math.sin(tm*3))*.04; c.rotation.x*=.9; c.rotation.z*=.9; } if(glow) glow.intensity=Math.min(1.6,tm*1.2)*(1+.25*Math.sin(tm*6)); }
       else { op+=dt; const k=Math.min(1,op/.45); c.userData.top.position.y=k*.5; c.userData.top.rotation.z=k*.8; c.userData.bot.position.y=-k*.25; c.userData.top.material.transparent=true; c.userData.top.material.opacity=1-k; c.userData.bot.material=c.userData.bot.material===shell?shell.clone():c.userData.bot.material; c.userData.bot.material.transparent=true; c.userData.bot.material.opacity=1-k; if(glow) glow.intensity=2.4*(1-k*.5); } };
-    const ob=host.querySelector(".gm-out"); setTimeout(()=>{ ob.innerHTML=`<small class="gm-tap">${big?"金色扭蛋！":""}點扭蛋打開</small>`; },900);
+    const ob=host.querySelector(".gm-out"); setTimeout(()=>{ ob.innerHTML=`<small class="gm-tap">${big?"金色扭蛋！":""}點扭蛋打開</small>`; },1100);
     const openIt=()=>{ if(opened) return; opened=true; sfx("flip"); const tp=ob.querySelector(".gm-tap"); if(tp) tp.remove();
-      setTimeout(()=>{ ob.insertAdjacentHTML("beforeend",`<div class="gm-pz ${big?"big":""}"><small>${demo?"試轉（不算數）":"恭喜抽到"}</small><b>${esc(pz.n)}</b><button data-a="lotAgain">${demo||lotReady().length?"再轉一次":"好"}</button></div>`); const r=cv.getBoundingClientRect(); if(big&&!rm) confetti(r.left+r.width/2,r.top+r.height*.75); },380); };
+      setTimeout(()=>{ ob.innerHTML=""; ob.insertAdjacentHTML("beforeend",`<div class="gm-pz ${big?"big":""}"><small>${demo?"試轉（不算數）":"恭喜抽到"}</small><b>${esc(pz.n)}</b><button data-a="lotAgain">${demo||lotReady().length?"再轉一次":"好"}</button></div>`); const r=cv.getBoundingClientRect(); if(big&&!rm) confetti(r.left+r.width/2,r.top+r.height*.75); },380); };
     wrap.addEventListener("click",()=>{ if(tm>.9) openIt(); }); }
 }

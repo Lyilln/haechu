@@ -147,3 +147,32 @@
 .lp-more{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
 .lp-more details{flex:1;min-width:0;border-top:0;padding:6px 0;border-radius:12px;background:var(--s2,rgba(0,0,0,.03))}
 .lp-more details[open]{flex-basis:100%}
+
+/* 12/01 開獎面板：跟簽售同款深色玻璃，整頁；結果在機器下面，不蓋住機器 */
+.lp-ov.lp-gx{padding:0;background:rgba(12,9,20,.93);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+.lp-gx .lp-sh{max-width:480px;height:100%;max-height:none;border-radius:0;background:none;box-shadow:none;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.lp-gx .lp-sh h2{color:#fff;font-size:19px;letter-spacing:.08em;margin-top:6px}
+.lp-gx .lp-sub{color:rgba(255,255,255,.6);margin:6px 0 4px}
+.lp-gx .lp-sub b{color:#fff}
+.lp-gx .lp-x{top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:38px;height:38px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#fff}
+.lp-gx .gm3{height:min(54vh,470px);border-radius:0;background:radial-gradient(60% 50% at 50% 40%,rgba(160,120,255,.22),rgba(160,120,255,0) 70%)}
+.lp-gx .gm3-ld{color:rgba(255,255,255,.6)}
+.lp-gx .gm-out{min-height:132px;justify-content:flex-start}
+.lp-gx .gm-tap{display:inline-block;margin:6px 0 0;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-size:12.5px;letter-spacing:.08em}
+.lp-gx .gm-tap:empty{display:none}
+.lp-gx .gm-pz,.lp-gx.gm3w .gm-pz,.lp-gx .gm3w .gm-pz{margin-top:4px;width:min(100%,300px);padding:16px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-animation:gmPop .45s var(--mo-spr);animation:gmPop .45s var(--mo-spr)}
+.lp-gx .gm-pz small{color:rgba(255,255,255,.6)}
+.lp-gx .gm-pz b{color:#fff;font-size:24px;letter-spacing:.02em}
+.lp-gx .gm-pz.big b{color:#FFD36E;text-shadow:0 0 14px rgba(255,211,110,.5)}
+.lp-gx .gm-pz button{width:100%;margin-top:12px;padding:13px;border-radius:999px;background:#fff;color:#1d1a24;font-size:15px;letter-spacing:.1em}
+.lp-gx .lp-tabs{display:flex;gap:10px;margin-top:8px}
+.lp-gx .lp-tabs button{flex:1;padding:12px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font:inherit;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+.lp-gx .lp-tabs button.on{background:#fff;color:#1d1a24}
+.lp-gx .lp-pan{margin-top:12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:left}
+.lp-gx .lot-res li{border-color:rgba(255,255,255,.08);color:#fff}.lp-gx .lot-res li span{color:rgba(255,255,255,.7)}.lp-gx .lot-res li.big span{color:#FFD36E}
+.lp-gx .lp-odds li{color:rgba(255,255,255,.85);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}.lp-gx .lp-odds b{color:#fff}
+.lp-gx .lot-none{color:rgba(255,255,255,.55);margin-top:8px}
+.lp-gx.lp-run .lp-sh{display:flex;flex-direction:column;justify-content:center}
+.lp-gx.lp-run .lp-sh p{color:rgba(255,255,255,.75)}.lp-gx.lp-run .lp-sh p b{color:#FFD36E}
+.lp-gx .lp-bt{gap:10px;margin-top:8px}.lp-gx .lp-bt button{border-radius:999px;padding:14px}
+.lp-gx .lp-bt .go{background:#fff;color:#1d1a24}.lp-gx .lp-bt .no{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.14)}
