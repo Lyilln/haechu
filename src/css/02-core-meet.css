@@ -254,7 +254,7 @@
 
 
 .sp-card{position:relative;padding:20px 22px 18px;border-radius:30px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #fff;box-shadow:0 24px 50px -20px rgba(80,50,140,.45)}
-.sp-card.in{animation:spIn .5s cubic-bezier(.2,.9,.3,1.2)}
+.sp-card.in{animation:spIn .5s var(--mo-spr)}
 @keyframes spIn{from{opacity:0;transform:translateY(-18px) scale(.94)}}
 .sp-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sp-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:900;border:2px solid #fff;flex:none}

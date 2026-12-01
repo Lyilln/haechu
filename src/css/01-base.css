@@ -1,3 +1,7 @@
+/* 全 App 動畫節奏（12/01 統一）：一般進場用 --mo-out（俐落不彈）、一般用 --mo-spr（輕彈）、慶祝用 --mo-pop（蓋章、愛心、得獎才用）、退場 --mo-in */
+:root{--mo-out:cubic-bezier(.2,.85,.3,1);--mo-spr:cubic-bezier(.3,1.25,.5,1);--mo-pop:cubic-bezier(.3,1.5,.5,1);--mo-in:cubic-bezier(.4,0,1,1)}
+/* 手機開了「減少動態效果」：全 App 的動畫直接跳到結果 */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
 /* HAECHU｜基本、TIE、搜尋、SHOP、通知 */
 :root{
   /* 新風格：底色中性（白／深灰），淺紫只用在按鈕、選中狀態、小圖示 */
@@ -543,12 +547,12 @@ html[data-theme="dark"] .t-art-n b:not(.a-nick){color:#F1EEF7!important}
 .t-swc.def{background:#F8FAFC;border-color:#F3F4F6;font-size:11px;font-weight:800;color:#C4C8D0}
 .t-swc.sel{box-shadow:0 0 0 2px #A47BFF}
 .t-ctx-w{position:fixed;inset:0;z-index:65}
-.t-ctx{position:fixed;transform:translateX(-50%);background:rgba(255,255,255,.92);backdrop-filter:blur(30px);border:1px solid #fff;border-radius:16px;padding:4px;box-shadow:0 20px 40px rgba(0,0,0,.18);animation:tCtx .15s cubic-bezier(.2,.8,.2,1)}
+.t-ctx{position:fixed;transform:translateX(-50%);background:rgba(255,255,255,.92);backdrop-filter:blur(30px);border:1px solid #fff;border-radius:16px;padding:4px;box-shadow:0 20px 40px rgba(0,0,0,.18);animation:tCtx .15s var(--mo-out)}
 @keyframes tCtx{from{opacity:0;transform:translate(-50%,-10px) scale(.9)}}
 .t-ctx button{padding:10px 24px;border-radius:12px;font-size:12px;font-weight:800;color:#374151;letter-spacing:.12em}
 /* settings pages */
 .t-page{position:fixed;inset:0;z-index:5;background:#F8FAFC;overflow-y:auto;display:flex;flex-direction:column}
-.app.pg-tpush .t-page{animation:tSlide .32s cubic-bezier(.2,.8,.3,1)}
+.app.pg-tpush .t-page{animation:tSlide .32s var(--mo-out)}
 .t-page.white{background:#fff}
 @keyframes tSlide{from{transform:translateX(40px);opacity:.6}}
 .t-ph{flex:none;display:flex;align-items:center;height:56px;padding:env(safe-area-inset-top,0px) 12px 0;background:#fff;border-bottom:1px solid #F9FAFB;box-sizing:content-box}

@@ -322,7 +322,7 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .sec-x{align-self:flex-end;border:0;background:none;color:#E5484D;font-size:12px}
 .vs-dl{margin:-4px 0 8px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 /* 兩天一夜：揭曉時一個一個翻開 */
-.ob-st.fresh .ob-cup,.ob-st.fresh .ob-card{animation:obFlip .7s cubic-bezier(.3,1.4,.5,1) both}
+.ob-st.fresh .ob-cup,.ob-st.fresh .ob-card{animation:obFlip .7s var(--mo-spr) both}
 .ob-st.fresh .ob-cup:nth-child(2),.ob-st.fresh .ob-card:nth-child(2){animation-delay:.35s}.ob-st.fresh .ob-cup:nth-child(3),.ob-st.fresh .ob-card:nth-child(3){animation-delay:.7s}
 .ob-st.fresh .ob-cup:nth-child(4),.ob-st.fresh .ob-card:nth-child(4){animation-delay:1.05s}.ob-st.fresh .ob-cup:nth-child(5),.ob-st.fresh .ob-card:nth-child(5){animation-delay:1.4s}.ob-st.fresh .ob-cup:nth-child(n+6){animation-delay:1.75s}
 .ob-st.fresh .ob-cap{animation:obCap .5s 2s both}
@@ -337,7 +337,7 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .isg2-stage{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .isg2-stage canvas{display:block;touch-action:none}
 .isg2-msg{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-weight:900;font-size:20px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
-.isg2-msg.pop{animation:isPop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes isPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.isg2-msg.pop{animation:isPop .5s var(--mo-pop)}@keyframes isPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .isg2-ctl{display:flex;gap:10px;padding:14px;min-height:96px;align-items:center;justify-content:center}
 .isg2-btn{flex:1;height:76px;border:0;border-radius:22px;background:linear-gradient(180deg,#A78BFA,#7C3AED);color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 6px 0 #5B21B6,0 10px 24px rgba(124,58,237,.4);touch-action:none;user-select:none;-webkit-user-select:none}
 .isg2-btn.half{flex:1}.isg2-btn.on,.isg2-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5B21B6}

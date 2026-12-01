@@ -195,7 +195,7 @@ html[data-theme] body .cm-rep{display:block;margin:4px 0 0;padding:0}
 .ab-w{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 80% at 50% 30%,#2A2140,#0E0C14 70%);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
 .ab-w canvas{position:absolute;inset:0;width:100%;height:100%}
 .ab-stage{position:relative;width:100%;height:62vh;display:grid;place-items:center;perspective:1100px}
-.ab-scene{position:absolute;left:50%;top:46%;width:180px;height:180px;margin:-90px 0 0 -90px;transform-style:preserve-3d;cursor:pointer;transition:transform 1.1s cubic-bezier(.3,1.2,.4,1),opacity .6s}
+.ab-scene{position:absolute;left:50%;top:46%;width:180px;height:180px;margin:-90px 0 0 -90px;transform-style:preserve-3d;cursor:pointer;transition:transform 1.1s var(--mo-spr),opacity .6s}
 .ab-box{position:absolute;inset:0;transform-style:preserve-3d;animation:abSpin 6s ease-in-out infinite;--d:22px}
 @keyframes abSpin{0%,100%{transform:rotateX(14deg) rotateY(-28deg)}50%{transform:rotateX(8deg) rotateY(24deg) translateY(-8px)}}
 .ab-f{position:absolute;left:0;top:0;width:180px;height:180px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -228,16 +228,16 @@ html[data-theme] body .cm-rep{display:block;margin:4px 0 0;padding:0}
 .ab-pb{width:100px;height:130px;margin:-65px 0 0 -50px;border-radius:5px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .ab-pb b{font-size:11px;letter-spacing:.12em}.ab-pb small{font-size:9px;opacity:.85}
 .ab-lyric{width:90px;height:110px;margin:-55px 0 0 -45px;background:#F6F2EA;color:#8A8270;font-size:8px;font-weight:700;letter-spacing:.1em;display:grid;place-items:center;border-radius:3px}
-.ab-fly.go .ab-cd{animation:abCd 1.5s cubic-bezier(.2,.8,.3,1) forwards}
-.ab-fly.go .ab-pb{animation:abPb 1.5s .1s cubic-bezier(.2,.8,.3,1) forwards}
-.ab-fly.go .ab-lyric{animation:abLy 1.5s .2s cubic-bezier(.2,.8,.3,1) forwards}
+.ab-fly.go .ab-cd{animation:abCd 1.5s var(--mo-out) forwards}
+.ab-fly.go .ab-pb{animation:abPb 1.5s .1s var(--mo-out) forwards}
+.ab-fly.go .ab-lyric{animation:abLy 1.5s .2s var(--mo-out) forwards}
 @keyframes abCd{0%{opacity:0;transform:translateY(20px) scale(.6) rotate(0)}30%{opacity:1}100%{opacity:.9;transform:translate(26vw,-26vh) scale(.7) rotate(540deg)}}
 @keyframes abPb{0%{opacity:0;transform:translateY(20px) scale(.6) rotate(0)}30%{opacity:1}100%{opacity:.9;transform:translate(-28vw,-24vh) scale(.62) rotate(-14deg)}}
 @keyframes abLy{0%{opacity:0;transform:translateY(20px) scale(.6)}30%{opacity:1}100%{opacity:.85;transform:translate(-4vw,-34vh) scale(.5) rotate(8deg)}}
 .ab-cards{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;perspective:900px}
-.ab-card{pointer-events:auto;position:relative;width:min(110px,27vw);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:abRise .8s calc(var(--i) * .22s) cubic-bezier(.2,1.2,.4,1) forwards}
+.ab-card{pointer-events:auto;position:relative;width:min(110px,27vw);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:abRise .8s calc(var(--i) * .22s) var(--mo-spr) forwards}
 @keyframes abRise{0%{opacity:0;transform:translateY(22vh) scale(.5) rotate(calc((var(--i) - 1) * 8deg))}100%{opacity:1;transform:none}}
-.ab-ci{position:relative;display:block;width:100%;aspect-ratio:55/85;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.ab-ci{position:relative;display:block;width:100%;aspect-ratio:55/85;transform-style:preserve-3d;transition:transform .7s var(--mo-spr)}
 .ab-card.on .ab-ci{transform:rotateY(180deg)}
 .ab-cbk,.ab-cfr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9px;box-shadow:0 10px 26px -10px rgba(0,0,0,.7)}
 .ab-cfr{transform:rotateY(180deg)}
@@ -311,7 +311,7 @@ html[data-theme] body .cm-rep{display:block;margin:4px 0 0;padding:0}
 .ab-cnt{align-self:center;color:#fff;font-weight:700;font-size:13px;margin-right:4px;font-variant-numeric:tabular-nums}
 /* 內容物：照真實比例 */
 .ab-cards{flex-wrap:wrap;align-content:center;gap:10px}
-.ab-card{width:auto;flex:none;animation:abRise .8s calc(var(--i) * .2s) cubic-bezier(.2,1.2,.4,1) forwards}
+.ab-card{width:auto;flex:none;animation:abRise .8s calc(var(--i) * .2s) var(--mo-spr) forwards}
 .ab-ci{width:100%;height:100%;aspect-ratio:auto}
 .ab-cbk,.ab-cfr{border-radius:var(--rad)}
 .ab-lb{position:absolute;top:100%;margin-top:6px;white-space:nowrap}

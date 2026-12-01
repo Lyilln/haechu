@@ -50,7 +50,7 @@
 .mu3-vote{flex:none;display:flex;align-items:center;gap:4px;height:32px;padding:0 11px;border:0;border-radius:999px;background:#fff;color:#1B1530;font:inherit;font-size:12.5px;font-weight:800}
 .mu3-vote svg{width:16px;height:16px}
 .mu3-stamp{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid currentColor;font-size:11px;font-weight:900;transform:rotate(-14deg);opacity:.9}
-.mu3-stamp.pop{animation:mu3Stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.mu3-stamp.pop{animation:mu3Stamp .45s var(--mo-pop)}
 @keyframes mu3Stamp{0%{transform:rotate(-14deg) scale(2.2);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:.9}}
 .mu3-cr{flex:none;width:24px;height:24px;color:#FFD66B}.mu3-cr svg{width:100%;height:100%}
 .mu3-fly{position:fixed;z-index:9999;width:34px;height:34px;color:#8843FB;pointer-events:none;animation:mu3Fly .7s cubic-bezier(.3,.7,.4,1) forwards}
@@ -97,7 +97,7 @@
 /* 拿到節目卡 */
 .mu3-cpw{position:fixed;inset:0;z-index:300;background:rgba(10,8,20,.55);display:grid;place-items:center;padding:16px}
 .mu3-cp{width:min(300px,100%);background:var(--s1);border-radius:24px;padding:20px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.mu3-cf{width:140px;perspective:600px}.mu3-cf>*{display:block;animation:mu3Flip .7s cubic-bezier(.2,.8,.3,1)}
+.mu3-cf{width:140px;perspective:600px}.mu3-cf>*{display:block;animation:mu3Flip .7s var(--mo-out)}
 @keyframes mu3Flip{0%{transform:rotateY(180deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .mu3-cdemo{aspect-ratio:5.5/8.5;border-radius:12px;display:flex!important;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff;background:#8843FB;box-shadow:0 10px 30px -12px rgba(0,0,0,.4)}
 .mu3-cdemo.s-ts,.dk-keep-mu3 .q{background:#1E1E20;border-top:6px solid #B6F500}.mu3-cdemo.s-sc,.dk-keep-mu3 .q{background:linear-gradient(180deg,#3C8DFF,#1029A8)}.mu3-cdemo.s-mcd,.dk-keep-mu3 .q{background:linear-gradient(160deg,#2B5BFF,#060D26)}.mu3-cdemo.s-mb,.dk-keep-mu3 .q{background:#fff;border:2px solid #1E2340}.mu3-cdemo.s-ink,.dk-keep-mu3 .q{background:linear-gradient(180deg,#221683,#150E55);border:2px solid #FF4FB0}
@@ -355,11 +355,11 @@ html.coach-lock,html.coach-lock body{overflow:hidden;overscroll-behavior:none}
 .copg-hd b svg{color:#3BA4F5}
 
 /* 展開：高度和內容一起滑順地出來 */
-.copg-x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,.9,.24,1)}
+.copg-x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s var(--mo-out)}
 .copg-g.open .copg-x{grid-template-rows:1fr}
-.copg-xi{min-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .42s cubic-bezier(.22,.9,.24,1)}
+.copg-xi{min-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .42s var(--mo-out)}
 .copg-g.open .copg-xi{opacity:1;transform:none;transition-delay:.06s}
-.copg-chev{transition:transform .42s cubic-bezier(.22,.9,.24,1)}
+.copg-chev{transition:transform .42s var(--mo-out)}
 .copg-r.ctr{justify-content:center}.copg-r.ctr .copg-ics{gap:14px}
 /* 按下去的反饋 */
 .copg-ib{transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
@@ -400,7 +400,7 @@ html[data-theme="dark"] .pin-dots i{background:rgba(255,255,255,.22)}
 .cp-nm{font-family:"Playfair Display",Georgia,"Noto Serif TC",serif;font-style:normal;font-weight:700;letter-spacing:.01em;font-size:1.06em}
 html[data-theme="dark"] .cp-tt{color:#F3F1F7!important}
 /* 小提醒：霧面深色膠囊＋小愛心，輕輕彈出來、3 秒後淡掉 */
-.toast,html[data-theme] body .toast{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px!important;border-radius:999px!important;background:rgba(28,22,40,.78)!important;color:#fff!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 10px 30px -12px rgba(60,20,120,.55)!important;font-size:13.5px;font-weight:700;letter-spacing:.01em;animation:toastIn .38s cubic-bezier(.2,1.4,.4,1) both}
+.toast,html[data-theme] body .toast{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px!important;border-radius:999px!important;background:rgba(28,22,40,.78)!important;color:#fff!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 10px 30px -12px rgba(60,20,120,.55)!important;font-size:13.5px;font-weight:700;letter-spacing:.01em;animation:toastIn .38s var(--mo-spr) both}
 .toast.out{animation:toastOut .26s ease forwards}
 .toast-ic{flex:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#B794FF,#FF8FC7);position:relative}
 .toast-ic::after{content:"♥";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:11px;font-style:normal;line-height:1}
@@ -549,7 +549,7 @@ html body .foc-conc .lsp-songs button.on{background:var(--violet);color:#fff}
 .vs-pv.on{border:0;background:#000}.vs-pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vs-pv i{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-style:normal;font-size:18px}
 .vs-pv em{position:absolute;right:10px;bottom:10px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font-style:normal;font-size:12px;font-weight:700}
 .vs-re{display:block;margin:0 0 14px auto;background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--violet)}
-@keyframes snBump{0%{transform:scale(1)}30%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}.si.bump{animation:snBump .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes snBump{0%{transform:scale(1)}30%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}.si.bump{animation:snBump .45s var(--mo-pop)}
 /* SNS 留言：照 Instagram */
 html[data-theme="dark"] .sn-sh.cm{--sn-b:#1C1D21}
 .sn-sh.cm{max-height:82vh;min-height:62vh;border-radius:20px 20px 0 0}.sn-sh.cm .sn-grab{width:36px;background:rgba(128,128,128,.55);margin:10px auto 4px}
@@ -692,8 +692,8 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .mcx-glow{position:absolute;left:50%;top:42%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,120,200,.18) 45%,transparent 70%);opacity:0;animation:mcxGlow 1.2s .95s ease-out forwards}
 .mcx-stars i{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,240,200,.8);opacity:0;animation:mcxTw 2.4s calc(1s + var(--d)) ease-in-out infinite}
 .mcx-k{position:relative;margin:0;font-size:13px;letter-spacing:.18em;color:rgba(255,230,190,.9);opacity:0;animation:mcxUp .5s .2s ease-out forwards}
-.mcx-c{position:relative;width:min(56vw,230px);aspect-ratio:5.5/8.5;perspective:900px;opacity:0;animation:mcxDrop .75s .3s cubic-bezier(.2,1.3,.4,1) forwards}
-.mcx-in{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;animation:mcxFlip .9s .95s cubic-bezier(.3,1.4,.5,1) both,mcxFloat 3.2s 2s ease-in-out infinite}
+.mcx-c{position:relative;width:min(56vw,230px);aspect-ratio:5.5/8.5;perspective:900px;opacity:0;animation:mcxDrop .75s .3s var(--mo-spr) forwards}
+.mcx-in{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;animation:mcxFlip .9s .95s var(--mo-spr) both,mcxFloat 3.2s 2s ease-in-out infinite}
 .mcx-f{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 50px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)}
 .mcx-f>*:not(.mcx-sh){display:block;width:100%;height:100%}
 .mcx-fr{transform:rotateY(180deg)}
@@ -737,11 +737,11 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .svx-cands b:empty{display:none}.svx-cands .sv2-t{width:76px;padding:8px 0 6px}.svx-cands .sv2-p{width:42px;height:42px}
 .svx-call{position:relative;z-index:3;min-height:118px;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;padding:0 12px}
 .svx-call small{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--a)}.svx-call b{font-size:30px;font-weight:900;color:#2B2233;line-height:1.2}
-.svx-call.pop>*{animation:svxPop .5s cubic-bezier(.2,1.5,.4,1) both}.svx-call.pop>*+*{animation-delay:.08s}
+.svx-call.pop>*{animation:svxPop .5s var(--mo-pop) both}.svx-call.pop>*+*{animation-delay:.08s}
 .svx-out{display:block;font-size:12.5px;font-weight:700;color:#8A7F96}
 .svx-cands{display:flex;justify-content:center;gap:8px}.svx-cands .sv2-t{animation:svxBlink .9s ease-in-out infinite alternate}.svx-cands .sv2-t:nth-child(2){animation-delay:.3s}.svx-cands .sv2-t:nth-child(3){animation-delay:.6s}
-.svx-cands .sv2-t.win{animation:svxPop .5s cubic-bezier(.2,1.5,.4,1) both;background:var(--a);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--a),0 8px 20px -4px var(--a)}.svx-cands .sv2-t.win b,.svx-cands .sv2-t.win span,.svx-cands .sv2-t.win small{color:#fff}.svx-cands .sv2-t.lose{animation:none;opacity:.3;transition:opacity .4s}
-.sv2-t.svx-in{animation:svxPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.svx-cands .sv2-t.win{animation:svxPop .5s var(--mo-pop) both;background:var(--a);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--a),0 8px 20px -4px var(--a)}.svx-cands .sv2-t.win b,.svx-cands .sv2-t.win span,.svx-cands .sv2-t.win small{color:#fff}.svx-cands .sv2-t.lose{animation:none;opacity:.3;transition:opacity .4s}
+.sv2-t.svx-in{animation:svxPop .55s var(--mo-pop) both}
 @keyframes svxPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes svxBlink{from{box-shadow:0 0 0 2px var(--a2)}to{box-shadow:0 0 0 3px var(--a),0 0 18px var(--a2)}}
 .svx-a{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:5;display:flex;gap:8px}
@@ -823,12 +823,12 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .fc-tag{position:absolute;left:0;top:14px;display:flex;flex-direction:column;gap:3px;animation:fcSlide .5s .2s ease-out both}.fc-tag b,.fc-tag span{padding:3px 12px 3px 10px;font-size:10px;font-weight:900;letter-spacing:.12em}.fc-tag b{background:#fff;color:var(--fa)}.fc-tag span{background:var(--fa);color:#fff;letter-spacing:.04em;font-size:11px}
 @keyframes fcSlide{from{transform:translateX(-100%)}to{transform:none}}
 .fc-tri{position:absolute;left:0;bottom:62px;width:190px;height:170px}
-.fc-tri i{position:absolute;bottom:0;clip-path:polygon(0 100%,50% 0,100% 100%);animation:fcUp .55s cubic-bezier(.2,1.2,.4,1) both}
+.fc-tri i{position:absolute;bottom:0;clip-path:polygon(0 100%,50% 0,100% 100%);animation:fcUp .55s var(--mo-spr) both}
 .fc-tri .t1{left:-26px;width:170px;height:150px;background:var(--fa);opacity:.95;animation-delay:.25s}
 .fc-tri .t2{left:64px;width:110px;height:98px;background:var(--fb);opacity:.9;animation-delay:.35s}
 .fc-tri .t3{left:-6px;width:130px;height:115px;background:none;border:0;box-shadow:inset 0 0 0 2px #fff;clip-path:none;transform-origin:bottom;opacity:0}
 @keyframes fcUp{from{transform:translateY(40%);opacity:0}to{transform:none}}
-.fc-rk{position:absolute;left:4px;bottom:8px;width:120px;display:grid;justify-items:center;color:#fff;line-height:1;animation:fcPop .6s .5s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.fc-rk{position:absolute;left:4px;bottom:8px;width:120px;display:grid;justify-items:center;color:#fff;line-height:1;animation:fcPop .6s .5s var(--mo-pop) both;text-shadow:0 2px 12px rgba(0,0,0,.18)}
 .fc-cr{width:30px;color:#fff;margin-bottom:2px}.fc-cr svg{width:100%;height:auto;display:block}.fc-rk b{font-size:56px;font-weight:900;letter-spacing:-.04em}.fc-rk small{font-size:15px;font-weight:900;margin-top:2px}
 @keyframes fcPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .fc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:12px 16px 14px 18px;background:#fff;animation:fcSlide .55s .45s cubic-bezier(.2,1,.3,1) both}

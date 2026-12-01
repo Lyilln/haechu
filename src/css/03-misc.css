@@ -43,7 +43,7 @@
 @keyframes moonBob{50%{transform:translateY(-2px) rotate(-8deg)}}
 /* ===== 下拉更新 ===== */
 .ptr{position:fixed;left:50%;top:0;z-index:40;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid #fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 26px -10px rgba(124,92,224,.55);transform:translate(-50%,-70px);pointer-events:none;font-size:12px;font-weight:800;color:#6F2FE6;white-space:nowrap}
-.ptr.back{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.ptr.back{transition:transform .35s var(--mo-spr)}
 
 
 
