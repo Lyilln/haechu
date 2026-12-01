@@ -77,7 +77,7 @@ const NOG_HTML=()=>`<div class="t-empty"><span class="t-empty-ico">${I.user}</sp
 /* 帳號：所有帳號都由管理員建立；忘記密碼也由管理員重設 */
 const ROLE_ZH={admin:"管理員",artist:"藝人",fan:"粉絲"};
 /* 11/30 暱稱自動編號：一般粉絲帳號、暱稱是純數字的（管理員編的號）→ 照加入先後 0001 起；自己改過名字的不算、不動 */
-const acNumAccs=()=>Object.entries(ACCOUNTS).filter(([k,a])=>a&&a.role==="fan"&&/^\d{1,5}$/.test(String(a.name||"").trim())).sort((x,y)=>(x[1].cts||9e15)-(y[1].cts||9e15)||x[0].localeCompare(y[0]));
+const acNumAccs=()=>Object.entries(ACCOUNTS).filter(([k,a])=>a&&/^\d{1,5}$/.test(String(a.name||"").trim()))   /* 12/1 管理員、藝人帳號的編號也一起整理（之前只整理粉絲，所以 006、重複的 0002 沒被改到） */.sort((x,y)=>(x[1].cts||9e15)-(y[1].cts||9e15)||x[0].localeCompare(y[0]));
 const acPad=n=>String(n).padStart(4,"0");
 const acNickPlan=()=>acNumAccs().map(([k,a],i)=>({k,o:String(a.name).trim(),n:acPad(i+1)})).filter(x=>x.o!==x.n);
 const acNumNext=()=>acPad(acNumAccs().length+1);
