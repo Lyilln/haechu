@@ -262,7 +262,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="awShowX"){ e.preventDefault(); document.body.classList.remove("aws-on"); clearTimeout(ui.awT); ui.awS=null; layer.innerHTML=""; return; }
   if(a==="awNext"){ if(e.target.closest("video,.aws-v,.aws-btn")) return; const S0=ui.awS; if(!S0||S0.live) return;   /* 直播中不能往前跳（跟電視一樣） */ const s=S0.st[S0.i]; if(s.t==="drum"||s.t==="end") return; if(S0.i<S0.st.length-1){ S0.i++; awShowDraw(); } return; }
   if(a==="awVote"){ const cat=t.dataset.c, id=t.dataset.v; if(awMyFan(cat)) return; const s=session()||{};
-    if(!awDemo()&&(s.role!=="fan"||awMyGid())){ toast(awMyGid()?"入圍藝人用評審票，不參加粉絲投票":"切到粉絲端才能投票"); return; }
+    if(!awDemo()&&(s.role!=="fan"||awMyGid())){ const g=awMyGid(), nom=g&&AW_CAT.some(k=>awNoms(k.k).some(x=>x.gid===g)); toast(!g?"切到粉絲端才能投票":nom?"你的團有入圍，用評審票投，不參加粉絲投票":"藝人帳號不能參加粉絲投票"); return; }
     if(awDemo()){ const V=awVotes(); ((V.f[cat]=V.f[cat]||{}).me=V.f[cat].me||{})[awToday()]=id; toast("投好了！明天再來"); keep(); return; }
     const me=myEmail(), d=awToday(), y0=awYear(); t.disabled=true;
     mkEdit(AWV,v=>{ const o={...(v||{})}, Y=o[y0]={...(o[y0]||{})}, F=Y.f={...(Y.f||{})}, C=F[cat]={...(F[cat]||{})}, M=C[me]={...(C[me]||{})}; if(M[d]) return false; M[d]=id; return {v:o}; }).then(()=>{ toast("投好了！明天再來"); keep(); }).catch(()=>{ t.disabled=false; toast("沒有投出去，再試一次"); }); return; }
