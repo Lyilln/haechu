@@ -120,7 +120,7 @@ const NICK_TK="@@@";
 /* 營收紀錄：每一筆購買都記下來，管理員看收成、跟藝人算帳用 */
 /* 購買紀錄的名稱：Membership 一律顯示現在的藝名／團名（舊紀錄可能存到社群名字） */
 const saleLbl=x=>{ const g=x&&x.gid&&groupOf(x.gid); return x&&x.type==="membership"&&g?String(x.label||"").replace(/^.*? Membership/,g.name+" Membership"):String((x&&x.label)||""); };
-function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,pts,label,ts:Date.now(),buyer:myEmail()||"me"}); /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,l.slice(0,2000)); }
+function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ ui.lastSale={lbl:label,ts:Date.now()}; const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,pts,label,ts:Date.now(),buyer:myEmail()||"me"}); /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,l.slice(0,2000)); }
 const MS_PLANS=[{id:"m30",days:30,pts:3500,name:"30 天"},{id:"m365",days:365,pts:35000,name:"365 天"}];
 const getMS=()=>S.get(K.membership,{});
 const isMember=gid=>{ const r=getMS()[gid]; return !!(r&&r.expires>Date.now()); };
@@ -380,3 +380,23 @@ function bdayPush(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.feed]==null)) retu
   if(ch) S.set(K.bdPush,P); }catch(e){} }
 setTimeout(()=>{ revBSettle(); tieQ0Mark(); tieQuietFine(); bdayPush(); },6000); setInterval(()=>{ revBSettle(); tieQ0Mark(); tieQuietFine(); bdayPush(); },30*60e3);
 
+
+/* 12/1 消費紀錄：每個帳號只要積分變少，就記一筆（誰、花多少、在哪裡、買了什麼），管理員在「營運 → 消費紀錄」看全部的人 */
+const SPEND_K="daisuki_spend_all"; let SPEND_SYS=0;
+/* 系統自己改積分（每月歸零、管理員加扣、罰款入帳）不算花掉 */
+["ptCollect","ptResetCheck"].forEach(fn=>{ try{ const o=window[fn]; if(typeof o!=="function") return; window[fn]=function(){ SPEND_SYS++; try{ return o.apply(this,arguments); } finally{ SPEND_SYS--; } }; }catch(e){} });
+function spendLog(nv){ const s=session(); if(!s||s.role!=="fan"||SPEND_SYS||(typeof sbxOn==="function"&&sbxOn())) return; const old=S.get(K.points,0), d=Math.round(old-nv); if(!(d>0)) return;
+  const em=myEmail()||""; if(!em) return; const ls=ui.lastSale&&Date.now()-ui.lastSale.ts<3000?ui.lastSale.lbl:""; ui.lastSale=null;
+  const L=S.get(SPEND_K,[])||[]; L.unshift({id:"sp"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),u:em,n:d,w:(typeof ptWhere==="function"?ptWhere():"").replace(/^：/,""),l:ls,ts:Date.now()}); S.set(SPEND_K,L.slice(0,5000)); }
+function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").trim().toLowerCase();
+  /* 開始記錄以前的：從購買紀錄補（那時只記得到有買東西的） */
+  const first=L.length?L[L.length-1].ts:Date.now(); (S.get(K.sales,[])||[]).filter(x=>x.ts<first&&x.buyer&&x.buyer!=="me").forEach(x=>L.push({id:x.id,u:x.buyer,n:x.pts,w:"",l:saleLbl?saleLbl(x):x.label,ts:x.ts}));
+  L.sort((a,b)=>b.ts-a.ts); const nm=e=>{ const a=ACCOUNTS[e]||{}; return a.name||a.user||e; };
+  const F=q?L.filter(x=>String(x.u).toLowerCase().includes(q)||String(nm(x.u)).toLowerCase().includes(q)):L;
+  const by={}; F.forEach(x=>{ by[x.u]=(by[x.u]||0)+x.n; }); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8), tot=F.reduce((s,x)=>s+x.n,0);
+  return `<main class="page"><input class="input" id="spQ" placeholder="搜尋帳號" value="${esc(ui.spQ||"")}" style="margin-bottom:12px">
+    <section class="card"><div class="row-between"><b>花掉的積分</b><b>${fmt(tot)}</b></div><p class="muted" style="font-size:12px;margin:4px 0 10px">${F.length} 筆・${Object.keys(by).length} 個帳號</p>
+    ${top.map(([u,n])=>`<button class="list-btn" data-a="spWho" data-v="${esc(u)}"><span>${esc(nm(u))}</span><span class="r">${fmt(n)}</span></button>`).join("")}</section>
+    <div class="section-h">每一筆</div><section class="card">${F.slice(0,300).map(x=>`<div class="me-row"><span class="me-t"><b>${esc(nm(x.u))}・${esc(x.l||x.w||"其他")}</b><small>${x.l&&x.w?esc(x.w)+"・":""}${evWhen(x.ts)}</small></span><span class="me-p">−${fmt(x.n)}</span></div>`).join("")||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="spQ"){ ui.spQ=e.target.value; clearTimeout(ui.spT); ui.spT=setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); const i=document.getElementById("spQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },350); } });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="spWho"]'); if(!t) return; e.stopImmediatePropagation(); ui.spQ=t.dataset.v; render(); window.scrollTo(0,0); },true);

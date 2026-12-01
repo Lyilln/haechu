@@ -121,7 +121,7 @@ const S = {
   get(k,fb){ if(k===K.whispers&&tie2On()) return tieAllGet(); if(k===K.points){ const m=uniArt(); if(m) return Math.max(0,((typeof pointsOf==="function"&&pointsOf(m))||{}).net||0); } k=pk(k);const v=store.get(k,undefined);const r=v===undefined?(k in mem?mem[k]:fb):v; return k==="daisuki_posts"&&Array.isArray(r)?r.filter(x=>!(x&&x.del)):r},   /* 藝人動態：刪除記號畫面上當作沒有 */
   set(k,v){ if(k===K.whispers&&tie2On()){ tieAllSet(v); return; }
     if(k===K.posts&&Array.isArray(v)){ try{ const raw=store.get(k,undefined)||mem[k]||[], ids=new Set(v.map(x=>x&&x.id)); v=[...v,...(Array.isArray(raw)?raw:[]).filter(x=>x&&x.del&&!ids.has(x.id))]; }catch(e){} }   /* 存的時候把刪除記號留著（不然別支手機的舊資料會讓刪掉的又跑回來） */
-    if(k===K.points){ const m=uniArt(); if(m){ const d=Math.round((+v||0)-S.get(K.points,0)); if(d){ const L=S.get(K.ptGrants,[])||[]; L.push({id:"uf_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to:"art:"+m,mid:m,n:d,art:1,why:(d<0?"粉絲身分使用":"粉絲身分獲得")+ptWhere(),by:"auto",ts:Date.now()}); S.set(K.ptGrants,L); } return; } } try{ if(typeof kvImgSoon==="function") kvImgSoon(k); }catch(e){} k=pk(k);mem[k]=v;store.set(k,v);hbMark(k)},
+    if(k===K.points){ try{ spendLog(+v||0); }catch(e){} const m=uniArt(); if(m){ const d=Math.round((+v||0)-S.get(K.points,0)); if(d){ const L=S.get(K.ptGrants,[])||[]; L.push({id:"uf_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to:"art:"+m,mid:m,n:d,art:1,why:(d<0?"粉絲身分使用":"粉絲身分獲得")+ptWhere(),by:"auto",ts:Date.now()}); S.set(K.ptGrants,L); } return; } } try{ if(typeof kvImgSoon==="function") kvImgSoon(k); }catch(e){} k=pk(k);mem[k]=v;store.set(k,v);hbMark(k)},
   del(k){k=pk(k);delete mem[k];store.del(k);hbMark(k)}
 };
 
