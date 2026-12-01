@@ -144,3 +144,9 @@
 .fs-v.dk-keep-pop .fs-v-chat p em,.fs-v.dk-keep-pop .fs-v-msgs p em{display:block;font-style:normal;font-size:10.5px;color:rgba(255,255,255,.55)!important;margin-bottom:1px}
 .fs-v.dk-keep-pop .fs-v-chat p.me{text-align:right}
 .fs-v.dk-keep-pop .ph-x{background:rgba(255,255,255,.12)!important;color:#fff!important}
+/* 12/1 全 App 提示條：跟簽售同一套（深色玻璃、白字、沒有愛心），任何主題都一樣 */
+.toast,html[data-theme] body .toast,html[data-th] body .toast,html[data-th] .toast{padding:11px 18px!important;border-radius:16px!important;background:rgba(18,14,24,.76)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;box-shadow:0 12px 30px -16px rgba(0,0,0,.6)!important;font-weight:600!important;gap:12px!important}
+html[data-theme="dark"] .toast,html[data-theme="dark"] body .toast{background:rgba(44,38,54,.86)!important;border-color:rgba(255,255,255,.2)!important}
+.toast .toast-ic,html[data-th] .toast-ic{display:none!important}
+.toast span{color:#fff!important}
+.toast button,html[data-th] .toast button{background:#fff!important;color:#1d1a24!important;border:0!important;border-radius:999px!important;padding:4px 11px!important;font-weight:700!important;font-size:12.5px!important}
