@@ -166,7 +166,7 @@ function awArtHtml(gid,cer){ const c=awCfg(), sp=awDemo()?(ui.awSp||{}):c.sp, st
 function awResHtml(cer){ const W=awWinners(), P=awPool(), find=(k,id)=>awList(P,awCatOf(k).kind).find(x=>x.id===id);
   return `<section class="aw-card"><div class="aw-h"><b>得獎名單</b><span>${cer.sn}</span></div>${cer.cats.slice().reverse().map(k=>{ const c=awCatOf(k); return `<div class="aw-rw ${c.ds?"ds":""}"><small>${c.n}${c.ds?"・大賞":""}</small>${(W[k]||[]).map(id=>{ const x=find(k,id); return x?`<span class="aw-n">${awCov4(x)}${awNm(x)}</span>`:""; }).join("")||`<span class="aw-none">從缺</span>`}</div>`; }).join("")}</section>`; }
 function awRehBar(){ if(awReh()){ const c=awCfg(), C=awCers(), n=awT(), d=new Date(n); return `<div class="aw-demo"><b>大賞預演中（只在這支手機，不會傳到雲端）・現在是 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}</b><div>${[["投票第 1 天",c.voteFrom+36e5],["投票最後一天",c.voteTo-6*36e5],["投票截止",c.voteTo+36e5],...C.flatMap(x=>[[x.sn+" 紅毯",x.at-AW_RC*1e3+3e4],[x.sn+" 開場",x.at],[x.sn+" 播完後",x.at+3*36e5]]),["全部結束",C[2].at+864e5+36e5]].sort((p,q)=>p[1]-q[1]).map(([t,at])=>`<button data-a="awRehGo" data-v="${at}">${t}</button>`).join("")}</div><div><button data-a="awRehEnd">結束預演（全部清掉）</button></div></div>`; }
-  if((isAdminAcct()||awTester())&&!sbxOn()) return `<div class="aw-demo"><b>大賞預演</b><p style="margin:4px 0 8px;font-size:12px;opacity:.75">開了之後，這支手機進入試玩模式（不會傳到雲端），可以換成 text 之類的帳號，照真正的流程跑：投票、入圍藝人寫感言、上傳舞台、互評、三場典禮。</p><div><button data-a="awRehOn">開始預演</button></div></div>`; return ""; }
+  if((isAdminAcct()||awTester())&&!sbxOn()) return `<div class="aw-demo"><b>大賞預演</b><p style="margin:4px 0 8px;font-size:12px;opacity:.75">開了之後，這支手機進入試玩模式（不會傳到雲端），可以換成 text 之類的帳號，照真正的流程跑：投票、入圍藝人寫感言、上傳舞台、互評、三場典禮。</p><div><button data-a="awRehOn">開始預演</button></div></div>${isAdminAcct()?awVoteChkHtml():""}`; return ""; }
 function awDemoBar(){ const rb=awRehBar(); if(rb) return rb; if(!awDemoOk()||awLive()) return ""; return `<div class="aw-demo"><b>示範（只有你看得到）</b><div>${[["vote","投票期"],["wait","等典禮"],["show","典禮當晚"],["done","三場都結束"]].map(([k,n])=>`<button class="${ui.awDemo===k?"on":""}" data-a="awDemoPh" data-v="${k}">${n}</button>`).join("")}</div><div>${[["","粉絲畫面"],["1","入圍藝人畫面"]].map(([k,n])=>`<button class="${(ui.awDemoA?"1":"")===k?"on":""}" data-a="awDemoA" data-v="${k}">${n}</button>`).join("")}</div></div>`; }
 
 /* ---------- 頒獎典禮（全螢幕）：開場 → 表演 → 頒獎（頒獎人上台 → 入圍 → 得獎的是…… → 揭曉＋感言）→ … → 結束 ---------- */
@@ -241,8 +241,9 @@ function awShowDraw(){ const S0=ui.awS; if(!S0) return; const cer=S0.cer, s=S0.s
   else if(s.t!=="end"&&s.t!=="nend"&&s.t!=="rce"&&!(s.t==="perf"&&(s.v||s.u))) ui.awT=setTimeout(()=>{ if(ui.awS===S0&&S0.st[S0.i]===s&&S0.i<S0.st.length-1){ S0.i++; awShowDraw(); } },s.t==="drum"?2400:s.t==="win"?6000:4000);   /* 不點也會自己往下走（得獎畫面多停一下讓大家看感言；有影片的舞台等看完自己點） */
   if(s.t==="win"){ try{ sfx("t3"); }catch(e){} setTimeout(()=>{ try{ const cs=getComputedStyle(layer.querySelector(".aws")), a=cs.getPropertyValue("--c1").trim()||"#FFD86B", b=cs.getPropertyValue("--c2").trim()||"#FFFFFF", cat=awCatOf(s.k); confetti(innerWidth/2,innerHeight*.35,{cols:[a,b,"#FFFFFF",a,b]}); if(cat.ds) setTimeout(()=>confetti(innerWidth*.3,innerHeight*.3,{cols:[a,b,"#FFFFFF"]}),450); }catch(e){} },120); } }
 function awSave(fn){ return mkEdit(AWK,o=>{ const n={...(o||{})}; if(n.y!==awYear()){ n.y=awYear(); n.sp={}; n.st={}; n.res={}; } fn(n); return {v:n}; }); }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="aw"]'); if(!t) return; const a=t.dataset.a; if(!/^aw(RehOn|RehGo|RehEnd|Up|Vc|Vote|Speech|SpOk|Judge|Show|ShowX|Next|DemoPh|DemoA|Cer|How|Stage|SplashX|SpX|Pick|LiveIn|Ch)$/.test(a)) return; e.stopImmediatePropagation();
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="aw"]'); if(!t) return; const a=t.dataset.a; if(!/^aw(VoteChk|RehOn|RehGo|RehEnd|Up|Vc|Vote|Speech|SpOk|Judge|Show|ShowX|Next|DemoPh|DemoA|Cer|How|Stage|SplashX|SpX|Pick|LiveIn|Ch)$/.test(a)) return; e.stopImmediatePropagation();
   const keep=()=>{ const y=scrollY; render(); scrollTo(0,y); };
+  if(a==="awVoteChk"){ if(!isAdminAcct()) return; (async()=>{ try{ const rows=await hbFetch(`/rest/v1/kv?k=eq.${encodeURIComponent(AWV)}&select=k,v,ver,updated_at`); if(Array.isArray(rows)&&rows[0]){ hbRow(rows[0],false); hbWriteLocal(AWV,rows[0].v); } render(); toast("已經是雲端上最新的票數"); }catch(e){ toast("沒有連上雲端，等一下再試"); } })(); return; }
   if(a==="awRehOn"){ if(!isAdminAcct()&&!awTester()) return; ask("開始大賞預演？這支手機會進入試玩模式，之後做的事都不會傳到雲端。",()=>{ localStorage.setItem("hc_sbx_dev","1"); sbxStart(); localStorage.setItem("hc_sbx_dev","1"); localStorage.setItem("hc_aw_reh","1"); localStorage.setItem("hc_aw_off",String(awCfg().voteFrom+36e5-Date.now())); ui.awDemo=null; toast("預演開始：可以登出換成 test 帳號了"); keep(); },{title:"大賞預演",ok:"開始",danger:false}); return; }
   if(a==="awRehGo"){ localStorage.setItem("hc_aw_off",String(+t.dataset.v-Date.now())); ui.awSeen=0; ui.awDV=null; keep(); return; }
   if(a==="awRehEnd"){ ask("結束預演？預演裡投的票、感言、舞台都會清掉。",()=>{ clearTimeout(ui.awT); clearInterval(ui.awCamT); ui.awS=null; layer.innerHTML=""; document.body.classList.remove("aws-on"); ["hc_aw_reh","hc_aw_off","hc_sbx_dev"].forEach(k=>localStorage.removeItem(k)); sbxOff(); },{title:"結束預演",ok:"結束"}); return; }
@@ -281,7 +282,22 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="awSplashX"){ layer.innerHTML=""; return; }
 },true);
 /* 每一場典禮開始的那一刻把那場的結果定下來（管理員的手機算，之後分數再變也不會改） */
-setInterval(()=>{ try{ if(!isAdminAcct()&&!awReh()) return; const c=awCfg(); const todo=awCers().filter(x=>awT()>=x.at&&x.cats.some(k=>!c.res[k])); if(!todo.length) return; const R={...c.res}; todo.forEach(x=>x.cats.forEach(k=>{ if(!R[k]) R[k]=awPick(k); })); const o=S.get(AWK,{})||{}; S.set(AWK,{...o,res:R}); }catch(e){} },60000);
+/* 12/1 結果定案：典禮開始前 3 分鐘，先從雲端拿最新的票，再算一次寫進去（只有第一個寫的算數，別支手機直接用那份）。
+   任何登入中的手機都會做（不用等管理員的手機剛好開著），所以大家看到的得獎者一定一樣 */
+async function awFreeze(){ try{ if(awDemo()) return; const c=awCfg(), due=awCers().filter(x=>awT()>=x.at-180e3&&x.cats.some(k=>!c.res[k])); if(!due.length) return;
+  const cloud=HB_ON&&HB.tok&&!(typeof sbxOn==="function"&&sbxOn());
+  if(!cloud){ if(!isAdminAcct()&&!awReh()) return; const R={...c.res}; due.forEach(x=>x.cats.forEach(k=>{ if(!R[k]) R[k]=awPick(k); })); const o=S.get(AWK,{})||{}; S.set(AWK,{...o,res:R}); return; }
+  if(ui.awFrz&&Date.now()-ui.awFrz<20e3) return; ui.awFrz=Date.now();
+  const rows=await hbFetch(`/rest/v1/kv?k=eq.${encodeURIComponent(AWV)}&select=k,v,ver,updated_at`); if(Array.isArray(rows)&&rows[0]){ hbRow(rows[0],false); hbWriteLocal(AWV,rows[0].v); }
+  const P={}; due.forEach(x=>x.cats.forEach(k=>{ if(!c.res[k]) P[k]=awPick(k); })); const y=awYear();
+  await kvCas(AWK,v=>{ const o={...(v||{})}; if(o.y!==y) return false; const R0={...(o.res||{})}; let ch=0; Object.keys(P).forEach(k=>{ if(!R0[k]){ R0[k]=P[k]; ch=1; } }); if(!ch) return false; return {v:{...o,res:R0}}; });
+  try{ render(); }catch(e){} }catch(e){} }
+setInterval(awFreeze,30000); setTimeout(awFreeze,5000);
+/* 管理員：確認票真的有存到雲端 */
+function awVoteChkHtml(){ const V=awVotes(), f=V.f||{}, j=V.j||{}, cats=Object.keys(f).filter(k=>f[k]&&Object.keys(f[k]).length);
+  const line=k=>{ const P=f[k]||{}, ppl=Object.keys(P).length; let n=0; Object.values(P).forEach(o=>{ n+=Object.keys(o||{}).length; }); return `${esc((awCatOf(k)||{}).n||k)}：${n} 票（${ppl} 人）`; };
+  const jn=Object.values(j).reduce((a,o)=>a+Object.keys(o||{}).length,0);
+  return `<div class="aw-demo"><b>票數確認</b><p style="margin:4px 0 8px;font-size:12.5px;line-height:1.7">${cats.length?cats.map(line).join("<br>"):"還沒有粉絲票"}${jn?`<br>評審票：${jn} 票`:""}</p><div><button data-a="awVoteChk">從雲端重新讀一次</button></div></div>`; }
 
 window.addEventListener("hashchange",()=>{ if(ui.awS){ clearTimeout(ui.awT); ui.awS=null; layer.innerHTML=""; } document.body.classList.remove("aws-on"); });   /* 典禮中途用手機返回就離開 */
 
