@@ -165,7 +165,7 @@ function viewCoreSub(page,id){
   if(page==="awards") return viewAwards();
   if(page==="stubs") return viewStubs();
   if(page==="fansign") return viewFsFanRoom(id);
-  if(page==="signed") return viewSigned();
+  if(page==="signed") return viewMyAlbums();
   go("fan",null,"core"); return "";
 }
 /* 彩紙（12/01 改寫）：紙片會翻面、左右飄、受空氣阻力慢慢落下，像真的紙花

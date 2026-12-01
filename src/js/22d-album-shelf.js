@@ -1,0 +1,59 @@
+/* =========================================================
+   專輯櫃（12/01）：一整排透明 CD 殼的書背，照每張專輯真的長寬厚排上去
+   ・書背圖：藝人上傳的「書背」→ 沒有就從封面取一條 → 都沒有就用團的顏色畫
+   ・點一張：抽出來、封面放大、CD 滑出；簽名專輯可以翻到背面看簽名
+   ・用在：我的專輯櫃（FEST「簽名專輯」那格進來）、團體頁「關於」的專輯列表
+   ========================================================= */
+const JC_LG=n=>{ const s=String(n||"").replace(/[^A-Za-z0-9가-힣一-鿿]/g,""); return s.length<=4?s:s.slice(0,3).toUpperCase(); };
+/* 一張書背需要的資料 */
+function jcItem(a,v,extra){ const g=groupOf(a.gid)||{}, C=GRADS[(g.g||0)%GRADS.length]; return {a,v,g,C,sp:PCI[`vs|${a.id}|${v.id}`]||"",cov:PCI[`vc|${a.id}|${v.id}`]||"",...(extra||{})}; }
+function jcShelf(items,{maxH=230,id="jcs"}={}){ if(!items.length) return "";
+  const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=Math.min(13,maxH/H);
+  ui.jcItems=ui.jcItems||{}; ui.jcItems[id]=items;
+  return `<div class="jcs dk-keep-jc" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const w=Math.max(14,(+x.v.t||1)*PX)+6, h=(+x.v.h||12.5)*PX+26;
+    return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
+/* 畫書背：畫面出現後才畫 */
+function jcPaint(){ document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
+  const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");
+  const text=(dark)=>{ const tc=dark?"#f6f3ec":"#17181c"; c.fillStyle=tc; c.textAlign="center"; c.textBaseline="top"; c.font=`800 ${Math.max(7,Math.round(W*.3))}px Helvetica,Arial`; c.fillText(JC_LG(x.g.name),W/2,H*.03);
+    c.save(); c.translate(W/2,H*.52); c.rotate(Math.PI/2); const t=x.a.title||"", s=Math.max(7,Math.min(W*.6,H*.72/Math.max(3,t.length*.62))); c.font=`800 ${Math.round(s)}px Helvetica,Arial,sans-serif`; c.textBaseline="middle"; c.fillText(t,0,0); c.restore();
+    c.textBaseline="bottom"; c.globalAlpha=.85; c.font=`700 ${Math.max(6,Math.round(W*.22))}px Helvetica,Arial`; c.fillText("HC",W/2,H*.985); c.globalAlpha=1; };
+  const gen=()=>{ const g=c.createLinearGradient(0,0,W*.3,H); g.addColorStop(0,x.v.spine||x.C[0]); g.addColorStop(1,x.C[1]); c.fillStyle=g; c.fillRect(0,0,W,H); text(lumOf(x.v.spine||x.C[0])<.6); };
+  const src=x.sp||x.cov; if(!src){ gen(); return; }
+  const im=new Image(); im.onload=()=>{ try{ if(x.sp){ c.drawImage(im,0,0,W,H); return; }
+      /* 從封面左邊取一條，拉成書背；再壓一層暗色讓字看得清楚 */
+      const sw=im.width*.16, k=H/im.height; c.drawImage(im,0,0,sw,im.height,0,0,W,H); const L=lumImg(c,W,H); c.fillStyle=L>.6?"rgba(255,255,255,.18)":"rgba(0,0,0,.12)"; c.fillRect(0,0,W,H); text(L<.6); }catch(e){ gen(); } };
+  im.onerror=gen; im.src=src; }); }
+function lumOf(h){ const m=/^#?([0-9a-f]{6})/i.exec(String(h||"")); if(!m) return .5; const n=parseInt(m[1],16); return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255; }
+function lumImg(c,W,H){ try{ const d=c.getImageData(0,0,W,H).data; let s=0,n=0; for(let i=0;i<d.length;i+=64){ s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; n++; } return s/n/255; }catch(e){ return .5; } }
+const jcMo=new MutationObserver(()=>{ if(document.querySelector(".jcs canvas:not([data-p])")) requestAnimationFrame(jcPaint); });
+try{ jcMo.observe(document.body||document.documentElement,{childList:true,subtree:true}); }catch(e){}
+
+/* 抽出來看 */
+function jcPull(sid,i,btn){ const x=((ui.jcItems||{})[sid]||[])[i]; if(!x) return; const r=btn.getBoundingClientRect(); btn.classList.add("out");
+  const cov=x.cov?`<img src="${x.cov}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b></div>`;
+  const back=x.signed?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.v.name||"")}</b></div>`);
+  setLayer(`<div class="jcp dk-keep-jc" data-a="jcBack" role="dialog" aria-label="${esc(x.a.title)}"><div class="jcp-cd" style="--lab:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"></div>
+    <div class="jcp-cv" data-a="jcFlip"><div class="f">${cov}</div><div class="b">${back}</div></div>
+    <div class="jcp-tb"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b><p>${[x.signed?"SIGNED":"",esc(x.v.name||""),x.n>1?"× "+x.n:"",x.when||""].filter(Boolean).join(" · ")}</p></div>
+    <p class="jcp-h">${x.signed?"點封面翻到背面看簽名・":"點封面看封底・"}點旁邊收回去</p></div>`,"jcp");
+  const cv=layer.querySelector(".jcp-cv"), cd=layer.querySelector(".jcp-cd"), R=cv.getBoundingClientRect();
+  cv.style.transition="none"; cv.style.transform=`translate(${r.left-R.left}px,${r.top-R.top}px) scale(${r.width/R.width},${r.height/R.height})`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ cv.style.transition=""; cv.style.transform=""; setTimeout(()=>cd&&cd.classList.add("on"),700); })); }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
+  if(a==="jcPull") jcPull(t.dataset.s,+t.dataset.i,t);
+  else if(a==="jcFlip"){ e.stopPropagation(); t.classList.toggle("flip"); }
+  else if(a==="jcBack"&&e.target===t){ layer.innerHTML=""; document.querySelectorAll(".jc.out").forEach(b=>b.classList.remove("out")); } },true);
+
+/* 我的專輯櫃：買過的專輯＋簽名專輯 */
+function myAlbumItems(){ const cnt=S.get(K.albBuy,{})||{}, log=S.get(K.gachaLog,[])||[], out=[];
+  Object.keys(cnt).forEach(aid=>{ const a=albumOf(aid); if(!a||!a.vers||!a.vers.length) return; const l=log.find(z=>z.aid===aid), v=(l&&a.vers.find(z=>z.id===l.vid))||a.vers[0]; out.push(jcItem(a,v,{n:cnt[aid],when:l?ymd(l.ts):""})); });
+  (S.get(K.signedAlbums,[])||[]).forEach(x=>{ const a=getAlbums().find(z=>z.gid===x.group&&z.title===x.title)||{id:"sg_"+x.id,gid:x.group,title:x.title||"",vers:[{id:"s",name:"簽名專輯",w:14.2,h:12.5,t:1}]}, v=a.vers[0];
+    let sh=""; try{ sh=fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to}); }catch(e){}
+    out.push(jcItem(a,v,{signed:1,signHtml:sh,when:ymd(x.ts)})); });
+  return out; }
+function viewMyAlbums(){ const L=myAlbumItems();
+  return coreHead("我的專輯櫃")+`<main class="page jc-page">${L.length?`<p class="jc-h">${L.length} 張・點一張抽出來看</p>${jcShelf(L,{id:"jcMe",maxH:330})}`:emptyBox("💿","還沒有專輯","在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡")}</main>`; }
+/* 團體頁：這個團出過的專輯，照時間排 */
+function grpDisco(gid){ const L=getAlbums().filter(a=>a.gid===gid&&a.vers&&a.vers.length).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(a=>jcItem(a,a.vers[0]));
+  return L.length?`<div class="cm-sh"><h3>專輯 <span>${L.length}</span></h3></div>${jcShelf(L,{id:"jcG"+gid,maxH:200})}`:""; }

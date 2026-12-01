@@ -78,7 +78,7 @@ function viewGrp(gid,tab,mid){ const g=groupOf(gid); if(!g) return go("fan"); co
   { const seen=S.get(K.grpSeen,{}); seen[gid]=Date.now(); S.set(K.grpSeen,seen); }
   setTimeout(cmTopSync,0);
   if(tab==="about"&&mid&&MEMBERS[mid]) return viewMemberProfile(gid,mid);
-  if(tab==="about") return `<div class="gcm" style="--gt:${T}"><header class="cm-bar plain"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><b>About</b><span class="sh-sp"></span></header><main class="page cm-about">${viewAbout(gid)}</main></div>`;
+  if(tab==="about") return `<div class="gcm" style="--gt:${T}"><header class="cm-bar plain"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><b>About</b><span class="sh-sp"></span></header><main class="page cm-about">${viewAbout(gid)}${grpDisco(gid)}</main></div>`;
   const sub={me:viewCmMe,meEdit:viewCmMeEdit,write:viewCmWrite,search:viewCmSearch,bm:viewCmBm,apply:viewCmApply,notif:viewCmNotif}[tab];
   if(tab==="letter") return viewCmLetter(gid,mid);
   if(sub) return sub(gid);
