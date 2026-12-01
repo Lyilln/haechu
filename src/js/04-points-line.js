@@ -157,7 +157,7 @@ const ymdK=t=>{ const x=new Date(t); return `${x.getFullYear()}-${String(x.getMo
 /* 常見的寫法 → 積分表上的名字（名字本身找得到時，以積分表為準） */
 const PT_ALIAS=[[/sns發文/,["發文","發限動","限動","發ig","ig發文","貼文","sns"]],[/給予回饋/,["回饋","回報bug","bug"]],[/帶領新人/,["帶新人","新人"]],[/活躍氣氛/,["活躍","炒氣氛"]],[/宣群/,["宣傳"]],[/打卡/,["簽到"]],[/粉絲信/,["寫信"]],[/被翻牌/,["被翻牌","翻牌","被翻"]],[/指定曲翻唱/,["指定曲"]],[/自選曲翻唱/,["自選曲"]],[/幫忙管理員做事/,["幫管做事","幫管理員","幫管","幫忙做事","幫管理"]]];
 /* 日期：1103、11/3、11.03、11月3日；區間 1103-1104、11/3~11/5、11/3-5 */
-function ptDateLine(seg,yr,curMo){ const t=seg.normalize("NFKC").trim(); if(/[+]\s*\d/.test(t)) return null; if(!/^[\s\d\/.\-~到至月日年()（）]+$/.test(t)||!/\d/.test(t)) return null;
+function ptDateLine(seg,yr,curMo){ const t=seg.normalize("NFKC").replace(/[(（]\s*(?:週|星期|禮拜)?\s*[一二三四五六日天]\s*[)）]|(?:週|星期|禮拜)[一二三四五六日天]|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?/gi,"").replace(/[^\d\/.\-~到至月日年()（）\s]/g,"").replace(/[:：]\s*$/,"").trim(); if(/[+]\s*\d/.test(t)) return null; if(!/^[\s\d\/.\-~到至月日年()（）]+$/.test(t)||!/\d/.test(t)) return null;
   const parts=t.split(/\s*(?:[-~]|到|至)\s*/).filter(Boolean); if(!parts.length||parts.length>2) return null; let mo=curMo; const out=[];
   for(const p of parts){ let m=p.match(/^(?:(\d{4})[\/.年])?(\d{1,2})[\/.月](\d{1,2})日?$/), y=null, dd;
     if(m){ y=m[1]?+m[1]:null; mo=+m[2]; dd=+m[3]; } else if((m=p.match(/^(\d{2})(\d{2})$/))){ mo=+m[1]; dd=+m[2]; } else if((m=p.match(/^(\d{1,2})日?$/))&&out.length){ dd=+m[1]; } else return null;
@@ -171,13 +171,15 @@ const ptOldRule=(r,ds)=>{ if(!r) return r; const o=PT_OLD.find(x=>x.name===r.nam
 function ptRegCheck(email,text,day0){ const R=ptRulesParse(ptRulesText()), role=(ACCOUNTS[email]||{}).member?"artist":"fan", out=[], used={}, notes=[]; let ds=[day0], total=null;
   R.forEach(r=>{ r.alias=[]; PT_ALIAS.forEach(([re,al])=>{ if(re.test(r.key)) r.alias=al.map(ptNz); }); const bare=r.key.replace(/^[a-z]+/,""); if(bare!==r.key&&bare.length>=3&&!r.alias.includes(bare)) r.alias.push(bare); });   /* 「TIE 被翻牌」寫成「被翻牌」也對得到 */
   const now=new Date(), yr=now.getFullYear();
-  const lines=String(text||"").replace(/\r/g,"").split("\n").flatMap(l=>l.replace(/([+＋]\s*[\d,，]+)\s*(?=[^\d\s,，分])/g,"$1\n").split("\n")).map(x=>x.trim()).filter(Boolean);
+  const lines=String(text||"").replace(/\r/g,"").split("\n").flatMap(l=>l.replace(/([+＋]\s*[\d,，]+)\s*(?=[^\d\s,，分x×*＊Xｘ])/g,"$1\n").split("\n")).map(x=>x.trim()).filter(Boolean);
   lines.forEach(seg=>{
     const dl=ptDateLine(seg,yr,now.getMonth()+1); if(dl){ ds=dl; return; }
     { const pm=seg.normalize("NFKC").match(/^([\d\/.\-~～到至月日年]{3,})\s+(\S.*)$/); if(pm){ const d2=ptDateLine(pm[1],yr,now.getMonth()+1); if(d2){ ds=d2; seg=pm[2]; } } }   /* 日期寫在同一行前面：「1103~1105 打卡*4+200」 */
     const tm=seg.normalize("NFKC").match(/^(總計|總共|合計|共計|總分|一共|總|共)\s*[:：]?\s*[+]?\s*([\d,]+)/); if(tm){ total=ptNum(tm[2]); return; }
     const bm=seg.normalize("NFKC").match(/^(目前|現在|累積|累計|餘額|現有|積分)\s*[:：]?\s*([\d,]+)\s*分?$/); if(bm){ notes.push(`登記寫目前有 ${fmt(ptNum(bm[2]))} 分（只是參考，不會加分）`); return; }
-    const r=ptOldRule(ptMatch(seg,R,role),ds), cl=seg.match(/[+＋]\s*([\d,，]+)/), claim=cl?ptNum(cl[1]):null, d=ds[0], days=ds.length;
+    seg=seg.normalize("NFKC").replace(/[✓✔✅☑️]/g,"").trim(); if(!seg) return;
+    const r=ptOldRule(ptMatch(seg,R,role),ds); let cl=seg.match(/[+]\s*([\d,]+)\s*(?:分)?(?:\s*[x×*]\s*(\d+))?/i); if(!cl){ const c2=seg.match(/(?:^|[^\d])([\d,]{2,})\s*分?\s*$/); if(c2&&!/(則|篇|個|句|場|封|首|次|張|群|位|人|分鐘|條|天)\s*$/.test(seg)) cl=[c2[0],c2[1]]; }
+    const claim=cl?ptNum(cl[1])*(cl[2]?+cl[2]:1):null, d=ds[0], days=ds.length;
     if(!r){ if(claim!=null) out.push({seg,r:null,d,ds,claim,give:0,st:"no",why:["對不到積分表的項目"]}); return; }
     const rest=seg.replace(cl?cl[0]:"",""); let cnt=null; const um=rest.match(/(\d+)\s*(則|篇|個|句|場|封|首|次|張|群|位|人|分鐘|min|條|天)/i)||rest.match(/[x×＊*]\s*(\d+)/i);
     if(um&&!/字/.test(um[0])) cnt=+um[1]; const unit=r.pts;
