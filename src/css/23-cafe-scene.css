@@ -173,3 +173,6 @@
 .dk-keep-pop .cfx-sh-btns button.ok{background:#fff;color:#1d1a24}
 .dk-keep-pop .cfx-upl .cf-upr{display:flex;align-items:center;gap:12px;padding:10px 0;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
 .dk-keep-pop .cfx-upl .cf-upr span{flex:1}.dk-keep-pop .cfx-upl b{color:#fff!important;display:block}.dk-keep-pop .cfx-upl small,.dk-keep-pop .cfx-upl em{color:rgba(255,255,255,.6)!important;font-style:normal;font-size:12px}
+.dk-keep-cf .cfx-lps{position:absolute;inset:0;pointer-events:none}
+.dk-keep-cf .cfx-lp{position:absolute;top:0;background-size:100% 100%;transform-origin:50% 0}
+.dk-keep-cf .cfx-lp .g{position:absolute;left:50%;width:calc(var(--u) * 31);height:calc(var(--u) * 31);margin:calc(var(--u) * -15.5) 0 0 calc(var(--u) * -15.5);border-radius:50%;background:radial-gradient(circle,rgba(255,220,160,.55),rgba(255,195,120,.18) 38%,rgba(255,190,110,0) 64%);mix-blend-mode:screen}
