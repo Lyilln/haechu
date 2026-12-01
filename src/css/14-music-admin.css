@@ -377,7 +377,7 @@ html.coach-lock,html.coach-lock body{overflow:hidden;overscroll-behavior:none}
 /* 置頂大卡：左右滑 */
 .pin-trk{display:flex;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0;margin:0 -2px;padding:2px}.pin-trk::-webkit-scrollbar{display:none}
 .pin-trk .pin-card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;box-sizing:border-box}
-.pin-trk .pin-card p{flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pin-trk .pin-card p{flex:1;overflow:hidden}
 .pin-dots{display:flex;justify-content:center;gap:6px;padding-top:10px}
 .pin-dots i{width:6px;height:6px;border-radius:999px;background:#E4DAFB;transition:width .3s ease,background .3s ease}
 .pin-dots i.on{width:16px;background:linear-gradient(90deg,#A47BFF,#F472B6)}
