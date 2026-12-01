@@ -1011,13 +1011,16 @@ const GN_GONE="daisuki_gn_gone";
 const gnGone=()=>S.get(GN_GONE,{})||{};
 const gnIsGone=n=>{ const G=gnGone(); return !!(n&&(G[n.id]||(n.mv&&G["mv:"+n.mv]))); };
 const getGNotices=()=>S.get(K.gNotices,[]).filter(n=>groupOf(n.group)&&!gnIsGone(n)).sort((a,b)=>b.ts-a.ts);
+/* 12/2 新 TIE 推薦每 5 秒自動換下一位（淡出淡入，不用按按鈕） */
+function mfDmIn(d){ const m=MEMBERS[d.id], g=groupOf(m.group); return `
+      <div class="mf-dm-top"><span class="av mf-av" style="background:${grad(m.g)}">${mAvIn(d.id,"tie")}</span><div class="mf-dm-i"><b>${esc(m.name)} ${I.verified}</b><small>${g&&!g.solo?esc(g.name)+" · ":""}${ago(d.ts)}</small>
+      <button class="mf-lock" data-a="tieIntro" data-m="${d.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>立即查看是什麼內容吧！</button></div></div>`; }
+setInterval(()=>{ try{ const el=document.getElementById("mfDm"); if(!el||document.hidden) return; const dms=feedDMs(); if(dms.length<2) return; const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+  ui.dmIdx=(ui.dmIdx||0)+1; el.classList.add("sw"); setTimeout(()=>{ if(!el.isConnected) return; el.innerHTML=mfDmIn(dms[ui.dmIdx%dms.length]); el.classList.remove("sw"); },260); }catch(e){} },5000);
 function myFeedTop(){
   const dms=feedDMs(), f=followed(), ns=getGNotices().filter(n=>f.includes(n.group)&&!n.mv).slice(0,6); let h="";   /* MV 公開的自動公告不放這裡：下面「公司官方公告」已經有 MV */
-  if(dms.length){ const d=dms[(ui.dmIdx||0)%dms.length], m=MEMBERS[d.id], g=groupOf(m.group);
-    h+=`<h2 class="mf-h">有新 ${WHISPER_NAME} 喔！</h2><section class="card mf-dm">
-      <div class="mf-dm-top"><span class="av mf-av" style="background:${grad(m.g)}">${mAvIn(d.id,"tie")}</span><div class="mf-dm-i"><b>${esc(m.name)} ${I.verified}</b><small>${g&&!g.solo?esc(g.name)+" · ":""}${ago(d.ts)}</small>
-      <button class="mf-lock" data-a="tieIntro" data-m="${d.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>立即查看是什麼內容吧！</button></div></div>
-      ${dms.length>1?`<button class="mf-more" data-a="dmNext">查看其他 ${WHISPER_NAME} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>`:""}</section>`; }
+  if(dms.length){ const d=dms[(ui.dmIdx||0)%dms.length];
+    h+=`<h2 class="mf-h">有新 ${WHISPER_NAME} 喔！</h2><section class="card mf-dm" id="mfDm">${mfDmIn(d)}</section>`; }
   /* 11/18「最新公告」不放 LOVE 了（她不要） */ if(ns.length&&false) h+=`<h2 class="mf-h">最新公告</h2><div class="hl mf-ann">${ns.map((n,i)=>{const g=groupOf(n.group);return `<button class="hl-i ${i?"":"on"} card mf-an" data-a="gnOpen" data-v="${n.id}"><span class="mf-an-ic" style="background:${grad(g.g)};color:#fff">${esc(ini(g.name))}</span><span class="mf-an-b"><b>${esc(g.name)}</b><small>${esc(n.title)}</small></span><em>${ago(n.ts)}</em></button>`}).join("")}</div>`;
   return h;
 }
