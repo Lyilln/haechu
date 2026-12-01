@@ -13,7 +13,10 @@ function jcShelf(items,{maxH=230,id="jcs"}={}){ if(!items.length) return "";
   return `<div class="jcs dk-keep-jc" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
     return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
 /* 畫書背：畫面出現後才畫 */
-function jcPaint(){ document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
+/* 層板照片：專輯底部對準照片裡層板的上緣（照片 940 寬，層板上緣在 y=1162） */
+function jcFit(){ document.querySelectorAll(".jcs").forEach(el=>{ const row=el.querySelector(".jcs-row"); if(!row||!el.clientWidth) return; const k=el.clientWidth/940, rb=row.offsetTop+row.offsetHeight; el.style.backgroundPosition=`0 ${Math.round(rb-1162*k)}px`; }); }
+addEventListener("resize",()=>requestAnimationFrame(jcFit));
+function jcPaint(){ jcFit(); document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
   const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");
   const text=(dark)=>{ const tc=dark?"#f6f3ec":"#17181c"; c.fillStyle=tc; c.textAlign="center"; c.textBaseline="top"; c.font=`800 ${Math.max(7,Math.round(W*.3))}px Helvetica,Arial`; c.fillText(JC_LG(x.g.name),W/2,H*.03);
     c.save(); c.translate(W/2,H*.52); c.rotate(Math.PI/2); const t=x.a.title||"", s=Math.max(7,Math.min(W*.6,H*.72/Math.max(3,t.length*.62))); c.font=`800 ${Math.round(s)}px Helvetica,Arial,sans-serif`; c.textBaseline="middle"; c.fillText(t,0,0); c.restore();

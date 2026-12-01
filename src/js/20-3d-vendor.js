@@ -315,7 +315,7 @@ const C3={
     const api=C3.spin(st,obj,host,{auto:true,rx:-12,ry:-28,onTap,tick:()=>{ if(!opening) return; const k=Math.max(0,Math.min(1,(performance.now()-opening)/1050)), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
       const wk=Math.min(1,k*3); wrap.material.opacity=.14*(1-wk); wrap.scale.setScalar(1+wk*.08);
       const ck=Math.max(0,Math.min(1,(k-.15)/.85)), ce=1-Math.pow(1-ck,3); if(PF) hinge.rotation.x=-ce*Math.PI*.82; else hinge.rotation.y=-ce*Math.PI*.9;
-      glow.material.opacity=ce*(PF?0:.95); glow.scale.set(w*(2.4+ce*1.2),h*(2.4+ce*1.2),1); pl.intensity=ce*(PF?.8:2.2); body.material[4].emissiveIntensity=ce*(PF?.08:.55); if(PF) obj.position.y=-ce*h*.28; else obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
+      glow.material.opacity=ce*(PF?0:.55); glow.scale.set(w*(2+ce*.6),h*(2+ce*.6),1); pl.intensity=ce*(PF?.8:1.1); body.material[4].emissiveIntensity=ce*(PF?.08:.18); if(PF) obj.position.y=-ce*h*.28; else obj.position.x=ce*w*.42; st.cam.position.z=camZ*(1+ce*.5); }});
     api.open=()=>{ const {ry}=api.get(); api.to(8,Math.round(ry/360)*360-10,500); opening=performance.now()+120; };
     return api; },
   upAlbum(host,a,v,st0,onTap){ C3.swap(host,()=>C3.album(host,a,v,{onTap})).then(api=>{ if(!api) return; const st=ui.ab; if(st!==st0||st.open||!host.isConnected){ api.stop(); return; } if(st.spin) st.spin.stop(); st.spin=api; st.gl=api; }); },

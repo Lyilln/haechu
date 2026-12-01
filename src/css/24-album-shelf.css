@@ -1,6 +1,6 @@
 /* 專輯櫃：透明 CD 殼書背（深色模式不轉色） */
 .jc-page{padding-top:8px}.jc-h{margin:4px 2px 12px;font-size:12.5px;color:var(--ink-3);letter-spacing:.06em}
-.jcs.dk-keep-jc{position:relative;margin:0 -16px 18px;padding:26px 16px 18px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:linear-gradient(180deg,#efe9ea,#e3dcde)}
+.jcs.dk-keep-jc{position:relative;margin:0 -16px 18px;padding:40px 16px 34px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#e7dfe4 url(co/shelf/room.webp) no-repeat 0 0;background-size:100% auto}
 .jcs.dk-keep-jc::-webkit-scrollbar{display:none}
 .dk-keep-jc .jcs-row{display:flex;align-items:flex-end;gap:2px;width:max-content;margin:0 auto;position:relative;z-index:1}
 .dk-keep-jc .jc{position:relative;flex:none;padding:0;border:0;background:rgba(235,238,244,.16);border-radius:7px;box-shadow:inset 0 0 0 .5px rgba(120,128,142,.55),3px 6px 10px -6px rgba(40,30,40,.55),0 2px 2px -1px rgba(40,30,40,.25);transition:transform .35s var(--mo-out),opacity .25s;margin-bottom:2px;overflow:hidden}
@@ -13,7 +13,7 @@
 .dk-keep-jc .jc .pl{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.95) 0,rgba(255,255,255,.95) .8px,rgba(150,158,172,.55) 1.4px,rgba(255,255,255,.55) 2.2px,rgba(255,255,255,.08) 3.2px,rgba(255,255,255,0) 4px,rgba(255,255,255,0) calc(100% - 4px),rgba(255,255,255,.08) calc(100% - 3.2px),rgba(255,255,255,.5) calc(100% - 2.2px),rgba(150,158,172,.55) calc(100% - 1.4px),rgba(255,255,255,.9) calc(100% - .8px),rgba(255,255,255,.9) 100%)}
 .dk-keep-jc .jc .gl{position:absolute;left:0;right:0;top:var(--cp);bottom:var(--cp);z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.28) 24%,rgba(255,255,255,.06) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.1) 80%,rgba(255,255,255,0) 86%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 12%,rgba(255,255,255,0) 88%,rgba(0,0,0,.08))}
 .dk-keep-jc .jc .sg{position:absolute;right:50%;margin-right:-8.5px;top:calc(var(--cp) + 3px);z-index:4;width:17px;height:17px;border-radius:50%;background:#fff;color:#c2185b;font-style:normal;font-size:10px;line-height:17px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.dk-keep-jc .jcs-ledge{position:absolute;left:0;right:0;bottom:6px;height:14px;background:linear-gradient(#fbfafb,#e6e1e2 60%,#d6cfd1);box-shadow:0 10px 18px -8px rgba(60,40,50,.35)}
+.dk-keep-jc .jcs-ledge{display:none}
 /* 抽出來 */
 .jcp.dk-keep-jc{position:fixed;inset:0;z-index:120;background:rgba(14,10,18,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;-webkit-animation:lpFade .25s ease;animation:lpFade .25s ease}
 .dk-keep-jc .jcp-cv{position:relative;z-index:2;width:min(64vw,250px);aspect-ratio:1;perspective:900px;transform-origin:0 0;transition:transform .8s cubic-bezier(.3,.7,.2,1);margin-right:70px}
@@ -40,3 +40,6 @@
 .wsp-pcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.wsp-pcs::-webkit-scrollbar{display:none}
 .wsp-pcs i{flex:none;width:48px;aspect-ratio:5.5/8.5;border-radius:4px;overflow:hidden;background:var(--s2);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .wsp-pcs i.sp{outline:2px solid #E8B931;outline-offset:-2px}.wsp-pcs img{width:100%;height:100%;object-fit:cover;display:block}
+
+.ab-sc .gd-new,.ab-xc .gd-new{left:4px;top:4px;z-index:2;padding:1px 6px;font-size:8.5px}
+.ab-scene.c3-on canvas{-webkit-mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 62%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 62%,rgba(0,0,0,0) 100%)}
