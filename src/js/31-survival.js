@@ -270,25 +270,26 @@ const svMsNow=s=>{ const L=svMsList(s.ph); if(!L.length) return null; if(s.demo&
 const svHostN=s=>(s&&s.host)||"國民製作人代表";
 const svMentors=s=>(s&&s.mentors&&s.mentors.length?s.mentors:[{n:"Vocal 導師",r:"Vocal"},{n:"Dance 導師",r:"Dance"},{n:"Rap 導師",r:"Rap"}]);
 /* 12/2 分組任務由 App 自動分兩組：真人、虛擬各自輪流分 A／B（固定，不會每天變） */
-function svTeam(s,ph,mk,id){ const m=svMsList(ph).find(x=>x.k===mk); if(!m||!m.team||!s) return ""; const all=svAll(), live=[...svAlive(ph)], isR=x=>(all.find(t=>t.id===x)||{}).real;
+function svTeam(s,ph,mk,id){ const m=svMsList(ph).find(x=>x.k===mk); if(!m||!m.team||!s) return ""; const all=svAll(), Q=new Set((S.get(SVE,[])||[]).filter(e=>e&&e.sid===s.id&&e.out).map(e=>e.id)), live=[...new Set([...svAlive(ph),...(ph==="r1"?Q:[])])], isR=x=>Q.has(x)||(all.find(t=>t.id===x)||{}).real;   /* 12/2 修：有人退出不會讓其他人換組 */
   const ord=L=>L.slice().sort((a,b)=>svHash(s.id+ph+mk+a)-svHash(s.id+ph+mk+b)), R0=ord(live.filter(isR)), V0=ord(live.filter(x=>!isR(x)));
   const i=R0.indexOf(id), j=V0.indexOf(id); return i>=0?["A 組","B 組"][i%2]:j>=0?["A 組","B 組"][(j+R0.length)%2]:""; }
 const svTeamMates=(s,ph,mk,id)=>{ const t=svTeam(s,ph,mk,id); return t?svAll().filter(x=>x.real&&x.id!==id&&svAlive(ph).has(x.id)&&svTeam(s,ph,mk,x.id)===t):[]; };
 /* 12/2 隊伍直拍（概念評價起）：每輪一首主題曲（管理員上傳），隊員各自交卡點直拍；粉絲只看到兩隊對決，點進一隊看每位隊員的直拍，現場票投整隊 */
 const svFcAv=t=>t&&t.photo?`<img src="${esc(t.photo)}" alt="">`:`<em class="svfc-ini">${esc(((t&&t.name)||"?")[0])}</em>`;
 const svTmId=(s,ph,mk,tm)=>`tm|${s.id}|${ph}|${mk}|${tm}`;
-const svTmName=(s,ph,mk,tm)=>(((s.tn||{})[ph+mk]||{})[tm])||String(tm).replace("組","隊");
+const svTmName=(s,ph,mk,tm)=>(((s.tn||{})[ph+mk]||{})[tm])||(mk==="co"?String(tm).replace("組","隊"):tm);
+const svFcW=mk=>mk==="co"?{u:"隊",v:"直拍"}:{u:"組",v:"舞台"};
 const svSong=(s,ph,mk)=>(s.song||{})[ph+mk]||null;
 function svTmScore(s,ph,mk){ const T={"A 組":0,"B 組":0}, LV=S.get(SVLV,{})||{}; Object.keys(T).forEach(k=>T[k]=(LV[svTmId(s,ph,mk,k)]||0)+((ui.svDL||{})[svTmId(s,ph,mk,k)]||0)); svStages(ph,mk).forEach(x=>{ if(x.team in T) T[x.team]+=svLive(x); }); return T; }
 function svFcVs(s,ph,m,tr){ const T=svTmScore(s,ph,m.k), tot=T["A 組"]+T["B 組"], all=svAll(), alive=svAlive(ph), sg=svSong(s,ph,m.k), my=svMyLv()[s.id+m.k];
-  const side=(tm,c)=>{ const mem=all.filter(t=>alive.has(t.id)&&svTeam(s,ph,m.k,t.id)===tm); return `<button class="svfc-t ${c}" data-a="uniGo" data-v="#/fan/core?p=survival&v=tm&t=${encodeURIComponent(tm)}"><small>${c==="a"?"A":"B"} 隊</small><h4>${esc(svTmName(s,ph,m.k,tm))}</h4><div class="svfc-st">${mem.slice(0,5).map(t=>`<i>${svFcAv(t)}</i>`).join("")}</div><small>${mem.length} 位</small><span class="svfc-pl">▶ 看直拍</span></button>`; };
+  const side=(tm,c)=>{ const mem=all.filter(t=>alive.has(t.id)&&svTeam(s,ph,m.k,t.id)===tm); return `<button class="svfc-t ${c}" data-a="uniGo" data-v="#/fan/core?p=survival&v=tm&t=${encodeURIComponent(tm)}"><small>${c==="a"?"A":"B"} ${svFcW(m.k).u}</small><h4>${esc(svTmName(s,ph,m.k,tm))}</h4><div class="svfc-st">${mem.slice(0,5).map(t=>`<i>${svFcAv(t)}</i>`).join("")}</div><small>${mem.length} 位</small><span class="svfc-pl">▶ 看${svFcW(m.k).v}</span></button>`; };
   const pa=tot?Math.round(T["A 組"]/tot*100):50;
   return `<section class="svfc"><div class="svfc-h"><small>${esc(m.t)}</small>${sg?`<b>〈${esc(sg.name||"主題曲")}〉</b>`:""}</div><div class="svfc-r">${side("A 組","a")}<span class="svfc-x">VS</span>${side("B 組","b")}</div>
-    <div class="svfc-bar"><i style="width:${pa}%">${pa}%</i><i style="width:${100-pa}%">${100-pa}%</i></div>${tr?"":`<p class="svfc-tip">${my?"這個任務的現場票投了 ✓":"點進一隊看直拍，現場票投給整隊"}</p>`}</section>`; }
+    <div class="svfc-bar"><i style="width:${pa}%">${pa}%</i><i style="width:${100-pa}%">${100-pa}%</i></div>${tr?"":`<p class="svfc-tip">${my?"這個任務的現場票投了 ✓":`點進一${svFcW(m.k).u}看${svFcW(m.k).v}，現場票投給整${svFcW(m.k).u}`}</p>`}</section>`; }
 function svTmHtml(s){ const tm=new URLSearchParams(location.hash.split("?")[1]||"").get("t")||"A 組", m=svMsNow(s); if(!m||!m.fc) return `<p class="sv2-note">現在沒有隊伍對決</p>`;
   const ph=s.ph, all=svAll(), alive=svAlive(ph), mem=all.filter(t=>alive.has(t.id)&&svTeam(s,ph,m.k,t.id)===tm), St=svStages(ph,m.k), T=svTmScore(s,ph,m.k), ot=tm==="A 組"?"B 組":"A 組", tot=T[tm]+T[ot], tr=svTrainee(s), my=svMyLv()[s.id+m.k], sg=svSong(s,ph,m.k);
-  return `<section class="svfc-p"><span class="svfc-lab">${esc(m.t)}・${tm==="A 組"?"A":"B"} 隊</span><h3>${esc(svTmName(s,ph,m.k,tm))}</h3><p>${sg?`〈${esc(sg.name||"主題曲")}〉・`:""}${mem.length} 位隊員的直拍</p><span class="svfc-vs">VS ${esc(svTmName(s,ph,m.k,ot))}　<b>${tot?Math.round(T[tm]/tot*100):50}%</b> : ${tot?Math.round(T[ot]/tot*100):50}%</span>
-    <div class="svfc-g">${mem.map(t=>{ const x=St.find(y=>y.tid===t.id); return x?`<button data-a="svStage" data-v="${x.id}">${x.url?svCov(x,t):svFcAv(t)}<small>直拍</small><b>${esc(t.name||"")}</b>${x.url&&x.kind==="v"?"<i>▶</i>":""}</button>`:`<div class="no">${svFcAv(t)}<b>${esc(t.name||"")}</b><em>還沒交</em></div>`; }).join("")}</div>
+  return `<section class="svfc-p"><span class="svfc-lab">${esc(m.t)}・${tm==="A 組"?"A":"B"} ${svFcW(m.k).u}</span><h3>${esc(svTmName(s,ph,m.k,tm))}</h3><p>${sg?`〈${esc(sg.name||"主題曲")}〉・`:""}${mem.length} 位練習生的${svFcW(m.k).v}</p><span class="svfc-vs">VS ${esc(svTmName(s,ph,m.k,ot))}　<b>${tot?Math.round(T[tm]/tot*100):50}%</b> : ${tot?Math.round(T[ot]/tot*100):50}%</span>
+    <div class="svfc-g">${mem.map(t=>{ const x=St.find(y=>y.tid===t.id); return x?`<button data-a="svStage" data-v="${x.id}">${x.url?svCov(x,t):svFcAv(t)}<small>${svFcW(m.k).v}</small><b>${esc(t.name||"")}</b>${x.url&&x.kind==="v"?"<i>▶</i>":""}</button>`:`<div class="no">${svFcAv(t)}<b>${esc(t.name||"")}</b><em>還沒交</em></div>`; }).join("")}</div>
     ${tr?`<p class="sv2-note">練習生不能投現場票</p>`:my?`<p class="sv2-note">這個任務的現場票投了 ✓</p>`:`<button class="sv2-cta" data-a="svTmVote" data-v="${esc(tm)}">投 ${esc(svTmName(s,ph,m.k,tm))}</button>`}</section>`; }
 function svStages(ph,mk){ const s=svSeason(); if(!s) return []; if(s.demo){ if(!mk) return svMsList(ph).reduce((o,m)=>o.concat(svStages(ph,m.k)),[]); const E=svEntries(); const D=(ui.svDemoSt||{})[mk]; return E.slice(0,8).map((e,i)=>({id:"ds"+mk+i,sid:"demo",ph,mk,tid:e.id,email:e.email,cap:"示範舞台",team:["A 組","B 組"][i%2],pos:SV_SK[i%3],live:40-i*4,...(i===0&&D?D:{})})).filter(x=>(svAlive(ph)).has(x.tid)&&!(ui.svDemoT&&x.tid===E[0].id&&!D&&mk===(svMsNow(s)||{}).k)); }   /* 示範練習生（第一位）這個任務一開始還沒交，可以自己試交 */
   const real=(S.get(SVST,[])||[]).filter(x=>x.sid===s.id&&x.ph===ph&&(!mk||x.mk===mk)&&!x.del).map(x=>{ const tm=svTeam(s,ph,x.mk,x.tid); return tm?{...x,team:tm}:x; });
@@ -315,7 +316,7 @@ function svHostTxt(s){ if(s.ph==="recruit") return "國民製作人們好！新�
   if(s.ph==="prep") return "恭喜出道組！謝謝國民製作人一路陪伴，出道那天，我們舞台上見！";
   if(s.ph==="done") return "謝謝國民製作人一路陪伴，限定團體活動中，請繼續支持她們！".replace(/她/g,s.g==="b"?"他":"她"); const m=svMsNow(s); return m?m.host+"舞台上傳後，國民製作人記得來看、投現場票！":""; }
 /* 舞台：粉絲看、投現場票（每個任務一人一票） */
-function svStageHtml(s){ const L=svMsList(s.ph); if(!L.length) return ""; const now=svMsNow(s), mk=ui.svMk&&L.some(m=>m.k===ui.svMk)?ui.svMk:now.k, m=L.find(x=>x.k===mk), all=svAll(), lv=svMyLv()[s.id+mk], St=svStages(s.ph,mk).slice().sort((a,b)=>svLive(b)-svLive(a)||svHash(a.id)-svHash(b.id));
+function svStageHtml(s){ const L=svMsList(s.ph); if(!L.length) return ""; const now=svMsNow(s), mk=ui.svMk&&L.some(m=>m.k===ui.svMk)?ui.svMk:now.k, m=L.find(x=>x.k===mk), all=svAll(), lv=svMyLv()[s.id+mk], St=svStages(s.ph,mk).filter(x=>!x.v).slice().sort((a,b)=>svLive(b)-svLive(a)||svHash(a.id)-svHash(b.id));
   const tr=svTrainee(s), mine=tr&&mk===now.k?svStages(s.ph,mk).find(x=>x.tid===tr.id):null;
   const myCard=tr&&mk===now.k?`<section class="sv5-mys">${mine?`<button class="sv5-myt" data-a="svStage" data-v="${mine.id}">${mine.url?(mine.kind==="v"?`<video src="${esc(mine.url)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(mine.url)}" alt="">`):svPh(tr)}</button><div><small>我的舞台</small><b>「${esc(m.t)}」已經交了 ✓</b><button class="gh" data-a="svUp">換掉重交</button></div>`:`<div><small>我的舞台</small><b>還沒交「${esc(m.t)}」</b><p>${esc(m.how)}</p><button data-a="svUp">交舞台</button></div>`}</section>`:"";
   return myCard+`<div class="sv3-mt">${L.map(x=>`<button class="${x.k===mk?"on":""}" data-a="svMk" data-v="${x.k}">${x.t}${x.k===now.k?"<i>進行中</i>":""}</button>`).join("")}</div>
@@ -327,7 +328,7 @@ const svTrainee=s=>{ if(!s.demo&&ui.svRehFan&&svRehOn()) return null; const me=s
 function svStageView(id){ const s=svSeason(), x=svStages(s.ph).find(y=>y.id===id)||["r1","r2","pr","final"].map(p=>svStages(p).find(y=>y.id===id)).find(Boolean); if(!x) return; const t=svById(x.tid)||{}, m=svMsList(s.ph).find(y=>y.k===x.mk)||{}, lv=svMyLv()[s.id+x.mk];
   tieModal(`${esc(t.name||"")}・${esc(m.t||"")}`,`${x.url?`<div class="sv3-fr">${x.kind==="v"?`<video class="sv3-vid" style="${svFp(x)}" src="${esc(x.url)}" controls playsinline></video>`:`<img class="sv3-vid" style="${svFp(x)}" src="${esc(x.url)}" alt="">`}</div>`:`<div class="sv3-vid sv5-nov">${s.demo?"示範舞台沒有影片<br><small>真的練習生交的影片、照片會在這裡播放</small>":"這個舞台沒有影片"}</div>`}${x.team||x.pos?`<p class="sv3-tag">${esc(x.team||x.pos)}</p>`:""}${x.cap?`<p class="fy-info">${esc(x.cap)}</p>`:""}
     ${(x.cm||[]).map(c=>`<div class="sv3-cm"><b>${esc(c.n)}</b><span>${esc(c.t)}</span></div>`).join("")}<p class="sv3-lv">♥ 現場票 ${fmt(svLive(x))}</p>`,
-    `${isAdminAcct()&&!s.demo?`<button class="t-mbtn" data-a="svCm" data-v="${x.id}">導師評語</button>`:""}<button class="t-mbtn" data-a="tCloseLayer">關閉</button>${svVoting()&&!svTrainee(s)&&x.ph===s.ph&&x.mk===((svMsNow(s)||{}).k)&&!svLvOpen(s,x.mk).ok?`<p class="fy-info">超過一半的練習生交了舞台，才開放現場票（現在 ${svLvOpen(s,x.mk).n}／${svLvOpen(s,x.mk).N}）</p>`:""}${svVoting()&&!svTrainee(s)&&x.ph===s.ph&&x.mk===((svMsNow(s)||{}).k)&&svLvOpen(s,x.mk).ok?`<button class="t-mbtn main" data-a="svLv" data-v="${x.id}" ${lv?"disabled":""}>${lv===x.id?"已投這個舞台":lv?"這個任務投過了":"投現場票"}</button>`:""}`,"sv3-tm"); }
+    `${isAdminAcct()&&!s.demo?`<button class="t-mbtn" data-a="svCm" data-v="${x.id}">導師評語</button>`:""}<button class="t-mbtn" data-a="tCloseLayer">關閉</button>${svVoting()&&!svTrainee(s)&&x.ph===s.ph&&x.mk===((svMsNow(s)||{}).k)&&!svLvOpen(s,x.mk).ok?`<p class="fy-info">超過一半的練習生交了舞台，才開放現場票（現在 ${svLvOpen(s,x.mk).n}／${svLvOpen(s,x.mk).N}）</p>`:""}${svVoting()&&!svTrainee(s)&&!x.v&&!m.fc&&x.ph===s.ph&&x.mk===((svMsNow(s)||{}).k)&&svLvOpen(s,x.mk).ok?`<button class="t-mbtn main" data-a="svLv" data-v="${x.id}" ${lv?"disabled":""}>${lv===x.id?"已投這個舞台":lv?"這個任務投過了":"投現場票"}</button>`:""}`,"sv3-tm"); }
 /* 11/24 招募期交的是「等級評價」舞台（算在第一輪） */
 const svUpMs=s=>s.ph==="recruit"?{ph:"r1",m:SV_MS.r1[0]}:{ph:s.ph,m:svMsNow(s)};
 /* 11/24 舞台上傳：影片原檔直接傳（超過 45MB 分段傳，沒有上限），有進度 %；登入過期會自動換 token 再傳 */
@@ -454,7 +455,7 @@ const svSeatHtml=(M,me,pick)=>`<div class="sv3-seats">${svPyr(Array.from({length
 /* 任務的日期：這一輪開始那天＋第幾天 */
 const svPhT0=s=>((s.t0s||{})[s.ph])||s.t0||Date.now();
 const svMd=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()}`; };
-const svMsWhen=(s,m)=>{ const t0=svPhT0(s); return `${svMd(t0+m.d[0]*864e5)}～${svMd(t0+(m.d[1]-1)*864e5)}`; };
+const svMsWhen=(s,m)=>{ const t0=svPhT0(s); return `${svMd(t0+m.d[0]*864e5)}～${svMd(t0+m.d[1]*864e5)} 18:00`; };   /* 12/2 修：任務到第 d[1] 天晚上六點，之前少算一天 */
 const svMsSt=(s,m)=>{ const now=Date.now(), t0=svPhT0(s); return now<t0+m.d[0]*864e5?"還沒開始":now>=t0+m.d[1]*864e5?"已結束":"進行中"; };
 function svBasketHtml(){ const B=ui.svB||{}, n=Object.values(B).reduce((a,b)=>a+b,0), all=svAll(); if(!n) return "";
   return `<div class="sv3-bk ${svTheme()}"><div class="sv3-bkl">${Object.entries(B).filter(([,c])=>c).map(([id,c])=>`<button data-a="svUnpick" data-v="${id}">${esc((all.find(t=>t.id===id)||{}).name||"")}${c>1?` ×${c}`:""}<i>✕</i></button>`).join("")}</div><button class="sv3-go" data-a="svSend">送出 ${n} 票</button></div>`; }
@@ -543,14 +544,14 @@ function svC1Bn(s){ if(s.ph!=="r1") return ""; const c=svC1(s); if(!c.cand.lengt
   if(c.win&&(s.demo||Date.now()<svC1End(s)+3*864e5)) return `<button class="sv5-bn" data-a="uniGo" data-v="#/fan/core?p=survival&v=c1"><span class="sv5-bp">${svPh(c.win)}</span><div><b>1 分鐘 PR・${esc(c.win.name)}</b><small>坐上 1 號位的練習生・還有開場座位</small></div><em>›</em></button>`;
   return ""; }
 
-function svTodoTr(s,me){ const m=svMsNow(s); if(!m) return ""; const my=svStages(s.ph,m.k).find(x=>x.tid===me.id), sp=!s.demo&&(me.sp||{})[s.ph], ann=SV_ANN[s.ph], dl=svMd(svPhT0(s)+(m.d[1]-1)*864e5);
+function svTodoTr(s,me){ const m=svMsNow(s); if(!m) return ""; const my=svStages(s.ph,m.k).find(x=>x.tid===me.id), sp=!s.demo&&(me.sp||{})[s.ph], ann=SV_ANN[s.ph], dl=svMd(svPhT0(s)+m.d[1]*864e5)+" 18:00";
   const pe=m.k==="th"&&s.ph==="r1", need=pe?1:0, pr=!pe||!!svPeerMine(s,"cv",me);   /* 11/24 互評拿掉，改成主題曲週投 C 位 */
   const st=[["交舞台",my],...(pe?[["投 C 位",pr]]:[]),...(s.ph==="pr"?[]:[["寫感言",sp]])];   /* PR 週沒有排名發表，不用寫感言 */
   const chk=`<div class="sv5-chk">${st.map(([l,ok],i)=>`<span class="${ok?"ok":""}">${"①②③"[i]} ${l}${ok?" ✓":""}</span>`).join("")}</div>`,
     cm=my&&(my.cm||[]).length?`<div class="sv4-cmt"><b>導師評語</b>${my.cm.map(c=>`<p><span>${esc(c.n)}</span>${esc(c.t)}</p>`).join("")}</div>`:"";
   const tmL=m.team?(()=>{ const tm=svTeam(s,s.ph,m.k,me.id), mt=svTeamMates(s,s.ph,m.k,me.id); return tm?`<br>你是 <b>${esc(tm)}</b>${mt.length?`，同組真人：${mt.map(x=>esc(x.name)).join("、")}`:""}。`:""; })():"";
-  const sg=m.fc?svSong(s,s.ph,m.k):null, fcL=m.fc?`<div class="svfc-song">${sg?`<a href="${esc(sg.url)}" target="_blank" rel="noopener">▶</a><div><b>〈${esc(sg.name||"主題曲")}〉</b><small>這輪的主題曲・點開可以下載，後製卡點用</small></div>`:`<div><b>主題曲還沒公布</b><small>管理員上傳後這裡就能下載</small></div>`}</div><div class="svfc-mm">${svTeamMates(s,s.ph,m.k,me.id).map(t=>`<span class="${svStages(s.ph,m.k).some(x=>x.tid===t.id&&!x.v)?"ok":""}">${esc(t.name)}</span>`).join("")}</div>`:"";
-  if(!my) return svCard5("你現在要做的事",m.fc?`交「${esc(m.t)}」直拍`:`交「${esc(m.t)}」舞台`,`${esc(m.how)}${tmL}<br><b>${dl} 前交。</b>`,`<button data-a="svUp">${m.fc?"上傳我的直拍":"交舞台"}</button>`,fcL+chk+cm);
+  const sg=m.fc?svSong(s,s.ph,m.k):null, fcL=m.fc?`${m.k!=="co"&&!sg?"":`<div class="svfc-song">${sg?`<a href="${esc(sg.url)}" target="_blank" rel="noopener">▶</a><div><b>〈${esc(sg.name||"主題曲")}〉</b><small>這輪的主題曲・點開可以下載，後製卡點用</small></div>`:`<div><b>主題曲還沒公布</b><small>管理員上傳後這裡就能下載</small></div>`}</div>`}<div class="svfc-mm">${svTeamMates(s,s.ph,m.k,me.id).map(t=>`<span class="${svStages(s.ph,m.k).some(x=>x.tid===t.id&&!x.v)?"ok":""}">${esc(t.name)}</span>`).join("")}</div>`:"";
+  if(!my) return svCard5("你現在要做的事",m.k==="co"?`交「${esc(m.t)}」直拍`:`交「${esc(m.t)}」舞台`,`${esc(m.how)}${tmL}<br><b>${dl} 前交。</b>`,`<button data-a="svUp">${m.k==="co"?"上傳我的直拍":"交舞台"}</button>`,fcL+chk+cm);
   if(!pr) return svCard5("你現在要做的事","投主題曲 C 位","A 班的練習生裡，你覺得誰最適合站主題曲 C 位？匿名，一人一票，不能投自己。",`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=peer">去投票</button>`,chk+cm);
   if(s.ph==="pr") return svCard5("你現在要做的事","PR 交好了！",`這週不淘汰人。PR 現場票前三名拿加分票，這週的票也會帶進決賽。PR 可以換掉重交。`,`<div class="sv5-2b"><button class="gh" data-a="svUp">換 PR</button></div>`,chk+cm);
   if(!sp) return svCard5("你現在要做的事",`寫${ann}的感言`,`${ann}時，主持人叫到你的名字會出現這段話。「${esc(m.t)}」舞台已經交了 ✓`,`<button data-a="svSpeak">寫感言</button>`,chk+cm);
@@ -582,25 +583,25 @@ function svIvFixBn(s,tr){ const st=svIvFixSt(s,tr); if(!st) return ""; return `<
 function svIvFixForm(){ const s=svSeason(), tr=svTrainee(s), st=svIvFixSt(s,tr); if(!st){ toast("現在不能補寫了"); return; }
   tieModal("補寫後採訪",`<label class="svf-l">舞台說明</label><textarea id="svFxC" class="svf-in" rows="3" maxlength="200">${esc(st.cap||"")}</textarea><label class="svf-l">後採訪</label><textarea id="svFxI" class="svf-in" rows="2" maxlength="80" placeholder="例：上台前手一直在抖">${esc(st.iv||"")}</textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="svIvFixOk">儲存</button>`,"sv3-tm"); }
 function svWeekHtml(s){ const m=svMsNow(s), tr=svTrainee(s), rk=svRank(), all=svAll(), hid=svHid(s), t0=svPhT0(s), end=m?t0+m.d[1]*864e5:0;
-  const ep=m?`<section class="sv6-ep"><small>${SV_PH[s.ph]}・第 ${svDayN(s)} 天</small><h2>${esc(m.t)}</h2><p>${esc(m.how)}</p><div class="sv6-chips"><span class="on">${tr?"交舞台":"現場票"}到 ${svMd(end-864e5)}</span><span>${SV_ANN[s.ph]} 還有 ${svCd(s)}</span></div></section>`:"";
+  const ep=m?`<section class="sv6-ep"><small>${SV_PH[s.ph]}・第 ${svDayN(s)} 天</small><h2>${esc(m.t)}</h2><p>${esc(m.how)}</p><div class="sv6-chips"><span class="on">${tr?"交舞台":"現場票"}到 ${svMd(end)} 18:00</span><span>${SV_ANN[s.ph]} 還有 ${svCd(s)}</span></div></section>`:"";
   const me=tr?svTrio([[hid?"保密":`${rk.indexOf(tr.id)+1} 位`,"我現在的排名"],[svGrade(tr)||"－","我的等級"],[`${svDaysL(s)} 天`,SV_ANN[s.ph]]])+svTodoTr(s,tr):"";
   /* 12/2 換任務後，之前交的舞台（例如主題曲）一樣看得到：上面切換這一輪的每個任務 */
   const dN=(Date.now()-svPhT0(s))/864e5, ML=svMsList(s.ph).filter(x=>x.d[0]<=dN&&(x.k!=="lv"||svStages(s.ph,"lv").some(y=>!y.v))), mk0=m&&ui.svMk&&ML.some(x=>x.k===ui.svMk)?ML.find(x=>x.k===ui.svMk):m;
-  const St=mk0?svStages(s.ph,mk0.k).slice().sort((a,b)=>svLive(b)-svLive(a)||svHash(a.id)-svHash(b.id)):[], lv=mk0&&svMyLv()[s.id+mk0.k];
+  const St=mk0?svStages(s.ph,mk0.k).filter(x=>!x.v).slice().sort((a,b)=>svLive(b)-svLive(a)||svHash(a.id)-svHash(b.id)):[], lv=mk0&&svMyLv()[s.id+mk0.k];
   const tabs=ML.length>1?`<div class="sv3-mt">${ML.map(x=>`<button class="${x.k===mk0.k?"on":""}" data-a="svMk" data-v="${x.k}">${x.t}${x.k===m.k?"<i>進行中</i>":""}</button>`).join("")}</div>`:"";
-  const stg=m?`<section class="sv6-sec"><div class="sv6-sh"><b>${mk0.k===m.k?"這週的舞台":esc(mk0.t)+"的舞台"}</b><button data-a="uniGo" data-v="#/fan/core?p=survival&v=st">${St.filter(x=>!x.v).length?`${St.filter(x=>!x.v).length} 位已交 ›`:"看舞台 ›"}</button></div>${tabs}${mk0.fc?svFcVs(s,s.ph,mk0,tr):St.length?`<div class="sv3-sg sv6-sg">${St.slice(0,6).map((x,i)=>{ const t=all.find(y=>y.id===x.tid)||{}; return `<button class="sv3-st ${lv===x.id?"me":""}" data-a="svStage" data-v="${x.id}"><span class="sv3-sp">${svCov(x,t)}${x.url&&x.kind==="v"?`<i class="sv3-play"></i>`:""}${i<3&&svLive(x)?`<em>${i+1}</em>`:""}</span><b>${esc(t.name||"")}</b><small>${esc(x.team||x.pos||"")}${x.team||x.pos?"・":""}♥ ${fmt(svLive(x))}</small></button>`; }).join("")}</div>${tr||mk0.k!==m.k||mk0.fc?"":`<p class="sv6-tip">${lv?"這個任務的現場票投了 ✓":m&&!svLvOpen(s,m.k).ok?`超過一半的練習生交了舞台才開放現場票（現在 ${svLvOpen(s,m.k).n}／${svLvOpen(s,m.k).N}）`:"點舞台進去，這個任務可以投 1 張現場票"}</p>`}`:`<p class="sv6-none">還沒有人交舞台</p>`}</section>`:"";
+  const stg=m?`<section class="sv6-sec"><div class="sv6-sh"><b>${mk0.k===m.k?"這週的舞台":esc(mk0.t)+"的舞台"}</b><button data-a="uniGo" data-v="#/fan/core?p=survival&v=st">${St.filter(x=>!x.v).length?`${St.filter(x=>!x.v).length} 位已交 ›`:"看舞台 ›"}</button></div>${tabs}${mk0.fc?svFcVs(s,s.ph,mk0,tr):St.length?`<div class="sv3-sg sv6-sg">${St.slice(0,6).map((x,i)=>{ const t=all.find(y=>y.id===x.tid)||{}; return `<button class="sv3-st ${lv===x.id?"me":""}" data-a="svStage" data-v="${x.id}"><span class="sv3-sp">${svCov(x,t)}${x.url&&x.kind==="v"?`<i class="sv3-play"></i>`:""}${i<3&&svLive(x)?`<em>${i+1}</em>`:""}</span><b>${esc(t.name||"")}</b><small>${esc(x.team||x.pos||"")}${x.team||x.pos?"・":""}♥ ${fmt(svLive(x))}</small></button>`; }).join("")}</div>${tr||mk0.k!==m.k||mk0.fc?"":`<p class="sv6-tip">${lv?"這個任務的現場票投了 ✓":m&&!svLvOpen(s,m.k).ok?`超過一半的練習生交了舞台才開放現場票（現在 ${svLvOpen(s,m.k).n}／${svLvOpen(s,m.k).N}）`:"點舞台進去，這個任務可以投 1 張現場票"}</p>`}`:`<p class="sv6-none">練習生還在準備，交了就會出現在這裡</p>`}</section>`:"";
   const play=`<button class="sv6-play" data-a="svSh"><span>▶</span><div><b>看本週節目</b><small>主持人帶你看這週的任務和每一位的舞台</small></div><i>›</i></button>`;
   return ep+(tr?svIvFixBn(s,tr)+play+me+svGrBn(s)+svC1Bn(s):svTodoFan(s))+stg+svHost(s,svHostTxt(s))+svHow5(); }
 /* 11/24 粉絲「今天要做的事」：一次只叫你做一件，做完自動換下一件（看節目 → 看舞台投現場票 → PICK） */
 const svShK=s=>{ const m=svMsNow(s); return (svRehOn()?"reh":"")+s.id+(s.airN||"")+s.ph+(m?m.k:""); };
-const svFanNext=s=>{ const m=svMsNow(s); if(!s.demo&&S.get(acK("daisuki_sv_shw"),"")!==svShK(s)) return "sh"; if(m&&!svMyLv()[s.id+m.k]&&svStages(s.ph,m.k).length) return "st"; return svLeft()?"pick":"done"; };
+const svFanNext=s=>{ const m=svMsNow(s); if(!s.demo&&S.get(acK("daisuki_sv_shw"),"")!==svShK(s)) return "sh"; if(m&&!svMyLv()[s.id+m.k]&&svStages(s.ph,m.k).some(x=>!x.v)) return "st";   /* 12/2 修：真人還沒人交就不叫粉絲去看舞台 */ return svLeft()?"pick":"done"; };
 function svTodoFan(s){ const m=svMsNow(s), L=svLeft(), lv=m&&svMyLv()[s.id+m.k], sh=s.demo||S.get(acK("daisuki_sv_shw"),"")===svShK(s), nx=svFanNext(s), fin=s.ph==="final", rk=svRank();
   const st=[["看本週節目",sh],...(m?[["看舞台投票",!!lv]]:[]),[fin?"PICK 出道組":"PICK",!L]];
   const chk=`<div class="sv5-chk">${st.map(([l,ok],i)=>`<span class="${ok?"ok":""}">${"①②③"[i]} ${l}${ok?" ✓":""}</span>`).join("")}</div>`;
   const pk=fin?`選出 ${SV_DEB} 位出道組`:s.ph==="pr"?"這週不淘汰，票數帶進決賽":s.ph==="r2"?`剩 ${rk.length} 位，${SV_KEEP.r2} 位晉級`:`${rk.length} 位練習生，${SV_KEEP.r1} 位晉級`;
   if(nx==="sh") return svCard5("今天要做的事","先看本週節目","主持人帶你看這週的任務和每一位練習生的舞台，看完就知道想投誰。",`<button data-a="svSh">▶ 看本週節目</button>`,chk);
   if(nx==="st") return svCard5("今天要做的事",`看「${esc(m.t)}」舞台`,"一位一位看，把你的現場票投給最喜歡的舞台（這個任務只有一張）。",`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=st">看舞台</button>`,chk);
-  if(nx==="pick") return svCard5("今天要做的事",`還能 PICK ${L} 票`,pk+"，每天都能再 PICK。",`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=pick">去 PICK</button>`,chk);
+  if(nx==="pick") return svCard5("今天要做的事",`還能 PICK ${L} 票`,(m&&!svStages(s.ph,m.k).some(x=>!x.v)?`「${esc(m.t)}」剛開始，練習生正在交舞台。`:"")+pk+"，每天都能再 PICK。",`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=pick">去 PICK</button>`,chk);
   return svCard5("今天都完成了","明天再來 PICK",`${SV_ANN[s.ph]||"下一次發表"}還有 ${svCd(s)}。`,`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=rk">看排名</button>`,chk); }   /* PICK 放在頁面裡（不再浮在下面擋舞台）；練習生看不到 */
 function svPickBar(s,v){ if(svTrainee(s)||v==="pick") return ""; const L=svLeft(), fin=s.ph==="final", rk=svRank();
   return `<div class="sv6-pk ${svTheme()}"><div><b>${L?`今天還能 PICK ${L} 票`:"今天投完了"}</b><small>${L?(fin?`選出 ${SV_DEB} 位出道組`:s.ph==="pr"?"這週不淘汰，票數帶進決賽":s.ph==="r2"?`剩 ${rk.length} 位，${SV_KEEP.r2} 位晉級`:`${rk.length} 位練習生，${SV_KEEP.r1} 位晉級`):"明天再來"}</small></div><button data-a="uniGo" data-v="#/fan/core?p=survival&v=${L?"pick":"rk"}">${L?"去 PICK":"看排名"}</button></div>`; }
@@ -722,7 +723,7 @@ function svHowHtml(s){ const li=L=>`<ol class="sv5-rule">${L.map(x=>`<li>${x}</l
   const M=svMsList(s.ph);
   return `<div class="pg-info sv5-howi">${svHowInfo(s,tr)}</div>`
     +`<div class="sv5-sh">這一輪的任務</div><div class="sv4-ml">${M.map(x=>`<span class="${svMsSt(s,x)==="進行中"?"on":svMsSt(s,x)==="已結束"?"end":""}"><b>${esc(x.t)}</b><small>${svMsWhen(s,x)}・${svMsSt(s,x)}</small></span>`).join("")}</div>`; }
-function svSubHtml(s,v){ const t={pick:"PICK 練習生",rk:"全部排名",st:"任務舞台",tm:"隊伍直拍",how:"怎麼玩？",gr:s.grade0?"主題曲重新評價":"等級評價",peer:"投主題曲 C 位",c1:s.ph==="r1"&&svC1(s).done?"1 分鐘 PR":"1 號位對決"}[v];
+function svSubHtml(s,v){ const t={pick:"PICK 練習生",rk:"全部排名",st:"任務舞台",tm:"兩隊對決",how:"怎麼玩？",gr:s.grade0?"主題曲重新評價":"等級評價",peer:"投主題曲 C 位",c1:s.ph==="r1"&&svC1(s).done?"1 分鐘 PR":"1 號位對決"}[v];
   if(!t) return ""; if(v==="c1"&&s.ph!=="r1") return ""; if(["pick","rk","st","c1","gr","peer","tm"].includes(v)&&!svVoting()) return "";
   return svBack5(t)+(v==="gr"?svGrHtml(s):v==="peer"?svPeerHtml(s):v==="pick"||v==="rk"?svRkList(s,v==="pick"):v==="st"?svStageHtml(s):v==="tm"?svTmHtml(s):v==="c1"?svC1Html(s):svHowHtml(s)); }
 
@@ -868,7 +869,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     case "svSong": { if(!isAdminAcct()||!s) return; const inp=document.createElement("input"); inp.type="file"; inp.accept="audio/*,video/*";
       inp.onchange=async()=>{ const F=(inp.files||[])[0]; if(!F) return; const nm=(prompt("主題曲的歌名","")||"").trim(); toast("上傳中…"); try{ const url=await svMediaUp("svsong_"+s.id+"_r2co_"+Date.now().toString(36)+"."+((F.name.split(".").pop()||"mp3").toLowerCase()),F); if(!url){ toast("上傳失敗，再試一次"); return; } S.set(SVS,{...svReal(),song:{...(svReal().song||{}),r2co:{url,name:nm||F.name.replace(/\.[^.]+$/,"")}}}); rr(); toast("主題曲放好了"); }catch(er){ toast("上傳失敗，再試一次"); } }; pickClick(inp); return; }
     case "svTmN": { if(!isAdminAcct()||!s) return; const cur=(s.tn||{}).r2co||{}, a=(prompt("A 隊的隊名",cur["A 組"]||"A 隊")||"").trim(), b=(prompt("B 隊的隊名",cur["B 組"]||"B 隊")||"").trim(); if(!a&&!b) return; S.set(SVS,{...svReal(),tn:{...(svReal().tn||{}),r2co:{"A 組":a||"A 隊","B 組":b||"B 隊"}}}); rr(); return; }
-    case "svLv": { if(!s||!svVoting()||meBlocked()) return; if(svTrainee(s)){ toast("參賽的練習生不能投現場票"); return; } const x=svStages(s.ph).find(y=>y.id===t.dataset.v); if(!x) return; const lo=svLvOpen(s,x.mk); if(!lo.ok){ toast(`超過一半的練習生交了舞台才開放現場票（現在 ${lo.n}／${lo.N}）`); return; } const k=s.id+x.mk;
+    case "svLv": { if(!s||!svVoting()||meBlocked()) return; if(svTrainee(s)){ toast("參賽的練習生不能投現場票"); return; } const x=svStages(s.ph).find(y=>y.id===t.dataset.v); if(!x||x.v||(svMsList(s.ph).find(y=>y.k===x.mk)||{}).fc) return; const lo=svLvOpen(s,x.mk); if(!lo.ok){ toast(`超過一半的練習生交了舞台才開放現場票（現在 ${lo.n}／${lo.N}）`); return; } const k=s.id+x.mk;
       if(s.demo){ ui.svDLm={...(ui.svDLm||{}),[k]:x.id}; ui.svDL={...(ui.svDL||{}),[x.id]:((ui.svDL||{})[x.id]||0)+1}; }
       else { const M=S.get(acK("daisuki_sv_lv"),{})||{}; if(M[k]){ toast("這個任務已經投過現場票了"); return; } M[k]=x.id; S.set(acK("daisuki_sv_lv"),M); mkEdit(SVLV,v=>{ const L={...(v||{})}; L[x.id]=(L[x.id]||0)+1; return {v:L}; }).catch(()=>{}); }
       if(ui.svSh){ svShDraw(); rr(); } else { layer.innerHTML=""; rr(); } toast("現場票投好了"); return; }
@@ -915,7 +916,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 /* 上一個任務（這一輪的前一個；這一輪第一個就找上一輪最後一個） */
 function svPrevMs(s){ const L=svMsList(s.ph), m=svMsNow(s), i=m?L.findIndex(x=>x.k===m.k):-1; if(i>0) return {ph:s.ph,m:L[i-1]}; const P={r2:"r1",pr:"r2",final:"pr"}[s.ph]; if(!P) return null; const L2=svMsList(P); return L2.length?{ph:P,m:L2[L2.length-1]}:null; }
 function svShSteps(s){ const m=svMsNow(s), tr=null, st=[{t:"open"}]; if(m) st.push({t:"ms"});
-  try{ const c=s.ph==="r1"?svC1(s):null; if(c&&c.win) st.push({t:"pr"}); }catch(e){}
+  try{ const c=s.ph==="r1"&&m&&(m.k==="th"||m.k==="lv")?svC1(s):null; if(c&&c.win) st.push({t:"pr"}); }catch(e){}   /* 12/2 修：1 號位的 1 分鐘 PR 只在第一集 */
   /* 11/24 等級評價那集：先一位一位看表演（虛擬練習生放照片）→ 導師講評、給等級。一樣套剪輯：整段播／惡剪／合集咻一下／沒鏡頭。可以跳過 */
   /* 11/24 決賽：先回顧一路走來，再一位一位介紹出道組候補，最後才是決賽舞台 */
   if(s.ph==="final"){ const fin=[...svAlive("final")]; if(fin.length){ st.push({t:"rc",k:"meet"}); if(s.grCen||s.demo) st.push({t:"rc",k:"cen"}); st.push({t:"rc",k:"r1"},{t:"rc",k:"r2"});
