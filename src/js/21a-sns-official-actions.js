@@ -235,7 +235,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "snCreate": snSheet([[["貼文","snNewP",'data-v="post"',{ic:"grid"}],["限時動態","snNewP",'data-v="story"',{ic:"plus"}]]],{title:"建立"}); break;
     case "snNewP": layer.innerHTML=""; ui.snDraft={media:[],cap:"",mode:t.dataset.v}; navTo("#/"+route().role+"/sns?p=new"+(t.dataset.v==="story"?"&id=story":"")); break;
     case "snFeedSw": snSheet([[["為你推薦","snFeedSet",'data-v="all"',{ic:"home",on:(ui.snFeed||"all")==="all"}],["追蹤中","snFeedSet",'data-v="following"',{ic:"user",on:ui.snFeed==="following"}]]]); break;
-    case "snFeedSet": ui.snFeed=t.dataset.v; layer.innerHTML=""; render(); window.scrollTo(0,0); break;
+    case "snFeedSet": ui.snFeed=t.dataset.v; ui.snFN=15; layer.innerHTML=""; render(); window.scrollTo(0,0); break;
     case "snMenu": snSheet([[["已儲存","snSavedTab","",{ic:"save"}],["摯友","snsGo",'data-v="cf"',{ic:"star"}]],[["分享個人檔案","snShareMe","",{ic:"send"}]]]); break;
     case "snAud": if(ui.snDraft){ ui.snDraft.aud=t.dataset.v; render(); } break;
     case "snCfT": { const d=snDB(), me=snMeId(), L=(d.cf=d.cf||{})[me]=d.cf[me]||[], i=L.indexOf(t.dataset.v); if(i>=0) L.splice(i,1); else L.push(t.dataset.v); snSave(d); t.classList.toggle("on",i<0); break; }

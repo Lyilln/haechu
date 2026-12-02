@@ -13,14 +13,24 @@ function snSndToggle(){ ui.snMute=ui.snMute===false; document.querySelectorAll("
 ui.snVT=ui.snVT||{};
 let snVio=null;
 function snVidScan(){ const L=document.querySelectorAll("video.sn-vid:not([data-ob])"); if(!L.length) return;
-  if(!snVio&&"IntersectionObserver" in window) snVio=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting&&e.intersectionRatio>=(v.dataset.vurl?.3:.6)) snVidOn(v); else { if(!v.paused){ ui.snVT[v.dataset.vmid]=v.currentTime; v.pause(); } } }),{threshold:[0,.3,.6]});
+  if(!snVio&&"IntersectionObserver" in window) snVio=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting&&e.intersectionRatio>=(v.dataset.vurl?.3:.6)) snVidOn(v); else { if(!v.paused){ ui.snVT[v.dataset.vmid]=v.currentTime; v.pause(); } if(!e.isIntersecting&&v.getAttribute("src")&&!v.dataset.ld) snVidOff(v); } }),{threshold:[0,.3,.6],rootMargin:"150px 0px"});
   L.forEach(v=>{ v.dataset.ob="1"; v.muted=ui.snMute!==false; if(v.dataset.pmid) mediaSrc(v.dataset.pmid).then(u=>{ if(u&&!v.poster) v.poster=u; }); v.addEventListener("timeupdate",()=>{ ui.snVT[v.dataset.vmid]=v.currentTime; }); if(snVio) snVio.observe(v); else snVidOn(v); }); }
 async function snVidOn(v){ if(!v.isConnected||v.dataset.ld) return; if(!v.src){ v.dataset.ld="1"; v.closest(".sn-sl,.sn-rbg")?.classList.add("vload"); const u=v.dataset.vurl?await svVBlob(v.dataset.vurl):await mediaSrc(v.dataset.vmid);   /* 網址影片：跟一般貼文一樣先整支下載到手機再播，iPhone 才會自動播 */ delete v.dataset.ld; v.closest(".sn-sl,.sn-rbg")?.classList.remove("vload"); if(!u||!v.isConnected){ v.closest(".sn-sl,.sn-rbg")?.classList.add("gone"); return; } v.src=u; const t=ui.snVT[v.dataset.vmid]; if(t) try{ v.currentTime=t; }catch(e){} }
   v.muted=ui.snMute!==false||!!v.closest(".sn-post[data-mus]"); const p=v.play();   /* 有配音樂的貼文：影片一律靜音（跟 IG 一樣，聲音是那首歌），才不會把歌打斷 */ if(p&&p.catch) p.catch(er=>{ if(er&&er.name==="AbortError"){ v.addEventListener("canplay",()=>{ v.play().catch(()=>{}); },{once:true}); return; } v.muted=true; ui.snMute=true; v.play().catch(e2=>{ if(e2&&e2.name==="AbortError") return; snVidTap(v); }); }); }   /* 11/25 換來源時舊的 play 會被中斷（AbortError），不是播不了：不要秀 ▶ */
 /* 播不出來（省電模式擋自動播放、網路斷掉）：先秀第一格，加一顆 ▶ 讓人點 */
 function snVidTap(v){ const w=v.closest(".sn-sl,.sn-rbg,.sn-simg"); if(!w||w.querySelector(".sn-vtap")) return; try{ if(!v.currentTime) v.currentTime=.1; }catch(e){} const b=document.createElement("button"); b.className="sn-vtap"; b.setAttribute("aria-label","播放"); b.innerHTML="▶"; b.onclick=ev=>{ ev.stopPropagation(); b.remove(); v.muted=ui.snMute!==false; v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); }); }; w.appendChild(b); }
 document.addEventListener("error",e=>{ const v=e.target; if(!(v instanceof HTMLVideoElement)||!v.classList.contains("sn-vid")||!v.src) return; if(!v.dataset.rt){ v.dataset.rt="1"; const t=v.currentTime; setTimeout(()=>{ try{ v.load(); if(t) v.currentTime=t; }catch(_){} snVidOn(v); },800); } else snVidTap(v); },true);
-new MutationObserver(()=>{ cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(snVidScan); }).observe(document.documentElement,{childList:true,subtree:true});
+/* 12/3 iPhone 一直「重複發生問題」（記憶體爆掉被重開）：
+   ① 滑出畫面的影片把影片放掉（只留封面），滑回來再接上（網址有存，很快）
+   ② 畫面重畫後被拿掉的影片馬上放掉，不要等系統回收（舊的會一直佔著解碼器）
+   ③ 動態一次只畫 15 則，滑到底再接下一批 */
+function snVidOff(v){ try{ if(v.currentTime) ui.snVT[v.dataset.vmid]=v.currentTime; v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
+const snGoneV=new Set();
+function snMoreScan(){ document.querySelectorAll(".sn-fmore:not([data-ob])").forEach(el=>{ el.dataset.ob="1"; if(!("IntersectionObserver" in window)){ snMore(el); return; } const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); snMore(el); } },{rootMargin:"900px 0px"}); io.observe(el); }); }
+function snMore(el){ if(!el.isConnected) return; const L=ui.snFeedIt||[], n=+el.dataset.n||0, d=snDB(), N=n+15; ui.snFN=Math.max(ui.snFN||15,N);
+  el.insertAdjacentHTML("beforebegin",L.slice(n,N).map(x=>{ try{ return snPostCard(d,x.p,x.by); }catch(e){ return ""; } }).join("")); if(N<L.length){ el.dataset.n=N; delete el.dataset.ob; snMoreScan(); } else el.remove(); }
+new MutationObserver(R=>{ R.forEach(r=>r.removedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.tagName==="VIDEO") snGoneV.add(n); else if(n.getElementsByTagName) for(const v of n.getElementsByTagName("video")) snGoneV.add(v); }));
+  cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(()=>{ snVidScan(); snMoreScan(); snGoneV.forEach(v=>{ if(!v.isConnected&&v.getAttribute("src")){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }); snGoneV.clear(); }); }).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) document.querySelectorAll("video.sn-vid").forEach(v=>v.pause()); });
 /* 11/25 影片之後自己播起來了（讀好、重試成功）：把先前秀的 ▶ 拿掉 */
 document.addEventListener("playing",e=>{ const v=e.target; if(!(v instanceof HTMLVideoElement)) return; const w=v.closest(".sn-sl,.sn-rbg,.sn-simg"); const b=w&&w.querySelector(".sn-vtap"); if(b) b.remove(); },true);
@@ -149,7 +159,7 @@ document.addEventListener("pointerdown",e=>{ const pg=e.target.closest(".sn-prog
     const W=box.offsetWidth, x=Math.max(8,Math.min(pg.offsetWidth-W-8,u*pg.offsetWidth-W/2)); box.style.left=x+"px"; box.querySelector("b").textContent=snMSS(u*v.duration)+" / "+snMSS(v.duration);
     if(!raf) raf=requestAnimationFrame(()=>{ raf=0; try{ if(pv.readyState) pv.currentTime=u*v.duration; }catch(x){} }); };
   seek(e); const up=()=>{ window.removeEventListener("pointermove",seek); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up);
-    try{ v.currentTime=u*v.duration; if(v.paused) v.play().catch(()=>{}); }catch(x){} pg.classList.remove("drag"); sec.classList.remove("scrub"); box.remove(); };
+    try{ v.currentTime=u*v.duration; if(v.paused) v.play().catch(()=>{}); }catch(x){} pg.classList.remove("drag"); sec.classList.remove("scrub"); try{ pv.pause(); pv.removeAttribute("src"); pv.load(); }catch(x){} box.remove(); };
   window.addEventListener("pointermove",seek); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); },true);
 
 
