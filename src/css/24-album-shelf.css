@@ -54,3 +54,9 @@
 .jcs.dk-keep-jc.on-wall{position:absolute;left:0;right:0;margin:0;padding:0 16px;background:none;z-index:2}
 .dk-keep-jc .jcw-tip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:2;margin:0;text-align:center;font-size:12px;letter-spacing:.18em;color:rgba(255,255,255,.85)}
 .dk-keep-jc .jcw-empty{position:absolute;left:24px;right:24px;top:42%;z-index:2;margin:0;text-align:center;font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:6px}.dk-keep-jc .jcw-empty small{font-size:12.5px;font-weight:500;color:rgba(42,34,40,.6)}
+/* 12/2 宣傳排程：每一則可以自訂時間 */
+.dbx-pl li{align-items:center}.dbx-pl time{position:relative;display:flex;flex-direction:column;gap:2px;width:172px!important;flex:none}
+.dbx-at{font:inherit;font-size:12.5px;color:inherit;background:transparent;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:8px;padding:4px 6px;width:168px;box-sizing:border-box}
+.dbx-pl time em{font-style:normal;font-size:11px;opacity:.7}
+.dbx-pl li.own .dbx-at{border-color:var(--violet);color:var(--violet)}
+.dbx-atx{display:block;margin-top:3px;border:0;background:none;padding:0;font-size:11px;color:var(--violet);text-decoration:underline}
