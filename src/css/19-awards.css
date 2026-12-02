@@ -101,11 +101,12 @@
 .aw-sp b{font-size:14px;flex:none}
 .aw-sp small{flex:1;min-width:0;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aw-sp i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2);flex:none}
-.aw-stg{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.aw-stg button{flex:none;width:132px;border:2px solid transparent;border-radius:12px;padding:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
+.aw-stg{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.aw-stg button{flex:none;width:150px;border:2px solid transparent;border-radius:12px;padding:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
 .aw-stg button.on{border-color:var(--c1)}
 .aw-stg .yv-th{display:block;width:100%;aspect-ratio:16/9}
-.aw-stg b{display:block;padding:4px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-stg b{display:block;padding:6px 4px 2px;font-size:12px;line-height:1.4;font-weight:600;white-space:normal;word-break:break-word}
+.aw-sp+.aw-how{margin:18px 0 10px}
 .aw-jv{margin-top:10px}
 .aw-jv>b{font-size:13px}
 .aw-jv div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
