@@ -167,7 +167,12 @@ function svCenNewsFix(){ const s=svReal(); if(!s||svRehOn()||s.cenFix||!isAdminA
   if(!NW.some(n=>n&&n.pd&&/C 位/.test(n.title||""))&&(s.newsDone||{}).cen){ const N=id=>(svAll().find(t=>t.id===id)||{}).name||"", he=t=>s.g==="b"?t.replace(/她/g,"他"):t, c=N(s.grCen);
     S.set(K.news,[{id:"nwcen"+Date.now(),title:`主題曲 C 位是 ${c}！由練習生們投票選出`,body:he(`《PRODUCE DAY》主題曲的 C 位終於揭曉！由 A 班練習生之間投票選出的結果，${c} 獲得最多練習生的支持，將站在主題曲舞台的正中央。\n\nC 位一向被視為選秀節目裡最有份量的位置，不只代表實力受到肯定，也代表能得到最多的鏡頭。${c} 在得知結果後難掩激動，向其他練習生鞠躬道謝，表示「會用舞台來回報大家的信任」。\n\n不過，也有網友認為競爭非常激烈，幾位 A 班練習生的票數相當接近。站上 C 位之後，${c} 能否在接下來的排名中持續領先，國民製作人的選擇將是關鍵。`),img:"",gids:[],ts:(s.newsDone||{}).cen||Date.now(),pd:1},...NW].slice(0,200)); }
   S.set(SVS,{...svReal(),cenFix:1}); }
-function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svCenNewsFix(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
+/* 12/2 主題曲公布前投的組別現場票（不小心點到）全部清掉：管理員手機清雲端一次，每支手機清自己的投票紀錄 */
+function svTmRst(){ const s=svReal(); if(!s||svRehOn()||!isAdminAcct()||(s.tmRst||{}).r1gb) return; const P=`tm|${s.id}|r1|gb|`, t=Date.now();
+  mkEdit(SVLV,v=>{ const L={...(v||{})}; Object.keys(L).filter(k=>k.startsWith(P)).forEach(k=>delete L[k]); return {v:L}; }).then(()=>{ const r=svReal(); if(r) S.set(SVS,{...r,tmRst:{...(r.tmRst||{}),r1gb:t}}); }).catch(()=>{}); }
+function svTmRstMe(){ const s=svReal(); if(!s||!s.tmRst) return; const K=acK("daisuki_sv_lv"), M=S.get(K,{})||{}; let ch=0;
+  Object.entries(s.tmRst).forEach(([pk,ts])=>{ const k=s.id+pk.replace(/^r\d/,""); if(String(M[k]||"").startsWith("tm|")&&!(+M[k+"@"]>ts)){ delete M[k]; delete M[k+"@"]; ch=1; } }); if(ch) S.set(K,M); }
+function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svTmRst(); }catch(e){} try{ svCenNewsFix(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
 function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
@@ -308,7 +313,7 @@ function svVStages(s,ph,mk){ try{ if(!s||s.demo||s.ph==="recruit"||ph==="recruit
   svMsList(ph).filter(m=>(!mk||m.k===mk)&&m.k!=="lv"&&P0+m.d[0]*864e5<=now).forEach(m=>V.forEach(t=>{ const h=svHash(s.id+ph+m.k+t.id); out.push({id:"vs_"+ph+m.k+"_"+t.id,sid:s.id,ph,mk:m.k,tid:t.id,v:1,url:t.photo||"",kind:"i",ts:P0+m.d[0]*864e5+(h%600)*6e4,team:m.team?svTeam(s,ph,m.k,t.id):"",pos:m.pos?["Vocal","Dance","Rap"][h%3]:""}); }));
   svVStages.c={k:key,v:out}; return out; }catch(e){ return []; } }
 const svLive=x=>(x.live||0)+(((S.get(SVLV,{})||{})[x.id])||0)+((ui.svDL||{})[x.id]||0);
-const svMyLv=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDLm||{}):(S.get(acK("daisuki_sv_lv"),{})||{}); };
+const svMyLv=()=>{ const s=svSeason(); try{ if(s&&!s.demo) svTmRstMe(); }catch(e){} return s&&s.demo?(ui.svDLm||{}):(S.get(acK("daisuki_sv_lv"),{})||{}); };
 /* 現場票前三名的加分票（這一輪每個任務各算一次） */
 /* 11/25 舞台加分：現場票前三名拿「真人平均票數」的 30%／20%／10%（票少加少、票多加多）；等這個任務的現場票截止才加進排名 */
 const SV_BENR=[.3,.2,.1];
@@ -870,9 +875,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
         S.set(SVNP,M); rr(); toast(`已放好 ${k} 張`); }; pickClick(inp); return; }
     case "svMk": { ui.svMk=t.dataset.v; rr(); return; }
     case "svStage": { svStageView(t.dataset.v); return; }
-    case "svTmVote": { if(!s||!svVoting()||meBlocked()) return; if(svTrainee(s)){ toast("參賽的練習生不能投現場票"); return; } const m=svMsNow(s); if(!m||!m.fc) return; const k=s.id+m.k, id=svTmId(s,s.ph,m.k,t.dataset.v);
+    case "svTmVote": { if(!s||!svVoting()||meBlocked()) return; if(svTrainee(s)){ toast("參賽的練習生不能投現場票"); return; } const m=svMsNow(s); if(!m||!m.fc) return; if(!s.demo&&!svSong(s,s.ph,m.k)){ toast("主題曲公布後才能投"); return; } const k=s.id+m.k, id=svTmId(s,s.ph,m.k,t.dataset.v);
       if(s.demo){ ui.svDLm={...(ui.svDLm||{}),[k]:id}; ui.svDL={...(ui.svDL||{}),[id]:((ui.svDL||{})[id]||0)+1}; rr(); toast("投了！"); return; }
-      const M=S.get(acK("daisuki_sv_lv"),{})||{}; if(M[k]){ toast("這個任務已經投過現場票了"); return; } M[k]=id; S.set(acK("daisuki_sv_lv"),M); mkEdit(SVLV,v=>{ const L={...(v||{})}; L[id]=(L[id]||0)+1; return {v:L}; }).catch(()=>{}); rr(); toast("投了！"); return; }
+      const M=S.get(acK("daisuki_sv_lv"),{})||{}; if(M[k]){ toast("這個任務已經投過現場票了"); return; } M[k]=id; M[k+"@"]=Date.now(); S.set(acK("daisuki_sv_lv"),M); mkEdit(SVLV,v=>{ const L={...(v||{})}; L[id]=(L[id]||0)+1; return {v:L}; }).catch(()=>{}); rr(); toast("投了！"); return; }
     case "svSong": { if(!isAdminAcct()||!s) return; const A=svFcAdm(s), key=A.ph+A.m.k, cur=svSong(s,A.ph,A.m.k), nm=(prompt(`「${A.m.t}」的主題曲歌名`,cur&&cur.name||"")||"").trim(); if(!nm) return; S.set(SVS,{...svReal(),song:{...(svReal().song||{}),[key]:{name:nm}}}); rr(); toast("主題曲設好了"); return; }
     case "svFcSave": { if(!isAdminAcct()||!s) return; const A=svFcAdm(s), key=A.ph+A.m.k, v=id=>String((document.getElementById(id)||{}).value||"").trim(), nm=v("svFcSong"), a=v("svFcA"), b=v("svFcB"), R=svReal(), song={...(R.song||{})}, tn={...(R.tn||{})};
       if(nm) song[key]={name:nm,...(v("svFcArt")?{art:v("svFcArt")}:{})}; else delete song[key]; if(a||b) tn[key]={...(a?{"A 組":a}:{}),...(b?{"B 組":b}:{})}; else delete tn[key]; S.set(SVS,{...R,song,tn}); rr(); toast("存好了"); return; }
