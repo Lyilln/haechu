@@ -8,7 +8,7 @@
    ========================================================= */
 const VS_KEY="daisuki_varshow";
 const VSHOW={
-  nolto:{name:"驚人的星期六",ko:"놀라운 토요일",seg:"받아쓰기",tip:"聽歌寫歌詞",g:3},
+  nolto:{name:"驚人的星期六",ko:"놀라운 토요일",seg:"마피아",tip:"抓臥底",g:3},
   knowing:{name:"認識的哥哥",ko:"아는 형님",seg:"나를 맞혀봐",tip:"猜猜我是誰",g:1},
   rm:{name:"Running Man",ko:"런닝맨",seg:"이름표 떼기",tip:"撕名牌",g:5},
   onetwo:{name:"兩天一夜",ko:"1박 2일",seg:"복불복",tip:"晚餐・爬梯子・翻牌",g:2,retro:1}};
@@ -20,7 +20,7 @@ const vsAll=()=>(S.get(VS_KEY,[])||[]).filter(e=>e&&e.id&&VSHOW[e.show]).concat(
 const vsHusMid=()=>Object.keys(MEMBERS).find(k=>String(MEMBERS[k].name).toUpperCase()==="HUSSEY")||"";
 const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return String(s.email||"").toLowerCase()==="test"&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
 function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
-  ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",nolto:{audio:"",lyric:"我們一起走過的夜晚 星星都在發光",plays:3},a:{},bets:{},cm:[]},
+  ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",maf:mafNew("demo_nolto",mids),a:{},bets:{},cm:[]},
     {id:"demo_knowing",show:"knowing",title:"示範",mids,ts:now-1,end,st:"on",a:o[0]?{[o[0]]:{q:"我最喜歡的食物是什麼？",ans:"炸雞"}}:{},bets:{},cm:[]},
     {id:"demo_rm",show:"rm",title:"示範",mids,ts:now-2,end,st:"on",a:{},bets:{},cm:[],rm:{round:1,alive:mids.slice(),mv:{},log:[],out:[]}},
     {id:"demo_onetwo",show:"onetwo",title:"示範",mids,ts:now-3,end,st:"on",a:{},bets:{},cm:[],ob:obNew("demo_onetwo",mids,"")}]; return ui.vsDemo; }
@@ -35,7 +35,7 @@ function vsSim(a,b){ a=vsNorm(a); b=vsNorm(b); if(!a||!b) return 0; if(a===b) re
 const vsOk=(g,ans)=>{ const a=vsNorm(g), b=vsNorm(ans); return !!a&&!!b&&(a===b||(b.length>=2&&a.includes(b))||vsSim(a,b)>=.8); };
 
 /* ===== 進度、結果 ===== */
-function vsNeed(ep,mid){ if(ep.st!=="on"||!ep.mids.includes(mid)) return false; if(ep.show==="onetwo") return obNeed(ep,mid); const a=(ep.a||{})[mid]||{};
+function vsNeed(ep,mid){ if(ep.st!=="on"||!ep.mids.includes(mid)) return false; if(ep.show==="onetwo") return obNeed(ep,mid); if(ep.maf) return mafNeed(ep,mid); const a=(ep.a||{})[mid]||{};
   if(ep.show==="nolto") return !a.txt;
   if(ep.show==="knowing") return !a.q||ep.mids.some(o=>o!==mid&&((ep.a||{})[o]||{}).q&&!((a.g||{})[o]));
   if(ep.show==="rm") return (ep.rm.alive||[]).includes(mid)&&!((ep.rm.mv||{})[ep.rm.round]||{})[mid];
@@ -46,14 +46,14 @@ function vsScores(ep){ const S2={}, A=ep.a||{}; ep.mids.forEach(m=>S2[m]=0);
   if(ep.show==="rm"){ const out=ep.rm.out||[]; ep.mids.forEach(m=>{ const o=out.find(x=>x.mid===m); S2[m]=o?o.r:999; }); }
   return S2; }
 function vsRank(ep){ const sc=vsScores(ep); return ep.mids.slice().sort((a,b)=>sc[b]-sc[a]); }
-function vsFinish(ep){ if(ep.st!=="on") return ep; if(ep.show==="onetwo"){ obAdvance(ep,true); return obFinish(ep); } const sc=vsScores(ep), rk=vsRank(ep), top=sc[rk[0]];
+function vsFinish(ep){ if(ep.st!=="on") return ep; if(ep.maf) return mafFinish(ep); if(ep.show==="onetwo"){ obAdvance(ep,true); return obFinish(ep); } const sc=vsScores(ep), rk=vsRank(ep), top=sc[rk[0]];
   let win=rk.filter(m=>sc[m]===top); if(ep.show==="rm"&&(ep.rm.alive||[]).length) win=ep.rm.alive.slice();
   if(ep.show!=="rm"&&!top) win=[];
   const last=rk[rk.length-1], pun=VS_PUN[strHash(ep.id+last)%VS_PUN.length];
   ep.st="done"; ep.res={rank:rk,win,sc,pun:{mid:last,t:pun},at:Date.now()}; return ep; }
 /* 時間到、或大家都做完了 → 收工（誰的手機先看到誰收，結果每台算出來都一樣） */
 function vsCheck(ep){ if(!ep||ep.st!=="on") return ep; let fin=Date.now()>=ep.end;
-  if(ep.show==="nolto") fin=fin||ep.mids.every(m=>((ep.a||{})[m]||{}).txt);
+  if(ep.maf) fin=fin||mafAllVoted(ep); else if(ep.show==="nolto") fin=fin||ep.mids.every(m=>((ep.a||{})[m]||{}).txt);
   if(ep.show==="knowing") fin=fin||ep.mids.every(m=>!vsNeed(ep,m));
   if(ep.show==="onetwo"){ if(!fin&&(obAdvance(ep,false)|obTimeUp(ep))) vsPut(ep); fin=fin||ep.ob.r>3; }
   if(ep.show==="rm"){ if(!ep.rm.rt){ ep.rm.rt=ep.ts>1e12?ep.ts:Date.now(); } if(!String(ep.id).startsWith("demo_")&&(ep.rm.alive||[]).length>1&&Date.now()>=ep.rm.rt+RM_ROUND){ vsRmResolve(ep,true); vsPut(ep); }
@@ -76,9 +76,9 @@ const RM_ROUND=12*36e5;   // 每回合 12 小時
 const rmLeft=r=>Math.max(0,(r.rt||0)+RM_ROUND-Date.now());
 
 /* ===== 押積分（粉絲） ===== */
-function vsBet(id,mid,n){ const ep=vsGet(id); if(!ep||ep.st!=="on") return; const me=myEmail(); if(!me) return; if((ep.bets||{})[me]){ toast("這集你已經押過了"); return; }
+function vsBet(id,mid,n){ const ep=vsGet(id); if(!ep||ep.st!=="on") return; if(vsIsCast(ep)){ toast("來賓不能押自己這集"); return; } if(ep.maf&&mafStage(ep)==="hint") return; const me=myEmail(); if(!me) return; if((ep.bets||{})[me]){ toast("這集你已經押過了"); return; }
   if(points()<n){ toast("積分不夠，先補充積分吧"); return; }
-  ask(`押 ${fmt(n)} 積分猜 ${vsName(mid)} 會贏？猜中的人平分全部的積分。`,()=>{ const e=vsGet(id); if(!e||e.st!=="on") return; S.set(K.points,points()-n); (e.bets=e.bets||{})[me]={mid,n,ts:Date.now(),name:ME.name}; vsPut(e); render(); toast("押好了，等結果吧！"); },{ok:"押下去",danger:false}); }
+  ask(ep.maf?`押 ${fmt(n)} 積分猜 ${vsName(mid)} 是臥底？猜中的人平分全部的積分。`:`押 ${fmt(n)} 積分猜 ${vsName(mid)} 會贏？猜中的人平分全部的積分。`,()=>{ const e=vsGet(id); if(!e||e.st!=="on") return; S.set(K.points,points()-n); (e.bets=e.bets||{})[me]={mid,n,ts:Date.now(),name:ME.name}; vsPut(e); render(); toast("押好了，等結果吧！"); },{ok:"押下去",danger:false}); }
 /* 結算：管理員的手機發積分（每筆有固定編號，不會重複發） */
 function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0, dirty=false;
   vsAll().forEach(ep0=>{ if(String(ep0.id).startsWith("demo_")) return; const ep=vsCheck(ep0); if(ep.st!=="done"||ep.paid) return; const res=ep.res||{}, win=res.betWin||res.win||[], B=Object.entries(ep.bets||{}), pool=B.reduce((s,[,b])=>s+b.n,0), wp=B.filter(([,b])=>win.includes(b.mid)).reduce((s,[,b])=>s+b.n,0);
@@ -88,7 +88,7 @@ function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==n
     /* 押注池抽 5%，管理員們平分當薪水 */
     { const cut=Math.floor(pool*VS_CUT), ads=Object.keys(ACCOUNTS).filter(e=>ACCOUNTS[e]&&ACCOUNTS[e].role==="admin"); if(cut>0&&ads.length){ const each=Math.floor(cut/ads.length); ads.forEach(e=>{ const id=`vsh_${ep.id}_${e}`; if(!have.has(id)&&each>0){ L.push({id,to:e,n:each,why:`${VSHOW[ep.show].name}・押注抽成（管理員薪水）`,by:"auto",ts:Date.now()}); have.add(id); add++; } }); } }
     ep.mids.forEach(m=>{ const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return; const id=`vsa_${ep.id}_${m}`; if(have.has(id)) return; const w=win.includes(m);
-      L.push({id,to:em,n:w?600:100,why:`${VSHOW[ep.show].name}・${w?"冠軍（含出演費）":"出演費"}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📺 ${artName(m,"feed")} 出演《${VSHOW[ep.show].name}》${w?"，拿下冠軍！":""}`,"","vs:"+id); });
+      L.push({id,to:em,n:w?(ep.maf&&!res.caught?1600:600):100,why:`${VSHOW[ep.show].name}・${w?(ep.maf?(res.caught?"抓到臥底（含出演費）":"臥底獨吞（含出演費）"):"冠軍（含出演費）"):"出演費"}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📺 ${artName(m,"feed")} 出演《${VSHOW[ep.show].name}》${w?"，拿下冠軍！":""}`,"","vs:"+id); });
     ep.paid=Date.now(); vsPut(ep); dirty=true; });
   if(add) S.set(K.ptGrants,L.slice(-2000)); }catch(e){} }
 setInterval(vsPayAll,60e3); setTimeout(vsPayAll,12e3);
@@ -99,7 +99,7 @@ function vsCard(ep,base,mid){ const S0=VSHOW[ep.show], need=mid&&vsNeed(ep,mid);
   return `<button class="vs-card" data-a="uniGo" data-v="${base}&id=${ep.id}" style="--vg:${grad(S0.g)}"><span class="vs-logo"><b>${esc(S0.name)}</b><small>${esc(S0.ko)}</small></span>
     <span class="vs-ci"><b>${esc(ep.title)}</b><small>${esc(S0.seg)}・${esc(S0.tip)}</small><span class="vs-avs">${ep.mids.map(m=>vsAv(m,26)).join("")}</span></span>
     <em class="vs-st ${ep.st==="on"?"on":""}">${need?"輪到你":ep.st==="on"?`錄影中・${vsLeft(ep.end)}`:"已播出"}</em></button>`; }
-const VS_IC={nolto:"🎤",knowing:"❓",rm:"🏃",onetwo:"🍚"}, VS_CAP={nolto:"🎧 這句到底在唱什麼？！",knowing:"🤔 你真的認識我嗎？",rm:"🏃 名牌保住了嗎？！",onetwo:"🍚 今晚誰睡帳篷？"};
+const VS_IC={nolto:"🎤",knowing:"❓",rm:"🏃",onetwo:"🍚"}, VS_CAP={nolto:"🕵 臥底就在我們之中？！",knowing:"🤔 你真的認識我嗎？",rm:"🏃 名牌保住了嗎？！",onetwo:"🍚 今晚誰睡帳篷？"};
 const vsEpRow=(e,base,mid)=>{ const S0=VSHOW[e.show], need=mid&&vsNeed(e,mid), w=e.st!=="on"&&e.res&&e.res.win||[];
   return xvRow({av:VS_IC[e.show]||"🎬",sq:1,avStyle:`background:${grad(S0.g)}`,title:`${esc(S0.name)}・${esc(e.title)}`,sub:`${e.mids.map(vsName).map(esc).join("・")}${e.st!=="on"&&w.length?`<br>冠軍 ${w.map(vsName).map(esc).join("、")}`:""}`,right:need?xvChip("輪到你","w"):e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出"),attrs:`data-a="uniGo" data-v="${base}&id=${e.id}"`}); };
 /* 12/2 綜藝：每個節目一張主視覺海報（co/vs/），首頁是一排海報；點海報進那個節目最新的一集 */
@@ -122,14 +122,14 @@ function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps
 function vsHero(ep){ const S0=VSHOW[ep.show]; return `<section class="xv-hero p vs2-hero vsx-hero vsx-ep" style="--vsimg:url(co/vs/${ep.show}.webp)"><span class="xv-tag">${ep.st==="on"?`● 錄影中・${vsLeft(ep.end)}`:"已播出"}</span><small>${esc(S0.name)}・${esc(S0.ko)}</small><h2>${esc(ep.title)}</h2><p>${esc(S0.seg)}・${esc(S0.tip)}</p>
   <span class="vs2-cap vsx-cap">${esc(String(VS_CAP[ep.show]||"").replace(/^\S+\s/,""))}</span><div class="vs-cast">${ep.mids.map(m=>`<span>${vsAv(m,46)}<small>${esc(vsName(m))}</small></span>`).join("")}</div></section>`; }
 /* 押注結果：看已播出的集數時跳一次結算卡（每台手機每集一次） */
-function vsBetPop(ep){ try{ const me=myEmail(), my=(ep.bets||{})[me]; if(ep.st==="on"||!my||!ep.res) return; const k="hc_vs_seen", seen=JSON.parse(localStorage.getItem(k)||"{}"); if(seen[ep.id]) return; seen[ep.id]=1; localStorage.setItem(k,JSON.stringify(seen));
+function vsBetPop(ep){ try{ const me=myEmail(), my=(ep.bets||{})[me]; if(ep.st==="on"||!my||!ep.res||ep.maf) return; const k="hc_vs_seen", seen=JSON.parse(localStorage.getItem(k)||"{}"); if(seen[ep.id]) return; seen[ep.id]=1; localStorage.setItem(k,JSON.stringify(seen));
   const win=(ep.res.betWin||ep.res.win||[]).includes(my.mid), B=Object.values(ep.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), wp=B.filter(b=>(ep.res.betWin||ep.res.win||[]).includes(b.mid)).reduce((a,b)=>a+b.n,0), back=win&&wp?Math.floor(pool*(1-VS_CUT)*my.n/wp):0, S0=VSHOW[ep.show];
   setTimeout(()=>xvResult({tone:"p",small:`${S0.name} ${ep.title}・冠軍 ${(ep.res.win||[]).map(vsName).join("、")}`,title:win?"你押中了！":"這次沒猜中",big:win?`+${fmt(Math.max(0,back-my.n))}`:`−${fmt(my.n)}`,chips:[`押 ${fmt(my.n)} 在 ${vsName(my.mid)}`,...(win?[`拿回 ${fmt(back)}`]:[])],share:win?`data-a="vsShare" data-id="${ep.id}"`:""}),400); }catch(e){} }
-function vsResult(ep){ if(ep.st!=="done"||!ep.res) return ""; if(ep.show==="onetwo") return obResult(ep); const r=ep.res, unit=ep.show==="nolto"?"%":ep.show==="knowing"?" 題":"";
+function vsResult(ep){ if(ep.st!=="done"||!ep.res||ep.maf) return ""; if(ep.show==="onetwo") return obResult(ep); const r=ep.res, unit=ep.show==="nolto"?"%":ep.show==="knowing"?" 題":"";
   return `<section class="card vs-res"><h3>結果</h3>${r.rank.map((m,i)=>`<div class="vs-rr ${r.win.includes(m)?"win":""}"><em>${r.win.includes(m)?"👑":i+1}</em>${vsAv(m,32)}<b>${esc(vsName(m))}</b><span>${ep.show==="rm"?(r.win.includes(m)?"存活":`第 ${r.sc[m]} 回合出局`):fmt(r.sc[m])+unit}</span></div>`).join("")}
     ${r.pun&&MEMBERS[r.pun.mid]?`<div class="vs-pun"><b>懲罰・${esc(vsName(r.pun.mid))}</b><p>${esc(r.pun.t)}</p></div>`:""}</section>`; }
 /* 各節目的內容：who＝自己是來賓的藝人 id（粉絲是空的） */
-function vsBody(ep,who){ const A=ep.a||{}, on=ep.st==="on", me=who&&ep.mids.includes(who)?who:null; if(ep.show==="onetwo") return obBody(ep,me);
+function vsBody(ep,who){ const A=ep.a||{}, on=ep.st==="on", me=who&&ep.mids.includes(who)?who:null; if(ep.show==="onetwo") return obBody(ep,me); if(ep.maf) return mafBody(ep,me);
   if(ep.show==="nolto"){ const mine=me&&A[me]||{}, left=(ep.nolto.plays||3)-(mine.plays||0);
     return `<section class="card vs-sec"><h3>받아쓰기</h3>
       ${me&&on?(mine.txt?`<p class="vs-wait">已交出答案，等其他人</p><div class="vs-ans"><p>${esc(mine.txt)}</p></div>`:`<button class="btn btn-main btn-block" data-a="vsPlay" data-id="${ep.id}" ${left>0?"":"disabled"}>▶ 播放這段歌（剩 ${Math.max(0,left)} 次）</button>
@@ -155,16 +155,18 @@ function vsBody(ep,who){ const A=ep.a||{}, on=ep.st==="on", me=who&&ep.mids.incl
 function vsBetHtml(ep){ const me=myEmail(), my=(ep.bets||{})[me], B=Object.values(ep.bets||{}), pool=B.reduce((s,b)=>s+b.n,0);
   if(ep.st!=="on") return my?`<section class="card vs-sec"><h3>你的預測</h3><p class="vs-wait">押 ${fmt(my.n)} 積分在 ${esc(vsName(my.mid))}・${(ep.res&&(ep.res.betWin||ep.res.win)||[]).includes(my.mid)?"猜中了！":"沒猜中"}</p></section>`:"";
   const d=ui.vsBet||{};
-  return `<section class="card vs-sec"><h3>${ep.show==="onetwo"?"猜誰睡帳篷":"猜誰會贏"}<small>獎金池 ${fmt(pool)}</small></h3>${my?`<p class="vs-wait">你押了 ${fmt(my.n)} 積分在 ${esc(vsName(my.mid))}</p>`:`
+  if(ep.maf&&mafStage(ep)==="hint") return `<section class="card vs-sec"><h3>押積分猜臥底</h3><p class="vs-wait">來賓都交出提示後就能押</p></section>`;
+  return `<section class="card vs-sec"><h3>${ep.maf?"押積分猜臥底":ep.show==="onetwo"?"猜誰睡帳篷":"猜誰會贏"}<small>獎金池 ${fmt(pool)}</small></h3>${my?`<p class="vs-wait">你押了 ${fmt(my.n)} 積分在 ${esc(vsName(my.mid))}</p>`:`
     <div class="vs-pick">${ep.mids.map(m=>`<button class="${d.mid===m?"on":""}" data-a="vsBetM" data-v="${m}">${vsAv(m,22)}${esc(vsName(m))}<small>${fmt(B.filter(b=>b.mid===m).reduce((s,b)=>s+b.n,0))}</small></button>`).join("")}</div>
     <div class="vs-pick amt">${VS_BETS.map(n=>`<button class="${d.n===n?"on":""}" data-a="vsBetN" data-v="${n}">${fmt(n)}</button>`).join("")}</div>
-    <button class="btn btn-main btn-block" data-a="vsBetGo" data-id="${ep.id}" ${d.mid&&d.n?"":"disabled"}>押積分（你有 ${fmt(points())}）</button>`}</section>`; }
+    <button class="btn btn-main btn-block" data-a="vsBetGo" data-id="${ep.id}" ${d.mid&&d.n?"":"disabled"}>${ep.maf&&d.mid&&d.n?`押 ${fmt(d.n)} 猜 ${esc(vsName(d.mid))} 是臥底`:`押積分（你有 ${fmt(points())}）`}</button>`}</section>`; }
 function vsCmHtml(ep){ const L=ep.cm||[], me=myEmail(), mm=(session()||{}).role==="artist"?(session()||{}).member:"";
   return `<section class="card vs-sec"><h3>留言<small>${fmt(L.length)}</small></h3><form class="vs-cf" id="vsCmForm" data-id="${ep.id}"><textarea rows="1" class="ag" id="vsCmIn" maxlength="200" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">發佈</button></form>
     ${L.slice().reverse().slice(0,80).map(c=>`<div class="vs-cm">${c.mid?vsAv(c.mid,28):`<span class="vs-av" style="--s:28px;background:${grad(strHash(c.by)%6)}">${esc((c.name||"?")[0])}</span>`}<p><b>${esc(c.mid?vsName(c.mid):c.name)}</b>${c.by===me||c.mid&&c.mid===mm?esc(c.text):trT("vs:"+c.id,c.text,"","span")}<small>${snsAgo(c.ts)}</small></p>${c.by===me||isAdminAcct()?`<button data-a="vsCmDel" data-id="${ep.id}" data-v="${c.id}" aria-label="刪除">×</button>`:""}</div>`).join("")}</section>`; }
-function viewShowFan(id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsBetPop(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBetHtml(ep)}${vsBody(ep,null)}${vsCmHtml(ep)}</main>`; }
+function viewShowFan(id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${cast?"":vsCmHtml(ep)}</main>`; }
   const f=followed(); return vsListHtml("#/fan/core?p=show",null,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
-function viewShowArtist(mid,id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsCmHtml(ep)}</main>`; }
+function viewShowArtist(mid,id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
+function vsCastNote(){ return `<p class="maf-note">你是這集的來賓：錄影結束後才看得到粉絲的猜測和留言</p>`; }
   const E=vsAll().map(vsCheck), mine=E.filter(e=>e.mids.includes(mid)), other=E.filter(e=>!e.mids.includes(mid));
   return vsListHtml("#/artist?tab=foc&p=show",mid,[...mine,...other].sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts)); }
 const vsArtTodo=mid=>vsAll().some(e=>vsNeed(vsCheck(e),mid));
@@ -189,7 +191,7 @@ function vsAdminHtml(){ const d=ui.vsD||(ui.vsD={show:"nolto",mids:[],days:3,pla
     <div class="chips wrap">${AM.map(m=>`<button class="chip ${d.mids.includes(m)?"on":""}" data-a="vsDMid" data-v="${m}">${esc(vsName(m))}<small class="muted"> ${esc((groupOf(MEMBERS[m].group)||{}).name||"")}</small></button>`).join("")}</div>
     <label class="foc-lab">錄影時間</label><div class="chips">${[1,2,3,5,7].map(x=>`<button class="chip ${d.days===x?"on":""}" data-a="vsDDays" data-v="${x}">${x} 天</button>`).join("")}</div>
     ${d.show==="onetwo"?`<label class="foc-lab">PD 的開場台詞</label><label class="field"><input id="vsDPd" value="${esc(d.pd||"")}" placeholder="輸入文字"></label>`:""}
-    ${d.show==="nolto"?`<label class="foc-lab">題目音檔</label><label class="vs2-file">🎵<span id="vsAudN">${d.audN?esc(d.audN):"選一段歌（音檔或影片）"}</span><b>選擇</b><input type="file" accept="audio/*,video/*" id="vsAud"></label>
+    ${d.show==="nolto"?`<label class="foc-lab">詞（留空＝App 隨機出題）</label><div class="maf-adw"><label class="field"><input id="vsW1" value="${esc(d.w1||"")}" placeholder="大家的詞"></label><label class="field"><input id="vsW2" value="${esc(d.w2||"")}" placeholder="臥底的詞"></label></div><p class="muted" style="font-size:12px;margin:4px 0 0">臥底由 App 隨機抽，管理員也看不到是誰。</p>`:""}${false?`<label class="foc-lab">題目音檔</label><label class="vs2-file">🎵<span id="vsAudN">${d.audN?esc(d.audN):"選一段歌（音檔或影片）"}</span><b>選擇</b><input type="file" accept="audio/*,video/*" id="vsAud"></label>
       <label class="foc-lab">正確歌詞</label><textarea id="vsLyr" class="vs-ta" rows="4" placeholder="輸入文字">${esc(d.lyric||"")}</textarea>
       <label class="foc-lab">每人可以聽幾次</label><div class="chips">${[1,2,3,5].map(x=>`<button class="chip ${d.plays===x?"on":""}" data-a="vsDPlays" data-v="${x}">${x} 次</button>`).join("")}</div>`:""}
     <button class="btn btn-main btn-block" data-a="vsDGo">開錄（通知來賓）</button></section>
@@ -203,9 +205,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "vsDDays": ui.vsD.days=+t.dataset.v; vsKeepD(); rr(); break;
     case "vsDPlays": ui.vsD.plays=+t.dataset.v; vsKeepD(); rr(); break;
     case "vsDGo": { vsKeepD(); const d=ui.vsD; if(d.mids.length<2){ toast("至少要 2 位來賓"); break; }
-      if(d.show==="nolto"&&(!d.aud||!(d.lyric||"").trim())){ toast("要放題目音檔和正確歌詞"); break; }
       const id="vs"+Date.now().toString(36), ep={id,show:d.show,title:(d.title||"").trim()||"EP",mids:d.mids.slice(),ts:Date.now(),end:Date.now()+d.days*864e5,st:"on",a:{},bets:{},cm:[]};
-      if(d.show==="nolto") ep.nolto={audio:d.aud,lyric:d.lyric.trim(),plays:d.plays};
+      if(d.show==="nolto"){ const w1=((document.getElementById("vsW1")||{}).value||"").trim(), w2=((document.getElementById("vsW2")||{}).value||"").trim(); if(!!w1!==!!w2){ toast("兩個詞都要寫，或都留空"); break; } ep.maf=mafNew(id,ep.mids,w1&&w2?[w1,w2]:null); if(w1&&w2) ep.maf.pair=[w1,w2]; }
       if(d.show==="rm") ep.rm={round:1,alive:d.mids.slice(),mv:{},log:[],out:[]};
       if(d.show==="onetwo") ep.ob=obNew(id,d.mids,(d.pd||"").trim());
       vsPut(ep);

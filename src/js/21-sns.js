@@ -125,7 +125,8 @@ const snTagsOf=p=>((p.cap||"").match(/[#＃][^\s#＃@.,，。!！?？]{1,30}/g)|
 /* 沒有頭貼：跟 IG 一樣用灰色人形，不再用漸層＋字母 */
 const SN_DFAV='<svg class="sn-dfav" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="15.6" r="7.4"/><path d="M4.8 38.5c1.6-8.6 7.7-13.2 15.2-13.2s13.6 4.6 15.2 13.2z"/></svg>';
 const snAv=(u,sz=32,ring=false,seen=false,cf=false)=>{ if(!u) return ""; const im=u.av?`<span class="av-img av-bgi" style="background-image:url('${u.av}')"></span>`:"", has=!!im;
-  return `<span class="sn-av ${ring?"ring":""} ${seen?"seen":""} ${ring&&cf&&!seen?"cf":""}" style="--s:${sz}px">${has?`<i class="dflt">${SN_DFAV}${im}</i>`:`<i class="dflt">${SN_DFAV}</i>`}</span>`; };
+  const fx=u.mid&&sz>=28&&typeof vsFx==="function"?vsFx(u.mid):null;   /* 12/2 綜藝的金冠／懲罰雞冠（3 天） */
+  return `<span class="sn-av ${ring?"ring":""} ${seen?"seen":""} ${ring&&cf&&!seen?"cf":""} ${fx?"vfx-av fx-"+fx.k:""}" style="--s:${sz}px">${has?`<i class="dflt">${SN_DFAV}${im}</i>`:`<i class="dflt">${SN_DFAV}</i>`}${fx?vsFxHtml(fx,sz>=64):""}</span>`; };
 const snPic=(seed,g,cls="")=>`<span class="sn-pic ${cls}" style="background:${grad((g||0)+(strHash(String(seed))%5))}"></span>`;
 const snIsVid=p=>!!(p&&p.media&&p.media.some(m=>m.type==="video"));
 /* 照片／影片比例跟 IG 一樣：照第一張的原比例，最寬 1.91:1、最高 4:5（MV 這種 16:9 不會被裁成直的） */
