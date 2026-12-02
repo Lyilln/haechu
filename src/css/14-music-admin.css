@@ -907,3 +907,4 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .svfc-song b{display:block;font-size:14px}.svfc-song small{font-size:11.5px;color:#a07d8d}
 .svfc-mm{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.svfc-mm span{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f3e9ee;color:#9a7b88}.svfc-mm span.ok{background:#e3f6ea;color:#2a8f55}.svfc-mm span.ok::after{content:" 已交"}
 .svfc-ini{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:34px;color:#fff;background:linear-gradient(160deg,#ffb3d1,#ff7fb2)}.svfc-st .svfc-ini{position:static;font-size:13px}
+.svfc-mi{flex:none;width:36px;height:36px;border-radius:50%;background:#FF4F9A;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
