@@ -49,29 +49,48 @@ function mafBody(ep,me){ const st=mafStage(ep), M=ep.maf, n=ep.mids.filter(m=>M.
   return `<section class="card vs-sec maf"><h3>${ep.mids.length} 個人的提示<small>看不到他們拿到的詞</small></h3><div class="maf-g">${ep.mids.map(m=>mafCard(ep,m,{})).join("")}</div></section>`; }
 
 /* ===== 播出 ===== */
+/* 12/2 播出＝可以重播的影片：暫停、拖進度條、看當時的留言（跟直播重播一樣） */
+const VSP_ICON={play:`<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>`,pause:`<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>`,again:`<svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const vspT=ms=>{ const s=Math.max(0,Math.round(ms/1000)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+/* html：各場景；evs：[[毫秒, (W,ff)=>{}]]（ff＝拖進度時快轉，不跑動畫和彩紙）；cm：這集的留言（平均分在影片裡飄過） */
+function vsPlayer(o){ const P={pos:0,on:true,T:[],raf:0,t0:0}, dur=o.dur, cm=(o.cm||[]).slice(-40);
+  const cmEv=cm.map((c,i)=>[Math.round((i+1)*dur/(cm.length+1)),c]);
+  const ui=()=>`<div class="vsp-ui"><button class="vsp-pp" data-a="vspPP" aria-label="播放／暫停">${VSP_ICON.pause}</button><span class="vsp-tm">0:00</span><input class="vsp-bar" type="range" min="0" max="${dur}" step="100" value="0" aria-label="進度"><span class="vsp-tm">${vspT(dur)}</span></div>`;
+  const build=()=>{ setLayer(`<div class="vsa dk-keep-pop ${o.cls||""}" style="--vsimg:url(${o.img})"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>${o.html}<div class="vsp-dm"></div>${ui()}</div>`);
+    P.W=layer.querySelector(".vsa"); P.W._P=P; P.bar=P.W.querySelector(".vsp-bar"); P.tm=P.W.querySelector(".vsp-tm"); P.pp=P.W.querySelector(".vsp-pp"); P.dm=P.W.querySelector(".vsp-dm");
+    P.bar.addEventListener("input",()=>{ P.drag=1; P.tm.textContent=vspT(+P.bar.value); }); P.bar.addEventListener("change",()=>{ P.drag=0; seek(+P.bar.value); }); };
+  const stop=()=>{ P.T.forEach(clearTimeout); P.T=[]; cancelAnimationFrame(P.raf); };
+  const dm=(c,ff)=>{ if(ff||!P.dm) return; const e=document.createElement("span"); e.textContent=`${c.mid?vsName(c.mid):c.name||""}：${c.text}`; e.style.top=(57+Math.random()*8)+"%"; P.dm.appendChild(e); setTimeout(()=>e.remove(),7000); };
+  const tick=()=>{ P.pos=Math.min(dur,Date.now()-P.t0); if(!P.drag){ P.bar.value=P.pos; P.tm.textContent=vspT(P.pos); P.bar.style.setProperty("--p",P.pos/dur*100+"%"); } if(P.pos>=dur){ P.on=false; P.pp.innerHTML=VSP_ICON.again; return; } P.raf=requestAnimationFrame(tick); };
+  const play=()=>{ stop(); P.on=true; P.W.classList.remove("pz"); P.pp.innerHTML=VSP_ICON.pause; P.t0=Date.now()-P.pos; o.evs.forEach(([t,f])=>{ if(t>P.pos) P.T.push(setTimeout(()=>{ if(P.W.isConnected) f(P.W,false); },t-P.pos)); }); cmEv.forEach(([t,c])=>{ if(t>P.pos) P.T.push(setTimeout(()=>dm(c,false),t-P.pos)); }); P.raf=requestAnimationFrame(tick); };
+  const pause=()=>{ stop(); P.W.classList.add("pz"); P.on=false; P.pos=Math.min(dur,Date.now()-P.t0); P.pp.innerHTML=VSP_ICON.play; };
+  const seek=x=>{ stop(); P.pos=Math.max(0,Math.min(dur,x)); const was=P.on||P.pos<dur; build(); P.W.classList.add("ff"); o.evs.forEach(([t,f])=>{ if(t<=P.pos) f(P.W,true); }); void P.W.offsetWidth; requestAnimationFrame(()=>P.W&&P.W.classList.remove("ff")); P.bar.value=P.pos; P.tm.textContent=vspT(P.pos); P.bar.style.setProperty("--p",P.pos/dur*100+"%"); if(was) play(); else { P.on=false; P.pp.innerHTML=VSP_ICON.play; } };
+  P.toggle=()=>{ if(P.pos>=dur) seek(0); else if(P.on) pause(); else play(); }; P.stop=stop;
+  build(); o.evs.filter(e=>e[0]===0).forEach(([,f])=>f(P.W,false)); play(); return P; }
+const vsAirOk=ep=>!!(ep&&ep.st==="done"&&ep.res&&(ep.maf||ep.rd||ep.ob2));
+const vsAirDur=ep=>ep.maf?4200+ep.mids.length*700+900+9500:0;
 function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(ep&&ep.ob2&&ep.st==="done") return ob2Air(ep); if(!ep||!ep.maf||ep.st!=="done") return; const M=ep.maf, r=ep.res||{}, my=(ep.bets||{})[myEmail()], P=s=>`<div class="vsa-sc">${s}</div>`, hit=my&&my.mid===M.spy;
   const B=Object.values(ep.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), wp=B.filter(b=>b.mid===M.spy).reduce((a,b)=>a+b.n,0), back=hit&&wp?Math.floor(pool*(1-VS_CUT)*my.n/wp):0;
   const fan=ep.mids.map(m=>[m,B.filter(b=>b.mid===m).reduce((a,b)=>a+b.n,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
   const cards=ep.mids.map((m,i)=>`<div class="vsa-pc" data-i="${i}"><span class="nm">${esc(vsName(m))}</span><div class="bk">? ? ?</div><div class="fr">${vsAv(m,36)}<b class="h">「${esc(M.hint[m]||"……")}」</b><b class="w">${esc(mafWord(ep,m))}</b><em>${(r.sc||{})[m]||0} 票</em></div><i class="stp">마피아!</i></div>`).join("");
-  setLayer(`<div class="vsa dk-keep-pop" style="--vsimg:url(co/vs/nolto.webp)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
-    ${P(`<span class="vsa-cap">마피아 특집！</span><div class="vsa-t"><small>${esc(VSHOW[ep.show].name)}・${esc(ep.title)}</small><h1>臥底就在我們之中？！</h1><p>${ep.mids.map(vsName).map(esc).join("・")}</p></div>`)}
+  const html=`${P(`<span class="vsa-cap">마피아 특집！</span><div class="vsa-t"><small>${esc(VSHOW[ep.show].name)}・${esc(ep.title)}</small><h1>臥底就在我們之中？！</h1><p>${ep.mids.map(vsName).map(esc).join("・")}</p></div>`)}
     ${P(`<span class="vsa-cap c2" data-k="cap">提示說太白會被抓！</span><div class="vsa-rule">大家拿到同一個詞，只有一個人是臥底、拿到的詞不一樣。每人寫一句提示，再投票抓臥底。</div><div class="vsa-g n${ep.mids.length}">${cards}</div>${fan.length?`<div class="vsa-fan"><small>播出前粉絲猜的臥底</small>${fan.map(([m,v])=>`<div><b>${esc(vsName(m))}</b><i style="width:${Math.round(v/pool*100)}%"></i><span>${Math.round(v/pool*100)}%</span></div>`).join("")}</div>`:""}`)}
     ${P(`<span class="vsa-cap c3">${r.caught?"臥底被抓到了！！":"臥底成功騙過大家！！"}</span><div class="vsa-win"><small>${r.caught?"抓到臥底":"臥底獲勝"}</small><div class="vsa-wav">${(r.win||[]).map(m=>vsAv(m,64)).join("")}</div><p>${(r.win||[]).map(vsName).map(esc).join("・")} ${r.caught?"每人 +500 積分":"獨吞 +1,500 積分"}</p></div>
       ${r.pun&&MEMBERS[r.pun.mid]?`<div class="vsa-pun"><span class="vfx-av fx-pun">${vsAv(r.pun.mid,64)}${VS_COMB}</span><div><b>${esc(vsName(r.pun.mid))}</b><small>${r.caught?"被抓到的臥底":"抓錯人了"}・SNS 大頭貼懲罰</small><em>懲罰中・3 天</em></div></div>`:""}
-      ${my?`<div class="vsa-res"><small>你押 ${fmt(my.n)} 猜 ${esc(vsName(my.mid))}</small><b>${hit?"你猜對了！":"這次沒猜中"}</b><em class="${hit?"":"x"}">${hit?(back>my.n?`+${fmt(back-my.n)}`:`拿回 ${fmt(back)}`):`−${fmt(my.n)}`}</em></div>`:""}`)}
-    <div class="vsa-pg"><i></i></div></div>`);
-  const W=layer.querySelector(".vsa"), sc=[...W.querySelectorAll(".vsa-sc")], pc=[...W.querySelectorAll(".vsa-pc")], cap=sc[1].querySelector("[data-k=cap]"), T=[], at=(ms,f)=>T.push(setTimeout(()=>{ if(W.isConnected) f(); },ms));
-  const show=i=>sc.forEach((s,j)=>s.classList.toggle("on",i===j)), say=t=>{ cap.textContent=t; cap.classList.remove("on"); void cap.offsetWidth; cap.classList.add("on"); };
-  W._T=T; show(0); at(3000,()=>{ show(1); cap.classList.add("on"); });
-  pc.forEach((c,i)=>at(4200+i*700,()=>c.classList.add("f")));
-  const t2=4200+pc.length*700+900; at(t2,()=>{ say("誰最可疑？"); W.classList.add("vote"); const f=W.querySelector(".vsa-fan"); if(f) f.classList.add("on"); });
-  at(t2+2600,()=>{ say(`${vsName(M.spy)} 的詞不一樣？！`); W.classList.add("word"); pc.forEach(c=>{ if(ep.mids[+c.dataset.i]===M.spy) setTimeout(()=>c.classList.add("spy"),900); }); });
-  at(t2+6000,()=>{ show(2); W.classList.add("end"); if(r.caught||hit){ const b=W.getBoundingClientRect(); try{ confetti(b.width/2,b.height*.3); }catch(e){} } });
-  W.querySelector(".vsa-pg i").style.transitionDuration=(t2+6000)/1000+"s"; requestAnimationFrame(()=>W.querySelector(".vsa-pg i").style.width="100%"); }
+      ${my?`<div class="vsa-res"><small>你押 ${fmt(my.n)} 猜 ${esc(vsName(my.mid))}</small><b>${hit?"你猜對了！":"這次沒猜中"}</b><em class="${hit?"":"x"}">${hit?(back>my.n?`+${fmt(back-my.n)}`:`拿回 ${fmt(back)}`):`−${fmt(my.n)}`}</em></div>`:""}`)}`;
+  const sc=W=>[...W.querySelectorAll(".vsa-sc")], show=(W,i)=>sc(W).forEach((s,j)=>s.classList.toggle("on",i===j)), cap=W=>sc(W)[1].querySelector("[data-k=cap]");
+  const say=(W,t)=>{ const c=cap(W); c.textContent=t; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); };
+  const n=ep.mids.length, t2=4200+n*700+900, evs=[[0,W=>show(W,0)],[3000,W=>{ show(W,1); cap(W).classList.add("on"); }]];
+  ep.mids.forEach((m,i)=>evs.push([4200+i*700,W=>{ const c=W.querySelectorAll(".vsa-pc")[i]; if(c) c.classList.add("f"); }]));
+  evs.push([t2,W=>{ say(W,"誰最可疑？"); W.classList.add("vote"); const f=W.querySelector(".vsa-fan"); if(f) f.classList.add("on"); }],
+    [t2+2600,W=>{ say(W,`${vsName(M.spy)} 的詞不一樣？！`); W.classList.add("word"); }],
+    [t2+3500,W=>W.querySelectorAll(".vsa-pc").forEach(c=>{ if(ep.mids[+c.dataset.i]===M.spy) c.classList.add("spy"); })],
+    [t2+6000,(W,ff)=>{ show(W,2); W.classList.add("end"); if(!ff&&(r.caught||hit)){ const b=W.getBoundingClientRect(); try{ confetti(b.width/2,b.height*.3); }catch(e){} } }]);
+  vsPlayer({img:"co/vs/nolto.webp",html,evs,dur:vsAirDur(ep),cm:ep.cm}); }
 /* 收工後第一次打開這集：自動播一次（每台手機每集一次） */
 function vsAirOnce(ep){ try{ if(!ep||!(ep.maf||ep.rd||ep.ob2)||ep.st!=="done") return; const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); if(S2[ep.id]) return; S2[ep.id]=1; localStorage.setItem(k,JSON.stringify(S2)); setTimeout(()=>vsAir(vsGet(ep.id)),400); }catch(e){} }
 
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^vs(Maf|Air)/.test(a)) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^vs(Maf|Air)|^vspPP$/.test(a)) return;
   const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, mid=(session()||{}).member;
   switch(a){
     case "vsMafHint": { const v=((document.getElementById("mafHint")||{}).value||"").trim(), ep=vsGet(t.dataset.id); if(!v){ toast("先寫一句提示"); break; } if(!ep||ep.st!=="on"||!ep.mids.includes(mid)) break; if(!isAdminAcct()&&typeof banBlock==="function"&&banBlock(v)) break;
@@ -81,6 +100,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "vsMafVote": { const d=ui.mafV||{}, ep=vsGet(t.dataset.id); if(!ep||ep.st!=="on"||!ep.mids.includes(mid)||d.id!==ep.id||!d.t) break;
       ask(`投 ${vsName(d.t)} 是臥底？投了就不能改。`,()=>{ const e2=vsGet(ep.id); e2.maf.vote[mid]=d.t; vsPut(e2); ui.mafV=null; vsCheck(e2); rr(); },{danger:false}); break; }
     case "vsAir": vsAir(vsGet(t.dataset.id)); break;
-    case "vsAirX": { const W=layer.querySelector(".vsa"); if(W&&W._T) W._T.forEach(clearTimeout); layer.innerHTML=""; break; }
+    case "vsAirX": { const W=layer.querySelector(".vsa"); if(W&&W._T) W._T.forEach(clearTimeout); if(W&&W._P) W._P.stop(); layer.innerHTML=""; break; }
+    case "vspPP": { const W=layer.querySelector(".vsa"); if(W&&W._P) W._P.toggle(); break; }
   } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="mafHint"){ const s=document.querySelector('[data-a="vsMafHint"]'); if(s) (ui.mafH=ui.mafH||{})[s.dataset.id]=e.target.value; } });

@@ -120,7 +120,7 @@ function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps
   return `<main class="page vs xv vs2">${top}${stats}
     ${xvSh("節目")}${vsShelf(eps,base)}
     ${rest.length?xvSh("錄影中",`${rest.length} 集`)+rest.map(e=>vsEpRow(e,base,mid)).join(""):""}
-    ${done.length?xvSh("已播出",`${done.length} 集`)+done.slice(0,12).map(e=>vsEpRow(e,base,mid)).join(""):""}</main>`; }
+    ${vsRpList(done,base,mid)}</main>`; }
 function vsHero(ep){ const S0=VSHOW[ep.show]; return `<section class="xv-hero p vs2-hero vsx-hero vsx-ep" style="--vsimg:url(co/vs/${ep.show}.webp)"><span class="xv-tag">${ep.st==="on"?`● 錄影中・${vsLeft(ep.end)}`:"已播出"}</span><small>${esc(S0.name)}・${esc(S0.ko)}</small><h2>${esc(ep.title)}</h2><p>${esc(S0.seg)}・${esc(S0.tip)}</p>
   <span class="vs2-cap vsx-cap">${esc(String(VS_CAP[ep.show]||"").replace(/^\S+\s/,""))}</span><div class="vs-cast">${ep.mids.map(m=>`<span>${vsAv(m,46)}<small>${esc(vsName(m))}</small></span>`).join("")}</div></section>`; }
 /* 押注結果：看已播出的集數時跳一次結算卡（每台手機每集一次） */
@@ -715,4 +715,13 @@ function vsShowPage(k,base,mid){ const v=VSHOW[k], L=vsAll().map(vsCheck).filter
   return `<main class="page vs xv"><section class="xv-hero p vs2-hero vsx-hero" style="--vsimg:url(co/vs/${k}.webp)"><small>${esc(v.ko)}</small><h2>${esc(v.name)}</h2><p>${esc(v.seg)}・${esc(v.tip)}</p></section>
     <p class="vs-how">${esc(VS_HOW[k]||"")}</p>
     ${xvSh("錄影中")}${on.length?on.map(row).join(""):xvEmpty("現在沒有錄影中的集數")}
-    ${xvSh("已播出")}${done.length?done.slice(0,30).map(row).join(""):xvEmpty("還沒有播出過")}</main>`; }
+    ${done.length?vsRpList(done,base,mid,true):xvSh("重播")+xvEmpty("還沒有播出過")}</main>`; }
+
+/* 12/2 重播列表（跟直播重播一樣：縮圖＋片長、最新／最舊排序） */
+function vsRpRow(e,base,mid){ const v=VSHOW[e.show], d=new Date(e.ts), air=typeof vsAirOk==="function"&&vsAirOk(e), du=air?vsAirDur(e):0, w=e.res&&e.res.win||[];
+  const act=air?`data-a="vsAir" data-id="${e.id}"`:`data-a="uniGo" data-v="${base}&id=${e.id}"`;
+  return `<div class="rr lvr vsr"><button class="rr-th lvr-th vsr-th" ${act} style="background:url(co/vs/${e.show}.webp) center 35%/cover" aria-label="${esc(v.name)} ${esc(e.title)} 重播">${air?`<i class="vsr-pl">${VSP_ICON.play}</i>`:""}${du?`<em>${vspT(du)}</em>`:""}</button>
+    <button class="rr-i lvr-i" data-a="uniGo" data-v="${base}&id=${e.id}"><b>${esc(v.name)}・${esc(e.title)}</b><span>${e.mids.map(vsName).map(esc).join("・")}</span><small>${d.getMonth()+1}月${d.getDate()}日${w.length?`・${w.map(vsName).map(esc).join("、")} 贏`:""}</small></button></div>`; }
+function vsRpList(done,base,mid,all){ if(!done.length) return ""; const L=done.slice().sort((a,b)=>ui.vsRpOld?a.ts-b.ts:b.ts-a.ts).slice(0,all?40:12);
+  return `<div class="lvr-h vsr-h"><h2>重播</h2><span class="lvr-sort"><button class="${ui.vsRpOld?"":"on"}" data-a="vsRpSort" data-v="">最新優先</button><button class="${ui.vsRpOld?"on":""}" data-a="vsRpSort" data-v="1">最舊優先</button></span></div>${L.map(e=>vsRpRow(e,base,mid)).join("")}`; }
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="vsRpSort"]'); if(!t) return; ui.vsRpOld=!!t.dataset.v; const y=window.scrollY; render(); window.scrollTo(0,y); });
