@@ -63,8 +63,9 @@ function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-
 function dbWorkF(f,songId,songLab){ const pr=prOf(f), X=k=>esc(pr[k]||""), sv=songId==="cbTitle"?(f.title||""):(f.song||""), rc=relCfg(f.rtype);
   return `${rc.alb?`<span class="fs-f-lab">專輯名稱 <em>選填</em></span><input id="prX_album" class="a-nick-in" maxlength="40" placeholder="例：The 1st Mini Album『Sequence 01』" value="${X("album")}">`:""}
     <span class="fs-f-lab">專輯封面 <em>選填</em></span><div class="db-up4 one">${prImgSlot(pr.covP||pr.cov,'data-k="cov"',"")}</div><p class="dbx-d">會用在打歌排行、SNS 加入音樂、出道／回歸當天的官方貼文和 MEET 相簿。</p>
-    <span class="fs-f-lab">小卡卡面 <em>選填</em></span><div class="db-up4 db-pcs">${dbPcList(f).map(([k,lab])=>{ const u=j=>{ const kk=j?k+"#"+(j+1):k; return ((pr.pcP||{})[kk])||((pr.pc||{})[kk]); }; return [...Array(PC_MAX).keys()].map(j=>prImgSlot(u(j),`data-k="pc" data-m="${esc(j?k+"#"+(j+1):k)}"`,esc(lab)+(j?" "+(j+1):""))).join(""); }).join("")}</div><p class="dbx-d">每位成員最多 ${PC_MAX} 張，放越多張，粉絲拆專輯越不會一直抽到同一張。核准後會自動做成專輯、放進隨機小卡；之後還可以在「專輯・小卡」加更多張。</p>
-    <span class="fs-f-lab">小卡卡背 <em>選填</em></span><div class="db-up4 one">${prImgSlot(pr.pcbP||pr.pcb,'data-k="pcb"',"卡背")}</div><p class="dbx-d">所有小卡共用這一張背面。之後也可以在「專輯・小卡」每張分開換。</p>
+    <span class="fs-f-lab">小卡 <em>選填</em></span>${dbPcList(f).map(([k,lab])=>{ const kk=j=>j?k+"#"+(j+1):k, U=(o,j)=>((pr[o+"P"]||{})[kk(j)])||((pr[o]||{})[kk(j)]), J=[...Array(PC_MAX).keys()];
+      return `<p class="db-pcn">${esc(lab)}</p><div class="db-up4 db-pcs">${J.map(j=>prImgSlot(U("pc",j),`data-k="pc" data-m="${esc(kk(j))}"`,`正面 ${j+1}`)).join("")}${J.map(j=>prImgSlot(U("pcbs",j)||(!U("pc",j)?"":pr.pcbP||pr.pcb),`data-k="pcbs" data-m="${esc(kk(j))}"`,`卡背 ${j+1}`)).join("")}</div>`; }).join("")}<p class="dbx-d">每位成員最多 ${PC_MAX} 張，每張的正面、卡背分開放。放越多張，粉絲拆專輯越不會一直抽到同一張。核准後會自動做成專輯、放進隨機小卡；之後還可以在「專輯・小卡」加更多張。</p>
+    <span class="fs-f-lab">公放卡 <em>正面必放</em></span><div class="db-up4 db-pcs">${dbPcList(f).map(([k,lab])=>prImgSlot(((pr.mcfP||{})[k])||((pr.mcf||{})[k]),`data-k="mcf" data-m="${esc(k)}"`,`${esc(lab)} 正面`)+prImgSlot(((pr.mcbP||{})[k])||((pr.mcb||{})[k]),`data-k="mcb" data-m="${esc(k)}"`,`${esc(lab)} 卡背`)).join("")}</div><p class="dbx-d">打歌節目投票送粉絲的卡（5.5 × 8.5 公分），每位成員一款。卡背可以不放，沒放就用預設卡背。五個打歌節目都會先用這款；之後可以在「專輯・小卡」每個節目分開換。</p>
     <span class="fs-f-lab">${songLab}</span><input id="${songId}" class="a-nick-in" maxlength="30" placeholder="輸入文字" value="${esc(sv)}">
     <span class="fs-f-lab">第二首主打（雙主打）<em>選填</em></span><input id="prX_t2" class="a-nick-in" maxlength="30" placeholder="例：BOOMBAYAH＋WHISTLE 這種" value="${X("t2")}"><p class="dbx-d">兩首主打會一起打歌、互相比分數；之後回歸才會一起下檔。</p>
     <span class="fs-f-lab">發行型態</span>${relChips(f.rtype||"",songId==="cbTitle"?"cbrRel":"dbRel")}${rc.tip?`<p class="dbx-d">${rc.tip}</p>`:""}${promoTrk(f)}
@@ -426,11 +427,18 @@ function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="�
     const pcs=pr.pc||{}, ms=groupArtists(gid), me=(session()||{}).member, nm=s=>String(s||"").trim().toLowerCase(), meMid=src&&src.k==="db"?((getDebut().find(d=>d.id===src.id)||{}).mid):null;
     Object.keys(pcs).forEach(k0=>{ const u=pcs[k0], k=k0.split("#")[0]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(meMid&&ms.includes(meMid)?meMid:ms.includes(me)?me:ms[0]||null):null;
       if(!mid&&/^m\d+$/.test(k)){ const lab=(((src.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; }
-      const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); if(pr.pcb&&!/^blob:/.test(pr.pcb)) put(`ph|${a.id}|${pid}|b`,pr.pcb); });
+      const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); put(`ph|${a.id}|${pid}|b`,(pr.pcbs||{})[k0]||pr.pcb); });
     S.set(ALBU,M); }catch(e){}
   return a; }
 /* 管理員端每分鐘：核准的出道／回歸還沒有專輯 → 自動建好（同一筆申請只會有一張，id 固定） */
-function albAuto(){ try{ if(!isAdminAcct()||typeof promoSrcs!=="function") return; const now=Date.now(), L=S.get(K.albums2,[]), used=new Set(L.map(x=>x.rel).filter(Boolean)), nm=t=>String(t||"").trim().toLowerCase(); let n=0;
+/* 12/2 申請表上傳的公放卡：放進這個團五個打歌節目的公放卡（那一格已經有卡就不蓋） */
+function mcFromSrc(s){ const pr=s.pr||{}, F=pr.mcf||{}, B=pr.mcb||{}; if(!s.gid||!Object.keys(F).length) return 0; const ms=groupArtists(s.gid)||[], nm=x=>String(x||"").trim().toLowerCase(), D=s.k==="db"?(getDebut().find(d=>d.id===s.id)||{}):{};
+  const M={...(S.get(ALBU,{})||{})}; let n=0; const put=(k,u)=>{ if(!u||/^blob:/.test(u)||M[k]) return; M[k]=u; PCI[k]=u; n++; };
+  Object.keys(F).forEach(k=>{ let mid=MEMBERS[k]?k:k==="me"?(D.mid&&ms.includes(D.mid)?D.mid:ms.length===1?ms[0]:null):null;
+    if(!mid&&/^m\d+$/.test(k)){ const lab=(((D.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; } if(!mid) return;
+    [mid,...SHOWS.map(sh=>mid+"_"+sh.id)].forEach(pid=>{ put(`ph|mc_${s.gid}|${pid}|f`,F[k]); put(`ph|mc_${s.gid}|${pid}|b`,B[k]); }); });
+  if(n) S.set(ALBU,M); return n; }
+function albAuto(){ try{ if(isAdminAcct()&&typeof promoSrcs==="function") promoSrcs().forEach(s=>{ try{ mcFromSrc(s); }catch(e){} }); }catch(e){} try{ if(!isAdminAcct()||typeof promoSrcs!=="function") return; const now=Date.now(), L=S.get(K.albums2,[]), used=new Set(L.map(x=>x.rel).filter(Boolean)), nm=t=>String(t||"").trim().toLowerCase(); let n=0;
   promoSrcs().forEach(s=>{ if(!s.gid||!groupOf(s.gid)||s.auto||!s.title||s.day<now-3*864e5||used.has(s.id)) return; const id="ab_"+String(s.id).replace(/[^\w]/g,""); if(L.some(x=>x.id===id||(x.gid===s.gid&&nm(x.title)===nm(((s.pr||{}).album)||s.title)))) return;
     saveAlbum(albFromSrc(s.gid,s,id)); used.add(s.id); n++; });
   if(n) render(); }catch(e){} }
