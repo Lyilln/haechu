@@ -100,7 +100,7 @@ const svCloudOk=()=>{ try{ if(typeof HB_ON==="undefined"||!HB_ON) return true; i
 function svTick(){ if(!svCloudOk()) return; return svRealDo(svTick0); }
 function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(); if(!s||!svAdmOk()||!s.end||Date.now()<s.end) return; svAdvance(false); }catch(e){} }
 /* 等級：任務交件期限一到，管理員的手機自動公布（等級評價→主題曲重新評價） */
-function svOutTick(){ const s=svReal(); if(!s||!svAdmOk()||!svVoting()||s.ph==="r1") return;   /* 12/2 第一輪沒交舞台不算棄賽，只是排名比較低 */ const d=(Date.now()-svPhT0(s))/864e5, chk=s.outChk||{};
+function svOutTick(){ return;   /* 12/2 照時間表：只有排名發表會淘汰人，沒交舞台不算棄賽（只是排名比較低）→ 這個判斷整個停掉 */ const s=svReal(); if(!s||!svAdmOk()||!svVoting()||s.ph==="r1") return;   /* 12/2 第一輪沒交舞台不算棄賽，只是排名比較低 */ const d=(Date.now()-svPhT0(s))/864e5, chk=s.outChk||{};
   for(const m of svMsList(s.ph)){ const key=s.ph+m.k; if(m.k==="lv"||d<m.d[1]||chk[key]) continue;   /* 11/24 等級評價沒交不算棄賽（照樣上節目，導師給低等級） */ const has=new Set(svStages(m.k==="lv"?"r1":s.ph,m.k).map(x=>x.tid)), out=[...svAlive()].filter(id=>{ const t=svById(id)||{}; return t.real&&!has.has(id); });
     S.set(SVS,{...s,out:[...new Set([...(s.out||[]),...out])],outChk:{...chk,[key]:Date.now()}}); return; } }
 /* 11/24 進行中的這一季也對齊到晚上六點（每個時間點改成同一天的 18:00，只做一次） */
