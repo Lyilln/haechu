@@ -92,3 +92,23 @@ function ob2DemoBots(ep){ const o=ep.ob2, me=(session()||{}).member, R=()=>Math.
   if(!o.rev[1]&&o.pk[1][me]!=null){ ep.mids.forEach(m=>{ if(o.pk[1][m]!=null) return; const f=[...Array(o.cups.n).keys()].filter(i=>!Object.values(o.pk[1]).includes(i)); o.pk[1][m]=f[Math.floor(R()*f.length)]; }); return; }
   if(o.rev[1]&&!o.rev[2]&&o.pk[2][me]!=null){ ep.mids.forEach(m=>{ if(o.pk[2][m]!=null) return; const f=[...Array(o.room.n).keys()].filter(i=>!Object.values(o.pk[2]).includes(i)); o.pk[2][m]=f[Math.floor(R()*f.length)]; }); if(o.tk!==me&&!o.sw&&!o.swd){ if(R()<.6) o.sw=ep.mids.filter(m=>m!==o.tk)[Math.floor(R()*(ep.mids.length-1))]; else o.swd=1; } }
   if(o.rev[2]||(ep.mids.every(m=>o.pk[2][m]!=null)&&(o.sw||o.swd))){ ob2Tick(ep); ob2Tent(ep).forEach(m=>{ if(m!==me&&!o.wake[m]&&!o.slept[m]){ if(R()<.5) o.wake[m]=Date.now(); else o.slept[m]=1; } }); } }
+
+/* 12/2 示範：HUSSEY／test 試玩用——「讓其他人動作」推進到下一步、收工後可以重玩（只在這支手機） */
+const VS_DH=["很常見的東西","大家應該都有","跟心情有關","常常會想到","晚上比較常出現","跟朋友一起更好"], VS_DR=["謝謝你寄來這封信，我讀了好幾次。不管怎樣，今天的你已經很棒了。","先深呼吸一下！我們一起慢慢來，你不是一個人喔。","收到啦～下次見面要跟我說後續喔，約好了！"];
+function vsDemoBar(ep){ if(!ep||!String(ep.id).startsWith("demo_")) return ""; if(ep.st!=="on") return `<section class="card vs-sec vs-demo"><p>示範模式・只在這支手機</p><button class="btn btn-ghost btn-block" data-a="vsDemoReset">重玩示範</button></section>`;
+  if(!(ep.maf||ep.rd||ep.ob2)) return ""; return `<section class="card vs-sec vs-demo"><p>示範模式・只在這支手機。其他來賓（和粉絲）不會自己動，按下面讓他們做下一步。</p><button class="btn btn-main btn-block" data-a="vsDemoNext" data-id="${ep.id}">讓其他人動作</button></section>`; }
+function vsDemoNext(ep){ const s=session()||{}, me=ep.mids.includes(s.member)?s.member:null, oth=ep.mids.filter(m=>m!==me), R=a=>a[Math.floor(Math.random()*a.length)];
+  if(ep.maf){ const M=ep.maf, st=mafStage(ep);
+    if(st==="hint") oth.forEach((m,i)=>{ if(!M.hint[m]) M.hint[m]=VS_DH[(i+strHash(ep.id))%VS_DH.length]; });
+    else { oth.forEach(m=>{ if(!M.vote[m]) M.vote[m]=m!==M.spy&&Math.random()<.65?M.spy:R(ep.mids.filter(x=>x!==m)); }); } }
+  else if(ep.rd){ const D=ep.rd, st=rdStage(ep);
+    if(st==="mail"||oth.some(m=>!D.rep[m])) oth.forEach(m=>{ if(D.rep[m]) return; const free=Object.keys(D.q).filter(k=>!ep.mids.some(x=>(D.rep[x]||{}).q===k)); if(!free.length) D.q["demo_"+m]={n:"粉絲"+(Object.keys(D.q).length+1),t:"今天好累，可以跟我說一句加油嗎？",ts:Date.now()}; const k=free[0]||"demo_"+m; D.rep[m]={q:k,t:R(VS_DR),ts:Date.now()}; });
+    else if(!me||D.rep[me]){ const L=ep.mids.filter(m=>D.rep[m]); for(let i=0;i<5;i++) D.vote["demo_f"+i]=R(L); vsFinish(ep); } }
+  else if(ep.ob2){ const o=ep.ob2, fill=(s,N)=>oth.forEach(m=>{ if(o.pk[s][m]!=null) return; const f=[...Array(N).keys()].filter(i=>!Object.values(o.pk[s]).includes(i)); o.pk[s][m]=R(f); });
+    if(!o.rev[1]) fill(1,o.cups.n); else if(!o.rev[2]){ fill(2,o.room.n); if(o.tk!==me&&!o.sw&&!o.swd){ if(Math.random()<.6) o.sw=R(ep.mids.filter(m=>m!==o.tk)); else o.swd=1; } }
+    else ob2Tent(ep).forEach(m=>{ if(m!==me&&!o.wake[m]&&!o.slept[m]){ if(Math.random()<.5) o.wake[m]=Date.now(); else o.slept[m]=1; } });
+    ob2Tick(ep); }
+  vsPut(ep); vsCheck(ep); vsPut(ep); }
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="vsDemoNext"],[data-a="vsDemoReset"]'); if(!t) return;
+  if(t.dataset.a==="vsDemoReset"){ ui.vsDemo=null; ui.mafV=ui.rdV=ui.ob2S=null; try{ const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); Object.keys(S2).forEach(x=>{ if(x.startsWith("demo_")) delete S2[x]; }); localStorage.setItem(k,JSON.stringify(S2)); }catch(er){} render(); return; }
+  const ep=vsGet(t.dataset.id); if(!ep||ep.st!=="on") return; vsDemoNext(ep); const y=window.scrollY; render(); window.scrollTo(0,y); });
