@@ -340,7 +340,7 @@ function snCmSortSheet(id){ const w=layer.querySelector(".sn-shw"); if(!w) retur
   requestAnimationFrame(()=>{ const s2=w.querySelector(".sn-shw.sub"); if(s2) s2.classList.add("open"); }); }
 /* 限時動態 */
 /* 從首頁那排點：看完會接著看下一個人；從個人檔案點：只看這個人 */
-function snOpenStory(uid,only){ const d=snDB(); const order=only?[uid]:[uid,...[...new Set(snActiveStories(d).map(s=>s.uid))].filter(x=>x!==uid&&snFol(d,snMeId()).includes(x))];
+function snOpenStory(uid,only){ try{ if(snMusCur&&!String(snMusCur).startsWith("st:")) snMusStop(); }catch(e){} const d=snDB(); const order=only?[uid]:[uid,...[...new Set(snActiveStories(d).map(s=>s.uid))].filter(x=>x!==uid&&snFol(d,snMeId()).includes(x))];
   ui.snStory={order,ui:0,si:0}; snShowStory(); }
 function snShowStory(){ const st=ui.snStory; if(!st) return; const d=snDB(); const uid=st.order[st.ui]; if(!uid){ layer.innerHTML=""; ui.snStory=null; clearTimeout(ui.snStT); snMusStop(); render(); return; }
   const list=st.list?st.list:snActiveStories(d).filter(s=>s.uid===uid).sort((a,b)=>a.ts-b.ts); if(!list.length){ st.ui++; st.si=0; return snShowStory(); } if(st.si>=list.length){ st.ui++; st.si=0; return snShowStory(); }
