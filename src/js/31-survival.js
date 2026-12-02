@@ -121,7 +121,8 @@ function svOutUndo2(){ const s=svReal(); if(!s||svRehOn()||s.outUndo2||!isAdminA
 /* 12/2 救回：第一輪主題曲期限一到，沒交舞台的真人被判成棄賽（第一輪不該這樣）→ 全部救回、撤掉「宣布退出」新聞和動態（只做一次） */
 function svOutUndo3(){ const s=svReal(); if(!s||svRehOn()||s.outUndo3||!isAdminAcct()||s.ph!=="r1") return; const nd={...(s.newsDone||{})}; Object.keys(nd).filter(k=>/^out/.test(k)).forEach(k=>delete nd[k]);
   try{ const NW=S.get(K.news,[])||[], rm=new Set(NW.filter(n=>n&&n.pd&&/宣布退出/.test(n.title||"")).map(n=>n.id)); if(rm.size){ S.set(K.news,NW.filter(n=>!rm.has(n.id))); const F=S.get(K.feed,[])||[]; S.set(K.feed,F.filter(x=>!(x&&x.newsId&&rm.has(x.newsId)))); } }catch(e){}
-  S.set(SVS,{...s,out:[],newsDone:nd,outUndo3:1}); }
+  S.set(SVS,{...s,out:[],newsDone:nd,outUndo3:1});
+  try{ const s3=svReal(), P={...(s3.grPub||{})}; if(P.th&&s3.grade0){ const g=svGrPub({...s3,grade:s3.grade0},"th"); S.set(SVS,{...g,grPub:P,grCen:s3.grCen}); } }catch(e){} }   /* 主題曲等級照所有人重算（被漏掉的人補上），已公布的 C 位不變 */
 /* 11/24 18:00 那一集當作播出失誤：退回「招募結束、等開播」，18:30 重新開播；自動發的新聞、通知、等級、棄賽全部收回（只做一次） */
 function svReAir(){ const s=svReal(); if(!s||svRehOn()||s.reair1||!isAdminAcct()||s.ph!=="r1") return; const t1=(s.t0s||{}).r1||s.t0, at=new Date(t1); at.setHours(18,30,0,0); if(Date.now()-t1>6*36e5) return;
   try{ const NW=S.get(K.news,[])||[], rm=new Set(NW.filter(n=>n&&n.pd).map(n=>n.id)); if(rm.size){ S.set(K.news,NW.filter(n=>!rm.has(n.id))); const F=S.get(K.feed,[])||[]; S.set(K.feed,F.filter(x=>!(x&&x.newsId&&rm.has(x.newsId)))); } }catch(e){}
