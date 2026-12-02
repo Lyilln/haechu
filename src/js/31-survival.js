@@ -160,7 +160,9 @@ function svFix1130b(){ const s=svReal(); if(!s||s.fix1130b||svRehOn()||!isAdminA
   if(s.ph==="recruit"||s.demo||s.npcN==null||s.npcN===want){ S.set(SVS,{...s,fix1130b:1}); return; }
   let x={...s,npcN:want,fix1130b:1}; const P={...(s.grPub||{})}; if(P.lv){ try{ x=svGrPub(x,"lv"); if(P.th) x=svGrPub(x,"th"); }catch(e){} x={...x,grPub:P}; }
   S.set(SVS,x); }
-function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svFix1130(); }catch(e){} try{ svFix1130b(); }catch(e){} try{ svNews8(); }catch(e){} try{ svReAir3(); }catch(e){} try{ svReAir2(); }catch(e){} try{ svReAir(); }catch(e){} try{ svOutUndo2(); }catch(e){} try{ svOutUndo(); }catch(e){} try{ svAt18Fix(); }catch(e){} try{ svOutTick(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
+/* 12/2 舊的一次性修正（11/24 重播、11/30 救回…）都已經跑完，不再每次呼叫：
+   它們靠記號擋住，萬一記號被舊資料蓋掉就會再跑一次（重發全部新聞、把時間改掉），所以整批拿掉，只留這次的救回 */
+function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
 function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
@@ -169,7 +171,7 @@ function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.no
 /* 11/25 投票期間排名只算粉絲 PICK 的票（中間排名）；舞台加分、SNS 加分等發表時才一起算進去 */
 var svFull=0;
 function svAdvance(force){ svFull=1; try{ return svRealDo(()=>svAdvance0(force)); } finally{ svFull=0; } }
-function svAdvance0(force){ if(!svReal()) return; const s={...svReal()}; const now=Date.now(), nx=(ph,d)=>{ const now=s.ph==="recruit"&&s.airAt&&s.end===s.airAt?svDay18(s.airAt):s.end&&s.end<=Date.now()&&Date.now()-s.end<864e5?s.end:Date.now();   /* 11/24 今天這集延到 20:00 播，但這一輪的時間表照 18:00 算 */ s.ph=ph; s.t0=now; s.t0s={...(s.t0s||{}),[ph]:now}; s.end=d?now+d*864e5:0; s.ends={...(s.ends||{}),[ph]:s.end}; };
+function svAdvance0(force){ if(!svReal()) return; const s={...svReal()}; const now=Date.now(), nx=(ph,d)=>{ const now=s.ph==="recruit"&&s.airAt&&s.end===s.airAt?svDay18(s.airAt):s.end&&s.end<=Date.now()?s.end:Date.now();   /* 12/2 管理員晚幾天才打開 App，下一輪也照原本的時間表開始（不會整季往後延） */   /* 11/24 今天這集延到 20:00 播，但這一輪的時間表照 18:00 算 */ s.ph=ph; s.t0=now; s.t0s={...(s.t0s||{}),[ph]:now}; s.end=d?now+d*864e5:0; s.ends={...(s.ends||{}),[ph]:s.end}; };
   const reals=svEntries();
   if(s.ph==="recruit"){ if(reals.length<SV_MIN&&!force){ s.end=now+7*864e5; s.ext=(s.ext||0)+1; S.set(SVS,s); return "ext"; }   /* 真人不夠：延長招募（粉絲只會看到倒數變長） */
     s.npcN=Math.max(0,SV_N-reals.length); nx("r1",SV_DUR.r1); S.set(SVS,s); return "r1"; }
