@@ -19,6 +19,9 @@ function svPdPosts(){ if(svPdBusy) return []; svPdBusy=1; try{ const s=svSeason(
     try{ const c=s.ph==="r1"?svC1(s):null, w=c&&c.win; if(w&&w.msg) out.push({id:"pdc_pr_"+s.id,uid:"o:pd",npc:1,ts:(s.airAt||svPhT0(s))+30e3,base:0,cap:`[1 分鐘 PR] 1 號位的主人，${w.name}\n\n#PRODUCEDAY #1分鐘PR`,media:[card("1 分鐘 PR",w.name,"「"+w.msg+"」")]}); }catch(e){}
     try{ const G=s.grade||{}; Object.keys(G).filter(id=>G[id]==="A"||G[id]==="F").sort((a,b)=>svHash(a+"cl")-svHash(b+"cl")).slice(0,4).forEach((id,i)=>{ const t=all.find(x=>x.id===id); if(!t) return; const cm=svGrCm(s,t);
       out.push({id:"pdc_gr_"+id,uid:"o:pd",npc:1,ts:(s.airAt||svPhT0(s))+(2+i)*60e3,base:0,cap:`[等級評價] ${t.name}，${G[id]} 班\n\n#PRODUCEDAY #等級評價`,media:[card("等級評價・"+G[id]+" 班",t.name,cm.n+"：「"+cm.t+"」")]}); }); }catch(e){}
+    /* 12/2 主題曲 C 位公布：官方帳號也發一則（C 位的公式照＋名字） */
+    try{ const c=s.grCen&&all.find(x=>x.id===s.grCen), at=(s.grPub||{}).th; if(c&&at) out.push({id:"pdc_cen_"+s.id,uid:"o:pd",npc:1,ar:"3/4",ts:at+60e3,base:0,cap:`[主題曲 C 位] ${c.name}\n由練習生們投票選出，站上主題曲舞台的正中央。\n\n#PRODUCEDAY #主題曲C位 #${String(c.name||"").replace(/\s+/g,"")}`,
+      media:[{type:"html",h:`<div style="width:100%;height:100%;position:relative;background:#FFE3EF;overflow:hidden">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%">`:svPh(c)}<b style="position:absolute;left:14px;top:14px;background:#F0408F;color:#fff;font-size:13px;padding:4px 12px;letter-spacing:.1em">主題曲 C 位</b><b style="position:absolute;left:14px;bottom:14px;color:#fff;font-size:28px;text-shadow:0 2px 10px rgba(0,0,0,.5)">${esc(c.name||"")}</b></div>`}]}); }catch(e){}
     return out; }catch(e){ return []; } finally{ svPdBusy=0; } }
 /* 瀏覽：每個帳號每則只算一次 */
 function svPdSeen(pid){ try{ const k=acK("daisuki_sv_pdseen"), M=S.get(k,{})||{}; if(M[pid]) return; M[pid]=1; S.set(k,M); mkEdit(SVPDV,v=>{ const o={...(v||{})}; o[pid]=(o[pid]||0)+1; return {v:o}; }); }catch(e){} }
