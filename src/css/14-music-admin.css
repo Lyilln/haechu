@@ -879,3 +879,4 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .prg-cp{display:block;width:100%;margin-top:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--s2);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
 .fc-bar em.hd{background:#2B2129;color:#fff;letter-spacing:.04em}
 .mf-dm .mf-dm-top{transition:opacity .26s ease,transform .26s ease}.mf-dm.sw .mf-dm-top{opacity:0;transform:translateY(4px)}
+.svf-team{margin:4px 0 10px;font-size:13px;line-height:1.6}.svf-team b{display:inline-block;margin-right:8px;padding:2px 10px;border-radius:999px;background:#FF4F9A;color:#fff;font-size:13px}

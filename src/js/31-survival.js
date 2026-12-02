@@ -254,25 +254,30 @@ function svNextEp(st){ const s=svSeason(); if(!s) return; clearInterval(ui.svNxI
 const SV_MS={
   r1:[{k:"lv",t:"等級評價",d:[0,0],how:"報名選好座位後，在導師面前表演：唱、跳、才藝都可以，30 秒～1 分鐘的影片（或照片＋介紹）。節目開播當天，導師直接公布 A～F 等級。",host:"練習生們好！選好座位，就輪到你們在導師面前表演了。節目開播那天，導師會當場給 A 到 F 的等級。"},
       {k:"th",t:"主題曲",d:[0,8],how:"照等級分班練主題曲，交一段主題曲練習影片。表現最好的人有機會站 C 位。",host:"等級出來了！接下來大家照班級練主題曲，主題曲 C 位就從你們之中選出來。"},
-      {k:"gb",t:"組別對決",d:[8,14],team:1,how:"分組翻唱同一首歌，兩組對決。交舞台時填上你的組名。",host:"第一輪的最後一關是「組別對決」！兩組唱同一首歌，現場票高的那組拿加分票。"}],
+      {k:"gb",t:"組別對決",d:[8,14],team:1,how:"App 自動把大家分成 A、B 兩組，兩組翻唱同一首歌對決。每個人交自己的舞台，現場票合起來算整組。",host:"第一輪的最後一關是「組別對決」！兩組唱同一首歌，現場票高的那組拿加分票。"}],
   r2:[{k:"po",t:"Position 評價",d:[0,7],pos:1,how:"從 Vocal／Dance／Rap 選一個位置組隊表演，交舞台時選好你的位置。",host:"第二輪開始！這次是「Position 評價」，Vocal、Dance、Rap，選一個最能讓你發光的位置。"},
-      {k:"co",t:"概念評價",d:[7,14],team:1,how:"分組表演全新的概念曲。交舞台時填上你的組名。",host:"下一個任務是「概念評價」，每一組都要表演一首全新的歌，讓國民製作人看到不一樣的你們。"}],
+      {k:"co",t:"概念評價",d:[7,14],team:1,how:"App 自動把大家分成 A、B 兩組，各表演一首全新的概念曲。每個人交自己的舞台，現場票合起來算整組。",host:"下一個任務是「概念評價」，每一組都要表演一首全新的歌，讓國民製作人看到不一樣的你們。"}],
   pr:[{k:"pr",t:"1 分鐘 PR",d:[0,7],how:"交一支 1 分鐘的自我介紹或直拍（影片或照片＋介紹都可以）。國民製作人投出最喜歡的 PR，前三名拿加分票。這一週不淘汰人。",host:"決賽前，給每個人一分鐘！這週是「1 分鐘 PR」，用一分鐘讓國民製作人記住你。這週不淘汰任何人，好好表現吧！"}],
-  final:[{k:"de",t:"出道評價",d:[0,7],team:1,how:"剩下的人分兩組，各表演一首決賽曲。交舞台時填上你的組名。",host:"終於到決賽了。這是最後一個舞台「出道評價」，國民製作人，請選出你們的出道組。"}]};
+  final:[{k:"de",t:"出道評價",d:[0,7],team:1,how:"App 自動把剩下的人分成 A、B 兩組，各表演一首決賽曲。每個人交自己的舞台。",host:"終於到決賽了。這是最後一個舞台「出道評價」，國民製作人，請選出你們的出道組。"}]};
 const SV_BEN=[50,30,20], SVST="daisuki_sv_stage", SVLV="daisuki_sv_live";
 const svMsList=ph=>SV_MS[ph]||[];
 const svMsNow=s=>{ const L=svMsList(s.ph); if(!L.length) return null; if(s.demo&&ui.svMk) return L.find(m=>m.k===ui.svMk)||L[0]; const d=(Date.now()-((s.t0s||{})[s.ph]||s.t0||Date.now()))/864e5; return L.find(m=>d<m.d[1])||L[L.length-1]; };
 const svHostN=s=>(s&&s.host)||"國民製作人代表";
 const svMentors=s=>(s&&s.mentors&&s.mentors.length?s.mentors:[{n:"Vocal 導師",r:"Vocal"},{n:"Dance 導師",r:"Dance"},{n:"Rap 導師",r:"Rap"}]);
+/* 12/2 分組任務由 App 自動分兩組：真人、虛擬各自輪流分 A／B（固定，不會每天變） */
+function svTeam(s,ph,mk,id){ const m=svMsList(ph).find(x=>x.k===mk); if(!m||!m.team||!s) return ""; const all=svAll(), live=[...svAlive(ph)], isR=x=>(all.find(t=>t.id===x)||{}).real;
+  const ord=L=>L.slice().sort((a,b)=>svHash(s.id+ph+mk+a)-svHash(s.id+ph+mk+b)), R0=ord(live.filter(isR)), V0=ord(live.filter(x=>!isR(x)));
+  const i=R0.indexOf(id), j=V0.indexOf(id); return i>=0?["A 組","B 組"][i%2]:j>=0?["A 組","B 組"][(j+R0.length)%2]:""; }
+const svTeamMates=(s,ph,mk,id)=>{ const t=svTeam(s,ph,mk,id); return t?svAll().filter(x=>x.real&&x.id!==id&&svAlive(ph).has(x.id)&&svTeam(s,ph,mk,x.id)===t):[]; };
 function svStages(ph,mk){ const s=svSeason(); if(!s) return []; if(s.demo){ if(!mk) return svMsList(ph).reduce((o,m)=>o.concat(svStages(ph,m.k)),[]); const E=svEntries(); const D=(ui.svDemoSt||{})[mk]; return E.slice(0,8).map((e,i)=>({id:"ds"+mk+i,sid:"demo",ph,mk,tid:e.id,email:e.email,cap:"示範舞台",team:["A 組","B 組"][i%2],pos:SV_SK[i%3],live:40-i*4,...(i===0&&D?D:{})})).filter(x=>(svAlive(ph)).has(x.tid)&&!(ui.svDemoT&&x.tid===E[0].id&&!D&&mk===(svMsNow(s)||{}).k)); }   /* 示範練習生（第一位）這個任務一開始還沒交，可以自己試交 */
-  const real=(S.get(SVST,[])||[]).filter(x=>x.sid===s.id&&x.ph===ph&&(!mk||x.mk===mk)&&!x.del);
+  const real=(S.get(SVST,[])||[]).filter(x=>x.sid===s.id&&x.ph===ph&&(!mk||x.mk===mk)&&!x.del).map(x=>{ const tm=svTeam(s,ph,x.mk,x.tid); return tm?{...x,team:tm}:x; });
   return real.concat(svVStages(s,ph,mk)); }
 /* 11/24 虛擬練習生也有舞台（放公式照），任務開始就有；不搶現場票前三名的加分 */
 function svLvOpen(s,mk){ return {ok:true,n:0,N:0};   /* 11/24 「真人過半才開放」取消，改回原本隨時可以投 */
   if(!s||s.demo) return {ok:true,n:0,N:0}; const A=svAlive(s.ph), R=svAll().filter(t=>t.real&&A.has(t.id)), sub=new Set(svStages(s.ph,mk).filter(x=>!x.v).map(x=>x.tid)), n=R.filter(t=>sub.has(t.id)).length; return {ok:n*2>R.length,n,N:R.length}; }
 function svVStages(s,ph,mk){ try{ if(!s||s.demo||s.ph==="recruit"||ph==="recruit") return []; const P0=(s.t0s||{})[ph]; if(!P0) return []; const now=Date.now(), key=[s.id,ph,mk||"",Math.floor(now/6e4)].join("|"); if(svVStages.c&&svVStages.c.k===key) return svVStages.c.v;
   const alive=svAlive(ph), V=svAll().filter(t=>!t.real&&alive.has(t.id)), out=[];
-  svMsList(ph).filter(m=>(!mk||m.k===mk)&&m.k!=="lv"&&P0+m.d[0]*864e5<=now).forEach(m=>V.forEach(t=>{ const h=svHash(s.id+ph+m.k+t.id); out.push({id:"vs_"+ph+m.k+"_"+t.id,sid:s.id,ph,mk:m.k,tid:t.id,v:1,url:t.photo||"",kind:"i",ts:P0+m.d[0]*864e5+(h%600)*6e4,team:m.team?["A 組","B 組"][h%2]:"",pos:m.pos?["Vocal","Dance","Rap"][h%3]:""}); }));
+  svMsList(ph).filter(m=>(!mk||m.k===mk)&&m.k!=="lv"&&P0+m.d[0]*864e5<=now).forEach(m=>V.forEach(t=>{ const h=svHash(s.id+ph+m.k+t.id); out.push({id:"vs_"+ph+m.k+"_"+t.id,sid:s.id,ph,mk:m.k,tid:t.id,v:1,url:t.photo||"",kind:"i",ts:P0+m.d[0]*864e5+(h%600)*6e4,team:m.team?svTeam(s,ph,m.k,t.id):"",pos:m.pos?["Vocal","Dance","Rap"][h%3]:""}); }));
   svVStages.c={k:key,v:out}; return out; }catch(e){ return []; } }
 const svLive=x=>(x.live||0)+(((S.get(SVLV,{})||{})[x.id])||0)+((ui.svDL||{})[x.id]||0);
 const svMyLv=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDLm||{}):(S.get(acK("daisuki_sv_lv"),{})||{}); };
@@ -351,7 +356,7 @@ function svUpForm(){ if(ui.svU&&ui.svU.kind==="v"&&!ui.svU.fp) ui.svU.fp={x:50,y
   setLayer(`<div class="tiei svf sv2 ${svTheme()}"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="關閉">${I.back}</button><b>交舞台・${esc(m.t)}</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="sv3-how">${esc(m.how)}</p>
     <button class="sv3-upm ${f.url&&!f.busy&&f.kind==="v"?"hid":""}" data-a="svUpPick">${f.busy?`<b>${f.busy}</b>`:f.url?(f.kind==="v"?"":`<img src="${esc(f.pv||f.url)}" alt="">`):`<b>＋ 影片或照片（3:4）</b>`}</button>${f.url&&!f.busy&&f.kind==="v"?`<div class="svfr" id="svFr"><video style="${svFp(f)}" src="${esc(f.pv||f.url)}#t=0.5" muted playsinline webkit-playsinline loop autoplay preload="auto"></video><i class="svfr-g"></i></div><p class="svfr-h">用手指拖曳挑要的畫面（3:4），下面可以放大</p><input type="range" id="svFz" class="svfr-z" min="1" max="2.5" step="0.05" value="${(f.fp&&f.fp.z)||1}"><button class="sv5-sub" data-a="svUpPick">換一支影片</button>`:""}
-    ${m.team?`<label class="svf-l">組名</label><input id="svUt" class="svf-in" maxlength="20" placeholder="例：A 組、PICK ME 組" value="${esc(f.team)}">`:""}
+    ${m.team?(()=>{ const tm=svTeam(s,uph,m.k,me.id), mt=svTeamMates(s,uph,m.k,me.id); return `<label class="svf-l">你的組</label><p class="svf-team"><b>${esc(tm||"—")}</b>${mt.length?`同組：${mt.map(x=>esc(x.name)).join("、")}`:""}</p>`; })():""}
     ${m.pos?`<label class="svf-l">位置</label><div class="chips wrap co-chips">${["Vocal","Dance","Rap"].map(k=>`<button class="chip ${f.pos===k?"on":""}" data-a="svUpPos" data-v="${k}">${k}</button>`).join("")}</div>`:""}
     <label class="svf-l">舞台說明</label><textarea id="svUc" class="svf-in" rows="3" maxlength="200" placeholder="唱了什麼歌、想讓大家看到什麼">${esc(f.cap||"")}</textarea><label class="svf-l">後採訪 <em>選填・節目裡會放這段，像在後台受訪</em></label><textarea id="svUi" class="svf-in" rows="2" maxlength="80" placeholder="例：上台前手一直在抖">${esc(f.iv||"")}</textarea>
     <button class="sv2-cta" data-a="svUpOk">${my.id?"換掉舞台":"送出舞台"}</button>${my.id?`<button class="sv5-sub" data-a="svUpDel">刪除這個舞台（誤上傳的話）</button>`:""}</div></div>`); }
@@ -522,7 +527,8 @@ function svTodoTr(s,me){ const m=svMsNow(s); if(!m) return ""; const my=svStages
   const st=[["交舞台",my],...(pe?[["投 C 位",pr]]:[]),...(s.ph==="pr"?[]:[["寫感言",sp]])];   /* PR 週沒有排名發表，不用寫感言 */
   const chk=`<div class="sv5-chk">${st.map(([l,ok],i)=>`<span class="${ok?"ok":""}">${"①②③"[i]} ${l}${ok?" ✓":""}</span>`).join("")}</div>`,
     cm=my&&(my.cm||[]).length?`<div class="sv4-cmt"><b>導師評語</b>${my.cm.map(c=>`<p><span>${esc(c.n)}</span>${esc(c.t)}</p>`).join("")}</div>`:"";
-  if(!my) return svCard5("你現在要做的事",`交「${esc(m.t)}」舞台`,`${esc(m.how)}<br><b>${dl} 前交。</b>`,`<button data-a="svUp">交舞台</button>`,chk+cm);
+  const tmL=m.team?(()=>{ const tm=svTeam(s,s.ph,m.k,me.id), mt=svTeamMates(s,s.ph,m.k,me.id); return tm?`<br>你是 <b>${esc(tm)}</b>${mt.length?`，同組真人：${mt.map(x=>esc(x.name)).join("、")}`:""}。`:""; })():"";
+  if(!my) return svCard5("你現在要做的事",`交「${esc(m.t)}」舞台`,`${esc(m.how)}${tmL}<br><b>${dl} 前交。</b>`,`<button data-a="svUp">交舞台</button>`,chk+cm);
   if(!pr) return svCard5("你現在要做的事","投主題曲 C 位","A 班的練習生裡，你覺得誰最適合站主題曲 C 位？匿名，一人一票，不能投自己。",`<button data-a="uniGo" data-v="#/fan/core?p=survival&v=peer">去投票</button>`,chk+cm);
   if(s.ph==="pr") return svCard5("你現在要做的事","PR 交好了！",`這週不淘汰人。PR 現場票前三名拿加分票，這週的票也會帶進決賽。PR 可以換掉重交。`,`<div class="sv5-2b"><button class="gh" data-a="svUp">換 PR</button></div>`,chk+cm);
   if(!sp) return svCard5("你現在要做的事",`寫${ann}的感言`,`${ann}時，主持人叫到你的名字會出現這段話。「${esc(m.t)}」舞台已經交了 ✓`,`<button data-a="svSpeak">寫感言</button>`,chk+cm);
@@ -668,11 +674,11 @@ function svHowInfo(s,tr){ const ph=s.ph, m=svMsNow(s), k=m&&m.k, P=t=>`<p>${t}</
   if(tr){
     if(ph==="recruit") out.push(P("歡迎來到《PRODUCE DAY》！先選好座位，接著在導師面前表演。"),B("等級評價","開播當天，導師會給你 A～F 的等級。導師看的不只是表演，也看你準備得多用心。"),B("換表演","截止前表演和報名資料都可以換。"));
     else if(ph==="r1"&&(k==="th"||k==="lv")) out.push(P("等級出來了！這週照班級練主題曲。"),B("交舞台","期限內交出主題曲練習（影片或照片＋說明），期限內都能換。沒交的人，就等於離開這個舞台。"),B("主題曲 C 位","A 班的練習生裡，大家一起投出誰最適合站 C 位。"),B("主題曲重新評價","只要這次特別用心，還是有機會被導師拉上去。"),B("後採訪","交舞台時寫下想說的話，節目裡會播出來。"));
-    else if(ph==="r1") out.push(P("第一輪的最後一關：組別對決。"),B("交舞台","交舞台時寫上你的組名。兩組唱同一首歌，國民製作人的現場票決定哪一組贏。"),B("第一次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r1} 位才能繼續。先把被叫到名字時要說的感言寫好。`));
+    else if(ph==="r1") out.push(P("第一輪的最後一關：組別對決。"),B("交舞台","App 已經幫大家分好 A、B 兩組，交舞台時會自動帶入。兩組唱同一首歌，國民製作人的現場票決定哪一組贏。"),B("第一次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r1} 位才能繼續。先把被叫到名字時要說的感言寫好。`));
     else if(ph==="r2"&&k==="po") out.push(P("第二輪開始！這週是 Position 評價。"),B("選位置","Vocal、Dance、Rap，交舞台時選一個最能讓你發光的位置。"),B("排名保密","從這一輪開始，排名不再全部公開。結果，留到發表那天。"));
-    else if(ph==="r2") out.push(P("這週是概念評價，每一組都要表演一首全新的歌。"),B("交舞台","交舞台時寫上你的組名，讓國民製作人看到不一樣的你。"),B("第二次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r2} 位才能進決賽。感言先寫好。`));
+    else if(ph==="r2") out.push(P("這週是概念評價，每一組都要表演一首全新的歌。"),B("交舞台","App 已經分好 A、B 兩組，交舞台時會自動帶入，讓國民製作人看到不一樣的你。"),B("第二次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r2} 位才能進決賽。感言先寫好。`));
     else if(ph==="pr") out.push(P("決賽前的特別一週：1 分鐘 PR。"),B("交舞台","一分鐘的自我介紹或直拍，讓國民製作人最後一次好好認識你。"),B("這週不淘汰","但這一分鐘，國民製作人都會記得。"));
-    else if(ph==="final") out.push(P("最後的舞台：出道評價。"),B("交舞台","剩下的人分兩組，各表演一首決賽曲，交舞台時寫上組名。"),B("出道組發表",`前 ${SV_DEB} 位出道。被叫到名字時要說的話，先寫好。`));
+    else if(ph==="final") out.push(P("最後的舞台：出道評價。"),B("交舞台","App 把剩下的人分成 A、B 兩組，各表演一首決賽曲，組別自動帶入。"),B("出道組發表",`前 ${SV_DEB} 位出道。被叫到名字時要說的話，先寫好。`));
     else out.push(P("恭喜出道組誕生！接下來準備出道：一起決定團名、隊長和出道曲。"));
     if(ph!=="recruit"&&ph!=="prep") out.push(B("SNS","節目播出期間，個人帳號暫停使用，想發文就用節目的官方帳號。"),P("比賽期間不能 PICK、也不能投現場票，專心準備就好！"));
     return out.join(""); }
@@ -848,7 +854,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
         mkEdit(SVST,v=>({v:(Array.isArray(v)?v:[]).map(x=>x.sid===s.id&&x.ph===uph&&x.mk===m.k&&x.tid===me.id&&!x.del?{...x,del:Date.now()}:x)})).then(()=>{ ui.svU=null; layer.innerHTML=""; rr(); toast("舞台刪掉了"); }).catch(()=>toast("沒有刪到，再按一次")); },{ok:"刪除",danger:true}); return; }
     case "svUpOk": { svUKeep(); const f=ui.svU, me=s&&s.demo?(svTrainee(s)||svRecMe(s)):svMyEntry(), {ph:uph,m}=svUpMs(s); if(!f||!me||!m) return; if(f.busy){ toast("還在上傳，等一下"); return; } if(!f.url){ toast("請放影片或照片"); return; } if(m.team&&!f.team){ toast("請填組名"); return; } if(m.pos&&!f.pos){ toast("請選位置"); return; }
       if(s.demo){ ui.svDemoSt={...(ui.svDemoSt||{}),[m.k]:{url:f.url,kind:f.kind,fp:f.fp||null,cap:f.cap,team:f.team,pos:f.pos}}; ui.svU=null; layer.innerHTML=""; rr(); toast("示範：舞台交出去了（只在你的手機）"); return; }
-      const row={url:f.url,kind:f.kind,...(f.kind==="v"&&(f.pu||svPu(f.url))&&/^https/.test(f.pu||svPu(f.url))?{pu:f.pu||svPu(f.url)}:{}),fp:f.kind==="v"?(f.fp||null):null,cap:f.cap,team:f.team,pos:f.pos,iv:f.iv||"",ts:Date.now()}, nid=uid("svs");
+      const row={url:f.url,kind:f.kind,...(f.kind==="v"&&(f.pu||svPu(f.url))&&/^https/.test(f.pu||svPu(f.url))?{pu:f.pu||svPu(f.url)}:{}),fp:f.kind==="v"?(f.fp||null):null,cap:f.cap,team:m.team?svTeam(s,uph,m.k,me.id):f.team,pos:f.pos,iv:f.iv||"",ts:Date.now()}, nid=uid("svs");
       mkEdit(SVST,v=>{ const L=[...(Array.isArray(v)?v:[])], i=L.findIndex(x=>x.sid===s.id&&x.ph===uph&&x.mk===m.k&&x.tid===me.id&&!x.del); if(i>=0) L[i]={...L[i],...row,ts:L[i].ts||row.ts,ets:row.ts};   /* 換表演不改「第一次交的時間」 */ else L.push({id:nid,sid:s.id,ph:uph,mk:m.k,tid:me.id,email:me.email,...row}); return {v:L}; }).then(()=>{ ui.svU=null; layer.innerHTML=""; rr(); toast("舞台交出去了"); }).catch(()=>toast("沒有送出去，再按一次")); return; }
     case "svCm": { const M=svMentors(s); tieModal("導師評語",`<select id="svCmM" class="a-nick-in">${M.map((m,i)=>`<option value="${i}">${esc(m.n)}（${esc(m.r)}）</option>`).join("")}</select><textarea id="svCmT" class="a-nick-in dbx-ta" rows="4" maxlength="200" placeholder="輸入文字" style="margin-top:8px"></textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="svCmOk" data-v="${t.dataset.v}">加上去</button>`); return; }
     case "svCmOk": { const M=svMentors(s), m=M[+(document.getElementById("svCmM")||{}).value||0], tx=((document.getElementById("svCmT")||{}).value||"").trim(); if(!tx) return; S.set(SVST,(S.get(SVST,[])||[]).map(x=>x.id===t.dataset.v?{...x,cm:[...(x.cm||[]),{n:m.n,t:tx}]}:x)); layer.innerHTML=""; svStageView(t.dataset.v); toast("評語加上去了"); return; }
