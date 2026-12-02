@@ -179,3 +179,5 @@ html[data-theme="dark"] .toast,html[data-theme="dark"] body .toast{background:rg
 .sp-p[open] .sp-ch{transform:rotate(90deg)}
 .sp-pl{margin:0 0 10px 34px;padding:2px 12px;border-radius:14px;background:var(--s1)}
 .sp-hint{font-weight:500;font-size:11.5px;color:var(--ink-3);margin-left:8px}
+/* 12/2 深色模式「有新版本」的更新鈕：dk-keep 讓深色轉換器不要動，白底深字 */
+html[data-theme][data-th] body .toast button:not(.dk-keep-t),html[data-theme] body .toast button:not(.dk-keep-t),html body .toast button:not(.dk-keep-t){background:#fff!important;color:#1d1a24!important}
