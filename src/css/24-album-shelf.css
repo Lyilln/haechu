@@ -60,3 +60,5 @@
 .dbx-pl time em{font-style:normal;font-size:11px;opacity:.7}
 .dbx-pl li.own .dbx-at{border-color:var(--violet);color:var(--violet)}
 .dbx-atx{display:block;margin-top:3px;border:0;background:none;padding:0;font-size:11px;color:var(--violet);text-decoration:underline}
+
+.dbx-pl li>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.dbx-nm{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:8px;padding:6px 8px}.dbx-nm:focus{outline:none;border-color:var(--violet)}.dbx-nm::placeholder{color:var(--ink-2,inherit);opacity:.85}

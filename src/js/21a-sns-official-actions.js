@@ -27,7 +27,7 @@ function snOfFill(p){ if(p._ofT===OFM.t&&OFM.m) return; const o=p.of, M=snOfMap(
       else if(x.k==="trk") media=pr.trkImg?[{type:"image",url:pr.trkImg}]:[{type:"html",h:promoTrkCard(s0),t:"TRACK LIST"}];
       else if(x.vid&&x.vid.mid&&x.k!=="rel") media=[{type:"video",mid:x.vid.mid,poster:x.vid.thumb||""}];   /* 完整 MV 不放 SNS：只放 MV Teaser、Highlight Medley 這些預告 */
       else if((x.imgs||[]).length) media=x.imgs.map(u=>({type:"image",url:u}));
-      else media=[{type:"html",h:ofCard(x.k==="sc"?"SHOWCASE":PR_KIND[x.k]||"NOTICE",s0.name,s0.title?`《${s0.title}》`:"",s0.g,s0.teaser),t:PR_KIND[x.k]||""}]; } }
+      else media=[{type:"html",h:ofCard(x.k==="sc"?"SHOWCASE":x.nm||PR_KIND[x.k]||"NOTICE",s0.name,s0.title?`《${s0.title}》`:"",s0.g,s0.teaser),t:x.nm||PR_KIND[x.k]||""}]; } }
     else if(o.t==="ca"){ const x=M["ca:"+o.id]; if(!x) gone=true; else { const a=x.ann, src=annSrc(a), c=src?coCap(x.co,src.k==="db"?"annDb":"annCb",src,{ts:a.ts}):{t:a.text||""}; cap=ofCap(c); media=a.img?[{type:"image",url:a.img}]:[{type:"html",h:ofCard("NOTICE",coInfo(x.co).n,"",6),t:"NOTICE"}]; } }
     else if(o.t==="cn"){ const x=M["cn:"+o.id]; if(!x) gone=true; else { const n=x.note; cap=ofCap({t:n.title,b:n.body}); media=[{type:"html",h:ofCard("NOTICE",n.title||"",coInfo(x.co).n,6),t:"NOTICE"}]; } }
     else if(o.t==="win"){ const so=songOf(o.sid), g=so&&groupOf(so.gid), sh=SHOWS.find(z=>z.id===o.sh); if(!so||!g||!sh) gone=true; else { cap=`🏆 ${g.name}《${so.title}》${sh.name} 1位\n\n謝謝大家的愛與支持，這個一位是大家一起拿下的 💜\n\n${ofTag(g.name)} ${ofTag(so.title)} ${ofTag(sh.name)}`; media=[{type:"html",h:ofCard(`${sh.name} 1位`,g.name,`《${so.title}》`,g.g,gPhoto(g.id)),t:"1位"}]; } }
