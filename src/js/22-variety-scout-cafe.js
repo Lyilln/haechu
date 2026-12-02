@@ -18,8 +18,8 @@ const VS_BETS=[100,300,500,1000], VS_CUT=.05;   // 押注池抽 5% 給管理員�
 const vsAll=()=>(S.get(VS_KEY,[])||[]).filter(e=>e&&e.id&&VSHOW[e.show]).concat(vsDemo());
 /* HUSSEY 的示範：只放在這支手機的記憶體，不會上雲端、粉絲看不到 */
 /* 12/2 綜藝示範：HUSSEY 藝人端（參加的畫面）＋ test 帳號粉絲端（看節目的畫面）都看得到；示範只在這支手機、不上雲端 */
-const vsHusMid=()=>Object.keys(MEMBERS).find(k=>String(MEMBERS[k].name).toUpperCase()==="HUSSEY")||"";
-const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return String(s.email||"").toLowerCase()==="test"&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
+const vsHusMid=()=>{ const K0=Object.keys(MEMBERS), up=x=>String(x||"").toUpperCase(); return K0.find(k=>up(MEMBERS[k].name)==="HUSSEY")||((ACCOUNTS.husay||{}).member&&MEMBERS[ACCOUNTS.husay.member]?ACCOUNTS.husay.member:"")||K0.find(k=>{ const g=groupOf(MEMBERS[k].group); return g&&up(g.name)==="HUSSEY"; })||K0.find(k=>!MEMBERS[k].official&&groupOf(MEMBERS[k].group))||""; };
+const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return ["test","husay"].includes(String(s.email||"").toLowerCase())&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
 function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
   ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",maf:mafNew("demo_nolto",mids),a:{},bets:{},cm:[]},
     {id:"demo_radio",show:"radio",title:"示範",mids,ts:now-1,end,st:"on",a:{},bets:{},cm:[],rd:{q:{demo_a:{n:"小雨",t:"明天要考期末考了，好緊張睡不著，可以跟我說說話嗎？",ts:now},demo_b:{n:"Momo",t:"今天被主管罵了，回家路上一直在聽你們的歌。",ts:now}},rep:{},vote:{}}},
