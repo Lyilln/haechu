@@ -110,7 +110,7 @@ function viewArtistFoc(mid,p){
   if(p==="awards") return viewAwards(focHead);
   if(p==="survival") return viewSurvival(route().id);
   if(p==="isac") return focHead("偶像運動會")+viewIsac();
-  if(p==="show") return focHead(route().id?vsTitle(route().id):"綜藝")+viewShowArtist(mid,route().id);
+  if(p==="show") return focHead(route().id?vsTitle(route().id):vsRS()?VSHOW[vsRS()].name:"綜藝")+viewShowArtist(mid,route().id);
   if(p==="tour"){ setTimeout(trmScroll,0); return focHead("世巡")+viewTourArtist(mid); }
   if(p==="news"){ const nid=route().id; return focHead("新聞")+(nid?newsDetailHtml(nid):newsListHtml("#/artist?tab=foc&p=news",[gid],g.solo?"我的":"我們團")); }
   if(p==="sign") return focHead("簽售")+`<main class="page foc">${fsArtistCard(mid)}</main>`;

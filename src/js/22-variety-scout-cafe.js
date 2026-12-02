@@ -19,7 +19,7 @@ const vsAll=()=>(S.get(VS_KEY,[])||[]).filter(e=>e&&e.id&&VSHOW[e.show]).concat(
 /* HUSSEY 的示範：只放在這支手機的記憶體，不會上雲端、粉絲看不到 */
 /* 12/2 綜藝示範：HUSSEY 藝人端（參加的畫面）＋ test 帳號粉絲端（看節目的畫面）都看得到；示範只在這支手機、不上雲端 */
 const vsHusMid=()=>{ const K0=Object.keys(MEMBERS), up=x=>String(x||"").toUpperCase(); return K0.find(k=>up(MEMBERS[k].name)==="HUSSEY")||((ACCOUNTS.husay||{}).member&&MEMBERS[ACCOUNTS.husay.member]?ACCOUNTS.husay.member:"")||K0.find(k=>{ const g=groupOf(MEMBERS[k].group); return g&&up(g.name)==="HUSSEY"; })||K0.find(k=>!MEMBERS[k].official&&groupOf(MEMBERS[k].group))||""; };
-const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return ["test","husay"].includes(String(s.email||"").toLowerCase())&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
+const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return String(s.email||"").toLowerCase()==="test"&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
 function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
   ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",maf:mafNew("demo_nolto",mids),a:{},bets:{},cm:[]},
     {id:"demo_radio",show:"radio",title:"示範",mids,ts:now-1,end,st:"on",a:{},bets:{},cm:[],rd:{q:{demo_a:{n:"小雨",t:"明天要考期末考了，好緊張睡不著，可以跟我說說話嗎？",ts:now},demo_b:{n:"Momo",t:"今天被主管罵了，回家路上一直在聽你們的歌。",ts:now}},rep:{},vote:{}}},
@@ -106,7 +106,7 @@ const vsEpRow=(e,base,mid)=>{ const S0=VSHOW[e.show], need=mid&&vsNeed(e,mid), w
   return xvRow({av:VS_IC[e.show]||"🎬",sq:1,avStyle:`background:${grad(S0.g)}`,title:`${esc(S0.name)}・${esc(e.title)}`,sub:`${e.mids.map(vsName).map(esc).join("・")}${e.st!=="on"&&w.length?`<br>冠軍 ${w.map(vsName).map(esc).join("、")}`:""}`,right:need?xvChip("輪到你","w"):e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出"),attrs:`data-a="uniGo" data-v="${base}&id=${e.id}"`}); };
 /* 12/2 綜藝：每個節目一張主視覺海報（co/vs/），首頁是一排海報；點海報進那個節目最新的一集 */
 function vsShelf(eps,base){ return `<div class="vsp-shelf">${Object.entries(VSHOW).filter(([k,v])=>!v.old||eps.some(e=>e.show===k)).map(([k,v])=>{ const L=eps.filter(e=>e.show===k), on=L.filter(e=>e.st==="on"), go=on[0]||L[0];
-  return `<button class="vsp" style="--vsimg:url(co/vs/${k}.webp)" ${go?`data-a="uniGo" data-v="${base}&id=${go.id}"`:"disabled"}>${on.length?`<em>● 錄影中${on.length>1?" "+on.length:""}</em>`:""}<span class="vsp-t"><b>${esc(v.name)}</b><small>${esc(v.ko)}</small></span></button>`; }).join("")}</div>`; }
+  return `<button class="vsp" style="--vsimg:url(co/vs/${k}.webp)" data-a="uniGo" data-v="${base}&s=${k}">${on.length?`<em>● 錄影中${on.length>1?" "+on.length:""}</em>`:""}<span class="vsp-t"><b>${esc(v.name)}</b><small>${esc(v.ko)}</small></span></button>`; }).join("")}</div>`; }
 function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps.filter(e=>e.st!=="on"), me=myEmail();
   const feat=(mid&&eps.find(e=>vsNeed(e,mid)))||(mid&&on.find(e=>e.mids.includes(mid)))||on[0]||null;
   let top;
@@ -165,9 +165,9 @@ function vsBetHtml(ep){ const me=myEmail(), my=(ep.bets||{})[me], B=Object.value
 function vsCmHtml(ep){ const L=ep.cm||[], me=myEmail(), mm=(session()||{}).role==="artist"?(session()||{}).member:"";
   return `<section class="card vs-sec"><h3>留言<small>${fmt(L.length)}</small></h3><form class="vs-cf" id="vsCmForm" data-id="${ep.id}"><textarea rows="1" class="ag" id="vsCmIn" maxlength="200" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">發佈</button></form>
     ${L.slice().reverse().slice(0,80).map(c=>`<div class="vs-cm">${c.mid?vsAv(c.mid,28):`<span class="vs-av" style="--s:28px;background:${grad(strHash(c.by)%6)}">${esc((c.name||"?")[0])}</span>`}<p><b>${esc(c.mid?vsName(c.mid):c.name)}</b>${c.by===me||c.mid&&c.mid===mm?esc(c.text):trT("vs:"+c.id,c.text,"","span")}<small>${snsAgo(c.ts)}</small></p>${c.by===me||isAdminAcct()?`<button data-a="vsCmDel" data-id="${ep.id}" data-v="${c.id}" aria-label="刪除">×</button>`:""}</div>`).join("")}</section>`; }
-function viewShowFan(id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
+function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
   const f=followed(); return vsListHtml("#/fan/core?p=show",null,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
-function viewShowArtist(mid,id){ if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
+function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
 function vsCastNote(){ return `<p class="maf-note">你是這集的來賓：錄影結束後才看得到粉絲的猜測和留言</p>`; }
   const E=vsAll().map(vsCheck), mine=E.filter(e=>e.mids.includes(mid)), other=E.filter(e=>!e.mids.includes(mid));
   return vsListHtml("#/artist?tab=foc&p=show",mid,[...mine,...other].sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts)); }
@@ -700,3 +700,19 @@ function isAdminHtml(){ const c=isGet().cur, w=isWin(), on=c&&c.st==="on", md=c?
     ${(isGet().past||[]).length?xvSh("歷屆")+(isGet().past||[]).slice(-3).reverse().map(p=>xvRow({av:"🏅",sq:1,avStyle:"background:var(--s2)",title:esc(p.name),sub:(p.top||[]).map(([g])=>esc((groupOf(g)||{}).name||"")).join(" › ")})).join(""):""}</div>`; }
 
 
+
+/* 12/2 點節目海報 → 這個節目自己的開播時間表 */
+const vsRS=()=>{ try{ const k=new URLSearchParams((location.hash.split("?")[1])||"").get("s"); return k&&VSHOW[k]?k:""; }catch(e){ return ""; } };
+const VS_HOW={nolto:"大家拿到同一個詞，只有一個人是臥底、拿到的詞不一樣。每人寫一句提示，再投票抓臥底。粉絲看完提示可以押積分猜臥底。",
+  radio:"粉絲寄사연給 DJ，每位來賓挑一封、用自己的角色口吻回。回完由粉絲投「最暖的回覆」，MVP 頂金冠 3 天。",
+  rm:"每回合選一個人去撕他的名牌，同時選一個人防守。最後還留著名牌的人獲勝。粉絲可以押積分猜誰贏。",
+  onetwo:"晚餐選紙杯、寢室抽房卡，一半的人睡室內。有人會拿到命運交換券；睡帳篷的人可以靠起床任務逃出來。粉絲可以押積分猜誰睡帳篷。",
+  knowing:"每人出一題關於自己的題目，其他人來猜。"};
+const vsWhen=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+function vsShowPage(k,base,mid){ const v=VSHOW[k], L=vsAll().map(vsCheck).filter(e=>e.show===k).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts);
+  const row=e=>{ const need=mid&&vsNeed(e,mid); return xvRow({av:"",sq:1,avStyle:`background:url(co/vs/${k}.webp) center/cover`,title:esc(e.title),sub:`${e.st==="on"?`開錄 ${vsWhen(e.ts)}・收工 ${vsWhen(e.end)}`:`${vsWhen(e.ts)} 開錄・已播出`}<br>${e.mids.map(vsName).map(esc).join("・")}`,right:need?xvChip("輪到你","w"):e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出"),attrs:`data-a="uniGo" data-v="${base}&id=${e.id}"`}); };
+  const on=L.filter(e=>e.st==="on"), done=L.filter(e=>e.st!=="on");
+  return `<main class="page vs xv"><section class="xv-hero p vs2-hero vsx-hero" style="--vsimg:url(co/vs/${k}.webp)"><small>${esc(v.ko)}</small><h2>${esc(v.name)}</h2><p>${esc(v.seg)}・${esc(v.tip)}</p></section>
+    <p class="vs-how">${esc(VS_HOW[k]||"")}</p>
+    ${xvSh("錄影中")}${on.length?on.map(row).join(""):xvEmpty("現在沒有錄影中的集數")}
+    ${xvSh("已播出")}${done.length?done.slice(0,30).map(row).join(""):xvEmpty("還沒有播出過")}</main>`; }

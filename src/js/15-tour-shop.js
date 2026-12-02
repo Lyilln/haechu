@@ -153,7 +153,7 @@ function viewCoreSub(page,id){
   if(page==="cafe") return viewCafe(id);
   if(page==="wiki") return (id?coreHead("SKpedia"):watchHead("wiki"))+viewWiki(id);
   if(page==="isac") return coreHead("偶像運動會")+viewIsac();
-  if(page==="show") return (id?coreHead(vsTitle(id)):watchHead("show"))+viewShowFan(id);
+  if(page==="show") return (id?coreHead(vsTitle(id)):vsRS()?coreHead(VSHOW[vsRS()].name):watchHead("show"))+viewShowFan(id);
   if(page==="news") return (id?coreHead("新聞"):watchHead("news"))+(id?newsDetailHtml(id):newsListHtml("#/fan/core?p=news",followed(),"我追蹤的"));
   if(page==="vod") return go("fan",null,"core");
   if(page==="gallery") return go("fan",null,"core");
