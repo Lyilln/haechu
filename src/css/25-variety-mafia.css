@@ -66,3 +66,32 @@
 .vfx-b.mvp{background:linear-gradient(90deg,#C9971C,#F2C94C)}.vfx-b.pun{background:#FF3D6E}
 .dk-keep-pop .vsa-pun .vfx-av{--s:64px;flex:none}
 @media (prefers-reduced-motion:reduce){.dk-keep-pop .vsa-bg{transition:none}}
+/* 12/2 偶像電台 */
+.rd-l{padding:10px 12px;border-radius:12px;background:var(--s2);text-align:left}.rd-l small{font-size:11px;color:var(--violet);font-weight:800}.rd-l p{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.rd-l.me{border:1.5px solid var(--violet)}
+.rd-q{display:flex;flex-direction:column;gap:8px}
+.rd-pk{position:relative;border-radius:14px;border:2px solid transparent;cursor:pointer}.rd-pk.sel{border-color:var(--violet)}.rd-pk.tk{opacity:.5;cursor:default}.rd-pk i{position:absolute;right:10px;top:8px;font-style:normal;font-size:11px;color:var(--ink-3)}
+.rd-tx{width:100%;box-sizing:border-box;resize:none;font:inherit;line-height:1.5}
+.rd-r{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:2px solid var(--line,rgba(127,127,127,.18));margin-bottom:10px}
+.rd-r[role=button]{cursor:pointer}.rd-r.sel{border-color:var(--violet)}.rd-r.mvp{border-color:#E5B53C;box-shadow:0 0 0 3px rgba(229,181,60,.2)}
+.rd-r>em{position:absolute;right:12px;bottom:10px;font-style:normal;font-size:12px;font-weight:800;color:var(--violet)}
+.rd-dj{display:flex;gap:10px;align-items:flex-start}.rd-dj b{font-size:12.5px}.rd-dj p{margin:2px 0 0;font-size:14px;line-height:1.55;padding-right:34px}
+.dk-keep-pop .rda-on{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);-webkit-transform:translateX(-50%);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:8px;border:2px solid #FF3D6E;color:#FF3D6E;font-weight:900;letter-spacing:.2em;font-size:16px;background:rgba(20,8,16,.6);box-shadow:0 0 18px rgba(255,61,110,.5)}
+.dk-keep-pop .rda-on i{width:10px;height:10px;border-radius:50%;background:#FF3D6E;-webkit-animation:rdaB 1.2s infinite;animation:rdaB 1.2s infinite}
+.dk-keep-pop .rda-on.sm{top:calc(env(safe-area-inset-top,0px) + 16px);left:20px;-webkit-transform:none;transform:none;font-size:12px;padding:4px 10px}
+@-webkit-keyframes rdaB{50%{opacity:.25}}@keyframes rdaB{50%{opacity:.25}}
+.dk-keep-pop .rda-st{position:absolute;z-index:2;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 90px);display:flex;flex-direction:column;gap:16px}
+.dk-keep-pop .rda-l{padding:16px;border-radius:18px;background:#FFF8EC;color:#3a2a1a;-webkit-transform:rotate(-1.5deg);transform:rotate(-1.5deg);box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .5s,transform .5s}
+.dk-keep-pop .rda-l small{font-size:11.5px;font-weight:800;color:#C2410C;letter-spacing:.05em}.dk-keep-pop .rda-l p{margin:6px 0 0;font-size:16px;line-height:1.6}
+.dk-keep-pop .rda-st.in .rda-l{opacity:1}
+.dk-keep-pop .rda-dj{display:flex;gap:12px;align-items:flex-start;opacity:0;-webkit-transform:translateY(12px);transform:translateY(12px);transition:opacity .5s,transform .5s}
+.dk-keep-pop .rda-st.rp .rda-dj{opacity:1;-webkit-transform:none;transform:none}
+.dk-keep-pop .rda-dj>div{flex:1;padding:12px 14px;border-radius:4px 18px 18px 18px;background:rgba(139,92,246,.92);color:#fff}.dk-keep-pop .rda-dj b{font-size:12px;opacity:.85}.dk-keep-pop .rda-dj p{margin:4px 0 0;font-size:16px;line-height:1.6;min-height:1.6em}
+.dk-keep-pop .rda-wv{display:flex;gap:5px;justify-content:center;align-items:center;height:40px;opacity:0;transition:opacity .4s}.dk-keep-pop .rda-st.rp .rda-wv{opacity:1}
+.dk-keep-pop .rda-wv i{width:5px;height:30%;border-radius:3px;background:#FF8FB1;-webkit-animation:rdaW 1s ease-in-out infinite;animation:rdaW 1s ease-in-out infinite}
+.dk-keep-pop .rda-wv i:nth-child(2n){-webkit-animation-delay:-.3s;animation-delay:-.3s}.dk-keep-pop .rda-wv i:nth-child(3n){-webkit-animation-delay:-.6s;animation-delay:-.6s}
+@-webkit-keyframes rdaW{50%{height:100%}}@keyframes rdaW{50%{height:100%}}
+.dk-keep-pop .rda-q{margin-top:10px!important;font-size:15px!important;font-style:italic;opacity:1!important}
+.dk-keep-pop .vsa-wav .vfx-av{margin-top:20px}
+.dk-keep-pop.rda .vsa-sc:nth-of-type(n+2)::before{background:rgba(10,6,16,.42)}
+.dk-keep-pop .vsa-res em.rda-v{font-size:15px;margin-top:8px}

@@ -49,7 +49,7 @@ function mafBody(ep,me){ const st=mafStage(ep), M=ep.maf, n=ep.mids.filter(m=>M.
   return `<section class="card vs-sec maf"><h3>${ep.mids.length} 個人的提示<small>看不到他們拿到的詞</small></h3><div class="maf-g">${ep.mids.map(m=>mafCard(ep,m,{})).join("")}</div></section>`; }
 
 /* ===== 播出 ===== */
-function vsAir(ep){ if(!ep||!ep.maf||ep.st!=="done") return; const M=ep.maf, r=ep.res||{}, my=(ep.bets||{})[myEmail()], P=s=>`<div class="vsa-sc">${s}</div>`, hit=my&&my.mid===M.spy;
+function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(!ep||!ep.maf||ep.st!=="done") return; const M=ep.maf, r=ep.res||{}, my=(ep.bets||{})[myEmail()], P=s=>`<div class="vsa-sc">${s}</div>`, hit=my&&my.mid===M.spy;
   const B=Object.values(ep.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), wp=B.filter(b=>b.mid===M.spy).reduce((a,b)=>a+b.n,0), back=hit&&wp?Math.floor(pool*(1-VS_CUT)*my.n/wp):0;
   const fan=ep.mids.map(m=>[m,B.filter(b=>b.mid===m).reduce((a,b)=>a+b.n,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
   const cards=ep.mids.map((m,i)=>`<div class="vsa-pc" data-i="${i}"><span class="nm">${esc(vsName(m))}</span><div class="bk">? ? ?</div><div class="fr">${vsAv(m,36)}<b class="h">「${esc(M.hint[m]||"……")}」</b><b class="w">${esc(mafWord(ep,m))}</b><em>${(r.sc||{})[m]||0} 票</em></div><i class="stp">마피아!</i></div>`).join("");
@@ -69,7 +69,7 @@ function vsAir(ep){ if(!ep||!ep.maf||ep.st!=="done") return; const M=ep.maf, r=e
   at(t2+6000,()=>{ show(2); W.classList.add("end"); if(r.caught||hit){ const b=W.getBoundingClientRect(); try{ confetti(b.width/2,b.height*.3); }catch(e){} } });
   W.querySelector(".vsa-pg i").style.transitionDuration=(t2+6000)/1000+"s"; requestAnimationFrame(()=>W.querySelector(".vsa-pg i").style.width="100%"); }
 /* 收工後第一次打開這集：自動播一次（每台手機每集一次） */
-function vsAirOnce(ep){ try{ if(!ep||!ep.maf||ep.st!=="done") return; const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); if(S2[ep.id]) return; S2[ep.id]=1; localStorage.setItem(k,JSON.stringify(S2)); setTimeout(()=>vsAir(vsGet(ep.id)),400); }catch(e){} }
+function vsAirOnce(ep){ try{ if(!ep||!(ep.maf||ep.rd)||ep.st!=="done") return; const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); if(S2[ep.id]) return; S2[ep.id]=1; localStorage.setItem(k,JSON.stringify(S2)); setTimeout(()=>vsAir(vsGet(ep.id)),400); }catch(e){} }
 
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^vs(Maf|Air)/.test(a)) return;
   const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, mid=(session()||{}).member;
