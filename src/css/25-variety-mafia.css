@@ -132,3 +132,8 @@
 .dk-keep-ob2 .ob2-cup small{color:var(--ink-3)}
 .vs-demo{border:1.5px dashed var(--violet)}.vs-demo p{margin:0 0 10px;font-size:12px;color:var(--ink-2);line-height:1.5}
 .vs-how{margin:12px 2px 4px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+/* 12/2 節目大圖：跟下面的卡片分開、來賓名字完整顯示 */
+.xv-hero.vsx-hero{margin-bottom:16px}
+.xv-hero.vsx-ep .vs-cast{justify-content:center;gap:14px;overflow:visible;flex-wrap:wrap}
+.xv-hero.vsx-ep .vs-cast>span{width:auto;min-width:58px;max-width:96px}
+.xv-hero.vsx-ep .vs-cast small{padding:0!important;letter-spacing:0;opacity:1;max-width:96px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6)}
