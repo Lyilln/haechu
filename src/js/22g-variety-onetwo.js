@@ -101,6 +101,7 @@ function vsDemoNext(ep){ const s=session()||{}, me=ep.mids.includes(s.member)?s.
   if(ep.maf){ const M=ep.maf, st=mafStage(ep);
     if(st==="hint") oth.forEach((m,i)=>{ if(!M.hint[m]) M.hint[m]=VS_DH[(i+strHash(ep.id))%VS_DH.length]; });
     else { oth.forEach(m=>{ if(!M.vote[m]) M.vote[m]=m!==M.spy&&Math.random()<.65?M.spy:R(ep.mids.filter(x=>x!==m)); }); } }
+  else if(ep.rd&&ep.rd.w!=null){ const O=ep.rd.ord, SG=["很常見","大家都有","舞台上","粉絲會帶","亮亮的","晚上用"]; for(let k=0;k<O.length;k++){ const i=shTurn(ep); if(i<0||O[i]===me) break; const last=i===O.length-1, g=i===0?null:Math.random()<.55?ep.rd.w:R(SH_W); ep.rd.h[O[i]]={...(g!=null?{g}:{}),...(last?{}:{t:R(SG)}),ts:Date.now()}; } }
   else if(ep.rd){ const D=ep.rd, st=rdStage(ep);
     if(st==="mail"||oth.some(m=>!D.rep[m])) oth.forEach(m=>{ if(D.rep[m]) return; const free=Object.keys(D.q).filter(k=>!ep.mids.some(x=>(D.rep[x]||{}).q===k)); if(!free.length) D.q["demo_"+m]={n:"粉絲"+(Object.keys(D.q).length+1),t:"今天好累，可以跟我說一句加油嗎？",ts:Date.now()}; const k=free[0]||"demo_"+m; D.rep[m]={q:k,t:R(VS_DR),ts:Date.now()}; });
     else if(!me||D.rep[me]){ const L=ep.mids.filter(m=>D.rep[m]); for(let i=0;i<5;i++) D.vote["demo_f"+i]=R(L); vsFinish(ep); } }

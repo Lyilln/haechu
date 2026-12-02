@@ -3,16 +3,16 @@
    來賓錄影中看不到票數；收工後 MVP 頂金冠 3 天，播出＝看得見的電台 */
 const rdNew=()=>({q:{},rep:{},vote:{}});
 const rdRepDone=ep=>ep.mids.every(m=>ep.rd.rep[m]);
-function rdStage(ep){ if(ep.st!=="on") return "done"; return rdRepDone(ep)||Date.now()>=ep.ts+(ep.end-ep.ts)/2?"vote":"mail"; }
-const rdNeed=(ep,mid)=>!ep.rd.rep[mid]&&Object.keys(ep.rd.q).length>0;
+function rdStage0(ep){ if(ep.st!=="on") return "done"; return rdRepDone(ep)||Date.now()>=ep.ts+(ep.end-ep.ts)/2?"vote":"mail"; }
+const rdNeed0=(ep,mid)=>!ep.rd.rep[mid]&&Object.keys(ep.rd.q).length>0;
 function rdCnt(ep){ const c={}; ep.mids.forEach(m=>c[m]=0); Object.values(ep.rd.vote||{}).forEach(t=>{ if(t in c) c[t]++; }); return c; }
-function rdFinish(ep){ const c=rdCnt(ep), mx=Math.max(0,...Object.values(c)), mvp=mx?ep.mids.filter(m=>c[m]===mx):[];
+function rdFinish0(ep){ const c=rdCnt(ep), mx=Math.max(0,...Object.values(c)), mvp=mx?ep.mids.filter(m=>c[m]===mx):[];
   ep.st="done"; ep.res={rank:ep.mids.slice().sort((a,b)=>c[b]-c[a]),win:mvp,sc:c,mvp,at:Date.now()}; return ep; }
 const rdLetter=(q,cls="")=>q?`<div class="rd-l ${cls}"><small>${esc(q.n||"粉絲")} 的사연</small><p>${esc(q.t)}</p></div>`:"";
 const rdRep=(ep,m,o={})=>{ const r=ep.rd.rep[m]; if(!r) return ""; const q=ep.rd.q[r.q];
   return `<div class="rd-r ${o.sel?"sel":""} ${o.mvp?"mvp":""}" ${o.act||""}>${rdLetter(q)}<div class="rd-dj">${vsAv(m,34)}<div><b>DJ ${esc(vsName(m))}</b><p>${esc(r.t)}</p></div></div>${o.votes!=null?`<em>${o.votes} 票</em>`:""}${o.sel?`<span class="maf-ck">${si("check")}</span>`:""}</div>`; };
 const RD_RULE=`<p class="maf-rule">粉絲寄사연給 DJ，每位來賓挑一封、用自己的角色口吻回。回完由粉絲投「最暖的回覆」，MVP 頂金冠 3 天。</p>`;
-function rdBody(ep,me){ const st=rdStage(ep), R=ep.rd, Q=Object.entries(R.q), em=myEmail(), d=ui.rdV||{}, n=ep.mids.filter(m=>R.rep[m]).length;
+function rdBody0(ep,me){ const st=rdStage0(ep), R=ep.rd, Q=Object.entries(R.q), em=myEmail(), d=ui.rdV||{}, n=ep.mids.filter(m=>R.rep[m]).length;
   if(st==="done"){ const r=ep.res||{};
     return `<section class="card vs-sec rd"><h3>偶像電台・揭曉</h3>${RD_RULE}${ep.mids.filter(m=>R.rep[m]).map(m=>rdRep(ep,m,{votes:(r.sc||{})[m]||0,mvp:(r.mvp||[]).includes(m)})).join("")||`<p class="vs-wait">這集沒有人回사연</p>`}
       <button class="btn btn-main btn-block" data-a="vsAir" data-id="${ep.id}">▶ 收聽這集</button></section>`; }
@@ -33,7 +33,7 @@ function rdBody(ep,me){ const st=rdStage(ep), R=ep.rd, Q=Object.entries(R.q), em
     ${my||!em?"":`<button class="btn btn-main btn-block" data-a="rdVote" data-id="${ep.id}" ${d.id===ep.id&&d.t?"":"disabled"}>${d.id===ep.id&&d.t?`投 ${esc(vsName(d.t))}`:"點一則回覆"}</button>`}</section>`; }
 
 /* ===== 播出：看得見的電台 ===== */
-function rdAir(ep){ const R=ep.rd, r=ep.res||{}, em=myEmail(), L=ep.mids.filter(m=>R.rep[m]).slice(0,6), myV=(R.vote||{})[em], myQ=em&&R.q[em], readBy=myQ&&ep.mids.find(m=>(R.rep[m]||{}).q===em), P=s=>`<div class="vsa-sc">${s}</div>`;
+function rdAir0(ep){ const R=ep.rd, r=ep.res||{}, em=myEmail(), L=ep.mids.filter(m=>R.rep[m]).slice(0,6), myV=(R.vote||{})[em], myQ=em&&R.q[em], readBy=myQ&&ep.mids.find(m=>(R.rep[m]||{}).q===em), P=s=>`<div class="vsa-sc">${s}</div>`;
   const mv=r.mvp||[], top=mv[0];
   setLayer(`<div class="vsa rda dk-keep-pop" style="--vsimg:url(co/vs/radio.webp)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
     ${P(`<div class="rda-on"><i></i>ON AIR</div><div class="vsa-t"><small>${esc(ep.title)}</small><h1>偶像電台</h1><p>DJ ${ep.mids.map(vsName).map(esc).join("・")}</p></div>`)}
@@ -64,3 +64,10 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       ask(`投 ${vsName(d.t)} 的回覆？投了就不能改。`,()=>{ const e2=vsGet(ep.id); (e2.rd.vote=e2.rd.vote||{})[em]=d.t; vsPut(e2); ui.rdV=null; rr(); },{danger:false}); break; }
   } });
 document.addEventListener("input",e=>{ const i=e.target&&e.target.id; if(i!=="rdTx"&&i!=="rdQ") return; const b=document.querySelector(i==="rdTx"?'[data-a="rdSend"]':'[data-a="rdMail"]'); if(b) (ui.rdH=ui.rdH||{})[(i==="rdQ"?"q_":"")+b.dataset.id]=e.target.value; });
+
+/* 12/3 偶像電台改成「沈默中的吶喊」（新集數 ep.rd.w 有題目）；舊的電台集數照舊 */
+const rdStage=ep=>ep.rd&&ep.rd.w!=null?shStage(ep):rdStage0(ep);
+const rdNeed=(ep,mid)=>ep.rd&&ep.rd.w!=null?shNeed(ep,mid):rdNeed0(ep,mid);
+const rdFinish=ep=>ep.rd&&ep.rd.w!=null?shFinish(ep):rdFinish0(ep);
+const rdBody=(ep,me)=>ep.rd&&ep.rd.w!=null?shBody(ep,me):rdBody0(ep,me);
+const rdAir=ep=>ep.rd&&ep.rd.w!=null?shAir(ep):rdAir0(ep);
