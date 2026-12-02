@@ -1,6 +1,6 @@
 /* HAECHU｜活動頁共用外觀（xv-）：簽售、世巡、演唱會、綜藝、代言・雜誌、偶像運動會 */
 .xv .xv-hero:first-child{margin-top:2px}
-.xv-hero,.dk-keep-xv{position:relative;overflow:hidden;border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#7C4DFF,#B388FF);box-shadow:0 14px 30px -18px rgba(90,50,200,.6)}
+.xv-hero,.dk-keep-xv{position:relative;overflow:hidden;border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#7C4DFF,#B388FF);box-shadow:0 14px 30px -18px color-mix(in srgb,var(--violet) 70%,transparent)}
 .xv-hero.b,.dk-keep-xv{background:linear-gradient(135deg,#3B5BDB,#748FFC)}.xv-hero.p,.dk-keep-xv{background:linear-gradient(135deg,#D6336C,#F783AC)}.xv-hero.g,.dk-keep-xv{background:linear-gradient(135deg,#0CA678,#63E6BE)}.xv-hero.o,.dk-keep-xv{background:linear-gradient(135deg,#E8590C,#FFA94D)}.xv-hero.k,.dk-keep-xv{background:radial-gradient(circle at 70% 30%,#5F3DC4,#1A1033 70%)}
 .xv-hero small,.dk-keep-xv{display:block;opacity:.85;font-size:11px;letter-spacing:.06em;padding-right:80px}.xv-hero h2,.dk-keep-xv{margin:6px 0 4px;font-size:21px;line-height:1.25}.xv-hero p,.dk-keep-xv{margin:0;font-size:12.5px;opacity:.92;line-height:1.5}
 .xv-tag,.dk-keep-xv{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.25);border-radius:999px;font-size:10.5px;padding:3px 9px;font-weight:700}
