@@ -162,7 +162,12 @@ function svFix1130b(){ const s=svReal(); if(!s||s.fix1130b||svRehOn()||!isAdminA
   S.set(SVS,x); }
 /* 12/2 舊的一次性修正（11/24 重播、11/30 救回…）都已經跑完，不再每次呼叫：
    它們靠記號擋住，萬一記號被舊資料蓋掉就會再跑一次（重發全部新聞、把時間改掉），所以整批拿掉，只留這次的救回 */
-function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
+/* 12/2 主題曲 C 位新聞被手動刪掉 → 補回去（不再推播通知，只做一次） */
+function svCenNewsFix(){ const s=svReal(); if(!s||svRehOn()||s.cenFix||!isAdminAcct()||!s.grCen) return; const NW=S.get(K.news,[])||[];
+  if(!NW.some(n=>n&&n.pd&&/C 位/.test(n.title||""))&&(s.newsDone||{}).cen){ const N=id=>(svAll().find(t=>t.id===id)||{}).name||"", he=t=>s.g==="b"?t.replace(/她/g,"他"):t, c=N(s.grCen);
+    S.set(K.news,[{id:"nwcen"+Date.now(),title:`主題曲 C 位是 ${c}！由練習生們投票選出`,body:he(`《PRODUCE DAY》主題曲的 C 位終於揭曉！由 A 班練習生之間投票選出的結果，${c} 獲得最多練習生的支持，將站在主題曲舞台的正中央。\n\nC 位一向被視為選秀節目裡最有份量的位置，不只代表實力受到肯定，也代表能得到最多的鏡頭。${c} 在得知結果後難掩激動，向其他練習生鞠躬道謝，表示「會用舞台來回報大家的信任」。\n\n不過，也有網友認為競爭非常激烈，幾位 A 班練習生的票數相當接近。站上 C 位之後，${c} 能否在接下來的排名中持續領先，國民製作人的選擇將是關鍵。`),img:"",gids:[],ts:(s.newsDone||{}).cen||Date.now(),pd:1},...NW].slice(0,200)); }
+  S.set(SVS,{...svReal(),cenFix:1}); }
+function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svCenNewsFix(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
 function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
