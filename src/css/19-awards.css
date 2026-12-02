@@ -395,3 +395,26 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aw-vote .aw-vt.sel .aw-cv{box-shadow:inset 0 0 0 3px var(--violet)!important}.aw-vote .aw-vt.sel .aw-cv::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 3px var(--violet);pointer-events:none}
 .aw-vote .aw-vt.sel .aw-vt-n b{color:var(--violet)}
 .aw-vote .aw-vt-n{padding:6px 2px 0}
+.aws-ad.img{aspect-ratio:2/3;max-height:66vh;margin:0 auto!important;padding:0;overflow:hidden;background:#1c1028;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 24px 60px -18px rgba(120,60,200,.6)}
+.aws2 .aws-ad.img{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;margin:0!important;z-index:1}
+.aws2 .aws-ad.img~.aws-adn{display:none}
+.aws-adbg{background-position:center 32%!important}.aws-ad.img.top .aws-adbg{background-position:center 60%!important}
+.aws-ad.img.top{justify-content:flex-start}
+.aws-adbg{position:absolute;left:0;top:0;right:0;bottom:0;background:center/cover no-repeat;-webkit-animation:awsKB 15s linear both;animation:awsKB 15s linear both}
+.aws-ad.img.top .aws-adbg{-webkit-animation-name:awsKB2;animation-name:awsKB2}
+@-webkit-keyframes awsKB{from{-webkit-transform:scale(1.02)}to{-webkit-transform:scale(1.14) translateY(-2%)}}@keyframes awsKB{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(-2%)}}
+@-webkit-keyframes awsKB2{from{-webkit-transform:scale(1.02)}to{-webkit-transform:scale(1.14) translateY(2%)}}@keyframes awsKB2{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(2%)}}
+.aws-adsw{position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,240,255,.28),rgba(255,255,255,0));transform:skewX(-18deg);mix-blend-mode:screen;-webkit-animation:awsSw 15s ease-in-out .9s both;animation:awsSw 15s ease-in-out .9s both;pointer-events:none}
+@-webkit-keyframes awsSw{0%{left:-60%}12%{left:130%}60%{left:-60%}72%{left:130%}100%{left:130%}}@keyframes awsSw{0%{left:-60%}12%{left:130%}60%{left:-60%}72%{left:130%}100%{left:130%}}
+.aws-ad.img .aws-adt{position:relative;z-index:2;padding:26px 22px 28px;text-align:center;background:linear-gradient(0deg,rgba(18,8,30,.85),rgba(18,8,30,.45) 65%,rgba(18,8,30,0))}
+.aws-ad.img.top .aws-adt{padding:30px 22px 40px;background:linear-gradient(180deg,rgba(40,22,60,.6),rgba(40,22,60,.25) 65%,rgba(40,22,60,0))}
+.aws-ad.img em{z-index:3}
+.aws-ad.img .aws-adt>*{opacity:0;-webkit-animation:awsIn .7s var(--mo-out) both;animation:awsIn .7s var(--mo-out) both}
+.aws-ad.img .aws-adt small{-webkit-animation-delay:.5s;animation-delay:.5s}.aws-ad.img .aws-adt h2{-webkit-animation-delay:.9s;animation-delay:.9s;font-size:40px;letter-spacing:.04em;text-shadow:0 4px 24px rgba(160,90,255,.6)}
+.aws-ad.img .aws-adt p{-webkit-animation-delay:1.5s;animation-delay:1.5s;text-shadow:0 2px 10px rgba(0,0,0,.5)}.aws-ad.img .aws-adt b{-webkit-animation-delay:2.3s;animation-delay:2.3s}
+@-webkit-keyframes awsIn{from{opacity:0;-webkit-transform:translateY(16px)}to{opacity:1;-webkit-transform:none}}@keyframes awsIn{from{opacity:0;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.aws-adbg,.aws-adsw{-webkit-animation:none;animation:none}.aws-ad.img .aws-adt>*{-webkit-animation:none;animation:none;opacity:1}}
+.aws2 .aws-in:has(.aws-ad.img){position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important}
+.aws2 .aws-ad.img em{top:auto!important;bottom:14px!important;left:14px!important}
+.aws2 .aws-ad.img .aws-adt{padding-bottom:52px}.aws2 .aws-ad.img.top .aws-adt{padding-top:58px}
+html body .aws-ad.img .aws-adt b:not(.dk-keep-x){background:rgba(255,255,255,.94)!important;color:#1d1626!important;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 6px 20px rgba(150,80,255,.35)}

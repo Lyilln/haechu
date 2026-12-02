@@ -185,6 +185,8 @@ function awRcSteps(cer){ const gs=[...new Set(cer.cats.flatMap(k=>awNoms(k).map(
     const m=Math.max(1,Math.round(rest/25)); for(let j=0;j<m;j++) st.push({t:"rcl",l:l++,d:rest/m}); }); st.push({t:"rce",d:20}); return st; }
 const awAds=()=>AW_ADS.map((x,i)=>i).filter(i=>AW_ADS[i][0]!=="PRODUCE DAY"||(typeof svVoting==="function"&&(()=>{ try{ return svVoting(); }catch(e){ return false; } })()));   /* 選秀沒在播就不打選秀的廣告 */   /* 11/30 紅毯一小時：藝人一組一組到場，中間插 App 內的廣告；最後一組到場後直接接開場 */
 const AW_RC=600;   /* 11/30 紅毯 10 分鐘（典禮本身十幾分鐘，紅毯不要等太久）：19:50 開始 */
+/* 12/2 廣告圖（ChatGPT 生的，放在 co/ad/）：圖慢慢推近、光掃過、字一行一行進來；ALBUM 的字放上面 */
+const AW_AD_IMG=["tie","ms","album","produce","stage"];
 const AW_ADS=[["TIE","跟喜歡的藝人一對一聊天","TIE 券・SHOP 販售中"],["MEMBERSHIP","加入後演唱會直接擁有官方應援棒","SHOP → Membership"],["ALBUM","年末限定，專輯小卡現在入手","SHOP"],["PRODUCE DAY","國民製作人，今天的票投了嗎？","FEST → 選秀"],["打歌舞台","每週投出你的一位","打歌舞台"]];   /* 演唱會還沒有人開過，先不打廣告 */
 function awNomSteps(){ const st=[{t:"nopen"}]; awCers().forEach(cer=>{ st.push({t:"ncer",ck:cer.k}); cer.cats.forEach(k=>st.push({t:"ncat",k,ck:cer.k})); }); st.push({t:"nend"}); return st; }
 function awEpDue(){ if(awDemo()) return null; const n=awNow();   /* 11/30 只有直播現場（紅毯＋典禮）才全屏；投票、等頒獎都不全屏 */
@@ -195,7 +197,7 @@ function awEpDue(){ if(awDemo()) return null; const n=awNow();   /* 11/30 只有
 /* 跟時鐘走：算出現在播到第幾段、這一段還剩幾秒 */
 function awLivePos(S0){ let e=(awNow()-S0.t0)/1e3; if(S0.loop) e=e%Math.max(1,awSecOf(S0.st)); for(let i=0;i<S0.st.length;i++){ const d=S0.st[i].d||AW_SEC[S0.st[i].t]||8; if(e<d) return {i,left:d-e}; e-=d; } return {i:S0.st.length-1,left:0}; }
 function awEpPlay(ep){ awEpMark(ep.id); clearInterval(ui.awCamT); ui.awS={cer:ep.cer,st:ep.st,i:0,live:!!ep.live,t0:ep.t0,ep:ep.id,loop:!!ep.loop,rc:!!ep.rc}; if(ep.live) ui.awS.i=awLivePos(ui.awS).i; awShowDraw(); }
-function awShow(k){ const cer=awCers().find(x=>x.k===k); if(!cer) return; ui.awS={cer,i:0,st:awSteps(cer),rp:1,seen:{}}; awShowDraw(); }
+function awShow(k){ const cer=awCers().find(x=>x.k===k); if(!cer) return; AW_AD_IMG.forEach(n=>{ const im=new Image(); im.src=`co/ad/${n}.webp`; }); ui.awS={cer,i:0,st:awSteps(cer),rp:1,seen:{}}; awShowDraw(); }
 /* 11/30 重播的章節：開場／每個舞台／每個獎／結尾 */
 function awChapters(S0){ const P=awPool(), out=[]; S0.st.forEach((s,i)=>{ if(s.t==="open") out.push({i,a:"開場",b:"主持人開場"}); else if(s.t==="perf"){ const A=awPool().acts.find(x=>x.gid===s.g)||{name:(groupOf(s.g)||{}).name||""}; out.push({i,a:"舞台",b:A.name||""}); } else if(s.t==="intro"){ const c=awCatOf(s.k); out.push({i,a:"頒獎",b:c.n,ds:c.ds}); } else if(s.t==="end") out.push({i,a:"結尾",b:"SEE YOU NEXT YEAR"}); }); return out; }
 /* 11/30 得獎的是團體還是 SOLO（台詞跟著換：我／我們、她／她們、成員們） */
@@ -215,7 +217,7 @@ function awShowDraw(){ const S0=ui.awS; if(!S0) return; const cer=S0.cer, s=S0.s
     body=`<div class="aws-rc">${ph?`<img src="${ph}" alt="">`:awCov4(A)}<b>${esc(nm)}</b></div>${awSay(H[S0.i%2],`${esc(nm)} ${L[strHash(s.g+cer.k)%L.length]}！`)}`; }
   else if(s.t==="rcl"){ const L=["現場的粉絲越來越多了，大家手上都拿著應援手燈！","今年的紅毯，每一組的造型都好用心。","下一組藝人就快到了，現場已經開始騷動了！","聽說今天後台準備了很多驚喜舞台，大家拭目以待。","每年最期待的就是這一刻，大家都準備好了嗎？","剛剛的造型真的太亮眼了，現場的快門聲停不下來。"];
     body=`<div class="aws-open"><small>RED CARPET</small><h1><i>紅毯直播中</i>${cer.sn}</h1><p class="aws-rcw">下一組藝人即將抵達</p></div>${awSay(H[s.l%2],L[s.l%L.length])}`; }
-  else if(s.t==="ad"){ const A=AW_ADS[s.a]; body=`<div class="aws-ad"><em>AD</em><small>HAECHU</small><h2>${A[0]}</h2><p>${A[1]}</p><b>${A[2]}</b></div><p class="aws-adn">紅毯直播稍後繼續</p>`; }
+  else if(s.t==="ad"){ const A=AW_ADS[s.a], im=AW_AD_IMG[s.a]; body=`<div class="aws-ad${im?" img"+(s.a===2?" top":""):""}">${im?`<i class="aws-adbg" style="background-image:url(co/ad/${im}.webp)"></i><i class="aws-adsw"></i>`:""}<em>AD</em><div class="aws-adt"><small>HAECHU</small><h2>${A[0]}</h2><p>${A[1]}</p><b>${A[2]}</b></div></div><p class="aws-adn">紅毯直播稍後繼續</p>`; }
   else if(s.t==="rce") body=`<div class="aws-open"><small>RED CARPET</small><h1><i>典禮</i>即將開始</h1></div>${awSay(H[0],`所有藝人都到場了！${cer.n}，馬上開始！`)}`;
   else if(s.t==="open") body=`<div class="aws-open"><small>${c.y}</small><h1><i>年末大賞</i>${cer.sn}</h1></div>${awSay(H[0],`各位粉絲，晚安！歡迎來到 ${c.y} ${cer.n}！`)}${awSay(H[1],`今晚要頒出${cer.cats.map(k=>`「${awCatOf(k).n}」`).join("、")}。那麼，典禮正式開始！`)}`;
   else if(s.t==="end"){ const C=awCers(), nx=C[C.findIndex(x=>x.k===cer.k)+1];   /* 11/30 不是最後一場：預告下一場（三場是分開的日子，不會連著播） */
