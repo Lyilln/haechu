@@ -16,7 +16,10 @@ const VS_PUN=["在 SNS 發一張自己的醜照","直播時唱一首童謠","發
 const VS_BETS=[100,300,500,1000], VS_CUT=.05;   // 押注池抽 5% 給管理員們
 const vsAll=()=>(S.get(VS_KEY,[])||[]).filter(e=>e&&e.id&&VSHOW[e.show]).concat(vsDemo());
 /* HUSSEY 的示範：只放在這支手機的記憶體，不會上雲端、粉絲看不到 */
-function vsDemo(){ if(!demoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
+/* 12/2 綜藝示範：HUSSEY 藝人端（參加的畫面）＋ test 帳號粉絲端（看節目的畫面）都看得到；示範只在這支手機、不上雲端 */
+const vsHusMid=()=>Object.keys(MEMBERS).find(k=>String(MEMBERS[k].name).toUpperCase()==="HUSSEY")||"";
+const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return String(s.email||"").toLowerCase()==="test"&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
+function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
   ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",nolto:{audio:"",lyric:"我們一起走過的夜晚 星星都在發光",plays:3},a:{},bets:{},cm:[]},
     {id:"demo_knowing",show:"knowing",title:"示範",mids,ts:now-1,end,st:"on",a:o[0]?{[o[0]]:{q:"我最喜歡的食物是什麼？",ans:"炸雞"}}:{},bets:{},cm:[]},
     {id:"demo_rm",show:"rm",title:"示範",mids,ts:now-2,end,st:"on",a:{},bets:{},cm:[],rm:{round:1,alive:mids.slice(),mv:{},log:[],out:[]}},
@@ -99,22 +102,25 @@ function vsCard(ep,base,mid){ const S0=VSHOW[ep.show], need=mid&&vsNeed(ep,mid);
 const VS_IC={nolto:"🎤",knowing:"❓",rm:"🏃",onetwo:"🍚"}, VS_CAP={nolto:"🎧 這句到底在唱什麼？！",knowing:"🤔 你真的認識我嗎？",rm:"🏃 名牌保住了嗎？！",onetwo:"🍚 今晚誰睡帳篷？"};
 const vsEpRow=(e,base,mid)=>{ const S0=VSHOW[e.show], need=mid&&vsNeed(e,mid), w=e.st!=="on"&&e.res&&e.res.win||[];
   return xvRow({av:VS_IC[e.show]||"🎬",sq:1,avStyle:`background:${grad(S0.g)}`,title:`${esc(S0.name)}・${esc(e.title)}`,sub:`${e.mids.map(vsName).map(esc).join("・")}${e.st!=="on"&&w.length?`<br>冠軍 ${w.map(vsName).map(esc).join("、")}`:""}`,right:need?xvChip("輪到你","w"):e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出"),attrs:`data-a="uniGo" data-v="${base}&id=${e.id}"`}); };
+/* 12/2 綜藝：每個節目一張主視覺海報（co/vs/），首頁是一排海報；點海報進那個節目最新的一集 */
+function vsShelf(eps,base){ return `<div class="vsp-shelf">${Object.entries(VSHOW).map(([k,v])=>{ const L=eps.filter(e=>e.show===k), on=L.filter(e=>e.st==="on"), go=on[0]||L[0];
+  return `<button class="vsp" style="--vsimg:url(co/vs/${k}.webp)" ${go?`data-a="uniGo" data-v="${base}&id=${go.id}"`:"disabled"}>${on.length?`<em>● 錄影中${on.length>1?" "+on.length:""}</em>`:""}<span class="vsp-t"><b>${esc(v.name)}</b><small>${esc(v.ko)}</small></span></button>`; }).join("")}</div>`; }
 function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps.filter(e=>e.st!=="on"), me=myEmail();
   const feat=(mid&&eps.find(e=>vsNeed(e,mid)))||(mid&&on.find(e=>e.mids.includes(mid)))||on[0]||null;
   let top;
   if(feat){ const S0=VSHOW[feat.show], my=!mid&&(feat.bets||{})[me], B=Object.values(feat.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), need=mid&&vsNeed(feat,mid);
-    top=xvHero({tone:"p",tag:need?"輪到你":mid&&feat.mids.includes(mid)?"你是來賓":"● 錄影中",small:`${esc(S0.name)}・${esc(feat.title)}`,title:esc(S0.tip),meta:`${feat.mids.map(vsName).map(esc).join(" vs ")}${mid&&feat.mids.includes(mid)?"・冠軍 +500":""}`,
+    top=xvHero({tone:"p",cls:"vsx-hero",style:`--vsimg:url(co/vs/${feat.show}.webp)`,tag:need?"輪到你":mid&&feat.mids.includes(mid)?"你是來賓":"● 錄影中",small:`${esc(S0.name)}・${esc(feat.title)}`,title:esc(S0.tip),meta:`${feat.mids.map(vsName).map(esc).join(" vs ")}${mid&&feat.mids.includes(mid)?"・冠軍 +500":""}`,
       cd:[...xvCd(feat.end),...(!mid?[[my?fmt(my.n):"—",my?`我押了 ${esc(vsName(my.mid))}`:`獎金池 ${fmt(pool)}`,2]]:[])],btns:[[mid&&feat.mids.includes(mid)?"進入錄影":"去看看",`data-a="uniGo" data-v="${base}&id=${feat.id}"`]]});
     if(!mid&&feat.mids.length){ top+=xvSh("這集誰會贏",`押注總額 ${fmt(pool)}`)+feat.mids.map(m=>{ const n=B.filter(b=>b.mid===m).reduce((a,b)=>a+b.n,0), pc=pool?Math.round(n/pool*100):0; return xvRow({av:vsAv(m,40),avStyle:"background:none",title:`${esc(vsName(m))}<span class="xv-bar"><i style="width:${pc}%"></i></span>`,right:xvChip(`${pc}%`,my&&my.mid===m?"on":""),attrs:`data-a="uniGo" data-v="${base}&id=${feat.id}"`}); }).join(""); } }
   else top=xvHero({tone:"p",small:"VARIETY",title:mid?"還沒有節目邀請":"目前沒有錄影中的節目",meta:mid?"公司開節目時會邀請你上，出演 +100、冠軍 +500":"藝人上綜藝時，可以押積分猜誰贏、留言應援"});
   const stats=mid?(()=>{ const my=eps.filter(e=>e.mids.includes(mid)), w=my.filter(e=>e.st!=="on"&&e.res&&(e.res.win||[]).includes(mid)).length, fan=feat&&feat.mids.includes(mid)?Object.values(feat.bets||{}).filter(b=>b.mid===mid).length:0; return xvStats([[my.length,"出演"],[w,"冠軍"],[fan,"粉絲押你"]]); })():"";
   const rest=on.filter(e=>e!==feat);
   return `<main class="page vs xv vs2">${top}${stats}
-    ${xvSh("節目")}${xvHow(Object.entries(VSHOW).map(([k,v])=>[VS_IC[k],esc(v.name)]))}
+    ${xvSh("節目")}${vsShelf(eps,base)}
     ${rest.length?xvSh("錄影中",`${rest.length} 集`)+rest.map(e=>vsEpRow(e,base,mid)).join(""):""}
     ${done.length?xvSh("已播出",`${done.length} 集`)+done.slice(0,12).map(e=>vsEpRow(e,base,mid)).join(""):""}</main>`; }
-function vsHero(ep){ const S0=VSHOW[ep.show]; return `<section class="xv-hero p vs2-hero" style="background:linear-gradient(160deg,${GRADS[S0.g%GRADS.length].join(",")})"><span class="xv-tag">${ep.st==="on"?`● 錄影中・${vsLeft(ep.end)}`:"已播出"}</span><small>${esc(S0.name)}・${esc(S0.ko)}</small><h2>${esc(ep.title)}</h2><p>${esc(S0.seg)}・${esc(S0.tip)}</p>
-  <span class="vs2-cap">${VS_CAP[ep.show]||""}</span><div class="vs-cast">${ep.mids.map(m=>`<span>${vsAv(m,46)}<small>${esc(vsName(m))}</small></span>`).join("")}</div></section>`; }
+function vsHero(ep){ const S0=VSHOW[ep.show]; return `<section class="xv-hero p vs2-hero vsx-hero vsx-ep" style="--vsimg:url(co/vs/${ep.show}.webp)"><span class="xv-tag">${ep.st==="on"?`● 錄影中・${vsLeft(ep.end)}`:"已播出"}</span><small>${esc(S0.name)}・${esc(S0.ko)}</small><h2>${esc(ep.title)}</h2><p>${esc(S0.seg)}・${esc(S0.tip)}</p>
+  <span class="vs2-cap vsx-cap">${esc(String(VS_CAP[ep.show]||"").replace(/^\S+\s/,""))}</span><div class="vs-cast">${ep.mids.map(m=>`<span>${vsAv(m,46)}<small>${esc(vsName(m))}</small></span>`).join("")}</div></section>`; }
 /* 押注結果：看已播出的集數時跳一次結算卡（每台手機每集一次） */
 function vsBetPop(ep){ try{ const me=myEmail(), my=(ep.bets||{})[me]; if(ep.st==="on"||!my||!ep.res) return; const k="hc_vs_seen", seen=JSON.parse(localStorage.getItem(k)||"{}"); if(seen[ep.id]) return; seen[ep.id]=1; localStorage.setItem(k,JSON.stringify(seen));
   const win=(ep.res.betWin||ep.res.win||[]).includes(my.mid), B=Object.values(ep.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), wp=B.filter(b=>(ep.res.betWin||ep.res.win||[]).includes(b.mid)).reduce((a,b)=>a+b.n,0), back=win&&wp?Math.floor(pool*(1-VS_CUT)*my.n/wp):0, S0=VSHOW[ep.show];
