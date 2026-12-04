@@ -136,7 +136,8 @@ let SAMPLE=null, aiOff=false;
 (async()=>{ try{ if(window.claude&&claude.use){ SAMPLE=await claude.use("sample"); if(SAMPLE) render(); } }catch(e){} })();
 const aiClean=t=>String(t||"").replace(/\s+/g," ").trim().slice(0,200);
 /* 藝人端：粉絲的留言、TIE 不是中文的，打開時一次翻成中文（存在 zh；中文的不翻） */
-const isZhText=t=>{ const x=String(t||"").replace(/@@@/g,""); if(/[\u3040-\u30ff\uAC00-\uD7A3]/.test(x)) return false; const han=(x.match(/\p{Script=Han}/gu)||[]).length, oth=(x.match(/\p{L}/gu)||[]).length-han; return han>0?han>=oth:oth===0; };
+const isZhText=t=>{ const x=String(t||"").replace(/@@@/g,""); if(/[\u3040-\u30ff\uAC00-\uD7A3]/.test(x)) return false; const han=(x.match(/\p{Script=Han}/gu)||[]).length, oth=(x.match(/\p{L}/gu)||[]).length-han; if(han>0&&!/[^\p{Script=Han}\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}\p{M}\s]/u.test(x)) return true;   /* 12/4 中文夾英文名字（安妞呀HUSSEY）也算中文，不要翻 */
+  return han>0?han>=oth:oth===0; };
 const trAsked=new Set();
 async function aiTranslateFor(mid){
   if(!useDeepL()&&(!SAMPLE||aiOff)) return; const ids=new Set(getPosts().filter(p=>p.member===mid).map(p=>p.id));
