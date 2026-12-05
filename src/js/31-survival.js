@@ -379,7 +379,8 @@ const SV_LVC={};
 function svVScan(){ document.querySelectorAll('video[src*="/media/svs_"]:not([data-svk])').forEach(async v=>{ v.dataset.svk="1"; const src=v.getAttribute("src")||"", u=src.split("#")[0], frag=src.includes("#")?"#"+src.split("#")[1]:"";
   try{ const bad=await (SV_LVC[u]=SV_LVC[u]||svVLv(u)); if(!bad||!v.isConnected||v.dataset.svb) return; v.dataset.svb="1"; const ob=await svVBlob(u,1); if(ob&&ob!==u&&v.isConnected){ const t=v.currentTime||0, pl=!v.paused; v.dataset.su=u; v.src=ob+frag; v.load(); if(t) try{ v.currentTime=t; }catch(e){} if(pl||v.autoplay) v.play().catch(()=>{}); } }catch(e){} }); }
 const svFp=y=>{ const p=y&&y.fp; return p?`object-fit:cover;object-position:${p.x}% ${p.y}%;transform:scale(${p.z||1});transform-origin:${p.x}% ${p.y}%;`:""; };
-async function svMediaOk(u,n){ for(let i=0;i<3;i++){ try{ const r=await fetch(u,{method:"HEAD",cache:"no-store"}); if(r.ok){ const L=+(r.headers.get("Content-Length")||0); if(!L||!n||Math.abs(L-n)<16) return true; return false; } }catch(e){} await new Promise(r=>setTimeout(r,1200)); } return false; }
+/* 12/5 伺服器已經說收到（2xx）就算成功；只有確定檔案大小不對（傳一半）才算失敗。以前查不到（網路慢、還沒同步）也算失敗，會整支重傳三次、最後說上傳失敗 */
+async function svMediaOk(u,n){ for(let i=0;i<4;i++){ try{ const r=await fetch(u,{method:"HEAD",cache:"no-store"}); if(r.ok){ const L=+(r.headers.get("Content-Length")||0); if(!L||!n||Math.abs(L-n)<16) return true; return false; } }catch(e){} await new Promise(r=>setTimeout(r,1500)); } return true; }
 /* 11/25 影片封面：從影片截一張圖當封面（上傳時、播放時都會截），格子和貼文先秀封面，不用等影片載入 */
 const SVPU="hc_vpu";
 const svPuL=()=>{ try{ return JSON.parse(localStorage.getItem(SVPU)||"{}")||{}; }catch(e){ return {}; } };
