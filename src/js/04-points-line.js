@@ -202,6 +202,8 @@ function ptRegApp(email,days){ const a=ACCOUNTS[email]||{}, mid=a.member&&MEMBER
   const inD=ts=>D.has(ymdK(ts)), skip=g=>/^(lr|rev_|ufm_|ufg_|fixdup_)/.test(g.id)||/^(LINE 登記|登記算錯|照 LINE|撤銷)/.test(g.why||"");
   const EL=(()=>{ try{ const own=S.get(K.earnLog+"@"+email,null), pb=((S.get(PT_PUB,{})||{})[String(email).toLowerCase()]||{}).e; return ((own&&own.length?own:pb)||[]).filter(x=>inD(x.ts)).map(x=>({d:ymdK(x.ts),why:x.why||x.k,n:x.n||0})); }catch(e){ return []; } })();
   const L=EL.concat(ptGrants().filter(g=>inD(g.ts)&&!skip(g)&&(g.to===email||(mid&&g.mid===mid&&(g.art||String(g.id).startsWith("tqf2_"))))).map(g=>({d:ymdK(g.ts),why:g.why||"",n:g.n||0})));
+  /* 12/5 這幾天在 App 裡花掉的積分（買東西、TIE、餐車…）也列出來對照 */
+  try{ const em=String(email).toLowerCase(); (S.get(SPEND_K,[])||[]).filter(x=>String(x.u||"").toLowerCase()===em&&inD(x.ts)).forEach(x=>L.push({d:ymdK(x.ts),why:"花掉："+(x.l||x.w||"App 內消費"),n:-(x.n||0)})); }catch(e){}
   let share=null; if(mid){ const sh=revShare(); share={pct:sh,by:{}}; (S.get(K.sales,[])||[]).forEach(x=>{ if((x.type==="tie"||x.type==="truck")&&x.mid===mid&&inD(x.ts)){ const k=ymdK(x.ts); share.by[k]=(share.by[k]||0)+x.pts; } }); share.n=Math.round(Object.values(share.by).reduce((n,v)=>n+v,0)*sh/100); }
   return {L,share,mid}; }
 function ptRegRows(res){ const ic={ok:"✅",fix:"⚠️",no:"❌",ask:"✍️",auto:"🔄"};
@@ -228,7 +230,7 @@ function ptRegLv(email,c,n){ const a=ACCOUNTS[email]||{}, art=!!a.member, wl=isW
 function ptRegMath(sum){ const P=ui.prg||{}, c=ptCurOf(P.email);
   return c==null?`<p class="prg-t">找不到他目前的積分：他打開更新後的 App 一次，這裡就會出現</p>`:`<div class="prg-math"><div><span>現在</span><b>${fmt(c)} 分</b></div><div><span>＋ 這次</span><b>${fmt(sum)} 分</b></div><hr><div class="t"><span>加完</span><b>${fmt(c+sum)} 分</b></div></div>${ptRegLv(P.email,c,sum)}`; }
 function ptRegFoot(res){ const sum=res.items.reduce((n,x)=>n+(+x.give||0),0), bad=res.total!=null&&res.total!==res.claimSum, A=res.app;
-  const app=A&&(A.L.length||A.share)?`<div class="prg-app"><b>App 自己加的（不用登記，只是給你對照）</b>${A.L.map(g=>`<div><span>${ptDs([g.d])}・${esc(g.why)}</span><em>${g.n<0?"−":"+"}${fmt(Math.abs(g.n))}</em></div>`).join("")}${A.share?`<div><span>分潤（粉絲花在他身上的 ${A.share.pct}%）${Object.keys(A.share.by).length?"":"・這幾天沒有"}</span><em>+${fmt(A.share.n)}</em></div>`:""}${!A.L.length&&!A.share?"":""}</div>`:"";
+  const app=A&&(A.L.length||A.share)?`<div class="prg-app"><b>App 裡的紀錄：自己加的、花掉的（不用登記，只是給你對照）</b>${A.L.map(g=>`<div><span>${ptDs([g.d])}・${esc(g.why)}</span><em>${g.n<0?"−":"+"}${fmt(Math.abs(g.n))}</em></div>`).join("")}${A.share?`<div><span>分潤（粉絲花在他身上的 ${A.share.pct}%）${Object.keys(A.share.by).length?"":"・這幾天沒有"}</span><em>+${fmt(A.share.n)}</em></div>`:""}${!A.L.length&&!A.share?"":""}</div>`:"";
   return `${app}${(res.notes||[]).map(n=>`<p class="prg-t">${esc(n)}</p>`).join("")}${res.total!=null?`<p class="prg-t ${bad?"bad":""}">登記寫總共 +${fmt(res.total)}${bad?`，但各項加起來是 +${fmt(res.claimSum)}`:""}</p>`:""}${sum>0?ptRegMath(sum):""}<button class="btn btn-main btn-block" data-a="prgGo" ${sum>0?"":"disabled"}>${sum>0?`加 ${fmt(sum)} 分`:"沒有可以加的分數"}</button>`; }
 /* 檢查前先跟雲端同步到最新：大家剛傳的 TIE、留言、直播…都抓下來了才開始對數字 */
 async function ptRegSync(){ const P=ui.prg; if(!P) return; P.sync=1; ptRegSt(); 
