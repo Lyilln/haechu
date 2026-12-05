@@ -30,7 +30,7 @@ function snMoreScan(){ document.querySelectorAll(".sn-fmore:not([data-ob])").for
 function snMore(el){ if(!el.isConnected) return; const L=ui.snFeedIt||[], n=+el.dataset.n||0, d=snDB(), N=n+15; ui.snFN=Math.max(ui.snFN||15,N);
   el.insertAdjacentHTML("beforebegin",L.slice(n,N).map(x=>{ try{ return snPostCard(d,x.p,x.by); }catch(e){ return ""; } }).join("")); if(N<L.length){ el.dataset.n=N; delete el.dataset.ob; snMoreScan(); } else el.remove(); }
 new MutationObserver(R=>{ R.forEach(r=>r.removedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.tagName==="VIDEO") snGoneV.add(n); else if(n.getElementsByTagName) for(const v of n.getElementsByTagName("video")) snGoneV.add(v); }));
-  cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(()=>{ snVidScan(); snMoreScan(); try{ svVScan(); }catch(e){} snGoneV.forEach(v=>{ if(!v.isConnected&&v.getAttribute("src")){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }); snGoneV.clear(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(()=>{ snVidScan(); snMoreScan(); snGoneV.forEach(v=>{ if(!v.isConnected&&v.getAttribute("src")){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }); snGoneV.clear(); }); }).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) document.querySelectorAll("video.sn-vid").forEach(v=>v.pause()); });
 /* 11/25 影片之後自己播起來了（讀好、重試成功）：把先前秀的 ▶ 拿掉 */
 document.addEventListener("playing",e=>{ const v=e.target; if(!(v instanceof HTMLVideoElement)) return; const w=v.closest(".sn-sl,.sn-rbg,.sn-simg"); const b=w&&w.querySelector(".sn-vtap"); if(b) b.remove(); },true);
