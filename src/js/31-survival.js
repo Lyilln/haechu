@@ -373,6 +373,11 @@ const svVBlob=(u,force)=>{ u=String(u||"").split("#")[0]; if(!u) return Promise.
 document.addEventListener("error",async e=>{ const v=e.target; if(!(v instanceof HTMLVideoElement)) return; const src=v.currentSrc||v.getAttribute("src")||""; if(!/\/media\/svs_|^blob:/.test(src)) return; if(v.dataset.svb){ return; } if(!/\/media\/svs_/.test(src)) return; v.dataset.svb="1";
   const u=src.split("#")[0], frag=src.includes("#")?"#"+src.split("#")[1]:"";
   try{ let ob=await svVBlob(u); if(ob===u) ob=await svVBlob(u,1); if(ob&&ob!==u&&v.isConnected){ v.dataset.su=u; v.src=ob+frag; v.load(); } else if(v.isConnected){ const w=v.parentElement; if(w&&!w.querySelector(".svv-err")){ const p=document.createElement("p"); p.className="svv-err"; p.textContent="影片讀不到，請練習生重新上傳"; w.appendChild(p); } } }catch(er){} },true);
+/* 12/5 選秀的舞台影片（節目上集回顧、投票、交舞台預覽）：iPhone 拍的 HEVC／高 level 影片在 iPhone 上常常不報錯、只是播不出來，
+   所以不等 error：影片一出現在畫面上就先檢查開頭，有問題就換成修好的版本（跟 SNS 用同一套） */
+const SV_LVC={};
+function svVScan(){ document.querySelectorAll('video[src*="/media/svs_"]:not([data-svk])').forEach(async v=>{ v.dataset.svk="1"; const src=v.getAttribute("src")||"", u=src.split("#")[0], frag=src.includes("#")?"#"+src.split("#")[1]:"";
+  try{ const bad=await (SV_LVC[u]=SV_LVC[u]||svVLv(u)); if(!bad||!v.isConnected||v.dataset.svb) return; v.dataset.svb="1"; const ob=await svVBlob(u,1); if(ob&&ob!==u&&v.isConnected){ const t=v.currentTime||0, pl=!v.paused; v.dataset.su=u; v.src=ob+frag; v.load(); if(t) try{ v.currentTime=t; }catch(e){} if(pl||v.autoplay) v.play().catch(()=>{}); } }catch(e){} }); }
 const svFp=y=>{ const p=y&&y.fp; return p?`object-fit:cover;object-position:${p.x}% ${p.y}%;transform:scale(${p.z||1});transform-origin:${p.x}% ${p.y}%;`:""; };
 async function svMediaOk(u,n){ for(let i=0;i<3;i++){ try{ const r=await fetch(u,{method:"HEAD",cache:"no-store"}); if(r.ok){ const L=+(r.headers.get("Content-Length")||0); if(!L||!n||Math.abs(L-n)<16) return true; return false; } }catch(e){} await new Promise(r=>setTimeout(r,1200)); } return false; }
 /* 11/25 影片封面：從影片截一張圖當封面（上傳時、播放時都會截），格子和貼文先秀封面，不用等影片載入 */
