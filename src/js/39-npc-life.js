@@ -189,7 +189,10 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="nlLike"){ const me=myEmail()||"me", on=nlLiked(v); mkEdit(NL_LK,o=>{ o=o||{}; const L=(o[v]||[]).filter(x=>x!==me); if(!on) L.push(me); o[v]=L; return {v:o}; }).then(()=>render()).catch(()=>toast("沒有按到，再試一次")); return; }
   if(a==="nlCm"){ nlCmOpen(v); return; }
   if(a==="nlOrig"){ ui.nlOrig=ui.nlOrig||{}; ui.nlOrig[v]=!ui.nlOrig[v]; render(); return; }
-  if(a==="nlCapTr"){ ui.nlCapTr=ui.nlCapTr||{}; ui.nlCapTr[v]=!ui.nlCapTr[v]; render(); return; }
+  if(a==="nlCapTr"){ ui.nlCapTr=ui.nlCapTr||{}; ui.nlCapTr[v]=!ui.nlCapTr[v];
+    /* 12/5 只換這一則的文字，不整頁重畫（整頁重畫會讓輪播跳回第一張、畫面跳動） */
+    try{ const P=(snDB().posts||[]).find(x=>x.id===v), pe=t.previousElementSibling; if(P&&pe&&pe.tagName==="P"){ const w=document.createElement("div"); w.innerHTML=snCapHtml0(P,snUser(P.uid)); const np=w.querySelector("p"), nb=w.querySelector('[data-a="nlCapTr"]'); if(np&&nb){ pe.innerHTML=np.innerHTML; t.textContent=nb.textContent; return; } } }catch(e){}
+    render(); return; }
   if(a==="nlTr"){ ui.nlTr=ui.nlTr||{}; ui.nlTr[v]=1; render(); return; }
   if(a==="nlPMore"){ if(!nlAdm()) return; ask("把這則從大家的畫面上拿掉？",()=>{ mkEdit(NL_HIDE,o=>({v:{...(o||{}),[v]:1}})).then(()=>{ NL_C.cm=NL_C.sn=null; render(); toast("拿掉了"); }); }); return; }
   if(a==="nlRoom"){ layer.innerHTML=""; ui.scrollChat=true; navTo(nlHref("npctie","id="+encodeURIComponent(v))); return; }
