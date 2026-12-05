@@ -202,3 +202,4 @@ html:not([data-theme="dark"]) .svair-tk{color:#B4235F}
 html:not([data-theme="dark"]) .svair-tk span+span:before{color:#d9a5bd}
 .aw-fold>summary{list-style:none;cursor:pointer;font-weight:800;padding:2px 0}.aw-fold>summary::-webkit-details-marker{display:none}.aw-fold>summary:after{content:" ▾";opacity:.6}.aw-fold[open]>summary:after{content:" ▴"}.aw-fold>.aw-card{box-shadow:none;padding:10px 0 0;margin:0;background:none}
 .sv3-gr,.sv3-gr *{font-style:normal!important}
+.aws.svsh .svsh-rv{margin:0 auto 10px;padding:5px 14px;width:max-content;max-width:90%;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--k);border-radius:4px}
