@@ -178,3 +178,8 @@
 .dk-keep-pop .sha-t{max-width:100%;font-size:34px;font-weight:900;line-height:1.25;padding:14px 22px;border-radius:24px;background:#FFE14D;color:#2a1f00;-webkit-transform:scale(.4) rotate(-4deg);transform:scale(.4) rotate(-4deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;word-break:break-all}
 .dk-keep-pop .sha-st.t .sha-t{opacity:1;-webkit-transform:rotate(-2deg);transform:rotate(-2deg)}
 .dk-keep-pop.sha .vsa-sc:nth-of-type(n+2)::before{background:rgba(10,6,16,.5)}
+
+/* 12/7 收尾畫面：題目、最後一棒猜的、MVP 由上往下排，不再疊在一起；耳機戴在頭上不要蓋到臉 */
+.dk-keep-pop .sha-end{position:absolute;z-index:2;left:20px;right:20px;top:calc(env(safe-area-inset-top,0px) + 150px);display:flex;flex-direction:column;align-items:center;gap:26px}
+.dk-keep-pop .sha-end .sha-w.end,.dk-keep-pop .sha-end .vsa-win{position:static;left:auto;right:auto;top:auto}
+.dk-keep-pop .sha-av::after{top:-14px;height:50px}

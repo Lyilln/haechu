@@ -55,8 +55,8 @@ function shAir(ep){ const R=ep.rd, r=ep.res||{}, O=R.ord, em=myEmail(), myG=(R.f
     ${P(`<div class="vsa-t"><small>${esc(ep.title)}</small><h1>沈默中的吶喊</h1><p>${O.map(vsName).map(esc).join(" → ")}</p></div>`)}
     ${P(`<span class="vsa-cap c1">今天的題目是</span><div class="sha-w"><b>${esc(R.w)}</b><small>只有第一棒 ${esc(vsName(O[0]))} 看得到</small></div>`)}
     ${P(`<div class="sha-st"><div class="sha-who"><span class="sha-av"></span><b></b><small></small></div><div class="sha-g"></div><div class="sha-t"></div></div>`)}
-    ${P(`<span class="vsa-cap c3">${r.ok?"傳話成功！":"傳話失敗……"}</span><div class="sha-w end"><small>題目</small><b>${esc(R.w)}</b>${r.last?`<small>最後一棒 ${esc(vsName(r.last))} 猜「${esc((R.h[r.last]||{}).g||"")}」</small>`:""}</div>
-      ${mv.length?`<div class="vsa-win"><small>MVP</small><div class="vsa-wav">${mv.map(m=>`<span class="vfx-av fx-mvp" style="--s:64px">${vsAv(m,64)}${VS_CROWN}</span>`).join("")}</div><p>${mv.map(vsName).map(esc).join("・")}・頂金冠 3 天</p></div>`:""}
+    ${P(`<span class="vsa-cap c3">${r.ok?"傳話成功！":"傳話失敗……"}</span><div class="sha-end"><div class="sha-w end"><small>題目</small><b>${esc(R.w)}</b>${r.last?`<small>最後一棒 ${esc(vsName(r.last))} 猜「${esc((R.h[r.last]||{}).g||"")}」</small>`:""}</div>
+      ${mv.length?`<div class="vsa-win"><small>MVP</small><div class="vsa-wav">${mv.map(m=>`<span class="vfx-av fx-mvp" style="--s:64px">${vsAv(m,64)}${VS_CROWN}</span>`).join("")}</div><p>${mv.map(vsName).map(esc).join("・")}・頂金冠 3 天</p></div>`:""}</div>
       ${fg.length||myG?`<div class="vsa-res"><small>跟著猜的粉絲 ${fg.length} 位・猜對 ${fy} 位</small>${myG?`<b>你猜「${esc(myG.g)}」</b><em class="${shOk(ep,myG.g)?"":"x"}">${shOk(ep,myG.g)?"猜對了！":"差一點"}</em>`:""}</div>`:""}`)}
     <div class="vsa-pg"><i></i></div></div>`);
   const W=layer.querySelector(".vsa"), sc=[...W.querySelectorAll(".vsa-sc")], T=[], at=(ms,f)=>T.push(setTimeout(()=>{ if(W.isConnected) f(); },ms)), show=i=>sc.forEach((s,j)=>s.classList.toggle("on",i===j));
