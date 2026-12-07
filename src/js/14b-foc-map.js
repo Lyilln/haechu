@@ -76,4 +76,13 @@ function fmPatch(html,navHtml){ try{
 /* 從地圖還是從列表點進來：從地圖進去的頁面不放分類切換列 */
 const fmFromMap=()=>{ try{ return sessionStorage.getItem("fmFrom")==="1"; }catch(e){ return false; } };
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="coreGo"],[data-a="focGo"],[data-a="festDr"],[data-a="coreLocked"]'); if(!t) return;
-  try{ sessionStorage.setItem("fmFrom",t.closest(".fm")?"1":"0"); }catch(x){} },true);
+  try{ const pn=t.closest(".fm-pin"); sessionStorage.setItem("fmFrom",t.closest(".fm")?"1":"0"); if(pn) sessionStorage.setItem("fmPin",pn.style.left+","+pn.style.top); }catch(x){} },true);
+
+/* 12/8 從地圖點進去的頁面：背景是剛剛那棟建築（地圖放大、模糊），卡片都換成地圖那種毛玻璃，跟地圖接起來 */
+function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/core\?.*\bp=/.test(h)||/^#\/artist\?.*tab=foc.*&p=|^#\/artist\?.*\bp=.*tab=foc/.test(h)), R=document.documentElement;
+  R.classList.toggle("fm-sub",!!sub); let bg=document.getElementById("fmBg");
+  if(!sub){ if(bg) bg.remove(); return; }
+  if(!bg){ bg=document.createElement("div"); bg.id="fmBg"; document.body.insertBefore(bg,document.body.firstChild); }
+  let xy=["50%","40%"]; try{ const v=(sessionStorage.getItem("fmPin")||"").split(","); if(v.length===2) xy=v; }catch(e){}
+  bg.style.backgroundPosition=xy[0]+" "+xy[1]; }
+addEventListener("hashchange",()=>setTimeout(fmSubSync,0)); setInterval(fmSubSync,700); setTimeout(fmSubSync,0);

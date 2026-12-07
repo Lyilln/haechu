@@ -48,3 +48,13 @@ html.fm-on,html.fm-on body{overflow:hidden!important;height:100%;overscroll-beha
 .fm .fm-it+.fm-it{border-top:1px solid rgba(255,255,255,.06)}.fm .fm-it span{flex:1}.fm .fm-it b{display:block;font-size:14px}.fm .fm-it small{display:block;font-size:11px;opacity:.62;margin-top:1px}.fm .fm-it em{font-style:normal;opacity:.45}
 .fm .fm-it .fm-dot{position:static;box-shadow:none;flex:none}
 html:not([data-theme="dark"]) .fm .fm-pop{background:rgba(255,255,255,.82)}html:not([data-theme="dark"]) .fm .fm-ph{border-bottom-color:rgba(0,0,0,.08)}html:not([data-theme="dark"]) .fm .fm-it+.fm-it{border-top-color:rgba(0,0,0,.06)}
+/* 從地圖進去的頁面：地圖當背景＋毛玻璃 */
+#fmBg{position:fixed;left:-8%;top:-8%;right:-8%;bottom:-8%;z-index:0;pointer-events:none;background:url(co/map/seoul.webp) no-repeat;background-size:auto 260%;-webkit-filter:blur(7px) brightness(.5) saturate(.9);filter:blur(7px) brightness(.5) saturate(.9)}
+html:not([data-theme="dark"]) #fmBg{background-image:url(co/map/seoul-day.webp);-webkit-filter:blur(7px) brightness(1.05) saturate(.8);filter:blur(7px) brightness(1.05) saturate(.8)}
+html.fm-sub body{background:#17121c!important}html.fm-sub:not([data-theme="dark"]) body{background:#eef1f5!important}
+html.fm-sub #root{position:relative;z-index:1}
+html.fm-sub #root>header.top,html.fm-sub #root header.core-top{background:rgba(24,19,30,.42)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
+html.fm-sub:not([data-theme="dark"]) #root>header.top,html.fm-sub:not([data-theme="dark"]) #root header.core-top{background:rgba(255,255,255,.55)!important;border-bottom-color:rgba(255,255,255,.7)!important}
+html.fm-sub main.page{background:transparent!important}
+html.fm-sub main.page .xv-hero,html.fm-sub main.page .card,html.fm-sub main.page .xv-hero~div>div,html.fm-sub main.page .trk-stage,html.fm-sub main.page .ls-stage{background:rgba(30,24,36,.5)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;color:#fff}
+html.fm-sub:not([data-theme="dark"]) main.page .xv-hero,html.fm-sub:not([data-theme="dark"]) main.page .card,html.fm-sub:not([data-theme="dark"]) main.page .xv-hero~div>div,html.fm-sub:not([data-theme="dark"]) main.page .trk-stage,html.fm-sub:not([data-theme="dark"]) main.page .ls-stage{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.85)!important;color:#1f1a26}
