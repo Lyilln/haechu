@@ -29,12 +29,11 @@ function fmShell(cls,P,todo,bot){
   const pin=([x,y,n,L,me],k)=>{ const on=L.some(e=>e[3]), sub=me?"當前位置":L.length>1?L.map(e=>e[1]).join("・"):L[0][2];
     return `<button class="fm-pin ${me?"me":""}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" ${L.length>1?`data-a="fmOpen" data-v="${k}"`:`data-a="${L[0][4]||"focGo"}" data-v="${L[0][0]}"`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>${esc(n)}</b><small>${esc(sub||"")}</small></span>${on?`<i class="fm-dot"></i>`:""}</button>`; };
   const sheet=ui.fmOpen!=null&&P[ui.fmOpen]?(([x,y,n,L])=>`<div class="fm-sh" data-a="fmClose"><div class="fm-shc"><b>${esc(n)}</b>${L.map(e=>`<button data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div></div>`)(P[ui.fmOpen]):"";
-  setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); try{ const H=ui._pHtml||"", i=H.indexOf('<main class="page '), j=H.indexOf("</main>",i); if(i>=0&&j>0) ui._fmOuter=H.slice(0,i)+H.slice(j+7)+"|"+(ui._pNav||""); }catch(e){} if(fm){ const hs=[...document.querySelectorAll("header")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); fm.style.top=b+"px"; const fi=fm.querySelector(".fm-in"); if(fi) fi.style.width=Math.round(fm.clientHeight*FMAP_W/FMAP_H)+"px"; }
+  setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); try{ const H=ui._pHtml||"", i=H.indexOf('<main class="page '), j=H.indexOf("</main>",i); if(i>=0&&j>0) ui._fmOuter=H.slice(0,i)+H.slice(j+7)+"|"+(ui._pNav||""); }catch(e){} if(fm){ const hs=[...document.querySelectorAll("header")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); const fi=fm.querySelector(".fm-in"); if(fi) fi.style.width=Math.round(fm.clientHeight*FMAP_W/FMAP_H)+"px"; }
     const m=document.querySelector(".fm-map"); if(m&&!m.dataset.s){ m.dataset.s=1; const v=+(sessionStorage.getItem("fmX")||-1); m.scrollLeft=v>=0?v:Math.max(0,m.scrollWidth*.12-m.clientWidth/2); m.addEventListener("scroll",()=>{ try{ sessionStorage.setItem("fmX",m.scrollLeft); }catch(e){} },{passive:true}); } },0);
   return `<main class="page ${cls} fm">
     <div class="fm-map"><div class="fm-in">${P.map(pin).join("")}</div></div>
-    <div class="fm-top"><span></span><button class="fm-sw" data-a="fmList">列表</button></div>
-    <button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button>
+    <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     ${sheet}</main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="fmOpen"],[data-a="fmClose"],[data-a="fmList"],[data-a="fmMap"]'); if(!t) return;
@@ -68,5 +67,5 @@ function fmPatch(html,navHtml){ try{
   const outer=html.slice(0,i)+html.slice(j+7)+"|"+navHtml; if(ui._fmOuter!==outer) return false;
   const t=document.createElement("div"); t.innerHTML=mainH; const nw=t.firstElementChild; if(!nw||nw.className!==cur.className) return false;
   const sw=(sel,how)=>{ const a=cur.querySelector(sel), b=nw.querySelector(sel); if(!a&&!b) return; if(a&&b){ if(how==="in"){ if(a.innerHTML!==b.innerHTML) a.innerHTML=b.innerHTML; } else if(a.outerHTML!==b.outerHTML) a.replaceWith(b); } else if(a) a.remove(); else cur.appendChild(b); };
-  sw(".fm-in","in"); sw(".fm-todo"); sw(".fm-bot","in"); sw(".fm-top"); sw(".fm-sh");
+  sw(".fm-in","in"); sw(".fm-top","in"); sw(".fm-bot","in"); sw(".fm-sh");
   ui._pHtml=html; ui._pNav=navHtml; return true; }catch(e){ return false; } }
