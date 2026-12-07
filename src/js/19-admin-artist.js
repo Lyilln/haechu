@@ -81,7 +81,11 @@ const acNumAccs=()=>Object.entries(ACCOUNTS).filter(([k,a])=>a&&/^\d{1,5}$/.test
 const acPad=n=>String(n).padStart(4,"0");
 const acNickPlan=()=>acNumAccs().map(([k,a],i)=>({k,o:String(a.name).trim(),n:acPad(i+1)})).filter(x=>x.o!==x.n);
 const acNumNext=()=>acPad(acNumAccs().length+1);
-function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort((a,b)=>(a[1].role==="admin"?0:a[1].role==="artist"?1:2)-(b[1].role==="admin"?0:b[1].role==="artist"?1:2)||acctUser(a[0]).localeCompare(acctUser(b[0])));
+/* 12/7 帳號照自動暱稱編號排（0001、0002…），沒有編號的排後面；粉絲分成練習生和財富榜 */
+const acNo=a=>{ const m=String((a||{}).name||"").match(/^\d{3,5}$/); return m?+m[0]:1e9; };
+const acKind=(e,a)=>a.role==="admin"?"admin":a.role==="artist"?"artist":isWealth(e)?"fan":"tr";
+const acKindLb={admin:"管理員",artist:"藝人",tr:"練習生",fan:"粉絲（財富榜）"};
+function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort((a,b)=>(a[1].role==="admin"?0:a[1].role==="artist"?1:2)-(b[1].role==="admin"?0:b[1].role==="artist"?1:2)||acNo(a[1])-acNo(b[1])||acctUser(a[0]).localeCompare(acctUser(b[0])));
   return `<main class="page roster">
     <section class="card studio"><h3>建立帳號</h3>
       <span class="fld-lab">帳號</span><label class="field">${I.user}<input id="acUser" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="輸入文字" value="${esc((ui.acDraft||{}).un||"")}"></label>
@@ -96,8 +100,8 @@ function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort(
     ${(()=>{ const L2=calFilter("ac",L,([k,a])=>a.cts||0); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
       /* 11/12：管理員、藝人、粉絲分三塊 */
       const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(a.name||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span><span class="ac-go">${UI_S.chev}</span></div>`;
-      return [["admin","管理員"],["artist","藝人"],["fan","粉絲"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>(a.role==="admin"||a.role==="artist"?a.role:"fan")===r); if(!G.length) return "";
-        return `<div class="ac-gh">${lb}<span class="muted">${G.length}</span></div><section class="card ac-list">${(r==="fan"?G.slice(0,calMore("ac")):G).map(row).join("")}${r==="fan"?calMoreBtn("ac",G.length):""}</section>`; }).join(""); })()}
+      return [["admin","管理員"],["artist","藝人"],["tr","練習生"],["fan","粉絲（財富榜）"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>acKind(k,a)===r); if(!G.length) return "";
+        return `<div class="ac-gh">${lb}<span class="muted">${G.length}</span></div><section class="card ac-list">${(r==="fan"||r==="tr"?G.slice(0,calMore("ac")):G).map(row).join("")}${r==="fan"||r==="tr"?calMoreBtn("ac",G.length):""}</section>`; }).join(""); })()}
   </main>`; }
 async function acCall(body){ body={...body}; if(body.username) body.username=normAcct(body.username); if(body.password) body.password=normPw(body.password); if(!HB_ON) return {ok:true,local:true};
   try{ return await hbFetch("/functions/v1/admin-users",{method:"POST",body}); }

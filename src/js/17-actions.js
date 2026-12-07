@@ -793,7 +793,7 @@ function clickTheme(a,t,e,r){ switch(a){
 function clickLive(a,t,e,r){ switch(a){
     case "coreTip": tieModal("打歌規則",MUSIC_RULES()+`<br>本週：${esc(weekType())}・結算 ${esc(getSched().deadline)}`,`<button class="t-mbtn main" data-a="tCloseLayer">我知道了</button>`); break;
     case "concertOn": concertOn(); break;
-    case "dlTap": { const ev=window.event, tg=ev&&ev.target; if(tg&&tg.closest&&tg.closest("form,input,.cm-tick,.host-feed,.sp-card,.dl-ask")) break; t.classList.toggle("ui-on"); ui.dlUi=t.classList.contains("ui-on"); break; }
+    case "dlTap": { const ev=window.event, tg=ev&&ev.target; if(tg&&tg.closest&&tg.closest("form,input,.cm-tick .tk,.host-feed,.sp-card,.dl-ask,button:not(.dl)")) break; t.classList.toggle("ui-on"); ui.dlUi=t.classList.contains("ui-on"); break; }
     case "bgmTap": bgmTap(t.dataset.id); break;
     case "bgmAdd": ui.bgmPick=true; bgmRefresh(); break;   /* 先選：檔案或照片圖庫（iPhone 一個按鈕只能開其中一種） */
     case "bgmAddF": ui.bgmPick=false; bgmAdd(); break;
