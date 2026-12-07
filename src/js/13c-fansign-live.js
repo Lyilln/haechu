@@ -107,19 +107,38 @@ function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||
   const tb=new T.Mesh(new T.BoxGeometry(4.2,.75,.9),M(0xffffff,.5)); tb.position.set(0,1.38,3.7); tb.castShadow=!lo; stage.add(tb);
   const cl=new T.Mesh(new T.BoxGeometry(4.3,.7,.02),M(0xe8bfd2,.8)); cl.position.set(0,1.3,3.24); stage.add(cl);
   const bk=new T.Group(); sc.add(bk); const wall2=new T.Mesh(new T.PlaneGeometry(30,12),M(0xf3eff6)); wall2.rotation.y=Math.PI; wall2.position.set(0,6,7.2); bk.add(wall2);
-  const bd2=new T.Mesh(new T.PlaneGeometry(8.4,3.8),bd.material); bd2.rotation.y=Math.PI; bd2.position.set(0,4.1,7.1); bk.add(bd2);
-  const artM=new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide}), art=new T.Mesh(new T.PlaneGeometry(1.5,2.1),artM); art.rotation.y=Math.PI; art.position.set(0,2.55,4.4); stage.add(art);
-  const pcv=document.createElement("canvas"); pcv.width=pcv.height=256; const prop=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(pcv),transparent:true})); prop.scale.set(.7,.7,1); prop.position.set(.55,3.55,4.3); prop.visible=false; stage.add(prop);
-  const artTex=mid=>{ const m=MEMBERS[mid]||{}, url=fsArtPh(mid), c=document.createElement("canvas"); c.width=300; c.height=420; const g=c.getContext("2d");
-    const draw=img=>{ g.clearRect(0,0,300,420); g.fillStyle="#fff"; g.beginPath(); if(g.roundRect) g.roundRect(0,0,300,420,22); else g.rect(0,0,300,420); g.fill();
-      if(img){ const r=Math.max(280/img.width,340/img.height), w=img.width*r, h=img.height*r; g.save(); g.beginPath(); g.rect(10,10,280,340); g.clip(); g.drawImage(img,10+(280-w)/2,10+(340-h)/2,w,h); g.restore(); }
-      else { g.fillStyle="#c9b6e4"; g.fillRect(10,10,280,340); }
-      g.fillStyle="#2a2233"; g.font="700 30px -apple-system,sans-serif"; g.textAlign="center"; g.fillText(String(artName(mid,"feed")||m.name||""),150,395);
-      if(artM.map) artM.map.dispose(); artM.map=new T.CanvasTexture(c); artM.needsUpdate=true; };
+  /* 大螢幕：放藝人的特寫照片（真的簽售會台上的人遠，後面大螢幕放攝影機特寫） */
+  const scrF=new T.Mesh(new T.BoxGeometry(6.3,3.75,.2),M(0x1d1a22,.4,.3)); scrF.position.set(0,4.55,7.05); bk.add(scrF);
+  const scrM=new T.MeshBasicMaterial({color:0xffffff}), scr=new T.Mesh(new T.PlaneGeometry(6,3.4),scrM); scr.rotation.y=Math.PI; scr.position.set(0,4.55,6.94); bk.add(scr);
+  const tag=new T.Mesh(new T.PlaneGeometry(4.2,.55),new T.MeshBasicMaterial({transparent:true})); tag.rotation.y=Math.PI; tag.position.set(0,2.42,6.95); bk.add(tag);
+  /* 台上的藝人：跟粉絲同一個風格的小人，衣服是代表色，會呼吸、揮手，換好造型頭上真的戴著 */
+  const idol=new T.Group(); idol.position.set(0,1,4.25); idol.rotation.y=Math.PI; stage.add(idol);
+  const outM=M(0x8843FB,.7), skinI=M(0xf2d3c4,.8), hairM=M(0x2a2024,.7);
+  const I3=(geo,m,x,y,z,par)=>{ const k=new T.Mesh(geo,m); k.position.set(x,y,z); k.castShadow=!lo; (par||idol).add(k); return k; };
+  I3(new T.CylinderGeometry(.2,.42,1,16),outM,0,.5,0); const torso=I3(new T.CylinderGeometry(.2,.22,.5,16),outM,0,1.2,0);
+  I3(new T.CylinderGeometry(.06,.06,.12,8),skinI,0,1.5,0);
+  const headG=new T.Group(); headG.position.set(0,1.78,0); idol.add(headG);
+  I3(new T.SphereGeometry(.27,24,18),skinI,0,0,0,headG);
+  I3(new T.SphereGeometry(.29,24,18,0,Math.PI*2,0,1.35),hairM,0,.04,-.02,headG);
+  const back=I3(new T.CylinderGeometry(.27,.3,.75,20,1,true,Math.PI*.5,Math.PI),hairM,0,-.26,-.04,headG); back.material=hairM.clone(); back.material.side=T.DoubleSide;
+  const fcv=document.createElement("canvas"); fcv.width=fcv.height=256; { const g=fcv.getContext("2d"); g.fillStyle="#2a1d22"; [[88,128],[168,128]].forEach(([x,y])=>{ g.beginPath(); g.ellipse(x,y,15,20,0,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(x+5,y-7,5,0,7); g.fill(); g.fillStyle="#2a1d22"; });
+    g.fillStyle="rgba(255,120,150,.45)"; [[66,168],[190,168]].forEach(([x,y])=>{ g.beginPath(); g.ellipse(x,y,20,10,0,0,7); g.fill(); }); g.strokeStyle="#b04a5f"; g.lineWidth=6; g.lineCap="round"; g.beginPath(); g.arc(128,172,16,.2,Math.PI-.2); g.stroke(); }
+  const face=new T.Mesh(new T.PlaneGeometry(.36,.36),new T.MeshBasicMaterial({map:new T.CanvasTexture(fcv),transparent:true})); face.position.set(0,-.02,.268); headG.add(face);
+  const armL=new T.Group(), armR=new T.Group(); armL.position.set(-.24,1.4,0); armR.position.set(.24,1.4,0); idol.add(armL,armR);
+  [armL,armR].forEach(a=>{ I3(new T.CylinderGeometry(.055,.05,.5,8),outM,0,-.25,0,a); I3(new T.SphereGeometry(.055,8,6),skinI,0,-.52,0,a); }); armL.rotation.z=-.15; armR.rotation.z=.15;
+  const pcv=document.createElement("canvas"); pcv.width=pcv.height=256; const prop=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(pcv),transparent:true})); prop.scale.set(.42,.42,1); prop.position.set(0,.36,.05); prop.visible=false; headG.add(prop);
+  const artTex=mid=>{ const m=MEMBERS[mid]||{}, url=fsArtPh(mid), c=document.createElement("canvas"); c.width=960; c.height=544; const g=c.getContext("2d");
+    try{ const col=wkCols(m.group,gTheme(m.group))[0]; outM.color.set(col); }catch(e){}
+    const tc=document.createElement("canvas"); tc.width=840; tc.height=110; const tg=tc.getContext("2d"); tg.fillStyle="#9b8aa9"; tg.textAlign="center"; tg.font="300 64px Georgia,serif"; tg.fillText(String(artName(mid,"feed")||m.name||"").toUpperCase().split("").join(" "),420,78); if(tag.material.map) tag.material.map.dispose(); tag.material.map=new T.CanvasTexture(tc); tag.material.needsUpdate=true;
+    const draw=img=>{ g.fillStyle="#2a2233"; g.fillRect(0,0,960,544);
+      if(img){ const r=Math.max(960/img.width,544/img.height), w=img.width*r, h=img.height*r; g.drawImage(img,(960-w)/2,Math.min(0,(544-h)*.25),w,h); }
+      else { const gr=g.createLinearGradient(0,0,960,544); gr.addColorStop(0,"#c9b6e4"); gr.addColorStop(1,"#f3c6d8"); g.fillStyle=gr; g.fillRect(0,0,960,544); g.fillStyle="#fff"; g.textAlign="center"; g.font="700 72px -apple-system,sans-serif"; g.fillText(String(artName(mid,"feed")||""),480,300); }
+      g.fillStyle="rgba(255,60,80,.9)"; g.beginPath(); g.arc(44,44,11,0,7); g.fill(); g.fillStyle="#fff"; g.font="700 26px -apple-system,sans-serif"; g.textAlign="left"; g.fillText("LIVE",64,53);
+      if(scrM.map) scrM.map.dispose(); scrM.map=new T.CanvasTexture(c); scrM.needsUpdate=true; };
     draw(null); if(url){ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>{ try{ draw(im); }catch(e){} }; im.src=url; } };
   const ring=new T.Mesh(new T.TorusGeometry(.6,.08,8,32),new T.MeshBasicMaterial({color:0x8843FB})); ring.rotation.x=Math.PI/2; sc.add(ring);
   const F={R,sc,cam,fans,yaw:0,seat:-1,tx:0,raf:0,ev:"",fp:false,am:"",
-    mode(fp,mid){ F.fp=fp; F.fans.forEach((f,k)=>f.gp.visible=!(fp&&k===F.seat)); art.visible=bk.visible=fp; ring.visible=!fp; if(mid&&F.am!==mid){ F.am=mid; artTex(mid); } },
+    mode(fp,mid){ F.fp=fp; F.fans.forEach((f,k)=>f.gp.visible=!(fp&&k===F.seat)); idol.visible=bk.visible=fp; ring.visible=!fp; if(mid&&F.am!==mid){ F.am=mid; artTex(mid); } },
     shot(ph){ const k=ph&&ph.ok?ph.p:""; if(F.pk===k) return; F.pk=k; prop.visible=!!k; if(k){ const g=pcv.getContext("2d"); g.clearRect(0,0,256,256); g.font="190px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText((fslOf(k)||["",""])[1],128,140); prop.material.map.needsUpdate=true; } },
     size(){ const c=R.domElement.parentNode; if(!c) return; const w=c.clientWidth||innerWidth, h=c.clientHeight||innerHeight; R.setSize(w,h); cam.aspect=w/h; cam.setViewOffset(w,h,0,h*.1,w,h); cam.updateProjectionMatrix(); },
     focus(k){ if(F.seat===k) return; if(F.seat>=0){ F.fans[F.seat].skinParts.forEach(m=>m.material=skin); F.fans[F.seat].gp.visible=true; } F.seat=k; if(F.fp&&F.fans[k]) F.fans[k].gp.visible=false; const f=F.fans[k]; if(!f) return; f.skinParts.forEach(m=>m.material=hi); ring.position.set(f.gp.position.x,.03,f.gp.position.z); },
@@ -127,8 +146,9 @@ function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||
       const f=F.fans[F.seat], fx=f?f.gp.position.x:0; F.tx+=(fx*.55-F.tx)*.06;
       if(F.fp&&f){ const p=f.gp.position; const y0=Math.atan2(-p.x,4.4-p.z)+F.yaw; cam.position.set(p.x,2.05,p.z+.1); cam.lookAt(p.x+Math.sin(y0)*10,2.3,p.z+.1+Math.cos(y0)*10); }   /* 粉絲：坐在自己位子上往台上看，拖曳可以轉頭看四周 */
       else { const tg=new T.Vector3(F.tx,3.4,-4), off=new T.Vector3(F.tx*.35-F.tx,2,14.5); off.applyAxisAngle(new T.Vector3(0,1,0),F.yaw); cam.position.copy(tg).add(off); cam.lookAt(tg); }
+      if(F.fp){ const t=performance.now()/1000; torso.scale.y=1+Math.sin(t*2)*.02; headG.position.y=1.78+Math.sin(t*2)*.01; armR.rotation.z=F.pk?2.6+Math.sin(t*6)*.25:.15+Math.sin(t*1.3)*.05; armL.rotation.z=-.15-Math.sin(t*1.3)*.05; idol.rotation.y=Math.PI+Math.sin(t*.5)*.12; }
       R.render(sc,cam);
-      const b=document.getElementById("fslBub"); if(b&&f){ const v=F.fp?new T.Vector3(0,3.75,4.4):f.gp.position.clone(); if(!F.fp) v.y=2.3; v.project(cam); b.style.visibility=v.z<1?"":"hidden"; const w=cv.clientWidth, h=cv.clientHeight, px=(v.x+1)/2*w, py=(1-v.y)/2*h, bw=b.offsetWidth||230, l=Math.max(10,Math.min(w-bw-10,px-bw*.4));
+      const b=document.getElementById("fslBub"); if(b&&f){ const v=F.fp?new T.Vector3(0,3.4,4.25):f.gp.position.clone(); if(!F.fp) v.y=2.3; v.project(cam); b.style.visibility=v.z<1?"":"hidden"; const w=cv.clientWidth, h=cv.clientHeight, px=(v.x+1)/2*w, py=(1-v.y)/2*h, bw=b.offsetWidth||230, l=Math.max(10,Math.min(w-bw-10,px-bw*.4));
         b.style.left=l+"px"; b.style.top=Math.max(110,py-(b.offsetHeight||80)-14)+"px"; b.style.setProperty("--ax",Math.max(14,Math.min(bw-24,px-l-6))+"px"); }
       F.raf=requestAnimationFrame(tick); }; F.raf=requestAnimationFrame(tick); } };
   /* 手指拖動轉視角 */
