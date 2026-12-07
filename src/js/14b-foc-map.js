@@ -28,16 +28,17 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
   return fmShell("foc",P,todo,`<b>${esc(artName(mid,"feed"))}</b><small>${esc(g&&!g.solo?g.name:"")}</small><div class="fm-tro">${tro.map(([t,on])=>`<span class="${on?"on":""}">${esc(t)}</span>`).join("")}</div>`); }
 function fmShell(cls,P,todo,bot){
   /* 12/8 點有好幾個功能的地點：小卡直接在原地展開成清單（同一種毛玻璃），不再從下面跳一塊出來 */
-  const pin=([x,y,n,L,me],k)=>{ const on=L.some(e=>e[3]), op=ui.fmOpen===k&&L.length>1, dn=y/FMAP_H<.42, sub=me?"當前位置":L.length>1?L.map(e=>e[1]).join("・"):L[0][2], pos=`left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%`;
-    if(op) return `<div class="fm-pin fm-pop ${dn?"dn":""}" style="${pos}"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`;
+  const pin=([x,y,n,L,me],k)=>{ const on=L.some(e=>e[3]), sub=me?"當前位置":L.length>1?L.map(e=>e[1]).join("・"):L[0][2], pos=`left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%`;
     return `<button class="fm-pin ${me?"me":""}" style="${pos}" ${L.length>1?`data-a="fmOpen" data-v="${k}"`:`data-a="${L[0][4]||"focGo"}" data-v="${L[0][0]}"`}>${FM_IC}<span><b>${esc(n)}</b><small>${esc(sub||"")}</small></span>${on?`<i class="fm-dot"></i>`:""}</button>`; };
   setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); try{ const H=ui._pHtml||"", i=H.indexOf('<main class="page '), j=H.indexOf("</main>",i); if(i>=0&&j>0) ui._fmOuter=H.slice(0,i)+H.slice(j+7)+"|"+(ui._pNav||""); }catch(e){} if(fm){ const hs=[...document.querySelectorAll("header,.uni-sw")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); if(!fm.dataset.h){ fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); const h=fm.clientHeight, fi=fm.querySelector(".fm-in"); fm.dataset.h=h; if(fi){ fi.style.height=h+"px"; fi.style.width=Math.round(h*FMAP_W/FMAP_H)+"px"; } } }   /* 大小只算一次：往下拉、網址列縮放時地圖不會跟著放大縮小 */
     const m=document.querySelector(".fm-map"); if(m&&!m.dataset.s){ m.dataset.s=1; const v=+(sessionStorage.getItem("fmX")||-1); m.scrollLeft=v>=0?v:Math.max(0,m.scrollWidth*.12-m.clientWidth/2); m.addEventListener("scroll",()=>{ try{ sessionStorage.setItem("fmX",m.scrollLeft); }catch(e){} },{passive:true}); } },0);
+  /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
+  const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
     <div class="fm-map"><div class="fm-in">${P.map(pin).join("")}</div></div>
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
-    </main>`; }
+    <div class="fm-shw">${sh}</div></main>`; }
 document.addEventListener("click",e=>{ if(ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")){ const go=e.target.closest('.fm-pop [data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="coreLocked"]'); if(go){ ui.fmOpen=null; return; } if(!e.target.closest(".fm-pop")&&!e.target.closest('[data-a="fmOpen"]')){ ui.fmOpen=null; e.stopPropagation(); render(); return; } }
   const t=e.target.closest('[data-a="fmOpen"],[data-a="fmClose"],[data-a="fmList"],[data-a="fmMap"]'); if(!t) return;
   const a=t.dataset.a; e.stopPropagation();
@@ -70,7 +71,7 @@ function fmPatch(html,navHtml){ try{
   const outer=html.slice(0,i)+html.slice(j+7)+"|"+navHtml; if(ui._fmOuter!==outer) return false;
   const t=document.createElement("div"); t.innerHTML=mainH; const nw=t.firstElementChild; if(!nw||nw.className!==cur.className.replace(/ fm-full/,"")) return false;
   const sw=(sel,how)=>{ const a=cur.querySelector(sel), b=nw.querySelector(sel); if(!a&&!b) return; if(a&&b){ if(how==="in"){ if(a.innerHTML!==b.innerHTML) a.innerHTML=b.innerHTML; } else if(a.outerHTML!==b.outerHTML) a.replaceWith(b); } else if(a) a.remove(); else cur.appendChild(b); };
-  sw(".fm-in","in"); sw(".fm-top","in"); sw(".fm-bot","in");
+  sw(".fm-in","in"); sw(".fm-top","in"); sw(".fm-bot","in"); sw(".fm-shw","in");
   ui._pHtml=html; ui._pNav=navHtml; return true; }catch(e){ return false; } }
 
 /* 從地圖還是從列表點進來：從地圖進去的頁面不放分類切換列 */
@@ -86,3 +87,7 @@ function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/cor
   let xy=["50%","40%"]; try{ const v=(sessionStorage.getItem("fmPin")||"").split(","); if(v.length===2) xy=v; }catch(e){}
   bg.style.backgroundPosition=xy[0]+" "+xy[1]; }
 addEventListener("hashchange",()=>setTimeout(fmSubSync,0)); setInterval(fmSubSync,700); setTimeout(fmSubSync,0);
+
+/* 地圖頁：手指上下滑不讓整頁跟著動（iPhone 的回彈） */
+document.addEventListener("touchstart",e=>{ const f=e.target.closest&&e.target.closest("main.fm"); ui._fmT=f&&e.touches[0]?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});
+document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
