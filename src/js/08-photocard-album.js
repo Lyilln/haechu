@@ -514,6 +514,7 @@ function abDeal(){ const st=ui.ab, o=st.r.opens[st.idx], box=document.getElement
   const sc=Math.max(6,Math.min((availW-gap*(L.length-1))/sumW, availH/maxH, 26));   // 每公分幾 px：所有東西用同一個比例，大小關係跟真的一樣
   box.innerHTML=o.got.map((c,i)=>{ const x=L[i]; if(!x) return ""; const nw=o.fresh.includes(i);
     return `<button class="ab-card ${x.p.sp?"sp":""}" style="--i:${i};${itemDims(x.it,sc)}" data-a="abFlip" data-v="${i}"><span class="ab-ci"><span class="ab-cbk">${itemBack(c)}</span><span class="ab-cfr">${itemFace(c)}${nw?'<em class="gd-new">NEW</em>':""}</span></span><small class="ab-lb">${esc(x.it.name)}</small></button>`; }).join("");
+  if(!L.some(Boolean)){ document.getElementById("abHint").textContent="這張專輯還沒有放小卡"; st.flipped=0; abDone(); return; }   /* 12/7 沒有東西可以翻：不要卡在這裡 */
   document.getElementById("abHint").textContent=o.got.length>1?`裡面有 ${o.got.length} 樣東西，點一下翻開`:"點一下翻開"; sfx("flip"); }
 function abFlip(i){ const st=ui.ab; if(!st) return; const el=document.querySelector(`.ab-card[data-v="${i}"]`); if(!el) return; if(el.classList.contains("on")){ abView(i); return; }
   el.classList.add("on"); st.flipped++; const sp=el.classList.contains("sp"); sfx(sp?"t3":"flip"); if(sp){ const b=el.getBoundingClientRect(); setTimeout(()=>gcBurst(b.left+b.width/2,b.top+b.height/2,3,90,9),250); }

@@ -108,7 +108,7 @@ function tlHtml(l){ return liveArt(l).slice(0,-1).slice(-2).reverse().map(x=>`<d
 function tickHtml(l){
   const fans=l.msgs.filter(x=>x.from!=="artist"), lastIdx={}; fans.forEach((x,i)=>{ lastIdx[(x.name||"")+"|"+x.text]=i; });
   const pinned=new Set(); liveArt(l).filter(x=>x.reply).forEach(a=>{ const r=a.reply; const i=r.ts!=null?fans.findIndex(x=>x.ts===r.ts):lastIdx[r.name+"|"+r.text]; if(i!=null&&i>=0) pinned.add(i); });
-  const st=Math.max(0,fans.length-200), hostV=(session()||{}).role==="artist";   /* 藝人端：粉絲留言下面附翻譯 */
+  const st=Math.max(0,fans.length-200), hostV=(session()||{}).role==="artist"||(session()||{}).member===l.member||route().role==="artist";   /* 12/7 管理員兼藝人開直播也要有翻譯 */   /* 藝人端：粉絲留言下面附翻譯 */
   const g0=groupOf((MEMBERS[l.member]||{}).group)||{}, note=`<div class="dl-note" data-k="note"><i>!</i>為了與 ${esc(g0.name||"")} 愉快交流，請保持禮貌！不當聊天可能會受限。</div>`;   /* 提示放在留言最前面：跟著留言一起往上捲，每次進來都看得到 */
   return note+fans.slice(-200).map((x,j)=>{ const pin=pinned.has(st+j);
     const k=esc(x.ts+"|"+(x.name||x.from)); return mineX(x)?`<div class="tk me ${pin?"pin":""}" data-k="${k}">${pin?"<i>💬</i>":""}<b>你</b>${esc(x.text)}</div>`:`<button class="tk ${pin?"pin":""}" data-k="${k}" data-a="liveRep" data-ts="${x.ts}">${pin?"<i>💬</i>":""}<b>${esc(x.name||"粉絲")}</b>${esc(x.text)}${hostV?trBelow("lv:"+l.id+":"+x.ts+":"+(x.name||""),x.text):""}</button>`; }).join("");
