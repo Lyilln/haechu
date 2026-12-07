@@ -34,3 +34,5 @@ html:not([data-theme="dark"]) .fm .fm-sh{background:rgba(30,26,40,.25)}
 html:not([data-theme="dark"]) .fm .fm-shc{background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.05)}html:not([data-theme="dark"]) .fm .fm-shc button{color:#1f1a26;border-top-color:rgba(0,0,0,.06)}
 html.fm-on,html.fm-on body{overflow:hidden!important;height:100%;overscroll-behavior:none}
 .fm .fm-map{touch-action:pan-x;overscroll-behavior:none}main.page.fm{touch-action:pan-x}
+.fm .fm-sel{display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:auto}.fm .fm-sel>div{flex:1;min-width:0}
+.fm .fm-ar{width:44px;height:44px;border:0;background:none;color:inherit;font:inherit;font-size:30px;font-weight:200;line-height:1;opacity:.85}
