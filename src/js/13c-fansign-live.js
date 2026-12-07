@@ -19,7 +19,7 @@ function fslPhoto(ev,mid,p,big){ const ph=PCI["fsl|"+mid+"|"+p]||fsArtPh(mid), o
 function fslMine(ev){ const L=Object.entries(ev.lph||{}).filter(([k,v])=>v&&v.ok&&k.startsWith(FS_ME+"|")); return L.length?`<div class="fsl-mine">${L.map(([k,v])=>fslPhoto(ev,k.split("|")[1],v.p)).join("")}</div>`:""; }
 
 function fslBubHtml(ev,s,mid,i,desk){ const key=fslKey(s.fk,mid), ph=(ev.lph||{})[key], r=fslReq(ev,s.fk,mid,i), nm=desk?s.name||"粉絲":"你";
-  if(ph) return `<div class="h"><span>${esc(nm)}</span></div><p>${ph.ok?(desk?"謝謝！我會好好珍藏的！":"拍到了！"):(desk?"欸…不是這個啦……":"不是我想看的……")}</p>`;
+  if(ph) return `<div class="h"><span>${esc(desk?nm:artName(mid,"feed"))}</span></div><p>${ph.ok?(desk?"謝謝！我會好好珍藏的！":`換好${esc((fslOf(ph.p)||["","",""])[2])}了！拍吧～`):(desk?"欸…不是這個啦……":"咦？好像換錯了……")}</p>`;
   if(!r) return desk?`<div class="h"><span>${esc(nm)}</span></div><p>還在想要看什麼造型……</p>`:"";
   const left=fsLeft(ev), tot=fsSec(ev);
   return `<div class="h"><span>${esc(nm)}</span>${left}s</div><p>${esc(r.t||"")}</p><small>${desk?"選好造型，再接受拍照":"等藝人換造型"}</small><i class="bar" style="width:${Math.round(left/tot*100)}%"></i>`; }
@@ -36,7 +36,7 @@ function fslPanHtml(ev,s,mid,i,desk){ const key=fslKey(s.fk,mid), ph=(ev.lph||{}
     <div class="fsl-g">${FSL_P.map(([k,e,t],j)=>`<button data-a="fslAsk" data-v="${ev.id}" data-k="${k}"><em>${j+1}</em><i>${e}</i><small>${t}</small></button>`).join("")}</div><div class="fsl-ft">${alb}</div>`; }
 
 function fslView(ev,{desk,i,s,mid}){ const N=(ev.slots||[]).length, L=fsSubMsgs(ev,s.fk,mid), last=L[L.length-1], g=groupOf(ev.group);
-  setTimeout(()=>fsl3Mount(ev,i,desk),0);
+  setTimeout(()=>fsl3Mount(ev,i,desk,mid),0);
   return `<div class="fs-room ${desk?"desk":""} fsx fsl dk-keep-fsx" data-fs="${ev.id}" data-fk="${esc(s.fk)}" data-mid="${mid}" data-i="${i}" data-sub="${last?last.ts+":"+(last.zh?1:0):""}">
     <div class="fsl-3d" id="fsl3d"></div><i class="fsl-fl"></i>
     <header class="fsl-top"><button class="fsx-back" data-a="fsLeave" aria-label="離開">${I.back}</button><div class="fsl-tt"><b>${esc(g?g.name:"")}</b><small>FAN SIGN · PHOTO TIME</small></div><span class="sp"></span><div class="fsl-pill">${String(i+1).padStart(2,"0")} / ${String(N).padStart(2,"0")}・${fslShots(ev,mid)} 張<span class="fsl-tm" id="fsTimer" hidden></span></div></header>
@@ -53,6 +53,7 @@ setInterval(()=>{ const room=document.querySelector(".fsl[data-fk]"); if(!room) 
   const b=document.getElementById("fslBub"); if(b){ const h=fslBubHtml(ev,s,mid,i,desk); if(b.dataset.h!==h){ b.dataset.h=h; b.innerHTML=h; b.classList.toggle("off",!h); } }
   const ph=(ev.lph||{})[fslKey(fk,mid)], r=fslReq(ev,fk,mid,i), sig=[r?r.p:"",ph?ph.p+ph.ok:"",ui.fslPk||"",(ev.signed[fsSignKey(ev,s)]||{}).ts||0].join(":"), p=document.getElementById("fslPan");
   if(p&&p.dataset.sig!==sig){ const was=p.dataset.sig; p.dataset.sig=sig; if(was!=null) p.innerHTML=fslPanHtml(ev,s,mid,i,desk); if(ph&&was!=null&&!was.split(":")[1]) fslFlash(ph.ok); }
+  if(F3) F3.shot(ph||{});
   if(ev.demo&&!desk&&r&&!ph){ const x=[...fsPairMsgs(ev,fk,mid)].reverse().find(y=>y.kind==="prq"); if(x&&Date.now()-x.ts>2500){ const e2=fsGet(ev.id); (e2.lph=e2.lph||{})[fslKey(fk,mid)]={p:r.p,ok:true,ts:Date.now()}; fsSave(e2); } }
 },400);
 function fslFlash(ok){ const f=document.querySelector(".fsl-fl"); if(!f) return; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on"); if(ok){ try{ confetti(innerWidth/2,innerHeight*.35); }catch(e){} } }
@@ -68,9 +69,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="fslPk"
 
 /* ---------- 3D 會場 ---------- */
 let F3=null;
-function fsl3Mount(ev,i,desk){ const h=document.getElementById("fsl3d"); if(!h) return;
-  loadThree().then(()=>{ if(!h.isConnected) return; if(!F3) F3=fsl3Build(); F3.ev=ev.id; if(F3.bn!==ev.group){ F3.bn=ev.group; const g=groupOf(ev.group); F3.board(g?g.name:""); } F3.focus(fsl3Seat(ev,i)); if(F3.R.domElement.parentNode!==h){ h.appendChild(F3.R.domElement); F3.size(); F3.yaw=0; } F3.run(); }).catch(()=>{ h.classList.add("no3d"); }); }
-function fsl3Seat(ev,i){ if(!F3) return 0; const n=F3.fans.length, o=F3.fans.map((_,j)=>j).sort((a,b)=>strHash(ev.id+":"+a)-strHash(ev.id+":"+b)); return o[i%n]; }
+function fsl3Mount(ev,i,desk,mid){ const h=document.getElementById("fsl3d"); if(!h) return;
+  loadThree().then(()=>{ if(!h.isConnected) return; if(!F3) F3=fsl3Build(); F3.ev=ev.id; F3.mode(!desk,mid); F3.shot(((ev.lph||{})[fslKey((ev.slots[i]||{}).fk,mid)]||{})); if(F3.bn!==ev.group){ F3.bn=ev.group; const g=groupOf(ev.group); F3.board(g?g.name:""); } F3.focus(fsl3Seat(ev,i)); if(F3.R.domElement.parentNode!==h){ h.appendChild(F3.R.domElement); F3.size(); F3.yaw=0; } F3.run(); }).catch(()=>{ h.classList.add("no3d"); }); }
+function fsl3Seat(ev,i){ if(!F3) return 0; const n=F3.fans.length, P=j=>F3.fans[j].gp.position, o=F3.fans.map((_,j)=>j).sort((a,b)=>(P(b).z-P(a).z)||(strHash(ev.id+":"+a)-strHash(ev.id+":"+b)));   /* 中籤的粉絲坐前排 */ return o[i%n]; }
 function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=2;
   const R=new T.WebGLRenderer({antialias:!lo}); R.setPixelRatio(Math.min(devicePixelRatio||1,lo?1.5:2)); R.shadowMap.enabled=!lo; R.domElement.className="fsl-cv";
   const sc=new T.Scene(); sc.background=new T.Color(0xeee8f2); sc.fog=new T.Fog(0xeee8f2,22,40);
@@ -99,21 +100,40 @@ function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||
     [-1,1].forEach(sd=>{ const a=S(G.arm,skin,sd*.27,1.42,.2,1); a.rotation.x=-1.1; a.rotation.z=sd*.35; });
     S(G.cam,camM,0,1.78,.36); S(G.lens,lensM,0,1.76,.55).rotation.x=Math.PI/2; S(G.gls,gl,0,1.76,.651);
     gp.position.set(x,0,z); sc.add(gp); fans.push({gp,skinParts}); };
-  [-11,-9.4,-7.8,-6.2,-4.6,-3,-1.4].forEach(z=>{ for(const sd of [-1,1]) for(let i=0;i<5;i++) fan(sd*(1.25+i*1.05),z); });
+  [-11,-9.4,-7.8,-6.2,-4.6,-3,-1.4].forEach((z,r)=>{ for(const sd of [-1,1]) for(let i=0;i<5;i++) fan(sd*(1.25+i*1.05)+(r%2?.5:0),z); });   /* 前後排錯開，才看得到台上 */
+  /* 舞台（粉絲往前看到的）：台子、簽名桌、藝人立牌、後面背板 */
+  const stage=new T.Group(); sc.add(stage);
+  const pf=new T.Mesh(new T.BoxGeometry(12,1,3.4),M(0xf6f2f8,.6)); pf.position.set(0,.5,4.6); pf.receiveShadow=true; stage.add(pf);
+  const tb=new T.Mesh(new T.BoxGeometry(4.2,.75,.9),M(0xffffff,.5)); tb.position.set(0,1.38,3.7); tb.castShadow=!lo; stage.add(tb);
+  const cl=new T.Mesh(new T.BoxGeometry(4.3,.7,.02),M(0xe8bfd2,.8)); cl.position.set(0,1.3,3.24); stage.add(cl);
+  const bk=new T.Group(); sc.add(bk); const wall2=new T.Mesh(new T.PlaneGeometry(30,12),M(0xf3eff6)); wall2.rotation.y=Math.PI; wall2.position.set(0,6,7.2); bk.add(wall2);
+  const bd2=new T.Mesh(new T.PlaneGeometry(8.4,3.8),bd.material); bd2.rotation.y=Math.PI; bd2.position.set(0,4.1,7.1); bk.add(bd2);
+  const artM=new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide}), art=new T.Mesh(new T.PlaneGeometry(1.5,2.1),artM); art.rotation.y=Math.PI; art.position.set(0,2.55,4.4); stage.add(art);
+  const pcv=document.createElement("canvas"); pcv.width=pcv.height=256; const prop=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(pcv),transparent:true})); prop.scale.set(.7,.7,1); prop.position.set(.55,3.55,4.3); prop.visible=false; stage.add(prop);
+  const artTex=mid=>{ const m=MEMBERS[mid]||{}, url=fsArtPh(mid), c=document.createElement("canvas"); c.width=300; c.height=420; const g=c.getContext("2d");
+    const draw=img=>{ g.clearRect(0,0,300,420); g.fillStyle="#fff"; g.beginPath(); if(g.roundRect) g.roundRect(0,0,300,420,22); else g.rect(0,0,300,420); g.fill();
+      if(img){ const r=Math.max(280/img.width,340/img.height), w=img.width*r, h=img.height*r; g.save(); g.beginPath(); g.rect(10,10,280,340); g.clip(); g.drawImage(img,10+(280-w)/2,10+(340-h)/2,w,h); g.restore(); }
+      else { g.fillStyle="#c9b6e4"; g.fillRect(10,10,280,340); }
+      g.fillStyle="#2a2233"; g.font="700 30px -apple-system,sans-serif"; g.textAlign="center"; g.fillText(String(artName(mid,"feed")||m.name||""),150,395);
+      if(artM.map) artM.map.dispose(); artM.map=new T.CanvasTexture(c); artM.needsUpdate=true; };
+    draw(null); if(url){ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>{ try{ draw(im); }catch(e){} }; im.src=url; } };
   const ring=new T.Mesh(new T.TorusGeometry(.6,.08,8,32),new T.MeshBasicMaterial({color:0x8843FB})); ring.rotation.x=Math.PI/2; sc.add(ring);
-  const F={R,sc,cam,fans,yaw:0,seat:-1,tx:0,raf:0,ev:"",
+  const F={R,sc,cam,fans,yaw:0,seat:-1,tx:0,raf:0,ev:"",fp:false,am:"",
+    mode(fp,mid){ F.fp=fp; F.fans.forEach((f,k)=>f.gp.visible=!(fp&&k===F.seat)); art.visible=bk.visible=fp; ring.visible=!fp; if(mid&&F.am!==mid){ F.am=mid; artTex(mid); } },
+    shot(ph){ const k=ph&&ph.ok?ph.p:""; if(F.pk===k) return; F.pk=k; prop.visible=!!k; if(k){ const g=pcv.getContext("2d"); g.clearRect(0,0,256,256); g.font="190px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText((fslOf(k)||["",""])[1],128,140); prop.material.map.needsUpdate=true; } },
     size(){ const c=R.domElement.parentNode; if(!c) return; const w=c.clientWidth||innerWidth, h=c.clientHeight||innerHeight; R.setSize(w,h); cam.aspect=w/h; cam.setViewOffset(w,h,0,h*.1,w,h); cam.updateProjectionMatrix(); },
-    focus(k){ if(F.seat===k) return; if(F.seat>=0) F.fans[F.seat].skinParts.forEach(m=>m.material=skin); F.seat=k; const f=F.fans[k]; if(!f) return; f.skinParts.forEach(m=>m.material=hi); ring.position.set(f.gp.position.x,.03,f.gp.position.z); },
+    focus(k){ if(F.seat===k) return; if(F.seat>=0){ F.fans[F.seat].skinParts.forEach(m=>m.material=skin); F.fans[F.seat].gp.visible=true; } F.seat=k; if(F.fp&&F.fans[k]) F.fans[k].gp.visible=false; const f=F.fans[k]; if(!f) return; f.skinParts.forEach(m=>m.material=hi); ring.position.set(f.gp.position.x,.03,f.gp.position.z); },
     run(){ if(F.raf) return; const tick=()=>{ F.raf=0; const cv=R.domElement; if(!cv.isConnected) return;
       const f=F.fans[F.seat], fx=f?f.gp.position.x:0; F.tx+=(fx*.55-F.tx)*.06;
-      const tg=new T.Vector3(F.tx,3.4,-4), off=new T.Vector3(F.tx*.35-F.tx,2,14.5); off.applyAxisAngle(new T.Vector3(0,1,0),F.yaw); cam.position.copy(tg).add(off); cam.lookAt(tg);
+      if(F.fp&&f){ const p=f.gp.position; const y0=Math.atan2(-p.x,4.4-p.z)+F.yaw; cam.position.set(p.x,2.05,p.z+.1); cam.lookAt(p.x+Math.sin(y0)*10,2.3,p.z+.1+Math.cos(y0)*10); }   /* 粉絲：坐在自己位子上往台上看，拖曳可以轉頭看四周 */
+      else { const tg=new T.Vector3(F.tx,3.4,-4), off=new T.Vector3(F.tx*.35-F.tx,2,14.5); off.applyAxisAngle(new T.Vector3(0,1,0),F.yaw); cam.position.copy(tg).add(off); cam.lookAt(tg); }
       R.render(sc,cam);
-      const b=document.getElementById("fslBub"); if(b&&f){ const v=f.gp.position.clone(); v.y=2.3; v.project(cam); const w=cv.clientWidth, h=cv.clientHeight, px=(v.x+1)/2*w, py=(1-v.y)/2*h, bw=b.offsetWidth||230, l=Math.max(10,Math.min(w-bw-10,px-bw*.4));
+      const b=document.getElementById("fslBub"); if(b&&f){ const v=F.fp?new T.Vector3(0,3.75,4.4):f.gp.position.clone(); if(!F.fp) v.y=2.3; v.project(cam); b.style.visibility=v.z<1?"":"hidden"; const w=cv.clientWidth, h=cv.clientHeight, px=(v.x+1)/2*w, py=(1-v.y)/2*h, bw=b.offsetWidth||230, l=Math.max(10,Math.min(w-bw-10,px-bw*.4));
         b.style.left=l+"px"; b.style.top=Math.max(110,py-(b.offsetHeight||80)-14)+"px"; b.style.setProperty("--ax",Math.max(14,Math.min(bw-24,px-l-6))+"px"); }
       F.raf=requestAnimationFrame(tick); }; F.raf=requestAnimationFrame(tick); } };
   /* 手指拖動轉視角 */
   let dx=null; const cv=R.domElement; cv.style.touchAction="none";
-  cv.addEventListener("pointerdown",e=>{ dx=e.clientX; }); cv.addEventListener("pointermove",e=>{ if(dx==null) return; F.yaw=Math.max(-.7,Math.min(.7,F.yaw-(e.clientX-dx)*.004)); dx=e.clientX; });
+  cv.addEventListener("pointerdown",e=>{ dx=e.clientX; }); cv.addEventListener("pointermove",e=>{ if(dx==null) return; F.yaw=F.fp?F.yaw-(e.clientX-dx)*.006:Math.max(-.7,Math.min(.7,F.yaw-(e.clientX-dx)*.004)); dx=e.clientX; });
   ["pointerup","pointercancel","pointerleave"].forEach(k=>cv.addEventListener(k,()=>{ dx=null; }));
   addEventListener("resize",()=>F.size());
   F.board=board; return F; }
