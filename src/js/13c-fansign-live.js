@@ -145,7 +145,7 @@ function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||
     run(){ if(F.raf) return; const tick=()=>{ F.raf=0; const cv=R.domElement; if(!cv.isConnected) return;
       const f=F.fans[F.seat], fx=f?f.gp.position.x:0; F.tx+=(fx*.55-F.tx)*.06;
       if(F.fp&&f){ const p=f.gp.position; const y0=Math.atan2(-p.x,4.4-p.z)+F.yaw; cam.position.set(p.x,2.05,p.z+.1); cam.lookAt(p.x+Math.sin(y0)*10,2.3,p.z+.1+Math.cos(y0)*10); }   /* 粉絲：坐在自己位子上往台上看，拖曳可以轉頭看四周 */
-      else { const tg=new T.Vector3(F.tx,3.4,-4), off=new T.Vector3(F.tx*.35-F.tx,2,14.5); off.applyAxisAngle(new T.Vector3(0,1,0),F.yaw); cam.position.copy(tg).add(off); cam.lookAt(tg); }
+      else { const p=f?f.gp.position:{x:0,z:-4}, y0=Math.atan2(p.x,p.z-4.25)+F.yaw; cam.position.set(0,2.85,4.3); cam.lookAt(Math.sin(y0)*10,1.15,4.3+Math.cos(y0)*10); }   /* 12/7 藝人：站在台上自己的位置往台下看（不是從觀眾席後面看） */
       if(F.fp){ const t=performance.now()/1000; torso.scale.y=1+Math.sin(t*2)*.02; headG.position.y=1.78+Math.sin(t*2)*.01; armR.rotation.z=F.pk?2.6+Math.sin(t*6)*.25:.15+Math.sin(t*1.3)*.05; armL.rotation.z=-.15-Math.sin(t*1.3)*.05; idol.rotation.y=Math.PI+Math.sin(t*.5)*.12; }
       R.render(sc,cam);
       const b=document.getElementById("fslBub"); if(b&&f){ const v=F.fp?new T.Vector3(0,3.4,4.25):f.gp.position.clone(); if(!F.fp) v.y=2.3; v.project(cam); b.style.visibility=v.z<1?"":"hidden"; const w=cv.clientWidth, h=cv.clientHeight, px=(v.x+1)/2*w, py=(1-v.y)/2*h, bw=b.offsetWidth||230, l=Math.max(10,Math.min(w-bw-10,px-bw*.4));
@@ -153,7 +153,7 @@ function fsl3Build(){ const T=THREE, lo=/OS 1[0-5]_/.test(navigator.userAgent)||
       F.raf=requestAnimationFrame(tick); }; F.raf=requestAnimationFrame(tick); } };
   /* 手指拖動轉視角 */
   let dx=null; const cv=R.domElement; cv.style.touchAction="none";
-  cv.addEventListener("pointerdown",e=>{ dx=e.clientX; }); cv.addEventListener("pointermove",e=>{ if(dx==null) return; F.yaw=F.fp?F.yaw-(e.clientX-dx)*.006:Math.max(-.7,Math.min(.7,F.yaw-(e.clientX-dx)*.004)); dx=e.clientX; });
+  cv.addEventListener("pointerdown",e=>{ dx=e.clientX; }); cv.addEventListener("pointermove",e=>{ if(dx==null) return; F.yaw=F.fp?F.yaw-(e.clientX-dx)*.006:Math.max(-1,Math.min(1,F.yaw+(e.clientX-dx)*.005)); dx=e.clientX; });
   ["pointerup","pointercancel","pointerleave"].forEach(k=>cv.addEventListener(k,()=>{ dx=null; }));
   addEventListener("resize",()=>F.size());
   F.board=board; return F; }
