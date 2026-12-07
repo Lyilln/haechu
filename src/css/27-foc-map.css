@@ -37,3 +37,4 @@ html.fm-on,html.fm-on body{overflow:hidden!important;height:100%;overscroll-beha
 .fm .fm-sel{display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:auto}.fm .fm-sel>div{flex:1;min-width:0}
 .fm .fm-ar{width:44px;height:44px;border:0;background:none;color:inherit;font:inherit;font-size:30px;font-weight:200;line-height:1;opacity:.85}
 .fm.fm-full .fm-top{top:calc(env(safe-area-inset-top,0px) + 8px)}
+.fm .fm-pin>span{flex:none}.fm .fm-pin b,.fm .fm-pin small{white-space:nowrap}
