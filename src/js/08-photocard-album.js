@@ -420,7 +420,7 @@ const saveAlbum=a=>{ const L=S.get(K.albums2,[]), i=L.findIndex(x=>x.id===a.id);
 /* 12/1 出道／回歸申請 → 專輯：發行型態是「數位單曲」→ 只開平台版（沒有 CD、只有小卡），其他照一般寫真書；申請表放的封面、小卡直接帶進來；跟著發行上架（OUT NOW 前粉絲看不到） */
 const PC_MAX=4;
 function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
-  const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:3000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:9000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
+  const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:1500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:4500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
   const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src?{rel:src.id}:{})};
   try{ const pr=(src&&src.pr)||{}, M={...(S.get(ALBU,{})||{})}, put=(k,u)=>{ if(!u||/^blob:/.test(u)) return; M[k]=u; PCI[k]=u; };
     put(`vc|${a.id}|${v.id}`,pr.cov);
@@ -438,7 +438,9 @@ function mcFromSrc(s){ const pr=s.pr||{}, F=pr.mcf||{}, B=pr.mcb||{}; if(!s.gid|
     if(!mid&&/^m\d+$/.test(k)){ const lab=(((D.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; } if(!mid) return;
     (sh?[mid+"_"+sh]:[mid,...SHOWS.map(x=>mid+"_"+x.id)]).forEach(pid=>{ put(`ph|mc_${s.gid}|${pid}|f`,F[kf]); put(`ph|mc_${s.gid}|${pid}|b`,B[kf]); }); });
   if(n) S.set(ALBU,M); return n; }
-function albAuto(){ try{ if(isAdminAcct()&&typeof promoSrcs==="function") promoSrcs().forEach(s=>{ try{ mcFromSrc(s); }catch(e){} }); }catch(e){} try{ if(!isAdminAcct()||typeof promoSrcs!=="function") return; const now=Date.now(), L=S.get(K.albums2,[]), used=new Set(L.map(x=>x.rel).filter(Boolean)), nm=t=>String(t||"").trim().toLowerCase(); let n=0;
+/* 12/5 專輯降價：寫真書版 9,000→4,500、平台版 3,000→1,500（已經上架的一起改，只改還是舊預設價的） */
+function albPriceFix(){ try{ if(!isAdminAcct()||localStorage.getItem("hc_albp1205")) return; const L=S.get(K.albums2,[]); let ch=0; L.forEach(a=>(a.vers||[]).forEach(v=>{ if(v.pts===9000&&v.shape!=="platform"){ v.pts=4500; ch=1; } else if(v.pts===3000&&v.shape==="platform"){ v.pts=1500; ch=1; } })); if(ch) S.set(K.albums2,L); localStorage.setItem("hc_albp1205","1"); }catch(e){} }
+function albAuto(){ albPriceFix(); try{ if(isAdminAcct()&&typeof promoSrcs==="function") promoSrcs().forEach(s=>{ try{ mcFromSrc(s); }catch(e){} }); }catch(e){} try{ if(!isAdminAcct()||typeof promoSrcs!=="function") return; const now=Date.now(), L=S.get(K.albums2,[]), used=new Set(L.map(x=>x.rel).filter(Boolean)), nm=t=>String(t||"").trim().toLowerCase(); let n=0;
   promoSrcs().forEach(s=>{ if(!s.gid||!groupOf(s.gid)||s.auto||!s.title||s.day<now-3*864e5||used.has(s.id)) return; const id="ab_"+String(s.id).replace(/[^\w]/g,""); if(L.some(x=>x.id===id||(x.gid===s.gid&&nm(x.title)===nm(((s.pr||{}).album)||s.title)))) return;
     saveAlbum(albFromSrc(s.gid,s,id)); used.add(s.id); n++; });
   if(n) render(); }catch(e){} }
@@ -488,8 +490,8 @@ const itemName=cid=>{ const o=parseIt(cid); if(!o) return ""; const m=MEMBERS[o.
 /* 專輯盒：照長寬高（公分）做成立體盒；封面、封底用管理員的圖 */
 function albumBox(a,v,{id="",maxPx=200}={}){ const g=groupOf(a.gid), C=GRADS[g.g%GRADS.length], sc=maxPx/Math.max(v.w,v.h), W=v.w*sc, H=v.h*sc, Dp=Math.max(4,v.t*sc), cov=PCI[`vc|${a.id}|${v.id}`], bk=PCI[`vb|${a.id}|${v.id}`], sp=v.spine||C[0];
   const cover=cov?`<div class="ab-cov img"><img src="${cov}" alt=""></div>`:`<div class="ab-cov" style="background:linear-gradient(135deg,${C[0]},${C[1]})"><small>${esc(a.ord)}</small><b>${esc(g.name)}</b><em>${esc(a.title)}</em><span>${esc(v.name)}</span></div>`;
-  const trk=[a.title,"Intro","Midnight Call","Every Moment","Outro"];
-  const back=bk?`<img src="${bk}" alt="">`:`<div class="ab-bkc" style="background:linear-gradient(135deg,${C[1]},${C[0]})"><b>${esc(g.name)}</b><small>${esc(a.ord)}・${esc(v.name)}</small><ol>${trk.map((t,i)=>`<li>${i===0?"<em>TITLE</em> ":""}${esc(t)}</li>`).join("")}</ol><span class="ab-bar"></span></div>`;
+  let trk=[], s0=null; try{ s0=a.rel&&typeof promoSrcs==="function"?promoSrcs().find(x=>x.id===a.rel):null; trk=String(((s0||{}).pr||{}).trk||"").split(/\n+/).map(t=>t.replace(/^\s*\d+[.)、．]?\s*/,"").trim()).filter(Boolean); if(!trk.length&&s0&&s0.title) trk=[s0.title]; }catch(e){}   /* 12/5 封底曲目用申請時填的曲目表（以前是假的） */
+  const back=bk?`<img src="${bk}" alt="">`:`<div class="ab-bkc" style="background:linear-gradient(135deg,${C[1]},${C[0]})"><b>${esc(g.name)}</b><small>${esc(a.ord)}・${esc(v.name)}</small><ol>${trk.map(t=>`<li>${s0&&typeof trkIsTitle==="function"&&trkIsTitle(t,s0)?"<em>TITLE</em> ":""}${esc(t)}</li>`).join("")}</ol><span class="ab-bar"></span></div>`;
   return `<div class="ab-box" ${id?`id="${id}"`:""} style="--w:${W.toFixed(1)}px;--h:${H.toFixed(1)}px;--d:${Dp.toFixed(1)}px;--c1:${C[0]};--c2:${C[1]};--sp:${sp}">
     <div class="ab-f ab-in"><div class="ab-tray"></div></div>
     <div class="ab-f ab-cover"><div class="ab-cf">${cover}<span class="ab-wrap"></span></div><div class="ab-cb"></div></div>

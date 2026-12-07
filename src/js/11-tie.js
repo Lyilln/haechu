@@ -232,8 +232,8 @@ function tiePay(gid,n){ const A=groupArtists(gid), pl=tiePl(), ownL=A.filter(id=
 /* 選好藝人：開始訂閱；第一次訂閱要先設定暱稱（下面滑上來的半版面板） */
 function tieNickSheet(gid,ids){ ui.tpkNickFor={gid,ids}; const m=MEMBERS[ids[0]];
   setLayer(`<div class="scrim" data-a="tCloseLayer"><div class="sheet tpk-ns" role="dialog" aria-label="你的暱稱"><div class="grab"></div>
-    <div class="buy-h"><div class="av" style="background:${grad(m.g)}">${mAvIn(ids[0],"tie")}</div><div><h3>${ids.length>1?ids.map(id=>esc(MEMBERS[id].name)).join("・"):esc(m.name)}</h3><p>設定藝人在訊息裡叫你的名字</p></div></div>
-    <label class="buy-nick"><span>你的暱稱</span><input id="tpkNick" maxlength="12" placeholder="輸入文字" autocomplete="off"></label>
+    <p class="tpk-q">${ids.length>1?ids.map(id=>esc(MEMBERS[id].name)).join("・"):esc(m.name)} 要怎麼叫你？</p><p class="tpk-s">她傳訊息給你時會用這個名字</p>
+    <input id="tpkNick" class="tpk-in" maxlength="12" placeholder="你的暱稱" autocomplete="off">
     <button class="btn btn-main btn-block" data-a="tpkNickOk">開始 ${esc(WHISPER_NAME)}</button></div></div>`,"buy"); }
 function tpkBuyDone(gid,ids){ const need=ids.some(id=>!(S.get(K.tieSet,{})[id]||{}).nickname);
   if(need&&!ui.tpkNick){ tieNickSheet(gid,ids); return; }
