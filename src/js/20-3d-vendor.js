@@ -253,7 +253,7 @@ const C3={
     let holo=null; if(p.sp){ holo=C3.holo(.42); [false,true].forEach(b=>{ const hm=new THREE.Mesh(C3.plane(w,h,r),holo); hm.position.z=b?-th/2-.003:th/2+.003; if(b) hm.rotation.y=Math.PI; cardG.add(hm); }); }
     /* 11/18 卡套：軟卡套＝透明 PP 袋（上面開口、左右下熱封邊、比卡大一點點）；硬殼卡套＝硬 PVC 殼（四周厚邊、上面開口、正面有半圓拇指缺口） */
     const sl=ui.c3Sl|0, pin=!!ui.c3In&&sl, out0=!!ui.c3Out||pin; ui.c3Sl=0; ui.c3Out=0; ui.c3In=0;   /* pin：剛套上卡套 → 開場就播「放進去」 */ let fw=w, fh=h;
-    if(sl){ const clr=(op,rg)=>new THREE.MeshPhysicalMaterial({color:0xF6F9FF,transparent:true,opacity:op,roughness:rg,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.4,side:THREE.DoubleSide,depthWrite:false});
+    const mkSl=sl=>{ const clr=(op,rg)=>new THREE.MeshPhysicalMaterial({color:0xF6F9FF,transparent:true,opacity:op,roughness:rg,metalness:0,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.4,side:THREE.DoubleSide,depthWrite:false});
       const add=(geo,mat,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.renderOrder=5; slvG.add(m); return m; };
       { const sw=w+.3, sh=h+.4, sy=-.08, gap=th/2+.025, film=clr(.14,.06), seam=clr(.42,.25);   /* 11/18 照真的：小卡 55×85mm 用 58×89mm 的貼身卡套（上面開口）；硬殼卡套裡面也一定先套一層 */
         [1,-1].forEach(k=>add(new THREE.PlaneGeometry(sw,sh),film,0,sy,k*gap));
@@ -264,9 +264,10 @@ const C3={
         const bk=new THREE.Shape(); bk.moveTo(-tw/2,-tg/2); bk.lineTo(tw/2,-tg/2); bk.lineTo(tw/2,top); bk.lineTo(-tw/2,top); bk.lineTo(-tw/2,-tg/2);
         add(new THREE.ExtrudeGeometry(fr,{depth:pl,bevelEnabled:false,curveSegments:16}),face,0,ty,td/2-pl); add(new THREE.ExtrudeGeometry(bk,{depth:pl,bevelEnabled:false}),face,0,ty,-td/2);
         const rw=.32; add(new THREE.BoxGeometry(rw,tg,td),rail,-tw/2+rw/2,ty,0); add(new THREE.BoxGeometry(rw,tg,td),rail,tw/2-rw/2,ty,0); add(new THREE.BoxGeometry(tw,rw,td),rail,0,ty-tg/2+rw/2,0);
-        fw=tw; fh=tg; } }
+        fw=tw; fh=tg; } };
+    if(sl) mkSl(sl);
     C3.fit(st,w,h,1.32);   /* 11/18 不管有沒有套卡套都照卡的大小取景：卡一樣大，卡套在外面多一圈 */
-    const slMat=[]; slvG.traverse(m=>{ if(m.material) slMat.push([m.material,m.material.opacity]); }); const slA=a=>{ slMat.forEach(([mt,op])=>{ mt.opacity=op*a; }); slvG.visible=a>.01; }; if(out0) slA(0);
+    let slMat=[]; const slCol=()=>{ slMat=[]; slvG.traverse(m=>{ if(m.material) slMat.push([m.material,m.material.opacity]); }); }; slCol(); const slA=a=>{ slMat.forEach(([mt,op])=>{ mt.opacity=op*a; }); slvG.visible=a>.01; }; if(out0) slA(0);
     host.querySelectorAll(".s3-obj").forEach(e=>e.style.display="none"); host.appendChild(st.cv); host.classList.add("c3-on");
     /* 11/18 從卡套拿出來／放回去：卡從上面開口滑出來，卡套淡掉；放回去反過來 */
     let an=null; const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, up=h*.92;
@@ -276,6 +277,8 @@ const C3={
         else { if(k<.35){ const q=ease(k/.35); slvG.position.y=-(1-q)*h*.5; slA(q); cardG.position.y=up*q; } else cardG.position.y=up*(1-ease((k-.35)/.65)); }
         if(k>=1){ cardG.position.y=0; slvG.position.y=0; slA(an.out?0:1); const cb=an.cb; an=null; if(cb) cb(); } } }});
     if(api&&sl) api.slide=(out,cb)=>{ an={out,t0:performance.now(),d:1500,cb};   /* 轉到哪個角度都直接套／拿，不先轉回正面 */ };
+    /* 12/7 套卡套：不重開大圖（重開會閃一下），直接在這張 3D 上把卡套做出來、播放進去 */
+    if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:1500,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:1500,cb:cb2}; }; };
     if(api&&pin) setTimeout(()=>api.slide&&api.slide(false),350);
     return api; },
   /* 卡冊、拆專輯看單張：換掉原本的 CSS 版（ui.s3） */

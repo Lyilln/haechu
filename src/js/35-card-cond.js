@@ -37,7 +37,9 @@ function condTgGo(cid,sid,k,btn){ if(condTgGo.on) return; const L=getSerials(), 
     if(ui.s3&&ui.s3.slide){ ui.s3.slide(true,fin); return; }
     const f=layer.querySelector(".s3-f"), o=layer.querySelector(".s3-obj"), p=f&&f.querySelector(".pcs"); if(o) o.classList.add("cso"); if(p){ p.style.transition="opacity .6s"; setTimeout(()=>{ p.style.opacity=0; },800); }
     setTimeout(()=>{ if(o) o.classList.remove("cso"); if(p) p.remove(); fin(); },1500); return; }
-  if(!(I[k]>0)) return; if(c.sl){ I[c.sl]=(I[c.sl]||0)+1; } I[k]--;   /* 原本卡上有（含舊版「拿出來」放旁邊的）卡套 → 先收回庫存 */ slvSet(I); cp.c={...c,sl:k,out:0}; S.set(K.serials,L); condTileUp(cid,sid); ui.c3In=1; ui.cvSid=sid; openItemView(cid); }
+  if(!(I[k]>0)) return; if(c.sl){ I[c.sl]=(I[c.sl]||0)+1; } I[k]--;   /* 原本卡上有（含舊版「拿出來」放旁邊的）卡套 → 先收回庫存 */ slvSet(I); cp.c={...c,sl:k,out:0}; S.set(K.serials,L); condTileUp(cid,sid);
+  if(ui.s3&&ui.s3.put&&layer.querySelector(".ph-view.cv")){ const up=()=>{ const v=layer.querySelector(".cv-cond"); if(v) v.outerHTML=condTxt(cid,sid); const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(cid,sid); }; up(); ui.s3.put(k,up); return; }   /* 12/7 大圖開著：直接套，不重開（不會閃） */
+  ui.c3In=1; ui.cvSid=sid; openItemView(cid); }
 /* 卡冊後面那一格也要跟著換（大圖是蓋在卡冊上面的，關掉後不會重畫） */
 function condTileUp(cid,sid){ try{ const cp=condCp(cid,sid); document.querySelectorAll(`.cb-it[data-s="${sid}"]`).forEach(el=>{ const c=condOf(cp); el.querySelectorAll(".pcw,.pcs").forEach(x=>x.remove()); el.classList.remove("slv","sl1","sl2"); if(c.sl&&!c.out) el.classList.add("slv","sl"+c.sl); el.insertAdjacentHTML("beforeend",condFx(cp)); }); }catch(e){} }
 /* SHOP：收藏用品（卡套） */
