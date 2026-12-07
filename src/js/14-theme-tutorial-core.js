@@ -277,7 +277,8 @@ function adminVodHtml(){ const gid=ui.vodG||GROUPS[0].id, vs=getVods(gid), al=ge
 const ymd=ts=>{const t=new Date(ts);return `${t.getFullYear()}.${pad(t.getMonth()+1)}.${pad(t.getDate())}`};
 /* 11/18「看」合成一頁：新聞、綜藝、代言・雜誌、SKpedia 上面切換 */
 const WATCH_T=[["news","新聞"],["show","綜藝"],["biz","代言・雜誌"],["wiki","SKpedia"]];
-function watchHead(cur){ return coreHead("看").replace(/<\/header>$/,`<nav class="wt-tabs">${WATCH_T.map(([k,n])=>`<button class="${k===cur?"on":""}" data-a="watchTab" data-v="${k}">${n}</button>`).join("")}</nav></header>`); }
+function watchHead(cur){ if(fmFromMap()){ const t=WATCH_T.find(x=>x[0]===cur); return coreHead(t?t[1]:"看"); }   /* 12/8 從地圖點進來：只有那一個功能，不放「看」和上面那排切換 */
+  return coreHead("看").replace(/<\/header>$/,`<nav class="wt-tabs">${WATCH_T.map(([k,n])=>`<button class="${k===cur?"on":""}" data-a="watchTab" data-v="${k}">${n}</button>`).join("")}</nav></header>`); }
 function coreHead(title,info){ return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title core-t${/[\u3400-\u9FFF\uAC00-\uD7AF]/.test(title)?" cjk":""}">${title}</div>${info?`<button class="icon-btn" data-a="pgInfo" data-v="${info}" aria-label="玩法說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg></button>`:`<span class="sh-sp"></span>`}</div></header>`; }
 /* ===== 娛樂新聞 NEWS：管理員手動發＋App 自動快訊（出道、回歸、一位、三冠王、AK、PAK）。粉絲、藝人、管理員看到同一份 ===== */
 const NEWS_TAG={hr:["人事","#64748B"],tour:["世巡","#10B981"],debut:["出道","#F472B6"],cb:["回歸","#8B5CF6"],win:["一位","#F59E0B"],crown:["三冠王","#D97706"],ak:["AK","#EF4444"],pak:["PAK","#DC2626"],off:["新聞","#0EA5E9"]};

@@ -69,3 +69,8 @@ function fmPatch(html,navHtml){ try{
   const sw=(sel,how)=>{ const a=cur.querySelector(sel), b=nw.querySelector(sel); if(!a&&!b) return; if(a&&b){ if(how==="in"){ if(a.innerHTML!==b.innerHTML) a.innerHTML=b.innerHTML; } else if(a.outerHTML!==b.outerHTML) a.replaceWith(b); } else if(a) a.remove(); else cur.appendChild(b); };
   sw(".fm-in","in"); sw(".fm-top","in"); sw(".fm-bot","in"); sw(".fm-sh");
   ui._pHtml=html; ui._pNav=navHtml; return true; }catch(e){ return false; } }
+
+/* 從地圖還是從列表點進來：從地圖進去的頁面不放分類切換列 */
+const fmFromMap=()=>{ try{ return sessionStorage.getItem("fmFrom")==="1"; }catch(e){ return false; } };
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="coreGo"],[data-a="focGo"],[data-a="festDr"],[data-a="coreLocked"]'); if(!t) return;
+  try{ sessionStorage.setItem("fmFrom",t.closest(".fm")?"1":"0"); }catch(x){} },true);
