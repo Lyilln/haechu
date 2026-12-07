@@ -1,0 +1,36 @@
+/* 12/7 藝人端首爾地圖 */
+main.page.fm{position:fixed;left:0;right:0;top:0;bottom:0;padding:0!important;margin:0;max-width:none;overflow:hidden;background:#17121c;color:#fff;z-index:1}
+.fm .fm-map{position:absolute;left:0;top:0;right:0;bottom:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fm .fm-map::-webkit-scrollbar{display:none}
+.fm .fm-in{position:relative;height:100%;width:2000px;background:url(co/map/seoul.webp) left top/100% 100% no-repeat;filter:saturate(.9)}
+.fm .fm-in::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(rgba(23,18,28,.6),rgba(23,18,28,0) 18%,rgba(23,18,28,0) 66%,rgba(23,18,28,.92) 88%)}
+.fm .fm-pin{position:absolute;z-index:2;-webkit-transform:translate(-50%,-100%);transform:translate(-50%,-100%);display:flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:12px;background:rgba(30,24,36,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);white-space:nowrap;color:#fff;font:inherit;text-align:left}
+.fm .fm-pin svg{width:15px;height:15px;flex:none;opacity:.85}.fm .fm-pin b{display:block;font-size:13px;font-weight:600}.fm .fm-pin small{display:block;font-size:10.5px;opacity:.65;margin-top:1px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.fm .fm-pin.me{border-color:rgba(205,178,255,.5)}.fm .fm-pin.me small{color:#cdb2ff;opacity:1}
+.fm .fm-dot{position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #17121c}
+.fm .fm-top{position:absolute;left:18px;right:16px;top:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.fm .fm-l span{font-size:13px;letter-spacing:.3em;font-weight:600}
+.fm .fm-sw{pointer-events:auto;border:1px solid rgba(255,255,255,.15);background:rgba(30,24,36,.6);color:#fff;border-radius:999px;font:inherit;font-size:12px;padding:6px 13px}
+.fm .fm-todo{position:absolute;left:14px;right:14px;top:48px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(30,24,36,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13.5px;text-align:left}
+.fm .fm-todo i{width:7px;height:7px;border-radius:50%;background:#ff4d6d;flex:none}.fm .fm-todo span{flex:1}.fm .fm-todo em{font-style:normal;opacity:.5}
+.fm .fm-bot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:5;text-align:center;pointer-events:none}
+.fm .fm-bot b{display:block;font-size:15px}.fm .fm-bot small{display:block;font-size:11.5px;opacity:.7;min-height:4px}
+.fm .fm-tro{display:flex;justify-content:center;gap:6px;margin-top:8px}.fm .fm-tro span{font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.09);opacity:.75}
+.fm .fm-tro span.on{background:linear-gradient(90deg,#b8862f,#e3b04b);opacity:1;color:#2a1d05;font-weight:700}
+.fm .fm-sh{position:absolute;left:0;top:0;right:0;bottom:0;z-index:8;background:rgba(10,8,14,.45);display:flex;align-items:flex-end}
+.fm .fm-shc{width:100%;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 100px);padding:14px 14px 8px;border-radius:20px;background:rgba(36,29,42,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1)}
+.fm .fm-shc>b{display:block;font-size:12px;letter-spacing:.15em;opacity:.6;margin:0 4px 8px}
+.fm .fm-shc button{position:relative;display:flex;align-items:center;width:100%;gap:10px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:#fff;font:inherit;text-align:left;padding:12px 4px}
+.fm .fm-shc button span{flex:1}.fm .fm-shc button b{display:block;font-size:15px}.fm .fm-shc button small{font-size:11.5px;opacity:.6}.fm .fm-shc button em{font-style:normal;opacity:.4}.fm .fm-shc .fm-dot{position:static;box-shadow:none}
+.fm-back{display:block;margin:0 0 12px auto;border:1px solid var(--line,rgba(255,255,255,.15));background:none;color:inherit;border-radius:999px;font:inherit;font-size:12px;padding:6px 13px}
+/* 淺色模式：白天的地圖、白色毛玻璃 */
+html:not([data-theme="dark"]) main.page.fm{background:#eef1f5;color:#1f1a26}
+html:not([data-theme="dark"]) .fm .fm-in{background-image:url(co/map/seoul-day.webp);filter:saturate(.85) brightness(1.02)}
+html:not([data-theme="dark"]) .fm .fm-in::after{background:linear-gradient(rgba(238,241,245,.55),rgba(238,241,245,0) 18%,rgba(238,241,245,0) 66%,rgba(238,241,245,.92) 88%)}
+html:not([data-theme="dark"]) .fm .fm-pin,html:not([data-theme="dark"]) .fm .fm-todo,html:not([data-theme="dark"]) .fm .fm-sw{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);color:#1f1a26;box-shadow:0 2px 10px rgba(40,30,60,.12)}
+html:not([data-theme="dark"]) .fm .fm-pin.me{border-color:rgba(136,67,251,.45)}html:not([data-theme="dark"]) .fm .fm-pin.me small{color:var(--violet)}
+html:not([data-theme="dark"]) .fm .fm-dot{box-shadow:0 0 0 2px #fff}
+html:not([data-theme="dark"]) .fm .fm-tro span{background:rgba(31,26,38,.08)}html:not([data-theme="dark"]) .fm .fm-tro span.on{color:#2a1d05}
+html:not([data-theme="dark"]) .fm .fm-sh{background:rgba(30,26,40,.25)}
+html:not([data-theme="dark"]) .fm .fm-shc{background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.05)}html:not([data-theme="dark"]) .fm .fm-shc button{color:#1f1a26;border-top-color:rgba(0,0,0,.06)}
+html.fm-on,html.fm-on body{overflow:hidden!important;height:100%;overscroll-behavior:none}
+.fm .fm-map{touch-action:pan-x;overscroll-behavior:none}main.page.fm{touch-action:pan-x}

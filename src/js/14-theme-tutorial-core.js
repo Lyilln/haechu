@@ -23,7 +23,7 @@ function applyTheme(){ let fz=null; try{ fz=session()?thForce():null; }catch(e){
     if(prop==="box-shadow"){ if(L>.82) return out(255,255,255,a*.12); return m0; }
     return m0; });
   const pre=sel=>sel.split(",").map(x=>{ x=x.trim(); if(/^html\[data-theme/.test(x)) return null; if(x===":root"||x==="html") return 'html[data-theme="dark"]'; if(/^html\b/.test(x)) return x.replace(/^html/,'html[data-theme="dark"]'); return 'html[data-theme="dark"] '+x; }).filter(Boolean).join(",");
-  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.svair|\.svtv|\.svsh/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.svair|\.svtv|\.svsh/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
       if(d.length){ const sel=pre(r.selectorText); if(sel) out.push(`${sel}{${d.join(";")}}`); } } else if(r.type===4&&r.cssRules&&!/print/.test(r.conditionText||"")){ const before=out.length; walk(r.cssRules); if(out.length>before){ const inner=out.splice(before); out.push(`@media ${r.conditionText}{${inner.join("")}}`); } } } };
   sheets.forEach(sh=>{ try{ walk(sh.cssRules); }catch(e){} });
   const st=document.createElement("style"); st.id="darkCSS"; st.textContent=out.join("\n"); document.head.appendChild(st);
@@ -122,7 +122,9 @@ function viewArtistFoc(mid,p){
       <div class="foc-ms2">${[["🏆","一位",wins?`× ${wins}`:"還沒拿到",!!wins],["🖐️","5台冠軍",hasFive?"達成":"未達成",hasFive],["👑","AK",hasAK?"達成":"未達成",hasAK],["💎","PAK",hasPAK?"達成":"未達成",hasPAK],...(hasCrown?[["✨","三冠王","達成",true]]:[])].map(([ic,l,s,on])=>`<span class="${on?"on":""}"><i>${ic}</i><b>${l}</b><small>${s}</small></span>`).join("")}</div></section></main>`;
   const fsOn=fsAll().filter(e=>e.group===gid&&e.id!=="fsshow"&&e.status!=="done"), fsLive=fsOn.find(e=>e.status==="live");
   const tile=(a,v,ic,n,sub,cls="")=>`<button class="tile ${cls}" data-a="${a}" data-v="${v}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`;
+  if(!focListMode()) return focMapHtml(mid,{gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK});   /* 12/7 首爾地圖 */
   return `<main class="page foc">
+    <button class="fm-back" data-a="fmMap">切回地圖</button>
     ${artPromoCard(mid)}${typeof awFestHtml==="function"?awFestHtml(1):""}${(()=>{ try{ if(!svFestShow(1)) return ""; const lk=!svOpen(); return `<button class="fz-sv ${lk?"lock":""}" data-a="${lk?"coreLocked":"focGo"}" data-v="survival"><span>🏆</span><b>選秀</b><small>${svTileSub()}</small><i>›</i></button>`; }catch(e){ return ""; } })()}<div class="foc-thr">${muThrones()}</div>
     ${mine?`<button class="btn btn-main btn-block st-enter" data-a="stOn">${si("mic","ib")} 進入演唱會現場</button>`:""}
     ${secH("cam","每天")}<div class="tiles">${tile("focGo","news","news","新聞",newsSub())}</div>

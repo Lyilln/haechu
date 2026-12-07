@@ -1,0 +1,46 @@
+/* =========================================================
+   12/7 藝人端 FOC：首爾地圖（取代「檔期」「大型活動」格子；右上角可以切回列表）
+   ・圖：co/map/seoul.webp（3136×1344），高度撐滿、左右滑
+   ・每個地點一張毛玻璃小卡；有事的地點右上角紅點；一個地點有好幾個功能 → 點了跳出小清單
+   ========================================================= */
+const FMAP_W=3136, FMAP_H=1344;
+const focListMode=()=>{ try{ return localStorage.getItem("focList")==="1"; }catch(e){ return false; } };
+function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK}=c;
+  const cf=(()=>{ try{ return cfWindow(mid); }catch(e){ return null; } })(), sv=(()=>{ try{ return svFestShow(1)?svTileSub():""; }catch(e){ return ""; } })();
+  const aw=(()=>{ try{ return typeof awFestHtml==="function"&&awFestHtml(1)?"粉絲投票中":""; }catch(e){ return ""; } })();
+  const ts=(()=>{ try{ return toursShown().filter(x=>x.gid===gid); }catch(e){ return []; } })();
+  const isc=(()=>{ try{ const c0=isCur(); return c0&&c0.st==="on"; }catch(e){ return false; } })();
+  /* [x,y,地點,[[p,名稱,小字,有事]]]；座標是原圖像素 */
+  const P=[
+    [150,272,"機場",[["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
+    [365,360,"公司大樓",[["honor","打歌戰況",wins?`一位 × ${wins}`:"還沒拿到一位",0]],1],
+    [1473,245,"SCS 電視台",[["honor","打歌舞台","各台成績",0],["show","綜藝",vsArtSub(mid),vsArtTodo(mid)],...(sv?[["survival","選秀",sv,0]]:[])]],
+    [2252,285,"小劇場",[["sign","簽售",fsLive?"● 簽售中":fsOn.length?`${fsOn.length} 場進行中`:"目前沒有",!!fsLive]]],
+    [2946,300,"報社",[["news","新聞",newsSub(),0],["wiki","SKpedia","我的百科",0]]],
+    [1157,735,"漢江公園",[["truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid).length} 台`,!!tkArtNew(mid)]]],
+    [694,855,"生日咖啡廳",[["cafe","生日咖啡廳",!cf?"還沒設定生日":cf.open?"● 營業中":`${cf.diff-CF_DAYS} 天後開店`,!!(cf&&cf.open)]]],
+    [1948,722,"攝影棚",[["biz","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)]]],
+    [2788,625,"體育館",[["concert","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",!!mine],...(aw?[["awards","年末大賞",aw,0]]:[]),["isac","偶像運動會",isc?"● 進行中":"",isc]]]
+  ];
+  const pin=([x,y,n,L,me],k)=>{ const on=L.some(e=>e[3]), sub=me?"當前位置":L.length>1?L.map(e=>e[1]).join("・"):L[0][2];
+    return `<button class="fm-pin ${me?"me":""}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" ${L.length>1?`data-a="fmOpen" data-v="${k}"`:`data-a="focGo" data-v="${L[0][0]}"`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>${esc(n)}</b><small>${esc(sub||"")}</small></span>${on?`<i class="fm-dot"></i>`:""}</button>`; };
+  const todo=mine?[`data-a="stOn"`,"演唱會進行中・進入現場",1]:fsLive?[`data-a="focGo" data-v="sign"`,"簽售進行中",1]:vsArtTodo(mid)?[`data-a="focGo" data-v="show"`,"綜藝：輪到你了",1]:bzArtTodo(mid)?[`data-a="focGo" data-v="biz"`,"代言・雜誌：有新邀約",1]:aw?[`data-a="focGo" data-v="awards"`,"年末大賞 "+aw,1]:sv?[`data-a="focGo" data-v="survival"`,"選秀・"+sv,0]:[`data-a="focGo" data-v="honor"`,"暫時沒有待辦行程",0];
+  const sheet=ui.fmOpen!=null&&P[ui.fmOpen]?(([x,y,n,L])=>`<div class="fm-sh" data-a="fmClose"><div class="fm-shc"><b>${esc(n)}</b>${L.map(e=>`<button data-a="focGo" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div></div>`)(P[ui.fmOpen]):"";
+  const tro=[[wins?`一位 × ${wins}`:"一位",!!wins],["五台冠軍",hasFive],["AK",hasAK],["PAK",hasPAK]];
+  setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); if(fm){ const hs=[...document.querySelectorAll("header")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); fm.style.top=b+"px"; const fi=fm.querySelector(".fm-in"); if(fi) fi.style.width=Math.round(fm.clientHeight*FMAP_W/FMAP_H)+"px"; }
+    const m=document.querySelector(".fm-map"); if(m&&!m.dataset.s){ m.dataset.s=1; const v=+(sessionStorage.getItem("fmX")||-1); m.scrollLeft=v>=0?v:Math.max(0,m.scrollWidth*.12-m.clientWidth/2); m.addEventListener("scroll",()=>{ try{ sessionStorage.setItem("fmX",m.scrollLeft); }catch(e){} },{passive:true}); } },0);
+  return `<main class="page foc fm">
+    <div class="fm-map"><div class="fm-in">${P.map(pin).join("")}</div></div>
+    <div class="fm-top"><span></span><button class="fm-sw" data-a="fmList">列表</button></div>
+    <button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button>
+    <div class="fm-bot"><b>${esc(artName(mid,"feed"))}</b><small>${esc(g&&!g.solo?g.name:"")}</small><div class="fm-tro">${tro.map(([t,on])=>`<span class="${on?"on":""}">${esc(t)}</span>`).join("")}</div></div>
+    ${sheet}</main>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="fmOpen"],[data-a="fmClose"],[data-a="fmList"],[data-a="fmMap"]'); if(!t) return;
+  const a=t.dataset.a; if(a==="fmClose"){ if(e.target.closest('[data-a="focGo"]')){ ui.fmOpen=null; return; } if(e.target.closest(".fm-shc")) return; } e.stopPropagation();
+  if(a==="fmOpen") ui.fmOpen=+t.dataset.v; else if(a==="fmClose") ui.fmOpen=null;
+  else { try{ localStorage.setItem("focList",a==="fmList"?"1":"0"); }catch(x){} }
+  render(); },true);
+/* 地圖頁整頁不能上下滑（不會滑到地圖外面的空白） */
+function fmLock(on){ document.documentElement.classList.toggle("fm-on",on); if(on) scrollTo(0,0); }
+addEventListener("hashchange",()=>setTimeout(()=>fmLock(!!document.querySelector("main.fm")),60));
+setInterval(()=>{ const on=!!document.querySelector("main.fm"); if(on!==document.documentElement.classList.contains("fm-on")) fmLock(on); },800);
