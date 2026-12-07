@@ -118,7 +118,7 @@ function fsPhotoSheet(){ const me=(session()||{}).member; if(!me) return;
     <p class="ash-tip">簽售照：通話時你的畫面。沒放的話用 TIE 大頭貼，再沒有就用公式照</p><div class="ash-up fsph-one">${upCell("fsp|"+me,"簽售照","3/4")}</div>
     <p class="ash-tip">動作照：粉絲請求動作時換成這張；沒放的動作會用濾鏡</p><div class="ash-up fsph-g">${FS_MV.map(([k,e,n])=>upCell("fsm|"+me+"|"+k,e+" "+n,"3/4")).join("")}</div></div></div>`); }
 /* 簽售的專輯＝SHOP 這期的專輯（最新一張） */
-const fsShopAlb=gid=>{ try{ const L=getAlbums().filter(a=>a.gid===gid&&(a.vers||[]).length); return L.sort((a,b)=>(b.rel||b.ts||0)-(a.rel||a.ts||0))[0]||null; }catch(e){ return null; } };
+const fsShopAlb=gid=>{ try{ const L=getAlbums().filter(a=>a.gid===gid&&(a.vers||[]).length&&(String(a.id).startsWith("demo_")||(a.vers[0].inc||[]).some(it=>(it.pool||[]).length)));   /* 12/7 沒放小卡的專輯不算（單曲出道沒有專輯） */ return L.sort((a,b)=>(b.rel||b.ts||0)-(a.rel||a.ts||0))[0]||null; }catch(e){ return null; } };
 /* 在 SHOP 買這團的專輯：每張＝這團報名中的簽售抽籤機會 +1（個人簽售：加在你報名的成員；從簽售頁買的就加在那位） */
 function fsAlbEntry(gid,qty,mid){ let got=0; fsAll().filter(e=>e.group===gid&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(ev=>{
     if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:ev.members.length===1?ev.members:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }

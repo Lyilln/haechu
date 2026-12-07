@@ -129,6 +129,7 @@ function clickGen(a,t,e,r){ switch(a){
     
     
     
+    case "dbRecDel": { if(!isAdminAcct()) break; const x=getDebut().find(y=>y.id===t.dataset.v); if(!x) break; ask(`只刪掉 ${esc(x.name)} 這筆出道申請紀錄。她的藝人帳號、團、歌、專輯都不會動。`,()=>{ S.set(K.debut,getDebut().filter(y=>y.id!==x.id)); render(); toast("紀錄刪掉了"); },{title:"刪除紀錄",ok:"刪除",danger:true}); break; }
     case "dbAdmEdit": { const x=getDebut().find(y=>y.id===t.dataset.v); if(!x) break; const grp=x.kind==="group";   /* 管理員修改申請 */
       ui.dbF={editId:x.id,kind:grp?"group":"solo",name:grp?(x.me||""):x.name,gname:grp?x.name:"",bd:x.bd||"",song:x.song||"",rtype:x.rtype||"",co:x.co||"",date:ymdIn(x.day),mems:grp?(x.mems||[]).map(m=>({name:m.name,acc:m.email,bd:m.bd||""})):[{name:"",acc:""}],teaser:x.teaser||"",tx:[...(x.teasers||[])],txP:[],mv:x.mv,mvt:x.mvt,pr:promoLoad(x.pr),busy:""}; debutForm(); break; }
     case "debutOk": { dbKeep(); const f=ui.dbF||{}, ed=f.editId?getDebut().find(y=>y.id===f.editId):null, em=ed?ed.email:myEmail(), grp=f.kind==="group"; if(!em) break; if(f.busy){ toast(f.busy); break; }
