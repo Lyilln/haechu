@@ -515,7 +515,7 @@ function viewArtist(tab){
     if(tab==="points"){ const pm=route().id&&MEMBERS[route().id]?route().id:mid; return uniHead(pm===mid?"我的積分收入":esc(artName(pm,"feed"))+" 的積分")+viewPointsOne(pm); } }
   if(tab==="points") return head+viewPointsOne(mid);
   if(tab==="letters") return (isUni()?uniHead("收到的粉絲信"):head)+viewArtLetters(mid);
-  if(tab==="foc"){ const fp=route().p; return FOC_PAGES[fp]?viewArtistFoc(mid,fp):head+viewArtistFoc(mid); }
+  if(tab==="foc"){ const fp=route().p; return FOC_PAGES[fp]?viewArtistFoc(mid,fp):(focListMode()?head:"")+viewArtistFoc(mid); }   /* 12/7 地圖頁不放 FOC 標題列 */
   if(tab==="home"){ setTimeout(apBarSync,0);
     return `<div class="ap2 own">${artProfileHtml(mid,true)}</div><button class="cmx-fab art-fab" data-a="aFab" aria-label="發表">${I3.plus}</button>`;
   }
