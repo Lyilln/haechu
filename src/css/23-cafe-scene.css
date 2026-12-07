@@ -27,7 +27,7 @@
 .dk-keep-cf .cfx-shine{position:absolute;left:0;right:0;top:73%;bottom:0;background:linear-gradient(100deg,transparent 30%,rgba(255,215,160,.18) 45%,transparent 60%);background-size:200% 100%;mix-blend-mode:screen;opacity:0;animation:cfxShine 9s linear infinite;pointer-events:none}
 .dk-keep-cf.ph-night .cfx-shine,.dk-keep-cf.wet .cfx-shine{opacity:1}
 @keyframes cfxShine{from{background-position:200% 0}to{background-position:-200% 0}}
-.dk-keep-cf .cfx-fog{position:absolute;inset:0;background:radial-gradient(ellipse 70% 25% at 20% 62%,rgba(235,232,245,.55),transparent),radial-gradient(ellipse 80% 22% at 75% 78%,rgba(235,232,245,.5),transparent),radial-gradient(ellipse 60% 20% at 50% 40%,rgba(235,232,245,.35),transparent);opacity:0;pointer-events:none;z-index:2;animation:cfxFog 16s ease-in-out infinite alternate}
+.dk-keep-cf .cfx-fog{position:absolute;top:0;bottom:0;left:-25%;right:-25%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);background:radial-gradient(ellipse 70% 25% at 20% 62%,rgba(235,232,245,.55),transparent),radial-gradient(ellipse 80% 22% at 75% 78%,rgba(235,232,245,.5),transparent),radial-gradient(ellipse 60% 20% at 50% 40%,rgba(235,232,245,.35),transparent);opacity:0;pointer-events:none;z-index:2;animation:cfxFog 16s ease-in-out infinite alternate}
 .dk-keep-cf.ph-dawn .cfx-fog{opacity:.8}.dk-keep-cf.wx-fog .cfx-fog{opacity:1}
 @keyframes cfxFog{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
 .dk-keep-cf .cfx-bolt{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(235,240,255,.95),rgba(200,210,255,.35) 60%,transparent);opacity:0;pointer-events:none;mix-blend-mode:screen;z-index:4}

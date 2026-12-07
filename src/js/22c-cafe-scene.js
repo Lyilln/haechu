@@ -19,12 +19,16 @@ function cfxWx(){ try{ const w=JSON.parse(localStorage.getItem(CFX_WXK)||"null")
 function cfxWxKind(code){ code=+code; return code>=95?"storm":(code>=51&&code<=67)||(code>=80&&code<=82)?"rain":code===45||code===48?"fog":code>=2?"cloud":"clear"; }
 let cfxWxBusy=0;
 function cfxWxFetch(){ if(cfxWxBusy||!navigator.geolocation) return; let o=null; try{ o=JSON.parse(localStorage.getItem(CFX_WXK)||"null"); }catch(e){}
-  if(o&&Date.now()-o.ts<(o.deny?864e5:30*6e4)) return; cfxWxBusy=1;
-  navigator.geolocation.getCurrentPosition(async p=>{ try{ const la=p.coords.latitude.toFixed(2), lo=p.coords.longitude.toFixed(2);
+  if(o&&(o.deny||Date.now()-o.ts<30*6e4)) return; cfxWxBusy=1;
+  /* 12/8 位置只問第一次：之後都用記下來的位置抓天氣，不再跳「允許取用位置」 */
+  let LL=null; try{ LL=JSON.parse(localStorage.getItem("cfx_ll")||"null"); }catch(e){}
+  const go=async(la,lo)=>{ try{
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code&timezone=auto`).then(x=>x.json());
       let city=o&&o.ll===la+","+lo?o.c:""; if(!city){ try{ const g=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=zh`).then(x=>x.json()); city=String(g.city||g.locality||g.principalSubdivision||"").replace(/市$/,"").slice(0,8); }catch(e){} }
       const cur=r&&r.current; if(!cur) throw 0; localStorage.setItem(CFX_WXK,JSON.stringify({k:cfxWxKind(cur.weather_code),t:Math.round(cur.temperature_2m),c:city,ll:la+","+lo,ts:Date.now()}));
-      cfxWxBusy=0; if(document.querySelector(".cfx-ext")) render(); }catch(e){ cfxWxBusy=0; } },
+      cfxWxBusy=0; if(document.querySelector(".cfx-ext")) render(); }catch(e){ cfxWxBusy=0; } };
+  if(LL) return go(LL[0],LL[1]);
+  navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude.toFixed(2), lo=p.coords.longitude.toFixed(2); try{ localStorage.setItem("cfx_ll",JSON.stringify([la,lo])); }catch(e){} go(la,lo); },
     ()=>{ cfxWxBusy=0; try{ localStorage.setItem(CFX_WXK,JSON.stringify({deny:1,ts:Date.now()})); }catch(e){} },{timeout:9000,maximumAge:36e5}); }
 const CFX_WXI={clear:"☀︎",cloud:"☁︎",rain:"☂︎",storm:"ϟ",fog:"≋"};
 
@@ -181,7 +185,8 @@ function cfxStep(o,dt,t){ const s=o.s, cx=o.cx, Wc=s.offsetWidth, Hc=s.offsetHei
 /* ---- 搖手機：海報跟吊燈會被甩動（iPhone 要先允許「動作與方向」，第一次碰咖啡廳畫面時問） ---- */
 CFX.ax=0;
 window.addEventListener("devicemotion",e=>{ if(!CFX.run) return; const a=e.acceleration; if(!a||a.x==null) return; const x=a.x, y=a.y||0; if(Math.abs(x)>.35||Math.abs(y)>.6) CFX.ax=Math.max(-14,Math.min(14,CFX.ax*.5+x*1.1)); });
-document.addEventListener("touchend",e=>{ if(CFX.dmAsk||!e.target.closest||!e.target.closest(".cfx")) return; CFX.dmAsk=1; try{ if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function") DeviceMotionEvent.requestPermission().catch(()=>{}); }catch(_){} },{passive:true});
+document.addEventListener("touchend",e=>{ if(CFX.dmAsk||!e.target.closest||!e.target.closest(".cfx")) return; CFX.dmAsk=1; try{ if(localStorage.getItem("cfx_dm")) return; localStorage.setItem("cfx_dm","1"); }catch(_){}   /* 12/8 晃動只問第一次 */
+  try{ if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function") DeviceMotionEvent.requestPermission().catch(()=>{}); }catch(_){} },{passive:true});
 /* ---- 新的按鈕 ---- */
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
   if(a==="cfTab"){ ui.cfZone=t.dataset.v; ui.cfBd=null; const y=window.scrollY; render(); window.scrollTo(0,y); }
