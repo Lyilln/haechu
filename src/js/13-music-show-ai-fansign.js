@@ -433,7 +433,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
 const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
 function fsFanCards(){
   const f=followed(), inE=e=>{ try{ return e.type==="solo"?Object.values(e.entries||{}).some(x=>x&&x[FS_ME]):!!(e.entries||{})[FS_ME]; }catch(_){ return false; } }, list=fsAll().filter(e=>(f.includes(e.group)||inE(e))&&groupOf(e.group)&&e.id!=="fsshow"&&(e.status!=="done"||(fsMySlots(e).length&&Date.now()-e.startTs<3*864e5))).sort((a,b)=>a.startTs-b.startTs);
-  const demo=(demoOn()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">👀 示範：直接進簽售室看看</button>`:"")+(demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan" data-v="loc">示範：現場簽售（粉絲）</button>`:"");
+  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">示範：線上簽售（視訊・粉絲）</button><button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan" data-v="loc">示範：現場簽售（拍照時間・粉絲）</button>`:"";   /* 12/7 線上、現場是兩種不同的簽售，各自一顆 */
   const how=xvSh("要怎麼參加","買專輯每張多 1 次")+xvHow([["✍️","免費報名"],["💿","買專輯<br>加機會"],["🎲","開始前 5 天<br>抽籤"],["📹","時間到<br>進簽售室"]]);
   if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"目前沒有簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;
   const pri=ev=>{ return fsMyCall(ev)?0:ev.status==="live"&&fsMySlots(ev).length?1:ev.status==="open"?2:ev.status==="drawn"&&fsMySlots(ev).length?3:ev.status==="done"?6:4; };
@@ -497,7 +497,7 @@ function openSignedView(id){
 /* ---------- 藝人端：FOC 卡片 ---------- */
 function fsArtistCard(mid){
   const gid=MEMBERS[mid].group, all=fsAll().filter(e=>e.group===gid&&e.id!=="fsshow"), up=all.filter(e=>e.status!=="done").sort((a,b)=>a.startTs-b.startTs), past=all.filter(e=>e.status==="done").sort((a,b)=>b.startTs-a.startTs);
-  const demo=(demoOn()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk">👀 示範：直接進簽售台看看</button>`:"")+(demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk" data-v="loc">示範：現場簽售（藝人）</button>`:"");
+  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk">示範：線上簽售（視訊・藝人）</button><button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk" data-v="loc">示範：現場簽售（拍照時間・藝人）</button>`:"";
   const cnt=ev=>ev.type==="solo"?Object.keys(fsEntries(ev,mid)).length:Object.keys(ev.entries||{}).length, myQ=ev=>(ev.slots||[]).filter(s=>ev.type!=="solo"||s.mid===mid);
   const ev=up.find(e=>e.status==="live")||up[0];
   let top;
