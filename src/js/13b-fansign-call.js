@@ -31,7 +31,7 @@ function fsSay(id,fk,from,text,mid,extra){ const ev=fsGet(id); if(!ev) return; c
   if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=ev.chats[fk]; }); S.set(K.signedAlbums,l); }
   if(!msg.kind&&text&&!isZhText(text)&&!ev.demo) (async()=>{ try{ let out=await translateMany([hasHangul(text)?koPre(text):text],"zh"); const zh=out&&aiClean(out[0]); if(!zh) return; const e2=fsGet(id), m2=e2&&(e2.chats[fk]||[]).find(y=>y.ts===ts&&y.text===text); if(m2){ m2.zh=zh; fsSave(e2); if(fk===FS_ME){ const l=S.get(K.signedAlbums,[]); l.filter(x=>x.ev===id).forEach(r=>{ r.chat=e2.chats[fk]; }); S.set(K.signedAlbums,l); } } }catch(e){} })(); }
 /* ---------- 共用：通話畫面 ---------- */
-function fsCallView(ev,{desk,i,s,mid}){
+function fsCallView(ev,{desk,i,s,mid}){ if(ev.loc) return fslView(ev,{desk,i,s,mid});   /* 12/7 現場簽售 */
   const fanName=s.name||"", me=desk?mid:null, swap=ui.fsSwap===ev.id, M=ev.members||[], key=fsSignKey(ev,s), sign=ev.signed[key];
   const artBig=desk?swap:!swap, fanS=desk?s:{fk:FS_ME}, big=artBig?fsArtImg(mid,"big"):fsFanImg(fanS,desk?"big blur":"big"), small=artBig?fsFanImg(fanS,"pip"):fsArtImg(mid,"pip");
   const title=desk?`${s.special?"⭐ ":""}${esc(fanName)}`:esc(artName(mid,"feed"));
@@ -58,7 +58,7 @@ function fsCallView(ev,{desk,i,s,mid}){
 /* ---------- 共用：等待畫面（藝人、粉絲同一個樣子） ---------- */
 function fsWaitView(ev,{desk,title,big,sub,card,photo,dots}){
   return `<div class="fs-room ${desk?"desk":""} fsx fsx-w dk-keep-fsx" data-fs="${ev.id}">${photo}<i class="fsx-sh"></i>
-    <header class="fsx-top">${desk?`<button class="fsx-back" data-a="fsLeave" aria-label="離開">${I.back}</button>`:`<button class="fsx-back" data-a="fsLeave" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>VIDEO FANSIGN · ${esc(fsTypeName(ev))}</small><b>${title}</b><span class="fsx-st w"><i></i>${sub}</span></div></header>
+    <header class="fsx-top">${desk?`<button class="fsx-back" data-a="fsLeave" aria-label="離開">${I.back}</button>`:`<button class="fsx-back" data-a="fsLeave" aria-label="返回">${I.back}</button>`}<div class="fsx-hd"><small>${ev.loc?"FAN SIGN":"VIDEO FANSIGN"} · ${esc(fsTypeName(ev))}</small><b>${title}</b><span class="fsx-st w"><i></i>${sub}</span></div></header>
     <div class="fsx-wc">${big?`<div class="fsx-big">${big}</div>`:""}${card}${dots||""}</div></div>`; }
 function viewFsDesk(id){
   const ev=fsGet(id); if(!ev||ev.status!=="live") return null; const me=(session()||{}).member, i=fsPairIdx(ev,me);
@@ -76,7 +76,7 @@ function viewFsFanRoom(id){
   const mine=fsMySlots(ev); if(!mine.length) return viewFsFanRoom0(id);
   if(ev.status==="done"||(ev.status==="live"&&fsMyNext(ev)<0)){ const g0=groupOf(ev.group), sg=mine.map(x=>ev.signed[fsSignKey(ev,x.s)]).filter(Boolean);
     return fsWaitView(ev,{desk:false,title:esc(fsName(ev)),sub:"通話結束",photo:fsImg(g0?gPhoto(g0.id):"","","big blur2",""),big:"",
-      card:`<div class="fsx-done">${sg.map(x=>fsAlbum(ev,x,{fan:true,big:true})).join("")||`<span class="fsx-done-e">✍️</span>`}</div><b class="fsx-dt">${sg.length?"拿到簽名專輯了 💜":"簽售結束了"}</b><small class="fsx-ds">${sg.length?"已收進 ME 的「簽名專輯」・參加積分 +100":"謝謝你的參加"}</small>
+      card:`<div class="fsx-done">${sg.map(x=>fsAlbum(ev,x,{fan:true,big:true})).join("")||`<span class="fsx-done-e">✍️</span>`}</div>${ev.loc?fslMine(ev):""}<b class="fsx-dt">${sg.length?"拿到簽名專輯了 💜":"簽售結束了"}</b><small class="fsx-ds">${sg.length?"已收進 ME 的「簽名專輯」・參加積分 +100":"謝謝你的參加"}</small>
         <div class="fsx-db"><button class="fsx-gb" data-a="openSigned">看簽名專輯</button>${sg.length?`<button class="fsx-wb" data-a="fsShare" data-v="${ev.id}">分享到 SNS</button>`:""}</div>`}); }
   const c=fsMyCall(ev); if(c) return fsCallView(ev,{desk:false,i:c.i,s:c.s,mid:c.mid});
   const g=groupOf(ev.group), nx=fsMyNext(ev), photo=fsImg(g?gPhoto(g.id):"","","big blur2",""), live=ev.status==="live", n=live?fsAhead(ev):nx+1, me0=mine[0].s;
