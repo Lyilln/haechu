@@ -82,6 +82,7 @@ function viewFsFanRoom(id){
   const g=groupOf(ev.group), nx=fsMyNext(ev), photo=fsImg(g?gPhoto(g.id):"","","big blur2",""), live=ev.status==="live", n=live?fsAhead(ev):nx+1, me0=mine[0].s;
   const per=fsSec(ev)*(ev.type==="solo"?1:1), mins=Math.max(1,Math.round(n*per/60));
   const cur=live?(fsPipe(ev)?(ev.step||0):ev.cur):-1, from=Math.max(0,Math.min(cur<0?0:cur,nx-4)), q=(ev.slots||[]).slice(from,from+6);
+  if(ev.loc&&live) return fslWait(ev,{i:mine[0].i,n,mins});   /* 12/7 現場簽售：一進來就坐在會場位子上等 */
   const dots=`<div class="fsx-q">${q.map((x,k)=>{ const j=from+k; return `${k?"<s></s>":""}<i class="${j<cur?"done":j===cur?"cur":""} ${x.fk===FS_ME?"me":""}">${x.fk===FS_ME?"你":j+1}</i>`; }).join("")}</div>`;
   return fsWaitView(ev,{desk:false,title:esc(fsName(ev)),sub:live?"等待中":"簽售還沒開始",photo,big:live?`${n}<em>位</em>`:`<span>${fsWhen(ev.startTs)}</span>`,dots,
     card:`<div class="fsx-gl"><small>${live?"前面還有":"你是第 "+(nx+1)+" 位"}</small><p>${live?`大約 ${mins} 分鐘後輪到你・輪到時會自動接通`:"開始後輪到你時會自動接通"}</p>${ev.toSign?`<small>✍️ To 簽：${esc(fsToOf(me0))}${ev.status!=="live"?` <button class="fsx-ed" data-a="fsNote" data-v="${ev.id}">改</button>`:""}</small>`:""}<small>${ev.demo?"示範：前面每位只算 3 秒":"輪到你時 20 秒內沒進來，會換候補的人"}</small>${ev.demo?`<button class="fsx-ed" data-a="fsDemoSkip" data-v="${ev.id}">跳過，直接輪到我 ⏭</button>`:""}</div>`});

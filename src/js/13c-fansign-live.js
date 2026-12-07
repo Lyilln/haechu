@@ -22,7 +22,7 @@ function fslBubHtml(ev,s,mid,i,desk){ const key=fslKey(s.fk,mid), ph=(ev.lph||{}
   if(ph) return `<div class="h"><span>${esc(desk?nm:artName(mid,"feed"))}</span></div><p>${ph.ok?(desk?"謝謝！我會好好珍藏的！":`換好${esc((fslOf(ph.p)||["","",""])[2])}了！拍吧～`):(desk?"欸…不是這個啦……":"咦？好像換錯了……")}</p>`;
   if(!r) return desk?`<div class="h"><span>${esc(nm)}</span></div><p>還在想要看什麼造型……</p>`:"";
   const left=fsLeft(ev), tot=fsSec(ev);
-  return `<div class="h"><span>${esc(nm)}</span>${left}s</div><p>${esc(r.t||"")}</p><small>${desk?"選好造型，再接受拍照":"等藝人換造型"}</small><i class="bar" style="width:${Math.round(left/tot*100)}%"></i>`; }
+  return `<div class="h"><span>${esc(nm)}</span>${desk?left+"s":""}</div><p>${esc(r.t||"")}</p><small>${desk?"選好造型，再接受拍照":"等藝人換造型"}</small><i class="bar" style="width:${Math.round(left/tot*100)}%"></i>`; }
 
 function fslPanHtml(ev,s,mid,i,desk){ const key=fslKey(s.fk,mid), ph=(ev.lph||{})[key], r=fslReq(ev,s.fk,mid,i), pk=ui.fslPk;
   const sign=ev.signed[fsSignKey(ev,s)], n=sign&&sign.sigs?Object.keys(sign.sigs).length:0, need=ev.type==="solo"?1:(ev.members||[]).length;
@@ -46,6 +46,15 @@ function fslView(ev,{desk,i,s,mid}){ const N=(ev.slots||[]).length, L=fsSubMsgs(
     <div class="fsl-bot"><div class="fsx-sub fsl-sub" id="fsSub">${last?`<div class="fsx-ln">${fsSubHtml(ev,last,s.name||"")}</div>`:""}</div>
     <form class="fsx-in fsl-in" id="fsForm"><label class="fsx-inb"><textarea rows="1" id="fsIn" autocomplete="off" placeholder="${desk?"跟粉絲說句話":"跟藝人說句話"}" aria-label="輸入訊息"></textarea></label><button type="submit" id="fsSend" class="fsx-send" aria-label="送出">${TI.send}</button></form>
     <div class="fsl-pan" id="fslPan">${fslPanHtml(ev,s,mid,i,desk)}</div></div></div>`; }
+
+/* 還沒輪到：坐在自己位子上，台上是現在在簽的成員；不讀秒 */
+function fslWait(ev,{i,n}){ const g=groupOf(ev.group), mid=(fsPipe(ev)?ev.members[0]:fsTalking(ev))||ev.members[0];
+  setTimeout(()=>fsl3Mount(ev,i,false,mid),0);
+  return `<div class="fs-room fsx fsl dk-keep-fsx" data-fs="${ev.id}">
+    <div class="fsl-3d" id="fsl3d"></div>
+    <header class="fsl-top"><button class="fsx-back" data-a="fsLeave" aria-label="返回">${I.back}</button><div class="fsl-tt"><b>${esc(g?g.name:"")}</b><small>FAN SIGN · PHOTO TIME</small></div><span class="sp"></span><div class="fsl-pill">你的座位・第 ${i+1} 號</div></header>
+    <div class="fsl-hud"><span><i></i>已入座・${n>0?`前面還有 ${n} 位`:"下一位就是你"}</span><button data-a="fslReset">視角歸位</button></div>
+    <div class="fsl-bot"><div class="fsl-pan"><div class="fsl-res"><div><b>坐好了，等輪到你</b><small>輪到你時可以選想看的造型，請${esc(artName(mid,"feed"))}換給你拍${ev.toSign?`・To 簽：${esc(fsToOf(ev.slots[i]))}`:""}</small></div></div></div></div></div>`; }
 
 /* 泡泡、造型間：有變才重畫；示範：粉絲送出後藝人自己拍 */
 setInterval(()=>{ const room=document.querySelector(".fsl[data-fk]"); if(!room) return; const ev=fsGet(room.dataset.fs); if(!ev||ev.status!=="live") return;
