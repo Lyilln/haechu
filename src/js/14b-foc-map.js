@@ -49,7 +49,10 @@ setInterval(()=>{ const on=!!document.querySelector("main.fm"); if(on!==document
 
 /* 粉絲端 FOC 地圖：底下 ‹ › 切換關注的藝人（＝原本上面那排篩選） */
 function fanMapHtml(f){ const g=festSel(f), gids=g?[g]:f, T=ui.festT||[], tl=k=>T.find(x=>x[0]===k), today=festToday(gids,!!g).sort((a,b)=>a.o-b.o), hot=new Set(today.map(x=>x.k));
-  const E=k=>{ const t=tl(k); if(!t) return null; const lk=k==="survival"&&!svOpen(); return [k,t[2],t[3],hot.has(k),lk?"coreLocked":"coreGo"]; };
+  /* 切到某一組時：跟「這組」有關的地點小字也只看這組 */
+  const GS={fsl:"這組目前沒有簽售",concert:"這組還沒排演唱會",tour:"這組沒有世巡",truck:"這組沒有餐車在集資",cafe:"這組沒有咖啡廳營業",promo:"這組這週沒有打歌"};
+  const subOf=(k,t)=>{ if(!g||!GS[k]) return t[3]; const x=today.find(y=>y.k===k); return x?`${x.t}・${x.b}`:GS[k]; };
+  const E=k=>{ const t=tl(k); if(!t) return null; const lk=k==="survival"&&!svOpen(); return [k,t[2],subOf(k,t),hot.has(k),lk?"coreLocked":"coreGo"]; };
   const P=[[150,272,"機場",["tour"]],[365,360,"公司大樓",["cards","wiki"]],[1473,245,"SCS 電視台",["promo","show","survival"]],[2252,285,"小劇場",["fsl"]],[2946,300,"報社",["news"]],
     [1157,735,"漢江公園",["truck"]],[694,855,"生日咖啡廳",["cafe"]],[1948,722,"攝影棚",["biz"]],[2788,625,"體育館",["concert"]]].map(([x,y,n,ks])=>[x,y,n,ks.map(E).filter(Boolean)]).filter(p=>p[3].length);
   const t0=today[0], todo=t0?[t0.a?`data-a="${t0.a}"`:`data-a="coreGo" data-v="${t0.v}"`,`${t0.t}・${t0.b}`,/r|y/.test(t0.c||"")?1:0]:[`data-a="coreGo" data-v="promo"`,"今天沒有急的事・去打歌舞台看看",0];
