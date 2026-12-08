@@ -635,7 +635,7 @@ function defaultStick(gid){ if(!_defStick[gid]){ const g=groupOf(gid), c=GRADS[g
 let _genStick=null;
 const genericStick=()=>_genStick||(_genStick=Object.assign(LS3D.analyze(LS3D.sample("round","#E9E3F7","#FCE7F3","★")),{glow:"#C7AEFF"}));
 const stickOf=gid=>gid==="generic"?genericStick():getSticks()[gid]||defaultStick(gid);
-const MERCH=[{k:"stick",name:"官方應援棒",pts:4500,ic:"✦",d:"演唱會燈海裡舉起這一團的官方應援棒。單買永久擁有；Membership 會員在會員期間也能用"},{k:"album",name:"最新專輯",pts:8000,ic:"💿",d:"收藏在 ME 的「我的周邊」"},{k:"limited",name:"限定周邊組",pts:1500,ic:"🎀",d:"數量限定的小卡與貼紙"}];
+const MERCH=[{k:"stick",name:"官方應援棒",pts:3000,ic:"✦",d:"演唱會燈海裡舉起這一團的官方應援棒。單買永久擁有；Membership 會員在會員期間也能用"},{k:"album",name:"最新專輯",pts:4500,ic:"💿",d:"收藏在 ME 的「我的周邊」"},{k:"limited",name:"限定周邊組",pts:1500,ic:"🎀",d:"數量限定的小卡與貼紙"}];
 const owns=(gid,k)=>!!(S.get(K.owned,{})[gid]||{})[k];
 function mountSticks(scope){
   scope.querySelectorAll(".ls-box:not([data-mounted])").forEach(el=>{

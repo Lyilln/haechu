@@ -129,7 +129,7 @@ const getCards=()=>S.get(K.cards,{});
 const cardMeta=()=>S.get(K.cardMeta,{});
 const cardNo=no=>"No."+String(no).padStart(4,"0");
 function rollTier(){ const r=Math.random(); return r<TIERS[3].rate?3:r<TIERS[3].rate+TIERS[2].rate?2:1; }
-const GC_COST=n=>n===1?1200:11000, GC_PITY=50;   // 單抽 1,200、十連 11,000；50 抽保底 ★★★
+const GC_COST=n=>n===1?1200:9600, GC_PITY=50;   // 單抽 1,200、十連 9,600（12/8 八折）；50 抽保底 ★★★
 function drawCards(n){
   const pool=cardPool(), cost=GC_COST(n); if(!pool.length) return {err:"先追蹤藝人才有卡池喔"}; if(points()<cost) return {err:"積分不夠，先補充積分吧"};
   S.set(K.points,points()-cost); recordSale("gacha",{pts:cost,label:n===1?"PHOTOCARD 單抽":"PHOTOCARD 十連"});
