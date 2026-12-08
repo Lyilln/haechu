@@ -36,12 +36,12 @@ try{ jcMo.observe(document.body||document.documentElement,{childList:true,subtre
 
 /* 抽出來看 */
 function jcPull(sid,i,btn){ const x=((ui.jcItems||{})[sid]||[])[i]; if(!x) return; const vn=x.signed?"":typeof albVerLab==="function"?albVerLab(x.a,x.v).replace(/^ \(|\)$/g,""):(x.v.name||"");   /* 12/8 只有一個自動取名的版本（A Ver.）就不寫 */ const r=btn.getBoundingClientRect(); btn.classList.add("out");
-  const cov=x.cov?`<img src="${x.cov}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b></div>`;
-  const back=x.signed?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:x.cov?`<div class="jcp-bk"><img src="${x.cov}" alt=""><span><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b>${vn?`<em>${esc(vn)}</em>`:""}</span></div>`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(vn||x.a.title)}</b></div>`);   /* 封底沒上傳：用封面壓暗當底，寫專輯名 */
+  const cov0=x.cov?`<img src="${x.cov}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b></div>`, cov=x.ovr?`<div class="sgr-sc">${cov0}${x.ovr}</div>`:cov0;
+  const back=x.signed&&!x.sgr?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:x.cov?`<div class="jcp-bk"><img src="${x.cov}" alt=""><span><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b>${vn?`<em>${esc(vn)}</em>`:""}</span></div>`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(vn||x.a.title)}</b></div>`);   /* 封底沒上傳：用封面壓暗當底，寫專輯名 */
   setLayer(`<div class="jcp dk-keep-jc" data-a="jcBack" role="dialog" aria-label="${esc(x.a.title)}">${x.v.shape==="platform"||x.v.shape==="kit"?"":`<div class="jcp-cd" style="--lab:${x.cov?`url('${x.cov}') center/cover`:`linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})`}"></div>`}
     <div class="jcp-cv" data-a="jcFlip"><div class="f">${cov}</div><div class="b">${back}</div></div>
     <div class="jcp-tb"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b><p>${[x.signed?"SIGNED":"",esc(vn),x.n>1?"× "+x.n:"",x.when||""].filter(Boolean).join(" · ")}</p></div>
-    <p class="jcp-h">${x.signed?"點封面翻到背面看簽名・":"點封面看封底・"}點旁邊收回去</p></div>`,"jcp");
+    <p class="jcp-h">${x.signed&&!x.sgr?"點封面翻到背面看簽名・":"點封面看封底・"}點旁邊收回去</p></div>`,"jcp");
   const cv=layer.querySelector(".jcp-cv"), cd=layer.querySelector(".jcp-cd"), R=cv.getBoundingClientRect();
   cv.style.transition="none"; cv.style.transform=`translate(${r.left-R.left}px,${r.top-R.top}px) scale(${r.width/R.width},${r.height/R.height})`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ cv.style.transition=""; cv.style.transform=""; setTimeout(()=>{ if(!cd) return; const H=cv.offsetHeight, z=Math.round(H*.94); cd.style.width=cd.style.height=z+"px"; cd.style.top=Math.round(cv.offsetTop+(H-z)/2)+"px"; cd.style.left=Math.round(cv.offsetLeft+cv.offsetWidth-z*.86)+"px"; cd.style.setProperty("--dx",Math.round(z*.36)+"px"); requestAnimationFrame(()=>cd.classList.add("on")); },820);   /* 12/8 黑膠跟專輯置中對齊、從專輯後面滑出來 */ })); }
@@ -53,7 +53,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
 /* 我的專輯櫃：買過的專輯＋簽名專輯 */
 function myAlbumItems(){ const cnt=S.get(K.albBuy,{})||{}, log=S.get(K.gachaLog,[])||[], out=[];
   Object.keys(cnt).forEach(aid=>{ const a=albumOf(aid); if(!a||!a.vers||!a.vers.length) return; const l=log.find(z=>z.aid===aid), v=(l&&a.vers.find(z=>z.id===l.vid))||a.vers[0]; out.push(jcItem(a,v,{n:cnt[aid],when:l?ymd(l.ts):""})); });
-  (S.get(K.signedAlbums,[])||[]).forEach(x=>{ const a=getAlbums().find(z=>z.gid===x.group&&z.title===x.title)||{id:"sg_"+x.id,gid:x.group,title:x.title||"",vers:[{id:"s",name:"簽名專輯",w:14.2,h:12.5,t:1}]}, v=a.vers[0];
+  (S.get(K.signedAlbums,[])||[]).forEach(x=>{ if(x.aid&&albumOf(x.aid)){ const a=albumOf(x.aid), v=verOf(a,x.vid)||a.vers[0]; out.push(jcItem(a,v,{signed:1,sgr:1,ovr:sgrOverlay(x),when:ymd(x.ts)})); return; } const a=getAlbums().find(z=>z.gid===x.group&&z.title===x.title)||{id:"sg_"+x.id,gid:x.group,title:x.title||"",vers:[{id:"s",name:"簽名專輯",w:14.2,h:12.5,t:1}]}, v=a.vers[0];
     let sh=""; try{ sh=fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to}); }catch(e){}
     out.push(jcItem(a,v,{signed:1,signHtml:sh,when:ymd(x.ts)})); });
   return out; }

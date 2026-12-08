@@ -289,7 +289,7 @@ function fsLottery(ev,ent,mid){   // 一個名單：特別粉絲 → 其他中�
   const pool=Object.entries(ent).filter(([,n])=>n>0).map(([fk,n])=>({fk,n}));
   const who=fk=>({fk,mid,name:fk===FS_ME?fsMyName(ev.group):(ev.names[fk]||"粉絲"),note:fk===FS_ME?((ev.myNote||{})[mid||"all"]||""):(ev.notes[fk]||"")});
   const sp=[]; for(let i=0;i<ev.specials&&pool.length;i++) sp.push({...who(fsPick(pool).fk),special:true});
-  const rest=[]; while(pool.length&&sp.length+rest.length<ev.quota) rest.push(who(fsPick(pool).fk));
+  const rest=[]; { const pi=(ev.pri||{})[mid||"all"]?pool.findIndex(x=>x.fk===FS_ME):-1; if(pi>=0&&!sp.some(x=>x.fk===FS_ME)) rest.push(who(pool.splice(pi,1)[0].fk)); }   /* 12/8 簽售優先籤：一定中 */ while(pool.length&&sp.length+rest.length<ev.quota) rest.push(who(fsPick(pool).fk));
   const wait=[]; while(pool.length) wait.push(who(fsPick(pool).fk));
   return {win:[...sp,...rest],wait};
 }
