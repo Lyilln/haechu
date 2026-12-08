@@ -80,7 +80,7 @@ function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData
   return `<button class="xm-santa hd-${h||"b"}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k=xmSlot(); o.santa=o.santa||{}; if(o.santa[k]) return;
   const g=XM_SG[strHash(k+myEmail())%XM_SG.length]; o.santa[k]=Date.now(); xmPut(o);
-  let txt; if(g[0]==="pts"){ xmGive(g[1],"找到聖誕老人"); txt=`+${g[1]} 積分`; } else { rwGive(g[0],{why:"找到聖誕老人"}); txt=RW_T[g[0]][0]; }
+  let txt; if(g[0]==="pts"){ const r=(strHash(k+myEmail()+":p")%1000)/1000, n=5+Math.round(295*r*r); xmGive(n,"找到聖誕老人"); txt=`+${n} 積分`; }   /* 12/8 積分 5～300，越多越少見 */ else { rwGive(g[0],{why:"找到聖誕老人"}); txt=RW_T[g[0]][0]; }
   t.classList.add("got");
   setTimeout(()=>{ render(); const d=document.createElement("div"); d.className="xm-fd"; d.innerHTML=`<div class="xm-fdc"><img src="co/xmas/santa.webp?v=2" alt=""><div class="xm-say">呵呵呵，被你找到了！</div>
     <div class="xm-fdp"><span class="xm-k">Gift</span><b>${esc(txt)}</b><small>${g[0]==="pts"?"已經加進你的積分":"已收進 ME 的「獎品」"}</small></div><p>6 小時後他會躲到別的地方</p><button data-a="xmFdOk">收下</button></div>`;
