@@ -52,10 +52,11 @@ html:not([data-theme="dark"]) .xm-tree{background-image:url(co/xmas/tree-day.web
 .rw-gold{background:linear-gradient(90deg,#b88a35,#f7dc9a,#c9973f,#f4d58c);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .rw-ic{background:linear-gradient(150deg,#8f2a3a,#d9b46a)!important;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.rw-note{font-size:12px;opacity:.6;margin:8px 4px}
 /* 找聖誕老人 */
-.fm .xm-santa{position:absolute;z-index:3;width:54px;height:54px;-webkit-transform:translate(-50%,-80%);transform:translate(-50%,-80%);border:0;background:none;padding:0;-webkit-animation:xmPeek 3.2s ease-in-out infinite;animation:xmPeek 3.2s ease-in-out infinite;-webkit-filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.fm .xm-santa{position:absolute;z-index:3;width:30px;height:30px;opacity:.88;-webkit-transform:translate(-50%,-80%);transform:translate(-50%,-80%);border:0;background:none;padding:0;-webkit-animation:xmPeek 9s ease-in-out infinite;animation:xmPeek 9s ease-in-out infinite;-webkit-filter:saturate(.6) contrast(.74) brightness(1.06) blur(.3px);filter:saturate(.6) contrast(.74) brightness(1.06) blur(.3px)}
+html[data-theme="dark"] .fm .xm-santa{-webkit-filter:saturate(.7) brightness(.62) contrast(.9) blur(.25px);filter:saturate(.7) brightness(.62) contrast(.9) blur(.25px)}
 .fm .xm-santa img{width:100%;height:100%;object-fit:contain}
-@-webkit-keyframes xmPeek{0%,60%,100%{-webkit-transform:translate(-50%,-80%) rotate(0)}70%{-webkit-transform:translate(-50%,-95%) rotate(-8deg)}80%{-webkit-transform:translate(-50%,-90%) rotate(6deg)}}
-@keyframes xmPeek{0%,60%,100%{transform:translate(-50%,-80%) rotate(0)}70%{transform:translate(-50%,-95%) rotate(-8deg)}80%{transform:translate(-50%,-90%) rotate(6deg)}}
+@-webkit-keyframes xmPeek{0%,86%,100%{-webkit-transform:translate(-50%,-80%) rotate(0)}90%{-webkit-transform:translate(-50%,-92%) rotate(-7deg)}94%{-webkit-transform:translate(-50%,-86%) rotate(5deg)}}
+@keyframes xmPeek{0%,86%,100%{transform:translate(-50%,-80%) rotate(0)}90%{transform:translate(-50%,-92%) rotate(-7deg)}94%{transform:translate(-50%,-86%) rotate(5deg)}}
 .fm .xm-santa.got{-webkit-animation:xmBye .7s ease-in forwards;animation:xmBye .7s ease-in forwards}
 @-webkit-keyframes xmBye{to{-webkit-transform:translate(-50%,-160%) scale(1.4);opacity:0}}@keyframes xmBye{to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
 /* 戳戳樂：戳下去紙破掉 */
@@ -64,3 +65,20 @@ html:not([data-theme="dark"]) .xm-tree{background-image:url(co/xmas/tree-day.web
 .xm-d.op.gd{background:linear-gradient(160deg,#f7dc9a,#b88a35);border:1px solid var(--gold);box-shadow:0 0 18px rgba(226,189,115,.6)}.xm-d.op.gd span,.xm-d.op.gd span small,.xm-d.op.gd em{color:#4a3410}
 .xm-d.op.em{opacity:.55}.xm-d.op.em span{color:#f3ece2;font-weight:400}
 .xm-tip{font:12px var(--cj);opacity:.6;text-align:center;margin-top:14px}
+
+/* 找到聖誕老人的小獎品卡 */
+.xm-fd{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(10,6,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;-webkit-transition:opacity .25s;transition:opacity .25s}
+.xm-fd.on{opacity:1}
+.xm-fdc{position:relative;width:250px;padding:66px 20px 18px;border-radius:22px;text-align:center;color:#f3ece2;background:linear-gradient(165deg,rgba(90,22,34,.92),rgba(34,12,18,.94));border:1px solid rgba(226,189,115,.5);box-shadow:0 24px 50px -18px rgba(0,0,0,.8);-webkit-transform:translateY(16px) scale(.94);transform:translateY(16px) scale(.94);-webkit-transition:-webkit-transform .35s cubic-bezier(.2,1.4,.4,1);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.xm-fd.on .xm-fdc{-webkit-transform:none;transform:none}
+.xm-fdc img{position:absolute;left:50%;top:-46px;width:96px;height:96px;margin-left:-48px;object-fit:contain;-webkit-filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.xm-say{font:500 16px var(--cj);color:#fff}
+.xm-fdp{margin:14px 0 10px;padding:14px 10px;border-radius:14px;background:rgba(226,189,115,.12);border:1px dashed rgba(226,189,115,.55)}
+.xm-fdp .xm-k{display:block;font:500 9px var(--mono);letter-spacing:.32em;color:#e2bd73}.xm-fdp b{display:block;font:500 22px var(--cj);color:#e2bd73;margin:4px 0 2px}.xm-fdp small{font:11px var(--cj);opacity:.7}
+.xm-fdc p{font:11px var(--cj);opacity:.55;margin:0 0 14px}
+.xm-fdc button{width:100%;height:42px;border:0;border-radius:12px;background:linear-gradient(160deg,#f2d38e,#b88a35);color:#3a2a0c;font:600 14px var(--cj)}
+/* 躲一半在東西後面：下半身或半邊淡掉 */
+.fm .xm-santa img{-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.fm .xm-santa.hd-b img{-webkit-mask-image:linear-gradient(to top,transparent 0,transparent 38%,#000 58%);mask-image:linear-gradient(to top,transparent 0,transparent 38%,#000 58%)}
+.fm .xm-santa.hd-l img{-webkit-mask-image:linear-gradient(to right,transparent 0,transparent 36%,#000 56%);mask-image:linear-gradient(to right,transparent 0,transparent 36%,#000 56%)}
+.fm .xm-santa.hd-r img{-webkit-transform:scaleX(-1);transform:scaleX(-1);-webkit-mask-image:linear-gradient(to right,transparent 0,transparent 36%,#000 56%);mask-image:linear-gradient(to right,transparent 0,transparent 36%,#000 56%)}

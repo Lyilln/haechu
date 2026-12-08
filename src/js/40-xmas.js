@@ -65,14 +65,17 @@ document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r&&r.pz!=="none") try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);
 /* ---------- 找聖誕老人：聖誕期間地圖上每 6 小時換一個地方躲；找到就拿小禮物（每個時段一次） ---------- */
-const XM_SPOTS=[[520,610,"屋頂"],[905,520,"橋墩"],[1330,520,"公園"],[1605,860,"樹後"],[2470,560,"屋頂"],[2560,890,"路燈"],[840,960,"咖啡廳旁"],[2120,450,"河邊"],[300,820,"樹後"],[1780,330,"屋頂"],[2900,780,"停車場"],[1150,1050,"巷口"]];
+const XM_SPOTS=[[600,600,"大樓旁樹後","b"],[800,500,"河邊樹後","b"],[1310,465,"橋上","b"],[1640,860,"大樓邊","r"],[2545,665,"樹後","b"],[2510,850,"路樹後","b"],[920,1080,"咖啡廳陽傘後","b"],[2165,410,"樹叢後","b"],[365,808,"屋頂","b"],[1780,350,"樹林","b"],[2905,905,"體育館樹後","b"],[1050,980,"路樹後","b"]];   /* 第 4 個：躲在東西後面，只露出上半身（b）或半邊（l／r） */
 const XM_SG=[["pts",80],["pts",120],["pts",150],["gacha"],["pts",200],["cp85"],["pts",100],["frame"]];
 const xmSlot=()=>{ const d=new Date(); return `${d.getMonth()+1}-${d.getDate()}-${Math.floor(d.getHours()/6)}`; };
 const xmSpot=()=>XM_SPOTS[strHash("santa"+xmSlot())%XM_SPOTS.length];
-function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if((o.santa||{})[xmSlot()]) return ""; const [x,y]=xmSpot();
-  return `<button class="xm-santa" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
+function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if((o.santa||{})[xmSlot()]) return ""; const [x,y,,h]=xmSpot();
+  return `<button class="xm-santa hd-${h||"b"}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k=xmSlot(); o.santa=o.santa||{}; if(o.santa[k]) return;
   const g=XM_SG[strHash(k+myEmail())%XM_SG.length]; o.santa[k]=Date.now(); xmPut(o);
   let txt; if(g[0]==="pts"){ xmGive(g[1],"找到聖誕老人"); txt=`+${g[1]} 積分`; } else { rwGive(g[0],{why:"找到聖誕老人"}); txt=RW_T[g[0]][0]; }
-  t.classList.add("got"); try{ const r=t.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,{cols:["#e2bd73","#b8283f","#fff"]}); }catch(x){}
-  setTimeout(()=>{ toast(`找到聖誕老人了！${txt}・6 小時後他會躲到別的地方`); render(); },700); },true);
+  t.classList.add("got");
+  setTimeout(()=>{ render(); const d=document.createElement("div"); d.className="xm-fd"; d.innerHTML=`<div class="xm-fdc"><img src="co/xmas/santa.webp?v=2" alt=""><div class="xm-say">呵呵呵，被你找到了！</div>
+    <div class="xm-fdp"><span class="xm-k">Gift</span><b>${esc(txt)}</b><small>${g[0]==="pts"?"已經加進你的積分":"已收進 ME 的「獎品」"}</small></div><p>6 小時後他會躲到別的地方</p><button data-a="xmFdOk">收下</button></div>`;
+    document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add("on")); try{ confetti(innerWidth/2,innerHeight*.42,{cols:["#e2bd73","#b8283f","#fff"]}); }catch(x){} },650); },true);
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmFdOk"]')||(e.target.classList&&e.target.classList.contains("xm-fd")?e.target:null); if(!t) return; e.stopPropagation(); const d=document.querySelector(".xm-fd"); if(d){ d.classList.remove("on"); setTimeout(()=>d.remove(),250); } },true);
