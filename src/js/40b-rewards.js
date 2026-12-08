@@ -8,15 +8,17 @@
    ・sign 簽名照、fsPri 簽售優先籤：先發券，藝人／簽售那邊之後接
    ========================================================= */
 const RW_T={cp85:["8.5 折券","SHOP 結帳可用"],albTk:["專輯兌換券","SHOP 換一張專輯"],gacha:["小卡單抽券","免費抽一次"],ms7:["Membership 7 天","選一團加入"],tv7:["TIE 7 天體驗券","選一位藝人"],tv30:["TIE 一個月","選一位藝人"],
-  xcard:["限定小卡","有序號"],vinyl:["金色黑膠","演唱會黑膠牆"],frame:["限定頭像框","換上就看得到"],nameFx:["名字金色特效","30 天"],sign:["簽名照兌換券","指定成員簽名"],fsPri:["簽售優先籤","下一場直接中籤"]};
+  xcard:["限定小卡","有序號"],vinyl:["金色黑膠","演唱會黑膠牆"],frame:["限定頭像框","換上就看得到"],nameFx:["名字金色特效","30 天"],sign:["簽名照兌換券","指定成員簽名"],fsPri:["簽售優先籤","下一場直接中籤"],
+  tv1:["TIE 1 天體驗券","選一位藝人"],tv3:["TIE 3 天體驗券","選一位藝人"],cp90:["9 折券","SHOP 結帳可用"],frame3:["聖誕頭像框 3 天","換上就看得到"],fx3:["名字金色特效 3 天","換上就開始算"]};   /* 12/8 戳戳樂用的小獎品 */
 const rwAll=()=>((S.get(K.xmas,{})||{}).rw||[]).filter(x=>x&&x.id);
 const rwSave=L=>{ const o=S.get(K.xmas,{})||{}; o.rw=L; S.set(K.xmas,o); };
 function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  if(type==="tv7"||type==="tv30"){ const L=tvAll(); L.push({id:"tv_"+id,from:why,days:type==="tv7"?TV_DAYS:30,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return id; }
-  if(type==="cp85"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type==="cp85"?{id:"cp_"+id,n:"8.5 折券",pay:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
-  const L=rwAll(), r={id,type,why,ts:Date.now()}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
-const rwOwnFrame=()=>rwAll().find(x=>x.type==="frame"&&x.on);
-const rwNameFx=()=>rwAll().some(x=>x.type==="nameFx"&&x.on&&x.on+30*864e5>Date.now());
+  if(/^tv(1|3|7|30)$/.test(type)){ const L=tvAll(); L.push({id:"tv_"+id,from:why,days:type==="tv7"?TV_DAYS:+type.slice(2),ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return id; }
+  if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
+  const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
+const rwLeft=x=>x.on&&(!x.dur&&x.type==="frame"||x.on+(x.dur||30)*864e5>Date.now());
+const rwOwnFrame=()=>rwAll().find(x=>x.type==="frame"&&rwLeft(x));
+const rwNameFx=()=>rwAll().some(x=>x.type==="nameFx"&&rwLeft(x));
 const rwVinyls=()=>rwAll().filter(x=>x.type==="vinyl");
 function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm/.test(v.id));
   const row=(ic,t,s,btn)=>`<div class="me-row rw-row"><span class="me-ic rw-ic">${ic}</span><span class="me-t"><b>${t}</b><small>${s}</small></span>${btn||""}</div>`;
@@ -24,15 +26,15 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
     if(x.type==="xcard") return row("✦",`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`);
     if(x.type==="gacha") return row("🎴",n,x.used?"已使用":esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`);
     if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
-    if(x.type==="frame"||x.type==="nameFx") return row(x.type==="frame"?"◎":"✧",n,x.on?(x.type==="nameFx"?`使用中・到 ${ymd(x.on+30*864e5).slice(5)}`:"使用中"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`);
+    if(x.type==="frame"||x.type==="nameFx"){ const nm=x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n, end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0; return row(x.type==="frame"?"◎":"✧",nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`); }
     if(x.type==="vinyl") return row("◉",n,"已放進演唱會黑膠牆");
     return row("🎟️",n,`${esc(s)}・${esc(x.why)}`); };
   const all=[...C.map(c=>row(c.pay?"％":"💿",esc(c.n),`${c.pay?"SHOP 結帳時選":"SHOP 買專輯時選，換一張"}・${esc(c.from||"")}`)),...L.map(it)];
   return `${T.length?"":""}<section class="card me-list">${all.length?all.join(""):`<p class="me-none">活動拿到的獎品會放在這裡</p>`}</section>${T.length?`<p class="rw-note">TIE 體驗券在「${WHISPER_NAME} 券」裡</p>`:""}`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="gacha"){ ui.gcFree=1; x.used=Date.now(); rwSave(L); navTo("#/fan/core?p=cards"); setTimeout(()=>{ const b=document.querySelector('[data-a="gacha"][data-v="1"]'); if(b) b.click(); },500); return; }
-  if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame") y.on=0; }); x.on=Date.now(); rwSave(L); toast("頭像框換上了"); render(); return; }
-  if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); toast("名字金色特效開始，30 天"); render(); return; }
+  if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); toast("頭像框換上了"); render(); return; }
+  if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
   if(x.type==="ms7"){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)); if(!f.length){ toast("先追蹤藝人"); return; }
     layer.innerHTML=`<div class="sheet-bg" data-a="closeLayer"><div class="sheet" role="dialog"><h3 style="margin:0 0 10px">Membership 7 天要給哪一團？</h3>${f.map(g=>`<button class="list-btn" data-a="rwMs" data-v="${x.id}" data-g="${g}">${esc(groupOf(g).name)}</button>`).join("")}</div></div>`; return; } },true);
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwMs"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v), gid=t.dataset.g; if(!x||x.used) return;
