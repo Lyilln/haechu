@@ -201,7 +201,7 @@ function svAdvance0(force){ if(!svReal()) return; const s={...svReal()}; const n
     const V1=svScores("r1"); keep.sort((a,b)=>(V1[b]||0)-(V1[a]||0));   /* 11/24 換進來的真人照票數排回去，名次跟票數才對得上 */
     s.rkv={...(s.rkv||{}),r1:V1}; svBrkSave(s,"r1"); s.keep={...(s.keep||{}),r1:keep}; s.rk={...(s.rk||{}),r1:rk}; s.ann={...(s.ann||{}),r1:now}; nx("r2",SV_DUR.r2); S.set(SVS,s); return "r2"; }
   if(s.ph==="r2"){ const rk=svRank("r2"), all=svAll(), keep=rk.filter(id=>(all.find(t=>t.id===id)||{}).real).slice(0,SV_KEEP.r2);   /* 虛擬練習生在這裡全部淘汰 */
-    s.rkv={...(s.rkv||{}),r2:svScores("r2")}; svBrkSave(s,"r2"); s.keep={...(s.keep||{}),r2:keep}; s.rk={...(s.rk||{}),r2:rk}; s.ann={...(s.ann||{}),r2:now}; nx("pr",SV_DUR.pr); S.set(SVS,s); return "pr"; }
+    s.rkv={...(s.rkv||{}),r2:svScores("r2")}; svBrkSave(s,"r2"); s.keep={...(s.keep||{}),r2:keep}; s.rk={...(s.rk||{}),r2:rk}; s.ann={...(s.ann||{}),r2:now}; nx("final",SV_DUR.final); S.set(SVS,s); return "final"; }   /* 12/8 拿掉 PR 週：第二次發表完直接進決賽 */
   if(s.ph==="pr"){ nx("final",SV_DUR.final); S.set(SVS,s); return "final"; }   /* PR 週不淘汰、不發表 */
   if(s.ph==="final"){ const rk=svRank("final"), n=rk.length>=SV_KEEP.r2?SV_DEB:Math.max(1,Math.min(SV_DEB,Math.round(rk.length*.7)));   /* 真人不夠就照人數調整 */
     s.rkv={...(s.rkv||{}),final:svScores("final")}; svBrkSave(s,"final"); s.debut=rk.slice(0,n); s.rk={...(s.rk||{}),final:rk}; s.ann={...(s.ann||{}),final:now}; nx("prep",(s.prepW||3)*7); S.set(SVS,s); return "prep"; } }
@@ -273,7 +273,7 @@ function svNextEp(st){ const s=svSeason(); if(!s) return; clearInterval(ui.svNxI
   if(!nx){ setLayer(wrap(`<div class="aws-open"><small>PRODUCE DAY</small><h1><i>THANK YOU</i>FOR WATCHING</h1></div><div class="svsh-mont">${K.map(id=>{ const t=T(id); return `<span><i class="svsh-ph">${svPh(t)}</i><b>${esc(t.name||"")}</b></span>`; }).join("")}</div><p class="svnx-t">${s.gname?`${esc(s.gname)}，`:""}出道組 ${K.length} 位。國民製作人，謝謝你們一路陪到最後。</p><button class="aws-btn" data-a="svNextX">結束</button>`),"svx"); return; }
   const Z={}, P=SV_TZ[nx], ids=K.slice().sort((a,b)=>svHash(s.id+st+a)-svHash(s.id+st+b)).slice(0,5);
   const clips=ids.map((id,i)=>{ const t=T(id), x=St.find(y=>y.tid===id); return `<div class="svnx-c ${i?"":"on"}"><div class="aws-v svsub">${x&&x.kind==="v"?`<video style="${svFp(x)}" src="${esc(x.url)}#t=2" muted playsinline webkit-playsinline autoplay loop preload="auto" onloadedmetadata="svCovSeek(this)"></video>`:x?`<img class="svsh-img" style="${svFp(x)}" src="${esc(x.url)}" alt="">`:`<div class="svsh-nov">${svPh(t)}</div>`}<div class="svsh-tv"><p class="svsh-cut">${esc(svPk(Z,"tz",P,s.id+id+"tz"))}</p></div></div></div>`; }).join("");
-  const ms=nx==="final"?"1 分鐘 PR → 出道評價":svMsList(nx).map(m=>m.t).join(" → ");
+  const ms=nx==="final"?"出道評價":svMsList(nx).map(m=>m.t).join(" → ");
   setLayer(wrap(`<div class="aws-cat"><small>NEXT WEEK</small><b>${nx==="final"?"決賽":"第二輪"}</b><span class="svsh-tag">${esc(ms)}</span></div><div class="svnx-r">${clips}</div><p class="svnx-t">${nx==="final"?"剩下的人，只有一部分能出道。":`${K.length} 位練習生，繼續往下走。`}下週晚上六點見。</p><div class="svx-a"><button class="s" data-a="svRevealGo">看完整排名</button><button class="m" data-a="svNextX">好</button></div>`),"svx");
   let k=0; ui.svNxI=setInterval(()=>{ const L=[...document.querySelectorAll(".svnx-c")]; if(!L.length){ clearInterval(ui.svNxI); return; } L[k%L.length].classList.remove("on"); k++; const c=L[k%L.length]; c.classList.add("on"); c.querySelectorAll(".svsh-tv p").forEach(p=>{ p.style.animation="none"; void p.offsetWidth; p.style.animation=""; }); },2200); }
 
@@ -502,7 +502,7 @@ function viewSurvival(id){ const s=svSeason(), th=svTheme(), hd=(route().role===
   const pre=(svRehOn()&&!s.demo?(()=>{ const n=svRehNext(); return `<div class="sv-closed svreh">預演中（真的這一季・只在這支手機）<br>${n?`<button class="sv2-cta" data-a="svRehGo">⏩ 時間跳到：${esc(n[1])}</button>`:""}${svMyEntry()?`<button class="sv5-sub" data-a="svRehFan">${ui.svRehFan?"切回參賽練習生":"切換成觀眾（粉絲）來看"}</button>`:""}<button class="sv5-sub" data-a="svReh">結束預演・一鍵清空</button></div>`; })():"")+(svOpen()?"":`<p class="sv-closed">目前沒有開放，這是管理員預覽</p>`);
   if(!s) return hd+`<main class="page sv2 ${th}">${pre}${svHero("下一季準備中","",svPyr([0,1,2,3,4,5],(x,i)=>`<div class="sv2-t svx-e"><span class="sv2-p"><i class="sv2-sil"></i></span><b>${i+1}位</b><span>？</span></div>`),"《COMING SOON》")}${svDemoOk()?`<button class="sv2-cta" data-a="svDemo" data-v="recruit">看示範</button>`:""}</main>`;
   if(id) return hd+svProfile(id);
-  const dm=s.demo?`<div class="sv3-dm">${[["recruit","招募"],["r1","第一輪"],["a:r1","第一次發表"],["r2","第二輪"],["a:r2","第二次發表"],["pr","PR 週"],["final","決賽"],["a:final","出道發表"],["prep","出道準備"],["","結束示範"]].map(([k,l])=>`<button class="${k===s.ph?"on":""} ${k[0]==="a"?"an":""}" data-a="svDemo" data-v="${k}">${l}</button>`).join("")}<span class="sv3-dmv">看誰的畫面：</span><button class="${ui.svDemoT?"":"on"}" data-a="svDemoT" data-v="">投票的粉絲</button><button class="${ui.svDemoT?"on":""}" data-a="svDemoT" data-v="1">參賽的練習生</button></div>`:"";
+  const dm=s.demo?`<div class="sv3-dm">${[["recruit","招募"],["r1","第一輪"],["a:r1","第一次發表"],["r2","第二輪"],["a:r2","第二次發表"],["final","決賽"],["a:final","出道發表"],["prep","出道準備"],["","結束示範"]].map(([k,l])=>`<button class="${k===s.ph?"on":""} ${k[0]==="a"?"an":""}" data-a="svDemo" data-v="${k}">${l}</button>`).join("")}<span class="sv3-dmv">看誰的畫面：</span><button class="${ui.svDemoT?"":"on"}" data-a="svDemoT" data-v="">投票的粉絲</button><button class="${ui.svDemoT?"on":""}" data-a="svDemoT" data-v="1">參賽的練習生</button></div>`:"";
   const sv5v=(String(location.hash).match(/[?&]v=(\w+)/)||[])[1], tabbed=svVoting()&&(!sv5v||["st","rk","pick"].includes(sv5v)), sub=!tabbed&&sv5v&&svSubHtml(s,sv5v); if(tabbed&&!id) svAutoSh(s);   /* 11/24 不管停在哪個分頁，新的一集都會跳出來 */
   return svOnAir(s,hd)+`<main class="page sv2 svtv ${th} ${tabbed?"sv6":""} ${!id&&tabbed&&!ui.svShIn?"svpend":""}">${s.demo?"":pre}${tabbed?svTabsHtml(s,sv5v||"wk"):sub?sub:s.ph==="recruit"?svRecruitHtml(s):svVoting()?svVoteHtml(s):svAfterHtml(s)}${dm}</main>${svVoting()?svBasketHtml():""}`; }
 const svCd=s=>svLeftTxt((s.end||0)-Date.now());
@@ -575,7 +575,7 @@ const svDayN=s=>Math.max(1,Math.floor((Date.now()-svPhT0(s))/864e5)+1);
 const svDaysL=s=>Math.max(0,Math.ceil(((s.end||0)-Date.now())/864e5));
 const svSt5=(l,r)=>`<div class="sv5-st"><span>${l}</span><span>${r}</span></div>`;
 /* 11/23 節目表：一眼看到整季走到哪（像電視節目表，不講規則）＋這一輪的任務 */
-function svTl(s){ const P=[["recruit","招募"],["r1","第一輪"],["r2","第二輪"],["pr","PR 週"],["final","決賽"],["prep","出道"]], cur=P.findIndex(x=>x[0]===s.ph), M=svVoting()?svMsList(s.ph):[], now=M.length?svMsNow(s):null;
+function svTl(s){ const P=[["recruit","招募"],["r1","第一輪"],["r2","第二輪"],["final","決賽"],["prep","出道"]], cur=P.findIndex(x=>x[0]===s.ph), M=svVoting()?svMsList(s.ph):[], now=M.length?svMsNow(s):null;
   return `<div class="sv5-tl">${P.map(([k,t],i)=>`<span class="${i<cur?"done":i===cur?"on":""}">${t}</span>`).join("<i></i>")}</div>`
     +(M.length?`<div class="sv5-ms">${M.map(m=>`<span class="${m.k===now.k?"on":svMsSt(s,m)==="已結束"?"end":""}"><b>${esc(m.t)}</b><small>${svMsWhen(s,m)}</small></span>`).join("")}</div>`:""); }
 const svCard5=(sm,h,p,btn,extra)=>`<section class="sv5-todo"><small>${sm}</small><h3>${h}</h3>${p?`<p>${p}</p>`:""}${btn||""}${extra||""}</section>`;
@@ -877,7 +877,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
       /* 11/23 票數修正：以前是「拿手機裡的那份票數＋自己的票，整份蓋回雲端」，手機那份還沒更新（或兩個人同時投）時，別人的票會被蓋掉；改成在雲端那份上加（有版本號，同時投也不會互蓋） */
       const ph0=s.ph, sid0=s.id, B0={...B}; ui.svB={}; t.disabled=true;
       mkEdit(SVV,v=>{ const o={...(v||{})}; o[sid0]={...(o[sid0]||{})}; o[sid0][ph0]={...(o[sid0][ph0]||{})}; const x2=svX2(s)?2:1; Object.entries(B0).forEach(([id,c])=>{ o[sid0][ph0][id]=(o[sid0][ph0][id]||0)+c*x2; }); return {v:o}; }).then(()=>svSent(s,B0,n)).catch(()=>{ ui.svB=B0; t.disabled=false; rr(); toast("票沒有送出去，再按一次"); }); return; }
-    case "svDemo": { const v=t.dataset.v||""; if(v[0]==="a"){ const st=v.slice(2); ui.svDemoNo=(ui.svDemoNo||0)%3+1; ui.svDemo={r1:"r2",r2:"pr",final:"prep"}[st]; ui.svB={}; rr(); svRevIntro(st); return; } ui.svDemo=v||null; ui.svB={}; ui.svDU=0; ui.svDV={}; rr(); window.scrollTo(0,0); return; }
+    case "svDemo": { const v=t.dataset.v||""; if(v[0]==="a"){ const st=v.slice(2); ui.svDemoNo=(ui.svDemoNo||0)%3+1; ui.svDemo={r1:"r2",r2:"final",final:"prep"}[st]; ui.svB={}; rr(); svRevIntro(st); return; } ui.svDemo=v||null; ui.svB={}; ui.svDU=0; ui.svDV={}; rr(); window.scrollTo(0,0); return; }
     case "svNextEp": { svNextEp(t.dataset.v); return; }
     case "svNextX": { clearInterval(ui.svNxI); layer.innerHTML=""; return; }
     case "svDemoGo": { ui.svDemo="recruit"; ui.svB={}; ui.svDU=0; ui.svDV={}; navTo("#/fan/core?p=survival"); window.scrollTo(0,0); return; }
@@ -981,7 +981,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
    開場（主持人）→ 這週的任務 →（第一輪）1 分鐘 PR → 每一位的舞台一位一位看 → 結尾（觀眾：去 PICK／練習生：你要做的事）
    每天第一次進選秀自動播一次，之後在本週頁按「看本週節目」重看 ===== */
 /* 上一個任務（這一輪的前一個；這一輪第一個就找上一輪最後一個） */
-function svPrevMs(s){ const L=svMsList(s.ph), m=svMsNow(s), i=m?L.findIndex(x=>x.k===m.k):-1; if(i>0) return {ph:s.ph,m:L[i-1]}; const P={r2:"r1",pr:"r2",final:"pr"}[s.ph]; if(!P) return null; const L2=svMsList(P); return L2.length?{ph:P,m:L2[L2.length-1]}:null; }
+function svPrevMs(s){ const L=svMsList(s.ph), m=svMsNow(s), i=m?L.findIndex(x=>x.k===m.k):-1; if(i>0) return {ph:s.ph,m:L[i-1]}; const P={r2:"r1",pr:"r2",final:"r2"}[s.ph]; if(!P) return null; const L2=svMsList(P); return L2.length?{ph:P,m:L2[L2.length-1]}:null; }
 function svShSteps(s){ const m=svMsNow(s), tr=null, st=[{t:"open"}]; if(m) st.push({t:"ms"});
   try{ const c=s.ph==="r1"&&m&&(m.k==="th"||m.k==="lv")?svC1(s):null; if(c&&c.win) st.push({t:"pr"}); }catch(e){}   /* 12/2 修：1 號位的 1 分鐘 PR 只在第一集 */
   /* 11/24 等級評價那集：先一位一位看表演（虛擬練習生放照片）→ 導師講評、給等級。一樣套剪輯：整段播／惡剪／合集咻一下／沒鏡頭。可以跳過 */
