@@ -89,5 +89,5 @@ function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/cor
 addEventListener("hashchange",()=>setTimeout(fmSubSync,0)); setInterval(fmSubSync,700); setTimeout(fmSubSync,0);
 
 /* 地圖頁：手指上下滑不讓整頁跟著動（iPhone 的回彈） */
-document.addEventListener("touchstart",e=>{ const f=e.target.closest&&e.target.closest("main.fm"); ui._fmT=f&&e.touches[0]?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});
+document.addEventListener("touchstart",e=>{ const on=document.documentElement.classList.contains("fm-on"); ui._fmT=on&&e.touches[0]?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});   /* 12/8 整頁（含底下的分頁列）都擋：手指滑到底下也不會整頁彈 */
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
