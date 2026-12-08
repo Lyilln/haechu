@@ -211,12 +211,12 @@ function passStatus(mid){
 /* ===== SHOP（仿 Weverse Shop）：橫幅 → My Artist → 每團一區 → 團的商店 → 商品頁 ===== */
 function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], mn=Math.min(...MS_PLANS.map(p=>p.pts));
   /* 12/8 藝人沒上傳的東西不上架：官方應援棒要有設計圖；限定周邊組沒有上傳的地方，先不上架（管理員看得到） */
-  const adm=isAdminAcct(), stk=(getSticks()||{})[gid]||{}, hasStick=!!(stk.cut||stk.front||stk.photo), hasMs=!!PCI["msc|"+gid];
+  const adm=false, stk=(getSticks()||{})[gid]||{}, hasStick=!!(stk.cut||stk.front||stk.photo), hasMs=!!PCI["msc|"+gid];
   L.push({id:"ms:"+gid,kind:"ms",gid,cat:"ms",ic:"💎",name:`${g.name} Membership`,pts:mn,from:true,own:isMember(gid),
     det:["加入後，對這個團的所有藝人都有效。","演唱會時直接擁有這一團的官方應援棒。","在藝人那邊會顯示你的會員愛稱，名字也會有流光。","到期後 24 小時內續訂，可以保留會員資歷。"],
     note:["Membership 從購買當天開始計算天數。","同一個團只能有一張 Membership，續訂會接在原本的天數後面。","購買使用的是 App 內的積分，不會另外收費。"]});
   /* 12/7 小卡還沒放的專輯版本先不上架（粉絲買了會開不出東西）；這團的藝人和管理員還是看得到 */
-  const mine=isAdminAcct()||(()=>{ try{ const s0=session()||{}; return !!s0.member&&MEMBERS[s0.member]&&MEMBERS[s0.member].group===gid; }catch(e){ return false; } })(), ready=(a,v)=>String(a.id).startsWith("demo_")||(v.inc||[]).some(it=>(it.pool||[]).length);
+  const mine=false, ready=(a,v)=>String(a.id).startsWith("demo_")||(v.inc||[]).some(it=>(it.pool||[]).length);
   getAlbums().filter(a=>a.gid===gid).forEach(a=>a.vers.filter(v=>mine||ready(a,v)).forEach(v=>L.push({id:"v:"+a.id+":"+v.id,kind:"album",aid:a.id,vid:v.id,gid,k:"album",cat:"album",ic:"💿",name:`${a.title} (${v.name})`,pts:v.pts,pre:vPre(v),own:false,
     det:[`${a.ord}《${a.title}》${v.name}・${shapeOf(v.shape).n}・${v.w} × ${v.h} × ${v.t} 公分`,...v.inc.map(it=>`${it.name} ${it.n||1} 張（${it.w} × ${it.h} 公分，共 ${(it.pool||[]).length} 種隨機）`),vPre(v)?`現在是預購期間（到 ${fsWhen(v.preEnd)}）：每家店附送的預購特典、Lucky Draw 都不一樣，下面選店家。`:"預購期已經結束，店家不再附送特典。"].filter(Boolean),
     note:["裡面的東西是隨機的，不能指定成員。","不同版本放的東西不一樣。","預購特典、Lucky Draw 是店家另外附送的，不在專輯裡；一次購買只附 1 張特典或抽 1 次 Lucky Draw，買再多張專輯也一樣；Lucky Draw 是抽獎，不一定抽得到，抽完就沒了。","購買使用的是 App 內的積分，不會另外收費。"]})));
