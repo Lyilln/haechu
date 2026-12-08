@@ -1,0 +1,80 @@
+/* =========================================================
+   12/8 演唱會 LIVE ARCHIVE（黑膠）＋ 世巡 WORLD TOUR ARCHIVE（資料夾・票根・拍立得・入境章）
+   ・粉絲：看自己去過的；藝人：看自己辦過的
+   ・粉絲的出席紀錄 = 票根（K.stubs，每個帳號自己的）：演唱會離場時待滿 20 秒就留一張
+   ========================================================= */
+const LA_VENUE={首爾:"KSPO Dome",釜山:"Busan Asiad",東京:"Tokyo Dome",大阪:"Kyocera Dome",名古屋:"Vantelin Dome",福岡:"PayPay Dome",台北:"Taipei Arena",高雄:"Kaohsiung Arena",香港:"AsiaWorld-Arena",澳門:"Galaxy Arena",曼谷:"Impact Arena",新加坡:"Indoor Stadium",吉隆坡:"Axiata Arena",馬尼拉:"Mall of Asia Arena",雅加達:"Indonesia Arena",雪梨:"Qudos Bank Arena",洛杉磯:"Kia Forum",倫敦:"The O2",巴黎:"Accor Arena"};
+const LA_F=[["#e9d3d6","#9b3d58"],["#d6dfe8","#35577e"],["#eadfcd","#94622b"],["#dbe4d3","#4f7340"],["#e2d9e8","#6a4a8a"]];
+const laEN=c=>(typeof TR_EN!=="undefined"&&TR_EN[c])||c;
+const laTitle=s=>{ const x=String(laEN(s)).toLowerCase(); return x.replace(/\b[a-z]/g,m=>m.toUpperCase()); };
+const laVenue=c=>LA_VENUE[c]||laTitle(c)+" Arena";
+const laDay=ts=>{ const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
+const laWk=ts=>["SUN","MON","TUE","WED","THU","FRI","SAT"][new Date(ts).getDay()];
+const laHM=ts=>{ const d=new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const laMon=ts=>{ const d=new Date(ts); return `${pad(d.getDate())}·${["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][d.getMonth()]}`; };
+const laCol=gid=>{ try{ return gTheme(gid)||"#8843FB"; }catch(e){ return "#8843FB"; } };
+const laPh=gid=>{ try{ return gPhoto(gid)||""; }catch(e){ return ""; } };
+const laLab=gid=>{ const p=laPh(gid), c=laCol(gid); return p?`url('${p}') 50% 25%/cover`:`linear-gradient(150deg,#fff,${c} 85%)`; };
+const laSeat=(id)=>{ const h=strHash(id+"|"+((session()||{}).email||"")); return `${["FLOOR A","FLOOR B","SEC 1","SEC 2","SEC 3"][h%5]} · ROW ${pad(1+h%24)} · SEAT ${pad(1+(h>>3)%30)}`; };
+const laStubs=()=>(S.get(K.stubs,[])||[]).filter(x=>x&&groupOf(x.group));
+
+/* 演唱會離場：待滿 20 秒就留一張票根（同一場留一張，留最高的） */
+const _laOff=concertOff;
+concertOff=function(){ try{ const g=ui.ccGroup, t0=ui.ccStart, ls=typeof lightsea==="function"?lightsea():null;
+    if(g&&t0&&Date.now()-t0>=20000&&!(ls&&ls.demo)){ const L=S.get(K.stubs,[])||[], cid=ls?ls.id:"c"+t0, i=L.findIndex(x=>x.cid===cid), m=(groupOf(g)||{}).members||Object.keys(MEMBERS).filter(k=>MEMBERS[k].group===g);
+      const rec={cid,group:g,member:Array.isArray(m)?m[0]:"",ts:Date.now(),title:ls?ls.title:"",stop:ls&&ls.stop||"",seat:laSeat(cid),swings:ui.swings||0,score:ui.chantBest||0};
+      if(i>=0) L[i]={...L[i],swings:Math.max(L[i].swings||0,rec.swings),score:Math.max(L[i].score||0,rec.score)}; else L.push(rec); S.set(K.stubs,L); } }catch(e){}
+  ui.ccStart=0; return _laOff.apply(this,arguments); };
+
+/* ---------- 黑膠 ---------- */
+const laRec=(lab,cls="")=>`<div class="la-rec ${cls}" style="--lab:${lab}"><div class="lb"></div></div>`;
+function laConcertBlock({gids,head,sub,hero,stats,crate}){
+  return `<section class="la-a"><div class="la-hd"><div><div class="la-k">${head}</div><h2>${sub}</h2></div></div><i class="la-rule"></i>
+    ${hero}${stats?`<div class="la-st">${stats.map(([v,k])=>`<div><b>${v}</b><span class="la-k">${k}</span></div>`).join("")}</div>`:""}
+    ${crate&&crate.length?`<div class="la-cr"><div class="la-k">Collection</div><div class="la-row">${crate.join("")}</div></div>`:""}</section>`; }
+function laHero(gid,cap,right){ const g=groupOf(gid), p=laPh(gid);
+  return `<div class="la-hero"><div class="la-slv" style="${p?`background-image:url('${p}')`:`background:linear-gradient(150deg,${laCol(gid)},#1a1420)`}"><b>${esc(g?g.name:"")}</b><small>LIVE ARCHIVE</small></div>${laRec(laLab(gid))}
+    <div class="la-cap"><h3>${cap}</h3><span>${right||""}</span></div></div>`; }
+/* 粉絲：我去過的演唱會 */
+function laFanConcert(){ const st=laStubs().sort((a,b)=>b.ts-a.ts), fg=followed(), by={};
+  st.forEach(x=>{ (by[x.group]=by[x.group]||[]).push(x); });
+  const gs=Object.keys(by), top=gs[0]||fg[0]; if(!top||!groupOf(top)) return "";
+  const L=by[top]||[], last=L[0];
+  const crate=[...gs.slice(1),...fg.filter(g=>!by[g]&&g!==top&&groupOf(g))].slice(0,6).map(g=>{ const n=(by[g]||[]).length;
+    return `<div class="la-it">${laRec(laLab(g),"sm")}<h4 style="--c:${laCol(g)}"><i></i>${esc(groupOf(g).name)}</h4><p>${n?`${n} NIGHT${n>1?"S":""}`:"NOT YET"}</p></div>`; });
+  return laConcertBlock({head:"Live Archive · "+new Date().getFullYear(),sub:"我的演唱會",
+    hero:laHero(top,last?`最近一場・${new Date(last.ts).getMonth()+1} 月 ${new Date(last.ts).getDate()} 日`:"還沒去過演唱會",last?esc(last.title||""):"進場待滿 20 秒就會留下紀錄"),
+    stats:[[L.length,"Nights"],[fmt(L.reduce((s,x)=>s+(x.swings||0),0)),"Cheers"],[L.length?fmt(Math.max(...L.map(x=>x.score||0))):"—","Best"]],crate}); }
+/* 藝人：我辦過的演唱會 */
+function laArtConcert(gid){ if(!groupOf(gid)) return ""; const n=Date.now(), done=getConcerts().filter(c=>c.gid===gid&&(c.ended||c.endTs<=n)).sort((a,b)=>b.startTs-a.startTs), last=done[0];
+  const tours=(typeof toursShown==="function"?toursShown():[]).filter(t=>t.gid===gid&&t.status==="approved"&&!t.demo);
+  const crate=done.slice(1,7).map(c=>`<div class="la-it">${laRec(laLab(gid),"sm")}<h4 style="--c:${laCol(gid)}"><i></i>${esc(String(c.title||"LIVE").slice(0,10))}</h4><p>${laDay(c.startTs)}</p></div>`);
+  return laConcertBlock({head:"Live Archive",sub:"我辦過的演唱會",hero:laHero(gid,last?`上一場・${esc(last.title||"")}`:"還沒辦過演唱會",last?laDay(last.startTs):""),
+    stats:[[done.length,"Nights"],[done.filter(c=>c.tour).length,"Tour Stops"],[tours.length,"Tours"]],crate}); }
+
+/* ---------- 世巡資料夾 ---------- */
+function laTour(t,{artist=false}={}){ if(!t) return ""; const g=groupOf(t.gid); if(!g) return ""; const L=tourStops(t), tix=myTix(), stp=myStamps(), sb=laStubs(), ph=laPh(t.gid);
+  const went=st=>!artist&&!!stp[st.id], N=L.filter(st=>stopState(st)!=="off").length, nw=L.filter(went).length;
+  const W=342, xs=L.map((_,i)=>L.length<2?W/2:18+i*(W-36)/(L.length-1));
+  const path=xs.slice(1).map((x,i)=>`M${xs[i].toFixed(0)} 20 Q${((xs[i]+x)/2).toFixed(0)} ${i%2?36:4} ${x.toFixed(0)} 20`).join(" ");
+  const on=st=>artist?stopState(st)==="done":went(st);
+  const route=`<div class="la-route"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="${artist?"0":"3 4"}"/></svg>${L.map((st,i)=>`<div class="c ${on(st)?"":"no"}" style="left:${(xs[i]/W*100).toFixed(1)}%"><i></i>${esc(laEN(st.city)).slice(0,3)}</div>`).join("")}</div>`;
+  const fo=(st,i)=>{ const s=stopState(st), c=stopCC(st), ts=c?c.startTs:st.startTs, [f,tc]=LA_F[i%LA_F.length], has=t.demo||!!tix[st.id], me=sb.find(x=>x.stop===st.id), title=laTitle(st.city), ven=laVenue(st.city);
+    const tk=`<div class="la-tk"><div class="a"><div class="la-k">World Tour · ${esc(t.title)}</div><b>${esc(title)}</b><p>${esc(g.name)}<br>${laDay(ts)} ${laWk(ts)} ${laHM(ts)}<br>${artist?esc(ven):laSeat(st.id)}</p></div><i class="bc"></i><i class="foil"></i></div>`;
+    const pol=ph?`<div class="la-pol" style="--ph:url('${ph}')"><span></span><small>${esc(st.city)}</small></div>`:"";
+    const wait=(a,b2,c2)=>`<div class="la-wait">${a}<b>${b2}</b>${c2}</div>`;
+    const btn=artist?(s==="live"?`<button class="la-go" data-a="${t.demo?"lsDemo":"stOn"}">進場</button>`:s==="soon"&&!st.msg&&!t.demo?`<button class="la-go" data-a="trSay" data-v="${t.id}" data-s="${st.id}">留一句話</button>`:"")
+      :(s==="live"?(has?`<button class="la-go" data-a="${t.demo?"lsDemoPlay":"concertOn"}" ${t.demo?`data-v="demo"`:""}>進場</button>`:`<button class="la-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票 ${fmt(TOUR_TIX)}</button>`)
+        :s==="soon"&&!has?`<button class="la-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票 ${fmt(TOUR_TIX)}</button>`:"");
+    let top="", tag="", ft="", off=false, stamp="";
+    if(s==="off"){ off=true; tag="Cancelled"; ft=`<span>取消</span>`; }
+    else if(artist){ if(s==="done"){ top=tk+pol; tag="Completed"; stamp=`<div class="la-stamp">${esc(laEN(st.city)).slice(0,9)}<br>${laMon(ts)}<br>DONE</div>`; ft=`<span>+${fmt(TOUR_STOP_PTS)}</span><span>${laDay(ts)}</span>`; }
+      else { top=wait(s==="live"?"On stage now":"Next stop",esc(ven),`— ${laDay(ts)} —`); tag=s==="live"?"● Live":"Upcoming"; ft=st.msg?`<span>「${esc(st.msg).slice(0,14)}」</span>`:`<span>${evWhen(ts)}</span>`; } }
+    else if(went(st)){ top=tk+pol; tag="Attended"; stamp=`<div class="la-stamp">${esc(laEN(st.city)).slice(0,9)}<br>${laMon(stp[st.id])}<br>ENTRY</div>`; ft=`<span>${me?fmt(me.swings||0)+" CHEERS":"ENTERED"}</span><span>${me&&me.score?fmt(me.score)+" PTS":laDay(stp[st.id])}</span>`; }
+    else if(s==="done"){ off=true; tag="Missed"; ft=`<span>沒去</span>`; }
+    else if(has){ top=tk+pol; tag=s==="live"?"● Live now":"Ticketed"; ft=`<span>${s==="live"?"現在進場":evWhen(ts)}</span>`; }
+    else { top=wait(s==="live"?"On stage now":"Tickets open",esc(ven),`— ${laDay(ts)} —`); tag=s==="live"?"● Live now":"Now Booking"; const d=Math.ceil((ts-Date.now())/864e5); ft=`<span>${s==="live"?"進行中":d>0?`還剩 ${d} 天`:"今天"}</span>`; }
+    return `<div class="la-fo ${off?"off":""}">${top}<div class="la-fd" style="--f:${f};--tc:${tc}"><div class="tag">${tag}</div><h3>${esc(title)}</h3><p>${esc(ven)} · ${esc(st.city)}</p>${stamp}<div class="ft">${ft}${btn}</div></div></div>`; };
+  return `<section class="la-b"><div class="la-hd"><div class="la-k">World Tour Archive</div><h2><span>${esc(t.title)}</span>${esc(g.name)} 世巡</h2>
+    <p>${artist?`已完成 ${L.filter(st=>stopState(st)==="done").length} / ${N} 站`:`去過 ${nw} 站・共 ${N} 站`}${!artist?`<button class="la-pass" data-a="tourOpen" data-v="${t.id}">巡演護照 ›</button>`:""}</p></div>
+    ${route}<div class="la-grid">${L.map(fo).join("")}</div></section>`; }

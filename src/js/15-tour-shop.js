@@ -72,8 +72,7 @@ function viewTourFan(id){ const fol=followed(), stamps=myStamps();
   if(!L.length) return coreHead("世巡")+`<main class="page xv tr2">${xvHero({tone:"g",small:"WORLD TOUR",title:"目前沒有世界巡演",meta:"藝人申請、管理員核准後，巡演就會出現在這裡"})}
     ${xvSh("要怎麼參加")}${xvHow([["🎫",`每站買票<br>${fmt(TOUR_TIX)} 積分`],["🗺️","進場就<br>蓋一個章"],["📘","蓋滿五站<br>護照變金色"],["💰","剩下全買<br>打 9 折"]])}</main>`;
   const t=L[0], g=groupOf(t.gid), S2=tourStops(t), d=S2.filter(st=>stopState(st)==="done").length, nS=S2.filter(st=>stamps[st.id]).length;
-  return coreHead("世巡")+`<main class="page xv tr2">${xvHero({tone:"g",tag:trTag(t),small:`${esc(g.name)} WORLD TOUR`,title:`〈${esc(t.title)}〉`,meta:`已完成 ${d} 站・我蓋了 ${nS} 個章`,extra:trDots(t),btns:[["📘 我的巡演護照",`data-a="tourOpen" data-v="${t.id}"`]]})}
-    ${xvSh("各站",`一張 ${fmt(TOUR_TIX)}・剩下全買 9 折`)}${S2.map(st=>trStopRow(t,st)).join("")}
+  return coreHead("世巡")+`<main class="page xv tr2">${laTour(t)}
     ${L.length>1?xvSh("其他巡演",`${L.length-1} 個`)+L.slice(1).map(x=>{ const gg=groupOf(x.gid), LL=tourStops(x), dd=LL.filter(st=>stopState(st)==="done").length; return xvRow({...xvGAv(x.gid),title:`${esc(gg.name)}〈${esc(x.title)}〉`,sub:`${LL.length} 站・${wtDone(x)?"巡演完成":`已完成 ${dd} 站`}`,right:xvChip(trTag(x),wtDone(x)?"":"on"),attrs:`data-a="tourOpen" data-v="${x.id}"`}); }).join(""):""}</main>`; }
 /* 巡演護照：封面 → 蓋章頁 → 地圖；左右滑。全部蓋滿封面變金色 */
 function viewTourPass(id){ const t=tourOf(id); if(!t||t.status!=="approved") return coreHead("世巡")+`<main class="page"><p class="me-none">這個巡演已經取消</p></main>`;
@@ -100,11 +99,9 @@ function viewTourArtist(mid){ const gid=MEMBERS[mid].group, mine=toursShown().fi
   if(act){ const L=tourStops(act), live=L.filter(st=>stopState(st)!=="off"), dn=live.filter(st=>stopState(st)==="done").length, nx=live.find(st=>stopState(st)==="live")||live.find(st=>stopState(st)==="soon"), c=nx&&stopCC(nx);
     const on=nx&&stopState(nx)==="live", dd=c?Math.ceil((c.startTs-Date.now())/864e5):0;
     const btns=on?[["進場",`data-a="${act.demo?"lsDemo":"stOn"}"`]]:nx&&!nx.msg&&!act.demo?[["留一句話給粉絲",`data-a="trSay" data-v="${act.id}" data-s="${nx.id}"`]]:[];
-    top=xvHero({tone:"g",tag:on?"● 進行中":dd>0?`下一站 ${dd} 天後`:"下一站快到了",small:`WORLD TOUR〈${esc(act.title)}〉`,title:nx?`${trFlag(nx.city)} ${esc(nx.city)}站`:esc(act.title),meta:nx?`${c?evWhen(c.startTs):""}${nx.msg?`・「${esc(nx.msg)}」`:""}`:"",extra:trDots(act),btns})
+    top=laTour(act,{artist:true})
       +xvStats([[`${dn}/${live.length}`,"已完成"],[`+${fmt(dn*TOUR_STOP_PTS)}`,"已拿到"],[`+${fmt((live.length-dn)*TOUR_STOP_PTS)}`,"還能拿"]])
-      +xvSh("各站",`一站 +${fmt(TOUR_STOP_PTS)}`)+L.map(st=>{ const s=stopState(st), cc=stopCC(st);
-        return xvRow({av:trFlag(st.city),sq:1,avStyle:"background:var(--s2)",title:esc(st.city),sub:`${evWhen(cc?cc.startTs:st.startTs)}${st.msg?`<br>「${esc(st.msg)}」`:s==="soon"?"<br>還沒留話":""}`,
-          right:s==="done"?xvChip(`+${fmt(TOUR_STOP_PTS)}`,"ok"):s==="live"?xvBtn("進場",`data-a="${act.demo?"lsDemo":"stOn"}"`):s==="off"?xvChip("取消"):st===nx?(!st.msg&&!act.demo?xvBtn("說一句話",`data-a="trSay" data-v="${act.id}" data-s="${st.id}"`):xvChip("下一站","on")):(!st.msg&&!act.demo?xvBtn("說一句話",`data-a="trSay" data-v="${act.id}" data-s="${st.id}"`,"g"):"")}); }).join("")
+      
       +`<div class="trp-map sm">${tourMapHtml(act)}</div>`;
   } else if(!d){ const taken=tourYearTaken(gid,new Date().getFullYear());
     top=xvHero({tone:"g",small:"WORLD TOUR",title:taken?"今年的世巡辦過了":"辦一場世界巡演",meta:taken?"一年一次世巡，明年再來申請吧":`最多 ${TOUR_MAX_STOPS} 站，每一站都會排成一場演唱會`,btns:taken?[]:[["申請世巡",`data-a="trNew"`]]})
@@ -158,7 +155,7 @@ function viewCoreSub(page,id){
   if(page==="vod") return go("fan",null,"core");
   if(page==="gallery") return go("fan",null,"core");
   if(page==="promo") return viewPromo();
-  if(page==="concert") return coreHead("演唱會")+`<main class="page">${ccFanPage()}</main>`;
+  if(page==="concert") return coreHead("演唱會")+`<main class="page">${laFanConcert()}${ccFanPage()}</main>`;
   if(page==="fsl") return coreHead("簽售")+`<main class="page">${fsFanCards()}</main>`;
   if(page==="cards") return viewCards();
   if(page==="survival") return svArtAcct()?coreHead("選秀")+`<main class="page"><p class="me-none">你的選秀在藝人端的 FOC 裡</p></main>`:viewSurvival(id);
