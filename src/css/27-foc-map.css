@@ -67,3 +67,7 @@ html.fm-sub:not([data-theme="dark"]) main.page button.chip:not(.on),html.fm-sub:
 html.fm-sub:not([data-theme="dark"]) main.page .seg2-ind{background:rgba(255,255,255,.9)!important}
 html.fm-sub:not([data-theme="dark"]) main.page .aw-hero{background:rgba(30,24,36,.62)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}
 html.fm-on body{position:fixed;left:0;right:0;top:0;bottom:0;width:100%}
+/* 聖誕版地圖 */
+.fm .fm-in.xm{background-image:url(co/map/seoul-xmas.webp),var(--tn,none)}
+html:not([data-theme="dark"]) .fm .fm-in.xm{background-image:url(co/map/seoul-xmas-day.webp),var(--td,none)}
+#fmBg.xm{background-image:url(co/map/seoul-xmas.webp)}html:not([data-theme="dark"]) #fmBg.xm{background-image:url(co/map/seoul-xmas-day.webp)}
