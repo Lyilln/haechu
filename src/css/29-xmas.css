@@ -62,4 +62,5 @@ html:not([data-theme="dark"]) .xm-tree{background-image:url(co/xmas/tree-day.web
 .xm-d.tear{-webkit-animation:xmTear .42s ease-in forwards;animation:xmTear .42s ease-in forwards}
 @-webkit-keyframes xmTear{35%{-webkit-transform:scale(.88)}100%{-webkit-transform:scale(1.12);opacity:0}}@keyframes xmTear{35%{transform:scale(.88)}100%{transform:scale(1.12);opacity:0}}
 .xm-d.op.gd{background:linear-gradient(160deg,#f7dc9a,#b88a35);border:1px solid var(--gold);box-shadow:0 0 18px rgba(226,189,115,.6)}.xm-d.op.gd span,.xm-d.op.gd span small,.xm-d.op.gd em{color:#4a3410}
+.xm-d.op.em{opacity:.55}.xm-d.op.em span{color:#f3ece2;font-weight:400}
 .xm-tip{font:12px var(--cj);opacity:.6;text-align:center;margin-top:14px}

@@ -4,13 +4,14 @@
    ・TIE 一個月全站只有 3 張（XM_TIE，大家共用，用 mkEdit 搶）
    ========================================================= */
 const XM_TIE="daisuki_xmas_tie", XM_Y=2026;
-const XM_ADV=[0,50,"tv",80,100,120,"tv",100,150,"tv",120,100,150,"tv",120,150,"tv",120,150,200,"tv",150,200,"tv",300,"gold"];   /* 戳戳樂裡的 25 格（每個人位置不一樣） */
+const XM_ADV=[0,"x",50,"tv",80,"x",100,120,"tv","x",100,150,"tv","x",120,150,"tv",200,"x",150,"tv",200,"x",300,"tv","gold"];   /* 戳戳樂裡的 25 格（每個人位置不一樣，"x" 是空的） */
+const XM_LEG=[0,50,"tv",80,100,120,"tv",100,150,"tv",120];   /* 舊版降臨曆 1～10 號 */   /* 戳戳樂裡的 25 格（每個人位置不一樣） */
 const xmOn=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11&&d.getDate()<=31; };
 const xmToday=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11?Math.min(25,d.getDate()):d.getFullYear()>XM_Y?25:0; };
 const xmData=()=>S.get(K.xmas,{})||{};
 const xmPut=o=>S.set(K.xmas,o);
 const XM_ORN=[[830,630,"r"],[572,735,"g"],[963,948,"s"],[443,1118,"r"],[752,1215,"g"],[1057,1360,"r"],[350,1465,"s"],[725,1645,"s"],[1135,1720,"g"],[322,1840,"r"],[645,2045,"g"],[1105,2065,"s"]];
-const xmPrize=k=>k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:RW_T[k]?[RW_T[k][0],""]:["+"+k,"積分"];
+const xmPrize=k=>k==="x"?["空的",""]:k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:RW_T[k]?[RW_T[k][0],""]:["+"+k,"積分"];
 function xmGive(k,why){ if(RW_T[k]){ rwGive(k,{why}); return; } if(k==="tv"){ const L=tvAll(), id="tv_xm"+Date.now()+Math.random().toString(36).slice(2,6); L.push({id,from:why,days:TV_DAYS,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return; }
   if(k==="gold") return; const n=+k; if(n>0){ S.set(K.points,points()+n); try{ const lg=S.get(K.earnLog,[])||[]; lg.push({k:"xmas",n,why,ts:Date.now()}); S.set(K.earnLog,lg.slice(-600)); }catch(e){} } }
 /* 聖誕小卡：抽到的那位藝人（從追蹤的團裡挑） */
@@ -33,17 +34,17 @@ const xmTieLeft=()=>Math.max(0,3-((S.get(XM_TIE,[])||[]).length));
 /* ---------- 畫面 ---------- */
 /* 降臨曆戳戳樂：外觀跟降臨曆一樣（12/1～12/25 一天一格，沒開的可以補開），但每個人每格裡的東西不一樣（洗牌），戳下去紙破掉 */
 const xmBoard=()=>{ const me=String(myEmail()||"x"), A=xmData().adv||{}, L=XM_ADV.slice(1).map((k,i)=>({k,o:strHash(me+":xm:"+i)})).sort((a,b)=>a.o-b.o).map(x=>x.k);
-  const B=[0,...L]; Object.keys(A).forEach(d=>{ if(typeof A[d]==="number"){ const j=B.indexOf(XM_ADV[d],1); if(j>0&&j!==+d){ const t=B[d]; B[d]=B[j]; B[j]=t; } } });   /* 舊版已經開過的格子維持當時拿到的 */
-  const g=B.indexOf("gold"); if(g>0&&typeof A[g]==="number"&&XM_ADV[g]!=="gold"){ B[g]=B[25]; B[25]="gold"; } return B; };
+  const B=[0,...L]; Object.keys(A).forEach(d=>{ if(typeof A[d]==="number"){ const j=B.indexOf(XM_LEG[d],1); if(j>0&&j!==+d){ const t=B[d]; B[d]=B[j]; B[j]=t; } } });   /* 舊版已經開過的格子維持當時拿到的 */
+  const g=B.indexOf("gold"); if(g>0&&typeof A[g]==="number"&&XM_LEG[g]!=="gold"){ B[g]=B[25]; B[25]="gold"; } return B; };
 function xmOpen(days){ const o=xmData(), A=o.adv=o.adv||{}, B=xmBoard(), got=[];
   days.forEach(d=>{ if(A[d]||d>xmToday()) return; const k=B[d]; A[d]={k,ts:Date.now()}; xmGive(k,`聖誕戳戳樂 12/${d}`); if(k==="gold") o.ticket=(o.ticket||0)+1; got.push(k); });
   xmPut(o); return got; }
 const xmPokes=o=>{ o=o||xmData(); const A=o.adv||{}; let n=0; for(let d=1;d<=xmToday();d++) if(!A[d]) n++; return n; };
-const xmGot=(A,d)=>{ const v=A[d]; return v&&typeof v==="object"?v.k:XM_ADV[d]; };
+const xmGot=(A,d)=>{ const v=A[d]; return v&&typeof v==="object"?v.k:XM_LEG[d]; };
 function viewXmas(id){ if(id==="draw") return coreHead("聖誕樹抽獎")+xmDrawHtml();
   const o=xmData(), A=o.adv||{}, T=xmToday(), miss=[]; for(let d=1;d<T;d++) if(!A[d]) miss.push(d);
   const cell=d=>{ const op=!!A[d], k=op?xmGot(A,d):"", [a,b]=op?xmPrize(k):["",""], tod=d===T&&!op, fu=d>T;
-    return `<button class="xm-d ${op?"op":""} ${op&&k==="gold"?"gd":""} ${tod?"tod":""} ${fu?"fu":""} ${d===25?"big":""} ${!op&&d<T?"miss":""}" ${!op&&!fu?`data-a="xmOpen" data-v="${d}"`:""}>${op?`<em>${d}</em><span>${a}<small>${b}</small></span>`:`<b>${d}</b><small>${d===25?"XMAS":"DEC"}</small>`}</button>`; };
+    return `<button class="xm-d ${op?"op":""} ${op&&k==="gold"?"gd":""} ${op&&k==="x"?"em":""} ${tod?"tod":""} ${fu?"fu":""} ${d===25?"big":""} ${!op&&d<T?"miss":""}" ${!op&&!fu?`data-a="xmOpen" data-v="${d}"`:""}>${op?`<em>${d}</em><span>${a}<small>${b}</small></span>`:`<b>${d}</b><small>${d===25?"XMAS":"DEC"}</small>`}</button>`; };
   return coreHead("聖誕戳戳樂")+`<main class="page xm"><div class="xm-hd"><div class="xm-k">Advent Poke · ${XM_Y}</div><h1>聖誕戳戳樂</h1><p>每天戳一格・每個人格子裡的東西都不一樣・已戳 ${Object.keys(A).length} / 25</p></div>
     ${miss.length?`<button class="xm-back" data-a="xmOpen" data-v="${miss.join(",")}">前面還有 ${miss.length} 格沒戳・一次補戳 ›</button>`:""}
     <div class="xm-grid">${Array.from({length:25},(_,i)=>cell(i+1)).join("")}</div>
@@ -58,9 +59,9 @@ function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();
   if(t.dataset.a==="xmOpen"){ const ds=t.dataset.v.split(",").map(Number), one=ds.length===1; if(one) t.classList.add("tear"); else document.querySelectorAll(".xm-d.miss").forEach(c=>c.classList.add("tear"));
     const g=xmOpen(ds); if(!g.length){ render(); return; }
-    setTimeout(()=>{ render(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold");
-      toast(`戳開 ${g.length} 格：${[sum?`+${fmt(sum)} 積分`:"",tv?`TIE 7 天券 ×${tv}`:"",gold?"金色抽獎券！12/25 到聖誕樹抽大獎":""].filter(Boolean).join("・")}`);
-      try{ const r=t.getBoundingClientRect(); confetti(one?r.left+r.width/2:innerWidth/2,one?r.top+r.height/2:innerHeight*.4,gold?{cols:["#e2bd73","#fff3c8","#b8283f"]}:{}); }catch(x){} },420); return; }
+    setTimeout(()=>{ render(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold"), em=g.filter(k=>k==="x").length;
+      toast(`戳開 ${g.length} 格：${[sum?`+${fmt(sum)} 積分`:"",tv?`TIE 7 天券 ×${tv}`:"",gold?"金色抽獎券！12/25 到聖誕樹抽大獎":"",em&&g.length>1?`空格 ×${em}`:""].filter(Boolean).join("・")||"這格是空的，明天再來"}`);
+      try{ const r=t.getBoundingClientRect(); if(!(one&&g[0]==="x")) confetti(one?r.left+r.width/2:innerWidth/2,one?r.top+r.height/2:innerHeight*.4,gold?{cols:["#e2bd73","#fff3c8","#b8283f"]}:{}); }catch(x){} },420); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r&&r.pz!=="none") try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);
 /* ---------- 找聖誕老人：聖誕期間地圖上每 6 小時換一個地方躲；找到就拿小禮物（每個時段一次） ---------- */
