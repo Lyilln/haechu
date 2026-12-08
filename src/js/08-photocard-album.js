@@ -64,7 +64,7 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
 function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-f-lab">拿到一位時想對粉絲說的話 <em>選填</em></span><textarea id="prX_spk" class="a-nick-in dbx-ta" rows="4" maxlength="120" placeholder="例：謝謝一直陪在我們身邊的你們，這個一位是大家一起拿到的💜">${v}</textarea><p class="dbx-d">這首歌拿到一位時，會在一位發表的「得獎感言」出現。之後回歸可以再寫新的。</p>`; }
 function dbWorkF(f,songId,songLab){ const pr=prOf(f), X=k=>esc(pr[k]||""), sv=songId==="cbTitle"?(f.title||""):(f.song||""), rc=relCfg(f.rtype);
   return `${rc.alb?`<span class="fs-f-lab">專輯名稱 <em>選填</em></span><input id="prX_album" class="a-nick-in" maxlength="40" placeholder="例：The 1st Mini Album『Sequence 01』" value="${X("album")}">`:""}
-    <span class="fs-f-lab">專輯封面 <em>選填</em></span><div class="db-up4 one">${prImgSlot(pr.covP||pr.cov,'data-k="cov"',"")}</div><p class="dbx-d">會用在打歌排行、SNS 加入音樂、出道／回歸當天的官方貼文和 MEET 相簿。</p>
+    <span class="fs-f-lab">專輯版本・封面 <em>選填</em></span>${(()=>{ const AV=pr.av&&pr.av.length?pr.av:[{n:""}]; return AV.map((x,i)=>`<div class="db-av"><div class="db-up4 one">${i===0?prImgSlot(pr.covP||pr.cov,'data-k="cov"',""):prImgSlot(x.covP||x.cov,`data-k="avc" data-i="${i}"`,"")}</div><div class="db-avr"><input id="prAv${i}" class="a-nick-in" maxlength="24" placeholder="${i===0?"版本名稱，例：Photobook Ver.（只有一個版本可以不填）":"版本名稱，例：Digipack Ver."}" value="${esc(x.n||"")}">${i?`<button class="t-pill" data-a="prAvDel" data-i="${i}">刪除</button>`:""}</div></div>`).join(""); })()}<button class="t-pill" data-a="prAvAdd">＋ 加一個版本</button><p class="dbx-d">每個版本一個名字、一張封面，名字你們自己取。SHOP 會照版本分開賣；只有一個版本的話，SHOP 只寫專輯名稱。第一個版本的封面也會用在打歌排行、SNS 加入音樂、出道／回歸當天的官方貼文和 MEET 相簿。</p>
     <span class="fs-f-lab">小卡 <em>選填</em></span>${dbPcList(f).map(([k,lab])=>{ const kk=j=>j?k+"#"+(j+1):k, U=(o,j)=>((pr[o+"P"]||{})[kk(j)])||((pr[o]||{})[kk(j)]), J=[...Array(PC_MAX).keys()];
       return `<p class="db-pcn">${esc(lab)}</p><div class="db-up4 db-pcs">${J.map(j=>prImgSlot(U("pc",j),`data-k="pc" data-m="${esc(kk(j))}"`,`正面 ${j+1}`)).join("")}${J.map(j=>prImgSlot(U("pcbs",j)||(!U("pc",j)?"":pr.pcbP||pr.pcb),`data-k="pcbs" data-m="${esc(kk(j))}"`,`卡背 ${j+1}`)).join("")}</div>`; }).join("")}<p class="dbx-d">每位成員最多 ${PC_MAX} 張，每張的正面、卡背分開放。放越多張，粉絲拆專輯越不會一直抽到同一張。核准後會自動做成專輯、放進隨機小卡；之後還可以在「專輯・小卡」加更多張。</p>
     <span class="fs-f-lab">公放卡 <em>正面必放</em></span>${dbPcList(f).map(([k,lab])=>`${dbPcList(f).length>1?`<p class="db-pcn">${esc(lab)}</p>`:""}<div class="db-mcg">${SHOWS.map(sh=>{ const kk=k+"|"+sh.id, U=o=>((pr[o+"P"]||{})[kk])||((pr[o]||{})[kk]); return `<div class="db-mcs"><small>${esc(sh.name)}</small><div>${prImgSlot(U("mcf"),`data-k="mcf" data-m="${esc(kk)}"`,"正面")}${prImgSlot(U("mcb"),`data-k="mcb" data-m="${esc(kk)}"`,"卡背")}</div></div>`; }).join("")}</div>`).join("")}<p class="dbx-d">打歌節目投票送粉絲的卡（5.5 × 8.5 公分），五個打歌節目各一款，每位成員都要放。卡背可以不放，沒放就用預設卡背。</p>
@@ -423,14 +423,17 @@ const saveAlbum=a=>{ const L=S.get(K.albums2,[]), i=L.findIndex(x=>x.id===a.id);
 const PC_MAX=4;
 function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
   const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:1500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:4500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
-  const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:[v],ex:[],...(src?{rel:src.id}:{})};
+  /* 12/8 表格裡的「專輯版本」：每個版本自己取名、自己的封面；沒取名的照 A、B、C 排，只有一個版本時 SHOP 不寫版本名 */
+  const AV=((src&&src.pr&&src.pr.av)||[]).filter((x,i)=>i===0||String(x.n||"").trim()||x.cov), VS=(AV.length?AV:[{}]).map((x,i)=>{ const n=String(x.n||"").trim(); const o=i?JSON.parse(JSON.stringify(v)):v; return Object.assign(o,{id:i?uid("v"):v.id,name:n||(dg?"Platform Ver.":`${String.fromCharCode(65+i)} Ver.`),...(n?{}:{auto:1}),...(x.cov?{_cov:x.cov}:{})}); });
+  const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:VS,ex:[],...(src?{rel:src.id}:{})};
   try{ const pr=(src&&src.pr)||{}, M={...(S.get(ALBU,{})||{})}, put=(k,u)=>{ if(!u||/^blob:/.test(u)) return; M[k]=u; PCI[k]=u; };
-    put(`vc|${a.id}|${v.id}`,pr.cov);
+    put(`vc|${a.id}|${v.id}`,pr.cov); a.vers.forEach(x=>{ if(x._cov){ put(`vc|${a.id}|${x.id}`,x._cov); } delete x._cov; });
     const pcs=pr.pc||{}, ms=groupArtists(gid), me=(session()||{}).member, nm=s=>String(s||"").trim().toLowerCase(), meMid=src&&src.k==="db"?((getDebut().find(d=>d.id===src.id)||{}).mid):null;
     Object.keys(pcs).forEach(k0=>{ const u=pcs[k0], k=k0.split("#")[0]; if(!u||/^blob:/.test(u)) return; let mid=MEMBERS[k]?k:k==="me"?(meMid&&ms.includes(meMid)?meMid:ms.includes(me)?me:ms[0]||null):null;
       if(!mid&&/^m\d+$/.test(k)){ const lab=(((src.mems||[])[+k.slice(1)])||{}).name; mid=ms.find(x=>nm(stageNm(x))===nm(lab)||nm((MEMBERS[x]||{}).name)===nm(lab))||null; }
       const pid=uid("p"); v.inc[0].pool.push({id:pid,mid,sp:false}); put(`ph|${a.id}|${pid}|f`,u); put(`ph|${a.id}|${pid}|b`,(pr.pcbs||{})[k0]||pr.pcb); });
     S.set(ALBU,M); }catch(e){}
+  a.vers.slice(1).forEach(x=>{ x.inc=v.inc.map(it=>({...it,id:uid("i"),pool:(it.pool||[]).map(q=>({...q}))})); });   /* 每個版本放同一批小卡 */
   return a; }
 /* 管理員端每分鐘：核准的出道／回歸還沒有專輯 → 自動建好（同一筆申請只會有一張，id 固定） */
 /* 12/2 申請表上傳的公放卡：放進這個團五個打歌節目的公放卡（那一格已經有卡就不蓋） */
