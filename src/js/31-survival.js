@@ -208,7 +208,7 @@ function svAdvance0(force){ if(!svReal()) return; const s={...svReal()}; const n
 
 /* ---------- 粉絲：排名發表（每一次發表，第一次打開 App 時跳出來）
    照 PRODUCE 的發表：從後面的名次一位一位叫上台 → 1位候補 → 3位、2位、1位（C位，永遠在三角形最上面）→ 最後一席候補 → 最後一席 ---------- */
-function svRevealCheck(){ try{ const s=svReal(); if(!s||!s.ann||!svOpen()) return; const seen=S.get(acK("daisuki_sv_seen"),{})||{}; const st=["final","r2","r1"].find(k=>s.ann[k]&&!seen[s.id+k]); if(!st||layer.innerHTML) return;
+function svRevealCheck(){ try{ if(!session()||!myEmail()||/auth|login/.test(String(location.hash))) return;   /* 12/8 修：登出後沒有帳號，「看過了」的紀錄讀不到，排名發表會在登入畫面跳出來 */ const s=svReal(); if(!s||!s.ann||!svOpen()) return; const seen=S.get(acK("daisuki_sv_seen"),{})||{}; const st=["final","r2","r1"].find(k=>s.ann[k]&&!seen[s.id+k]); if(!st||layer.innerHTML) return;
   seen[s.id+st]=Date.now(); S.set(acK("daisuki_sv_seen"),seen); svRevIntro(st); }catch(e){} }
 const svMine=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDV||{}):(S.get(acK("daisuki_sv_my"),{})||{}); };
 /* 三角形：1、2、3…一排比一排多；最後一排太少就併到上一排（7 位＝1・2・4） */
@@ -485,7 +485,7 @@ const svFcOut=()=>{ const c=layer.querySelector(".svx-fc"); if(!c) return; const
 function svAutoSh(s){
   try{ const shk=(svRehOn()?"reh":"")+s.id+(s.airN||"")+s.ph+((svMsNow(s)||{}).k||""); if(ui.svShK!==shk){ ui.svShK=shk; ui.svShIn=0; }   /* 換輪、換任務（示範切換也是）就重新開播 */
     const seenK=acK("daisuki_sv_shseen"), seen=S.get(seenK,{})||{}; let lsn={}; try{ lsn=JSON.parse(localStorage.getItem("hc_sv_shseen")||"{}")||{}; }catch(e){} if(!s.demo&&(seen[shk]||lsn[shk]||!svCloudOk())) ui.svShIn=1;   /* 12/2 雲端還沒讀到（不知道看過沒）就不自動播，這支手機也記一份 */   /* 11/24 一集每個人只會自動播一次（示範才可以一直重看） */
-    if(!ui.svShIn){ ui.svShIn=1; if(!s.demo){ seen[shk]=Date.now(); S.set(seenK,seen); try{ lsn[shk]=Date.now(); localStorage.setItem("hc_sv_shseen",JSON.stringify(lsn)); }catch(e){} } setTimeout(()=>{ if(!ui.svSh&&!layer.innerHTML){ svSh(); } const mn=document.querySelector("main.svpend"); if(mn) mn.classList.remove("svpend"); },0); } }catch(e){}   /* 11/24 粉絲一進選秀＝節目開播，直接全螢幕播（按返回才回到頁面）；練習生照舊每個任務播一次 */
+    if(!ui.svShIn){ ui.svShIn=1; if(!s.demo){ seen[shk]=Date.now(); S.set(seenK,seen); try{ lsn[shk]=Date.now(); localStorage.setItem("hc_sv_shseen",JSON.stringify(lsn)); }catch(e){} } setTimeout(()=>{ if(!session()||!/survival/.test(String(location.hash))) return; if(!ui.svSh&&!layer.innerHTML){ svSh(); } const mn=document.querySelector("main.svpend"); if(mn) mn.classList.remove("svpend"); },0); } }catch(e){}   /* 11/24 粉絲一進選秀＝節目開播，直接全螢幕播（按返回才回到頁面）；練習生照舊每個任務播一次 */
 }
 function svOnAir(s,hd){ if(route().role==="artist") return hd; const m=svMsNow(s), ph=s.reair1&&s.ph==="recruit"&&!s.demo?"即將開播":SV_PH[s.ph]||"", nx=SV_ANN[s.ph];
   return `<header class="top core-top svair ${svTheme()}"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="svair-t"><b>PRODUCE DAY</b><span>${esc(m?m.t:ph)}</span></div><button class="icon-btn" data-a="pgInfo" data-v="survival" aria-label="玩法說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div>
