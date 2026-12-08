@@ -417,3 +417,9 @@ html[data-theme] body .cm-rep{display:block;margin:4px 0 0;padding:0}
 .apc-holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 18%,rgba(255,92,200,.38) 32%,rgba(92,214,255,.38) 44%,rgba(255,240,120,.34) 56%,rgba(160,120,255,.36) 68%,transparent 82%) 0 0/260% 260%;mix-blend-mode:color-dodge;animation:apcHolo 3.6s linear infinite}
 @keyframes apcHolo{from{background-position:0% 0%}to{background-position:-260% -260%}}
 @media (prefers-reduced-motion:reduce){.apc-holo{animation:none;background-position:30% 30%}}
+/* 12/8 修：拆專輯翻小卡時卡片外面多一圈黑框（按鈕本身的底色和內距）；翻面前先把卡面準備好，翻的時候不會卡一下 */
+.ab-card{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.ab-ci{will-change:transform;-webkit-transform:translateZ(0);transform:translateZ(0)}
+.ab-card.on .ab-ci{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.ab-cbk,.ab-cfr{overflow:hidden}
+.itb.img{padding:0}   /* 12/8 修：卡背有上傳圖片時，不要留文字版的內距（外面一圈黑框） */
