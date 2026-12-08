@@ -296,3 +296,4 @@ html[data-theme="dark"] .fg-blob{opacity:.35}
 .apf-pill{margin-top:14px;padding:4px 14px;border:1px solid rgba(255,255,255,.55);border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 
 :is(.t-msgs,.t-page) .t-tr,html[data-theme] :is(.t-msgs,.t-page) .t-tr{color:var(--trc,#8B5CF6)!important}   /* 翻譯文字跟藝人設定的顏色走（照 Bubble） */
+.ws-sl b{font-family:"Playfair Display","Songti TC","Noto Serif CJK TC",serif!important;font-size:21px!important;font-weight:600!important;line-height:1.3!important;letter-spacing:0!important}   /* 12/8 SHOP 輪播標題：小一點、換成襯線字 */
