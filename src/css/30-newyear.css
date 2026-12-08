@@ -1,0 +1,15 @@
+/* 12/8 跨年倒數＋煙火 */
+.ny{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99990;background:radial-gradient(120% 80% at 50% 100%,rgba(40,24,64,.9),rgba(8,6,14,.96) 70%);color:#fff;-webkit-animation:nyIn .6s ease-out;animation:nyIn .6s ease-out}
+@-webkit-keyframes nyIn{from{opacity:0}}@keyframes nyIn{from{opacity:0}}
+.ny canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.ny-c,.ny-h{position:absolute;left:0;right:0;top:38%;text-align:center;-webkit-transform:translateY(-50%);transform:translateY(-50%);pointer-events:none;transition:opacity .8s,-webkit-transform .8s;transition:opacity .8s,transform .8s}
+.ny small{display:block;font:500 10px 'SF Mono','DejaVu Sans Mono',monospace;letter-spacing:.42em;color:#e2bd73}
+.ny-n{display:block;font:200 64px 'Didot','Bodoni 72','Crimson Text',Georgia,serif;letter-spacing:.04em;margin:14px 0 8px;text-shadow:0 0 30px rgba(226,189,115,.5)}
+.ny-n.big{font-size:150px;line-height:1}.ny-n.pop{-webkit-animation:nyPop .9s ease-out;animation:nyPop .9s ease-out}
+@-webkit-keyframes nyPop{0%{-webkit-transform:scale(1.35);opacity:.2}30%{opacity:1}100%{-webkit-transform:scale(1)}}@keyframes nyPop{0%{transform:scale(1.35);opacity:.2}30%{opacity:1}100%{transform:scale(1)}}
+.ny p{font:300 14px 'Noto Serif CJK TC','Songti TC',serif;letter-spacing:.3em;opacity:.75}
+.ny.on{background:linear-gradient(rgba(6,4,12,.55),rgba(10,6,20,.35))}.ny.on .ny-c{opacity:0;-webkit-transform:translateY(-50%) scale(1.4);transform:translateY(-50%) scale(1.4)}
+.ny-h{opacity:0;top:24%}.ny.hny .ny-h{opacity:1}
+.ny-h b{display:block;font:200 88px 'Didot','Bodoni 72','Crimson Text',Georgia,serif;letter-spacing:.06em;margin:8px 0 6px;background:linear-gradient(180deg,#fff8e6,#e2bd73 60%,#b88a35);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-filter:drop-shadow(0 0 18px rgba(226,189,115,.55));filter:drop-shadow(0 0 18px rgba(226,189,115,.55))}
+.ny.end{opacity:0;transition:opacity 2.4s}
+.ny-x{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;line-height:1}
