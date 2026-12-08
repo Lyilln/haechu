@@ -43,6 +43,11 @@ function xmOpen(days){ const o=xmData(), A=o.adv=o.adv||{}, B=xmBoard(), got=[];
   xmPut(o); return got; }
 const xmPokes=o=>{ o=o||xmData(); const A=o.adv||{}; let n=0; for(let d=1;d<=xmToday();d++) if(!A[d]) n++; return n; };
 const xmGot=(A,d)=>{ const v=A[d]; return v&&typeof v==="object"?v.k:XM_LEG[d]; };
+/* 12/8 戳完只換有變的格子（整頁重畫的話，今天那格的光會重新開始、閃一下） */
+function xmPatch(){ try{ const cur=document.querySelector("main.xm"); if(!cur){ render(); return; } const tp=document.createElement("div"); tp.innerHTML=viewXmas(); const nw=tp.querySelector("main.xm"); if(!nw){ render(); return; }
+  const cs=[...cur.querySelectorAll(".xm-grid>.xm-d")], ns=[...nw.querySelectorAll(".xm-grid>.xm-d")]; if(cs.length!==ns.length){ render(); return; }
+  cs.forEach((c,i)=>{ if(c.outerHTML!==ns[i].outerHTML) c.replaceWith(ns[i].cloneNode(true)); });
+  [...cur.children].forEach(c=>{ if(!c.classList.contains("xm-grid")) c.remove(); }); const g=cur.querySelector(".xm-grid"); [...nw.children].forEach(c=>{ if(c.classList.contains("xm-grid")) return; const k=c.cloneNode(true); if([...nw.children].indexOf(c)<[...nw.children].findIndex(x=>x.classList.contains("xm-grid"))) cur.insertBefore(k,g); else cur.appendChild(k); }); }catch(e){ render(); } }
 function viewXmas(id){ if(id==="draw") return coreHead("聖誕樹抽獎")+xmDrawHtml();
   const o=xmData(), A=o.adv||{}, T=xmToday(), miss=[]; for(let d=1;d<T;d++) if(!A[d]) miss.push(d);
   const cell=d=>{ const op=!!A[d], k=op?xmGot(A,d):"", [a,b]=op?xmPrize(k):["",""], tod=d===T&&!op, fu=d>T;
@@ -61,7 +66,7 @@ function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();
   if(t.dataset.a==="xmOpen"){ const ds=t.dataset.v.split(",").map(Number), one=ds.length===1; if(one) t.classList.add("tear"); else document.querySelectorAll(".xm-d.miss").forEach(c=>c.classList.add("tear"));
     const g=xmOpen(ds); if(!g.length){ render(); return; }
-    setTimeout(()=>{ render(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold"), em=g.filter(k=>k==="x").length;
+    setTimeout(()=>{ xmPatch(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold"), em=g.filter(k=>k==="x").length;
       const got=g.filter(k=>k!=="x"); toast(one?(g[0]==="x"?"這格是空的，明天再來":g[0]==="gold"?"金色抽獎券！12/25 到聖誕樹抽大獎":`${xmPrize(g[0]).join(" ")}・收進 ME 的「獎品」`):`戳開 ${g.length} 格・拿到 ${got.length} 樣${gold?"・含金色抽獎券！":""}・在 ME 的「獎品」`);
       try{ const r=t.getBoundingClientRect(); if(!(one&&g[0]==="x")) confetti(one?r.left+r.width/2:innerWidth/2,one?r.top+r.height/2:innerHeight*.4,gold?{cols:["#e2bd73","#fff3c8","#b8283f"]}:{}); }catch(x){} },420); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);

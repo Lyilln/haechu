@@ -210,9 +210,9 @@ function passStatus(mid){
 }
 /* ===== SHOP（仿 Weverse Shop）：橫幅 → My Artist → 每團一區 → 團的商店 → 商品頁 ===== */
 function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], mn=Math.min(...MS_PLANS.map(p=>p.pts));
-  /* 12/8 藝人沒上傳的東西不上架：Membership 要有會員卡、官方應援棒要有設計圖；限定周邊組沒有上傳的地方，先不上架（管理員看得到） */
+  /* 12/8 藝人沒上傳的東西不上架：官方應援棒要有設計圖；限定周邊組沒有上傳的地方，先不上架（管理員看得到） */
   const adm=isAdminAcct(), stk=(getSticks()||{})[gid]||{}, hasStick=!!(stk.cut||stk.front||stk.photo), hasMs=!!PCI["msc|"+gid];
-  if(adm||hasMs) L.push({id:"ms:"+gid,kind:"ms",gid,cat:"ms",ic:"💎",name:`${g.name} Membership`,pts:mn,from:true,own:isMember(gid),
+  L.push({id:"ms:"+gid,kind:"ms",gid,cat:"ms",ic:"💎",name:`${g.name} Membership`,pts:mn,from:true,own:isMember(gid),
     det:["加入後，對這個團的所有藝人都有效。","演唱會時直接擁有這一團的官方應援棒。","在藝人那邊會顯示你的會員愛稱，名字也會有流光。","到期後 24 小時內續訂，可以保留會員資歷。"],
     note:["Membership 從購買當天開始計算天數。","同一個團只能有一張 Membership，續訂會接在原本的天數後面。","購買使用的是 App 內的積分，不會另外收費。"]});
   /* 12/7 小卡還沒放的專輯版本先不上架（粉絲買了會開不出東西）；這團的藝人和管理員還是看得到 */
