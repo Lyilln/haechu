@@ -35,7 +35,7 @@ function fmShell(cls,P,todo,bot){
   /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
   const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
-    <div class="fm-map"><div class="fm-in">${P.map(pin).join("")}</div></div>
+    <div class="fm-map"><div class="fm-in" style="--tn:url(${FMAP_TINY.seoul});--td:url(${FMAP_TINY["seoul-day"]})">${P.map(pin).join("")}</div></div>
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     <div class="fm-shw">${sh}</div></main>`; }
@@ -91,3 +91,6 @@ addEventListener("hashchange",()=>setTimeout(fmSubSync,0)); setInterval(fmSubSyn
 /* 地圖頁：手指上下滑不讓整頁跟著動（iPhone 的回彈） */
 document.addEventListener("touchstart",e=>{ const on=document.documentElement.classList.contains("fm-on"); ui._fmT=on&&e.touches[0]?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});   /* 12/8 整頁（含底下的分頁列）都擋：手指滑到底下也不會整頁彈 */
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
+
+/* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
+setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day")+".webp"; }catch(e){} },1800);

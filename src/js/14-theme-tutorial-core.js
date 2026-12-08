@@ -5,10 +5,17 @@
    ========================================================= */
 const themeMode=()=>S.get(K.theme,"system");
 const themeDark=()=>{ const m=themeMode(); return m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches); };
-function applyTheme(){ let fz=null; try{ fz=session()?thForce():null; }catch(e){} const dk=fz==null?themeDark():fz; document.documentElement.setAttribute("data-theme",dk?"dark":"light"); let mt=document.querySelector('meta[name="theme-color"]'); if(!mt){ mt=document.createElement("meta"); mt.name="theme-color"; document.head.appendChild(mt); } mt.content=dk?"#121116":"#FAF9FC"; document.documentElement.style.colorScheme=dk?"dark":"light"; let cs=document.querySelector('meta[name="color-scheme"]'); if(!cs){ cs=document.createElement("meta"); cs.name="color-scheme"; document.head.appendChild(cs); } cs.content=dk?"dark":"light";  try{ thApplyCSS(); }catch(e){} }
-(function buildDarkCSS(){
+function applyTheme(){ setTimeout(()=>{ if(document.documentElement.getAttribute("data-theme")==="dark"&&window.__darkRun) window.__darkRun(); },0); let fz=null; try{ fz=session()?thForce():null; }catch(e){} const dk=fz==null?themeDark():fz; document.documentElement.setAttribute("data-theme",dk?"dark":"light"); let mt=document.querySelector('meta[name="theme-color"]'); if(!mt){ mt=document.createElement("meta"); mt.name="theme-color"; document.head.appendChild(mt); } mt.content=dk?"#121116":"#FAF9FC"; document.documentElement.style.colorScheme=dk?"dark":"light"; let cs=document.querySelector('meta[name="color-scheme"]'); if(!cs){ cs=document.createElement("meta"); cs.name="color-scheme"; document.head.appendChild(cs); } cs.content=dk?"dark":"light";  try{ thApplyCSS(); }catch(e){} }
+/* 12/8 開 App 變慢：深色樣式每次開都要從頭算（iPhone 7 要半秒多）→ 算好存起來，同一版下次直接用；淺色模式就等 App 開好、閒下來再算 */
+(function darkBoot(){ const lk=document.querySelector("link[data-app]"), key="hcDark|"+(lk?lk.getAttribute("href"):"")+"|"+[...document.querySelectorAll("style")].filter(x=>x.id!=="darkCSS").reduce((n,x)=>n+x.textContent.length,0);
+  const put=t=>{ if(document.getElementById("darkCSS")) return; const st=document.createElement("style"); st.id="darkCSS"; st.textContent=t; document.head.appendChild(st); };
+  try{ const c=localStorage.getItem("hcDarkCSS"); if(c&&c.indexOf(key+"\n")===0){ put(c.slice(key.length+1)); return; } }catch(e){}
+  const run=()=>{ if(document.getElementById("darkCSS")) return; const t=buildDarkCSS(); put(t); try{ localStorage.setItem("hcDarkCSS",key+"\n"+t); }catch(e){ try{ localStorage.removeItem("hcDarkCSS"); }catch(_){} } };
+  if(document.documentElement.getAttribute("data-theme")==="dark") run(); else setTimeout(run,2500);
+  window.__darkRun=run; })();
+function buildDarkCSS(){
   // 發布後外面會多包一層（前面多一個小的 <style>），所以要把頁面裡所有的 <style> 都轉，不能只看第一個
-  const sheets=[...document.styleSheets].filter(x=>x.ownerNode&&(x.ownerNode.tagName==="STYLE"||x.ownerNode.tagName==="LINK"&&x.ownerNode.dataset.app!=null)&&x.ownerNode.id!=="darkCSS"); if(!sheets.length) return;
+  const sheets=[...document.styleSheets].filter(x=>x.ownerNode&&(x.ownerNode.tagName==="STYLE"||x.ownerNode.tagName==="LINK"&&x.ownerNode.dataset.app!=null)&&x.ownerNode.id!=="darkCSS"); if(!sheets.length) return "";
   const base=[27,26,33], P=["background-color","background-image","color","border-top-color","border-right-color","border-bottom-color","border-left-color","box-shadow","outline-color","fill","stroke"];
   const lum=(r,g,b)=>(0.2126*r+0.7152*g+0.0722*b)/255;
   // iPhone（Safari）讀樣式時會保留原本寫的 #色碼，不像 Chrome 會轉成 rgb()，所以先統一轉成 rgb() 再處理
@@ -23,11 +30,10 @@ function applyTheme(){ let fz=null; try{ fz=session()?thForce():null; }catch(e){
     if(prop==="box-shadow"){ if(L>.82) return out(255,255,255,a*.12); return m0; }
     return m0; });
   const pre=sel=>sel.split(",").map(x=>{ x=x.trim(); if(/^html\[data-theme/.test(x)) return null; if(x===":root"||x==="html") return 'html[data-theme="dark"]'; if(/^html\b/.test(x)) return x.replace(/^html/,'html[data-theme="dark"]'); return 'html[data-theme="dark"] '+x; }).filter(Boolean).join(",");
-  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.svair|\.svtv|\.svsh/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.trm|\.trp-map|\.svair|\.svtv|\.svsh/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
       if(d.length){ const sel=pre(r.selectorText); if(sel) out.push(`${sel}{${d.join(";")}}`); } } else if(r.type===4&&r.cssRules&&!/print/.test(r.conditionText||"")){ const before=out.length; walk(r.cssRules); if(out.length>before){ const inner=out.splice(before); out.push(`@media ${r.conditionText}{${inner.join("")}}`); } } } };
   sheets.forEach(sh=>{ try{ walk(sh.cssRules); }catch(e){} });
-  const st=document.createElement("style"); st.id="darkCSS"; st.textContent=out.join("\n"); document.head.appendChild(st);
-})();
+  return out.join("\n"); }
 applyTheme(); try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ if(themeMode()==="system") applyTheme(); }); }catch(e){}
 
 const themeLabel=()=>({light:"淺色",dark:"深色",system:"跟隨系統"})[themeMode()];

@@ -69,3 +69,7 @@
 .la-stamp::before{content:"";position:absolute;left:3px;top:3px;right:3px;bottom:3px;border-radius:50%;border:.8px solid var(--tc)}
 .la-fo.off .la-fd{background:transparent;box-shadow:none;border:1px dashed rgba(60,40,20,.3)}.la-fo.off .la-fd::before{background:transparent;border:1px dashed rgba(60,40,20,.3);border-bottom:0}
 .la-fo.off .la-fd h3,.la-fo.off .la-fd p{color:#9b8673}.la-fo.off{height:150px}
+/* 世巡地圖：跟檔案同一套（紙、墨水線、細明體標籤） */
+.trm{background:#efe8de;box-shadow:inset 0 0 0 1px rgba(60,40,20,.12)!important}
+.trm-lab{font:500 12px 'Didot','Bodoni 72','Crimson Text',Georgia,serif!important;letter-spacing:.06em}
+.trp-map{background:#efe8de!important}

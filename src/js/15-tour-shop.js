@@ -33,21 +33,21 @@ function tourPts(gid,{year=null}={}){ let n=0; getTours().filter(t=>t.gid===gid&
   if(wtDone(t)){ const last=stopCC(L[L.length-1]); if(!year||(last&&new Date(last.endTs).getFullYear()==year)) n+=TOUR_DONE_PTS; } }); return n; }
 const tourMD=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}.${pad(d.getDate())}`; };
 /* 手繪感的世界地圖：真實的陸地形狀＋紙張底色、手抖邊、虛線航線、圖釘和印章 */
-function tourMapHtml(t,{stamps={}}={}){ const L=tourStops(t), g=groupOf(t.gid), col=g?gTheme(g.id):"#8843FB", P=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); });
+function tourMapHtml(t,{stamps={}}={}){ const L=tourStops(t), g=groupOf(t.gid), col="#2b2420", P=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); });
   const nx=L.findIndex(st=>stopState(st)!=="done"&&stopState(st)!=="off");
   const route=P.slice(1).map((p,i)=>{ const a=P[i], mx=(a[0]+p[0])/2, my=(a[1]+p[1])/2-Math.min(60,Math.hypot(p[0]-a[0],p[1]-a[1])*.25); return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join("");
   const cx=P.length?P[Math.max(0,nx)][0]:500;   // 地圖先捲到下一站（都辦完就第一站）
   return `<div class="trm" data-cx="${cx.toFixed(0)}"><svg viewBox="0 0 1000 474" role="img" aria-label="${esc(t.title)} 巡演地圖">
     <defs><filter id="trWob" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
-      <pattern id="trWave" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M2 12q5-5 10 0t10 0" fill="none" stroke="#9DCDE6" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></pattern></defs>
-    <rect width="1000" height="474" fill="#CFEAF7"/><rect width="1000" height="474" fill="url(#trWave)"/>
-    <g filter="url(#trWob)"><path d="${TOUR_LAND}" fill="#D9B98E" transform="translate(1.6 2.4)"/><path d="${TOUR_LAND}" fill="#FFF6E6"/></g>
-    ${route?`<path d="${route}" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="7 6" stroke-linecap="round" opacity=".9"/>`:""}
+      <pattern id="trWave" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#b9a58f" stroke-width=".6" opacity=".45"/></pattern></defs>
+    <rect width="1000" height="474" fill="#efe8de"/><rect width="1000" height="474" fill="url(#trWave)"/>
+    <g filter="url(#trWob)"><path d="${TOUR_LAND}" fill="#dccdb8" transform="translate(1.2 1.8)" opacity=".7"/><path d="${TOUR_LAND}" fill="#e8dcc9" stroke="#8a6f58" stroke-width=".7"/></g>
+    ${route?`<path d="${route}" fill="none" stroke="#2b2420" stroke-width="1.4" stroke-dasharray="5 5" stroke-linecap="round" opacity=".9"/>`:""}
     ${L.map((st,i)=>{ const [x,y]=P[i], s=stopState(st), on=i===nx, stp=stamps[st.id];
       return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="trm-pin ${s} ${on?"next":""}">${on?`<circle r="15" fill="${col}" opacity=".25" class="trm-pulse"/>`:""}
         <circle r="8.5" fill="${s==="done"?col:"#fff"}" stroke="${col}" stroke-width="3"/>${s==="done"?`<path d="M-3.6 .2l2.4 2.4 4.6-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<text y="3.6" text-anchor="middle" font-size="10" font-weight="800" fill="${col}">${i+1}</text>`}
-        <text y="-15" text-anchor="middle" class="trm-lab" fill="#5B3A2A" stroke="#FFF6E6" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(st.city)}</text>
-        ${stp?`<g transform="translate(-17 15) rotate(-14)"><circle r="13" fill="none" stroke="#E04F86" stroke-width="2" stroke-dasharray="3 2"/><text y="3.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#E04F86">到此</text></g>`:""}</g>`; }).join("")}
+        <text y="-15" text-anchor="middle" class="trm-lab" fill="#2b2420" stroke="#efe8de" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(st.city)}</text>
+        ${stp?`<g transform="translate(-17 15) rotate(-14)"><circle r="13" fill="none" stroke="#9b3d58" stroke-width="1.6"/><circle r="10.5" fill="none" stroke="#9b3d58" stroke-width=".7"/><text y="3" text-anchor="middle" font-size="7" font-weight="700" letter-spacing=".5" fill="#9b3d58" font-family="ui-monospace,monospace">ENTRY</text></g>`:""}</g>`; }).join("")}
   </svg></div>`; }
 function trmScroll(){ document.querySelectorAll(".trm:not([data-sc])").forEach(m=>{ m.dataset.sc="1"; const sv=m.querySelector("svg"); if(!sv) return; const k=sv.clientWidth/1000; m.scrollLeft=Math.max(0,(+m.dataset.cx||500)*k-m.clientWidth/2); }); }
 /* ---------- 粉絲端（11/12 改版：入口＝大卡＋各站；點進去＝巡演護照） ---------- */
