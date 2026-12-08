@@ -5,6 +5,7 @@
    ========================================================= */
 const FMAP_W=3136, FMAP_H=1344;
 /* 12/8 聖誕版地圖：12/1～12/26 自動換成下雪、聖誕燈的版本 */
+const fmLny=()=>{ const d=new Date(); return window.__lny||d.getFullYear()===2027&&d.getMonth()===1&&d.getDate()<=20; };   /* 農曆新年 2027/2/6，2/1～2/20 元宵 */
 const fmXmas=()=>{ const d=new Date(); return d.getMonth()===11&&d.getDate()<=26; };
 const FM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const focListMode=()=>{ try{ return localStorage.getItem("focList")==="1"; }catch(e){ return false; } };
@@ -37,7 +38,7 @@ function fmShell(cls,P,todo,bot){
   /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
   const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
-    <div class="fm-map"><div class="fm-in ${fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmXmas()?"seoul-xmas-day":"seoul-day"]})">${P.map(pin).join("")}${typeof xmSantaHtml==="function"?xmSantaHtml():""}</div></div>
+    <div class="fm-map"><div class="fm-in ${fmLny()?"ln":fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmLny()?"seoul-lny":fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmLny()?"seoul-lny-day":fmXmas()?"seoul-xmas-day":"seoul-day"]})">${P.map(pin).join("")}${typeof xmSantaHtml==="function"?xmSantaHtml():""}</div></div>
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     <div class="fm-shw">${sh}</div></main>`; }
@@ -87,7 +88,7 @@ function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/cor
   if(!sub){ if(bg) bg.remove(); return; }
   if(!bg){ bg=document.createElement("div"); bg.id="fmBg"; document.body.insertBefore(bg,document.body.firstChild); }
   let xy=["50%","40%"]; try{ const v=(sessionStorage.getItem("fmPin")||"").split(","); if(v.length===2) xy=v; }catch(e){}
-  bg.style.backgroundPosition=xy[0]+" "+xy[1]; bg.classList.toggle("xm",fmXmas()); }
+  bg.style.backgroundPosition=xy[0]+" "+xy[1]; bg.classList.toggle("xm",fmXmas()&&!fmLny()); bg.classList.toggle("ln",fmLny()); }
 addEventListener("hashchange",()=>setTimeout(fmSubSync,0)); setInterval(fmSubSync,700); setTimeout(fmSubSync,0);
 
 /* 地圖頁：手指上下滑不讓整頁跟著動（iPhone 的回彈） */
@@ -95,4 +96,4 @@ document.addEventListener("touchstart",e=>{ const on=document.documentElement.cl
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
 
 /* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
-setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmXmas()?"-xmas":""))+".webp?v=1208b"; }catch(e){} },1800);
+setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmLny()?"-lny":fmXmas()?"-xmas":""))+".webp?v=1208b"; }catch(e){} },1800);

@@ -71,3 +71,6 @@ html.fm-on body{position:fixed;left:0;right:0;top:0;bottom:0;width:100%}
 .fm .fm-in.xm{background-image:url(co/map/seoul-xmas.webp?v=1208b),var(--tn,none)}
 html:not([data-theme="dark"]) .fm .fm-in.xm{background-image:url(co/map/seoul-xmas-day.webp?v=1208b),var(--td,none)}
 #fmBg.xm{background-image:url(co/map/seoul-xmas.webp?v=1208b)}html:not([data-theme="dark"]) #fmBg.xm{background-image:url(co/map/seoul-xmas-day.webp?v=1208b)}
+.fm .fm-in.ln{background-image:url(co/map/seoul-lny.webp?v=1208c),var(--tn,none)}
+html:not([data-theme="dark"]) .fm .fm-in.ln{background-image:url(co/map/seoul-lny-day.webp?v=1208c),var(--td,none)}
+#fmBg.ln{background-image:url(co/map/seoul-lny.webp?v=1208c)}html:not([data-theme="dark"]) #fmBg.ln{background-image:url(co/map/seoul-lny-day.webp?v=1208c)}
