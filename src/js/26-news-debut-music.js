@@ -669,7 +669,7 @@ function tgSheet(){ const T=ui.tg; if(!T) return; const g=groupOf(T.gid), A=grou
     setLayer(`<div class="scrim" data-a="tCloseLayer"><div class="sheet tg-sh" role="dialog" aria-label="購買團體 TIE 券"><div class="grab"></div>
       <div class="buy-h"><div class="av g-ico" style="background:${grad(g.g)}">${gIcoIn(g)}</div><div><h3>${WHISPER_NAME} 券・${esc(g.name)}</h3><p>${A.length} 位成員</p></div></div>
       <span class="tg-lab">幾人券</span><div class="tg-n">${A.map((_,i)=>`<button class="${T.n===i+1?"on":""}" data-a="tgN" data-v="${i+1}">${i+1} 人</button>`).join("")}</div>
-      <span class="tg-lab">天數</span><div class="plans">${PLANS.map(x=>`<button class="plan ${T.plan===x.id?"on":""}" data-a="tgPlan" data-v="${x.id}"><b>${x.name}</b><span>每人 ${fmt(x.pts)} 積分</span></button>`).join("")}</div>
+      <span class="tg-lab">天數</span><div class="plans">${PLANS.map(x=>`<button class="plan ${T.plan===x.id?"on":""}" data-a="tgPlan" data-v="${x.id}"><b>${x.name}</b><span>每人 ${plPriceHtml(x)}</span></button>`).join("")}</div>
       <button class="btn btn-main btn-block" data-a="tgNext">選擇 ${T.n} 位成員</button><p class="buy-pts">目前積分 ${fmt(points())}</p></div></div>`,"buy"); return; }
   const sel=T.sel.filter(id=>A.includes(id)), tot=sel.reduce((n,id)=>n+planPts(id,pl),0), needNick=sel.some(id=>!(S.get(K.tieSet,{})[id]||{}).nickname);
   setLayer(`<div class="scrim" data-a="tCloseLayer"><div class="sheet tg-sh" role="dialog" aria-label="選擇成員"><div class="grab"></div>
