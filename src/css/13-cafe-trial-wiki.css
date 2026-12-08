@@ -441,3 +441,9 @@ main.wk:has(.wk-ed) .wk-side,main.wk:has(.wk-ed) .wk-pillname{display:none!impor
 .wkn-tip{font-size:12px;color:var(--wkm,#888)}
 .wkn-ta{display:block;width:100%;box-sizing:border-box;min-height:60vh;padding:12px;border:1px solid var(--wkb,#ccc);border-radius:8px;font:inherit;font-size:14px;line-height:1.7;-webkit-user-select:text;user-select:text;background:var(--wkbg,#fff);color:var(--wkt)}
 .wkn-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+/* 12/8 選要用在誰的 TIE：名字一行、狀態放下面一行，不會擠成兩三行 */
+.tv-pick button{padding:10px 12px;gap:12px}
+.tv-pick .tv-av{flex:none;width:44px;height:44px}
+.tv-pick .tv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tv-pick .tv-t b{flex:none;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-pick .tv-t small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
