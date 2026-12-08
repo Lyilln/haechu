@@ -534,6 +534,15 @@ async function fairyUploadFile(f){ const th=await videoThumb(f); const dur=th&&t
   if(th&&th.blob){ const tb=await shrinkImg(th.blob,800); pv=URL.createObjectURL(tb); thumb=(HB_ON&&await hbImgUrl(id+"_t.jpg",tb))||""; }
   if(!await hbUpload(id,f)){ toast("影片沒有上傳成功，請再試一次"); return null; } memBlobs[id]=f; return {m:id,v:1,th:thumb,dur,ts:Date.now(),_pv:pv}; }
 function fairySetClips(sid,M){ const F=S.get(FAIRY_KEY,{})||{}, k="clip|"+sid, o={...(F[k]||{})}; Object.keys(M).forEach(m=>{ const r={...M[m]}; delete r._pv; if(!o[m]) o[m]=r; }); F[k]=o; S.set(FAIRY_KEY,F); }
+/* 12/8 修：出道／回歸表格裡的結尾妖精，以前只有「開始打歌那一刻」複製一次到打歌舞台；之後才補放的不會出現。現在打歌期間隨時對一次，缺的補上 */
+function fairyFormSync(){ try{ if(typeof HB_ON!=="undefined"&&HB_ON&&(HB.ver[FAIRY_KEY]==null||HB.ver[K.mshow]==null)) return; const ms=getMShow(), songs=(ms.songs||[]).filter(q=>q&&!q.demo&&q.gid), F=S.get(FAIRY_KEY,{})||{}; let ch=0;
+  const put=(gid,titles,M)=>{ if(!Object.keys(M).length) return; songs.filter(q=>q.gid===gid&&titles.includes(String(q.title||"").trim())).forEach(q=>{ const k="clip|"+q.id, o={...(F[k]||{})}; let c=0; Object.keys(M).forEach(m=>{ if(M[m]&&M[m].m&&!(o[m]&&o[m].m)){ const r={...M[m]}; delete r._pv; o[m]=r; c=1; } }); if(c){ F[k]=o; ch=1; } }); };
+  const T=x=>[x.song||x.title,(x.pr||{}).t2].map(v=>String(v||"").trim()).filter(Boolean);
+  getDebut().filter(x=>x&&x.status==="ok"&&x.gid).forEach(x=>{ const fy=(x.pr||{}).fy||{}, M={}; Object.keys(fy).forEach(k=>{ const mid=MEMBERS[k]?k:k==="me"?((x.mids||{})[x.email]||x.mid):((m=>m&&(x.mids||{})[m.email])((x.mems||[])[+k.slice(1)])); if(mid&&fy[k]&&fy[k].m) M[mid]=fy[k]; }); put(x.gid,T(x),M); });
+  getCbr().forEach(c=>{ const fy=(c.pr||{}).fy||{}, M={}; Object.keys(fy).forEach(k=>{ if(MEMBERS[k]&&fy[k]&&fy[k].m) M[k]=fy[k]; }); put(c.gid,T(c),M); });
+  (S.get(DF_KEY,[])||[]).filter(x=>x&&x.gid).forEach(x=>{ const fy=(x.pr||{}).fy||{}, M={}; Object.keys(fy).forEach(k=>{ if(MEMBERS[k]&&fy[k]&&fy[k].m) M[k]=fy[k]; }); put(x.gid,T(x),M); });
+  if(ch) S.set(FAIRY_KEY,F); }catch(e){} }
+setInterval(fairyFormSync,90e3); setTimeout(fairyFormSync,9e3);
 function fairyPickFile(cb){ const inp=document.createElement("input"); inp.type="file"; inp.accept="video/*"; inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(f) cb(f); }; pickClick(inp); }
 /* 自動結尾妖精畫面：舞台燈光＋藝人照片慢慢推近＋閃光＋節目字卡（沒有片段、還沒揭曉、虛擬歌手都用這個） */
 const FY_C={ts:["#FF8A00","#FF3D6E"],sc:["#FF4FA3","#7B5CFF"],mcd:["#00C2FF","#7A3CFF"],mb:["#FFC83D","#FF4141"],ink:["#3DDC97","#2E7BFF"]};

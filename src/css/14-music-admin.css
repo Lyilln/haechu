@@ -910,3 +910,18 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .svfc-mi{flex:none;width:36px;height:36px;border-radius:50%;background:#FF4F9A;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
 .svfc-form{display:flex;flex-direction:column;gap:6px;margin-top:8px}.svfc-ab{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svfc-ab label{display:flex;flex-direction:column;gap:6px;min-width:0}.svfc-form .btn{margin-top:6px}
 .db2-i p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db2-i p b{font-weight:700;color:var(--ink)}.db2-i p em{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--s2);font-size:11px}.db2-i .db2-m{opacity:.75;font-size:12px}.db2{overflow:hidden}
+
+/* 12/8 發表卡片不要那麼僵：側轉進場、照片慢慢推近、一道光掃過、整張卡輕輕浮動、收掉時飛進金字塔 */
+@-webkit-keyframes fcIn2{0%{-webkit-transform:perspective(900px) rotateY(-28deg) translateX(60px) scale(.86);opacity:0}60%{opacity:1}100%{-webkit-transform:none;opacity:1}}
+@keyframes fcIn2{0%{transform:perspective(900px) rotateY(-28deg) translateX(60px) scale(.86);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@-webkit-keyframes fcFloat{0%,100%{-webkit-transform:translateY(0) rotate(0)}50%{-webkit-transform:translateY(-6px) rotate(-.6deg)}}
+@keyframes fcFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-.6deg)}}
+@-webkit-keyframes fcKen{from{-webkit-transform:scale(1.16) translate(2%,3%)}to{-webkit-transform:scale(1.02) translate(-1%,-1%)}}
+@keyframes fcKen{from{transform:scale(1.16) translate(2%,3%)}to{transform:scale(1.02) translate(-1%,-1%)}}
+@-webkit-keyframes fcGl{0%,30%{-webkit-transform:translateX(-120%) skewX(-18deg)}60%,100%{-webkit-transform:translateX(260%) skewX(-18deg)}}
+@keyframes fcGl{0%,30%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(260%) skewX(-18deg)}}
+.svx-fc .fc-in{-webkit-animation:fcIn2 .75s cubic-bezier(.2,1,.3,1) both,fcFloat 3.6s .8s ease-in-out infinite;animation:fcIn2 .75s cubic-bezier(.2,1,.3,1) both,fcFloat 3.6s .8s ease-in-out infinite}
+.svx-fc .fc-ph img{-webkit-animation:fcKen 5.5s ease-out both;animation:fcKen 5.5s ease-out both}
+.fc-gl{position:absolute;top:0;bottom:0;left:0;width:40%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);-webkit-animation:fcGl 2.4s .5s ease-in-out both;animation:fcGl 2.4s .5s ease-in-out both}
+.svx-fc.fly{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-transition:background .4s;transition:background .4s}
+.svx-fc.fly .fc-sp{opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}

@@ -4,7 +4,7 @@
    ・TIE 一個月全站只有 3 張（XM_TIE，大家共用，用 mkEdit 搶）
    ========================================================= */
 const XM_TIE="daisuki_xmas_tie", XM_Y=2026;
-const XM_ADV=[0,"x",50,"tv",80,"x",100,120,"tv","x",100,150,"tv","x",120,150,"tv",200,"x",150,"tv",200,"x",300,"tv","gold"];   /* 戳戳樂裡的 25 格（每個人位置不一樣，"x" 是空的） */
+const XM_ADV=[0,"x",10,"x",20,"tv","x",10,30,"x",20,"x",50,30,"x",20,"x",80,"x",30,"tv","x",50,"x",100,"gold"];   /* 戳戳樂裡的 25 格（每個人位置不一樣，"x" 是空的） */
 const XM_LEG=[0,50,"tv",80,100,120,"tv",100,150,"tv",120];   /* 舊版降臨曆 1～10 號 */   /* 戳戳樂裡的 25 格（每個人位置不一樣） */
 const xmOn=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11&&d.getDate()<=31; };
 const xmToday=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11?Math.min(25,d.getDate()):d.getFullYear()>XM_Y?25:0; };
@@ -35,7 +35,8 @@ const xmTieLeft=()=>Math.max(0,3-((S.get(XM_TIE,[])||[]).length));
 /* 降臨曆戳戳樂：外觀跟降臨曆一樣（12/1～12/25 一天一格，沒開的可以補開），但每個人每格裡的東西不一樣（洗牌），戳下去紙破掉 */
 const xmBoard=()=>{ const me=String(myEmail()||"x"), A=xmData().adv||{}, L=XM_ADV.slice(1).map((k,i)=>({k,o:strHash(me+":xm:"+i)})).sort((a,b)=>a.o-b.o).map(x=>x.k);
   const B=[0,...L]; Object.keys(A).forEach(d=>{ if(typeof A[d]==="number"){ const j=B.indexOf(XM_LEG[d],1); if(j>0&&j!==+d){ const t=B[d]; B[d]=B[j]; B[j]=t; } } });   /* 舊版已經開過的格子維持當時拿到的 */
-  const g=B.indexOf("gold"); if(g>0&&typeof A[g]==="number"&&XM_LEG[g]!=="gold"){ B[g]=B[25]; B[25]="gold"; } return B; };
+  const g=B.indexOf("gold"), o=xmData(); if(g>0&&A[g]&&xmGot(A,g)!=="gold"&&!o.ticket&&!o.draw){ const fr=[]; for(let d=1;d<=25;d++) if(!A[d]) fr.push(d); if(fr.length){ const d=fr[strHash(me+":xg")%fr.length], t=B[d]; B[d]="gold"; B[g]=t; } }   /* 金色抽獎券一定留在還沒戳的格子 */
+  return B; };
 function xmOpen(days){ const o=xmData(), A=o.adv=o.adv||{}, B=xmBoard(), got=[];
   days.forEach(d=>{ if(A[d]||d>xmToday()) return; const k=B[d]; A[d]={k,ts:Date.now()}; xmGive(k,`聖誕戳戳樂 12/${d}`); if(k==="gold") o.ticket=(o.ticket||0)+1; got.push(k); });
   xmPut(o); return got; }
