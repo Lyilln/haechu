@@ -457,3 +457,5 @@ main.wk:has(.wk-ed) .wk-side,main.wk:has(.wk-ed) .wk-pillname{display:none!impor
 .sgr-ov{position:absolute;inset:0;pointer-events:none}.sgr-ov img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sgr-ov em{position:absolute;font-style:normal;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);font-family:"Playfair Display","Songti TC",serif}
 .sgr-ov .to{left:8%;top:7%;font-size:13px;font-style:italic}.sgr-ov .m{left:8%;right:8%;bottom:12%;font-size:11px;line-height:1.35}.sgr-ov .d{right:8%;bottom:5%;font-size:9px;letter-spacing:.08em;opacity:.85}
+/* 12/8 修：選人的清單在 iPhone 上滑不動（清單裡面又包一層捲動）→ 改成整個視窗一起捲 */
+.tv-pick{max-height:none!important;overflow:visible!important}.t-modal{-webkit-overflow-scrolling:touch;touch-action:pan-y}.tv-pick button{touch-action:pan-y}
