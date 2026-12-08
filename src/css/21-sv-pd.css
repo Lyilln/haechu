@@ -203,3 +203,16 @@ html:not([data-theme="dark"]) .svair-tk span+span:before{color:#d9a5bd}
 .aw-fold>summary{list-style:none;cursor:pointer;font-weight:800;padding:2px 0}.aw-fold>summary::-webkit-details-marker{display:none}.aw-fold>summary:after{content:" ▾";opacity:.6}.aw-fold[open]>summary:after{content:" ▴"}.aw-fold>.aw-card{box-shadow:none;padding:10px 0 0;margin:0;background:none}
 .sv3-gr,.sv3-gr *{font-style:normal!important}
 .aws.svsh .svsh-rv{margin:0 auto 10px;padding:5px 14px;width:max-content;max-width:90%;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--k);border-radius:4px}
+/* 12/8 發表：候補分數揭曉 */
+.svrc{width:min(320px,86vw);margin:6px auto 0;text-align:left}
+.svrc-h{font-size:12px;font-weight:700;letter-spacing:.12em;opacity:.8;margin-bottom:8px;text-align:center}
+.svrc-r{display:grid;grid-template-columns:34px 64px 1fr 58px 30px;align-items:center;gap:8px;padding:7px 8px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.1);-webkit-transition:background .4s,-webkit-transform .4s;transition:background .4s,transform .4s}
+.svrc-r.lead{background:rgba(255,255,255,.2)}
+.svrc-r.up{-webkit-animation:svrcUp .6s ease-out;animation:svrcUp .6s ease-out}
+.svrc-r.win{background:rgba(255,255,255,.95);color:#2a1020;-webkit-transform:scale(1.04);transform:scale(1.04)}
+@-webkit-keyframes svrcUp{0%{-webkit-transform:translateY(34px)}100%{-webkit-transform:none}}@keyframes svrcUp{0%{transform:translateY(34px)}100%{transform:none}}
+.svrc-p{width:34px;height:34px;border-radius:50%;overflow:hidden;display:block;position:relative}.svrc-p img{width:100%;height:100%;object-fit:cover}
+.svrc-r b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svrc-b{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}.svrc-b i{display:block;height:100%;border-radius:4px;background:currentColor;opacity:.85;-webkit-transition:width 1.4s cubic-bezier(.2,.8,.3,1);transition:width 1.4s cubic-bezier(.2,.8,.3,1)}
+.svrc-r em{font-style:normal;font-weight:800;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.svrc-r small{font-size:10px;font-weight:800;text-align:center}.svrc-r.up small{font-size:12px}

@@ -2,7 +2,7 @@
    ・播出期間，每一個交上來的舞台都自動發到 produceday.official
    ・節目片段（1 分鐘 PR、等級評價名場面）也自動擷取發文
    ・SNS 上舞台的瀏覽＋按讚，加起來佔票數的 3% */
-const SV_SNSW=.03, SVPDV="daisuki_sv_pdview";
+const SV_SNSW=.1, SVPDV="daisuki_sv_pdview";
 let svPdBusy=0;
 function svPdPosts(){ if(svPdBusy) return []; svPdBusy=1; try{ const s=svSeason(); if(!s||s.demo||s.ph==="recruit") return []; const all=svAll(), out=[];
     const MS=k=>{ for(const ph in SV_MS) { const m=(SV_MS[ph]||[]).find(x=>x.k===k); if(m) return m.t; } return ""; };

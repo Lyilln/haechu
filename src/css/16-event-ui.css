@@ -603,3 +603,15 @@ html[data-theme="dark"] .fv2-ti,html[data-theme="dark"] .fv2-ti b,html[data-them
 .vsp-t{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:2px}.vsp-t b{font-size:15px;font-weight:900;line-height:1.2}.vsp-t small{font-size:10.5px;opacity:.75;letter-spacing:.04em}
 .vsp em{position:absolute;top:8px;left:8px;font-style:normal;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#E03131}
 @media (prefers-reduced-motion:reduce){.vsx-cap{-webkit-animation:none;animation:none}}
+/* 12/8 Position 評價：三個位置組 */
+.sv6-pn{font-size:12.5px;color:var(--ink-3)}
+.sv6-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+.sv6-pc{border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;background:var(--card,#fff);min-width:0}
+.sv6-ph{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 8px;margin-bottom:6px;border-bottom:2px solid var(--a)}
+.sv6-ph b{font-size:14px;color:var(--a)}.sv6-ph small{font-size:11px;color:var(--ink-3)}
+.sv6-pm{position:relative;display:flex;align-items:center;justify-content:flex-start!important;gap:6px;width:100%;border:0;background:none;padding:5px 2px;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.sv6-pm .sv2-p{position:relative!important;inset:auto!important;margin:0!important;width:28px!important;height:28px!important;border-radius:50%;overflow:hidden;flex:none;display:block}.sv6-pm .sv2-p img{width:100%;height:100%;object-fit:cover}
+.sv6-pm b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sv6-pm i{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--a);border-radius:9px;padding:1px 6px;flex:none}
+.sv6-pm.me b{color:var(--a)}
+.sv6-pe{margin:6px 0;font-size:11.5px;color:var(--ink-3);text-align:center}
