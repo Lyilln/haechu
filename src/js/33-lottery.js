@@ -44,5 +44,5 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   else if(a==="lotRunsOpen"){ e.stopImmediatePropagation(); const r=lotRuns()[0]; if(r) lazy("lot").then(()=>lotRunPop(r)); }
   else if(a==="cpPick"){ e.stopImmediatePropagation(); ui.pCp=t.dataset.v||""; if(ui.prod) openProd(ui.prod); }
   else if(a==="pBuy"&&ui.pCp){ const p=prodBy(t.dataset.v), c=cpLive().find(x=>x.id===ui.pCp); if(!p||!c||!["album","ms","merch"].includes(p.kind)||isSelfGid(p.gid)) return;
-    const cost=cpPrice(p), off=cost-Math.ceil(cost*c.pay), before=points(); S.set(K.points,before+off);
+    const cost=cpPrice(p), off0=cost-Math.ceil(cost*c.pay), off=c.one&&ui.pQty>1?Math.min(off0,Math.round(cost/(ui.pQty||1))):off0, before=points();   /* 專輯兌換券只換一張 */ S.set(K.points,before+off);
     setTimeout(()=>{ if(points()<before+off){ const C=coupons(), x=C.find(z=>z.id===c.id); if(x){ x.used=Date.now(); x.on=p.name; S.set(K.coupons,C); } ui.pCp=""; toast(`用了${c.n}，省 ${fmt(off)} 積分`); if(ui.prod) openProd(ui.prod); } else S.set(K.points,points()-off); },0); } },true);

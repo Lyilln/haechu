@@ -47,3 +47,7 @@ html:not(.fm-sub) main.page.xm::before{content:"";position:fixed;left:-8%;top:-8
 .xm-dh{text-align:center;font:13px var(--cj);opacity:.85;margin:14px 0 0}.xm-dh b{color:var(--gold);font-weight:500}
 .xm-tk.fl{position:absolute;right:16px;top:14px;z-index:3}
 html:not([data-theme="dark"]) .xm-tree{background-image:url(co/xmas/tree-day.webp?v=1)}
+.la-rec.gold{background:repeating-radial-gradient(circle,#b88a35 0 .9px,#e2bd73 1.2px 2.1px),#c9973f;box-shadow:0 0 22px rgba(226,189,115,.5),inset 0 0 0 1.5px #7a5412}
+.rw-fr{box-shadow:0 0 0 3px #e2bd73,0 0 0 5px rgba(143,42,58,.8),0 0 14px rgba(226,189,115,.6)!important;border-radius:50%}
+.rw-gold{background:linear-gradient(90deg,#b88a35,#f7dc9a,#c9973f,#f4d58c);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.rw-ic{background:linear-gradient(150deg,#8f2a3a,#d9b46a)!important;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.rw-note{font-size:12px;opacity:.6;margin:8px 4px}

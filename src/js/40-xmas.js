@@ -4,14 +4,14 @@
    ・TIE 一個月全站只有 3 張（XM_TIE，大家共用，用 mkEdit 搶）
    ========================================================= */
 const XM_TIE="daisuki_xmas_tie", XM_Y=2026;
-const XM_ADV=[0,50,"tv",80,100,120,"tv",100,150,"tv",120,100,150,"tv",120,150,"tv",120,150,200,"tv",150,200,"tv",300,"gold"];   // [1]～[25]
+const XM_ADV=[0,50,"tv",80,100,120,"tv",100,150,"tv",120,"frame","gacha","tv",120,"cp85","tv","gacha","nameFx",200,"tv","xcard",200,"albTk","vinyl","gold"];   /* 9 號起換成各種獎品 */   // [1]～[25]
 const xmOn=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11&&d.getDate()<=31; };
 const xmToday=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11?Math.min(25,d.getDate()):d.getFullYear()>XM_Y?25:0; };
 const xmData=()=>S.get(K.xmas,{})||{};
 const xmPut=o=>S.set(K.xmas,o);
 const XM_ORN=[[830,630,"r"],[572,735,"g"],[963,948,"s"],[443,1118,"r"],[752,1215,"g"],[1057,1360,"r"],[350,1465,"s"],[725,1645,"s"],[1135,1720,"g"],[322,1840,"r"],[645,2045,"g"],[1105,2065,"s"]];
-const xmPrize=k=>k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:["+"+k,"積分"];
-function xmGive(k,why){ if(k==="tv"){ const L=tvAll(), id="tv_xm"+Date.now()+Math.random().toString(36).slice(2,6); L.push({id,from:why,days:TV_DAYS,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return; }
+const xmPrize=k=>k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:RW_T[k]?[RW_T[k][0],""]:["+"+k,"積分"];
+function xmGive(k,why){ if(RW_T[k]){ rwGive(k,{why}); return; } if(k==="tv"){ const L=tvAll(), id="tv_xm"+Date.now()+Math.random().toString(36).slice(2,6); L.push({id,from:why,days:TV_DAYS,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return; }
   if(k==="gold") return; const n=+k; if(n>0){ S.set(K.points,points()+n); try{ const lg=S.get(K.earnLog,[])||[]; lg.push({k:"xmas",n,why,ts:Date.now()}); S.set(K.earnLog,lg.slice(-600)); }catch(e){} } }
 function xmOpen(days){ const o=xmData(), A=o.adv=o.adv||{}; let got=[];
   days.forEach(d=>{ if(A[d]||d>xmToday()) return; A[d]=Date.now(); const k=XM_ADV[d]; xmGive(k,`聖誕降臨曆 12/${d}`); if(k==="gold") o.ticket=(o.ticket||0)+1; got.push(d); });
@@ -49,7 +49,7 @@ function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
     <i class="xm-tk fl"><span>GOLDEN</span><b>Ticket</b><span>× ${o.ticket||0}</span></i></main>`; }
 
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();
-  if(t.dataset.a==="xmOpen"){ const g=xmOpen(t.dataset.v.split(",").map(Number)); if(g.length){ const sum=g.reduce((s,d)=>s+(+XM_ADV[d]||0),0), tv=g.filter(d=>XM_ADV[d]==="tv").length, gold=g.some(d=>XM_ADV[d]==="gold");
-      toast(`開了 ${g.length} 格：${[sum?`+${fmt(sum)} 積分`:"",tv?`TIE 7 天券 ×${tv}`:"",gold?"金色抽獎券！":""].filter(Boolean).join("・")}`); try{ confetti(innerWidth/2,innerHeight*.4,{mode:"snow"}); }catch(x){} } render(); return; }
+  if(t.dataset.a==="xmOpen"){ const g=xmOpen(t.dataset.v.split(",").map(Number)); if(g.length){ const sum=g.reduce((s,d)=>s+(+XM_ADV[d]||0),0), tv=g.filter(d=>XM_ADV[d]==="tv").length, gold=g.some(d=>XM_ADV[d]==="gold"), oth=g.filter(d=>RW_T[XM_ADV[d]]).map(d=>RW_T[XM_ADV[d]][0]);
+      toast(`開了 ${g.length} 格：${[sum?`+${fmt(sum)} 積分`:"",tv?`TIE 7 天券 ×${tv}`:"",...oth,gold?"金色抽獎券！":""].filter(Boolean).join("・")}`); try{ confetti(innerWidth/2,innerHeight*.4,{mode:"snow"}); }catch(x){} } render(); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r) try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);

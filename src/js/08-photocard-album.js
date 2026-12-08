@@ -131,8 +131,8 @@ const cardNo=no=>"No."+String(no).padStart(4,"0");
 function rollTier(){ const r=Math.random(); return r<TIERS[3].rate?3:r<TIERS[3].rate+TIERS[2].rate?2:1; }
 const GC_COST=n=>n===1?1200:9600, GC_PITY=50;   // 單抽 1,200、十連 9,600（12/8 八折）；50 抽保底 ★★★
 function drawCards(n){
-  const pool=cardPool(), cost=GC_COST(n); if(!pool.length) return {err:"先追蹤藝人才有卡池喔"}; if(points()<cost) return {err:"積分不夠，先補充積分吧"};
-  S.set(K.points,points()-cost); recordSale("gacha",{pts:cost,label:n===1?"PHOTOCARD 單抽":"PHOTOCARD 十連"});
+  const free=n===1&&ui.gcFree; ui.gcFree=0; const pool=cardPool(), cost=free?0:GC_COST(n); if(!pool.length) return {err:"先追蹤藝人才有卡池喔"}; if(points()<cost) return {err:"積分不夠，先補充積分吧"};
+  S.set(K.points,points()-cost); if(!free) recordSale("gacha",{pts:cost,label:n===1?"PHOTOCARD 單抽":"PHOTOCARD 十連"});
   let pity=+S.get(K.gcPity,0)||0; const got=[]; for(let i=0;i<n;i++){ pity++; let tr=rollTier(); if(pity>=GC_PITY) tr=3; if(tr===3) pity=0; got.push(pool[Math.random()*pool.length|0]+":"+tr); } S.set(K.gcPity,pity);
   if(n===10&&!got.some(c=>+c.split(":")[1]>=2)){ const i=Math.random()*10|0; got[i]=got[i].split(":")[0]+":2"; }   // 十連保底
   const own=getCards(), meta=cardMeta(), fresh=[];

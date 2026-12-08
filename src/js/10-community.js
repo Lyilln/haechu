@@ -32,7 +32,7 @@ const I3={dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy=
 const defAv=(cls="")=>`<span class="lav ${cls}"><i>${esc(((typeof ME!=="undefined"&&ME&&ME.name)||"粉").trim()[0]||"粉")}</i></span>`;
 const CMAVU="daisuki_cmav_u";
 const cmAvU=(by,gid)=>{ try{ const M=(S.get(CMAVU,{})||{})[String(by||"").toLowerCase()]||{}; return M[gid]||M._||""; }catch(e){ return ""; } };
-const cmAvatar=(gid,cls="")=>{ const u=PCI[`cmav|${gid}`]||cmAvU(myEmail(),gid); return u?`<span class="lav img ${cls}"><img src="${esc(u)}" alt=""></span>`:defAv(cls); };
+const cmAvatar=(gid,cls="")=>{ try{ if(typeof rwOwnFrame==="function"&&rwOwnFrame()) cls+=" rw-fr"; }catch(e){} const u=PCI[`cmav|${gid}`]||cmAvU(myEmail(),gid); return u?`<span class="lav img ${cls}"><img src="${esc(u)}" alt=""></span>`:defAv(cls); };
 /* 留言、粉絲貼文的頭貼：作者在這個社群現在的頭貼，沒有就用字 */
 const cmWhoAv=(o,gid,cls,g)=>{ const u=o&&o.by&&cmAvU(o.by,gid); return u?`<span class="${cls}" style="background:${grad(g)}"><img class="cm-avi" src="${esc(u)}" alt=""></span>`:`<span class="${cls}" style="background:${grad(g)}">${esc(ini(shownName(o)))}</span>`; };
 async function cmAvSync(gid,blob){ try{ const me=myEmail(); if(!me||!blob) return; const b=await shrinkImg(blob,320); let url=HB_ON?await hbImgUrl("cmav_"+me.replace(/[^a-z0-9]/g,"_")+"_"+gid+"_"+Date.now().toString(36)+".jpg",b):null;
@@ -171,7 +171,7 @@ function viewCmMe(gid){ const g=groupOf(gid), P=cmProf(gid), tab=ui.cmMeTab||"po
   const list=tab==="post"?(posts.length?posts.map(fanCard).join(""):`<p class="cmx-empty">尚未發表貼文。</p>`):tab==="cm"?(cms.length?cms.map(c=>`<section class="card fp">${trT("c:"+c.id,c.text,"")}<small class="fp-sm">${ago(c.ts)}</small></section>`).join(""):`<p class="cmx-empty">尚未發表留言。</p>`)
     :ltList(gid,!!ui.ltAllMe,"ltAllMe");   /* ME 跟社群分開記，ME 點「我的」不會讓社群也變成只看自己的 */
   return `<div class="gcm cmx-me" style="--gt:${gTheme(gid)}"><header class="cmx-top"><button class="cmx-ib" data-a="back" aria-label="返回">${I.back}</button><span></span></header>
-    <section class="me-hero" ${bg?`style="background-image:linear-gradient(transparent,rgba(0,0,0,.45)),url(${bg})"`:""}>${cmAvatar(gid,"big")}<small>${ymd(P.joined)} 已加入</small><b>${esc(P.nick)}</b>${P.intro&&!P.hide?`<p>${esc(P.intro)}</p>`:""}
+    <section class="me-hero" ${bg?`style="background-image:linear-gradient(transparent,rgba(0,0,0,.45)),url(${bg})"`:""}>${cmAvatar(gid,"big")}<small>${ymd(P.joined)} 已加入</small><b class="${typeof rwNameFx==="function"&&rwNameFx()?"rw-gold":""}">${esc(P.nick)}</b>${P.intro&&!P.hide?`<p>${esc(P.intro)}</p>`:""}
       <div class="me-st"><span><b>${fol}</b>正在追蹤</span><span><b>0</b>追蹤者</span><span><b>${bms}</b>收藏集</span></div><button class="me-ed" data-a="cmGo" data-v="meEdit">編輯個人簡介</button></section>
     <nav class="cm-tabs cmx-mt">${[["post","貼文"],["cm","留言"],["lt","粉絲信"]].map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="cmMeTab" data-v="${k}">${l}</button>`).join("")}</nav>
     <main class="page cm-body">${list}</main><button class="cmx-fab" data-a="cmFab" aria-label="發表">${I3.plus}</button></div>`; }
@@ -325,6 +325,7 @@ function fanHeader(withTabs,sk=null,ph=""){
   </header>`;
 }
 function meSecBody(k,f){
+  if(k==="gift") return rwRows();
   if(k==="ms") return `<section class="card me-list">${f.filter(gid=>isMember(gid)||msGrace(gid)).map(gid=>{const g=groupOf(gid), on=isMember(gid), gr=msGrace(gid);return `<button class="me-row" data-a="meShop" data-v="ms"><span class="me-ic" style="background:${grad(g.g)}">💎</span><span class="me-t"><b>${esc(g.name)}</b><small class="${on?"on":gr?"grace":""}">${on?`會員中・剩餘 ${msLeft(gid)} 天`:gr?"已到期・24 小時內續訂可保留資歷":"還不是會員"}</small></span><i>›</i></button>`}).join("")||`<p class="me-none">還沒有加入 Membership，到 SHOP 看看</p>`}</section>`;
   if(k==="tie") return tvRows()+`${tvLive().length?`<div class="section-h">${WHISPER_NAME} 券</div>`:""}${(()=>{ const P=passGroups(Object.keys(subs()).filter(id=>MEMBERS[id])); if(!P.length) return `<section class="card me-list"><p class="me-none">還沒有 ${WHISPER_NAME} 券，到 SHOP 選一位成員吧</p></section>`;
     /* 11/18：同一團、同一種狀態的成員合成一張「N 人券」（SOLO 就是 1 人券） */
@@ -356,7 +357,7 @@ function viewFan(tab){
   }
   if(tab==="me"){
     const f=followed();
-    if(ui.meSec){ const T={ms:"我的會員",tie:`我的 ${WHISPER_NAME} 券`,merch:"我的周邊",buy:"購買紀錄"};
+    if(ui.meSec){ const T={gift:"我的獎品",ms:"我的會員",tie:`我的 ${WHISPER_NAME} 券`,merch:"我的周邊",buy:"購買紀錄"};
       return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="meSecBack" aria-label="返回">${I.back}</button><div class="top-title">${T[ui.meSec]||""}</div><span class="sh-sp"></span></div></header><main class="page">${meSecBody(ui.meSec,f)}</main>`; }
     return fanHeader(false)+`<main class="page">
       <section class="card me-card">
@@ -365,7 +366,7 @@ function viewFan(tab){
       </section>
       ${secH("star","我的")}
       <div class="me-grid">${[["ms","gem","會員",`${f.filter(isMember).length} 個`],["tie","tie",`${WHISPER_NAME} 券`,`${Object.keys(subs()).filter(isActive).length} 張運行中`],["merch","bag","周邊",`${(()=>{const o=S.get(K.owned,{});return Object.keys(o).reduce((n,g)=>n+Object.keys(o[g]||{}).length,0)})()} 件`],
-        ["cards","card","小卡",(()=>{const c=alCount();return c.have+" / "+c.total})()],["signed","album","我的專輯",`${myAlbumItems().length} 張`],["buy","receipt","購買紀錄",`${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).length} 筆`]]
+        ["cards","card","小卡",(()=>{const c=alCount();return c.have+" / "+c.total})()],["signed","album","我的專輯",`${myAlbumItems().length} 張`],["gift","gift","獎品",`${rwAll().length+(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)).length} 個`],["buy","receipt","購買紀錄",`${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).length} 筆`]]
         .map(([k,ic,n,sub])=>`<button class="me-g" data-a="${k==="cards"?"openCards":k==="signed"?"openSigned":"meSec"}" data-v="${k}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`).join("")}</div>
       ${!isAdminAcct()&&canSwap()?`<div class="section-h">身分</div><section class="card"><button class="list-btn" data-a="swapRole">${I.swap}切換到藝人端（${esc(MEMBERS[session().home]?MEMBERS[session().home].name:"")}）</button></section>`:""}
       ${debutRow()}

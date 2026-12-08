@@ -42,6 +42,7 @@ function laFanConcert(){ const st=laStubs().sort((a,b)=>b.ts-a.ts), fg=followed(
   const L=by[top]||[], last=L[0];
   const crate=[...gs.slice(1),...fg.filter(g=>!by[g]&&g!==top&&groupOf(g))].slice(0,6).map(g=>{ const n=(by[g]||[]).length;
     return `<div class="la-it">${laRec(laLab(g),"sm")}<h4 style="--c:${laCol(g)}"><i></i>${esc(groupOf(g).name)}</h4><p>${n?`${n} NIGHT${n>1?"S":""}`:"NOT YET"}</p></div>`; });
+  try{ rwVinyls().forEach(v=>crate.unshift(`<div class="la-it">${laRec("radial-gradient(circle,#fff3c8,#d9a648 60%,#7a5412)","sm gold")}<h4 style="--c:#e2bd73"><i></i>XMAS ${XM_Y}</h4><p>LIMITED GOLD</p></div>`)); }catch(e){}
   return laConcertBlock({head:"Live Archive · "+new Date().getFullYear(),sub:"我的演唱會",
     hero:laHero(top,last?`最近一場・${new Date(last.ts).getMonth()+1} 月 ${new Date(last.ts).getDate()} 日`:"還沒去過演唱會",last?esc(last.title||""):"進場待滿 20 秒就會留下紀錄"),
     stats:[[L.length,"Nights"],[fmt(L.reduce((s,x)=>s+(x.swings||0),0)),"Cheers"],[L.length?fmt(Math.max(...L.map(x=>x.score||0))):"—","Best"]],crate}); }
