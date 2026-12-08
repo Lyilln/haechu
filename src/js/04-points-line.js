@@ -171,7 +171,7 @@ const PT_CAPP_FROM="2026-11-14";
 const PT_OLD=[{name:"粉絲信",before:"2026-11-15",pts:100,cap:300}];
 const ptOldRule=(r,ds)=>{ if(!r) return r; const o=PT_OLD.find(x=>x.name===r.name&&ds.length&&ds.every(d=>d<x.before)); return o?{...r,pts:o.pts,cap:o.cap}:r; };   /* 翻唱一天 2,000 分上限從這天開始算；之前登記的分數照舊 */
 /* 12/8 期間限定的登記項目：只給後台登記用，不放進公開的積分表 */
-const PT_EXTRA=()=>Date.now()<new Date(2027,0,16).getTime()?"✦ 期間限定\n➞聖誕小遊戲 +？？｜群裡的聖誕節小遊戲，管理員看結果填分數":"";
+const PT_EXTRA=()=>Date.now()<new Date(2027,0,1).getTime()?"✦ 期間限定\n➞聖誕小遊戲 +？？｜群裡的聖誕節小遊戲，管理員看結果填分數":"";
 function ptRegCheck(email,text,day0){ const R=ptRulesParse(ptRulesText()+"\n"+PT_EXTRA()), role=(ACCOUNTS[email]||{}).member?"artist":"fan", out=[], used={}, notes=[]; let ds=[day0], total=null;
   R.forEach(r=>{ r.alias=[]; PT_ALIAS.forEach(([re,al])=>{ if(re.test(r.key)) r.alias=al.map(ptNz); }); const bare=r.key.replace(/^[a-z]+/,""); if(bare!==r.key&&bare.length>=3&&!r.alias.includes(bare)) r.alias.push(bare); });   /* 「TIE 被翻牌」寫成「被翻牌」也對得到 */
   const now=new Date(), yr=now.getFullYear();
