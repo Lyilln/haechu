@@ -210,7 +210,9 @@ function passStatus(mid){
 }
 /* ===== SHOP（仿 Weverse Shop）：橫幅 → My Artist → 每團一區 → 團的商店 → 商品頁 ===== */
 function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], mn=Math.min(...MS_PLANS.map(p=>p.pts));
-  L.push({id:"ms:"+gid,kind:"ms",gid,cat:"ms",ic:"💎",name:`${g.name} Membership`,pts:mn,from:true,own:isMember(gid),
+  /* 12/8 藝人沒上傳的東西不上架：Membership 要有會員卡、官方應援棒要有設計圖；限定周邊組沒有上傳的地方，先不上架（管理員看得到） */
+  const adm=isAdminAcct(), stk=(getSticks()||{})[gid]||{}, hasStick=!!(stk.cut||stk.front||stk.photo), hasMs=!!PCI["msc|"+gid];
+  if(adm||hasMs) L.push({id:"ms:"+gid,kind:"ms",gid,cat:"ms",ic:"💎",name:`${g.name} Membership`,pts:mn,from:true,own:isMember(gid),
     det:["加入後，對這個團的所有藝人都有效。","演唱會時直接擁有這一團的官方應援棒。","在藝人那邊會顯示你的會員愛稱，名字也會有流光。","到期後 24 小時內續訂，可以保留會員資歷。"],
     note:["Membership 從購買當天開始計算天數。","同一個團只能有一張 Membership，續訂會接在原本的天數後面。","購買使用的是 App 內的積分，不會另外收費。"]});
   /* 12/7 小卡還沒放的專輯版本先不上架（粉絲買了會開不出東西）；這團的藝人和管理員還是看得到 */
@@ -218,7 +220,7 @@ function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], 
   getAlbums().filter(a=>a.gid===gid).forEach(a=>a.vers.filter(v=>mine||ready(a,v)).forEach(v=>L.push({id:"v:"+a.id+":"+v.id,kind:"album",aid:a.id,vid:v.id,gid,k:"album",cat:"album",ic:"💿",name:`${a.title} (${v.name})`,pts:v.pts,pre:vPre(v),own:false,
     det:[`${a.ord}《${a.title}》${v.name}・${shapeOf(v.shape).n}・${v.w} × ${v.h} × ${v.t} 公分`,...v.inc.map(it=>`${it.name} ${it.n||1} 張（${it.w} × ${it.h} 公分，共 ${(it.pool||[]).length} 種隨機）`),vPre(v)?`現在是預購期間（到 ${fsWhen(v.preEnd)}）：每家店附送的預購特典、Lucky Draw 都不一樣，下面選店家。`:"預購期已經結束，店家不再附送特典。"].filter(Boolean),
     note:["裡面的東西是隨機的，不能指定成員。","不同版本放的東西不一樣。","預購特典、Lucky Draw 是店家另外附送的，不在專輯裡；一次購買只附 1 張特典或抽 1 次 Lucky Draw，買再多張專輯也一樣；Lucky Draw 是抽獎，不一定抽得到，抽完就沒了。","購買使用的是 App 內的積分，不會另外收費。"]})));
-  MERCH.filter(it=>it.k!=="album").forEach(it=>L.push({id:"m:"+gid+":"+it.k,kind:"merch",gid,k:it.k,cat:"merch",ic:it.ic,name:`${g.name} ${it.name}`,pts:it.pts,own:owns(gid,it.k)||(it.k==="stick"&&isMember(gid)),ownTxt:it.k==="stick"&&isMember(gid)&&!owns(gid,it.k)?"會員已擁有":"已擁有",
+  MERCH.filter(it=>it.k!=="album"&&(adm||(it.k==="stick"?hasStick:it.k!=="limited"))).forEach(it=>L.push({id:"m:"+gid+":"+it.k,kind:"merch",gid,k:it.k,cat:"merch",ic:it.ic,name:`${g.name} ${it.name}`,pts:it.pts,own:owns(gid,it.k)||(it.k==="stick"&&isMember(gid)),ownTxt:it.k==="stick"&&isMember(gid)&&!owns(gid,it.k)?"會員已擁有":"已擁有",
     det:[it.d],note:["買過的周邊會收在 ME 的「我的周邊」。","購買使用的是 App 內的積分，不會另外收費。"]}));
   { const A=groupArtists(gid); if(A.length>1){ const on=A.filter(isActive).length; L.push({id:"tg:"+gid,kind:"tie",grp:true,gid,mid:A[0],cat:"tie",ic:ini(g.name),g2:g.g,name:`${WHISPER_NAME} 券・${g.name}`,pts:Math.min(...PLANS.map(p=>p.pts)),from:true,own:on>0,ownTxt:on?`已訂閱 ${on} 位`:"",
       det:[`選幾位成員、選哪幾位，收他們傳給你的訊息，你也可以回覆。`,`最多 ${A.length} 人券（這團有 ${A.length} 位成員）。`,"訂閱越久，能傳的字數越多。"],note:["券有效期間內才能收到訊息、也才能回覆。","請不要截圖或外流聊天室內容，外流會被停權。"]}); return L; } }   /* 團體：只賣一種團體券，買的時候選人數、再選成員 */
