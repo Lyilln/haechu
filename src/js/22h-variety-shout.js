@@ -51,7 +51,7 @@ function shBody(ep,me){ const R=ep.rd, O=R.ord, cur=shTurn(ep), em=myEmail(), hd
 
 /* ===== 播出 ===== */
 function shAir(ep){ const R=ep.rd, r=ep.res||{}, O=R.ord, em=myEmail(), myG=(R.fg||{})[em], fg=Object.values(R.fg||{}), fy=fg.filter(x=>shOk(ep,x.g)).length, P=s=>`<div class="vsa-sc">${s}</div>`, mv=r.mvp||[];
-  setLayer(`<div class="vsa sha dk-keep-pop" style="--vsimg:url(co/vs/shout.webp)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
+  setLayer(`<div class="vsa sha dk-keep-pop" style="--vsimg:url(co/vs/shout.webp?v=1208)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
     ${P(`<div class="vsa-t"><small>${esc(ep.title)}</small><h1>沈默中的吶喊</h1><p>${O.map(vsName).map(esc).join(" → ")}</p></div>`)}
     ${P(`<span class="vsa-cap c1">今天的題目是</span><div class="sha-w"><b>${esc(R.w)}</b><small>只有第一棒 ${esc(vsName(O[0]))} 看得到</small></div>`)}
     ${P(`<div class="sha-st"><div class="sha-who"><span class="sha-av"></span><b></b><small></small></div><div class="sha-g"></div><div class="sha-t"></div></div>`)}

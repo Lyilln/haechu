@@ -86,7 +86,7 @@ function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(ep&&ep.ob
     [t2+2600,W=>{ say(W,`${vsName(M.spy)} 的詞不一樣？！`); W.classList.add("word"); }],
     [t2+3500,W=>W.querySelectorAll(".vsa-pc").forEach(c=>{ if(ep.mids[+c.dataset.i]===M.spy) c.classList.add("spy"); })],
     [t2+6000,(W,ff)=>{ show(W,2); W.classList.add("end"); if(!ff&&(r.caught||hit)){ const b=W.getBoundingClientRect(); try{ confetti(b.width/2,b.height*.3); }catch(e){} } }]);
-  vsPlayer({img:"co/vs/nolto.webp",html,evs,dur:vsAirDur(ep),cm:ep.cm}); }
+  vsPlayer({img:"co/vs/nolto.webp?v=1208",html,evs,dur:vsAirDur(ep),cm:ep.cm}); }
 /* 收工後第一次打開這集：自動播一次（每台手機每集一次） */
 function vsAirOnce(ep){ try{ if(!ep||!(ep.maf||ep.rd||ep.ob2)||ep.st!=="done") return; const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); if(S2[ep.id]) return; S2[ep.id]=1; localStorage.setItem(k,JSON.stringify(S2)); setTimeout(()=>vsAir(vsGet(ep.id)),400); }catch(e){} }
 

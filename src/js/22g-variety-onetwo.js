@@ -58,7 +58,7 @@ function ob2Air(ep){ const o=ep.ob2, r=ep.res||{}, my=(ep.bets||{})[myEmail()], 
   const card=(m,f,b)=>`<div class="vsa-pc"><span class="nm">${esc(vsName(m))}</span><div class="bk">${b}</div><div class="fr">${vsAv(m,36)}<b class="h">${f}</b></div></div>`;
   const cups=ep.mids.map(m=>card(m,ob2Fish(ep,m)?"魚露":"烤肉","紙 杯")).join(""), room0={}; ep.mids.forEach(m=>{ const k=o.pk[2][m]; room0[m]=k!=null&&o.room.in.includes(k); });
   const rooms=ep.mids.map(m=>card(m,room0[m]?"室內":"帳篷","房 卡")).join(""), pun=(r.pun&&r.pun.mids)||[];
-  setLayer(`<div class="vsa ob2a dk-keep-pop" style="--vsimg:url(co/vs/onetwo.webp)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
+  setLayer(`<div class="vsa ob2a dk-keep-pop" style="--vsimg:url(co/vs/onetwo.webp?v=1208)"><i class="vsa-bg"></i><button class="vsa-x" data-a="vsAirX" aria-label="關閉">✕</button>
     ${P(`<span class="vsa-cap">1박 2일！</span><div class="vsa-t"><small>${esc(VSHOW[ep.show].name)}・${esc(ep.title)}</small><h1>今晚誰睡帳篷？</h1><p>${ep.mids.map(vsName).map(esc).join("・")}</p></div>`)}
     ${P(`<span class="vsa-cap c2">晚餐복불복！</span><div class="vsa-rule">杯子裡有烤肉湯，也有魚露。喝到魚露的人今晚沒有晚餐。</div><div class="vsa-g n${ep.mids.length}" data-k="1">${cups}</div>`)}
     ${P(`<span class="vsa-cap c2" data-k="cap">寢室복불복！</span><div class="vsa-rule">${o.room.in.length} 個人睡室內，其他人睡帳篷。</div><div class="vsa-g n${ep.mids.length}" data-k="2">${rooms}</div>`)}
