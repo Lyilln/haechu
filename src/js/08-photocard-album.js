@@ -611,6 +611,7 @@ function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).grou
   setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="ash-tip">放設計圖就好，價格由管理員設定</p>
     ${row("artAlb","💿","專輯・小卡","封面、小卡卡面、公放卡",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
+    ${(()=>{ const n=typeof sgrMine==="function"?sgrMine().length:0; return row("sgrSheet","✍️","簽名照請求","粉絲用簽名照兌換券請你簽名",n?`${n} 張待簽 ›`:"›",!!n); })()}
     ${row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false)}
     <div class="ash-r ash-ms"><i class="ash-ic">💳</i><span><b>Membership 會員卡</b><small>橫式卡片，跟信用卡同比例；上傳後 SHOP 和會員卡都換成這張</small></span><em>${mk?"已上傳":""}</em></div>
     <div class="ash-up">${upCell("msc|"+gid,"",'85.6/54')}</div></div></div>`); }

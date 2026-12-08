@@ -28,10 +28,12 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
     if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
     if(x.type==="frame"||x.type==="nameFx"){ const nm=x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n, end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0; return row(x.type==="frame"?"◎":"✧",nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`); }
     if(x.type==="vinyl") return row("◉",n,"已放進演唱會黑膠牆");
+    if(x.type==="sign") return row("✍️",n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">兌換</button>`);
     return row("🎟️",n,`${esc(s)}・${esc(x.why)}`); };
   const all=[...C.map(c=>row(c.pay?"％":"💿",esc(c.n),`${c.pay?"SHOP 結帳時選":"SHOP 買專輯時選，換一張"}・${esc(c.from||"")}`)),...L.map(it)];
   return `${T.length?"":""}<section class="card me-list">${all.length?all.join(""):`<p class="me-none">活動拿到的獎品會放在這裡</p>`}</section>${T.length?`<p class="rw-note">TIE 體驗券在「${WHISPER_NAME} 券」裡</p>`:""}`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
+  if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="gacha"){ ui.gcFree=1; x.used=Date.now(); rwSave(L); navTo("#/fan/core?p=cards"); setTimeout(()=>{ const b=document.querySelector('[data-a="gacha"][data-v="1"]'); if(b) b.click(); },500); return; }
   if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); toast("頭像框換上了"); render(); return; }
   if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
