@@ -210,6 +210,7 @@ function passStatus(mid){
 }
 /* ===== SHOP（仿 Weverse Shop）：橫幅 → My Artist → 每團一區 → 團的商店 → 商品頁 ===== */
 /* 12/8 只有一個版本、而且是自動取的名字（A Ver.）就不寫版本 */
+const vNm=(a,v)=>albVerLab(a,v)?v.name:"";   /* 12/8 要顯示的版本名（自動取的 A Ver. 就是空的） */
 const albVerLab=(a,v)=>(a.vers||[]).length<=1&&(v.auto||/^(A|Platform) Ver\.$/.test(v.name||""))?"":` (${v.name})`;
 function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], mn=Math.min(...MS_PLANS.map(p=>p.pts));
   /* 12/8 藝人沒上傳的東西不上架：官方應援棒要有設計圖；限定周邊組沒有上傳的地方，先不上架（管理員看得到） */
@@ -220,7 +221,7 @@ function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], 
   /* 12/7 小卡還沒放的專輯版本先不上架（粉絲買了會開不出東西）；這團的藝人和管理員還是看得到 */
   const mine=false, ready=(a,v)=>String(a.id).startsWith("demo_")||(v.inc||[]).some(it=>(it.pool||[]).length);
   getAlbums().filter(a=>a.gid===gid).forEach(a=>a.vers.filter(v=>mine||ready(a,v)).forEach(v=>L.push({id:"v:"+a.id+":"+v.id,kind:"album",aid:a.id,vid:v.id,gid,k:"album",cat:"album",ic:"💿",name:`${a.title}${albVerLab(a,v)}`,pts:v.pts,pre:vPre(v),own:false,
-    det:[`${a.ord}《${a.title}》${v.name}・${shapeOf(v.shape).n}・${v.w} × ${v.h} × ${v.t} 公分`,...v.inc.map(it=>`${it.name} ${it.n||1} 張（${it.w} × ${it.h} 公分，共 ${(it.pool||[]).length} 種隨機）`),vPre(v)?`現在是預購期間（到 ${fsWhen(v.preEnd)}）：每家店附送的預購特典、Lucky Draw 都不一樣，下面選店家。`:"預購期已經結束，店家不再附送特典。"].filter(Boolean),
+    det:[`${a.ord}《${a.title}》${vNm(a,v)?v.name+"・":""}${shapeOf(v.shape).n}・${v.w} × ${v.h} × ${v.t} 公分`,...v.inc.map(it=>`${it.name} ${it.n||1} 張（${it.w} × ${it.h} 公分，共 ${(it.pool||[]).length} 種隨機）`),vPre(v)?`現在是預購期間（到 ${fsWhen(v.preEnd)}）：每家店附送的預購特典、Lucky Draw 都不一樣，下面選店家。`:"預購期已經結束，店家不再附送特典。"].filter(Boolean),
     note:["裡面的東西是隨機的，不能指定成員。","不同版本放的東西不一樣。","預購特典、Lucky Draw 是店家另外附送的，不在專輯裡；一次購買只附 1 張特典或抽 1 次 Lucky Draw，買再多張專輯也一樣；Lucky Draw 是抽獎，不一定抽得到，抽完就沒了。","購買使用的是 App 內的積分，不會另外收費。"]})));
   MERCH.filter(it=>it.k!=="album"&&(adm||(it.k==="stick"?hasStick:it.k!=="limited"))).forEach(it=>L.push({id:"m:"+gid+":"+it.k,kind:"merch",gid,k:it.k,cat:"merch",ic:it.ic,name:`${g.name} ${it.name}`,pts:it.pts,own:owns(gid,it.k)||(it.k==="stick"&&isMember(gid)),ownTxt:it.k==="stick"&&isMember(gid)&&!owns(gid,it.k)?"會員已擁有":"已擁有",
     det:[it.d],note:["買過的周邊會收在 ME 的「我的周邊」。","購買使用的是 App 內的積分，不會另外收費。"]}));

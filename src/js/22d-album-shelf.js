@@ -35,12 +35,12 @@ const jcMo=new MutationObserver(()=>{ if(document.querySelector(".jcs canvas:not
 try{ jcMo.observe(document.body||document.documentElement,{childList:true,subtree:true}); }catch(e){}
 
 /* 抽出來看 */
-function jcPull(sid,i,btn){ const x=((ui.jcItems||{})[sid]||[])[i]; if(!x) return; const r=btn.getBoundingClientRect(); btn.classList.add("out");
+function jcPull(sid,i,btn){ const x=((ui.jcItems||{})[sid]||[])[i]; if(!x) return; const vn=typeof albVerLab==="function"?albVerLab(x.a,x.v).replace(/^ \(|\)$/g,""):(x.v.name||"");   /* 12/8 只有一個自動取名的版本（A Ver.）就不寫 */ const r=btn.getBoundingClientRect(); btn.classList.add("out");
   const cov=x.cov?`<img src="${x.cov}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b></div>`;
-  const back=x.signed?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(x.v.name||"")}</b></div>`);
+  const back=x.signed?`<div class="jcp-sig">${x.signHtml||""}</div>`:(PCI[`vb|${x.a.id}|${x.v.id}`]?`<img src="${PCI[`vb|${x.a.id}|${x.v.id}`]}" alt="">`:x.cov?`<div class="jcp-bk"><img src="${x.cov}" alt=""><span><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b>${vn?`<em>${esc(vn)}</em>`:""}</span></div>`:`<div class="jcp-gen" style="background:linear-gradient(140deg,${x.C[1]},${x.v.spine||x.C[0]})"><small>${esc(x.g.name||"")}</small><b>${esc(vn||x.a.title)}</b></div>`);   /* 封底沒上傳：用封面壓暗當底，寫專輯名 */
   setLayer(`<div class="jcp dk-keep-jc" data-a="jcBack" role="dialog" aria-label="${esc(x.a.title)}">${x.v.shape==="platform"||x.v.shape==="kit"?"":`<div class="jcp-cd" style="--lab:${x.cov?`url('${x.cov}') center/cover`:`linear-gradient(140deg,${x.v.spine||x.C[0]},${x.C[1]})`}"></div>`}
     <div class="jcp-cv" data-a="jcFlip"><div class="f">${cov}</div><div class="b">${back}</div></div>
-    <div class="jcp-tb"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b><p>${[x.signed?"SIGNED":"",esc(x.v.name||""),x.n>1?"× "+x.n:"",x.when||""].filter(Boolean).join(" · ")}</p></div>
+    <div class="jcp-tb"><small>${esc(x.g.name||"")}</small><b>${esc(x.a.title)}</b><p>${[x.signed?"SIGNED":"",esc(vn),x.n>1?"× "+x.n:"",x.when||""].filter(Boolean).join(" · ")}</p></div>
     <p class="jcp-h">${x.signed?"點封面翻到背面看簽名・":"點封面看封底・"}點旁邊收回去</p></div>`,"jcp");
   const cv=layer.querySelector(".jcp-cv"), cd=layer.querySelector(".jcp-cd"), R=cv.getBoundingClientRect();
   cv.style.transition="none"; cv.style.transform=`translate(${r.left-R.left}px,${r.top-R.top}px) scale(${r.width/R.width},${r.height/R.height})`;

@@ -469,7 +469,7 @@ function buyAlbumV(aid,vid,qty,sid){ const a=albumOf(aid), v=a&&verOf(a,vid); if
     cnt[aid]=(cnt[aid]||0)+1; opens.push({got,extra,fresh:giveItem(got),xfresh:giveItem(extra),n:cnt[aid],ldTry,ldWin}); }
   S.set(K.albBuy,cnt); S.set(K.ldGiven,ldG); try{ if(ui.fsBuyMid!==undefined) ui.fsLastMid=ui.fsBuyMid; fsAlbEntry(a.gid,qty,ui.fsBuyMid===undefined?ui.fsLastMid:ui.fsBuyMid); }catch(e){} const o=S.get(K.owned,{}); o[a.gid]={...(o[a.gid]||{}),album:Date.now()}; S.set(K.owned,o);
   const log=S.get(K.gachaLog,[]); opens.forEach(x=>log.unshift({ts:Date.now(),aid,vid,sid,cards:x.got,extra:x.extra})); S.set(K.gachaLog,log.slice(0,50));
-  logSelf("core",null,`你在${stn||"SHOP"}買了 ${g.name}《${a.title}》${v.name} ${qty} 張`);
+  logSelf("core",null,`你在${stn||"SHOP"}買了 ${g.name}《${a.title}》${vNm(a,v)} ${qty} 張`);
   return {aid,vid,sid,opens}; }
 /* 打歌節目卡：在某個節目幫某團的歌投票，那週那個節目拿 1 張 */
 function giveMcCard(gid,showId,k0){ const wk=curWeek(), key=k0||`${wk}|${showId}|${gid}`, got=S.get(K.mcGot,{}); if(got[key]) return null;
@@ -494,13 +494,13 @@ function item3d(cid,maxPx){ const o=parseIt(cid); if(!o) return ""; const sc=Mat
 const itemName=cid=>{ const o=parseIt(cid); if(!o) return ""; const m=MEMBERS[o.p.mid]; return `${m?m.name+"・":""}${exName(o.it)}${o.p.sp?" ✦":""}`; };
 /* 專輯盒：照長寬高（公分）做成立體盒；封面、封底用管理員的圖 */
 function albumBox(a,v,{id="",maxPx=200}={}){ const g=groupOf(a.gid), C=GRADS[g.g%GRADS.length], sc=maxPx/Math.max(v.w,v.h), W=v.w*sc, H=v.h*sc, Dp=Math.max(4,v.t*sc), cov=PCI[`vc|${a.id}|${v.id}`], bk=PCI[`vb|${a.id}|${v.id}`], sp=v.spine||C[0];
-  const cover=cov?`<div class="ab-cov img"><img src="${cov}" alt=""></div>`:`<div class="ab-cov" style="background:linear-gradient(135deg,${C[0]},${C[1]})"><small>${esc(a.ord)}</small><b>${esc(g.name)}</b><em>${esc(a.title)}</em><span>${esc(v.name)}</span></div>`;
+  const cover=cov?`<div class="ab-cov img"><img src="${cov}" alt=""></div>`:`<div class="ab-cov" style="background:linear-gradient(135deg,${C[0]},${C[1]})"><small>${esc(a.ord)}</small><b>${esc(g.name)}</b><em>${esc(a.title)}</em>${vNm(a,v)?`<span>${esc(v.name)}</span>`:""}</div>`;
   let trk=[], s0=null; try{ s0=a.rel&&typeof promoSrcs==="function"?promoSrcs().find(x=>x.id===a.rel):null; trk=String(((s0||{}).pr||{}).trk||"").split(/\n+/).map(t=>t.replace(/^\s*\d+[.)、．]?\s*/,"").trim()).filter(Boolean); if(!trk.length&&s0&&s0.title) trk=[s0.title]; }catch(e){}   /* 12/5 封底曲目用申請時填的曲目表（以前是假的） */
-  const back=bk?`<img src="${bk}" alt="">`:`<div class="ab-bkc" style="background:linear-gradient(135deg,${C[1]},${C[0]})"><b>${esc(g.name)}</b><small>${esc(a.ord)}・${esc(v.name)}</small><ol>${trk.map(t=>`<li>${s0&&typeof trkIsTitle==="function"&&trkIsTitle(t,s0)?"<em>TITLE</em> ":""}${esc(t)}</li>`).join("")}</ol><span class="ab-bar"></span></div>`;
+  const back=bk?`<img src="${bk}" alt="">`:`<div class="ab-bkc" style="background:linear-gradient(135deg,${C[1]},${C[0]})"><b>${esc(g.name)}</b><small>${esc(a.ord)}${vNm(a,v)?"・"+esc(v.name):""}</small><ol>${trk.map(t=>`<li>${s0&&typeof trkIsTitle==="function"&&trkIsTitle(t,s0)?"<em>TITLE</em> ":""}${esc(t)}</li>`).join("")}</ol><span class="ab-bar"></span></div>`;
   return `<div class="ab-box" ${id?`id="${id}"`:""} style="--w:${W.toFixed(1)}px;--h:${H.toFixed(1)}px;--d:${Dp.toFixed(1)}px;--c1:${C[0]};--c2:${C[1]};--sp:${sp}">
     <div class="ab-f ab-in"><div class="ab-tray"></div></div>
     <div class="ab-f ab-cover"><div class="ab-cf">${cover}<span class="ab-wrap"></span></div><div class="ab-cb"></div></div>
-    <div class="ab-f ab-bk">${back}</div><div class="ab-f ab-r"></div><div class="ab-f ab-l"><b>${esc(g.name)}・${esc(a.title)}・${esc(v.name)}</b></div><div class="ab-f ab-t"></div><div class="ab-f ab-b"></div></div>`; }
+    <div class="ab-f ab-bk">${back}</div><div class="ab-f ab-r"></div><div class="ab-f ab-l"><b>${esc(g.name)}・${esc(a.title)}${vNm(a,v)?"・"+esc(v.name):""}</b></div><div class="ab-f ab-t"></div><div class="ab-f ab-b"></div></div>`; }
 /* ===== 拆專輯：可以一次買很多張，一張一張拆 ===== */
 function abStart(r,idx=0){ cancelAnimationFrame(gcRaf); const a=albumOf(r.aid), v=verOf(a,r.vid); if(ui.ab&&ui.ab.spin) ui.ab.spin.stop(); ui.ab={r,idx,open:false,flipped:0}; const N=r.opens.length;
   setLayer(`<div class="ab-w" id="abW" role="dialog" aria-label="拆專輯"><canvas id="gcCv"></canvas>
@@ -551,7 +551,7 @@ function openItemView(cid){ const o=parseIt(cid); if(!o) return; const own=getCa
   setLayer(`<div class="ph-view cv s3view" role="dialog" aria-label="收藏"><button class="ph-x" data-a="${ui.itPv===cid?"artAlb":"tCloseLayer"}" aria-label="關閉">${XI}</button>
     <div class="s3">${item3d(cid,Math.min(250,innerWidth*.6))}</div>
     <div class="cv-info"><span class="cv-tag ${o.p.sp?"t3":"t1"}">${esc(o.it.name)}${o.p.sp?` ✦ 貴卡${fxOf(o.p)!=="none"?"・"+FX_N[fxOf(o.p)]:""}`:""}</span><b>${esc(MEMBERS[o.p.mid]?MEMBERS[o.p.mid].name:g.name)}</b>
-      <small>${esc(g.name)}《${esc(o.a.title)}》${o.v?"・"+esc(o.v.name):""}${pv?"":serTxt(cid,ui.cvSid)}</small><small>${o.it.w} × ${o.it.h} 公分${pv?"・預覽":ui.cvSid?"":n?`・擁有 ${n} 張`:"・還沒收集到"}</small>${pv||!csid?"":condTxt(cid,csid)}</div>
+      <small>${esc(g.name)}《${esc(o.a.title)}》${o.v&&vNm(o.a,o.v)?"・"+esc(o.v.name):""}${pv?"":serTxt(cid,ui.cvSid)}</small><small>${o.it.w} × ${o.it.h} 公分${pv?"・預覽":ui.cvSid?"":n?`・擁有 ${n} 張`:"・還沒收集到"}</small>${pv||!csid?"":condTxt(cid,csid)}</div>
     <div class="cv-btns">${!pv&&real&&csid?condBtns(cid,csid):""}</div>
     <small class="cv-tip">手指拖動，往哪轉都可以</small></div>`,"cardview");
   if(ui.s3) ui.s3.stop(); ui.cvTap=!pv&&real&&csid?()=>condTap(cid,csid):null; ui.s3=spin3d(layer.querySelector(".s3-obj"),layer.querySelector(".s3"),{rx:-6,ry:-18,onTap:()=>ui.cvTap&&ui.cvTap()}); { const c0=!pv&&csid?condOf(condCp(cid,csid)):null, f=layer.querySelector(".s3-f"); if(f&&c0&&c0.sl&&!c0.out) f.insertAdjacentHTML("beforeend",`<i class="pcs s${c0.sl}"></i>`); }   /* 沒有 3D 的手機：卡套畫在 CSS 版上 */
@@ -564,7 +564,7 @@ function viewCards(){ const prev=!!ui.cbPrev&&isHussey();
       if(n){ /* 11/18 每一張卡分開放（各有自己的序號），點哪張就看哪張 */ const cs=prev?[]:(getSerials()[cid]||[]).slice().sort((x,y)=>(x.n||1e9)-(y.n||1e9)); return Array.from({length:n},(_,i)=>cs[i]||null).map(c=>`<button class="cb-it ${c&&condOf(c).sl&&!condOf(c).out?"slv sl"+condOf(c).sl:""}" data-a="cardView" data-v="${cid}" data-s="${c?c.id:""}" style="aspect-ratio:${it.w}/${it.h}">${itemFace(cid)}${c?condFx(c):""}</button>`).join(""); } return `<div class="cb-it none ${p.sp?"sp":""}" style="aspect-ratio:${it.w}/${it.h}"><span>?</span><small>${esc(m?m.name:"")}${p.sp?" ✦":""}</small></div>`; }).join("")}</div></div>`;
   const book=(prev?"":lotBanner())+(al.length?al.map(a=>{ const g=groupOf(a.gid), C=GRADS[g.g%GRADS.length];
     return `<section class="cb-al"><div class="cb-alh"><span class="cb-alc" style="background:linear-gradient(135deg,${C[0]},${C[1]})">${PCI[`vc|${a.id}|${a.vers[0]&&a.vers[0].id}`]?`<img src="${PCI[`vc|${a.id}|${a.vers[0].id}`]}" alt="">`:esc(ini(g.name))}</span><span><b>${esc(a.title)}</b><small>${esc(g.name)}・${esc(a.ord)}</small></span></div>
-      ${a.vers.filter(v=>(v.inc||[]).some(it=>(it.pool||[]).length)).map(v=>`<div class="cb-vh">${esc(v.name)}${vPre(v)?'<em class="cb-pre">預購中</em>':""}</div>${v.inc.filter(it=>(it.pool||[]).length).map(it=>grid(a,it)).join("")}`).join("")}
+      ${a.vers.filter(v=>(v.inc||[]).some(it=>(it.pool||[]).length)).map(v=>`<div class="cb-vh">${esc(vNm(a,v)||a.title)}${vPre(v)?'<em class="cb-pre">預購中</em>':""}</div>${v.inc.filter(it=>(it.pool||[]).length).map(it=>grid(a,it)).join("")}`).join("")}
       ${(a.ex||[]).filter(e=>(!EXR[e.rule]||!EXR[e.rule].st||storeOf(e.store))&&mcShowIt(a,e,own)).length?`<div class="cb-vh">${String(a.id).startsWith("mc_")?"打歌節目・每個節目各一款":"專輯外（店家特典・簽售・打歌節目）"}</div>${a.ex.filter(e=>(!EXR[e.rule]||!EXR[e.rule].st||storeOf(e.store))&&mcShowIt(a,e,own)).map(it=>grid(a,it)).join("")}`:""}</section>`; }).join(""):(!f.length?`<div class="cb-none"><b>還沒有加入社群</b><p>先到「探索」找喜歡的藝人，加入社群後，他們發行的專輯小卡會收在這裡。</p><button class="btn btn-main" data-a="goExplore">去探索</button></div>`
       :`<div class="cb-none"><b>目前還沒有專輯可以收集</b><button class="btn btn-main" data-a="goAlbums">去 SHOP 看看</button></div>`));
   return coreHead("卡冊")+`<main class="page cards">${isHussey()?`<button class="cb-prev ${prev?"on":""}" data-a="cbPrev">${prev?"結束預覽":"預覽全部卡片"}</button>`:""}
@@ -574,7 +574,7 @@ function viewCards(){ const prev=!!ui.cbPrev&&isHussey();
 const cbHasCards=a=>!!a&&[...(a.vers||[]).flatMap(v=>v.inc||[]),...(a.ex||[])].some(it=>(it.pool||[]).length);
 function cbLog(){ const log=S.get(K.gachaLog,[]).filter(x=>x.vid&&albumOf(x.aid)); if(!log.length) return `<div class="cb-empty"><b>還沒有開過專輯</b><p>在 SHOP 買專輯，拆開拿到的小卡會收進卡冊。</p><button class="btn btn-main btn-sm" data-a="tab" data-v="shop">去 SHOP</button></div>`;
   return `<section class="card cb-log">${log.map(x=>{ const a=albumOf(x.aid), v=verOf(a,x.vid), g=groupOf(a.gid), d=new Date(x.ts);
-    return `<div class="gl-r"><div class="gl-h"><b>${esc(g?g.name:"")}《${esc(a.title)}》${esc(v?v.name:"")}${x.sid&&storeOf(x.sid)?`・${esc(storeOf(x.sid).name)}`:""}</b><small>${ymd(x.ts)} ${pad(d.getHours())}:${pad(d.getMinutes())}</small></div>
+    return `<div class="gl-r"><div class="gl-h"><b>${esc(g?g.name:"")}《${esc(a.title)}》${esc(v?vNm(a,v):"")}${x.sid&&storeOf(x.sid)?`・${esc(storeOf(x.sid).name)}`:""}</b><small>${ymd(x.ts)} ${pad(d.getHours())}:${pad(d.getMinutes())}</small></div>
       <div class="gl-cs">${[...x.cards,...(x.extra||[])].map(c=>parseIt(c)?`<button class="gl-c ${parseIt(c).p.sp?"t3":"t1"}" data-a="cardView" data-v="${c}">${esc(itemName(c))}</button>`:"").join("")}</div></div>`; }).join("")}</section><p class="cb-lnote">保留最近 50 次</p>`; }
 /* ===== 管理員：專輯編輯器 ===== */
 /* 店家一行：顏色頭像＋名字（直接改）＋這家店在幾張專輯有特典／Lucky Draw */

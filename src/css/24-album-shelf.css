@@ -68,3 +68,10 @@
 /* 12/5 翻卡：iPhone 上 3D 背面有時候會蓋住正面，翻到一半直接換面 */
 .ab-cfr{visibility:hidden;transition:visibility 0s .3s}.ab-card.on .ab-cfr{visibility:visible}.ab-card.on .ab-cbk{visibility:hidden;transition:visibility 0s .3s}
 .tpk-ns{text-align:center}.tpk-ns .tpk-q{margin:6px 0 4px;font-size:18px;font-weight:800}.tpk-ns .tpk-s{margin:0 0 16px;font-size:13px;color:var(--ink-2,inherit);opacity:.75}.tpk-ns .tpk-in{width:100%;box-sizing:border-box;font:inherit;font-size:18px;text-align:center;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line,rgba(127,127,127,.25));background:var(--s2);color:var(--ink);margin-bottom:14px}.tpk-ns .tpk-in:focus{outline:none;border-color:var(--violet)}
+/* 12/8 翻面時兩面交接剛好在一半（以前前面先消失、後面還沒出來，中間會空一下）；標題字換成跟 SHOP 一樣的襯線字 */
+.dk-keep-jc .jcp-cv .f,.dk-keep-jc .jcp-cv .b{-webkit-transition:-webkit-transform .8s cubic-bezier(.45,0,.55,1),opacity 0s .4s;transition:transform .8s cubic-bezier(.45,0,.55,1),opacity 0s .4s}
+.dk-keep-jc .jcp-tb b{font-family:"Playfair Display","Songti TC","Noto Serif CJK TC",serif;font-weight:600;font-size:26px;line-height:1.2;letter-spacing:0;text-transform:none}
+.dk-keep-jc .jcp-bk{position:relative;width:100%;height:100%}.dk-keep-jc .jcp-bk img{-webkit-transform:scaleX(-1);transform:scaleX(-1);-webkit-filter:blur(6px) brightness(.45);filter:blur(6px) brightness(.45)}
+.dk-keep-jc .jcp-bk span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;gap:4px}
+.dk-keep-jc .jcp-bk small{font:600 9px Quicksand,sans-serif;letter-spacing:.2em;opacity:.8}.dk-keep-jc .jcp-bk b{font-family:"Playfair Display","Songti TC",serif;font-weight:600;font-size:18px;line-height:1.2}.dk-keep-jc .jcp-bk em{font-style:normal;font-size:11px;opacity:.75}
+.dk-keep-jc .jcp-bk{background:#111;overflow:hidden}.dk-keep-jc .jcp-bk img{-webkit-transform:scale(-1.15,1.15);transform:scale(-1.15,1.15)}
