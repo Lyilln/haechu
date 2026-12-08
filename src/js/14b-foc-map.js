@@ -37,7 +37,7 @@ function fmShell(cls,P,todo,bot){
   /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
   const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
-    <div class="fm-map"><div class="fm-in ${fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmXmas()?"seoul-xmas-day":"seoul-day"]})">${P.map(pin).join("")}</div></div>
+    <div class="fm-map"><div class="fm-in ${fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmXmas()?"seoul-xmas-day":"seoul-day"]})">${P.map(pin).join("")}${typeof xmSantaHtml==="function"?xmSantaHtml():""}</div></div>
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     <div class="fm-shw">${sh}</div></main>`; }

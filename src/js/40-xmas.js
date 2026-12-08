@@ -53,3 +53,15 @@ document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="
       toast(`開了 ${g.length} 格：${[sum?`+${fmt(sum)} 積分`:"",tv?`TIE 7 天券 ×${tv}`:"",...oth,gold?"金色抽獎券！":""].filter(Boolean).join("・")}`); try{ confetti(innerWidth/2,innerHeight*.4,{mode:"snow"}); }catch(x){} } render(); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r) try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);
+/* ---------- 找聖誕老人：聖誕期間地圖上每 6 小時換一個地方躲；找到就拿小禮物（每個時段一次） ---------- */
+const XM_SPOTS=[[520,610,"屋頂"],[905,520,"橋墩"],[1330,520,"公園"],[1605,860,"樹後"],[2470,560,"屋頂"],[2560,890,"路燈"],[840,960,"咖啡廳旁"],[2120,450,"河邊"],[300,820,"樹後"],[1780,330,"屋頂"],[2900,780,"停車場"],[1150,1050,"巷口"]];
+const XM_SG=[["pts",80],["pts",120],["pts",150],["gacha"],["pts",200],["cp85"],["pts",100],["frame"]];
+const xmSlot=()=>{ const d=new Date(); return `${d.getMonth()+1}-${d.getDate()}-${Math.floor(d.getHours()/6)}`; };
+const xmSpot=()=>XM_SPOTS[strHash("santa"+xmSlot())%XM_SPOTS.length];
+function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if((o.santa||{})[xmSlot()]) return ""; const [x,y]=xmSpot();
+  return `<button class="xm-santa" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k=xmSlot(); o.santa=o.santa||{}; if(o.santa[k]) return;
+  const g=XM_SG[strHash(k+myEmail())%XM_SG.length]; o.santa[k]=Date.now(); xmPut(o);
+  let txt; if(g[0]==="pts"){ xmGive(g[1],"找到聖誕老人"); txt=`+${g[1]} 積分`; } else { rwGive(g[0],{why:"找到聖誕老人"}); txt=RW_T[g[0]][0]; }
+  t.classList.add("got"); try{ const r=t.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,{cols:["#e2bd73","#b8283f","#fff"]}); }catch(x){}
+  setTimeout(()=>{ toast(`找到聖誕老人了！${txt}・6 小時後他會躲到別的地方`); render(); },700); },true);

@@ -51,3 +51,10 @@ html:not([data-theme="dark"]) .xm-tree{background-image:url(co/xmas/tree-day.web
 .rw-fr{box-shadow:0 0 0 3px #e2bd73,0 0 0 5px rgba(143,42,58,.8),0 0 14px rgba(226,189,115,.6)!important;border-radius:50%}
 .rw-gold{background:linear-gradient(90deg,#b88a35,#f7dc9a,#c9973f,#f4d58c);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .rw-ic{background:linear-gradient(150deg,#8f2a3a,#d9b46a)!important;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.rw-note{font-size:12px;opacity:.6;margin:8px 4px}
+/* 找聖誕老人 */
+.fm .xm-santa{position:absolute;z-index:3;width:54px;height:54px;-webkit-transform:translate(-50%,-80%);transform:translate(-50%,-80%);border:0;background:none;padding:0;-webkit-animation:xmPeek 3.2s ease-in-out infinite;animation:xmPeek 3.2s ease-in-out infinite;-webkit-filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.fm .xm-santa img{width:100%;height:100%;object-fit:contain}
+@-webkit-keyframes xmPeek{0%,60%,100%{-webkit-transform:translate(-50%,-80%) rotate(0)}70%{-webkit-transform:translate(-50%,-95%) rotate(-8deg)}80%{-webkit-transform:translate(-50%,-90%) rotate(6deg)}}
+@keyframes xmPeek{0%,60%,100%{transform:translate(-50%,-80%) rotate(0)}70%{transform:translate(-50%,-95%) rotate(-8deg)}80%{transform:translate(-50%,-90%) rotate(6deg)}}
+.fm .xm-santa.got{-webkit-animation:xmBye .7s ease-in forwards;animation:xmBye .7s ease-in forwards}
+@-webkit-keyframes xmBye{to{-webkit-transform:translate(-50%,-160%) scale(1.4);opacity:0}}@keyframes xmBye{to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
