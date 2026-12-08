@@ -1,6 +1,6 @@
 /* =========================================================
    12/7 藝人端 FOC：首爾地圖（取代「檔期」「大型活動」格子；右上角可以切回列表）
-   ・圖：co/map/seoul.webp（3136×1344），高度撐滿、左右滑
+   ・圖：co/map/seoul.webp?v=1208b（3136×1344），高度撐滿、左右滑
    ・每個地點一張毛玻璃小卡；有事的地點右上角紅點；一個地點有好幾個功能 → 點了跳出小清單
    ========================================================= */
 const FMAP_W=3136, FMAP_H=1344;
@@ -95,4 +95,4 @@ document.addEventListener("touchstart",e=>{ const on=document.documentElement.cl
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
 
 /* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
-setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmXmas()?"-xmas":""))+".webp"; }catch(e){} },1800);
+setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmXmas()?"-xmas":""))+".webp?v=1208b"; }catch(e){} },1800);
