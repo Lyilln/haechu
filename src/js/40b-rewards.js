@@ -21,6 +21,7 @@ function rwPcDraw(){ const f=new Set(followed()), L=[]; getAlbums().filter(a=>f.
   const U=[...new Set(L)]; return U.length?U[Math.random()*U.length|0]:""; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
+const rwNmC=(o,base)=>{ try{ const by=o&&(o.by||o.email||o.fan); const on=by&&rwFxOf(by).fx; return on||base?` class="${[base||"",on?"rw-gold":""].join(" ").trim()}"`:""; }catch(e){ return base?` class="${base}"`:""; } };   /* 12/9 名字金色特效：別人也看得到 */
 const rwFxOf=e=>{ try{ const o=(S.get(RWFX,{})||{})[String(e||"").toLowerCase()]||{}, n=Date.now(); return {fr:!!o.fr&&(o.fr===1||o.fr>n),fx:!!o.fx&&o.fx>n}; }catch(e){ return {}; } };
 function rwFxSync(){ try{ const me=String(myEmail()||"").toLowerCase(); if(!me) return; const A=rwAll(), f=A.find(x=>x.type==="frame"&&rwLeft(x)), g=A.find(x=>x.type==="nameFx"&&rwLeft(x)), end=x=>x.dur||x.type==="nameFx"?x.on+(x.dur||30)*864e5:1, v={fr:f?end(f):0,fx:g?end(g):0};
   const cur=(S.get(RWFX,{})||{})[me]||{}; if((cur.fr||0)===v.fr&&(cur.fx||0)===v.fx) return; mkEdit(RWFX,o=>({v:{...(o||{}),[me]:v}})).catch(()=>{}); }catch(e){} }

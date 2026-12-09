@@ -336,7 +336,7 @@ function reportCard(r){
   const KIND={comment:"貼文留言",live:"直播留言",tie:WHISPER_NAME+" 訊息",sns:"SNS 貼文"}, kind=r.kind||"comment", who=reportWho(r), ms=who&&muteState(who);
   let body="", where="";
   if(kind==="comment"){ const c=S.get(K.comments,[]).find(x=>x.id===r.commentId), p=S.get(K.posts,[]).find(x=>x.id===r.postId), m=p&&MEMBERS[p.member];
-    body=c?`<div class="rp-c"><div class="av sm" style="background:${grad(c.g)}">${esc(shownName(c)[0])}</div><div><b>${esc(shownName(c))}</b><p>${esc(c.text)}</p></div></div>`:`<p class="muted" style="font-size:13px;margin:8px 0 0">內容已被刪除</p>`;
+    body=c?`<div class="rp-c"><div class="av sm" style="background:${grad(c.g)}">${esc(shownName(c)[0])}</div><div><b${typeof rwNmC==="function"?rwNmC(c):""}>${esc(shownName(c))}</b><p>${esc(c.text)}</p></div></div>`:`<p class="muted" style="font-size:13px;margin:8px 0 0">內容已被刪除</p>`;
     where=m?`留言在 ${esc(m.name)} 的貼文：${esc(p.text.slice(0,40))}${p.text.length>40?"…":""}`:""; }
   else { body=`<div class="rp-c"><span class="fan-av sm">${mascot(r.who||"x")}</span><div><b>${esc(shownName({name:r.name,by:r.ref&&r.ref.by}))}</b><p>${esc(r.text||"")}</p></div></div>`;
     where=kind==="sns"?`SNS・${esc(r.name||"")} 的貼文`:kind==="live"?(()=>{const l=getLive(r.ref.liveId);return l?`在「${esc(l.title)}」直播間`:""})():`在 ${esc(MEMBERS[r.ref.mid]?MEMBERS[r.ref.mid].name:"")} 的 ${WHISPER_NAME}`; }
