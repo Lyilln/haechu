@@ -75,3 +75,9 @@
 .dk-keep-jc .jcp-bk span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;gap:4px}
 .dk-keep-jc .jcp-bk small{font:600 9px Quicksand,sans-serif;letter-spacing:.2em;opacity:.8}.dk-keep-jc .jcp-bk b{font-family:"Playfair Display","Songti TC",serif;font-weight:600;font-size:18px;line-height:1.2}.dk-keep-jc .jcp-bk em{font-style:normal;font-size:11px;opacity:.75}
 .dk-keep-jc .jcp-bk{background:#111;overflow:hidden}.dk-keep-jc .jcp-bk img{-webkit-transform:scale(-1.15,1.15);transform:scale(-1.15,1.15)}
+/* 12/9 專輯版本・封面：封面方塊在左、版本名稱在右，一個版本一行（之前跟頭像的 class 撞名擠成一團） */
+.db-alv{display:flex;gap:12px;align-items:center;margin:10px 0}
+.db-alv .db-up4,.db-alv .db-up4.one{display:block;width:84px;flex:none;margin:0}
+.db-alv .db-slot{width:84px!important;height:84px;min-height:0;aspect-ratio:1/1}
+.db-avr{flex:1;min-width:0;display:flex;gap:8px;align-items:center}.db-avr .a-nick-in{flex:1;min-width:0}
+.db-alv+.t-pill,.db-alv~[data-a="prAvAdd"]{margin-top:4px}
