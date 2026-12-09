@@ -113,7 +113,21 @@ function hbGuard(k,local,remote){ if(!(HB_GUARD().has(k)||String(k).startsWith("
   if(Array.isArray(local)&&Array.isArray(remote)&&local.length>=8&&remote.length<local.length*.6) return hbMergeArr([],local,remote);
   if(k===K.sns&&local&&typeof local==="object"&&remote&&typeof remote==="object"){ const n=o=>((o.posts||[]).length+Object.keys(o.dm||{}).length); if(n(local)>=6&&n(remote)<n(local)*.6) return hbMerge({},local,remote); }
   return null; }
-function hbRow(row,adv=true){ HB.base[row.k]=JSON.stringify(row.v===undefined?null:row.v); HB.ver[row.k]=row.ver; if(adv&&row.updated_at&&row.updated_at>HB.since) HB.since=row.updated_at; }
+function hbRow(row,adv=true){ HB.base[row.k]=JSON.stringify(row.v===undefined?null:row.v); HB.ver[row.k]=row.ver; if(adv&&row.updated_at&&row.updated_at>HB.since) HB.since=row.updated_at; hbMetaSoon(); }
+/* 12/10 打開 App 不再每次整包下載：記住「每份資料同步到第幾版、同步到什麼時間」，下次打開只抓之後有改過的；一天整包對一次 */
+const HB_META="daisuki_hbmeta", HB_FULL_GAP=20*36e5;
+function hbMetaSave(){ try{ if(!HB.tok||!myEmail()||sbxOn()) return; localStorage.setItem(HB_META,JSON.stringify({u:myEmail(),since:HB.since,ver:HB.ver,nul:Object.keys(HB.base).filter(k=>HB.base[k]==="null"),full:HB.full||0})); }catch(e){} }
+let hbMetaT=0; function hbMetaSoon(){ clearTimeout(hbMetaT); hbMetaT=setTimeout(hbMetaSave,2000); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) hbMetaSave(); }); addEventListener("pagehide",hbMetaSave);
+async function hbQuickSync(un){ try{ for(let i=0;i<80&&!KVX.ready;i++) await new Promise(r=>setTimeout(r,100));
+    const m=JSON.parse(localStorage.getItem(HB_META)||"null"); if(!m||m.u!==String(un||"").toLowerCase()||!m.since||!m.ver||Date.now()-(m.full||0)>HB_FULL_GAP) return false;
+    const nul=new Set(m.nul||[]); for(const k of Object.keys(m.ver)){ if(hbSyncable(k)&&!nul.has(k)&&hbReadLocal(k)==null) return false; }   /* 手機上的資料不完整（被系統清掉）：整包重抓 */
+    const pend=hbPendGet(); HB.base={}; HB.ver={...m.ver}; HB.dirty.clear(); HB.since=m.since; HB.full=m.full;
+    Object.keys(m.ver).forEach(k=>{ HB.base[k]=nul.has(k)?"null":JSON.stringify(hbReadLocal(k)); });
+    Object.keys(pend).forEach(k=>{ if(!hbSyncable(k)) return; HB.base[k]=pend[k]==null?"null":pend[k]; HB.dirty.add(k); });
+    for(let i=0;i<40;i++){ const r=await hbPollRows(); if(r.n<500) break; }
+    HB.pulled=Date.now(); HB.resumed=Date.now(); applyRoster(); if(HB.dirty.size){ clearTimeout(HB.ft); HB.ft=setTimeout(hbFlush,200); } hbMetaSave(); return true;
+  }catch(e){ try{ console.warn("hbQuickSync",e&&e.message); }catch(x){} return false; } }
 async function hbPullAll(opt={}){ for(let i=0;i<80&&!KVX.ready;i++) await new Promise(r=>setTimeout(r,100));   /* 等手機的大空間讀完：不然會以為手機上沒有資料，剛發還沒傳上去的東西就被雲端舊的蓋掉 */
   const rows=[]; for(let off=0;off<20000;off+=1000){ const part=await hbFetch(`/rest/v1/kv?select=k,v,ver,updated_at&order=k.asc&offset=${off}&limit=1000`); if(!Array.isArray(part)) break; rows.push(...part); if(part.length<1000) break; }
   try{ let tot=0; const sz=rows.map(r=>{ const n=JSON.stringify(r.v==null?null:r.v).length; tot+=n; return [r.k,n]; }); HB.kvSz=tot; HB.kvTop=sz.sort((a,b)=>b[1]-a[1]).slice(0,12); }catch(e){}
@@ -128,7 +142,7 @@ async function hbPullAll(opt={}){ for(let i=0;i<80&&!KVX.ready;i++) await new Pr
   Object.keys(keep).forEach(k=>{ if(!seen.has(k)&&keep[k]!=null){ hbWriteLocal(k,keep[k]); HB.dirty.add(k); } });
   Object.keys(snap).forEach(k=>{ if(!seen.has(k)&&!(k in keep)){ hbWriteLocal(k,snap[k]); HB.dirty.add(k); } });
   if(KVX.ok) bigBefore.forEach(k=>{ if(!seen.has(k)&&!(k in keep)&&!(k in snap)) kvxPut(k,null); });
-  HB.pulled=Date.now(); applyRoster(); if(HB.dirty.size){ clearTimeout(HB.ft); HB.ft=setTimeout(hbFlush,200); } }
+  HB.pulled=Date.now(); HB.full=Date.now(); applyRoster(); if(HB.dirty.size){ clearTimeout(HB.ft); HB.ft=setTimeout(hbFlush,200); } hbMetaSave(); }
 /* 兩個人同時改同一份資料：用上次同步的版本當基準，各自改的地方都留下 */
 const hbJ=x=>JSON.stringify(x===undefined?null:x);
 const hbT=x=>Array.isArray(x)?"arr":x&&typeof x==="object"?"obj":typeof x==="number"?"num":"x";
@@ -199,12 +213,14 @@ async function hbPush0(k){ let local=hbReadLocal(k); if(local==null) return; if(
 /* 讀取：每幾秒問一次有沒有別人改過的資料 */
 /* 別人的資料有變才重畫畫面：別人自己的個人資料（帳號@別人，例如在線狀態、他的通知）跟我的畫面無關，不用重畫 */
 const hbUiKey=k=>{ const at=String(k).indexOf("@"); if(at>0) return String(k).slice(at+1)===myEmail(); return true; };
-async function hbPoll(){ if(!HB.tok||document.hidden||sbxOn()) return; let ch=false;
-  try{ const rows=await hbFetch(`/rest/v1/kv?select=k,v,ver,updated_at&updated_at=gt.${encodeURIComponent(HB.since||"1970-01-01T00:00:00Z")}&order=updated_at.asc&limit=500`);
+async function hbPollRows(){ let ch=false; const rows=await hbFetch(`/rest/v1/kv?select=k,v,ver,updated_at&updated_at=gt.${encodeURIComponent(HB.since||"1970-01-01T00:00:00Z")}&order=updated_at.asc&limit=500`);
     (Array.isArray(rows)?rows:[]).forEach(row=>{ if(row.k===HB.inflight) return; /* 這份正在送出：先不套用別人的版本，送出時會自己合併（不然會把別人的新訊息吃掉） */ if(HB.ver[row.k]!=null&&row.ver<=HB.ver[row.k]){ if(row.updated_at>HB.since) HB.since=row.updated_at; return; }
       if(HB.dirty.has(row.k)){ const lo=hbReadLocal(row.k), m=hbKeep(row.k,hbMerge(JSON.parse(HB.base[row.k]||"null"),lo,row.v),lo,row.v); hbRow(row); hbWriteLocal(row.k,m); }
       else { const gd=hbGuard(row.k,hbReadLocal(row.k),row.v); hbRow(row); if(gd!=null){ hbWriteLocal(row.k,gd); HB.dirty.add(row.k); clearTimeout(HB.ft); HB.ft=setTimeout(hbFlush,400); } else hbWriteLocal(row.k,row.v); }
       if(row.k===K.roster||row.k===K.debut) applyRoster(); if(hbUiKey(row.k)) ch=true; });
+  return {n:Array.isArray(rows)?rows.length:0,ch}; }
+async function hbPoll(){ if(!HB.tok||document.hidden||sbxOn()) return; let ch=false;
+  try{ if(Date.now()-(HB.full||0)>HB_FULL_GAP&&HB.pulled){ await hbPullAll(); ch=true; } else { const r=await hbPollRows(); ch=r.ch; }
     HB.n++;
     if(HB.n%30===0||/tab=(roster|accounts)/.test(location.hash)){ const before=JSON.stringify(ACCOUNTS); await hbLoadProfiles(); if(JSON.stringify(ACCOUNTS)!==before) ch=true; }
     if(HB.n%15===1){ const f=await hbFetch("/rest/v1/rpc/group_fans",{method:"POST",body:{}}); if(f&&typeof f==="object"&&JSON.stringify(f)!==JSON.stringify(HB.fans)){ HB.fans=f; ch=true; } }
@@ -244,7 +260,7 @@ async function hbResume(){ const h0=location.hash, sv=sessLoad(); let a=null; tr
     loginAs(un); if(h0&&/^#\/(fan|artist|admin)/.test(h0)&&h0!==location.hash) navReplace(h0); navRestore(); }
   else { ui.authBusy=true; ui.resuming=true; try{ render(); }catch(e){} }
   try{ HB.exp=0; const ok=await hbRefresh(); if(!ok){ const er=new Error("refresh"); er.net=!HB.ref?false:true; if(!session()) er.net=false; throw er; }
-    await hbLoadProfiles(); await hbPullAll(); HB.fans=(await hbFetch("/rest/v1/rpc/group_fans",{method:"POST",body:{}}).catch(()=>({})))||{}; hbStart();
+    await hbLoadProfiles(); if(!await hbQuickSync(un)) await hbPullAll(); HB.fans=(await hbFetch("/rest/v1/rpc/group_fans",{method:"POST",body:{}}).catch(()=>({})))||{}; hbStart();
     ui.authBusy=false; ui.resuming=false; if(!ACCOUNTS[un]) throw new Error("gone");
     if(maintOn()&&ACCOUNTS[un].role!=="admin"){ await hbLogout(); SS.del(); ui.loginErr="HAECHU 維修中，請稍後再來 🛠"; navRoot("#/auth"); render(); return true; }
     pushResync().then(()=>{ if(ui.pushOn) hbSoon(); });
