@@ -83,6 +83,7 @@ function npcTieTick(){ try{ const s=session(); if(!s||!s.email) return; const me
     Object.keys(subs()).filter(isNpcM).forEach(mid=>{ if(!isActive(mid)||D[mid]===td) return; D[mid]=td; dch=true; const h0=strHash(mid+td), n=h0%10<2?0:h0%10<6?1:h0%10<9?2:3, d0=new Date(now); d0.setHours(0,0,0,0);
       for(let k=0;k<n;k++){ const hk=strHash(mid+td+k), t=d0.getTime()+(10+hk%15)*36e5+((hk>>>6)%60)*6e4; if(t<=now) continue; const r={msgs:[],used:U[mid]||[]}; nlReplyPlan(npcOldOf(mid),r,t); r.msgs.forEach(x=>Q.push({mid,ko:x.t,zh:x.z,ts:x.ts})); U[mid]=(r.used||[]).slice(-40); qch=true; } });
     if(dch){ S.set(acK(NPC_SEEN+"_d"),D); S.set(acK(NPC_SEEN+"_u"),U); } }
+  { const Q2=Q.filter(x=>subs()[x.mid]&&isActive(x.mid)); if(Q2.length!==Q.length){ Q.length=0; Q.push(...Q2); qch=true; } }   /* 12/10 換掉、過期的藝人：排好還沒送的訊息丟掉，不會再傳 */
   const due=Q.filter(x=>x.ts<=now); if(due.length){ const W0=S.get(K.whispers,[])||[], hasK=new Set(W0.filter(w=>String(w.id||"").startsWith("npcw")).map(w=>w.member+"|"+w.ts+"|"+(w.ko||w.text)));
     /* 12/9 同一則不會再進來兩次（兩支手機同時在跑、或雲端還沒同步時會重複）；id 固定、加進去前先比對 */
     const add=due.map(x=>{ const zh=x.zh||x.ko; return {id:"npcw"+x.mid+"_"+x.ts+"_"+strHash(x.ko||zh),member:x.mid,from:"artist",to:me,text:zh,...(x.ko&&x.ko!==zh?{ko:x.ko}:{}),ts:x.ts}; }).filter(w=>{ const k=w.member+"|"+w.ts+"|"+(w.ko||w.text); if(hasK.has(k)) return false; hasK.add(k); return true; });
