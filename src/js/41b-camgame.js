@@ -56,21 +56,63 @@ function camOpen(show,sid,mid,test){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||
     { const tm=M(0x2a2830,.5,.7); [-1.5,2.5].forEach(z=>{ box(20,.08,.08,tm,0,5.2,z); box(20,.08,.08,tm,0,4.8,z); for(let x=-10;x<=10;x+=.8){ const b=box(.04,.5,.04,tm,x,5,z); b.rotation.z=.6; } });
       for(let x=-7;x<=7;x+=2.33){ const l=box(.22,.28,.22,M(0x111,.5,.5),x,4.6,-1.5); const lens=new T.Mesh(new T.CircleGeometry(.08,16),new T.MeshBasicMaterial({color:x%2?0xff8fc7:0xb79cff})); lens.position.set(x,4.45,-1.39); scene.add(lens);
         const cone=new T.Mesh(new T.ConeGeometry(1.4,6,24,1,true),new T.MeshBasicMaterial({color:0xc9b8ff,transparent:true,opacity:.06,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})); cone.position.set(x,1.6,-3.2); cone.rotation.x=-.5; scene.add(cone); beams.push(cone); } }
-    // 攝影機（腳架＋機身＋鏡頭＋紅燈＋攝影師）、搖臂
-    const body=M(0x1d1c22,.45,.5), metal=M(0x55535d,.35,.8);
-    CAM_RIGS.forEach(([nm,x,y,z,jib],i)=>{ const g=new T.Group(); g.position.set(x,y,z); scene.add(g);
-      if(jib){ const a=new T.Vector3(x+1.55*0,y+1.75,z), b2=new T.Vector3(x+5.5,4.9,z-1.2), mid2=a.clone().add(b2).multiplyScalar(.5), len=a.distanceTo(b2); const arm=new T.Mesh(new T.BoxGeometry(.1,.1,len),metal); arm.position.copy(mid2); arm.lookAt(b2); scene.add(arm); const arm2=arm.clone(); arm2.position.y+=.18; scene.add(arm2); }
-      else if(y<0){ const rs=new T.Mesh(new T.BoxGeometry(1.1,.85,1.1),M(0x16141c,.8)); rs.position.set(x,y-.45,z); scene.add(rs); }
-      else { [0,2.1,4.2].forEach(a=>{ const leg=new T.Mesh(new T.CylinderGeometry(.02,.025,1.55,6),metal); leg.position.set(Math.cos(a)*.22,.72,Math.sin(a)*.22); leg.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25); g.add(leg); });
-        const op=new T.Mesh(new T.CylinderGeometry(.2,.22,1.3,10),M(0x111014,.9)); op.position.set(.15,.85,.55); g.add(op); const hd=new T.Mesh(new T.SphereGeometry(.15,12,10),M(0x111014,.9)); hd.position.set(.15,1.6,.55); g.add(hd); }
-      const b=new T.Mesh(new T.BoxGeometry(.32,.32,.55),body); b.position.y=1.55; g.add(b);
-      const ln=new T.Mesh(new T.CylinderGeometry(.13,.15,.3,20),M(0x0b0b0d,.3,.6)); ln.rotation.x=Math.PI/2; ln.position.set(0,1.55,-.4); g.add(ln);
-      const gl=new T.Mesh(new T.CircleGeometry(.1,20),new T.MeshStandardMaterial({color:0x223,roughness:.1,metalness:.9})); gl.position.set(0,1.55,-.56); gl.rotation.y=Math.PI; g.add(gl);
-      const tally=new T.Mesh(new T.SphereGeometry(.05,10,8),new T.MeshBasicMaterial({color:0x3a2a30})); tally.position.set(0,1.76,-.2); g.add(tally);
-      const tg=new T.Sprite(new T.SpriteMaterial({map:X3.glowTex(),color:0xff2d3d,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false})); tg.position.copy(tally.position); tg.scale.set(.7,.7,1); g.add(tg);
-      g.lookAt(cam.position.x,y+1.55,cam.position.z); g.rotateY(Math.PI);
+    /* 12/9 精修：廣播攝影機（機身、多段鏡頭、遮光罩、觀景窗、提把、電池）、底座推車＋油壓雲台＋搖桿、戴耳機的攝影師（手握搖桿）、桁架搖臂＋配重＋遙控雲台 */
+    let envT=null; try{ envT=X3.env(R); }catch(e){}
+    const body=new T.MeshStandardMaterial({color:0x26252c,roughness:.42,metalness:.35}), dark=new T.MeshStandardMaterial({color:0x0e0e11,roughness:.5,metalness:.3}),
+      metal=new T.MeshStandardMaterial({color:0x8d8a96,roughness:.28,metalness:.9}), rub=new T.MeshStandardMaterial({color:0x111013,roughness:.9}), cloth=new T.MeshStandardMaterial({color:0x17151b,roughness:.95}),
+      skin=new T.MeshStandardMaterial({color:0x2a2228,roughness:.8}), glass=new T.MeshStandardMaterial({color:0x1a2340,roughness:.05,metalness:1}), red=new T.MeshStandardMaterial({color:0xb3122a,roughness:.4}); if(envT) [metal,glass,body].forEach(m=>{ m.envMap=envT; m.envMapIntensity=m===body?.15:.45; });
+    const P=(geo,mat,x,y,z,rx=0,ry=0,rz=0,par)=>{ const o=new T.Mesh(geo,mat); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); (par||scene).add(o); return o; };
+    const tube=(par,mat,a,b2,r)=>{ const A=new T.Vector3(...a), B=new T.Vector3(...b2), L=A.distanceTo(B), o=new T.Mesh(new T.CylinderGeometry(r,r,L,8),mat); o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize()); par.add(o); return o; };
+    /* 攝影機本體（鏡頭朝 -z），回傳 {grp, tally} */
+    const camBody=par=>{ const c=new T.Group(); par.add(c);
+      P(X3.rbox(.3,.3,.56,.05),body,0,0,0,0,0,0,c); P(X3.rbox(.26,.24,.04,.02),dark,0,0,.29,0,0,0,c);   // 機身＋背板
+      P(X3.rbox(.2,.18,.14,.03),dark,0,-.01,.36,0,0,0,c);   // 電池
+      P(X3.rbox(.012,.16,.36,.005),metal,.152,.02,-.02,0,0,0,c);   // 側邊飾條
+      [[.15,.13,.12,-.34],[.13,.12,.14,-.47],[.125,.125,.03,-.56],[.12,.11,.12,-.63]].forEach(([r1,r2,h,z],i)=>P(new T.CylinderGeometry(r2,r1,h,28),i===2?metal:dark,0,0,z,Math.PI/2,0,0,c));   // 多段鏡頭＋對焦環
+      for(let i=0;i<10;i++) P(new T.BoxGeometry(.012,.02,.1),rub,Math.cos(i/10*6.28)*.135,Math.sin(i/10*6.28)*.135,-.47,0,0,i/10*6.28,c);   // 鏡頭上的防滑紋
+      const hood=new T.Group(); hood.position.z=-.74; c.add(hood); [[0,.105,.3,.012],[0,-.105,.3,.012]].forEach(([x,y,w,h])=>P(new T.BoxGeometry(w,h,.12),dark,x,y,0,0,0,0,hood)); [[.145,0],[-.145,0]].forEach(([x,y])=>P(new T.BoxGeometry(.012,.22,.12),dark,x,y,0,0,0,0,hood));   // 方形遮光罩
+      P(new T.CircleGeometry(.105,28),glass,0,0,-.695,0,Math.PI,0,c);   // 鏡片
+      P(X3.rbox(.12,.1,.2,.02),body,-.12,.21,-.1,0,0,0,c); P(new T.CylinderGeometry(.04,.045,.1,16),rub,-.12,.21,.04,Math.PI/2,0,0,c);   // 觀景窗＋眼罩
+      P(new T.TorusGeometry(.09,.015,8,24,Math.PI),metal,.05,.15,-.05,0,Math.PI/2,0,c);   // 提把
+      P(new T.CylinderGeometry(.008,.008,.18,6),metal,.12,.24,.12,0,0,.15,c);   // 天線
+      const tally=P(new T.SphereGeometry(.035,12,10),new T.MeshBasicMaterial({color:0x3a2a30}),0,.17,-.2,0,0,0,c); P(new T.BoxGeometry(.08,.05,.05),dark,0,.165,-.2,0,0,0,c).visible=false;
+      return {c,tally}; };
+    /* 攝影師（站在攝影機後面，手伸到搖桿） */
+    const operator=(par,x,z)=>{ const g=new T.Group(); g.position.set(x,0,z); par.add(g);
+      const tor=new T.LatheGeometry([[0,0],[.17,0],[.2,.15],[.21,.38],[.2,.5],[.15,.58],[0,.6]].map(([r,y])=>new T.Vector2(r,y)),18); P(tor,cloth,0,.82,0,0,0,0,g);
+      [-.09,.09].forEach(px=>{ P(new T.CylinderGeometry(.075,.06,.82,10),cloth,px,.41,0,0,0,0,g); P(X3.rbox(.1,.07,.2,.03),rub,px,.035,-.04,0,0,0,g); });   // 腿＋鞋
+      P(new T.CylinderGeometry(.05,.06,.08,10),skin,0,1.45,0,0,0,0,g); P(new T.SphereGeometry(.11,18,14),skin,0,1.58,-.01,0,0,0,g); P(new T.SphereGeometry(.115,18,10,0,6.28,0,1.5),cloth,0,1.6,.01,-.2,0,0,g);   // 頭＋帽子
+      P(new T.TorusGeometry(.12,.012,6,20,Math.PI),dark,0,1.6,0,0,Math.PI/2,0,g); [-1,1].forEach(k=>P(new T.CylinderGeometry(.045,.045,.03,14),dark,k*.115,1.57,0,0,0,Math.PI/2,g));   // 耳機
+      [-1,1].forEach(k=>{ tube(g,cloth,[k*.2,1.35,0],[k*.24,1.12,-.18],.045); tube(g,cloth,[k*.24,1.12,-.18],[k*.18,1.18,-.42],.04); P(new T.SphereGeometry(.04,10,8),skin,k*.18,1.18,-.44,0,0,0,g); });   // 手臂伸到搖桿
+      return g; };
+    /* 底座推車＋油壓雲台＋搖桿 */
+    const pedestal=(par,h)=>{ const g=new T.Group(); par.add(g);
+      for(let i=0;i<3;i++){ const a=i/3*6.28+.5, ex=Math.cos(a)*.42, ez=Math.sin(a)*.42; tube(g,metal,[0,.12,0],[ex,.1,ez],.03); P(new T.CylinderGeometry(.045,.045,.04,14),rub,ex,.05,ez,0,0,Math.PI/2,g); P(new T.BoxGeometry(.05,.07,.05),dark,ex,.1,ez,0,0,0,g); }   // 三腳＋輪子
+      P(new T.CylinderGeometry(.09,.11,.2,16),dark,0,.18,0,0,0,0,g); P(new T.CylinderGeometry(.05,.05,h-.35,14),metal,0,.28+(h-.35)/2,0,0,0,0,g); P(new T.CylinderGeometry(.065,.065,.18,14),dark,0,h-.2,0,0,0,0,g);   // 柱子
+      P(new T.TorusGeometry(.22,.018,6,28),metal,0,h-.35,0,Math.PI/2,0,0,g);   // 方向盤圈
+      P(X3.rbox(.18,.12,.18,.03),dark,0,h-.06,0,0,0,0,g);   // 油壓雲台
+      [-1,1].forEach(k=>{ tube(g,metal,[k*.09,h,.06],[k*.18,h+.02,.44],.014); P(new T.CylinderGeometry(.022,.022,.09,10),rub,k*.18,h+.02,.46,Math.PI/2.4,0,0,g); });   // 兩支搖桿
+      return g; };
+    CAM_RIGS.forEach(([nm,x,y,z,jib],i)=>{ const g=new T.Group(); g.position.set(x,y,z); scene.add(g); let head;
+      if(jib){ /* 搖臂：地上三腳底座、斜上去的桁架臂、後面配重、前端遙控雲台吊著攝影機 */
+        const piv=new T.Vector3(x+2.6,-1.2+1.6,z-1.6), tip=new T.Vector3(x,y+1.55+.35,z);
+        const bs=new T.Group(); bs.position.set(piv.x,-1.2,piv.z); scene.add(bs); for(let k=0;k<3;k++){ const a=k/3*6.28; tube(bs,metal,[0,1.5,0],[Math.cos(a)*.7,0,Math.sin(a)*.7],.035); } P(new T.CylinderGeometry(.08,.08,.3,12),dark,0,1.55,0,0,0,0,bs);
+        const dir=tip.clone().sub(piv).normalize(), back=piv.clone().sub(dir.clone().multiplyScalar(1.6)), up=new T.Vector3(0,1,0), side=new T.Vector3().crossVectors(dir,up).normalize().multiplyScalar(.09);
+        const A=back.clone(), B=tip.clone().sub(dir.clone().multiplyScalar(.25)); const rails=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([sx,sy])=>[A.clone().add(side.clone().multiplyScalar(sx)).add(up.clone().multiplyScalar(sy*.09)),B.clone().add(side.clone().multiplyScalar(sx*.6)).add(up.clone().multiplyScalar(sy*.055))]);
+        rails.forEach(([a2,b3])=>tube(scene,metal,a2.toArray(),b3.toArray(),.016));
+        for(let k=0;k<14;k++){ const t0=k/14, t1=(k+1)/14, L=(r,t)=>r[0].clone().lerp(r[1],t); tube(scene,metal,L(rails[k%2?0:1],t0).toArray(),L(rails[k%2?1:0],t1).toArray(),.008); tube(scene,metal,L(rails[k%2?2:3],t0).toArray(),L(rails[k%2?3:2],t1).toArray(),.008); }
+        for(let k=0;k<4;k++) P(new T.CylinderGeometry(.16,.16,.05,20),dark,A.x-dir.x*.05*k,A.y-.2-k*.055,A.z-dir.z*.05*k,0,0,0);   // 配重片
+        const yoke=new T.Group(); yoke.position.set(tip.x,tip.y,tip.z); scene.add(yoke); P(new T.CylinderGeometry(.04,.04,.16,10),dark,0,-.02,0,0,0,0,yoke); P(new T.TorusGeometry(.22,.025,6,20,Math.PI),dark,0,-.24,0,Math.PI,0,0,yoke);
+        head=new T.Group(); head.position.set(x,y+1.55,z); scene.add(head); }
+      else { pedestal(g,1.42); operator(g,0,.62); head=new T.Group(); head.position.set(0,1.58,0); g.add(head); }
+      const {c,tally}=camBody(head); if(jib){ head.lookAt(cam.position); c.rotation.y=Math.PI; } else { g.lookAt(cam.position.x,y+1.55,cam.position.z); g.rotateY(Math.PI); }
+      const tg=new T.Sprite(new T.SpriteMaterial({map:X3.glowTex(),color:0xff2d3d,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false})); tg.position.copy(tally.position); tg.scale.set(.6,.6,1); c.add(tg);
       const ring=document.createElement("button"); ring.className="cam3-r"; ring.innerHTML=`<i></i><small>${nm}</small>`; ring.onclick=()=>tap(i); ringBox.appendChild(ring);
-      rigs.push({g,tally,tg,ring,nm,pos:new T.Vector3(x,y+1.55,z)}); });
+      rigs.push({g,tally,tg,ring,nm,pos:new T.Vector3(x,y+1.58,z)}); });
+    // 舞台地板改成亮面（反射燈光），應援棒加發光的頭
+    try{ scene.children.forEach(o=>{ if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===16&&o.geometry.parameters.depth===4){ o.material=new T.MeshStandardMaterial({color:0x100c16,roughness:.18,metalness:.6}); } }); }catch(e){}
+    if(crowd){ const n=crowd.count, hg=new T.SphereGeometry(.05,8,6), hm=new T.MeshBasicMaterial({color:0xffffff}); const hd=new T.InstancedMesh(hg,hm,n), cc=new T.Color(); crowd.material=new T.MeshBasicMaterial({color:0x2a2830}); crowd.userData.hd=hd; const cols=[0xffffff,0xffe6f4,0xff8fc7,0xb79cff,0xffffff];
+      for(let k=0;k<n;k++) hd.setColorAt(k,cc.setHex(cols[k%cols.length])); scene.add(hd); }
     const fit=()=>{ const w=el.clientWidth, h=el.clientHeight; R.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }; fit(); addEventListener("resize",fit);
     // 左右滑看四周
     let dx0=null, y0=0; const gl=$(".cam3-gl");
@@ -80,7 +122,7 @@ function camOpen(show,sid,mid,test){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||
   let v=null, dO=null;
   const loop=()=>{ if(!alive) return; raf=requestAnimationFrame(loop); const now=performance.now(), dt=Math.min(.05,(now-last)/1000); last=now; if(running&&!paused&&!ended) gt+=dt;
     yaw+=(yawT-yaw)*.12; cam.rotation.set(-.08,yaw,0,"YXZ");
-    if(crowd){ const d=dO, t=now/1000; crowd.userData.p.forEach(([x,y,z,ph],i)=>{ d.position.set(x,y+Math.sin(t*3+ph)*.05,z); d.rotation.z=Math.sin(t*2.6+ph)*.35; d.updateMatrix(); crowd.setMatrixAt(i,d.matrix); }); crowd.instanceMatrix.needsUpdate=true; }
+    if(crowd){ const d=dO, t=now/1000; crowd.userData.p.forEach(([x,y,z,ph],i)=>{ d.position.set(x,y+Math.sin(t*3+ph)*.05,z); d.rotation.z=Math.sin(t*2.6+ph)*.35; d.updateMatrix(); crowd.setMatrixAt(i,d.matrix); const hd=crowd.userData.hd; if(hd){ d.translateY(.16); d.updateMatrix(); hd.setMatrixAt(i,d.matrix); } }); crowd.instanceMatrix.needsUpdate=true; if(crowd.userData.hd) crowd.userData.hd.instanceMatrix.needsUpdate=true; }
     beams.forEach((b,i)=>{ b.rotation.z=Math.sin(now/1300+i)*.25; });
     const W=el.clientWidth, H=el.clientHeight;
     rigs.forEach((r,i)=>{ v.copy(r.pos); v.project(cam); let x=(v.x+1)/2*W, y=(1-v.y)/2*H; const off=v.z>1||x<24||x>W-24; if(v.z>1) x=v.x>0?24:W-24; x=Math.max(30,Math.min(W-30,x)); y=Math.max(150,Math.min(H-120,y));
