@@ -97,3 +97,8 @@ document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]
 
 /* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
 setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmLny()?"-lny":fmXmas()?"-xmas":""))+".webp?v=1208b"; }catch(e){} },1800);
+/* 12/9 地點選單開著時，拖動地圖＝收起選單（跟 Google 地圖一樣）；不重畫，才不會打斷拖動 */
+(function(){ let o=null;
+  document.addEventListener("touchstart",e=>{ o=ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")&&!e.target.closest(".fm-pop,.fm-top,.fm-bot")?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!o) return; const t=e.touches[0]; if(Math.hypot(t.clientX-o.x,t.clientY-o.y)<10) return; o=null; ui.fmOpen=null; const p=document.querySelector(".fm .fm-pop"); if(p){ p.classList.add("fm-pout"); setTimeout(()=>{ if(p.isConnected&&ui.fmOpen==null) p.remove(); },220); } },{passive:true});
+})();

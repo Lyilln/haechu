@@ -16,3 +16,4 @@
 .sn-story.sn-stnx .sn-simg{animation:snStNx .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes snStNx{from{transform:translate3d(38%,0,0) scale(.94);opacity:.3}to{transform:none;opacity:1}}
 .sn-story.sn-stdrag{transition:none}
+.fm-pop.fm-pout{transition:transform .2s ease-in,opacity .2s;transform:translateY(24px);opacity:0;pointer-events:none}
