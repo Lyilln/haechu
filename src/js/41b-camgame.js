@@ -7,10 +7,11 @@
 const CAMG="daisuki_camg", CAM_N=5, CAM_SEC=20;
 const camAll=()=>S.get(CAMG,{})||{};
 const camScores=(sid,show,wk)=>((((camAll()[wk||curWeek()]||{})[show])||{})[sid])||{};
-function camBonus(sid,show,wk){ try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=Object.keys(MEMBERS).filter(m=>MEMBERS[m].group===so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }
+function camBonus(sid,show,wk){ if(CAM_OFF) return 0; try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=Object.keys(MEMBERS).filter(m=>MEMBERS[m].group===so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }
 const camMine=(sid,show,mid,wk)=>{ const v=camScores(sid,show,wk)[mid]; return v==null?null:+v; };
 /* 打歌戰況那一列右邊的小按鈕 */
-const camOn=mid=>{ try{ return String((MEMBERS[mid]||{}).name||"").toUpperCase()==="HUSSEY"; }catch(e){ return false; } };   /* 12/9 先只開給 HUSSEY 帳號試 */
+const CAM_OFF=1;   /* 12/9 先收起來：入口、票數加成都關掉，代碼留著 */
+const camOn=mid=>{ if(CAM_OFF) return false; try{ return String((MEMBERS[mid]||{}).name||"").toUpperCase()==="HUSSEY"; }catch(e){ return false; } };   /* 12/9 先只開給 HUSSEY 帳號試 */
 function camBtn(sid,show,mid){ if(!sid||!mid||!camOn(mid)) return ""; const v=camMine(sid,show,mid); return v!=null?`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}" data-t="1">鏡頭 ${v}・再玩</button>`:`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}">追鏡頭</button>`; }
 /* 12/9 照她給的示範影片重做：3D 舞台，從台上看出去（觀眾席應援棒、桁架燈、攝影機和搖臂），左右滑看四周；
    正在拍的那台攝影機紅燈亮＋外圈亮，點外圈＝接住鏡頭；上面提詞器先提示下一台；SCORE /100、COMBO、暫停演出 */
