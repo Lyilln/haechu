@@ -78,6 +78,8 @@ function npcTieTick(){ try{ const s=session(); if(!s||!s.email) return; const me
     if(seen[mid]==null){ seen[mid]=((subs()[mid]||{}).since)||0; sch=true; }
     if(last>seen[mid]){ seen[mid]=last; sch=true; if(!Q.some(x=>x.mid===mid)){ const r={msgs:[],used:(S.get(acK(NPC_SEEN+"_u"),{})||{})[mid]||[]}; nlReplyPlan(npcOldOf(mid),r);
         r.msgs.forEach(x=>Q.push({mid,ko:x.t,zh:x.z,ts:x.ts})); const U=S.get(acK(NPC_SEEN+"_u"),{})||{}; U[mid]=(r.used||[]).slice(-40); S.set(acK(NPC_SEEN+"_u"),U); qch=true; } } });
+  /* 12/10 之前換過去沒收到歡迎語的，補一次 */
+  { const W=S.get(K.whispers,[])||[]; Object.keys(subs()).filter(isNpcM).forEach(mid=>{ const r=subs()[mid]||{}; if(!r.swapPer||!isActive(mid)||W.some(w=>w.member===mid&&w.welcome&&w.to===me)) return; S.set(K.whispers,[...S.get(K.whispers,[]),...npcWelcomeMsgs(mid,now)]); try{ render(); }catch(e){} }); }
   /* 自己想傳就傳：每天看心情 0～3 次，時間隨機（不是粉絲傳了才回） */
   { const D=S.get(acK(NPC_SEEN+"_d"),{})||{}, td=new Date(now).toDateString(), U=S.get(acK(NPC_SEEN+"_u"),{})||{}; let dch=false;
     Object.keys(subs()).filter(isNpcM).forEach(mid=>{ if(!isActive(mid)||D[mid]===td) return; D[mid]=td; dch=true; const h0=strHash(mid+td), n=h0%10<2?0:h0%10<6?1:h0%10<9?2:3, d0=new Date(now); d0.setHours(0,0,0,0);
