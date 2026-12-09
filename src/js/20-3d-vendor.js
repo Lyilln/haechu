@@ -495,8 +495,6 @@ const TRUCK3D=(()=>{
       (I.anim.swing||[]).forEach(s=>{ /* 往外甩（轉越快甩越開）＋轉向時往後拖＋開車時前後晃 */
         const ta=Math.max(-1,Math.min(.35,-I._av*I._av*.35-Math.abs(acc)*.01)), tb=Math.max(-.8,Math.min(.8,acc*.02+I._av*.25+ax*.05));
         spring(s,ta,tb); s.g.rotation.x=s.a+Math.sin(t*1.7+(s.ph||0))*.04; s.g.rotation.z=s.b+Math.sin(t*1.3+(s.ph||0))*.03; });
-      if(I.anim.neon){ const k=.5+.12*Math.sin(t*2.3)+(Math.random()<.004?-.3:0); I.anim.neon.forEach(m=>{ m.emissiveIntensity=k; }); (I.anim.neonGl||[]).forEach(sp=>{ sp.material.opacity=.28+.1*Math.sin(t*2.3); }); }
-      (I.anim.lamps||[]).forEach(l=>{ l.sp.material.opacity=.5+.08*Math.sin(t*5+l.sz*9); });
       I.anim.glows.forEach(gl=>{ const k=.75+.25*Math.sin(t*3+gl.ph); gl.sp.material.opacity=k*.75; gl.sp.scale.setScalar(.15+.06*k); });
       I.anim.steam.forEach(s=>{ const u=((t*.45+s.ph)%1.6)/1.6; s.sp.position.y=1.48+u*.42; s.sp.position.x=s.cx+Math.sin(u*6+s.ph)*.03; s.sp.material.opacity=Math.sin(u*Math.PI)*.3; s.sp.scale.setScalar(.12+u*.18); });
       I.R.render(I.scene,I.cam); requestAnimationFrame(f); };
