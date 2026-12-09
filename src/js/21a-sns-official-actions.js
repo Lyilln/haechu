@@ -247,7 +247,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "snSavedTab": layer.innerHTML=""; ui.snTab="saved"; render(); break;
     
     case "snStoryNav": { const st=ui.snStory; if(!st) break; clearTimeout(ui.snStT); if(+t.dataset.v<0){ if(st.si>0) st.si--; else if(st.ui>0){ st.ui--; st.si=0; } } else st.si++; snShowStory(); break; }
-    case "snStoryX": clearTimeout(ui.snStT); ui.snStory=null; snMusStop(); layer.innerHTML=""; render(); break;
+    case "snStoryX": clearTimeout(ui.snStT); ui.snStory=null; snMusStop(); snStClose(); break;
     case "snMusAdd": snMusList(); break;
     case "snMusUp": snMusPick(); break;
     case "snMusSong": snMusSong(t.dataset.id); break;
