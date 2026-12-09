@@ -989,7 +989,7 @@ function clickTie(a,t,e,r){ switch(a){
       const out=own.filter(x=>!sel.includes(x)), inn=sel.filter(x=>!own.includes(x)); if(!out.length){ navBack(); break; }
       const L=subs(), used=out.filter(x=>(L[x]||{}).swapPer===tiePeriod(x)); if(used.length){ toast(`${used.map(x=>MEMBERS[x].name).join("、")} 的券這段期間已經換過 1 次了`); break; }
       const from=t.dataset.m; openPickNotice(()=>{ out.forEach((x,i)=>{ const rec=L[x], to=inn[i]; if(!rec||!to) return; L[to]={...rec,since:Date.now(),periods:[{start:Date.now(),end:null}],swapPer:Date.now()}; delete L[x]; }); S.set(K.tieSubs,L); ui.pickSet=null; toast("已更改藝人"); navTo("#/fan/chat?m="+(sel.includes(from)?from:inn[0])); }); break; }
-    case "tPickGo": ui.pickSet=null; navTo("#/fan/chat?m="+t.dataset.m+"&p=pick"); break;
+    case "tPickGo": ui.pickSet=null; layer.innerHTML=""; navTo("#/fan/chat?m="+t.dataset.m+"&p=pick"); break;
     case "tKeep": { const L=S.get(K.boxKeep,[])||[], id=t.dataset.id, m0=route().m, room=m0?fanRoom(m0):[]; layer.innerHTML="";
       if(L.includes(id)){ toast(`已經在 ${WHISPER_NAME} BOX 裡了`); break; }
       if(L.filter(x=>room.some(w=>w.id===x)).length>=BOX_MAX){ toast(`${WHISPER_NAME} BOX 最多收藏 ${BOX_MAX} 則，先移除一些再收藏`); break; }
