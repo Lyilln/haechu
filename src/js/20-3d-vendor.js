@@ -351,35 +351,43 @@ const TRUCK3D=(()=>{
     const body=X3.paint(P.body), gold=X3.gold(P.trim), chrome=X3.chrome(), glass=X3.glass(), ink=P.deep;
     const name=d.name||"HAECHU", title=d.title||name, slogan=(d.slogan||"").trim()||"一起加油！", from=(d.from||"").trim()||"粉絲", menu=(d.menu||[]).map(s=>(s||"").trim());
     const M=[menu[0]||`${name} 拿鐵`,menu[1]||"香草可頌",menu[2]||"草莓氣泡飲"];
-    /* 12/9 升級：車身改成一整塊側面輪廓擠出來（圓角倒角、斜擋風玻璃、輪拱），不再是方塊拼的 */
+    /* 12/9 二版：經典復古餐車（圓鼻子、整片車頂一樣高、雙色烤漆、車身直條凹凸紋、門縫） */
+    const lowC=new THREE.Color(P.body).lerp(new THREE.Color(P.deep),.3).getStyle(), low=X3.paint("#"+new THREE.Color(lowC).getHexString());
+    const cut=y=>[new THREE.Plane(new THREE.Vector3(0,1,0),-y)], cutB=y=>[new THREE.Plane(new THREE.Vector3(0,-1,0),y)];
     { const sh=new THREE.Shape(), th=Math.asin(.15/.48), arch=x=>sh.absarc(x,.4,.48,Math.PI-th,th,true);
-      sh.moveTo(-1.88,.55); arch(-1.35); sh.lineTo(1.55-.456,.55); arch(1.55); sh.lineTo(2.04,.55); sh.quadraticCurveTo(2.17,.55,2.17,.68); sh.lineTo(2.17,1.18); sh.quadraticCurveTo(2.17,1.29,2.12,1.37);
-      sh.lineTo(1.97,1.86); sh.quadraticCurveTo(1.93,1.98,1.8,1.98); sh.lineTo(1.34,1.98); sh.quadraticCurveTo(1.2,1.98,1.2,2.12); sh.quadraticCurveTo(1.2,2.42,.92,2.42); sh.lineTo(-1.72,2.42); sh.quadraticCurveTo(-2,2.42,-2,2.14); sh.lineTo(-2,.67); sh.quadraticCurveTo(-2,.55,-1.88,.55);
-      const geo=new THREE.ExtrudeGeometry(sh,{depth:1.74,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:8,curveSegments:28}); geo.translate(0,0,-.87); geo.computeVertexNormals(); add(geo,body,0,0,0); }
-    // 腰線（香檳金）、車底兩側鍍鉻飾條
-    add(X3.rbox(4.22,.06,1.94,.03),gold,.08,1.04,0);
-    [.985,-.985].forEach(z=>add(X3.rbox(1.62,.07,.04,.02),chrome,.1,.66,z));
-    // 前後保險桿（鍍鉻、圓角）＋水箱罩
-    add(X3.rbox(.2,.2,1.96,.09),chrome,2.22,.66,0); add(X3.rbox(.2,.2,1.96,.09),chrome,-2.06,.66,0);
-    for(let i=0;i<5;i++) add(X3.rbox(.04,.035,.86,.015),chrome,2.2,.86+i*.06,0,{shadow:false});
-    // 斜擋風玻璃、駕駛座側窗
-    { const ang=Math.atan2(1.86-1.37,1.97-2.12), len=Math.hypot(.15,.49), gm=X3.glass("#2A3142",.7); const ws=add(X3.rbox(.03,len*.94,1.56,.012),gm,2.145,1.615,0,{rz:Math.atan2(.15,.49),shadow:false});
-      const wsh=new THREE.Shape(); wsh.moveTo(1.34,1.4); wsh.lineTo(2.04,1.4); wsh.lineTo(1.92,1.88); wsh.lineTo(1.34,1.88); wsh.lineTo(1.34,1.4);
-      [1,-1].forEach(k=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(wsh),gm); m.position.z=k*.962; if(k<0) { m.scale.z=-1; m.rotation.y=Math.PI; m.position.x=0; m.scale.x=-1; } g.add(m);
-        add(X3.rbox(.2,.045,.05,.02),chrome,1.52,1.26,k*.975,{shadow:false});   // 門把
-        const arm=add(new THREE.CylinderGeometry(.015,.015,.24,10),chrome,1.98,1.55,k*1.06,{rz:Math.PI/2,shadow:false}); const mr=add(X3.rbox(.06,.2,.14,.03),X3.paint(P.body),1.92,1.62,k*1.17); add(new THREE.PlaneGeometry(.12,.17),X3.chrome(),1.955,1.62,k*1.17,{ry:Math.PI/2,shadow:false}); }); }
-    // 車燈：鍍鉻燈圈＋發光燈罩＋光暈；車尾紅燈
-    A.lamps=[]; const glow=(c,x,y,z,sz)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),color:X3.C(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85})); sp.position.set(x,y,z); sp.scale.set(sz,sz,1); g.add(sp); A.lamps.push({sp,sz}); return sp; };
-    [.6,-.6].forEach(z=>{ add(new THREE.TorusGeometry(.135,.028,12,40),chrome,2.18,1.02,z,{ry:Math.PI/2,shadow:false}); add(new THREE.SphereGeometry(.125,28,18),X3.emit("#FFF4D6",1.6),2.17,1.02,z,{s:[.35,1,1],shadow:false}); glow("#FFE9B8",2.26,1.02,z,.36);
-      add(X3.rbox(.05,.08,.2,.02),X3.emit("#FFB347",1.2),2.19,.84,z*1.25,{shadow:false}); });
-    [.74,-.74].forEach(z=>{ add(X3.rbox(.05,.26,.14,.03),X3.emit("#E0303F",1.3),-2.04,1.05,z,{shadow:false}); glow("#FF4050",-2.1,1.05,z,.3); });
+      sh.moveTo(-1.88,.55); arch(-1.35); sh.lineTo(1.55-.456,.55); arch(1.55); sh.lineTo(2.06,.55); sh.quadraticCurveTo(2.2,.55,2.2,.7); sh.lineTo(2.2,1.06); sh.quadraticCurveTo(2.22,1.3,2.12,1.4);
+      sh.lineTo(2.03,2.1); sh.quadraticCurveTo(2,2.42,1.68,2.42); sh.lineTo(-1.72,2.42); sh.quadraticCurveTo(-2,2.42,-2,2.14); sh.lineTo(-2,.67); sh.quadraticCurveTo(-2,.55,-1.88,.55);
+      const geo=new THREE.ExtrudeGeometry(sh,{depth:1.74,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:8,curveSegments:28}); geo.translate(0,0,-.87); geo.computeVertexNormals();
+      body.clippingPlanes=cut(1.04); low.clippingPlanes=cutB(1.04); body.clipShadows=low.clipShadows=true; add(geo,body,0,0,0); add(geo,low,0,0,0); }
+    // 腰線（香檳金）
+    add(X3.rbox(4.4,.05,1.95,.025),gold,.1,1.04,0);
+    // 車身下半直條凹凸紋（輪拱中間＋車尾）、車頂縱向凹凸紋
+    [.955,-.955].forEach(z=>{ for(let x=-.78;x<=1.0;x+=.11) add(X3.rbox(.055,.36,.03,.014),low,x,.8,z,{shadow:false}); for(let x=-1.95;x<=-1.86;x+=.09) add(X3.rbox(.05,.3,.03,.012),low,x,.82,z,{shadow:false}); });
+    [-.62,-.31,.31,.62].forEach(z=>add(X3.rbox(3.3,.035,.05,.017),body,-.1,2.505,z,{shadow:false}));
+    // 門縫（駕駛座門）、門把、上車踏板
+    const seam=X3.matte(P.deep,.6); [.953,-.953].forEach(z=>{ add(X3.rbox(.014,1.3,.012,.006),seam,1.16,1.5,z*1.003,{shadow:false}); add(X3.rbox(.014,.5,.012,.006),seam,1.16,.84,z*1.003,{shadow:false}); });
+    // 前後保險桿（鍍鉻）＋直條水箱罩
+    add(X3.rbox(.2,.2,1.98,.09),chrome,2.3,.66,0); add(X3.rbox(.2,.2,1.98,.09),chrome,-2.1,.66,0);
+    add(X3.rbox(.04,.34,.5,.03),chrome,2.285,1.0,0,{shadow:false}); for(let i=0;i<7;i++) add(X3.rbox(.03,.3,.02,.008),X3.matte(P.deep,.5),2.3,1.0,-.18+i*.06,{shadow:false});
+    // 兩片式擋風玻璃、駕駛座側窗、後照鏡
+    { const gm=X3.glass("#2A3142",.75), len=Math.hypot(.09,.7), rz=Math.atan2(.09,.7);
+      [.4,-.4].forEach(z=>add(X3.rbox(.03,len*.9,.74,.05),gm,2.15,1.76,z,{rz,shadow:false})); add(X3.rbox(.04,len*.92,.04,.015),chrome,2.155,1.76,0,{rz,shadow:false});
+      const wsh=new THREE.Shape(); wsh.moveTo(1.3,1.48); wsh.lineTo(2.08,1.48); wsh.lineTo(2.0,2.12); wsh.quadraticCurveTo(1.97,2.24,1.86,2.24); wsh.lineTo(1.3,2.24); wsh.lineTo(1.3,1.48);
+      [1,-1].forEach(k=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(wsh),gm); m.position.z=k*.962; if(k<0){ m.rotation.y=Math.PI; m.scale.x=-1; } g.add(m);
+        add(X3.rbox(.2,.045,.05,.02),chrome,1.42,1.32,k*.975,{shadow:false});
+        add(new THREE.CylinderGeometry(.015,.015,.24,10),chrome,2.04,1.6,k*1.06,{rz:Math.PI/2,shadow:false}); add(X3.rbox(.06,.2,.14,.03),X3.paint(P.body),1.98,1.68,k*1.17); add(new THREE.PlaneGeometry(.12,.17),chrome,2.015,1.68,k*1.17,{ry:Math.PI/2,shadow:false}); }); }
+    // 車燈：圓形大燈在鼻子兩側（鍍鉻燈圈＋發光燈罩＋光暈）；車尾紅燈
+    A.lamps=[]; const glow=(c,x,y,z,sz)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),color:X3.C(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.6})); sp.position.set(x,y,z); sp.scale.set(sz,sz,1); g.add(sp); A.lamps.push({sp,sz}); return sp; };
+    [.66,-.66].forEach(z=>{ add(new THREE.TorusGeometry(.14,.03,12,40),chrome,2.27,1.0,z,{ry:Math.PI/2,shadow:false}); add(new THREE.SphereGeometry(.13,28,18),X3.emit("#FFF4D6",1.6),2.26,1.0,z,{s:[.35,1,1],shadow:false}); glow("#FFE9B8",2.36,1.0,z,.36);
+      add(X3.rbox(.05,.08,.2,.02),X3.emit("#FFB347",1.2),2.27,.8,z*1.2,{shadow:false}); });
+    [.74,-.74].forEach(z=>{ add(X3.rbox(.05,.26,.14,.03),X3.emit("#E0303F",1.3),-2.09,1.12,z,{shadow:false}); glow("#FF4050",-2.16,1.12,z,.3); });
     // 車牌（前後，寫團名）
     { const pl=X3.ctex(320,110,(x,w,h)=>{ x.fillStyle="#F6F2EA"; X3.rr(x,0,0,w,h,14); x.fill(); x.strokeStyle=ink; x.lineWidth=5; X3.rr(x,6,6,w-12,h-12,10); x.stroke(); x.fillStyle=ink; x.textAlign="center"; x.textBaseline="middle"; let f=58; x.font=`700 ${f}px ${SERIF}`; const s=name.toUpperCase().slice(0,10); while(f>24&&x.measureText(s).width>w-36){ f-=4; x.font=`700 ${f}px ${SERIF}`; } x.fillText(s,w/2,h/2+3); });
-      plane(.5,.17,pl,2.335,.66,0,Math.PI/2,{coat:.6}); plane(.5,.17,pl,-2.175,.66,0,-Math.PI/2,{coat:.6}); }
+      plane(.5,.17,pl,2.41,.66,0,Math.PI/2,{coat:.6}); plane(.5,.17,pl,-2.21,.66,0,-Math.PI/2,{coat:.6}); }
     // 車頂冷氣、排氣管、上車踏板
-    add(X3.rbox(.8,.16,.66,.06),X3.paint("#E8E6E2",{rough:.4}),-1.1,2.54,0); for(let i=0;i<5;i++) add(X3.rbox(.66,.012,.02,.005),X3.matte("#9C9AA0",.5),-1.1,2.62,-.24+i*.12,{shadow:false});
-    add(new THREE.CylinderGeometry(.045,.05,.36,16),chrome,-2.05,.42,-.55,{rz:Math.PI/2});
-    add(X3.rbox(.5,.04,.2,.02),X3.matte("#2A2730",.6),1.5,.5,1.02);
+    add(X3.rbox(.8,.16,.66,.06),X3.paint("#E8E6E2",{rough:.4}),-1.1,2.6,0); for(let i=0;i<5;i++) add(X3.rbox(.66,.012,.02,.005),X3.matte("#9C9AA0",.5),-1.1,2.68,-.24+i*.12,{shadow:false});
+    add(new THREE.CylinderGeometry(.045,.05,.36,16),chrome,-2.08,.42,-.55,{rz:Math.PI/2});
+    add(X3.rbox(.5,.04,.2,.02),X3.matte("#2A2730",.6),1.62,.5,1.02);
     // 輪子：輪胎有圓角和胎紋、鍍鉻輪框六支輻條、金色中心蓋＋螺帽；輪拱飾邊
     { const tread=X3.ctex(512,64,(x,w,h)=>{ x.fillStyle="#2A272E"; x.fillRect(0,0,w,h); x.fillStyle="#141217"; for(let i=0;i<64;i++){ x.fillRect(i*8,0,3,h); } x.fillStyle="#1B191F"; x.fillRect(0,h*.45,w,h*.1); }); tread.wrapS=THREE.RepeatWrapping; tread.encoding=THREE.LinearEncoding;
       const prof=[[.25,-.15],[.33,-.158],[.38,-.145],[.4,-.105],[.402,0],[.4,.105],[.38,.145],[.33,.158],[.25,.15]].map(([r,y])=>new THREE.Vector2(r,y)), tireG=new THREE.LatheGeometry(prof,56);
@@ -391,7 +399,7 @@ const TRUCK3D=(()=>{
         for(let i=0;i<6;i++){ const sp=new THREE.Mesh(X3.rbox(.045,.2,.03,.012),chrome); sp.position.z=.17; sp.rotation.z=i/6*Math.PI*2; sp.translateY(.1); wg.add(sp); }
         const cap=new THREE.Mesh(new THREE.SphereGeometry(.07,24,16),gold); cap.scale.z=.45; cap.position.z=.19; wg.add(cap);
         for(let i=0;i<5;i++){ const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.03,8),gold); n.rotation.x=Math.PI/2; const a=i/5*Math.PI*2; n.position.set(Math.cos(a)*.105,Math.sin(a)*.105,.18); wg.add(n); }
-        add(new THREE.TorusGeometry(.5,.04,10,48,Math.PI-.62),X3.paint(P.trim==="#D9BC8C"?P.body:P.body),x,.4,k*.99,{rz:.31,shadow:false}); })); }
+        add(new THREE.TorusGeometry(.5,.04,10,48,Math.PI-.62),low,x,.4,k*.99,{rz:.31,shadow:false}); })); }
     // 出餐窗口（+z）
     add(X3.rbox(1.6,.94,.06,.05),gold,-.78,1.6,.95);
     plane(1.46,.8,X3.ctex(320,176,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#3A3038"); gr.addColorStop(1,"#1C171D"); x.fillStyle=gr; x.fillRect(0,0,w,h); x.fillStyle="rgba(255,226,170,.85)"; for(let i=0;i<4;i++){ x.beginPath(); x.arc(40+i*80,26,7,0,7); x.fill(); } x.fillStyle="rgba(255,255,255,.07)"; x.fillRect(0,h*.55,w,3); }),-.78,1.6,.985,0,{coat:.6});
@@ -429,7 +437,7 @@ const TRUCK3D=(()=>{
     { const t=X3.ctex(560,460,(x,w,h)=>{ x.fillStyle="#211D24"; X3.rr(x,0,0,w,h,26); x.fill(); x.strokeStyle=P.trim; x.lineWidth=5; X3.rr(x,16,16,w-32,h-32,18); x.stroke();
         x.fillStyle=P.trim; x.textAlign="center"; x.font=`italic 700 64px ${SERIF}`; x.fillText("Menu",w/2,100); x.fillRect(w/2-50,122,100,3);
         x.textAlign="left"; x.fillStyle="#F4EDE2"; M.forEach((s,i)=>{ let f=38; x.font=`500 ${f}px ${SANS}`; while(f>20&&x.measureText(s).width>w-150){ f-=2; x.font=`500 ${f}px ${SANS}`; } while(s.length>1&&x.measureText(s).width>w-150) s=s.slice(0,-1);   /* 字多就自動縮小，塞得下黑板 */ x.fillText(s,60,206+i*80); x.font=`500 38px ${SANS}`; x.fillStyle=P.trim; x.beginPath(); x.arc(w-66,194+i*80,7,0,7); x.fill(); x.fillStyle="#F4EDE2"; }); });
-      plane(1.38,1.12,t,-2.01,1.5,0,-Math.PI/2,{coat:.7}); }
+      plane(1.38,1.12,t,-2.09,1.62,0,-Math.PI/2,{coat:.7}); }
     // 車頂招牌（金框＋襯線字）
     [-1.05,.25].forEach(x=>add(new THREE.CylinderGeometry(.03,.03,.34,16),gold,x,2.58,0));
     add(X3.rbox(2.02,.5,.14,.07),gold,-.4,2.94,0);
@@ -450,13 +458,13 @@ const TRUCK3D=(()=>{
     if(d.ribbon){ const m=new THREE.MeshPhysicalMaterial({color:X3.C(P.trim),roughness:.3,metalness:.3,clearcoat:.6}); [1,-1].forEach(s=>{ const r=add(new THREE.ConeGeometry(.13,.26,4),m,.62+s*.13,.7,1.03,{rz:s*Math.PI/2,s:[1,1,.35]}); });
       add(new THREE.SphereGeometry(.055,16,12),m,.62,.7,1.04); }
     /* 12/9 地上的倒影：整台車上下翻一份、很淡，像展示間的亮面地板 */
-    const ref=g.clone(true); ref.scale.y=-1; ref.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; if(o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; const nm=ms.map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity??1)*.13; c.depthWrite=false; return c; }); o.material=Array.isArray(o.material)?nm:nm[0]; } });
+    const ref=g.clone(true); ref.scale.y=-1; ref.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; if(o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; const nm=ms.map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity??1)*.07; if(m.clippingPlanes) c.clippingPlanes=m.clippingPlanes.map(q=>new THREE.Plane(new THREE.Vector3(0,-q.normal.y,0),q.constant)); c.depthWrite=false; return c; }); o.material=Array.isArray(o.material)?nm:nm[0]; } });
     g.position.set(-.1,0,0); ref.position.set(-.1,0,0); I.truck=new THREE.Group(); I.truck.add(g,ref); I.scene.add(I.truck); I.truck.rotation.y=I.yaw; I.truck.position.x=I.drive?-9:0; if(I.drive) I.dt0=performance.now(); }
   async function mount(el,deco,o={}){
     if(inst&&!inst.dead){ el.appendChild(inst.R.domElement); inst.el=el; if(o.drive) { inst.drive=true; inst.dt0=performance.now(); } set(deco); resume(); return inst; }
     let T; try{ T=await loadThree(); }catch(e){ el.innerHTML=`<p class="trk-fail">3D 載入失敗，請重新整理</p>`; return null; }
     if(!el.isConnected) return null;
-    const R=X3.renderer(); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+    const R=X3.renderer(); R.shadowMap.enabled=true; R.localClippingEnabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
     const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,100); scene.environment=X3.env(R);
     const hemi=new THREE.HemisphereLight(0xFFF8F0,0x3A3238,.35); scene.add(hemi);
     const key=new THREE.DirectionalLight(0xFFF4E8,1.15); key.position.set(4,8,6); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:25}); key.shadow.radius=5; key.shadow.bias=-.0005; scene.add(key);
