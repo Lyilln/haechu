@@ -275,7 +275,8 @@ const C3={
       if(an){ const k=Math.min(1,(performance.now()-an.t0)/an.d), e=ease(k);
         if(an.out){ if(k<.6){ cardG.position.y=up*ease(k/.6); } else { const q=ease((k-.6)/.4); cardG.position.y=up*(1-q); slA(1-q); slvG.position.y=-q*h*.5; } }
         else { if(k<.35){ const q=ease(k/.35); slvG.position.y=-(1-q)*h*.5; slA(q); cardG.position.y=up*q; } else cardG.position.y=up*(1-ease((k-.35)/.65)); }
-        if(k>=1){ cardG.position.y=0; slvG.position.y=0; slA(an.out?0:1); const cb=an.cb; an=null; if(cb) cb(); } } }});
+        if(k>=1){ cardG.position.y=0; slvG.position.y=0; slA(an.out?0:1); const cb=an.cb; an=null; if(cb) cb(); } }
+      { const f=Math.max(0,cardG.position.y)/up, sc=1/(1+.62*f); obj.scale.set(sc,sc,sc); obj.position.y=-cardG.position.y*.5*sc; }   /* 12/9 修：卡滑出卡套時整個縮小、往下移，不會超出畫面被切掉 */ }});
     if(api&&sl) api.slide=(out,cb)=>{ an={out,t0:performance.now(),d:1500,cb};   /* 轉到哪個角度都直接套／拿，不先轉回正面 */ };
     /* 12/7 套卡套：不重開大圖（重開會閃一下），直接在這張 3D 上把卡套做出來、播放進去 */
     if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:1500,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:1500,cb:cb2}; }; };
