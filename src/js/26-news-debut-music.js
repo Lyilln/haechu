@@ -235,7 +235,7 @@ function mvLikeToggle(vid){ const L=S.get(MVL2,{})||{}, me=myId(); if(!vid||!me)
 const songMvLikes=s=>{ const v=songMv(s); return v?mvLikesV(v.id):0; };
 const songViews=s=>{ const v=songMv(s); return v?(v.views||0):0; };
 /* 投票 */
-const showVotes=(sid,show,wk)=>{ wk=wk||curWeek(); if(String(sid).startsWith("demo_")) return 3+strHash(sid+show)%40+(((ui.dmV2||{})[show]||{})[sid]||0); return ((((S.get(MSV2,{})||{})[wk]||{})[show]||{})[sid])||0; };
+const showVotes=(sid,show,wk)=>{ wk=wk||curWeek(); if(String(sid).startsWith("demo_")) return 3+strHash(sid+show)%40+(((ui.dmV2||{})[show]||{})[sid]||0); return (((((S.get(MSV2,{})||{})[wk]||{})[show]||{})[sid])||0)+(typeof camBonus==="function"?camBonus(sid,show,wk):0); };   /* 12/9 加上追鏡頭的鏡頭表現 */
 const MSQ="daisuki_ms_seat";
 /* 11/18：藝人自己（這首歌的團的成員帳號、綁了成員的粉絲帳號）投票不佔公放席 */
 const mcSelfAcc=(em,gid)=>{ const a=ACCOUNTS[String(em||"").toLowerCase()]||{}, m=MEMBERS[a.member||""]; return !!m&&m.group===gid; };
@@ -418,7 +418,7 @@ function artPromoPage(mid){ setTimeout(muRevealAuto,700); const gid=MEMBERS[mid]
   if(s&&rk){ const rows=SHOWS.map(x=>{ const {all,i,me,ended}=songRankOf(s.id,x.id,wk); return {x,R:all,i,me,won:(m.wins[wk]||{})[x.id],ended}; }), any=rows.find(r=>r.me);
     battle=sec("本週戰況",`<section class="card mu4-bt2">${any?`<div class="mu4-sh"><span>專輯<b>${fmt(any.me.sc.album)}</b></span><span>MV 愛心<b>${fmt(any.me.sc.likes)}</b></span><span>播放<b>${fmt(any.me.sc.views)}</b></span></div>`:""}
       ${rows.map(({x,R,i,me,won,ended})=>{ const gap=!me?"":i===0?(R[1]?`領先 ${fmt(me.sc.total-R[1].t)}`:"領先"):`差 ${fmt(R[0].t-me.sc.total)}`;
-        return `<div class="mu4-l"><b class="mu4-ln">${x.name}</b>${me?`<span class="mu4-lr ${i===0?"top":""}">${i+1}</span><span class="mu4-ls"><b>${fmt(me.sc.total)} 分</b><small>票 ${fmt(me.sc.votes)}${won&&won!==s.id?"":"・"+gap}</small></span>`:`<span class="mu4-ls"><small>—</small></span>`}${won||(ended&&npcWon(x.id,wk))?`<button class="mu4-rv${won===s.id?" win":""}" data-a="muReveal" data-v="${x.id}" data-w="${wk}">${won===s.id?`${MU_IC.cup}一位`:"已結束"}<i>▶</i></button>`:`<em>${won===s.id?`${MU_IC.cup}一位`:ended?"已結束":muLeft(showEndTs(x.id,wk)-Date.now())}</em>`}</div>`;   /* 已公布的節目：點右邊就能重看一位發表 */ }).join("")}</section>`); }
+        return `<div class="mu4-l"><b class="mu4-ln">${x.name}</b>${me?`<span class="mu4-lr ${i===0?"top":""}">${i+1}</span><span class="mu4-ls"><b>${fmt(me.sc.total)} 分</b><small>票 ${fmt(me.sc.votes)}${won&&won!==s.id?"":"・"+gap}</small></span>`:`<span class="mu4-ls"><small>—</small></span>`}${won||(ended&&npcWon(x.id,wk))?`<button class="mu4-rv${won===s.id?" win":""}" data-a="muReveal" data-v="${x.id}" data-w="${wk}">${won===s.id?`${MU_IC.cup}一位`:"已結束"}<i>▶</i></button>`:`<em>${won===s.id?`${MU_IC.cup}一位`:ended?"已結束":muLeft(showEndTs(x.id,wk)-Date.now())}</em>${!ended&&!won&&me&&!s.demo?camBtn(s.id,x.id,mid):""}`}</div>`;   /* 已公布的節目：點右邊就能重看一位發表 */ }).join("")}</section>`); }
   else if(s) battle=sec("本週戰況",`<section class="card"><p class="me-none">宣傳週不排名</p></section>`);
   let prog="";
   if(s){ const st=songStats(s.id), ks=Object.keys(m.wins).sort(), run3=sh=>{ let n=0; for(let i=ks.length-1;i>=0;i--){ const k=ks[i]; if(!ranked(k)) continue; if((m.wins[k]||{})[sh]===s.id) n++; else break; } return Math.min(3,n); };
