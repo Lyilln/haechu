@@ -1,4 +1,4 @@
-/* HAECHU｜活動頁共用外觀（11/12 改版：簽售、世巡、演唱會、綜藝、代言・雜誌、偶像運動會）
+/* HAECHU｜活動頁共用外觀（11/12 改版：簽售、世巡、演唱會、綜藝、代言・雜誌）
    ・只管「長相」：大卡（hero）、三格數字、怎麼參加、列、分頁、結算卡
    ・每個活動自己的資料和規則還是在各自的檔案裡，這裡不碰
    ・class 一律 xv- 開頭，不跟舊樣式撞名
@@ -61,8 +61,6 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 /* 代言：點兩下按讚（像限時動態） */
 document.addEventListener("dblclick",e=>{ const st=e.target.closest&&e.target.closest('[data-dbl="bzLike"]'); if(!st) return; const b=bzGet(st.dataset.id), me=myId(); if(!b||!me) return; const L=((b.likes||{})[st.dataset.v])||[];
   st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop"); if(L.includes(me)) return; const btn=st.querySelector('[data-a="bzLike"]'); if(btn) setTimeout(()=>btn.click(),350); });
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="isShare"]'); if(!t) return; e.stopImmediatePropagation(); const c=isCur(), mid=(session()||{}).member, ev=t.dataset.v, E=IS_EV[ev]; if(!c||!E) return;
-  const x=((c.sc||{})[ev]||{})[mid]||{}, rk=isBoard(c,ev).findIndex(([m])=>m===mid)+1; xvShare({small:c.name,title:`${E.ic} ${E.n}`,big:`${isFmt(ev,x.best)}${E.unit}`,chips:[`目前第 ${rk} 名`],cap:`${c.name}\n${E.n} ${isFmt(ev,x.best)}${E.unit}・目前第 ${rk} 名！`,c1:"#3B5BDB",c2:"#748FFC"}); },true);
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="svTheme"]'); if(!t) return; e.stopImmediatePropagation(); S.set("daisuki_sv_theme",svTheme()==="g"?"b":"g"); lsRerender(); toast(svTheme()==="g"?"選秀換成女生版（粉＋白）":"選秀換成男生版（藍＋白）"); },true);
 /* Reels 文案：點一下跟 IG 一樣拉出面板（上面是完整文案、下面是留言） */
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="snRcap"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault(); ui.snCmCap=t.dataset.id; snOpenCm(t.dataset.id); },true);

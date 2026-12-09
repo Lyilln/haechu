@@ -548,7 +548,6 @@ document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfPost
    二代綜藝（復古風）
    ・兩天一夜（1박 2일）복불복：製作組 PD 主持，晚餐杯子（魚露）→ 爬梯子 → 翻牌（帳篷）
      有人吃大餐有人沒飯吃、有人睡室內有人睡帳篷、運氣最差的要做起床任務。好壞結果都是真的
-   ・偶像運動會（아육대）：在下面
    ========================================================= */
 const OB_PD=["今天的晚餐…不是每個人都吃得到 🍖","下一關決定今晚睡哪裡，請選一條線。","最後一關！翻到帳篷的人，今晚就在外面過夜 ⛺","PD 不接受任何討價還價。"];
 const OB_MISSION=["明早 7 點前在 SNS 發一張剛起床的素顏照","明早在 TIE 傳一則「早安」語音","明天整天 SNS 大頭貼換成帳篷照","明早幫全員點早餐（在 TIE 跟粉絲說要點什麼）","明天第一則貼文要用 PD 指定的句子開頭：「我錯了，PD 님」"];
@@ -612,93 +611,6 @@ function obResult(ep){ const r=ep.res, R=r.ob||{};
   return `<section class="card vs-res ob-res"><h3>今晚的結果</h3>${r.rank.map(m=>`<div class="vs-rr ${r.win.includes(m)?"win":""} ${r.worst.includes(m)?"worst":""}"><em>${r.win.includes(m)?"👑":r.worst.includes(m)?"💀":""}</em>${vsAv(m,32)}<b>${esc(vsName(m))}</b><span class="ob-tags">${R[m].fish?"🐟 沒晚餐":"🍖 有晚餐"}・${R[m].tent?"⛺ 帳篷":"🏠 室內"}</span></div>`).join("")}
     ${r.pun&&MEMBERS[r.pun.mid]?`<div class="vs-pun"><b>${esc(r.worst.map(vsName).join("、"))}・運氣最差</b><p>${esc(r.pun.t)}</p></div>`:""}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="obPick"]'); if(!t) return; obPick(t.dataset.id,+t.dataset.k); const ep=vsGet(t.dataset.id); if(ep&&ep.st==="on") obPatch(t.dataset.id); else { const y=window.scrollY; render(); window.scrollTo(0,y); } });
-
-/* =========================================================
-   偶像運動會（아육대）：一年兩次，中秋、過年前後由管理員開幕
-   ・項目：射箭、60 公尺短跑、跳高、保齡球，團體另外算接力（同團成員短跑平均）
-   ・藝人每項每天可以挑戰 3 次，留最好的成績；前三名金銀銅牌（藝人拿積分），也有「脫靶王」這種丟臉的稱號
-   ・粉絲不能玩，只能幫團加油；閉幕時加油數第一名那團、有加油的粉絲每人 +500
-   ========================================================= */
-const IS_KEY="daisuki_isac", IS_TRY=3, IS_CHEER_DAY=50, IS_FAN_PRIZE=500, IS_MEDAL=[500,300,200];
-const IS_HOL=[["2026-02-17","新年"],["2026-09-25","中秋"],["2027-02-07","新年"],["2027-09-15","中秋"],["2028-01-27","新年"],["2028-10-03","中秋"],["2029-02-13","新年"],["2029-09-22","中秋"],["2030-02-03","新年"],["2030-09-12","中秋"],["2031-01-23","新年"],["2031-10-01","中秋"]];
-const IS_EV={archery:{n:"射箭",ic:"🏹",unit:"分",hi:true,shame:"脫靶王"},sprint:{n:"60m 短跑",ic:"🏃",unit:"秒",hi:false,shame:"龜速王"},jump:{n:"跳高",ic:"🤸",unit:"cm",hi:true,shame:"地板派"},bowling:{n:"保齡球",ic:"🎳",unit:"分",hi:true,shame:"洗溝王"}};
-const isGet=()=>S.get(IS_KEY,{})||{};
-function isWin(){ const now=Date.now(); for(const [d,n] of IS_HOL){ const t=new Date(d+"T00:00:00").getTime(); if(Math.abs(now-t)<=21*864e5) return {n,y:d.slice(0,4)}; } return null; }
-function isCur(){ if(demoOn()&&!(isGet().cur&&isGet().cur.st==="on")){ if(!ui.isDemo) ui.isDemo={id:"demo_isac",name:"示範偶像運動會",st:"on",start:Date.now(),end:Date.now()+3*864e5,sc:{},ch:{},demo:1}; return ui.isDemo; } const c=isGet().cur; if(c&&c.st==="on"&&Date.now()>=c.end){ c.st="done"; isPut(c); } return c||null; }
-function isPut(c){ if(c.demo){ ui.isDemo=c; return; } const A=isGet(); A.cur=c; S.set(IS_KEY,A); }
-const isDay=()=>new Date().toISOString().slice(0,10);
-const isFmt=(ev,v)=>v==null?"—":ev==="sprint"?v.toFixed(2):fmt(v);
-function isBoard(c,ev){ const E=IS_EV[ev], L=Object.entries((c.sc||{})[ev]||{}).filter(([m,x])=>MEMBERS[m]&&x.best!=null).sort((a,b)=>E.hi?b[1].best-a[1].best:a[1].best-b[1].best); return L; }
-function isRelay(c){ const B=Object.fromEntries(isBoard(c,"sprint").map(([m,x])=>[m,x.best])), G={};
-  Object.keys(B).forEach(m=>{ const g=MEMBERS[m].group, gg=groupOf(g); if(!gg||gg.solo) return; (G[g]=G[g]||[]).push(B[m]); });
-  return Object.entries(G).filter(([,a])=>a.length>=2).map(([g,a])=>[g,a.reduce((s,v)=>s+v,0)/a.length]).sort((a,b)=>a[1]-b[1]); }
-/* 名次（同分同名次）→ 金銀銅 */
-function isMedals(c){ const M={}; Object.keys(IS_EV).forEach(ev=>{ const L=isBoard(c,ev); let rk=0, prev=null; L.forEach(([m,x],i)=>{ if(x.best!==prev){ rk=i; prev=x.best; } if(rk<3) (M[m]=M[m]||[0,0,0])[rk]++; }); });
-  const GM={}; Object.entries(M).forEach(([m,a])=>{ const g=MEMBERS[m].group; GM[g]=GM[g]||[0,0,0]; a.forEach((n,i)=>GM[g][i]+=n); }); isRelay(c).slice(0,3).forEach(([g],i)=>{ GM[g]=GM[g]||[0,0,0]; GM[g][i]++; });
-  return {M,GM:Object.entries(GM).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]||b[1][2]-a[1][2])}; }
-function isShame(c){ const out=[]; Object.entries(IS_EV).forEach(([ev,E])=>{ const L=isBoard(c,ev); if(L.length>=2){ const w=L[L.length-1]; out.push([E.shame,w[0],isFmt(ev,w[1].best)+E.unit]); } }); const fs=Object.entries(c.foul||{}).sort((a,b)=>b[1]-a[1])[0]; if(fs&&fs[1]>=2) out.push(["偷跑王",fs[0],fs[1]+" 次"]); return out; }
-const isCheerTop=c=>Object.entries(c.ch||{}).map(([g,o])=>[g,Object.values(o).reduce((s,n)=>s+n,0)]).sort((a,b)=>b[1]-a[1]);
-function isTriesLeft(c,ev,mid){ const x=((c.sc||{})[ev]||{})[mid]; return IS_TRY-((x&&x.day===isDay())?x.n:0); }
-function viewIsac(){ const c=isCur(), s=session()||{}, mid=s.role==="artist"?s.member:null, w=isWin();
-  const evHow=xvHow(Object.values(IS_EV).map(E=>[E.ic,esc(E.n)]));
-  if(!c) return `<main class="page is xv is2">${xvHero({tone:"b",small:"IDOL STAR ATHLETICS CHAMPIONSHIPS",title:"偶像運動會",meta:w?`${w.y} ${w.n}運動會・等管理員開幕`:`每年中秋、過年前後開幕・${isNextTxt()}`})}
-    ${xvSh("項目","每項每天 3 次")}${evHow}${xvSh("規則")}${xvHow([["🥇","金牌<br>+500"],["🥈","銀牌<br>+300"],["🥉","銅牌<br>+200"],["📣","粉絲加油<br>第一名 +500"]])}${isPast()}</main>`;
-  const on=c.st==="on", md=isMedals(c), ch=isCheerTop(c), em=myEmail(), f=followed(), day=Math.max(1,Math.ceil((Date.now()-(c.start||Date.now()))/864e5)), tot=Math.max(1,Math.round(((c.end||0)-(c.start||0))/864e5));
-  const left=mid?Object.keys(IS_EV).reduce((n,k)=>n+Math.max(0,isTriesLeft(c,k,mid)),0):0, myCh=on&&!mid?GROUPS.reduce((n,g)=>n+(((c.chd||{})[`${em}|${isDay()}|${g.id}`])||0),0):0;
-  const hero=xvHero({tone:"b",tag:on?`● 第 ${Math.min(day,tot)} 天`:"已閉幕",small:esc(c.name),title:on?(mid?`今天還能比 ${left} 次`:"偶像運動會"):"運動會結束了",
-    meta:on?(mid?`每項每天 ${IS_TRY} 次・留最好的成績・金 +${IS_MEDAL[0]} 銀 +${IS_MEDAL[1]} 銅 +${IS_MEDAL[2]}`:`閉幕時加油第一名的團，有加油的粉絲每人 +${IS_FAN_PRIZE}`):"獎牌和積分已經發出去了",
-    cd:on?[...xvCd(c.end),...(!mid&&s.role==="fan"?[[`${Math.min(myCh,IS_CHEER_DAY)}`,"今天加油",2]]:[])]:[]});
-  const chMax=Math.max(1,...ch.map(x=>x[1])), cheerG=GROUPS.filter(g=>f.includes(g.id)||ch.some(x=>x[0]===g.id));
-  const cheer=on&&s.role==="fan"&&!mid?xvSh("加油排行","一下 +5 積分・一天最多 50")+cheerG.sort((a,b)=>(((ch.find(x=>x[0]===b.id)||[])[1])||0)-(((ch.find(x=>x[0]===a.id)||[])[1])||0)).map(g=>{ const n=((ch.find(x=>x[0]===g.id)||[])[1])||0, mine=((c.ch||{})[g.id]||{})[em]||0;
-      return xvRow({...xvGAv(g.id),title:`${esc(g.name)} <span class="is2-n">${fmt(n)}</span><span class="xv-bar"><i style="width:${n/chMax*100}%"></i></span>`,right:f.includes(g.id)?`<button class="xv-bt is2-ch" data-a="isCheer" data-v="${g.id}">📣 加油<small>${fmt(mine)}</small></button>`:""}); }).join("")
-    :xvSh("加油排行")+(ch.length?ch.slice(0,6).map(([g,n])=>xvRow({...xvGAv(g),title:`${esc((groupOf(g)||{}).name||"")} <span class="is2-n">${fmt(n)}</span><span class="xv-bar"><i style="width:${n/chMax*100}%"></i></span>`})).join(""):xvEmpty("還沒有人加油"));
-  const evs=on&&mid?xvSh("項目","今天剩幾次")+Object.entries(IS_EV).map(([k,E])=>{ const x=((c.sc||{})[k]||{})[mid], lf=isTriesLeft(c,k,mid), L=isBoard(c,k), rk=L.findIndex(([m])=>m===mid);
-      return xvRow({av:E.ic,sq:1,avStyle:"background:var(--s2)",title:esc(E.n),sub:x&&x.best!=null?`我最好 ${isFmt(k,x.best)}${E.unit}・第 ${rk+1} 名`:"還沒比",right:`${xvChip(`剩 ${Math.max(0,lf)}`,lf>0?"":"")}<button class="xv-bt" data-a="isPlay" data-v="${k}" ${lf>0?"":"disabled"}>比</button>`}); }).join("")
-      +xvRow({av:"🏃‍♀️",sq:1,avStyle:"background:var(--s2)",title:"團體接力",sub:"同團成員短跑平均，自動計算",right:xvChip("團體","on")}):"";
-  const lead=xvSh("目前第一")+`<div class="xv-g2">${Object.entries(IS_EV).map(([k,E])=>{ const t=isBoard(c,k)[0]; return xvRow({av:E.ic,sq:1,avStyle:"background:var(--s2)",title:esc(E.n),sub:t?`${esc(MEMBERS[t[0]].name)} ${isFmt(k,t[1].best)}${E.unit}`:"還沒人比"}); }).join("")}</div>`;
-  const myMd=mid&&md.M[mid]?xvSh("我的獎牌")+xvStats([[`🥇 ${md.M[mid][0]}`,"金"],[`🥈 ${md.M[mid][1]}`,"銀"],[`🥉 ${md.M[mid][2]}`,"銅"]]):"";
-  return `<main class="page is xv is2">${hero}${mid?evs+myMd:cheer}${lead}
-    ${xvSh("獎牌榜")}${md.GM.length?md.GM.map(([g,a],i)=>xvRow({...xvGAv(g),title:esc((groupOf(g)||{}).name||""),sub:`🥇 ${a[0]}　🥈 ${a[1]}　🥉 ${a[2]}`,right:xvChip(`第 ${i+1}`,i===0?"on":"")})).join(""):xvEmpty("還沒有成績")}
-    ${Object.entries(IS_EV).map(([k,E])=>{ const L=isBoard(c,k).slice(0,5); return L.length?`<details class="is2-d"><summary>${E.ic} ${esc(E.n)} 排行<i>${isBoard(c,k).length} 人</i></summary>${L.map(([m,x],i)=>xvRow({av:i<3?["🥇","🥈","🥉"][i]:i+1,sq:1,avStyle:"background:var(--s2)",title:esc(MEMBERS[m].name),sub:esc((groupOf(MEMBERS[m].group)||{}).name||""),right:`<b class="is2-v">${isFmt(k,x.best)}<i>${E.unit}</i></b>`})).join("")}</details>`:""; }).join("")}
-    ${isRelay(c).length?`<details class="is2-d"><summary>🏃‍♀️ 團體接力<i>${isRelay(c).length} 團</i></summary>${isRelay(c).slice(0,8).map(([g,v],i)=>xvRow({av:i<3?["🥇","🥈","🥉"][i]:i+1,sq:1,avStyle:"background:var(--s2)",title:esc(groupOf(g).name),right:`<b class="is2-v">${v.toFixed(2)}<i>秒</i></b>`})).join("")}</details>`:""}
-    ${isShame(c).length?xvSh("😵 丟臉大賞")+isShame(c).map(([t,m,v])=>xvRow({av:"💀",sq:1,avStyle:"background:var(--s2)",title:esc(t),sub:esc(MEMBERS[m]?MEMBERS[m].name:""),right:`<b class="is2-v">${esc(v)}</b>`})).join(""):""}</main>`; }
-function isPast(){ const P=(isGet().past||[]).slice(-3).reverse(); return P.length?`<div class="section-h">歷屆</div>${P.map(p=>`<section class="is-sb"><h3>${esc(p.name)}</h3>${(p.top||[]).map(([g,a],i)=>`<div class="is-row"><em>${i+1}</em><b>${esc((groupOf(g)||{}).name||"已解散")}</b><span>🥇${a[0]}</span><span>🥈${a[1]}</span><span>🥉${a[2]}</span></div>`).join("")}</section>`).join("")}`:""; }
-/* 閉幕結算：藝人獎牌積分、加油第一名的粉絲（管理員的手機發，每筆有固定編號） */
-function isPay(){ try{ if(!isAdminAcct()) return; const A=isGet(), c=A.cur; if(!c||c.paid) return; if(c.st==="on"&&Date.now()<c.end) return; c.st="done";
-  const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)), md=isMedals(c), push=(id,to,n,why)=>{ if(!to||have.has(id)) return; L.push({id,to,n,why,by:"auto",ts:Date.now()}); have.add(id); };
-  Object.entries(md.M).forEach(([m,a])=>{ const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); const n=a[0]*IS_MEDAL[0]+a[1]*IS_MEDAL[1]+a[2]*IS_MEDAL[2]; if(n){ push(`isa_${c.id}_${m}`,em,n,`${c.name}・獎牌`); gnAuto(gnOfMid(m),`🏅 ${artName(m,"feed")} 在${c.name}拿下${[["金牌",a[0]],["銀牌",a[1]],["銅牌",a[2]]].filter(x=>x[1]).map(x=>x[0]+(x[1]>1?" ×"+x[1]:"")).join("、")}`,"","is:"+c.id+":"+m); } });
-  const top=isCheerTop(c)[0]; if(top) Object.keys((c.ch||{})[top[0]]||{}).forEach(em=>push(`isf_${c.id}_${em}`,em,IS_FAN_PRIZE,`${c.name}・加油第一名`));
-  S.set(K.ptGrants,L.slice(-2000)); c.paid=Date.now(); A.past=(A.past||[]).concat([{id:c.id,name:c.name,top:md.GM.slice(0,3),at:Date.now()}]).slice(-10); A.cur=c; S.set(IS_KEY,A); }catch(e){} }
-setInterval(isPay,60e3); setTimeout(isPay,14e3);
-const isTile=()=>{ const c=isCur(); return c&&c.st==="on"?"● 開幕中":isWin()?"等開幕":"中秋・過年"; };
-
-/* 小遊戲本體在 js/23-偶運小遊戲.js */
-function isDone(ev,v){ const G=ui.isG; if(!G||G.fin) return; G.fin=true; const c=isCur(), mid=(session()||{}).member; if(!c||!mid) return; const E=IS_EV[ev]; c.sc=c.sc||{}; const B=c.sc[ev]=c.sc[ev]||{}, o=B[mid]=B[mid]||{best:null,n:0,day:""};
-  const rk0=isBoard(c,ev).findIndex(([m])=>m===mid);
-  if(o.day!==isDay()){ o.day=isDay(); o.n=0; } o.n++; const better=o.best==null||(E.hi?v>o.best:v<o.best); if(better) o.best=v; isPut(c);
-  const rk1=isBoard(c,ev).findIndex(([m])=>m===mid)+1, lf=isTriesLeft(c,ev,mid), md=["金牌","銀牌","銅牌"][rk1-1];
-  const b=document.getElementById("isBtns"); if(b) b.innerHTML=`<p class="is-res">${isFmt(ev,v)} ${E.unit}${better?"・新紀錄！":""}</p><button class="is-big" data-a="isQuit">好</button>`;
-  setTimeout(()=>{ if(ui.isG) ui.isG.dead=true; ui.isG=null; xvResult({tone:"b",small:`${E.n}・今天第 ${o.n} 次`,title:`${isFmt(ev,v)} ${E.unit}${better?"！":""}`,big:rk0>=0&&rk0+1!==rk1?`第 ${rk0+1} → 第 ${rk1}`:`第 ${rk1} 名`,chips:[...(better?["新紀錄"]:[`最好 ${isFmt(ev,o.best)} ${E.unit}`]),...(md?[`${md} +${IS_MEDAL[rk1-1]}（閉幕時）`]:[]),lf>0?`今天還能比 ${lf} 次`:"今天用完了"],share:`data-a="isShare" data-v="${ev}"`,back:"回到運動會"}); },1100); }
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^is[A-Z]/.test(a)) return;
-  switch(a){
-    case "isPlay": isGame(t.dataset.v); break;
-    case "isAct": if(ui.isG&&ui.isG.act) ui.isG.act(t.dataset.v); break;
-    case "isQuit": if(ui.isG) ui.isG.dead=true; ui.isG=null; layer.innerHTML=""; render(); break;
-    case "isCheer": { const c=isCur(), em=myEmail(), g=t.dataset.v; if(!c||c.st!=="on"||!em) break; const day=isDay(), k=em+"|"+day; ui.isCh=ui.isCh||{}; const cnt=(c.chd||{})[k+"|"+g]||0; if(cnt>=IS_CHEER_DAY){ toast(`今天幫這團加油 ${IS_CHEER_DAY} 次了，明天再來`); break; }
-      c.ch=c.ch||{}; c.ch[g]=c.ch[g]||{}; c.ch[g][em]=(c.ch[g][em]||0)+1; c.chd=c.chd||{}; c.chd[k+"|"+g]=cnt+1; Object.keys(c.chd).forEach(x=>{ if(!x.includes("|"+day+"|")) delete c.chd[x]; }); isPut(c); fanEarn("ischeer",5,{cap:50,quiet:1}); t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop"); const sm=t.querySelector("small"); if(sm) sm.textContent=fmt(c.ch[g][em]); break; }
-    case "isOpen": { const w=isWin(); if(!w&&!demoOn()){ toast("只有中秋、過年前後可以開幕"); break; } const days=+((document.getElementById("isDays")||{}).value||2); const id="is"+Date.now().toString(36);
-      isPut({id,name:`${w?w.y+" "+w.n:"特別"}偶像運動會`,st:"on",start:Date.now(),end:Date.now()+days*864e5,sc:{},ch:{}}); render(); toast("運動會開幕！"); break; }
-    case "isClose": ask("現在閉幕並發獎？",()=>{ const c=isGet().cur; if(!c) return; c.end=Date.now(); c.st="done"; isPut(c); isPay(); render(); }); break;
-  } });
-function isAdminHtml(){ const c=isGet().cur, w=isWin(), on=c&&c.st==="on", md=c?isMedals(c):{GM:[]}, ch=c?isCheerTop(c):[], ppl=c?new Set(Object.values(c.sc||{}).flatMap(o=>Object.keys(o))).size:0;
-  const top=on?xvHero({tone:"b",tag:"● 進行中",small:esc(c.name),title:`還有 ${vsLeft(c.end).replace("剩 ","")}`,meta:`${ppl} 位藝人參加・加油 ${fmt(ch.reduce((n,x)=>n+x[1],0))} 次`,btns:[["閉幕並發獎",`data-a="isClose"`,1]]})
-    :w?xvHero({tone:"b",tag:"可以開幕",small:"IDOL STAR ATHLETICS",title:`${w.y} ${w.n}運動會`,meta:"開幕後藝人每項每天可以比 3 次，閉幕時自動發獎牌和積分",extra:`<label class="is2-days">天數<select id="isDays"><option value="2">2 天</option><option value="1">1 天</option></select></label>`,btns:[["開幕",`data-a="isOpen"`]]})
-    :xvHero({tone:"b",small:"IDOL STAR ATHLETICS",title:"還不能開幕",meta:`中秋、過年前後三週內才能開幕・${isNextTxt()}`});
-  return `<div class="xv is2">${top}${c?xvStats([[ppl,"參賽藝人"],[md.GM.length,"拿牌的團"],[fmt(ch.reduce((n,x)=>n+x[1],0)),"加油"]]):""}
-    ${on&&md.GM.length?xvSh("獎牌榜")+md.GM.slice(0,5).map(([g,a],i)=>xvRow({...xvGAv(g),title:esc((groupOf(g)||{}).name||""),sub:`🥇 ${a[0]}　🥈 ${a[1]}　🥉 ${a[2]}`,right:xvChip(`第 ${i+1}`)})).join(""):""}
-    ${(isGet().past||[]).length?xvSh("歷屆")+(isGet().past||[]).slice(-3).reverse().map(p=>xvRow({av:"🏅",sq:1,avStyle:"background:var(--s2)",title:esc(p.name),sub:(p.top||[]).map(([g])=>esc((groupOf(g)||{}).name||"")).join(" › ")})).join(""):""}</div>`; }
-
-
 
 /* 12/2 點節目海報 → 這個節目自己的開播時間表 */
 const vsRS=()=>{ try{ const k=new URLSearchParams((location.hash.split("?")[1])||"").get("s"); return k&&VSHOW[k]?k:""; }catch(e){ return ""; } };

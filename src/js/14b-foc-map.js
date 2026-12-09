@@ -13,7 +13,7 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
   const cf=(()=>{ try{ return cfWindow(mid); }catch(e){ return null; } })(), sv=(()=>{ try{ return svFestShow(1)?svTileSub():""; }catch(e){ return ""; } })();
   const aw=(()=>{ try{ return typeof awFestHtml==="function"&&awFestHtml(1)?"粉絲投票中":""; }catch(e){ return ""; } })();
   const ts=(()=>{ try{ return toursShown().filter(x=>x.gid===gid); }catch(e){ return []; } })();
-  const isc=(()=>{ try{ const c0=isCur(); return c0&&c0.st==="on"; }catch(e){ return false; } })();
+
   /* [x,y,地點,[[p,名稱,小字,有事]]]；座標是原圖像素 */
   const P=[
     [150,272,"機場",[["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
@@ -24,7 +24,7 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
     [1157,735,"漢江公園",[["truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid).length} 台`,!!tkArtNew(mid)]]],
     [694,855,"生日咖啡廳",[["cafe","生日咖啡廳",!cf?"還沒設定生日":cf.open?"● 營業中":`${cf.diff-CF_DAYS} 天後開店`,!!(cf&&cf.open)]]],
     [1948,722,"攝影棚",[["biz","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)]]],
-    [2788,625,"體育館",[["concert","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",!!mine],...(aw?[["awards","年末大賞",aw,0]]:[]),["isac","偶像運動會",isc?"● 進行中":"",isc]]]
+    [2788,625,"體育館",[["concert","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",!!mine],...(aw?[["awards","年末大賞",aw,0]]:[])]]
   ];
   const todo=mine?[`data-a="stOn"`,"演唱會進行中・進入現場",1]:fsLive?[`data-a="focGo" data-v="sign"`,"簽售進行中",1]:vsArtTodo(mid)?[`data-a="focGo" data-v="show"`,"綜藝：輪到你了",1]:bzArtTodo(mid)?[`data-a="focGo" data-v="biz"`,"代言・雜誌：有新邀約",1]:aw?[`data-a="focGo" data-v="awards"`,"年末大賞 "+aw,1]:sv?[`data-a="focGo" data-v="survival"`,"選秀・"+sv,0]:[`data-a="focGo" data-v="honor"`,"暫時沒有待辦行程",0];
   const tro=[[wins?`一位 × ${wins}`:"一位",!!wins],["五台冠軍",hasFive],["AK",hasAK],["PAK",hasPAK]];
