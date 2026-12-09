@@ -11,10 +11,10 @@ function camBonus(sid,show,wk){ try{ const so=songOf(sid); if(!so||so.demo) retu
 const camMine=(sid,show,mid,wk)=>{ const v=camScores(sid,show,wk)[mid]; return v==null?null:+v; };
 /* 打歌戰況那一列右邊的小按鈕 */
 const camOn=mid=>{ try{ return String((MEMBERS[mid]||{}).name||"").toUpperCase()==="HUSSEY"; }catch(e){ return false; } };   /* 12/9 先只開給 HUSSEY 帳號試 */
-function camBtn(sid,show,mid){ if(!sid||!mid||!camOn(mid)) return ""; const v=camMine(sid,show,mid); return v==null?`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}">追鏡頭</button>`:`<span class="cam-done">鏡頭 ${v}</span>`; }
+function camBtn(sid,show,mid){ if(!sid||!mid||!camOn(mid)) return ""; const v=camMine(sid,show,mid); return v!=null?`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}" data-t="1">鏡頭 ${v}・再玩</button>`:`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}">追鏡頭</button>`; }
 const CAM_POS=[[14,60],[24,30],[50,22],[76,30],[86,60]];
 const CAM_TP=["看這裡！","表情再一次","副歌要來了","最後一句，看鏡頭","笑一個","轉身之後找鏡頭","手指鏡頭","眨眼一下"];
-function camOpen(show,sid,mid){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||""; if(!mid){ toast("要用藝人帳號才能上台"); return; } if(camMine(sid,show,mid)!=null){ toast("這個節目這週已經上過台了"); return; }
+function camOpen(show,sid,mid,test){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||""; if(!mid){ toast("要用藝人帳號才能上台"); return; } if(!test&&camMine(sid,show,mid)!=null){ toast("這個節目這週已經上過台了"); return; }
   const sh=(SHOWS.find(x=>x.id===show)||{}).name||"";
   const el=document.createElement("div"); el.className="cam"; el.innerHTML=`<div class="cam-st"><i class="cam-beam b1"></i><i class="cam-beam b2"></i><i class="cam-beam b3"></i><div class="cam-floor"></div></div>
     <header class="cam-h"><b>${esc(sh)}</b><span class="cam-t">0:${CAM_SEC}</span><span class="cam-sc">0</span></header>
@@ -39,7 +39,7 @@ function camOpen(show,sid,mid){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||""; i
     timers.push(setTimeout(()=>step(n+1),win)); };
   const finish=()=>{ if(ended) return; ended=true; timers.forEach(clearTimeout); cams.forEach(c=>c.classList.remove("live")); clearInterval(clk);
     const pct=Math.max(0,Math.min(100,Math.round(score/Math.max(1,maxP)*100))); tp.textContent="收工！";
-    mkEdit(CAMG,v=>{ const o={...(v||{})}, wk=curWeek(); Object.keys(o).sort().slice(0,-2).forEach(k=>{ if(k!==wk) delete o[k]; }); o[wk]={...(o[wk]||{})}; o[wk][show]={...(o[wk][show]||{})}; o[wk][show][sid]={...(o[wk][show][sid]||{})}; if(o[wk][show][sid][mid]==null) o[wk][show][sid][mid]=pct; return {v:o}; }).then(()=>{ try{ render(); }catch(e){} }).catch(()=>toast("分數沒存到，網路好了再看看"));
+    if(!test) mkEdit(CAMG,v=>{ const o={...(v||{})}, wk=curWeek(); Object.keys(o).sort().slice(0,-2).forEach(k=>{ if(k!==wk) delete o[k]; }); o[wk]={...(o[wk]||{})}; o[wk][show]={...(o[wk][show]||{})}; o[wk][show][sid]={...(o[wk][show][sid]||{})}; if(o[wk][show][sid][mid]==null) o[wk][show][sid][mid]=pct; return {v:o}; }).then(()=>{ try{ render(); }catch(e){} }).catch(()=>toast("分數沒存到，網路好了再看看"));
     const r=document.createElement("div"); r.className="cam-end"; r.innerHTML=`<small>鏡頭表現</small><b>${pct}</b><p>抓到 ${hit} 次・抓錯 ${wrong} 次・漏掉 ${miss} 次</p><p class="cam-tip">成員們的鏡頭表現，會變成這個節目的票數。</p><button class="cam-ok">完成</button>`; el.appendChild(r); r.querySelector(".cam-ok").onclick=close; };
   let clk=0;
   $(".cam-start").onclick=()=>{ $(".cam-intro").remove(); let k=3; tp.textContent=k; const cd=setInterval(()=>{ k--; if(k>0){ tp.textContent=k; return; } clearInterval(cd); tp.textContent="ON AIR"; el.classList.add("air"); t0=Date.now();
@@ -47,4 +47,4 @@ function camOpen(show,sid,mid){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||""; i
   cams.forEach((c,i)=>c.onclick=()=>{ if(ended||!t0) return; if(i===live&&!c._got){ c._got=true; hit++; combo++; const fast=Math.max(0,1-(Date.now()-liveT)/900); const p=10+Math.round(fast*5); score+=p; flash(c,"ok"); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }
     else { wrong++; combo=0; score=Math.max(0,score-5); flash(c,"ng"); } setScore(); });
 }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="camGo"]'); if(!t) return; e.stopPropagation(); camOpen(t.dataset.v,t.dataset.s,t.dataset.m); },true);
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="camGo"]'); if(!t) return; e.stopPropagation(); camOpen(t.dataset.v,t.dataset.s,t.dataset.m,!!t.dataset.t); },true);
