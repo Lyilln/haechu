@@ -1,0 +1,10 @@
+/* 12/9 SNS 動作變柔順 */
+.sn.sn-tabin>:not(.sn-top):not(.sn-shw){animation:snTabIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes snTabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sn button,.sn .sn-ib{transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .15s;-webkit-tap-highlight-color:transparent}
+.sn button:active,.sn .sn-ib:active{transform:scale(.88);transition-duration:.08s}
+.sn-feed .sn-img,.sn-grid>*{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.sn-grid>*:active{transform:scale(.97);opacity:.85}
+.sn .sn-pop .si,.sn .sn-pop svg{animation:snPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes snPop{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sn.sn-tabin>*{animation:none}.sn button:active{transform:none}}

@@ -105,7 +105,7 @@ function pageAnim(){
   if(ui.secSw){ ui.secSw=false; return null; }   /* 管理員切換粉絲／藝人／管理：直接換，不閃 */
   /* SNS 裡切換分頁：跟 Instagram 一樣直接換，不做動畫（下面的分頁列才不會跟著跳） */
   if(r.sub==="grp"&&r.id&&!r.m&&new RegExp("/grp\\?id="+encodeURIComponent(r.id)+"(&p=(feed|media|shop))?\\|").test(prev)&&["home","feed","media","shop",null].includes(r.p||null)) return null;   // 社群 Home／Feed／MEET・Media／Shop 之間切換：直接換，不閃
-  if(r.sub==="sns"&&prev.includes("/sns")) return ["home","reels","dm","explore"].includes(r.p||"home")||(r.p==="profile"&&!r.id)?null:"op";
+  if(r.sub==="sns"&&prev.includes("/sns")){ const tb=["home","reels","dm","explore"].includes(r.p||"home")||(r.p==="profile"&&!r.id); if(tb) ui.snTabIn=Date.now(); return tb?null:"op"; }
   return d>pd?"push":d<pd?"pop":"fade";
 }
 
