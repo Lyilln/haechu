@@ -34,7 +34,7 @@ const CMAVU="daisuki_cmav_u";
 const cmAvU=(by,gid)=>{ try{ const M=(S.get(CMAVU,{})||{})[String(by||"").toLowerCase()]||{}; return M[gid]||M._||""; }catch(e){ return ""; } };
 const cmAvatar=(gid,cls="")=>{ try{ if(typeof rwOwnFrame==="function"&&rwOwnFrame()) cls+=" rw-fr"; }catch(e){} const u=PCI[`cmav|${gid}`]||cmAvU(myEmail(),gid); return u?`<span class="lav img ${cls}"><img src="${esc(u)}" alt=""></span>`:defAv(cls); };
 /* 留言、粉絲貼文的頭貼：作者在這個社群現在的頭貼，沒有就用字 */
-const cmWhoAv=(o,gid,cls,g)=>{ const u=o&&o.by&&cmAvU(o.by,gid); return u?`<span class="${cls}" style="background:${grad(g)}"><img class="cm-avi" src="${esc(u)}" alt=""></span>`:`<span class="${cls}" style="background:${grad(g)}">${esc(ini(shownName(o)))}</span>`; };
+const cmWhoAv=(o,gid,cls,g)=>{ try{ if(o&&o.by&&typeof rwFxOf==="function"&&rwFxOf(o.by).fr) cls+=" rw-fr"; }catch(e){} const u=o&&o.by&&cmAvU(o.by,gid); return u?`<span class="${cls}" style="background:${grad(g)}"><img class="cm-avi" src="${esc(u)}" alt=""></span>`:`<span class="${cls}" style="background:${grad(g)}">${esc(ini(shownName(o)))}</span>`; };
 async function cmAvSync(gid,blob){ try{ const me=myEmail(); if(!me||!blob) return; const b=await shrinkImg(blob,320); let url=HB_ON?await hbImgUrl("cmav_"+me.replace(/[^a-z0-9]/g,"_")+"_"+gid+"_"+Date.now().toString(36)+".jpg",b):null;
   if(!url) url=await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.readAsDataURL(b); });
   const A={...(S.get(CMAVU,{})||{})}; A[me]={...(A[me]||{}),[gid]:url}; S.set(CMAVU,A); render(); }catch(e){} }
@@ -361,7 +361,7 @@ function viewFan(tab){
       return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="meSecBack" aria-label="返回">${I.back}</button><div class="top-title">${T[ui.meSec]||""}</div><span class="sh-sp"></span></div></header><main class="page">${meSecBody(ui.meSec,f)}</main>`; }
     return fanHeader(false)+`<main class="page">
       <section class="card me-card">
-        <div class="av lg" style="margin:0 auto;background:${grad(3)}">${esc((ME.name||"棉")[0])}</div>
+        <div class="av lg ${typeof rwOwnFrame==="function"&&rwOwnFrame()?"rw-fr":""}" style="margin:0 auto;background:${grad(3)}">${esc((ME.name||"棉")[0])}</div>
         <button class="me-nm" data-a="meNickEd" aria-label="修改名稱"><h2>${esc(ME.name)}</h2>${UI_S.pen}</button><span class="muted" style="font-size:13px">粉絲帳號</span>${lvLine()}
       </section>
       ${secH("star","我的")}

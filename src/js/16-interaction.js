@@ -293,7 +293,7 @@ window.addEventListener("storage",render); // 同一台裝置開兩個分頁時�
 
 /* ===== 兩段切換也能用手指左右滑：往左滑換到右邊那頁、往右滑換回左邊那頁（在左邊那頁往右滑＝返回） ===== */
 (function segSwipe(){ let st=null;
-  document.addEventListener("touchstart",e=>{ const pane=e.target.closest(".seg2-pane"); if(!pane||e.touches.length!==1) return; const t=e.touches[0]; st={x:t.clientX,y:t.clientY,t:performance.now()}; },{passive:true});
+  document.addEventListener("touchstart",e=>{ const pane=e.target.closest(".seg2-pane"); if(!pane||e.touches.length!==1) return; if(e.target.closest("canvas,.trk-stage,.c3-on,.fm,[data-noswipe]")){ st=null; return; }   /* 12/9 修：在 3D 餐車上轉來轉去會被當成左右滑換頁 */ const t=e.touches[0]; st={x:t.clientX,y:t.clientY,t:performance.now()}; },{passive:true});
   document.addEventListener("touchend",e=>{ if(!st) return; const t=e.changedTouches[0], dx=t.clientX-st.x, dy=t.clientY-st.y, s0=st; st=null;
     if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||performance.now()-s0.t>700) return; const seg=document.querySelector(".seg2"); if(!seg) return; const bs=[...seg.querySelectorAll("button")], i=bs.findIndex(b=>b.classList.contains("on"));
     const j=dx<0?i+1:i-1; if(j<0||j>=bs.length) return; bs[j].click(); },{passive:true});

@@ -16,6 +16,17 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
   if(/^tv(1|3|7|30)$/.test(type)){ const L=tvAll(); L.push({id:"tv_"+id,from:why,days:type==="tv7"?TV_DAYS:+type.slice(2),ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return id; }
   if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
   const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
+/* 12/9 小卡單抽券的卡池：追蹤的藝人所有專輯的小卡（含打歌公放卡、特典卡），只抽有放照片的 */
+function rwPcDraw(){ const f=new Set(followed()), L=[]; getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ [...(a.vers||[]).flatMap(v=>v.inc||[]),...(a.ex||[])].forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) L.push(`it|${a.id}|${it.id}|${p.id}`); }); }); });
+  const U=[...new Set(L)]; return U.length?U[Math.random()*U.length|0]:""; }
+/* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
+const RWFX="daisuki_rwfx";
+const rwFxOf=e=>{ try{ const o=(S.get(RWFX,{})||{})[String(e||"").toLowerCase()]||{}, n=Date.now(); return {fr:!!o.fr&&(o.fr===1||o.fr>n),fx:!!o.fx&&o.fx>n}; }catch(e){ return {}; } };
+function rwFxSync(){ try{ const me=String(myEmail()||"").toLowerCase(); if(!me) return; const A=rwAll(), f=A.find(x=>x.type==="frame"&&rwLeft(x)), g=A.find(x=>x.type==="nameFx"&&rwLeft(x)), end=x=>x.dur||x.type==="nameFx"?x.on+(x.dur||30)*864e5:1, v={fr:f?end(f):0,fx:g?end(g):0};
+  const cur=(S.get(RWFX,{})||{})[me]||{}; if((cur.fr||0)===v.fr&&(cur.fx||0)===v.fx) return; mkEdit(RWFX,o=>({v:{...(o||{}),[me]:v}})).catch(()=>{}); }catch(e){} }
+setTimeout(rwFxSync,8e3);
+/* 12/9 還券：之前用小卡單抽券只跳到卡冊、沒抽到卡（沒有 got），券退回來 */
+setTimeout(()=>{ try{ if(localStorage.getItem(acK("hc_rwgc1209"))) return; const L=rwAll(); let n=0; L.forEach(x=>{ if(x.type==="gacha"&&x.used&&!x.got){ x.used=0; n++; } }); if(n){ rwSave(L); toast(`小卡單抽券退回 ${n} 張，到 ME 的「獎品」再抽一次`); } localStorage.setItem(acK("hc_rwgc1209"),"1"); }catch(e){} },6e3);
 const rwLeft=x=>x.on&&(!x.dur&&x.type==="frame"||x.on+(x.dur||30)*864e5>Date.now());
 const rwOwnFrame=()=>rwAll().find(x=>x.type==="frame"&&rwLeft(x));
 const rwNameFx=()=>rwAll().some(x=>x.type==="nameFx"&&rwLeft(x));
@@ -36,9 +47,9 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="fsPri"){ fpPick(x.id); return; }
-  if(x.type==="gacha"){ ui.gcFree=1; x.used=Date.now(); rwSave(L); navTo("#/fan/core?p=cards"); setTimeout(()=>{ const b=document.querySelector('[data-a="gacha"][data-v="1"]'); if(b) b.click(); },500); return; }
-  if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); toast("頭像框換上了"); render(); return; }
-  if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
+  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("你追蹤的藝人還沒有小卡可以抽"); return; } giveItem([c]); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
+  if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); rwFxSync(); toast("頭像框換上了"); render(); return; }
+  if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); rwFxSync(); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
   if(x.type==="ms7"){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)); if(!f.length){ toast("先追蹤藝人"); return; }
     layer.innerHTML=`<div class="sheet-bg" data-a="closeLayer"><div class="sheet" role="dialog"><h3 style="margin:0 0 10px">Membership 7 天要給哪一團？</h3>${f.map(g=>`<button class="list-btn" data-a="rwMs" data-v="${x.id}" data-g="${g}">${esc(groupOf(g).name)}</button>`).join("")}</div></div>`; return; } },true);
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwMs"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v), gid=t.dataset.g; if(!x||x.used) return;
