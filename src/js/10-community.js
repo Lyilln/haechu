@@ -464,7 +464,7 @@ function nfAttrs(n){ const act=n.kind==="tour"?"openTour":n.kind==="news"?"openN
   return `data-a="${go?"gOpen":act}" data-v="${go?esc(n.group||""):""}" data-ek="${esc(n.evKind||"")}" data-ev="${esc(n.eventId||"")}" data-lv="${esc(n.liveId||"")}" data-m="${esc(n.member||"")}" data-id="${esc(n.postId||n.newsId||n.tourId||"")}" data-c="${esc(n.commentId||"")}"`; }
 function viewNotifs(){
   const f=followed();
-  const all=getNotifications().filter(n=>n.kind!=="system"&&(n.direct||f.includes(n.group)));
+  const all=getNotifications().filter(n=>n.kind!=="system"&&(n.direct||f.includes(n.group))&&!(n.kind==="whisper"&&n.member&&MEMBERS[n.member]&&MEMBERS[n.member].npc&&!(subs()[n.member]&&isActive(n.member))));   /* 12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
   const list=ui.notifFilter==="all"?all:all.filter(n=>n.group===ui.notifFilter);
   const groups=f.map(groupOf).filter(Boolean);
   const card=n=>{const [lab,col]=NK[n.kind]||["NEWS","#D1D5DB"];
