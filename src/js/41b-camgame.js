@@ -10,7 +10,8 @@ const camScores=(sid,show,wk)=>((((camAll()[wk||curWeek()]||{})[show])||{})[sid]
 function camBonus(sid,show,wk){ try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=Object.keys(MEMBERS).filter(m=>MEMBERS[m].group===so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }
 const camMine=(sid,show,mid,wk)=>{ const v=camScores(sid,show,wk)[mid]; return v==null?null:+v; };
 /* 打歌戰況那一列右邊的小按鈕 */
-function camBtn(sid,show,mid){ if(!sid||!mid) return ""; const v=camMine(sid,show,mid); return v==null?`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}">追鏡頭</button>`:`<span class="cam-done">鏡頭 ${v}</span>`; }
+const camOn=mid=>{ try{ return String((MEMBERS[mid]||{}).name||"").toUpperCase()==="HUSSEY"; }catch(e){ return false; } };   /* 12/9 先只開給 HUSSEY 帳號試 */
+function camBtn(sid,show,mid){ if(!sid||!mid||!camOn(mid)) return ""; const v=camMine(sid,show,mid); return v==null?`<button class="cam-go" data-a="camGo" data-v="${show}" data-s="${sid}" data-m="${mid}">追鏡頭</button>`:`<span class="cam-done">鏡頭 ${v}</span>`; }
 const CAM_POS=[[14,60],[24,30],[50,22],[76,30],[86,60]];
 const CAM_TP=["看這裡！","表情再一次","副歌要來了","最後一句，看鏡頭","笑一個","轉身之後找鏡頭","手指鏡頭","眨眼一下"];
 function camOpen(show,sid,mid){ mid=mid||(ACCOUNTS[myEmail()]||{}).member||""; if(!mid){ toast("要用藝人帳號才能上台"); return; } if(camMine(sid,show,mid)!=null){ toast("這個節目這週已經上過台了"); return; }
