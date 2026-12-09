@@ -246,7 +246,7 @@ const C3={
       C3.pic(pcImg(a,p,"b")||PCI[`ib|${a.id}|${it.id}`],TW,TH,(x,W,H)=>{ C3.grad(x,W,H,C2[0],C2[1]); C3.txt(x,g.name,W/2,H*.46,`700 ${Math.min(W,H)*.1}px ${SERIF}`,"#fff",W*.86); C3.txt(x,a.title,W/2,H*.56,`500 ${Math.min(W,H)*.055}px ${SANS}`,"rgba(255,255,255,.85)",W*.86); }) ]);
     if(!host.isConnected){ ft.dispose(); bt.dispose(); return null; }
     const z=(typeof ZM==="function"?ZM():1)||1, VW=Math.round(Math.min(innerWidth/z*.94,420)), VH=Math.round(Math.min(innerHeight/z*.56,(maxPx||250)*1.75));
-    const st=C3.stage(host,VW,VH), obj=new THREE.Group(), cardG=new THREE.Group(), slvG=new THREE.Group(); st.sc.add(obj); obj.add(cardG,slvG); st.disp.push(ft,bt);
+    const EX=1.5, st=C3.stage(host,VW,Math.round(VH*EX)), obj=new THREE.Group(), cardG=new THREE.Group(), slvG=new THREE.Group(); st.cv.style.margin=`${-Math.round(VH*(EX-1)/2)}px 0`; st.cv.style.position="relative"; st.cv.style.zIndex="2";   /* 12/9 畫布上下各多留空間（版面不變），卡從卡套抽出來不會被切到 */ st.sc.add(obj); obj.add(cardG,slvG); st.disp.push(ft,bt);
     const card=(tex,back)=>{ const mesh=new THREE.Mesh(C3.plane(w,h,r),new THREE.MeshPhysicalMaterial({map:tex,roughness:.42,metalness:0,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.32})); mesh.position.z=back?-th/2-.001:th/2+.001; if(back) mesh.rotation.y=Math.PI; return mesh; };
     cardG.add(card(ft,false),card(bt,true));
     const edge=new THREE.Mesh(new THREE.ExtrudeGeometry(C3.shape(w,h,r),{depth:th,bevelEnabled:false,curveSegments:10}),[new THREE.MeshBasicMaterial({visible:false}),new THREE.MeshStandardMaterial({color:p.sp?0xF2ECFF:0xF4F1F6,roughness:.45,metalness:p.sp?.5:0,envMapIntensity:1})]);   /* 只畫側邊（厚度），正反面交給照片那兩片，才不會互相閃 */ edge.position.z=-th/2; cardG.add(edge);
@@ -266,7 +266,7 @@ const C3={
         const rw=.32; add(new THREE.BoxGeometry(rw,tg,td),rail,-tw/2+rw/2,ty,0); add(new THREE.BoxGeometry(rw,tg,td),rail,tw/2-rw/2,ty,0); add(new THREE.BoxGeometry(tw,rw,td),rail,0,ty-tg/2+rw/2,0);
         fw=tw; fh=tg; } };
     if(sl) mkSl(sl);
-    C3.fit(st,w,h,1.32);   /* 11/18 不管有沒有套卡套都照卡的大小取景：卡一樣大，卡套在外面多一圈 */
+    C3.fit(st,w,h,1.32*EX);   /* 11/18 不管有沒有套卡套都照卡的大小取景：卡一樣大，卡套在外面多一圈 */
     let slMat=[]; const slCol=()=>{ slMat=[]; slvG.traverse(m=>{ if(m.material) slMat.push([m.material,m.material.opacity]); }); }; slCol(); const slA=a=>{ slMat.forEach(([mt,op])=>{ mt.opacity=op*a; }); slvG.visible=a>.01; }; if(out0) slA(0);
     host.querySelectorAll(".s3-obj").forEach(e=>e.style.display="none"); host.appendChild(st.cv); host.classList.add("c3-on");
     /* 11/18 從卡套拿出來／放回去：卡從上面開口滑出來，卡套淡掉；放回去反過來 */
@@ -277,9 +277,9 @@ const C3={
         else { if(k<.35){ const q=ease(k/.35); slvG.position.y=-(1-q)*h*.5; slA(q); cardG.position.y=up*q; } else cardG.position.y=up*(1-ease((k-.35)/.65)); }
         if(k>=1){ cardG.position.y=0; slvG.position.y=0; slA(an.out?0:1); const cb=an.cb; an=null; if(cb) cb(); } }
       { const f=Math.max(0,cardG.position.y)/up, sc=1/(1+.62*f); obj.scale.set(sc,sc,sc); obj.position.y=-cardG.position.y*.5*sc; }   /* 12/9 修：卡滑出卡套時整個縮小、往下移，不會超出畫面被切掉 */ }});
-    if(api&&sl) api.slide=(out,cb)=>{ an={out,t0:performance.now(),d:1500,cb};   /* 轉到哪個角度都直接套／拿，不先轉回正面 */ };
+    if(api&&sl) api.slide=(out,cb)=>{ an={out,t0:performance.now(),d:950,cb};   /* 轉到哪個角度都直接套／拿，不先轉回正面 */ };
     /* 12/7 套卡套：不重開大圖（重開會閃一下），直接在這張 3D 上把卡套做出來、播放進去 */
-    if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:1500,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:1500,cb:cb2}; }; };
+    if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:950,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:950,cb:cb2}; }; };
     if(api&&pin) setTimeout(()=>api.slide&&api.slide(false),350);
     return api; },
   /* 卡冊、拆專輯看單張：換掉原本的 CSS 版（ui.s3） */
