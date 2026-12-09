@@ -423,3 +423,8 @@ html[data-theme] body .cm-rep{display:block;margin:4px 0 0;padding:0}
 .ab-card.on .ab-ci{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
 .ab-cbk,.ab-cfr{overflow:hidden}
 .itb.img{padding:0}   /* 12/8 修：卡背有上傳圖片時，不要留文字版的內距（外面一圈黑框） */
+/* 12/9 小卡圖還在下載時不要一塊黑：先放成員代表色＋一道光掃過，圖載好蓋上去 */
+.itf{background:linear-gradient(150deg,var(--c1,#3a2f4f),var(--c2,#221b2e))}
+.itf:has(>img)::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);background-size:250% 100%;-webkit-animation:itfLd 1.4s ease-in-out 4;animation:itfLd 1.4s ease-in-out 4}
+.itf>img{position:relative;z-index:1}
+@-webkit-keyframes itfLd{from{background-position:120% 0}to{background-position:-20% 0}}@keyframes itfLd{from{background-position:120% 0}to{background-position:-20% 0}}
