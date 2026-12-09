@@ -106,7 +106,8 @@ setInterval(()=>{ if(tieMigrate()) try{ render(); }catch(e){} tieForward(); tieO
    示範帳號 fan@stardream.app、管理員切換成粉絲看，都用原本的示範資料 */
 const DEMO_FAN="";   // 多人版：每個帳號的資料都分開存，沒有共用的示範帳號
 const PK_SET=new Set(["xmas","earnLog","lvFix","ptRst","gcPity","lvMax","tourTix","tourStamp","online","ptGot","tieLeft","fanArtists","notifs","feedSeen","pollVotes","pick","unread","settings","likes","tieSubs","points","tieSet","tieCleared","tieTr","tieNotice","membership","owned","tieMs","msDone","bdayWish","cards","serials","serV","lotTix","coupons","gachaLog","svVotes","svMine","stubs","msMine","mvLike","signedAlbums","cardMeta","albBuy","cmProf","bm","fanLetters","ltDraft","cmNotif","mcGot","mFollow","grpSeen","wRead","wSubs","annSeen","tieTrX","pwOpen","tieAgree","tieCele","boxKeep","pickNoShow","tieVch"].map(n=>K[n]).filter(Boolean));
-function pk(k){ try{ if(!PK_SET.has(k)) return k; const s=SS.get(); if(!s||s.role!=="fan"||(s.admin&&!s.uni)) return k; const e=String(s.email||"").toLowerCase(); return !e||e===DEMO_FAN?k:k+"@"+e; }catch(err){ return k; } }
+function pk(k){ try{ if(k==="daisuki_xmas"){ const s0=SS.get(), e0=s0&&String(s0.email||"").toLowerCase(); if(e0&&e0!==DEMO_FAN) return k+"@"+e0; }   /* 12/9 聖誕（找聖誕老人、戳戳樂、獎品）一律跟著帳號走：藝人端、管理員以前讀到的是大家共用的那一份，別人一寫就把你的蓋掉 */
+  if(!PK_SET.has(k)) return k; const s=SS.get(); if(!s||s.role!=="fan"||(s.admin&&!s.uni)) return k; const e=String(s.email||"").toLowerCase(); return !e||e===DEMO_FAN?k:k+"@"+e; }catch(err){ return k; } }
 /* 有藝人身分的人（管理員、出道後的藝人）切到粉絲端：積分跟自己的藝人身分共用同一份（花的、賺的都記在藝人積分上） */
 const uniArt=()=>{ try{ const s=SS.get(); if(!s||(s.admin&&!s.uni)) return ""; const m=s.role==="artist"?s.member:s.role==="fan"?((ACCOUNTS[s.email]||{}).member||s.home):""; return m&&MEMBERS[m]?m:""; }catch(e){ return ""; } };   /* 藝人端自己也是這一份（以前藝人端讀到的是一個大家共用、幾乎是 0 的舊欄位） */
 /* 管理員、出道後的藝人：以前粉絲端那份獨立的積分，一次併進藝人積分（固定編號，不會重複加） */
