@@ -8,7 +8,7 @@ const XM_ADV=[0,"x","tv1","x","gacha","frame3","x","cp90","tv1","x","fx3","x","t
 const XM_LEG=[0,50,"tv",80,100,120,"tv",100,150,"tv",120];   /* 舊版降臨曆 1～10 號 */   /* 戳戳樂裡的 25 格（每個人位置不一樣） */
 const xmOn=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11&&d.getDate()<=31; };
 const xmToday=()=>{ const d=new Date(); return d.getFullYear()===XM_Y&&d.getMonth()===11?Math.min(25,d.getDate()):d.getFullYear()>XM_Y?25:0; };
-const xmData=()=>{ const o=S.get(K.xmas,{})||{}; if(!o.santa&&!o._mig){ try{ const sh=store.get("daisuki_xmas",undefined); if(sh&&sh.santa){ o.santa={...sh.santa}; o._mig=1; S.set(K.xmas,o); } }catch(e){} } return o; };   /* 12/9 以前共用那份裡已經找過的聖誕老人，搬過來，不用再找一次 */
+const xmData=()=>{ const o=S.get(K.xmas,{})||{}; if(!o.santa&&!o._mig&&(!HB_ON||HB.ver[pk(K.xmas)]!=null)){ try{ const sh=store.get("daisuki_xmas",undefined); if(sh&&sh.santa){ o.santa={...sh.santa}; o._mig=1; S.set(K.xmas,o); } }catch(e){} } return o; };   /* 12/9 以前共用那份裡已經找過的聖誕老人，搬過來，不用再找一次 */
 const xmPut=o=>{ const cur=S.get(K.xmas,{})||{}; S.set(K.xmas,{...o,rw:cur.rw||o.rw||[]}); };   /* 12/8 修：發獎品時寫進去的 rw 不會被這份舊的蓋掉 */
 const XM_ORN=[[830,630,"r"],[572,735,"g"],[963,948,"s"],[443,1118,"r"],[752,1215,"g"],[1057,1360,"r"],[350,1465,"s"],[725,1645,"s"],[1135,1720,"g"],[322,1840,"r"],[645,2045,"g"],[1105,2065,"s"]];
 const XM_PZ={tv1:["TIE 1 天","體驗券"],tv3:["TIE 3 天","體驗券"],frame3:["聖誕頭像框","3 天"],fx3:["名字特效","3 天"],gacha:["小卡","單抽券"],cp90:["9 折","折價券"]};
