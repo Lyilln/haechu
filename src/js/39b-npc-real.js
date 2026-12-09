@@ -71,6 +71,8 @@ function npcWelcomeMsgs(mid,now){ const k=npcOldOf(mid), W=nlWelcome(k), O=W.o.s
 /* 粉絲傳訊息 → 他看心情決定回不回、什麼時候回（先排進自己的待傳清單，時間到才放進聊天室） */
 const NPC_Q="daisuki_npc_tieq", NPC_SEEN="daisuki_npc_tieseen";
 function npcTieTick(){ try{ const s=session(); if(!s||!s.email) return; const me=myEmail(), now=Date.now();
+  if(!ui._npcDd&&(!HB_ON||HB.ver[pk(K.whispers)]!=null)){ ui._npcDd=1; const W=S.get(K.whispers,[])||[], seenK=new Set(); let bad=false; const W2=W.filter(w=>{ if(!/^npcw/.test(String(w.id||""))) return true; const k=w.member+"|"+w.ts+"|"+(w.ko||w.text); if(seenK.has(k)){ bad=true; return false; } seenK.add(k); return true; });
+    for(let i=1;i<W2.length;i++) if((W2[i].ts||0)<(W2[i-1].ts||0)){ bad=true; break; } if(bad) S.set(K.whispers,W2.slice().sort((a,b)=>(a.ts||0)-(b.ts||0))); }   /* 12/9 已經重複的清掉、順序排好 */
   const Q=S.get(acK(NPC_Q),[])||[], seen=S.get(acK(NPC_SEEN),{})||{}; let qch=false, sch=false;
   Object.keys(subs()).filter(isNpcM).forEach(mid=>{ if(!isActive(mid)) return; const mine=getWhispers().filter(w=>w.member===mid&&mineX(w)); const last=mine.length?mine[mine.length-1].ts:0;
     if(seen[mid]==null){ seen[mid]=((subs()[mid]||{}).since)||0; sch=true; }
@@ -81,8 +83,11 @@ function npcTieTick(){ try{ const s=session(); if(!s||!s.email) return; const me
     Object.keys(subs()).filter(isNpcM).forEach(mid=>{ if(!isActive(mid)||D[mid]===td) return; D[mid]=td; dch=true; const h0=strHash(mid+td), n=h0%10<2?0:h0%10<6?1:h0%10<9?2:3, d0=new Date(now); d0.setHours(0,0,0,0);
       for(let k=0;k<n;k++){ const hk=strHash(mid+td+k), t=d0.getTime()+(10+hk%15)*36e5+((hk>>>6)%60)*6e4; if(t<=now) continue; const r={msgs:[],used:U[mid]||[]}; nlReplyPlan(npcOldOf(mid),r,t); r.msgs.forEach(x=>Q.push({mid,ko:x.t,zh:x.z,ts:x.ts})); U[mid]=(r.used||[]).slice(-40); qch=true; } });
     if(dch){ S.set(acK(NPC_SEEN+"_d"),D); S.set(acK(NPC_SEEN+"_u"),U); } }
-  const due=Q.filter(x=>x.ts<=now); if(due.length){ const add=due.map((x,i)=>{ const zh=x.zh||x.ko; return {id:"npcw"+x.ts+"_"+i+Math.random().toString(36).slice(2,5),member:x.mid,from:"artist",to:me,text:zh,...(x.ko&&x.ko!==zh?{ko:x.ko}:{}),ts:x.ts}; });
-    S.set(K.whispers,[...S.get(K.whispers,[]),...add]); { const R=S.get(K.tieReadBy,{})||{}; add.forEach(x=>{ R[x.member]=Math.max(R[x.member]||0,x.ts); }); S.set(K.tieReadBy,R); }   /* 他回了＝讀過了 */ const last=add[add.length-1], m=MEMBERS[last.member]; try{ pushNotification({kind:"whisper",member:last.member,group:m.group,text:last.ko||last.text,color:null,direct:true}); }catch(e){}
+  const due=Q.filter(x=>x.ts<=now); if(due.length){ const W0=S.get(K.whispers,[])||[], hasK=new Set(W0.filter(w=>String(w.id||"").startsWith("npcw")).map(w=>w.member+"|"+w.ts+"|"+(w.ko||w.text)));
+    /* 12/9 同一則不會再進來兩次（兩支手機同時在跑、或雲端還沒同步時會重複）；id 固定、加進去前先比對 */
+    const add=due.map(x=>{ const zh=x.zh||x.ko; return {id:"npcw"+x.mid+"_"+x.ts+"_"+strHash(x.ko||zh),member:x.mid,from:"artist",to:me,text:zh,...(x.ko&&x.ko!==zh?{ko:x.ko}:{}),ts:x.ts}; }).filter(w=>{ const k=w.member+"|"+w.ts+"|"+(w.ko||w.text); if(hasK.has(k)) return false; hasK.add(k); return true; });
+    if(!add.length){ S.set(acK(NPC_Q),Q.filter(x=>x.ts>now)); return; }
+    S.set(K.whispers,[...W0,...add].sort((a,b)=>(a.ts||0)-(b.ts||0)));   /* 照時間排，晚送到的舊訊息不會跑到最下面 */ { const R=S.get(K.tieReadBy,{})||{}; add.forEach(x=>{ R[x.member]=Math.max(R[x.member]||0,x.ts); }); S.set(K.tieReadBy,R); }   /* 他回了＝讀過了 */ const last=add[add.length-1], m=MEMBERS[last.member]; try{ pushNotification({kind:"whisper",member:last.member,group:m.group,text:last.ko||last.text,color:null,direct:true}); }catch(e){}
     S.set(acK(NPC_Q),Q.filter(x=>x.ts>now)); qch=false; if(location.hash.includes("chat")||location.hash.includes("whisper")) try{ render(); }catch(e){} }
   if(qch) S.set(acK(NPC_Q),Q); if(sch) S.set(acK(NPC_SEEN),seen); }catch(e){} }
 setInterval(npcTieTick,20000); setTimeout(npcTieTick,4000); document.addEventListener("submit",()=>setTimeout(npcTieTick,800),true);
