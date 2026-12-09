@@ -351,19 +351,47 @@ const TRUCK3D=(()=>{
     const body=X3.paint(P.body), gold=X3.gold(P.trim), chrome=X3.chrome(), glass=X3.glass(), ink=P.deep;
     const name=d.name||"HAECHU", title=d.title||name, slogan=(d.slogan||"").trim()||"一起加油！", from=(d.from||"").trim()||"粉絲", menu=(d.menu||[]).map(s=>(s||"").trim());
     const M=[menu[0]||`${name} 拿鐵`,menu[1]||"香草可頌",menu[2]||"草莓氣泡飲"];
-    // 車身、車頭（車漆）
-    add(X3.rbox(3.2,1.9,1.9,.24),body,-.4,1.47,0);
-    add(X3.rbox(1.05,1.45,1.86,.3),body,1.62,1.24,0);
-    // 金色腰線、鍍鉻保險桿
-    add(X3.rbox(3.24,.07,1.93,.03),gold,-.4,1.02,0); add(X3.rbox(1.09,.07,1.89,.03),gold,1.62,1.02,0);
-    add(X3.rbox(3.26,.26,1.95,.12),X3.paint(ink,{rough:.4}),-.4,.68,0); add(X3.rbox(1.1,.26,1.9,.12),X3.paint(ink,{rough:.4}),1.62,.68,0);
-    add(X3.rbox(.18,.2,1.8,.09),chrome,2.18,.62,0);
-    // 車窗（深色玻璃）、車燈
-    add(X3.rbox(.06,.62,1.46,.03),glass,2.14,1.58,0,{shadow:false});
-    [.94,-.94].forEach(z=>add(X3.rbox(.62,.5,.04,.02),glass,1.6,1.62,z,{shadow:false}));
-    [.62,-.62].forEach(z=>{ add(new THREE.CylinderGeometry(.13,.13,.06,32),chrome,2.17,.98,z,{rz:Math.PI/2,shadow:false}); add(new THREE.SphereGeometry(.1,24,16),X3.emit("#FFF6DD",1.1),2.19,.98,z,{s:[.4,1,1],shadow:false}); });
-    // 輪子：黑色輪胎＋鍍鉻輪框
-    [-1.35,1.55].forEach(x=>[.96,-.96].forEach(z=>{ add(new THREE.CylinderGeometry(.4,.4,.3,40),X3.matte("#1E1C22",.85),x,.4,z,{rx:Math.PI/2}); add(new THREE.CylinderGeometry(.24,.24,.32,32),chrome,x,.4,z,{rx:Math.PI/2}); add(new THREE.CylinderGeometry(.08,.08,.34,20),gold,x,.4,z,{rx:Math.PI/2}); }));
+    /* 12/9 升級：車身改成一整塊側面輪廓擠出來（圓角倒角、斜擋風玻璃、輪拱），不再是方塊拼的 */
+    { const sh=new THREE.Shape(), th=Math.asin(.15/.48), arch=x=>sh.absarc(x,.4,.48,Math.PI-th,th,true);
+      sh.moveTo(-1.88,.55); arch(-1.35); sh.lineTo(1.55-.456,.55); arch(1.55); sh.lineTo(2.04,.55); sh.quadraticCurveTo(2.17,.55,2.17,.68); sh.lineTo(2.17,1.18); sh.quadraticCurveTo(2.17,1.29,2.12,1.37);
+      sh.lineTo(1.97,1.86); sh.quadraticCurveTo(1.93,1.98,1.8,1.98); sh.lineTo(1.34,1.98); sh.quadraticCurveTo(1.2,1.98,1.2,2.12); sh.quadraticCurveTo(1.2,2.42,.92,2.42); sh.lineTo(-1.72,2.42); sh.quadraticCurveTo(-2,2.42,-2,2.14); sh.lineTo(-2,.67); sh.quadraticCurveTo(-2,.55,-1.88,.55);
+      const geo=new THREE.ExtrudeGeometry(sh,{depth:1.74,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:8,curveSegments:28}); geo.translate(0,0,-.87); geo.computeVertexNormals(); add(geo,body,0,0,0); }
+    // 腰線（香檳金）、車底兩側鍍鉻飾條
+    add(X3.rbox(4.22,.06,1.94,.03),gold,.08,1.04,0);
+    [.985,-.985].forEach(z=>add(X3.rbox(1.62,.07,.04,.02),chrome,.1,.66,z));
+    // 前後保險桿（鍍鉻、圓角）＋水箱罩
+    add(X3.rbox(.2,.2,1.96,.09),chrome,2.22,.66,0); add(X3.rbox(.2,.2,1.96,.09),chrome,-2.06,.66,0);
+    for(let i=0;i<5;i++) add(X3.rbox(.04,.035,.86,.015),chrome,2.2,.86+i*.06,0,{shadow:false});
+    // 斜擋風玻璃、駕駛座側窗
+    { const ang=Math.atan2(1.86-1.37,1.97-2.12), len=Math.hypot(.15,.49), gm=X3.glass("#2A3142",.7); const ws=add(X3.rbox(.03,len*.94,1.56,.012),gm,2.145,1.615,0,{rz:Math.atan2(.15,.49),shadow:false});
+      const wsh=new THREE.Shape(); wsh.moveTo(1.34,1.4); wsh.lineTo(2.04,1.4); wsh.lineTo(1.92,1.88); wsh.lineTo(1.34,1.88); wsh.lineTo(1.34,1.4);
+      [1,-1].forEach(k=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(wsh),gm); m.position.z=k*.962; if(k<0) { m.scale.z=-1; m.rotation.y=Math.PI; m.position.x=0; m.scale.x=-1; } g.add(m);
+        add(X3.rbox(.2,.045,.05,.02),chrome,1.52,1.26,k*.975,{shadow:false});   // 門把
+        const arm=add(new THREE.CylinderGeometry(.015,.015,.24,10),chrome,1.98,1.55,k*1.06,{rz:Math.PI/2,shadow:false}); const mr=add(X3.rbox(.06,.2,.14,.03),X3.paint(P.body),1.92,1.62,k*1.17); add(new THREE.PlaneGeometry(.12,.17),X3.chrome(),1.955,1.62,k*1.17,{ry:Math.PI/2,shadow:false}); }); }
+    // 車燈：鍍鉻燈圈＋發光燈罩＋光暈；車尾紅燈
+    A.lamps=[]; const glow=(c,x,y,z,sz)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),color:X3.C(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85})); sp.position.set(x,y,z); sp.scale.set(sz,sz,1); g.add(sp); A.lamps.push({sp,sz}); return sp; };
+    [.6,-.6].forEach(z=>{ add(new THREE.TorusGeometry(.135,.028,12,40),chrome,2.18,1.02,z,{ry:Math.PI/2,shadow:false}); add(new THREE.SphereGeometry(.125,28,18),X3.emit("#FFF4D6",1.6),2.17,1.02,z,{s:[.35,1,1],shadow:false}); glow("#FFE9B8",2.26,1.02,z,.36);
+      add(X3.rbox(.05,.08,.2,.02),X3.emit("#FFB347",1.2),2.19,.84,z*1.25,{shadow:false}); });
+    [.74,-.74].forEach(z=>{ add(X3.rbox(.05,.26,.14,.03),X3.emit("#E0303F",1.3),-2.04,1.05,z,{shadow:false}); glow("#FF4050",-2.1,1.05,z,.3); });
+    // 車牌（前後，寫團名）
+    { const pl=X3.ctex(320,110,(x,w,h)=>{ x.fillStyle="#F6F2EA"; X3.rr(x,0,0,w,h,14); x.fill(); x.strokeStyle=ink; x.lineWidth=5; X3.rr(x,6,6,w-12,h-12,10); x.stroke(); x.fillStyle=ink; x.textAlign="center"; x.textBaseline="middle"; let f=58; x.font=`700 ${f}px ${SERIF}`; const s=name.toUpperCase().slice(0,10); while(f>24&&x.measureText(s).width>w-36){ f-=4; x.font=`700 ${f}px ${SERIF}`; } x.fillText(s,w/2,h/2+3); });
+      plane(.5,.17,pl,2.335,.66,0,Math.PI/2,{coat:.6}); plane(.5,.17,pl,-2.175,.66,0,-Math.PI/2,{coat:.6}); }
+    // 車頂冷氣、排氣管、上車踏板
+    add(X3.rbox(.8,.16,.66,.06),X3.paint("#E8E6E2",{rough:.4}),-1.1,2.54,0); for(let i=0;i<5;i++) add(X3.rbox(.66,.012,.02,.005),X3.matte("#9C9AA0",.5),-1.1,2.62,-.24+i*.12,{shadow:false});
+    add(new THREE.CylinderGeometry(.045,.05,.36,16),chrome,-2.05,.42,-.55,{rz:Math.PI/2});
+    add(X3.rbox(.5,.04,.2,.02),X3.matte("#2A2730",.6),1.5,.5,1.02);
+    // 輪子：輪胎有圓角和胎紋、鍍鉻輪框六支輻條、金色中心蓋＋螺帽；輪拱飾邊
+    { const tread=X3.ctex(512,64,(x,w,h)=>{ x.fillStyle="#2A272E"; x.fillRect(0,0,w,h); x.fillStyle="#141217"; for(let i=0;i<64;i++){ x.fillRect(i*8,0,3,h); } x.fillStyle="#1B191F"; x.fillRect(0,h*.45,w,h*.1); }); tread.wrapS=THREE.RepeatWrapping; tread.encoding=THREE.LinearEncoding;
+      const prof=[[.25,-.15],[.33,-.158],[.38,-.145],[.4,-.105],[.402,0],[.4,.105],[.38,.145],[.33,.158],[.25,.15]].map(([r,y])=>new THREE.Vector2(r,y)), tireG=new THREE.LatheGeometry(prof,56);
+      const tireM=new THREE.MeshStandardMaterial({color:X3.C("#26232A"),roughness:.88,metalness:0,bumpMap:tread,bumpScale:.025,envMapIntensity:.4});
+      const rimG=new THREE.LatheGeometry([[0,.12],[.17,.12],[.235,.1],[.255,.06],[.25,.02],[.24,-.02]].map(([r,y])=>new THREE.Vector2(r,y)),48);
+      [-1.35,1.55].forEach(x=>[1,-1].forEach(k=>{ const wg=new THREE.Group(); wg.position.set(x,.4,k*.86); g.add(wg); if(k<0) wg.rotation.y=Math.PI;
+        const tm=new THREE.Mesh(tireG,tireM); tm.rotation.x=Math.PI/2; tm.castShadow=true; wg.add(tm);
+        const rm=new THREE.Mesh(rimG,chrome); rm.rotation.x=Math.PI/2; rm.position.z=.04; wg.add(rm);
+        for(let i=0;i<6;i++){ const sp=new THREE.Mesh(X3.rbox(.045,.2,.03,.012),chrome); sp.position.z=.17; sp.rotation.z=i/6*Math.PI*2; sp.translateY(.1); wg.add(sp); }
+        const cap=new THREE.Mesh(new THREE.SphereGeometry(.07,24,16),gold); cap.scale.z=.45; cap.position.z=.19; wg.add(cap);
+        for(let i=0;i<5;i++){ const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.03,8),gold); n.rotation.x=Math.PI/2; const a=i/5*Math.PI*2; n.position.set(Math.cos(a)*.105,Math.sin(a)*.105,.18); wg.add(n); }
+        add(new THREE.TorusGeometry(.5,.04,10,48,Math.PI-.62),X3.paint(P.trim==="#D9BC8C"?P.body:P.body),x,.4,k*.99,{rz:.31,shadow:false}); })); }
     // 出餐窗口（+z）
     add(X3.rbox(1.6,.94,.06,.05),gold,-.78,1.6,.95);
     plane(1.46,.8,X3.ctex(320,176,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#3A3038"); gr.addColorStop(1,"#1C171D"); x.fillStyle=gr; x.fillRect(0,0,w,h); x.fillStyle="rgba(255,226,170,.85)"; for(let i=0;i<4;i++){ x.beginPath(); x.arc(40+i*80,26,7,0,7); x.fill(); } x.fillStyle="rgba(255,255,255,.07)"; x.fillRect(0,h*.55,w,3); }),-.78,1.6,.985,0,{coat:.6});
@@ -406,7 +434,8 @@ const TRUCK3D=(()=>{
     [-1.05,.25].forEach(x=>add(new THREE.CylinderGeometry(.03,.03,.34,16),gold,x,2.58,0));
     add(X3.rbox(2.02,.5,.14,.07),gold,-.4,2.94,0);
     { const t=X3.ctex(1000,220,(x,w,h)=>{ x.fillStyle=ink; X3.rr(x,0,0,w,h,60); x.fill(); x.fillStyle=P.trim; x.textAlign="center"; x.textBaseline="middle"; let s=`${title} Café`; x.font=`italic 700 104px ${SERIF}`; while(x.measureText(s).width>w-80){ const f=parseInt(x.font.match(/(\d+)px/)[1])-6; x.font=`italic 700 ${f}px ${SERIF}`; } x.fillText(s,w/2,h/2+6); });
-      plane(1.9,.42,t,-.4,2.94,.073,0,{coat:.8}); plane(1.9,.42,t,-.4,2.94,-.073,Math.PI,{coat:.8}); }
+      const s1=plane(1.9,.42,t,-.4,2.94,.073,0,{coat:.8}), s2=plane(1.9,.42,t,-.4,2.94,-.073,Math.PI,{coat:.8}); A.neon=[s1,s2].map(m=>{ m.material.emissive=X3.C("#FFFFFF"); m.material.emissiveMap=t; m.material.emissiveIntensity=.55; m.material.needsUpdate=true; return m.material; });   /* 12/9 招牌字會發光（霓虹） */
+      [.2,-.2].forEach(z=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),color:X3.C(P.trim),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35})); sp.position.set(-.4,2.94,z); sp.scale.set(2.8,.95,1); g.add(sp); A.neonGl=(A.neonGl||[]).concat(sp); }); }
     // 氣球（珍珠金屬感）
     if(d.balloons){ const ax=-1.65, ay=2.42; [[P.body,-1.75,3.55,.25],[P.trim,-2.05,3.25,-.2],["#F7F3EC",-1.5,3.15,-.45]].forEach(([c,x,y,z],i)=>{ const bg=new THREE.Group(); bg.position.set(ax,ay,0); g.add(bg); x-=ax; y-=ay;
         add(new THREE.SphereGeometry(.27,40,28),new THREE.MeshPhysicalMaterial({color:X3.C(c),metalness:.55,roughness:.18,clearcoat:1,clearcoatRoughness:.05}),x,y,z,{s:[1,1.15,1],to:bg});
@@ -420,7 +449,9 @@ const TRUCK3D=(()=>{
     // 緞帶（緞面）
     if(d.ribbon){ const m=new THREE.MeshPhysicalMaterial({color:X3.C(P.trim),roughness:.3,metalness:.3,clearcoat:.6}); [1,-1].forEach(s=>{ const r=add(new THREE.ConeGeometry(.13,.26,4),m,.62+s*.13,.7,1.03,{rz:s*Math.PI/2,s:[1,1,.35]}); });
       add(new THREE.SphereGeometry(.055,16,12),m,.62,.7,1.04); }
-    g.position.set(-.1,0,0); I.truck=new THREE.Group(); I.truck.add(g); I.scene.add(I.truck); I.truck.rotation.y=I.yaw; I.truck.position.x=I.drive?-9:0; if(I.drive) I.dt0=performance.now(); }
+    /* 12/9 地上的倒影：整台車上下翻一份、很淡，像展示間的亮面地板 */
+    const ref=g.clone(true); ref.scale.y=-1; ref.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; if(o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; const nm=ms.map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity??1)*.13; c.depthWrite=false; return c; }); o.material=Array.isArray(o.material)?nm:nm[0]; } });
+    g.position.set(-.1,0,0); ref.position.set(-.1,0,0); I.truck=new THREE.Group(); I.truck.add(g,ref); I.scene.add(I.truck); I.truck.rotation.y=I.yaw; I.truck.position.x=I.drive?-9:0; if(I.drive) I.dt0=performance.now(); }
   async function mount(el,deco,o={}){
     if(inst&&!inst.dead){ el.appendChild(inst.R.domElement); inst.el=el; if(o.drive) { inst.drive=true; inst.dt0=performance.now(); } set(deco); resume(); return inst; }
     let T; try{ T=await loadThree(); }catch(e){ el.innerHTML=`<p class="trk-fail">3D 載入失敗，請重新整理</p>`; return null; }
@@ -464,6 +495,8 @@ const TRUCK3D=(()=>{
       (I.anim.swing||[]).forEach(s=>{ /* 往外甩（轉越快甩越開）＋轉向時往後拖＋開車時前後晃 */
         const ta=Math.max(-1,Math.min(.35,-I._av*I._av*.35-Math.abs(acc)*.01)), tb=Math.max(-.8,Math.min(.8,acc*.02+I._av*.25+ax*.05));
         spring(s,ta,tb); s.g.rotation.x=s.a+Math.sin(t*1.7+(s.ph||0))*.04; s.g.rotation.z=s.b+Math.sin(t*1.3+(s.ph||0))*.03; });
+      if(I.anim.neon){ const k=.5+.12*Math.sin(t*2.3)+(Math.random()<.004?-.3:0); I.anim.neon.forEach(m=>{ m.emissiveIntensity=k; }); (I.anim.neonGl||[]).forEach(sp=>{ sp.material.opacity=.28+.1*Math.sin(t*2.3); }); }
+      (I.anim.lamps||[]).forEach(l=>{ l.sp.material.opacity=.5+.08*Math.sin(t*5+l.sz*9); });
       I.anim.glows.forEach(gl=>{ const k=.75+.25*Math.sin(t*3+gl.ph); gl.sp.material.opacity=k*.75; gl.sp.scale.setScalar(.15+.06*k); });
       I.anim.steam.forEach(s=>{ const u=((t*.45+s.ph)%1.6)/1.6; s.sp.position.y=1.48+u*.42; s.sp.position.x=s.cx+Math.sin(u*6+s.ph)*.03; s.sp.material.opacity=Math.sin(u*Math.PI)*.3; s.sp.scale.setScalar(.12+u*.18); });
       I.R.render(I.scene,I.cam); requestAnimationFrame(f); };
