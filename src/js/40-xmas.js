@@ -75,12 +75,14 @@ document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="
 const XM_SPOTS=[[600,600,"大樓旁樹後","b"],[800,500,"河邊樹後","b"],[1310,465,"橋上","b"],[1640,860,"大樓邊","r"],[2545,665,"樹後","b"],[2510,850,"路樹後","b"],[920,1080,"咖啡廳陽傘後","b"],[2165,410,"樹叢後","b"],[365,808,"屋頂","b"],[1780,350,"樹林","b"],[2905,905,"體育館樹後","b"],[1050,980,"路樹後","b"],[80,667,"路邊樹後","b"],[333,193,"機場航廈後","b"],[933,320,"河岸樹叢","b"],[1467,320,"電視台大樓後","b"],[1160,533,"橋墩旁","l"],[1213,747,"大聖誕樹後","l"],[1053,853,"粉紅樹後","b"],[107,1147,"屋頂","b"],[1333,1160,"大樓後","r"],[1147,1227,"行道樹後","b"],[1413,827,"階梯旁","l"],[267,867,"公寓後","r"],[2069,747,"倉庫屋頂","b"],[1936,1067,"貨車後","r"],[2336,933,"貨車後","l"],[2789,800,"體育館柱子","l"],[2243,333,"展覽館後","b"],[2389,160,"山上","b"],[2936,507,"橋上","l"],[2696,1173,"屋頂","b"],[3003,1067,"大樓後","r"],[2683,1027,"路樹後","b"],[2936,333,"樓房後","b"],[1843,1160,"樹後","b"]];   /* 12/9 加到 38 個 */   /* 第 4 個：躲在東西後面，只露出上半身（b）或半邊（l／r） */
 const XM_SG=[["pts",80],["pts",120],["pts",150],["gacha"],["pts",200],["cp85"],["pts",100],["frame"]];
 const xmSlot=()=>{ const d=new Date(); return `${d.getMonth()+1}-${d.getDate()}-${Math.floor(d.getHours()/6)}`; };
-/* 12/9 每個人看到的位置不一樣，而且不會跟上一個時段同一個地方 */
-const xmSpotI=sl=>strHash("santa"+String(myEmail()||"")+sl)%XM_SPOTS.length;
-const xmSpot=()=>{ const d=new Date(Date.now()-6*36e5), prev=`${d.getMonth()+1}-${d.getDate()}-${Math.floor(d.getHours()/6)}`; let i=xmSpotI(xmSlot()); const j=xmSpotI(prev); if(i===j) i=(i+11)%XM_SPOTS.length; return XM_SPOTS[i]; };
-function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if((o.santa||{})[xmSlot()]) return ""; const [x,y,,h]=xmSpot();
+/* 12/9 找到他之後滿 6 小時才會再出現（不是固定時段）；每個人看到的位置不一樣，也不會跟上一次同一個地方 */
+const XM_GAP=6*36e5;
+const xmFinds=o=>Object.values((o||{}).santa||{}).map(Number).filter(Boolean).sort((a,b)=>a-b);
+const xmSantaReady=o=>{ const F=xmFinds(o), last=F[F.length-1]||0; return Date.now()-last>=XM_GAP; };
+const xmSpot=()=>{ const F=xmFinds(xmData()), n=XM_SPOTS.length, em=String(myEmail()||""), a=F[F.length-1]||0, b=F[F.length-2]||0; let i=strHash("santa"+em+a)%n; if(F.length&&i===strHash("santa"+em+b)%n) i=(i+11)%n; return XM_SPOTS[i]; };
+function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if(!xmSantaReady(o)) return ""; const [x,y,,h]=xmSpot();
   return `<button class="xm-santa hd-${h||"b"}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
-document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k=xmSlot(); o.santa=o.santa||{}; if(o.santa[k]) return;
+document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k="t"+Date.now(); o.santa=o.santa||{}; if(!xmSantaReady(o)) return;
   const g=XM_SG[strHash(k+myEmail())%XM_SG.length]; o.santa[k]=Date.now(); xmPut(o);
   let txt; if(g[0]==="pts"){ const r=(strHash(k+myEmail()+":p")%1000)/1000, n=5+Math.round(295*r*r); xmGive(n,"找到聖誕老人"); txt=`+${n} 積分`; }   /* 12/8 積分 5～300，越多越少見 */ else { rwGive(g[0],{why:"找到聖誕老人"}); txt=RW_T[g[0]][0]; }
   t.classList.add("got");
