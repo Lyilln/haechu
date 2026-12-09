@@ -10,7 +10,7 @@
    ========================================================= */
 const SVS="daisuki_sv_season", SVE="daisuki_sv_entries", SVV="daisuki_sv_v2";
 const SV_PH={recruit:"招募中",r1:"第一輪",r2:"第二輪",final:"決賽",prep:"出道準備中",done:"已出道"};
-const SV_DUR={recruit:7,r1:14,r2:14,final:7};   /* 12/8 PR 週拿掉：第二輪完直接決賽 */
+const SV_DUR={recruit:7,r1:14,r2:7,final:7};   /* 12/9 第二輪只剩 Position 評價（概念評價拿掉），一週 */   /* 12/8 PR 週拿掉：第二輪完直接決賽 */
 const SV_KEEP={r1:15,r2:10}, SV_MIN=10, SV_N=24, SV_DEB=7, SV_LTD=548;   /* 一年半 ≒ 548 天 */
 /* 虛擬練習生（女團第一季用；之後男團再加一份） */
 const SV_NPC_G=[["n1","夏恩","Lumière Ent."],["n2","采律","Bloom Note"],["n3","雅琳","Starlit"],["n4","知秀","Velvet Moon"],["n5","若晴","Prism Works"],["n6","敏書","Aurora Lab"],["n7","詩妍","Cloud Nine"],["n8","晨熙","Blue Wave"],["n9","苡安","Neon Peak"],["n10","采昀","Zenith Arts"],["n11","佳恩","Moonlit Ent."],["n12","語彤","Star Horizon"],["n13","芮希","Petal & Co."],["n14","海音","Lumière Ent."],["n15","星語","Bloom Note"],["n16","沐晴","Velvet Moon"],["n17","以寧","Prism Works"],["n18","瑞恩","Aurora Lab"],["n19","知恩","Starlit"],["n20","芷寧","Cloud Nine"],["n21","安娜","Neon Peak"],["n22","娜妍","Zenith Arts"],["n23","采媛","Blue Wave"],["n24","瑟琪","Moonlit Ent."]];
@@ -108,7 +108,8 @@ const svAt18=t=>{ const d=new Date(t); d.setHours(18,0,0,0); return d.getTime()<
 /* 11/30 雲端的資料還沒讀到之前，選秀一律不准自己動（舊手機拿很久以前存的那一份，會以為還沒開播 → 直接重新開播、把時間改成現在、再蓋回雲端） */
 const svCloudOk=()=>{ try{ if(typeof HB_ON==="undefined"||!HB_ON) return true; if(typeof sbxOn==="function"&&sbxOn()) return true; return !!HB.pulled&&HB.ver[SVS]!=null; }catch(e){ return false; } };
 function svTick(){ if(!svCloudOk()) return; return svRealDo(svTick0); }
-function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(); if(!s||!svAdmOk()||!s.end||Date.now()<s.end) return; svAdvance(false); }catch(e){} }
+function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(), t2=s&&s.ph==="r2"&&svPhT0(s); if(s&&svAdmOk()&&s.ph==="r2"&&t2&&s.end>t2+7.2*864e5){ const e=t2+SV_DUR.r2*864e5; S.set(SVS,{...s,end:e,ends:{...(s.ends||{}),r2:e}}); } }catch(e){}   /* 12/9 第二輪縮成一週：已經開始的這一季也跟著改 */
+  try{ const s=svReal(); if(!s||!svAdmOk()||!s.end||Date.now()<s.end) return; svAdvance(false); }catch(e){} }
 /* 等級：任務交件期限一到，管理員的手機自動公布（等級評價→主題曲重新評價） */
 function svOutTick(){ return;   /* 12/2 照時間表：只有排名發表會淘汰人，沒交舞台不算棄賽（只是排名比較低）→ 這個判斷整個停掉 */ const s=svReal(); if(!s||!svAdmOk()||!svVoting()||s.ph==="r1") return;   /* 12/2 第一輪沒交舞台不算棄賽，只是排名比較低 */ const d=(Date.now()-svPhT0(s))/864e5, chk=s.outChk||{};
   for(const m of svMsList(s.ph)){ const key=s.ph+m.k; if(m.k==="lv"||d<m.d[1]||chk[key]) continue;   /* 11/24 等級評價沒交不算棄賽（照樣上節目，導師給低等級） */ const has=new Set(svStages(m.k==="lv"?"r1":s.ph,m.k).map(x=>x.tid)), out=[...svAlive()].filter(id=>{ const t=svById(id)||{}; return t.real&&!has.has(id); });
@@ -283,8 +284,7 @@ const SV_MS={
   r1:[{k:"lv",t:"等級評價",d:[0,0],how:"報名選好座位後，在導師面前表演：唱、跳、才藝都可以，30 秒～1 分鐘的影片（或照片＋介紹）。節目開播當天，導師直接公布 A～F 等級。",host:"練習生們好！選好座位，就輪到你們在導師面前表演了。節目開播那天，導師會當場給 A 到 F 的等級。"},
       {k:"th",t:"主題曲",d:[0,8],how:"照等級分班練主題曲，交一段主題曲練習影片。表現最好的人有機會站 C 位。",host:"等級出來了！接下來大家照班級練主題曲，主題曲 C 位就從你們之中選出來。"},
       {k:"gb",t:"組別對決",d:[8,14],team:1,fc:1,how:"App 自動把大家分成 A、B 兩組，兩組翻唱同一首歌對決。每個人交自己的舞台，現場票合起來算整組。",host:"第一輪的最後一關是「組別對決」！兩組唱同一首歌，現場票高的那組拿加分票。"}],
-  r2:[{k:"po",t:"Position 評價",d:[0,7],pos:1,how:"從 Vocal／Dance／Rap 選一個位置組隊表演，交舞台時選好你的位置。",host:"第二輪開始！這次是「Position 評價」，Vocal、Dance、Rap，選一個最能讓你發光的位置。"},
-      {k:"co",t:"概念評價",d:[7,14],team:1,fc:1,how:"App 自動把大家分成兩隊，這一輪有一首主題曲。每個人錄自己的直拍，自己後製、跟主題曲卡點再上傳。粉絲看的是兩隊對決，現場票投給整隊。",host:"下一個任務是「概念評價」，每一組都要表演一首全新的歌，讓國民製作人看到不一樣的你們。"}],
+  r2:[{k:"po",t:"Position 評價",d:[0,7],pos:1,how:"每個人交自己的個人舞台，從 Vocal／Dance／Rap 選一個位置（每個位置有人數上限，滿了就選別的）。同一個位置的人互相比，現場票最高的那一位拿這個位置的第 1 名加分票。",host:"第二輪開始！這次是「Position 評價」，Vocal、Dance、Rap，選一個最能讓你發光的位置。同一個位置的人互相較量，各位置第 1 名的人拿加分票。"}],
   final:[{k:"de",t:"出道評價",d:[0,7],song:1,how:"決賽曲由管理員公布。每個人用這首歌交自己的個人舞台，拚盡全力展現自己。現場票投給個人。",host:"終於到決賽了。這是最後一個舞台「出道評價」，國民製作人，請選出你們的出道組。"}]};
 const SV_BEN=[50,30,20], SVST="daisuki_sv_stage", SVLV="daisuki_sv_live";
 const svMsList=ph=>SV_MS[ph]||[];
@@ -764,8 +764,8 @@ function svHowInfo(s,tr){ const ph=s.ph, m=svMsNow(s), k=m&&m.k, P=t=>`<p>${t}</
     if(ph==="recruit") out.push(P("歡迎來到《PRODUCE DAY》！先選好座位，接著在導師面前表演。"),B("等級評價","開播當天，導師會給你 A～F 的等級。導師看的不只是表演，也看你準備得多用心。"),B("換表演","截止前表演和報名資料都可以換。"));
     else if(ph==="r1"&&(k==="th"||k==="lv")) out.push(P("等級出來了！這週照班級練主題曲。"),B("交舞台","期限內交出主題曲練習（影片或照片＋說明），期限內都能換。沒交的人，就等於離開這個舞台。"),B("主題曲 C 位","A 班的練習生裡，大家一起投出誰最適合站 C 位。"),B("主題曲重新評價","只要這次特別用心，還是有機會被導師拉上去。"),B("後採訪","交舞台時寫下想說的話，節目裡會播出來。"));
     else if(ph==="r1") out.push(P("第一輪的最後一關：組別對決。"),B("交舞台","App 已經幫大家分好 A、B 兩組，交舞台時會自動帶入。兩組唱同一首歌，國民製作人的現場票決定哪一組贏。"),B("第一次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r1} 位才能繼續。先把被叫到名字時要說的感言寫好。`));
-    else if(ph==="r2"&&k==="po") out.push(P("第二輪開始！這週是 Position 評價。"),B("選位置","Vocal、Dance、Rap，交舞台時選一個最能讓你發光的位置。每個位置現場票第 1 名的人拿加分票。"),B("排名保密","從這一輪開始，排名不再全部公開。結果，留到發表那天。"));
-    else if(ph==="r2") out.push(P("這週是概念評價，每一組都要表演一首全新的歌。"),B("交舞台","App 已經分好 A、B 兩組，交舞台時會自動帶入，讓國民製作人看到不一樣的你。"),B("第二次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r2} 位才能進決賽。感言先寫好。`));
+    else if(ph==="r2"&&k==="po") out.push(P("第二輪開始！這週是 Position 評價。"),B("選位置","交舞台時，從 Vocal、Dance、Rap 選一個最能讓你發光的位置。每個位置有人數上限，滿了就選別的。"),B("跟誰比","同一個位置的人互相比。Vocal 的現場票第 1 名、Dance 的第 1 名、Rap 的第 1 名，各拿一份加分票。其他人沒有加分，但 PICK 票照樣算。"),B("排名保密","從這一輪開始，排名不再全部公開。結果，留到發表那天。"),B("第二次排名發表",`這一週結束時發表，前 ${SV_KEEP.r2} 位才能進決賽。感言先寫好。`));
+    else if(ph==="r2"&&0) out.push(P("這週是概念評價，每一組都要表演一首全新的歌。"),B("交舞台","App 已經分好 A、B 兩組，交舞台時會自動帶入，讓國民製作人看到不一樣的你。"),B("第二次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r2} 位才能進決賽。感言先寫好。`));
     else if(ph==="final") out.push(P("最後的舞台：出道評價。"),B("交舞台","App 把剩下的人分成 A、B 兩組，各表演一首決賽曲，組別自動帶入。"),B("出道組發表",`前 ${SV_DEB} 位出道。被叫到名字時要說的話，先寫好。`));
     else out.push(P("恭喜出道組誕生！接下來準備出道：一起決定團名、隊長和出道曲。"));
     if(ph!=="recruit"&&ph!=="prep") out.push(B("SNS","節目播出期間，個人帳號暫停使用，想發文就用節目的官方帳號。"),P("比賽期間不能 PICK、也不能投現場票，專心準備就好！"));
@@ -773,7 +773,7 @@ function svHowInfo(s,tr){ const ph=s.ph, m=svMsNow(s), k=m&&m.k, P=t=>`<p>${t}</
   if(ph==="recruit") out.push(P("《PRODUCE DAY》練習生招募中！開播後，你就是決定出道組的國民製作人。"),B("開播","每集晚上六點首播。準時守著首播，就能看到 LIVE。"));
   else if(ph==="r1"&&(k==="th"||k==="lv")) out.push(P("第一集播完了！等級出來了，這週是主題曲。"),B("PICK",`每天可以 PICK ${svCap()} 票，選好按「送出」才算。`),B("現場票","看完主題曲舞台，投一張現場票給最喜歡的。你的現場票，也會影響她們的重新評價。"));
   else if(ph==="r1") out.push(P("這週是組別對決：兩組唱同一首歌。"),B("PICK",`每天可以 PICK ${svCap()} 票。`),B("現場票","投給最喜歡的舞台，現場票高的那組會拿到加分。"),B("第一次排名發表",`這一輪結束時發表，前 ${SV_KEEP.r1} 位晉級。`));
-  else if(ph==="r2") out.push(P(k==="po"?"第二輪開始！這週是 Position 評價：Vocal、Dance、Rap。":"這週是概念評價：每組一首全新的歌。"),B("PICK",`每天可以 PICK ${svCap()} 票。`),B("現場票",k==="po"?"投一張給最喜歡的舞台，Vocal、Dance、Rap 各自第 1 名的人拿加分票。":"每個任務投一張給最喜歡的舞台，前三名會拿到加分票。"),B("排名保密",`從這一輪開始，排名不再全部公開，只公開第 ${SV_KEEP.r2+1} 名。誰會留下來，發表那天才知道。`));
+  else if(ph==="r2") out.push(P(k==="po"?"第二輪開始！這週是 Position 評價：Vocal、Dance、Rap。":"這週是概念評價：每組一首全新的歌。"),B("PICK",`每天可以 PICK ${svCap()} 票。`),B("現場票",k==="po"?"投一張給最喜歡的舞台。Vocal、Dance、Rap 分開比，各自現場票第 1 名的人拿加分票。":"每個任務投一張給最喜歡的舞台，前三名會拿到加分票。"),B("排名保密",`從這一輪開始，排名不再全部公開，只公開第 ${SV_KEEP.r2+1} 名。誰會留下來，發表那天才知道。`));
   else if(ph==="final") out.push(P("終於到決賽了。"),B("PICK",`每天 ${svCap()} 票，請慎重。`),B("出道組發表",`前 ${SV_DEB} 位出道。最後一個位置，就交給國民製作人了。`));
   else out.push(P("出道組誕生了！謝謝國民製作人一路陪到最後。"));
   if(ph!=="recruit"&&ph!=="prep") out.push(B("看節目","每集晚上六點首播，準時守著就能看到 LIVE。"),B("官方 SNS","produceday.official 會放上每一位的舞台，多去看看、按個讚，也會變成她們的票。"));
