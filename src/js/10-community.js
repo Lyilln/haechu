@@ -366,7 +366,7 @@ function viewFan(tab){
       </section>
       ${secH("star","我的")}
       <div class="me-grid">${[["ms","gem","會員",`${f.filter(isMember).length} 個`],["tie","tie",`${WHISPER_NAME} 券`,`${Object.keys(subs()).filter(isActive).length} 張運行中`],["merch","bag","周邊",`${(()=>{const o=S.get(K.owned,{});return Object.keys(o).reduce((n,g)=>n+Object.keys(o[g]||{}).length,0)})()} 件`],
-        ["cards","card","小卡",(()=>{const c=alCount();return c.have+" / "+c.total})()],["signed","album","我的專輯",`${myAlbumItems().length} 張`],["gift","gift","獎品",`${rwAll().length+(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)).length} 個`],["buy","receipt","購買紀錄",`${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).length} 筆`]]
+        ["cards","card","小卡",`${myCardN()} 張`],["signed","album","我的專輯",`${myAlbumItems().length} 張`],["gift","gift","獎品",`${rwAll().length+(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)).length} 個`],["buy","receipt","購買紀錄",`${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).length} 筆`]]
         .map(([k,ic,n,sub])=>`<button class="me-g" data-a="${k==="cards"?"openCards":k==="signed"?"openSigned":"meSec"}" data-v="${k}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`).join("")}</div>
       ${!isAdminAcct()&&canSwap()?`<div class="section-h">身分</div><section class="card"><button class="list-btn" data-a="swapRole">${I.swap}切換到藝人端（${esc(MEMBERS[session().home]?MEMBERS[session().home].name:"")}）</button></section>`:""}
       ${debutRow()}

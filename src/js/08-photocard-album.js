@@ -478,6 +478,7 @@ function giveMcCard(gid,showId,k0){ const wk=curWeek(), key=k0||`${wk}|${showId}
 function giveFsCard(gid,mid){ const a=getAlbums().find(x=>x.gid===gid&&(x.ex||[]).some(e=>e.rule==="fs")); if(!a) return; const e=a.ex.find(x=>x.rule==="fs"); const ps=e.pool.filter(p=>p.mid===mid); const p=(ps.length?ps:e.pool)[0]; if(p) giveItem([`it|${a.id}|${e.id}|${p.id}`]); }
 /* 公放卡：舊款（之前發的）、專輯裡的舊公放卡欄位，有拿到才顯示／才算 */
 const mcShowIt=(a,it,own)=>it.rule!=="mc"||String(a.id).startsWith("mc_")&&!it.old||(it.pool||[]).some(p=>own[`it|${a.id}|${it.id}|${p.id}`]);
+const myCardN=()=>{ const own=getCards()||{}; return Object.keys(own).filter(k=>own[k]&&k.startsWith("it|")).length; };   /* 12/9 我有幾張卡（含公放卡、簽售卡），不寫 N/N */
 const alCount=()=>{ const f=followed(), own=getCards(); let have=0, total=0; [...getAlbums().filter(a=>f.includes(a.gid)),...GROUPS.map(g=>Object.keys(own).some(c=>c.startsWith(`it|mc_${g.id}|`))?mcAlb(g.id):null).filter(Boolean)].forEach(a=>[...a.vers.flatMap(v=>v.inc),...(a.ex||[]).filter(it=>mcShowIt(a,it,own))].forEach(it=>(it.pool||[]).forEach(p=>{ total++; if(own[`it|${a.id}|${it.id}|${p.id}`]) have++; }))); return {have,total}; };
 const parseIt=cid=>{ const [,aid,iid,pid]=String(cid).split("|"), a=albumOf(aid); if(!a) return null; const r=itemOf(a,iid); if(!r) return null; const p=photoOf(r.it,pid); return p?{a,it:r.it,v:r.v,p}:null; };
 /* 一樣東西的正面／背面（沒上傳照片時用成員的顏色做示意） */
