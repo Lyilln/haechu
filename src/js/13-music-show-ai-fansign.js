@@ -262,7 +262,7 @@ const fsSec=ev=>ev.demo?(fsMyCall(ev)?14:3):ev.type==="solo"?FS_SOLO_SEC:FS_ALL_
 const fsLeft=ev=>ev.status==="live"?Math.max(0,fsSec(ev)-Math.floor((Date.now()-ev.curStart)/1000)):fsSec(ev);
 const fsColor=ev=>{ const g=groupOf(ev.group); return GRADS[(g?g.g:0)%GRADS.length]; };
 const fsName=ev=>{ const g=groupOf(ev.group); return g?g.name:""; };
-const fsTypeName=ev=>(ev.loc?"現場":"")+(ev.type==="solo"?"個人簽售":"全體簽售");
+const fsTypeName=ev=>(ev.type==="solo"?"個人簽售":"全體簽售");
 /* 12/1 全體簽售改成真的「接力」：每位成員各自一條線，粉絲一個接一個往下傳（成員 k 在第 step 步跟第 step-k 位粉絲通話），
    所以成員聊完一位，下一位粉絲馬上接上；只有等第一位粉絲時才會等。示範（ev.demo）照舊一次只有一組在聊 */
 const fsPipe=ev=>!!ev&&ev.type!=="solo";   /* 12/1 示範也一樣是接力 */
@@ -280,7 +280,7 @@ const fsSignKey=(ev,slot)=>ev.type==="solo"?slot.fk+"|"+slot.mid:slot.fk;
 const fsEntries=(ev,mid)=>ev.type==="solo"?((ev.entries||{})[mid]||{}):(ev.entries||{});
 function fsNotify(text,gid){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now()+Math.random().toString(36).slice(2,5),kind:"core",direct:true,group:gid,text,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
 function fsCreate({gid,type,title,startTs,quota,specials,toSign,loc}){
-  const members=fsMembersOf(gid), ev={id:"fs"+Date.now(),group:gid,type,...(loc?{loc:1}:{}),toSign:!!toSign,title,startTs,closeTs:startTs-5*864e5,quota,specials,members,entries:type==="solo"?Object.fromEntries(members.map(m=>[m,{}])):{},names:{},notes:{},
+  const members=fsMembersOf(gid), ev={id:"fs"+Date.now(),group:gid,type,toSign:!!toSign,title,startTs,closeTs:startTs-5*864e5,quota,specials,members,entries:type==="solo"?Object.fromEntries(members.map(m=>[m,{}])):{},names:{},notes:{},
     status:"open",slots:[],wait:{},cur:-1,mi:0,curStart:0,chats:{},signed:{},seen:{}};
   fsSave(ev); fsNotify(`✍️ ${fsName(ev)} ${fsTypeName(ev)}開放報名：${title}`,gid); gnAuto(gid,`✍️ ${fsName(ev)} ${fsTypeName(ev)}開放報名：${title}`,"","fs:"+ev.id); return ev;
 }
@@ -358,7 +358,7 @@ const demoOn=()=>{ try{ if(sbxOn()) return true; const r=route(), m=MEMBERS[demo
 function fsDemoSig(seed){ const c=document.createElement("canvas"); c.width=300; c.height=300; const x=c.getContext("2d"); x.strokeStyle=["#111827","#6F2FE6","#DB2777"][seed%3]; x.lineWidth=5; x.lineCap="round"; x.lineJoin="round";
   x.beginPath(); x.moveTo(60+seed*6,170-seed*20); x.bezierCurveTo(80,90,110,90,105,160-seed*15); x.bezierCurveTo(100,210,140,120,160,140); x.bezierCurveTo(180,160,175,200,200,150); x.bezierCurveTo(215,120,235,130,240,160); x.stroke();
   x.beginPath(); x.moveTo(90,200-seed*25); x.quadraticCurveTo(160,215,235,190-seed*25); x.stroke(); return c.toDataURL("image/png"); }
-function fsDemoLive(asArtist,loc){ const ev=fsDemoLive0(asArtist); if(loc){ ev.loc=1; ev.title="示範現場簽售"; Object.values(ev.chats||{}).forEach(L=>L.forEach(x=>{ if(x.kind==="rq"){ x.kind="prq"; x.p="cat"; x.text="姐姐～戴一下貓耳髮箍！"; } })); } else delete ev.loc; delete ev.lph; fsSave(ev); return ev; }
+function fsDemoLive(asArtist){ const ev=fsDemoLive0(asArtist); delete ev.loc; delete ev.lph; fsSave(ev); return ev; }
 function fsDemoLive0(asArtist){
   const now=Date.now(), me=FS_ME, mm=MEMBERS[demoMid()], f=(typeof followed==="function"?followed():[])||[];
   const gid=(mm&&mm.group)||f.find(g=>groupOf(g)&&fsMembersOf(g).length)||(GROUPS.find(g=>fsMembersOf(g.id).length)||{}).id||"lumina", members=fsMembersOf(gid), a=members[0];
@@ -433,7 +433,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
 const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
 function fsFanCards(){
   const f=followed(), inE=e=>{ try{ return e.type==="solo"?Object.values(e.entries||{}).some(x=>x&&x[FS_ME]):!!(e.entries||{})[FS_ME]; }catch(_){ return false; } }, list=fsAll().filter(e=>(f.includes(e.group)||inE(e))&&groupOf(e.group)&&e.id!=="fsshow"&&(e.status!=="done"||(fsMySlots(e).length&&Date.now()-e.startTs<3*864e5))).sort((a,b)=>a.startTs-b.startTs);
-  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">示範：線上簽售（視訊・粉絲）</button><button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan" data-v="loc">示範：現場簽售（拍照時間・粉絲）</button>`:"";   /* 12/7 線上、現場是兩種不同的簽售，各自一顆 */
+  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">示範：線上簽售（視訊・粉絲）</button>`:"";   /* 12/7 線上、現場是兩種不同的簽售，各自一顆 */
   const how=xvSh("要怎麼參加","買專輯每張多 1 次")+xvHow([["✍️","免費報名"],["💿","買專輯<br>加機會"],["🎲","開始前 5 天<br>抽籤"],["📹","時間到<br>進簽售室"]]);
   if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"目前沒有簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;
   const pri=ev=>{ return fsMyCall(ev)?0:ev.status==="live"&&fsMySlots(ev).length?1:ev.status==="open"?2:ev.status==="drawn"&&fsMySlots(ev).length?3:ev.status==="done"?6:4; };
@@ -497,7 +497,7 @@ function openSignedView(id){
 /* ---------- 藝人端：FOC 卡片 ---------- */
 function fsArtistCard(mid){
   const gid=MEMBERS[mid].group, all=fsAll().filter(e=>e.group===gid&&e.id!=="fsshow"), up=all.filter(e=>e.status!=="done").sort((a,b)=>a.startTs-b.startTs), past=all.filter(e=>e.status==="done").sort((a,b)=>b.startTs-a.startTs);
-  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk">示範：線上簽售（視訊・藝人）</button><button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk" data-v="loc">示範：現場簽售（拍照時間・藝人）</button>`:"";
+  const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoDesk">示範：線上簽售（視訊・藝人）</button>`:"";
   const cnt=ev=>ev.type==="solo"?Object.keys(fsEntries(ev,mid)).length:Object.keys(ev.entries||{}).length, myQ=ev=>(ev.slots||[]).filter(s=>ev.type!=="solo"||s.mid===mid);
   const ev=up.find(e=>e.status==="live")||up[0];
   let top;
@@ -549,7 +549,7 @@ function adminFsHtml(){
     <label class="foc-lab">模式</label>
     <div class="chips"><button class="chip ${type==="all"?"on":""}" data-a="fsType" data-v="all">全體簽售</button><button class="chip ${type==="solo"?"on":""}" data-a="fsType" data-v="solo">個人簽售</button></div>
     <label class="foc-lab">形式</label>
-    <div class="chips"><button class="chip ${!cr.loc?"on":""}" data-a="fsLoc" data-v="0">視訊簽售</button><button class="chip ${cr.loc?"on":""}" data-a="fsLoc" data-v="1">現場簽售（拍照時間）</button></div>
+    
     
     <label class="foc-lab">簽名福利</label>
     <div class="chips"><button class="chip ${cr.toSign!==false?"on":""}" data-a="fsTo" data-v="1">To 簽（附粉絲名字）</button><button class="chip ${cr.toSign===false?"on":""}" data-a="fsTo" data-v="0">盲簽（只簽名）</button></div>

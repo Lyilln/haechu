@@ -746,9 +746,9 @@ function clickTheme(a,t,e,r){ switch(a){
     case "thOk": case "thNo": case "thOnOff": { const L=getThemes(), x=L.find(z=>z.id===t.dataset.v); if(!x) break; x.status=a==="thOk"?"on":a==="thNo"?"rejected":x.status==="on"?"off":"on"; saveThemes(L); applyTheme(); { const y=window.scrollY; render(); window.scrollTo(0,y); } toast(a==="thOk"?"已通過，上架到 "+TH_STORE:a==="thNo"?"已退回":x.status==="on"?"已上架":"已下架"); break; }
     case "themeSet": S.set(K.theme,t.dataset.v); applyTheme(); layer.innerHTML=""; render(); break;
     case "fsView": openSignedView(t.dataset.v); break;
-    case "fsDemoFan": fsDemoLive(false,t.dataset.v==="loc"); navTo("#/fan/core?p=fansign&id=fsshow"); window.scrollTo(0,0); break;
+    case "fsDemoFan": fsDemoLive(false); navTo("#/fan/core?p=fansign&id=fsshow"); window.scrollTo(0,0); break;
     case "fsDemoSkip": { const ev=fsGet(t.dataset.v); if(!ev||!ev.demo||ev.status!=="live") break; const me=(ev.slots||[]).findIndex(x=>x.fk===FS_ME); if((ev.step||0)<me){ ev.step=me; ev.cur=Math.max(0,me-(ev.members.length-1)); ev.curStart=Date.now(); } else ev.curStart=Date.now()-99e3; fsSave(ev); render(); break; }
-    case "fsDemoDesk": fsDemoLive(true,t.dataset.v==="loc"); navTo("#/artist?tab=foc&p=fansign&id=fsshow"); window.scrollTo(0,0); break;
+    case "fsDemoDesk": fsDemoLive(true); navTo("#/artist?tab=foc&p=fansign&id=fsshow"); window.scrollTo(0,0); break;
     case "fsJoin": if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！目前 1 次機會`); } break;
     case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; const al=fsShopAlb(ev.group), v=al&&al.vers[0];
       if(!al){ ask(`買一張 ${esc(fsName(ev))} 專輯（${fmt(MERCH.find(x=>x.k==="album").pts)} 積分），${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
@@ -763,13 +763,12 @@ function clickTheme(a,t,e,r){ switch(a){
       ev.slots.forEach(x=>{ if(x.fk===FS_ME){ if(ti){ x.toName=to; x.greet=[...(ui.fsGreet||[])]; } } }); fsSave(ev); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("存好了"); break; }
     case "fsRoom": layer.innerHTML=""; navTo("#/fan/core?p=fansign&id="+t.dataset.v); window.scrollTo(0,0); break;
     case "fsDesk": navTo("#/artist?tab=foc&p=fansign&id="+t.dataset.v); break;
-    case "fsLoc": ui.fsCreate={...(ui.fsCreate||{}),title:(document.getElementById("fsTitle")||{}).value||"",start:(document.getElementById("fsStartAt")||{}).value,loc:t.dataset.v==="1"}; lsRerender(); break;
     case "fsTo": ui.fsCreate={...(ui.fsCreate||{}),title:(document.getElementById("fsTitle")||{}).value||"",start:(document.getElementById("fsStartAt")||{}).value,toSign:t.dataset.v==="1"}; lsRerender(); break;
     case "fsType": case "fsGid": case "fsQuota": case "fsSpecials": { const k={fsType:"type",fsGid:"gid",fsQuota:"quota",fsSpecials:"specials"}[a]; ui.fsCreate={...(ui.fsCreate||{}),title:(document.getElementById("fsTitle")||{}).value||"",start:(document.getElementById("fsStartAt")||{}).value,[k]:/^\d+$/.test(t.dataset.v)?+t.dataset.v:t.dataset.v}; lsRerender(); break; }
     case "fsCreate": { const cr=ui.fsCreate||{}, gid=cr.gid||(GROUPS.find(g=>fsActiveGroup(g.id))||{}).id, ti=document.getElementById("fsTitle").value.trim(), st=new Date(document.getElementById("fsStartAt").value).getTime();
       if(!gid||!fsActiveGroup(gid)){ toast("這團現在不是歌曲活動期，不能開簽售"); break; } if(!ti){ toast("請輸入簽售名稱"); break; }
       if(!(st-5*864e5>Date.now())){ toast("簽售開始要在 5 天以後（開始前 5 天要截止報名抽籤）"); break; }
-      fsCreate({gid,type:cr.type||"all",title:ti,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false,loc:!!cr.loc}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
+      fsCreate({gid,type:cr.type||"all",title:ti,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
     case "fsDraw": ask("現在就截止報名並抽籤嗎？",()=>{ const ev=fsDraw(fsGet(t.dataset.v)); lsRerender(); toast(ev.slots.length?`抽出 ${ev.slots.length} 位 🎉`:"沒有人報名"); },{ok:"抽籤",danger:false}); break;
     case "fsStartAdm": fsStart(t.dataset.v); lsRerender(); toast("簽售開始了，藝人可以進簽售台"); break;
     case "fsAdmSkip": ask("這位粉絲缺席了嗎？會由候補遞補到最後面。",()=>{ const sub=fsSkip(t.dataset.v); lsRerender(); toast(sub?`由候補 ${sub.name} 遞補`:"沒有候補了，直接換下一位"); },{ok:"缺席",danger:false}); break;
