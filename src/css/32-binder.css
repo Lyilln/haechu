@@ -130,3 +130,6 @@
 .bnd-icc{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .bnd-icc svg{width:22px!important;height:22px!important;display:block;color:#f3ece6}.bnd-icc svg path{stroke:#f3ece6!important;fill:none}
 .bnd-ic small{font-size:11px;opacity:.7;letter-spacing:.06em}
+/* 12/10 修：袋子照「高度」排（三排一定塞得進一頁），寬度跟著小卡比例算，不會超出內頁 */
+.bnd-gr{grid-template-rows:repeat(3,minmax(0,1fr))!important;grid-template-columns:repeat(3,auto)!important;justify-content:center;align-content:stretch;top:4%;bottom:4%;left:11%;right:3%;column-gap:3%;row-gap:2.2%}
+.bnd-pk{height:100%;width:auto;aspect-ratio:61/92;box-sizing:border-box}
