@@ -68,3 +68,4 @@
 .bnd-pk .bnd-c{position:relative;left:0;top:0}
 .bnd{margin:4px -16px 0;border-radius:0}
 .bnd{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
+.bnd{background:none!important;min-height:0;padding-bottom:24px}

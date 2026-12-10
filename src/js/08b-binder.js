@@ -31,12 +31,12 @@ function bndPage(pg,k){ if(!pg) return `<div class="bnd-pg blank" data-k="${k}">
 function bndHtml(al,own,prev){ const B=bndData(al,own,prev); ui.bdB=B; if(!B.length) return "";
   const gi=B.findIndex(b=>b.gid===ui.bdG);
   if(gi>=0){ const b=B[gi], P=bndPages(b), pi=Math.max(0,Math.min(P.length-1,ui.bdP|0)); ui.bdP=pi; const K=bndCol(b);
-    return `<div class="bnd bnd-o dk-keep-bnd" id="bd" style="--bg:${K.bg};--lea:${K.lea}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span id="bdPn">${pi+1} / ${P.length}</span></div>
+    return `<div class="bnd bnd-o dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg};--lea:${K.lea}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span id="bdPn">${pi+1} / ${P.length}</span></div>
       <div class="bnd-cap" id="bdCap">${esc(P[pi].a.title)}</div><div class="bnd-stage" id="bndStage"><div class="bnd-desk"></div></div>
       <div class="bnd-tabs">${b.secs.map((s,si)=>`<button class="${P[pi].si===si?"on":""}" data-a="bndGo" data-v="${P.findIndex(p=>p.si===si)}">${esc(s.a.title)}</button>`).join("")}</div>
       <p class="bnd-tip">左右拖動翻頁・點卡片拿出來看</p></div>`; }
   const ci=Math.max(0,Math.min(B.length-1,ui.bdI|0)), K=bndCol(B[ci]);
-  return `<div class="bnd bnd-s dk-keep-bnd" id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf">${B.map(bndBook).join("")}</div>
+  return `<div class="bnd bnd-s dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf">${B.map(bndBook).join("")}</div>
     <div class="bnd-meta" id="bdMeta"></div><div class="bnd-acts"><button class="btn btn-main" data-a="bdOpenC">打開</button><button class="btn btn-soft" data-a="bdCv">換封面</button></div></div>`; }
 const bndMetaTxt=b=>`<b>${esc(b.g.name)}</b><small>${b.secs.length} 張專輯・收集 ${b.have} / ${b.tot}${b.have>=b.tot?"・畢業":""}</small>`;
 /* 畫面出來後接上手勢 */

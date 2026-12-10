@@ -30,7 +30,7 @@ const slvPick=()=>slvInv()[1]>0?1:0;
 /* 之前套了硬殼的卡：硬殼退回庫存，卡留在裡面那層軟卡套（只做一次） */
 function slvHardBack(){ try{ const s=session(); if(!s||s.role!=="fan") return; const fk=acK("hc_slv_hd1"); if(localStorage.getItem(fk)) return; const L=getSerials(); let n=0;
   Object.values(L).forEach(a=>(a||[]).forEach(c=>{ if(c&&c.c&&c.c.sl===2){ c.c.sl=1; c.c.out=0; n++; } })); if(n){ const I=slvInv(); I[2]=(I[2]||0)+n; slvSet(I); S.set(K.serials,L); }
-  localStorage.setItem(fk,"1"); if(n) setTimeout(()=>toast(`卡冊裡不放硬殼卡套：${n} 個硬殼收回庫存了，賣卡時可以用`),1500); }catch(e){} }
+  localStorage.setItem(fk,"1"); if(n) setTimeout(()=>toast(`卡冊的袋子放不進硬殼卡套：${n} 個硬殼收回庫存了，賣卡寄出時可以用`),1500); }catch(e){} }
 setTimeout(slvHardBack,3000);
 function condBtns(cid,sid){ const c=condOf(condCp(cid,sid)), I=slvInv(), on=c.out?0:c.sl, k=slvPick();
   if(on) return `<small class="cv-tap">點卡面，把卡從${SLV[on].n}拿出來</small>`;
@@ -50,8 +50,8 @@ function condTgGo(cid,sid,k,btn){ if(condTgGo.on) return; const L=getSerials(), 
 function condTileUp(cid,sid){ try{ const cp=condCp(cid,sid); document.querySelectorAll(`.cb-it[data-s="${sid}"]`).forEach(el=>{ const c=condOf(cp); el.querySelectorAll(".pcw,.pcs").forEach(x=>x.remove()); el.classList.remove("slv","sl1","sl2"); if(c.sl&&!c.out) el.classList.add("slv","sl"+c.sl); el.insertAdjacentHTML("beforeend",condFx(cp)); }); }catch(e){} }
 /* SHOP：收藏用品（卡套） */
 function slvShopHtml(){ const I=slvInv();
-  return `<section class="slv-shop" id="slvShop"><h2>收藏用品</h2><p>小卡拿出來看會磨損，套上軟卡套就安全多了，在卡冊點開小卡就能套。硬殼卡套是賣卡寄出時用的，上架時選。</p>
-    ${[1,2].map(k=>`<div class="slv-it"><span class="slv-pic k${k}"><i></i></span><span class="slv-b"><b>${SLV[k].n}・${SLV[k].pk} 入</b><small>${k===1?"貼身透明袋（58×89mm），上面開口；拿出來看的磨損機率降到 1%":"硬塑膠殼，賣卡寄出時套上，寄送途中不會被壓壞；買家收到會連硬殼一起收下"}</small><em>庫存 ${I[k]} 個</em></span><button class="btn btn-main btn-sm" data-a="slvBuy" data-k="${k}">${SLV[k].pp} 積分</button></div>`).join("")}</section>`; }
+  return `<section class="slv-shop" id="slvShop"><h2>收藏用品</h2><p>小卡拿出來看會磨損，套上軟卡套就安全多了，在卡冊點開小卡就能套。卡冊的袋子放不進硬殼卡套，所以硬殼只在賣卡寄出時用，上架時選。</p>
+    ${[1,2].map(k=>`<div class="slv-it"><span class="slv-pic k${k}"><i></i></span><span class="slv-b"><b>${SLV[k].n}・${SLV[k].pk} 入</b><small>${k===1?"貼身透明袋（58×89mm），上面開口；拿出來看的磨損機率降到 1%":"硬塑膠殼，太厚放不進卡冊；賣卡寄出時套上，寄送途中不會被壓壞，買家收到會連硬殼一起收下"}</small><em>庫存 ${I[k]} 個</em></span><button class="btn btn-main btn-sm" data-a="slvBuy" data-k="${k}">${SLV[k].pp} 積分</button></div>`).join("")}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="condTg"],[data-a="slvBuy"],[data-a="slvGoShop"],[data-a="slvK"]'); if(!t) return; e.stopImmediatePropagation(); const a=t.dataset.a;
   if(a==="slvK"){ ui.slvK=+t.dataset.k; const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(t.dataset.v,t.dataset.s); return; }
   if(a==="condTg"){ condTgGo(t.dataset.v,t.dataset.s,+t.dataset.k,t); return; }
