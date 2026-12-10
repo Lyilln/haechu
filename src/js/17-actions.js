@@ -443,6 +443,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "bndGo": bndGo(+t.dataset.v); break;
     case "bndCard": bndCard(t); break;
     case "bdCv": bndCvTg(); break;
+    case "bndCf": bndCfSet(t.dataset.k,t.dataset.v); break;
     case "cbPrev": ui.cbPrev=!ui.cbPrev; render(); break;
     case "dbStep": ui.dbStep=+t.dataset.v||0; dbReform(); { const b=layer.querySelector(".dbx-b"); if(b) b.scrollTop=0; } break;
     case "dbCk": ui.dbCkOpen=!ui.dbCkOpen; dbReform(); break;
