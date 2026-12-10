@@ -61,3 +61,28 @@ function mcMigrate(){ try{ const s=session(); if(!s||s.role!=="fan"||S.get(acK("
     cps.forEach((cp,i)=>{ const so=sh[i]||SHOWS[i%SHOWS.length].id, nc=`it|mc_${gid}|mc_${so}|${m}_${so}`; own[nc]=(own[nc]||0)+1; (L[nc]=L[nc]||[]).push({...cp,n:null}); });
     delete own[cid]; delete L[cid]; ch=true; });
   if(ch){ S.set(K.cards,own); S.set(K.serials,L); } S.set(acK("daisuki_mc_mig"),1); return ch; }catch(e){ return false; } }
+/* 12/10 卡況做到大圖的 3D 卡上：凹痕、刮痕、折痕、彎折做成「法線貼圖」（卡面上的細小凹凸），只有光剛好打到那個角度才會反光浮出來，
+   正面看幾乎看不到；白邊、磨邊、印刷線、裁切偏移直接畫在卡面上（一直看得到）。每張卡用自己的序號當種子，同一張卡每次看都長一樣 */
+function condRng(seed){ let h=2166136261; for(const ch of String(seed||"x")) h=Math.imul(h^ch.charCodeAt(0),16777619); return ()=>{ h=Math.imul(h^h>>>15,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
+function condNmap(c,seed,aspect){ const D=(c&&c.d)||[]; if(!D.some(x=>/凹|刮|彎|磨/.test(x))) return null;
+  const W=320, H=Math.round(W/aspect), h=new Float32Array(W*H), R=condRng(seed+"|n"), lv=c.lv||1;
+  const dot=(x,y,r,d)=>{ for(let j=-r*2;j<=r*2;j++) for(let i=-r*2;i<=r*2;i++){ const X=x+i|0, Y=y+j|0; if(X<0||Y<0||X>=W||Y>=H) continue; h[Y*W+X]-=d*Math.exp(-(i*i+j*j)/(r*r)); } };
+  const line=(x,y,a,L,d,wob)=>{ const ph=R()*9; for(let t=0;t<L;t+=.5){ const X=Math.round(x+Math.cos(a)*t+Math.sin(t*.04+ph)*wob), Y=Math.round(y+Math.sin(a)*t); if(X<1||Y<1||X>=W-1||Y>=H-1) continue; h[Y*W+X]-=d*(.35+.65*Math.sin(Math.PI*t/L)); } };
+  const ridge=(x0,y0,x1,y1,w,d)=>{ const dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const t=((x-x0)*dx+(y-y0)*dy)/(L*L); if(t<-.05||t>1.05) continue; const s=(x-x0)*nx+(y-y0)*ny; h[y*W+x]+=d*Math.exp(-s*s/(w*w)); } };
+  if(D.some(x=>/凹痕/.test(x))) for(let k=0;k<1+(R()*2|0);k++) dot(W*(.15+R()*.7),H*(.12+R()*.76),W*(.012+R()*.012),1.6+R());
+  if(D.includes("表面刮痕")){ for(let k=0;k<2+lv;k++) line(R()*W,R()*H,R()*Math.PI*2,W*(.25+R()*.5),.55,1.5); for(let k=0;k<6+lv*5;k++) line(R()*W,R()*H,R()*Math.PI*2,W*(.02+R()*.06),.4,.3); }
+  if(D.includes("卡角凹折")){ const k=R()<.5, cx=k?W:0, cy=R()<.5?H:0, s=W*(.1+R()*.08); ridge(cx+(k?-s:s),cy,cx,cy+(cy?-s:s),1.2,2.4); dot(cx+(k?-s*.35:s*.35),cy+(cy?-s*.35:s*.35),s*.25,.8); }
+  if(D.includes("輕微彎折")) ridge(-W*.1,H*(.45+R()*.2),W*1.1,H*(.35+R()*.2),W*.035,3.5);
+  if(D.includes("邊緣磨損")) for(let k=0;k<160;k++){ const e=R()*4|0, t=R(), x=e<2?t*W:(e===2?R()*4:W-1-R()*4), y=e<2?(e?H-1-R()*4:R()*4):t*H; dot(x,y,1.2,.8); }
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), im=x.createImageData(W,H), o=im.data, S2=1.6;
+  for(let y=0;y<H;y++) for(let X=0;X<W;X++){ const i=y*W+X, l=h[X>0?i-1:i], r=h[X<W-1?i+1:i], u=h[y>0?i-W:i], d=h[y<H-1?i+W:i]; let nx=(l-r)*S2, ny=(d-u)*S2, nz=1; const n=Math.hypot(nx,ny,nz); const p=i*4;
+    o[p]=(nx/n*.5+.5)*255; o[p+1]=(ny/n*.5+.5)*255; o[p+2]=(nz/n*.5+.5)*255; o[p+3]=255; }
+  x.putImageData(im,0,0); return cv; }
+/* 一直看得到的：畫在卡面圖上 */
+function condPaint(x,W,H,c,seed){ const D=(c&&c.d)||[], R=condRng(seed+"|p"), lv=c.lv||1, u=W/320; if(!D.length) return;
+  const corner=(cx,cy,r)=>{ x.save(); x.fillStyle="rgba(248,245,240,.96)"; x.beginPath(); const sx=cx?-1:1, sy=cy?-1:1, X0=cx?W:0, Y0=cy?H:0; x.moveTo(X0,Y0); for(let k=0;k<=12;k++){ const a=k/12*Math.PI/2, rr=r*(.7+R()*.5); x.lineTo(X0+sx*Math.cos(a)*rr,Y0+sy*Math.sin(a)*rr); } x.closePath(); x.fill(); x.restore(); };
+  if(D.includes("右下角白邊")) corner(1,1,(3+lv*1.5)*u); if(D.includes("左上角白邊")) corner(0,0,(3+lv*1.5)*u);
+  if(D.includes("邊緣磨損")){ x.fillStyle="rgba(248,245,240,.85)"; for(let k=0;k<70+lv*30;k++){ const e=R()*4|0, t=R(), s=(.6+R()*1.6)*u, x0=e<2?t*W:(e===2?0:W-s), y0=e<2?(e?H-s:0):t*H; x.fillRect(x0,y0,e<2?s*(1+R()*3):s,e<2?s:s*(1+R()*3)); } }
+  if(D.includes("卡角凹折")) corner(R()<.5?1:0,R()<.5?1:0,2*u);
+  if(D.includes("印刷線")){ const y=H*(.3+R()*.4); x.fillStyle="rgba(255,255,255,.16)"; x.fillRect(0,y,W,Math.max(1,.8*u)); }
+  if(D.includes("裁切偏移")){ const s=W*(.012+R()*.01); x.fillStyle="#f7f4ef"; if(R()<.5) x.fillRect(0,0,s,H); else x.fillRect(W-s,0,s,H); x.fillRect(0,0,W,s*.6); } }

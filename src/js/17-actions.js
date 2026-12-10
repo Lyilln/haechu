@@ -437,6 +437,12 @@ function clickCm(a,t,e,r){ switch(a){
     case "mcGrantOpen": ui.mcSel=null; mcGrantSheet(); break;
     case "mcSelT": { ui.mcSel=ui.mcSel||{}; ui.mcSel[t.dataset.v]=ui.mcSel[t.dataset.v]?0:1; const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; mcGrantSheet(); const s2=layer.querySelector(".tiei-body"); if(s2) s2.scrollTop=y; break; }
     case "mcGrantGo": mcGrantGo(); break;
+    case "bdTap": { const i=+t.dataset.i; if(i===(ui.bdI|0)) bndOpen(i); else { const sh=document.getElementById("bdShelf"), el=t; if(sh) sh.scrollTo({left:el.offsetLeft-(sh.clientWidth-el.offsetWidth)/2,behavior:"smooth"}); } break; }
+    case "bdOpenC": bndOpen(ui.bdI|0); break;
+    case "bndClose": bndClose(); break;
+    case "bndGo": bndGo(+t.dataset.v); break;
+    case "bndCard": bndCard(t); break;
+    case "bdCv": bndCvTg(); break;
     case "cbPrev": ui.cbPrev=!ui.cbPrev; render(); break;
     case "dbStep": ui.dbStep=+t.dataset.v||0; dbReform(); { const b=layer.querySelector(".dbx-b"); if(b) b.scrollTop=0; } break;
     case "dbCk": ui.dbCkOpen=!ui.dbCkOpen; dbReform(); break;
@@ -841,15 +847,15 @@ function clickLive(a,t,e,r){ switch(a){
       if(v==="mission") lsCmd("mission",{target:3000}); else lsCmd(v); stRefresh(); break; }
     case "stTextOk": { const v=(document.getElementById("stTxt")||{value:""}).value.trim(); if(!v) break; lsCmd("text",{text:v}); layer.querySelector(".st-shw")?.remove(); stRefresh(); break; }
     case "stBd": { const id=t.dataset.v, x=bdAll().find(y=>y.id===id); if(!x||x.ans) break; const a=BD_ACTS.find(y=>y[0]===x.act); if(a){ stReply(id,a[2]); break; }
-      stSheet(`<div class="st-bdq">${bdHtml(x,(curConcert()||{}).gid,true)}</div><input id="stRep" class="st-in" maxlength="30" placeholder="回應這塊板子"><button class="st-ok" data-a="stRepOk" data-v="${id}">送出</button><button class="st-cancel" data-a="stShX">取消</button>`); break; }
+      stSheet(`<div class="st-bdq">${bndHtml(x,(curConcert()||{}).gid,true)}</div><input id="stRep" class="st-in" maxlength="30" placeholder="回應這塊板子"><button class="st-ok" data-a="stRepOk" data-v="${id}">送出</button><button class="st-cancel" data-a="stShX">取消</button>`); break; }
     case "stRepOk": { const v=(document.getElementById("stRep")||{value:""}).value.trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; stReply(t.dataset.v,v); layer.querySelector(".st-shw")?.remove(); break; }
     case "stCo": { const c=curConcert(); if(!c||c.demo) break; const L=S.get(K.concerts,[]), x=L.find(y=>y.id===c.id); if(!x) break; x.co=x.co===t.dataset.v?null:t.dataset.v; saveConcerts(L); layer.querySelector(".st-shw")?.remove(); toast(x.co?`${artName(x.co,"feed")} 會跟你一起控燈`:"已取消"); break; }
     case "stPlay": { const sid=t.dataset.v; if(!sid){ lsCtl({play:null}); } else { if(sid==="demo"){ ui.rgDemoG=MEMBERS[ui.stMid].group; trackBuffer("demo"); } lsCtl({play:{sid,at:Date.now()+3000}}); } layer.querySelector(".st-shw")?.remove(); toast(sid?"3 秒後開始":"已停止"); break; }
     case "stEnd": { const c=curConcert(); layer.querySelector(".st-shw")?.remove(); if(!c) break; if(c.demo){ ui.lsDemo=null; stOff(); break; } const L=S.get(K.concerts,[]), x=L.find(y=>y.id===c.id); if(x){ x.ended=true; x.endTs=Math.min(x.endTs,Date.now()); saveConcerts(L); } stOff(); toast("演唱會結束了，辛苦了"); break; }
     case "stOn": artStageOn(); break;
 
-    case "bdOpen": { const c=bdConcert(); if(!c){ toast("開演前 10 分鐘才能製作應援板"); break; } ui.bdC=c.id; if(!ui.bd||ui.bdFor!==c.id){ const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); ui.bd={tg:ms[0]||"all",act:"heart",custom:false,text:"",bg:0,br:"solid",st:"💜"}; ui.bdFor=c.id; } let el=document.getElementById("bdLayer"); if(!el){ el=document.createElement("div"); el.id="bdLayer"; el.className="bd-layer"; document.body.appendChild(el); } bdRender(); break; }
-    case "bdClose": bdClose(); break;
+    case "bndOpen": { const c=bdConcert(); if(!c){ toast("開演前 10 分鐘才能製作應援板"); break; } ui.bdC=c.id; if(!ui.bd||ui.bdFor!==c.id){ const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); ui.bd={tg:ms[0]||"all",act:"heart",custom:false,text:"",bg:0,br:"solid",st:"💜"}; ui.bdFor=c.id; } let el=document.getElementById("bdLayer"); if(!el){ el=document.createElement("div"); el.id="bdLayer"; el.className="bd-layer"; document.body.appendChild(el); } bdRender(); break; }
+    case "bndClose": bndClose(); break;
     case "bdSet": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const k=t.dataset.k, v=t.dataset.v; if(k==="act"){ if(v===""){ ui.bd.custom=true; ui.bd.act=null; } else { ui.bd.custom=false; ui.bd.act=v; } } else if(k==="bg") ui.bd.bg=+v; else ui.bd[k]=v; bdRender(); break; }
     case "bdSave": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const d=ui.bd, L=bdAll(); if(d.custom&&!(d.text||"").trim()){ toast("先寫一句話"); break; } if(d.custom&&!isAdminAcct()&&banBlock(d.text)) break; if(L.filter(x=>x.cid===ui.bdC&&x.mine).length>=3){ toast("最多 3 塊，先刪掉一塊"); break; } L.push({id:"bd"+Date.now(),cid:ui.bdC,tg:d.tg,act:d.custom?null:d.act,text:d.custom?d.text.trim().slice(0,15):"",bg:d.bg,br:d.br,st:d.st,up:false,mine:true,ts:Date.now()}); bdSave(L); bdRender(); toast("已儲存，互動歌的時候可以舉起來"); break; }
     case "bdHold": { const L=bdAll(), x=L.find(y=>y.id===t.dataset.v), c=bdFind(ui.bdC); if(!x||!c) break; if(x.ans){ toast("這塊已經被回應過了，做一塊新的吧"); break; } if(x.up){ x.up=false; } else { if(!bdHoldOk(c)){ toast("互動歌的時候才能舉牌"); break; } L.forEach(y=>{ if(y.mine&&y.cid===x.cid) y.up=false; }); x.up=true; x.ts=Date.now(); toast("舉起來了，等藝人回應"); } bdSave(L); bdRender(); break; }
