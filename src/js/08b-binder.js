@@ -43,7 +43,7 @@ const bndMetaTxt=b=>`<b>${esc(b.g.name)}</b><small>${b.secs.length} 張專輯・
 function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.on) return; bd.dataset.on="1";
   if(bd.classList.contains("bnd-s")){ const sh=document.getElementById("bdShelf"), B=ui.bdB||[]; let bk=[...sh.children];
     const upd=()=>{ bk=[...sh.children]; const r=sh.getBoundingClientRect(), cx=r.left+r.width/2; let best=0, bd0=1e9;
-      bk.forEach((el,i)=>{ const q=el.getBoundingClientRect(), d=(q.left+q.width/2-cx)/r.width; el.style.transform=`perspective(900px) rotateY(${Math.max(-35,Math.min(35,-d*55))}deg) scale(${1-Math.min(.16,Math.abs(d)*.3)})`; if(Math.abs(d)<bd0){ bd0=Math.abs(d); best=i; } });
+      bk.forEach((el,i)=>{ const q=el.getBoundingClientRect(), d=(q.left+q.width/2-cx)/r.width; el.style.transform=`perspective(900px) rotateY(${Math.max(-22,Math.min(22,-d*40))}deg) scale(${1-Math.min(.18,Math.abs(d)*.32)})`; el.style.zIndex=String(100-Math.round(Math.abs(d)*50)); if(Math.abs(d)<bd0){ bd0=Math.abs(d); best=i; } });
       if(best!==ui.bdI||!document.getElementById("bdMeta").innerHTML){ ui.bdI=best; const b=B[best]; if(b){ bd.style.setProperty("--bg",bndCol(b).bg); document.getElementById("bdMeta").innerHTML=bndMetaTxt(b); } } };
     const el0=bk[Math.max(0,Math.min(bk.length-1,ui.bdI|0))]; if(el0) sh.scrollLeft=el0.offsetLeft-(sh.clientWidth-el0.offsetWidth)/2;
     sh.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true}); upd();

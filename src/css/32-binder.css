@@ -1,11 +1,11 @@
 /* ===== 12/10 卡冊：書櫃＋九宮格內頁 ===== */
 .bnd{position:relative;margin:4px -16px 0;padding:6px 0 18px;border-radius:22px;background:radial-gradient(120% 70% at 50% 18%,color-mix(in srgb,var(--bg) 70%,#fff 6%),var(--bg));transition:background .5s;color:#f4ece4;overflow:hidden}
-.bnd-shelf{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 19% 30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bnd-shelf{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px calc(50% - min(29vw,130px)) 34px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .bnd-shelf::-webkit-scrollbar{display:none}
-.bnd-bk{flex:0 0 62%;scroll-snap-align:center;aspect-ratio:3/4;position:relative;border:0;padding:0;background:none;transition:transform .15s;-webkit-tap-highlight-color:transparent;margin:0 1.5%}
+.bnd-bk{flex:0 0 auto;width:min(58vw,260px);height:min(77vw,347px);scroll-snap-align:center;position:relative;border:0;padding:0;background:none;transition:transform .15s;-webkit-tap-highlight-color:transparent;margin:0 1.5%}
 .bnd-bk.lift{transition:transform .25s;transform:scale(1.06)!important}
 .bnd-bk.shut{transform:scale(.92)!important}
-.bnd-cv{position:absolute;inset:0 4px 0 0;border-radius:3px 12px 12px 3px;overflow:hidden;background-color:var(--lea);background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px),radial-gradient(rgba(0,0,0,.2) 1px,transparent 1.3px),linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,0) 42%,rgba(0,0,0,.28));background-size:3px 3px,4px 4px,100% 100%;box-shadow:0 22px 34px -10px rgba(0,0,0,.6),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.07)}
+.bnd-cv{position:absolute;inset:0 4px 0 0;border-radius:3px 12px 12px 3px;overflow:hidden;background-color:var(--lea);background-image:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%,rgba(0,0,0,.3)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:100% 100%,160px 160px;box-shadow:0 22px 34px -10px rgba(0,0,0,.6),0 4px 8px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.07)}
 .bnd-bk.pic .bnd-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bnd-bk.pic .bnd-cv::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.22),transparent 35%,transparent 70%,rgba(0,0,0,.18))}
 .bnd-spn{position:absolute;left:0;top:0;bottom:0;width:9%;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.1) 55%,rgba(0,0,0,.3));pointer-events:none;z-index:2}
@@ -26,8 +26,8 @@
 .bnd-top b{font-size:15px;letter-spacing:.06em}.bnd-top span{font-size:12px;opacity:.7;min-width:44px;text-align:right}
 .bnd-x{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:6px 12px;font-size:12px}
 .bnd-cap{text-align:center;font-size:12px;opacity:.75;margin:2px 0 8px;letter-spacing:.04em}
-.bnd-stage{position:relative;margin:4px 26px 0 34px;aspect-ratio:.74;-webkit-perspective:1600px;perspective:1600px;touch-action:pan-y}
-.bnd-desk{position:absolute;inset:-2% -2% -2% -6%;border-radius:6px 12px 12px 6px;background-color:var(--lea);background-image:radial-gradient(rgba(0,0,0,.2) 1px,transparent 1.3px),linear-gradient(150deg,rgba(255,255,255,.12),rgba(0,0,0,.25));background-size:4px 4px,100% 100%;box-shadow:0 20px 34px -12px rgba(0,0,0,.65)}
+.bnd-stage{position:relative;margin:4px 26px 0 34px;height:calc((100vw - 60px)/.74);max-height:640px;-webkit-perspective:1600px;perspective:1600px;touch-action:pan-y}
+.bnd-desk{position:absolute;inset:-2% -2% -2% -6%;border-radius:6px 12px 12px 6px;background-color:var(--lea);background-image:linear-gradient(150deg,rgba(255,255,255,.12),rgba(0,0,0,.25)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:100% 100%,160px 160px;box-shadow:0 20px 34px -12px rgba(0,0,0,.65)}
 .bnd-pg{position:absolute;inset:0;-webkit-transform-origin:left center;transform-origin:left center;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;--sh:0}
 .bnd-pg[data-k="pv"]{-webkit-transform:rotateY(-180deg);transform:rotateY(-180deg)}
 .bnd-pg[data-k="cur"]{z-index:3}.bnd-pg[data-k="pv"]{z-index:4}.bnd-pg[data-k="nx"]{z-index:1}.bnd-cvp{z-index:6}
@@ -36,7 +36,7 @@
 .bnd-f::after,.bnd-b::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,var(--sh)),transparent 70%)}
 .bnd-b{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);background:linear-gradient(270deg,#ddd5c9,#f2ede5 7%,#efeae2)}
 .bnd-cvp .bnd-f{background:none;box-shadow:none;overflow:visible}.bnd-cvp .bnd-bk{position:absolute;inset:0;width:100%;margin:0}.bnd-cvp .bnd-pe{display:none}
-.bnd-in{background-color:var(--lea);background-image:radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.3px);background-size:4px 4px}
+.bnd-in{background-color:var(--lea);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px 160px}
 .bnd-rg{position:absolute;left:0;top:9%;bottom:9%;width:9%;display:flex;flex-direction:column;justify-content:space-between;z-index:2}
 .bnd-rg i{display:block;height:12px;margin-left:-6px;border-radius:7px;border:3px solid;border-color:#fff3cf #a37a3a #7b5a2a #f0d8a0;box-shadow:0 2px 3px rgba(0,0,0,.35)}
 .bnd-gr{position:absolute;left:10%;right:3.5%;top:3%;bottom:3%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2.4%}
@@ -62,3 +62,9 @@
 .pcw.edge.l2{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35)}
 .pcw.edge.l3,.pcw.edge.l4{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);background:radial-gradient(circle at 100% 100%,rgba(250,247,242,.95) 0 4px,transparent 5px),radial-gradient(circle at 0 0,rgba(250,247,242,.95) 0 4px,transparent 5px),radial-gradient(circle at 100% 0,rgba(250,247,242,.8) 0 2px,transparent 3px)}
 .pcw.cut{border-left:2px solid rgba(255,255,255,.8);border-top:1px solid rgba(255,255,255,.6)}
+
+/* 卡冊裡不顯示硬殼／卡套外框（九宮格袋子本身就是保護）；拿出來看大圖才看得到 */
+.bnd-c.slv,.bnd-c.slv>.itf{overflow:hidden}.bnd-c .pcs{display:none}
+.bnd-pk .bnd-c{position:relative;left:0;top:0}
+.bnd{margin:4px -16px 0;border-radius:0}
+.bnd{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px)}
