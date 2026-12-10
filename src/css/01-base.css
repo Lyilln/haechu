@@ -666,3 +666,5 @@ html[data-theme="dark"] .t-art-n b:not(.a-nick){color:#F1EEF7!important}
 .nz-empty{text-align:center;font-size:12px;color:#B4A8D8;padding:24px 0}
 .nz-foot{text-align:center;padding:20px 0 6px}
 .nz-foot button{font-size:12px;font-weight:800;color:var(--pink);letter-spacing:.12em}
+/* 12/10 iPhone 底部（導航下面）背景圖蓋不到 → 背景層往下多鋪一截 */
+.bg{bottom:calc(-1*env(safe-area-inset-bottom,0px) - 60px)}

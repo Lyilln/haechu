@@ -99,7 +99,7 @@ function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort(
     <div class="section-h">全部帳號<span class="muted">${L.length} 個</span>${calPick("ac")}</div>
     ${(()=>{ const L2=calFilter("ac",L,([k,a])=>a.cts||0); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
       /* 11/12：管理員、藝人、粉絲分三塊 */
-      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(a.name||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span><span class="ac-go">${UI_S.chev}</span></div>`;
+      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(realName(k)||a.name||acctUser(k)||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span><span class="ac-go">${UI_S.chev}</span></div>`;
       return [["admin","管理員"],["artist","藝人"],["tr","練習生"],["fan","粉絲（財富榜）"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>acKind(k,a)===r); if(!G.length) return "";
         return `<div class="ac-gh">${lb}<span class="muted">${G.length}</span></div><section class="card ac-list">${(r==="fan"||r==="tr"?G.slice(0,calMore("ac")):G).map(row).join("")}${r==="fan"||r==="tr"?calMoreBtn("ac",G.length):""}</section>`; }).join(""); })()}
   </main>`; }
