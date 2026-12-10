@@ -444,6 +444,10 @@ function clickCm(a,t,e,r){ switch(a){
     case "bndCard": bndCard(t); break;
     case "bdCv": bndCvTg(); break;
     case "bndCf": bndCfSet(t.dataset.k,t.dataset.v); break;
+    case "bndCsT": ui.bcsT=t.dataset.v; bndCvRe(); break;
+    case "bndSkAdd": bndSkAct("add",t.dataset.v); break;
+    case "bndSkC": bndSkAct("c",t.dataset.v); break;
+    case "bndSkOp": bndSkAct("op",t.dataset.v); break;
     case "cbPrev": ui.cbPrev=!ui.cbPrev; render(); break;
     case "dbStep": ui.dbStep=+t.dataset.v||0; dbReform(); { const b=layer.querySelector(".dbx-b"); if(b) b.scrollTop=0; } break;
     case "dbCk": ui.dbCkOpen=!ui.dbCkOpen; dbReform(); break;

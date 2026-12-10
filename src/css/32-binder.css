@@ -95,3 +95,38 @@
 .bnd-shelf{overflow:hidden!important;scroll-snap-type:none;padding:30px 0 34px;touch-action:pan-y}
 .bnd-trk{display:flex;will-change:transform}
 .bnd-trk .bnd-bk{margin:0 4%;margin:0 calc(min(58vw,260px)*.04);transition:none}
+/* 12/10 封面自由裝飾：文字字體／位置／顏色、貼紙 */
+.bnd-bk{--bw:min(58vw,260px)}
+.bnd-nm{font-family:var(--fn,Georgia,serif)!important;font-size:calc(var(--bw)*.085)!important;line-height:1.2}
+.bnd-nm.tc{color:var(--tc)!important;background:none!important;-webkit-text-fill-color:var(--tc)}
+.bnd-bk.tp-t .bnd-nm{top:14%;bottom:auto}.bnd-bk.tp-t .bnd-ln{top:27%}
+.bnd-bk.tp-b .bnd-nm{top:auto;bottom:20%}.bnd-bk.tp-b .bnd-ln{top:auto;bottom:17%}.bnd-bk.tp-b .bnd-ct{bottom:8%}
+.bnd-bk.pic.tp-t .bnd-nm{top:10%;bottom:auto}.bnd-bk.pic.tp-m .bnd-nm{top:44%;bottom:auto}
+.bnd-ct{font-size:calc(var(--bw)*.045)!important}
+.bnd-sk{position:absolute;display:block;z-index:2;aspect-ratio:1;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.bnd-sk svg{display:block;width:100%;height:100%}
+.bnd-sk.sel{outline:1.5px dashed rgba(255,255,255,.9);outline-offset:3px;border-radius:4px}
+.bcs-pv .bnd-bk{--bw:210px;width:210px!important;height:280px!important}
+.bcs-pv .bnd-cv{touch-action:none}
+.bcs-stk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.bcs-stk button{aspect-ratio:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:10px;padding:7px}.bcs-stk svg{width:100%;height:100%;display:block}
+.bcs-in{width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:16px}
+.bcs-up{display:block;text-align:center;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);margin-top:8px;font-size:14px}
+.bcs-seg{margin-top:4px}
+/* 打開／闔上的封面：要蓋滿整頁，背面不能透出反字 */
+.bnd-cvp .bnd-bk{height:100%!important;width:100%!important;--bw:calc(100vw - 60px);-webkit-transform:none!important;transform:none!important;will-change:auto;opacity:1!important}
+.bnd-cvp .bnd-f *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* 九宮格：袋子固定小卡比例（5.5×8.5 加一圈），卡不變形 */
+.bnd-gr{grid-template-rows:repeat(3,auto)!important;align-content:center}
+.bnd-pk{aspect-ratio:61/92;padding:4.5% 5.5%!important}
+.bnd-c .itf{border-radius:3px}
+/* 抽出來不要被頁面切掉 */
+.bnd-pg[data-k="cur"] .bnd-f{overflow:visible}
+.bnd-pg[data-k="cur"] .bnd-f::after{border-radius:2px 6px 6px 2px}
+/* 書櫃下面：Paper 那種小圓鈕 */
+.bnd-meta b{font-family:Georgia,"Songti TC",serif;font-weight:600;font-size:19px;letter-spacing:.12em}
+.bnd-meta small{display:block;margin-top:4px;font-size:11.5px;letter-spacing:.04em;opacity:.55}
+.bnd-acts{gap:28px!important;margin-top:16px!important}
+.bnd-ic{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#f3ece6;padding:0}
+.bnd-icc{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bnd-icc svg{width:22px!important;height:22px!important;display:block;color:#f3ece6}.bnd-icc svg path{stroke:#f3ece6!important;fill:none}
+.bnd-ic small{font-size:11px;opacity:.7;letter-spacing:.06em}

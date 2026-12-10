@@ -22,27 +22,72 @@ function bndCoverImg(b){ for(const s of b.secs) for(const x of s.slots) if(!x.e)
 /* 12/10 封面自己選：材質、顏色、照片（從自己的卡裡挑）、燙金色、書背色、裝飾（燙金字、包角、綁帶、縫線） */
 const BND_COL=["#4a2140","#5b1f2e","#2b2d52","#1f3d3a","#3a2a1e","#1c1c22","#6b4a7a","#8a5a6a","#2f4f6f","#c9b8a6","#e8dccf","#9a3b3b"];
 const BND_FOIL={g:["#fff4d6","#dcb46c","#9f793a"],s:["#ffffff","#c9ced8","#7d8594"],r:["#ffe6e0","#e4a99a","#a8665a"]};
-function bndCfg(gid){ const v=bndCvGet()[gid]; const d={st:"lea",mat:"lea",col:"",sp:"",pic:"",foil:"g",nm:1,cn:1,band:1,sti:1}; if(v==="pic") return {...d,st:"pic"}; return v&&typeof v==="object"?{...d,...v}:d; }
+function bndCfg(gid){ const v=bndCvGet()[gid]; const d={st:"lea",mat:"lea",col:"",sp:"",pic:"",foil:"g",nm:1,cn:1,band:1,sti:1,txt:"",font:"serif",tpos:"m",tc:"f",stk:[]}; if(v==="pic") return {...d,st:"pic"}; return v&&typeof v==="object"?{...d,...v,stk:Array.isArray(v.stk)?v.stk:[]}:d; }
 const bndLum=h=>{ const n=parseInt(String(h).slice(1),16); return isNaN(n)?0:((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255; };
-function bndBook(b,i,tag){ const K=bndCol(b), cf=bndCfg(b.gid), pc=cf.pic&&(getCards()[cf.pic])?(()=>{ const o=parseIt(cf.pic); return o?pcImg(o.a,o.p,"f"):""; })():"", im=cf.st==="pic"?(pc||bndCoverImg(b)):"", st=im?"pic":"lea", F=BND_FOIL[cf.foil]||BND_FOIL.g, col=cf.col||K.lea, lt=bndLum(col)>.6;
-  const T=tag||"button";
-  return `<${T} class="bnd-bk ${st} m-${cf.mat}${lt?" lt":""}" ${T==="button"?`data-a="bdTap" data-i="${i}"`:""} style="--lea:${col};--c0:${cf.sp||K.c0};--sp:${cf.sp||"transparent"};--f1:${F[0]};--f2:${F[1]};--f3:${F[2]}" aria-label="${esc(b.g.name)} 卡冊">
-    <span class="bnd-pe"></span><span class="bnd-cv">${st==="pic"?`<img src="${esc(im)}" alt="">`:""}${cf.sti&&st!=="pic"?`<i class="bnd-st"></i>`:""}${cf.nm?`<b class="bnd-nm">${esc(b.g.name)}</b>${st!=="pic"?`<i class="bnd-ln"></i><small class="bnd-ct">${b.have>=b.tot?"COMPLETE":`${b.have} / ${b.tot}`}</small>`:""}`:""}${cf.cn?`<i class="bnd-cn t"></i><i class="bnd-cn b"></i>`:""}${cf.band?`<i class="bnd-band"></i>`:""}</span><span class="bnd-spn${cf.sp?" c":""}"></span></${T}>`; }
-function bndCvSheet(){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const cf=bndCfg(b.gid), own=getCards(), pics=[]; b.secs.forEach(s=>s.slots.forEach(x=>{ if(x.e||pics.includes(x.cid)||!own[x.cid]) return; const o=parseIt(x.cid); if(o&&pcImg(o.a,o.p,"f")) pics.push(x.cid); }));
+/* 自己上傳的封面照片：只存在這支手機（不上雲端，省流量） */
+const bndUpK=gid=>acK("hc_bndup_"+gid), bndUpGet=gid=>{ try{ return localStorage.getItem(bndUpK(gid))||""; }catch(e){ return ""; } };
+/* 貼紙（SVG，不用 emoji） */
+const BND_STK={star:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/>',spark:'<path d="M12 1c.6 5.2 2.8 8.4 11 11-8.2 2.6-10.4 5.8-11 11-.6-5.2-2.8-8.4-11-11 8.2-2.6 10.4-5.8 11-11z"/>',
+  heart:'<path d="M12 21C5 16.5 1.5 12.6 2.1 8.6 2.6 5.2 6.6 3.4 9.4 5.6c1.1.8 1.9 1.9 2.6 2.9.7-1 1.5-2.1 2.6-2.9 2.8-2.2 6.8-.4 7.3 3 .6 4-2.9 7.9-9.9 12.4z"/>',
+  moon:'<path d="M15 2a10 10 0 1 0 7 17A8 8 0 0 1 15 2z"/>',crown:'<path d="M2 19l1.6-11 5.2 4.6L12 4l3.2 8.6L20.4 8 22 19z"/>',
+  note:'<path d="M9 3v12.3A3.5 3.5 0 1 0 11 18V8h8V3z"/>',cloud:'<path d="M7 19h10.5a4.5 4.5 0 0 0 .4-9A6.5 6.5 0 0 0 5.6 9.4 4.8 4.8 0 0 0 7 19z"/>',
+  flower:'<circle cx="12" cy="5.5" r="4"/><circle cx="18.2" cy="10" r="4"/><circle cx="15.8" cy="17.3" r="4"/><circle cx="8.2" cy="17.3" r="4"/><circle cx="5.8" cy="10" r="4"/><circle cx="12" cy="12" r="3" fill="rgba(255,255,255,.6)"/>',
+  bfly:'<ellipse cx="7" cy="8" rx="5.2" ry="4.6" transform="rotate(-25 7 8)"/><ellipse cx="17" cy="8" rx="5.2" ry="4.6" transform="rotate(25 17 8)"/><ellipse cx="8" cy="16" rx="3.6" ry="3" transform="rotate(25 8 16)"/><ellipse cx="16" cy="16" rx="3.6" ry="3" transform="rotate(-25 16 16)"/><rect x="11.3" y="5" width="1.4" height="14" rx=".7"/>',
+  bow:'<path d="M12 11C9 6.5 3.5 4.6 2.4 6.8 1.3 9 3 14 12 11zm0 0c3-4.5 8.5-6.4 9.6-4.2 1.1 2.2-.6 7.2-9.6 4.2z"/><path d="M11 11.5l-3.5 8.5 2.4-.6 1.7 2 .4-9.9zm2 0l3.5 8.5-2.4-.6-1.7 2-.4-9.9z"/><circle cx="12" cy="11" r="1.8"/>',
+  dia:'<path d="M6 3h12l4 6-10 12L2 9z"/>',key:'<circle cx="7" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 11h11v2.2h-2v3h-2.2v-3H11z"/>',
+  lace:'<circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1.6 1.8"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/>',
+  line:'<rect x="1" y="11" width="22" height="1.6" rx=".8"/><circle cx="12" cy="11.8" r="2.4"/>'};
+const BND_SC={f:"url(#bndFoil)",s:"#e9edf3",p:"#f6b6cc",w:"#ffffff",k:"#1b1517",r:"#c6475d"};
+const BND_FONT={serif:'Georgia,"Times New Roman","Songti TC",serif',sans:'"Helvetica Neue",Arial,"PingFang TC",sans-serif',script:'"Snell Roundhand","Apple Chancery","Brush Script MT",cursive',hand:'"Bradley Hand","Noteworthy","Chalkboard SE",cursive'};
+function bndSk(k,c){ const col=BND_SC[c]||BND_SC.f; return `<svg viewBox="0 0 24 24" style="fill:${col};color:${col==="url(#bndFoil)"?"var(--f2)":col}">${BND_STK[k]||""}</svg>`; }
+function bndBook(b,i,tag){ const K=bndCol(b), cf=bndCfg(b.gid), up=cf.st==="up"?bndUpGet(b.gid):"", pc=cf.pic&&(getCards()[cf.pic])?(()=>{ const o=parseIt(cf.pic); return o?pcImg(o.a,o.p,"f"):""; })():"", im=up||(cf.st==="pic"?(pc||bndCoverImg(b)):""), st=im?"pic":"lea", F=BND_FOIL[cf.foil]||BND_FOIL.g, col=cf.col||K.lea, lt=bndLum(col)>.6;
+  const T=tag||"button", nm=String(cf.txt||b.g.name), tc=cf.tc==="w"?"#fff":cf.tc==="k"?"#1b1517":"";
+  return `<${T} class="bnd-bk ${st} m-${cf.mat}${lt?" lt":""} tp-${cf.tpos}" ${T==="button"?`data-a="bdTap" data-i="${i}"`:""} style="--lea:${col};--c0:${cf.sp||K.c0};--sp:${cf.sp||"transparent"};--f1:${F[0]};--f2:${F[1]};--f3:${F[2]};--fn:${BND_FONT[cf.font]||BND_FONT.serif}${tc?`;--tc:${tc}`:""}" aria-label="${esc(b.g.name)} 卡冊">
+    <span class="bnd-pe"></span><span class="bnd-cv">${im?`<img src="${esc(im)}" alt="">`:""}${cf.sti&&!im?`<i class="bnd-st"></i>`:""}${cf.nm?`<b class="bnd-nm${tc?" tc":""}">${esc(nm)}</b>${!im?`<i class="bnd-ln"></i><small class="bnd-ct">${b.have>=b.tot?"COMPLETE":`${b.have} / ${b.tot}`}</small>`:""}`:""}${cf.stk.map((x,k)=>`<i class="bnd-sk" data-si="${k}" style="left:${x.x}%;top:${x.y}%;width:${x.s}%;-webkit-transform:translate(-50%,-50%) rotate(${x.r||0}deg);transform:translate(-50%,-50%) rotate(${x.r||0}deg)">${bndSk(x.k,x.c)}</i>`).join("")}${cf.cn?`<i class="bnd-cn t"></i><i class="bnd-cn b"></i>`:""}${cf.band?`<i class="bnd-band"></i>`:""}</span><span class="bnd-spn${cf.sp?" c":""}"></span></${T}>`; }
+const BND_FOILDEF=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="bndFoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset=".5" stop-color="#dcb46c"/><stop offset="1" stop-color="#9f793a"/></linearGradient></defs></svg>`;
+function bndCvSheet(){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const cf=bndCfg(b.gid), own=getCards(), pics=[], tab=ui.bcsT||"cv", sel=ui.bcsSel; b.secs.forEach(s=>s.slots.forEach(x=>{ if(x.e||pics.includes(x.cid)||!own[x.cid]) return; const o=parseIt(x.cid); if(o&&pcImg(o.a,o.p,"f")) pics.push(x.cid); }));
   const sw=(k,v,on,st)=>`<button class="bcs-sw ${on?"on":""}" data-a="bndCf" data-k="${k}" data-v="${v}" style="${st}" aria-label="${k}"></button>`;
-  const tg=(k,n)=>`<button class="bcs-tg ${cf[k]?"on":""}" data-a="bndCf" data-k="${k}" data-v="${cf[k]?0:1}">${n}</button>`;
-  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet bcs dk-keep-bnd" role="dialog" aria-label="換封面"><div class="bcs-pv">${bndBook(b,0,"div")}</div>
-    <div class="bcs-seg"><button class="${cf.st!=="pic"?"on":""}" data-a="bndCf" data-k="st" data-v="lea">素面</button><button class="${cf.st==="pic"?"on":""}" data-a="bndCf" data-k="st" data-v="pic">照片</button></div>
-    ${cf.st==="pic"?`<h4>選一張自己的卡當封面</h4>${pics.length?`<div class="bcs-pics">${pics.map(c=>{ const o=parseIt(c); return `<button class="${(cf.pic||pics[0])===c?"on":""}" data-a="bndCf" data-k="pic" data-v="${c}"><img src="${esc(pcImg(o.a,o.p,"f"))}" alt=""></button>`; }).join("")}</div>`:`<p class="bcs-none">這本卡冊裡還沒有有照片的卡</p>`}`
-    :`<h4>材質</h4><div class="bcs-row">${[["lea","皮革"],["lin","布面"],["glo","亮面"]].map(([k,n])=>`<button class="bcs-tg ${cf.mat===k?"on":""}" data-a="bndCf" data-k="mat" data-v="${k}">${n}</button>`).join("")}</div>
+  const ch=(k,v,n,on)=>`<button class="bcs-tg ${on?"on":""}" data-a="bndCf" data-k="${k}" data-v="${v}">${n}</button>`;
+  const tg=(k,n)=>ch(k,cf[k]?0:1,n,cf[k]);
+  let body="";
+  if(tab==="cv") body=`<h4>封面</h4><div class="bcs-row">${ch("st","lea","素面",cf.st==="lea")}${ch("st","pic","我的卡",cf.st==="pic")}${ch("st","up","上傳照片",cf.st==="up")}</div>
+    ${cf.st==="pic"?(pics.length?`<div class="bcs-pics">${pics.map(c=>{ const o=parseIt(c); return `<button class="${(cf.pic||pics[0])===c?"on":""}" data-a="bndCf" data-k="pic" data-v="${c}"><img src="${esc(pcImg(o.a,o.p,"f"))}" alt=""></button>`; }).join("")}</div>`:`<p class="bcs-none">這本卡冊裡還沒有有照片的卡</p>`)
+     :cf.st==="up"?`<label class="bcs-up">${bndUpGet(b.gid)?"換一張照片":"選一張照片"}<input type="file" accept="image/*" id="bcsUp" hidden></label><p class="bcs-none">照片只存在這支手機</p>`
+     :`<h4>材質</h4><div class="bcs-row">${[["lea","皮革"],["lin","布面"],["glo","亮面"]].map(([k,n])=>ch("mat",k,n,cf.mat===k)).join("")}</div>
       <h4>封面顏色</h4><div class="bcs-row">${sw("col","",!cf.col,`background:${bndCol(b).lea}`)}${BND_COL.map(c=>sw("col",c,cf.col===c,`background:${c}`)).join("")}</div>`}
     <h4>書背顏色</h4><div class="bcs-row">${sw("sp","",!cf.sp,"background:linear-gradient(135deg,#888,#444)")}${BND_COL.map(c=>sw("sp",c,cf.sp===c,`background:${c}`)).join("")}</div>
-    <h4>燙金</h4><div class="bcs-row">${[["g","金"],["s","銀"],["r","玫瑰金"]].map(([k,n])=>`<button class="bcs-tg ${cf.foil===k?"on":""}" data-a="bndCf" data-k="foil" data-v="${k}">${n}</button>`).join("")}</div>
-    <h4>裝飾</h4><div class="bcs-row">${tg("nm","名字")}${tg("cn","金屬包角")}${tg("band","綁帶")}${cf.st!=="pic"?tg("sti","縫線"):""}</div>
-    <button class="btn btn-main btn-block bcs-ok" data-a="closeSheet">完成</button></div></div>`,"sheet"); }
-function bndCfSet(k,v){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const M=bndCvGet(), cf=bndCfg(b.gid); cf[k]=/^(nm|cn|band|sti)$/.test(k)?+v:v; M[b.gid]=cf; S.set(BD_CV(),M);
-  const sc=layer.querySelector(".sheet.bcs"), y=sc?sc.scrollTop:0; bndCvSheet(); const s2=layer.querySelector(".sheet.bcs"); if(s2){ s2.style.animation="none"; s2.scrollTop=y; } const sc0=layer.querySelector(".scrim"); if(sc0) sc0.style.animation="none";
-  const el=document.querySelectorAll("#bdShelf .bnd-bk")[ui.bdI|0]; if(el){ const t=el.style.transform, z=el.style.zIndex; el.outerHTML=bndBook(b,ui.bdI|0); const n=document.querySelectorAll("#bdShelf .bnd-bk")[ui.bdI|0]; if(n){ n.style.transform=t; n.style.zIndex=z; } } }
+    <h4>五金</h4><div class="bcs-row">${[["g","金"],["s","銀"],["r","玫瑰金"]].map(([k,n])=>ch("foil",k,n,cf.foil===k)).join("")}</div>
+    <h4>裝飾</h4><div class="bcs-row">${tg("cn","金屬包角")}${tg("band","綁帶")}${cf.st==="lea"?tg("sti","縫線"):""}</div>`;
+  else if(tab==="tx") body=`<h4>文字</h4><div class="bcs-row">${tg("nm","顯示文字")}</div><input class="bcs-in" id="bcsTx" maxlength="18" placeholder="${esc(b.g.name)}" value="${esc(cf.txt||"")}">
+    <h4>字體</h4><div class="bcs-row">${[["serif","襯線"],["sans","黑體"],["script","草寫"],["hand","手寫"]].map(([k,n])=>`<button class="bcs-tg ${cf.font===k?"on":""}" data-a="bndCf" data-k="font" data-v="${k}" style="font-family:${BND_FONT[k].replace(/"/g,"'")}">${n}</button>`).join("")}</div>
+    <h4>位置</h4><div class="bcs-row">${[["t","上"],["m","中"],["b","下"]].map(([k,n])=>ch("tpos",k,n,cf.tpos===k)).join("")}</div>
+    <h4>顏色</h4><div class="bcs-row">${ch("tc","f","燙金",cf.tc==="f")}${ch("tc","w","白",cf.tc==="w")}${ch("tc","k","黑",cf.tc==="k")}</div>`;
+  else body=`<h4>點一下加到封面，在上面的預覽拖動位置</h4><div class="bcs-stk">${Object.keys(BND_STK).map(k=>`<button data-a="bndSkAdd" data-v="${k}">${bndSk(k,ui.bcsSc||"f")}</button>`).join("")}</div>
+    <h4>貼紙顏色</h4><div class="bcs-row">${Object.keys(BND_SC).map(c=>`<button class="bcs-sw ${(ui.bcsSc||"f")===c?"on":""}" data-a="bndSkC" data-v="${c}" style="background:${c==="f"?"linear-gradient(135deg,#fff4d6,#dcb46c,#9f793a)":BND_SC[c]}" aria-label="顏色"></button>`).join("")}</div>
+    ${sel!=null&&cf.stk[sel]?`<h4>選到的貼紙</h4><div class="bcs-row"><button class="bcs-tg" data-a="bndSkOp" data-v="s-">縮小</button><button class="bcs-tg" data-a="bndSkOp" data-v="s+">放大</button><button class="bcs-tg" data-a="bndSkOp" data-v="r">轉一下</button><button class="bcs-tg" data-a="bndSkOp" data-v="c">換成這個顏色</button><button class="bcs-tg" data-a="bndSkOp" data-v="del">刪掉</button></div>`:cf.stk.length?`<p class="bcs-none">點預覽上的貼紙可以縮放、旋轉、刪掉</p>`:""}`;
+  setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet bcs dk-keep-bnd" role="dialog" aria-label="封面">${BND_FOILDEF}<div class="bcs-pv" id="bcsPv">${bndBook(b,0,"div")}</div>
+    <div class="bcs-seg">${[["cv","封面"],["tx","文字"],["sk","貼紙"]].map(([k,n])=>`<button class="${tab===k?"on":""}" data-a="bndCsT" data-v="${k}">${n}</button>`).join("")}</div>${body}
+    <button class="btn btn-main btn-block bcs-ok" data-a="closeSheet">完成</button></div></div>`,"sheet");
+  bndCvBind(b); }
+/* 預覽上拖貼紙；文字輸入；上傳照片 */
+function bndCvBind(b){ const pv=document.getElementById("bcsPv"); if(!pv) return; const cv=pv.querySelector(".bnd-cv");
+  if(ui.bcsSel!=null){ const e=cv.querySelector(`[data-si="${ui.bcsSel}"]`); if(e) e.classList.add("sel"); }
+  let d=null; cv.addEventListener("pointerdown",e=>{ const sk=e.target.closest(".bnd-sk"); if(!sk) return; e.preventDefault(); const r=cv.getBoundingClientRect(); d={el:sk,i:+sk.dataset.si,r,mv:0,x0:e.clientX,y0:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener("pointermove",e=>{ if(!d) return; d.mv+=Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0); d.x0=e.clientX; d.y0=e.clientY; const x=Math.max(0,Math.min(100,(e.clientX-d.r.left)/d.r.width*100)), y=Math.max(0,Math.min(100,(e.clientY-d.r.top)/d.r.height*100)); d.el.style.left=x+"%"; d.el.style.top=y+"%"; d.x=x; d.y=y; });
+  const up=()=>{ if(!d) return; const q=d; d=null; const M=bndCvGet(), cf=bndCfg(b.gid), it=cf.stk[q.i]; if(!it) return; if(q.mv>4&&q.x!=null){ it.x=+q.x.toFixed(1); it.y=+q.y.toFixed(1); M[b.gid]=cf; S.set(BD_CV(),M); bndShelfUp(b); }
+    if(q.mv<=4||ui.bcsSel!==q.i){ ui.bcsSel=q.i; ui.bcsT="sk"; bndCvRe(); } };
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  const tx=document.getElementById("bcsTx"); if(tx) tx.addEventListener("input",()=>{ const M=bndCvGet(), cf=bndCfg(b.gid); cf.txt=tx.value.trim(); M[b.gid]=cf; S.set(BD_CV(),M); pv.innerHTML=bndBook(b,0,"div"); bndShelfUp(b); bndCvBind2(b); });
+  const fi=document.getElementById("bcsUp"); if(fi) fi.addEventListener("change",async()=>{ const f=fi.files&&fi.files[0]; if(!f) return; try{ const bl=await shrinkImg(f,700); const u=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl); }); localStorage.setItem(bndUpK(b.gid),u); }catch(e){ toast("照片存不進去，換一張小一點的"); return; } bndCvRe(); bndShelfUp(b); }); }
+function bndCvBind2(b){ const pv=document.getElementById("bcsPv"); if(pv&&ui.bcsSel!=null){ const e=pv.querySelector(`[data-si="${ui.bcsSel}"]`); if(e) e.classList.add("sel"); } }
+function bndCvRe(){ const sc=layer.querySelector(".sheet.bcs"), y=sc?sc.scrollTop:0; bndCvSheet(); const s2=layer.querySelector(".sheet.bcs"); if(s2){ s2.style.animation="none"; s2.scrollTop=y; } const sc0=layer.querySelector(".scrim"); if(sc0) sc0.style.animation="none"; }
+function bndShelfUp(b){ const i=ui.bdI|0, el=document.querySelectorAll("#bdShelf .bnd-bk")[i]; if(!el) return; const t=el.style.transform, z=el.style.zIndex; el.outerHTML=bndBook(b,i); const n=document.querySelectorAll("#bdShelf .bnd-bk")[i]; if(n){ n.style.transform=t; n.style.zIndex=z; } }
+function bndCfSet(k,v){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const M=bndCvGet(), cf=bndCfg(b.gid); cf[k]=/^(nm|cn|band|sti)$/.test(k)?+v:v; M[b.gid]=cf; S.set(BD_CV(),M); bndCvRe(); bndShelfUp(b); }
+function bndSkAct(a,v){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const M=bndCvGet(), cf=bndCfg(b.gid), sel=ui.bcsSel;
+  if(a==="add"){ if(cf.stk.length>=24){ toast("一本最多 24 張貼紙"); return; } cf.stk.push({k:v,c:ui.bcsSc||"f",x:50+(Math.random()*30-15|0),y:50+(Math.random()*30-15|0),s:18,r:0}); ui.bcsSel=cf.stk.length-1; }
+  else if(a==="c"){ ui.bcsSc=v; if(sel!=null&&cf.stk[sel]&&0) cf.stk[sel].c=v; }
+  else if(sel!=null&&cf.stk[sel]){ const x=cf.stk[sel]; if(v==="s+") x.s=Math.min(70,x.s+5); else if(v==="s-") x.s=Math.max(6,x.s-4); else if(v==="r") x.r=((x.r||0)+15)%360; else if(v==="c") x.c=ui.bcsSc||"f"; else if(v==="del"){ cf.stk.splice(sel,1); ui.bcsSel=null; } }
+  M[b.gid]=cf; S.set(BD_CV(),M); bndCvRe(); bndShelfUp(b); }
 function bndPocket(x){ if(x.e) return `<div class="bnd-pk e"><small>${esc(x.nm)}</small></div>`;
   const c=x.c, sl=c&&condOf(c).sl&&!condOf(c).out;
   return `<div class="bnd-pk"><button class="cb-it bnd-c ${sl?"slv sl"+condOf(c).sl:""}" data-a="bndCard" data-v="${x.cid}" data-s="${c?c.id:""}">${itemFace(x.cid)}${c?condFx(c):""}</button></div>`; }
@@ -58,7 +103,7 @@ function bndHtml(al,own,prev){ const B=bndData(al,own,prev); ui.bdB=B; if(!B.len
       <p class="bnd-tip">左右拖動翻頁・點卡片拿出來看</p></div>`; }
   const ci=Math.max(0,Math.min(B.length-1,ui.bdI|0)), K=bndCol(B[ci]);
   return `<div class="bnd bnd-s dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf"><div class="bnd-trk" id="bdTrk">${B.map((b,i)=>bndBook(b,i)).join("")}</div></div>
-    <div class="bnd-meta" id="bdMeta"></div><div class="bnd-acts"><button class="btn btn-main" data-a="bdOpenC">打開</button><button class="btn btn-soft" data-a="bdCv">換封面</button></div></div>`; }
+    <div class="bnd-meta" id="bdMeta"></div><div class="bnd-acts"><button class="bnd-ic" data-a="bdOpenC" aria-label="打開"><span class="bnd-icc"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.8 4.6 8.9 4.8 12 6.6c3.1-1.8 6.2-2 9-1.1v13c-2.8-.9-5.9-.7-9 1.1-3.1-1.8-6.2-2-9-1.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.6v12.9" stroke="currentColor" stroke-width="1.7"/></svg></span><small>打開</small></button><button class="bnd-ic" data-a="bdCv" aria-label="裝飾封面"><span class="bnd-icc"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.6 5a2.2 2.2 0 0 1 3.1 0l.3.3a2.2 2.2 0 0 1 0 3.1L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.7"/></svg></span><small>裝飾封面</small></button></div></div>`; }
 const bndMetaTxt=b=>`<b>${esc(b.g.name)}</b><small>${b.secs.length} 張專輯・收集 ${b.have} / ${b.tot}${b.have>=b.tot?"・畢業":""}</small>`;
 /* 畫面出來後接上手勢 */
 function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.on) return; bd.dataset.on="1";
@@ -99,7 +144,7 @@ function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]
 function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; }; st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
 function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
   setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },300); }
-function bndCvTg(){ return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
+function bndCvTg(){ ui.bcsT="cv"; ui.bcsSel=null; return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
   const el=document.querySelectorAll(".bnd-bk")[ui.bdI|0]; if(el){ el.outerHTML=bndBook(b,ui.bdI|0); const sh=document.getElementById("bdShelf"); sh&&sh.dispatchEvent(new Event("scroll")); } }
 
 /* 12/10 書櫃改自己做的輪播（不用原生捲動）：手指拖到哪書就跟到哪，放開用彈簧滑到下一本；全部只動 transform，舊 iPhone 也順 */
