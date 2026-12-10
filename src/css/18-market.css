@@ -56,3 +56,12 @@
 .tm-sec h3,.tm .tiei-body h3{text-align:left}
 .tm-pr input{width:150px}
 .seg2.n3 .seg2-ind{width:calc((100% - 8px)/3)}
+/* 12/10 上架選硬殼／只有軟卡套 */
+.tm-hdp{display:flex;gap:8px;margin:12px 0 4px}
+.tm-hdp button{flex:1;text-align:left;border:1.5px solid var(--line);background:var(--s1);color:var(--ink);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.tm-hdp button b{font-size:13px}.tm-hdp button small{font-size:11px;color:var(--ink-3);line-height:1.35}
+.tm-hdp button.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+.tm-hdp button:disabled{opacity:.5}
+.tm-hd{display:inline-block;margin-top:3px;font-style:normal;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(120,190,255,.16);color:#7fbfff}
+.tm-hd.no{background:rgba(255,160,120,.14);color:#ff9f7a}
+.tm-hdl{color:#7fbfff}.tm-hdl.no{color:#ff9f7a}

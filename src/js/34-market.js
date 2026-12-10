@@ -32,10 +32,13 @@ async function mkRev(id){ try{ await mkEdit(K.mkList,v=>{ const L=Array.isArray(
 async function mkCollect(){ if(mkCollect.on) return; const me=mkMe(), s=session(); if(!me||!s||s.role!=="fan"||sbxOn()) return; mkCollect.on=true;
   try{ const flag=(id,f,cond)=>mkEdit(K.mkList,v=>{ const L=Array.isArray(v)?v:[], y=L.find(z=>z.id===id); if(!y||y[f]||!cond(y)) return false; y[f]=Date.now(); return {v:L}; });
     for(const x of mkAll()){
-      if(x.buyer===me&&x.st==="sold"&&!x.got&&await flag(x.id,"got",y=>y.buyer===me&&!y.rv)){ S.set(K.points,points()-x.price); mkPut(x.cid,x.cp); }
+      if(x.buyer===me&&x.st==="sold"&&!x.got&&await flag(x.id,"got",y=>y.buyer===me&&!y.rv)){ S.set(K.points,points()-x.price); const cp={...x.cp}; let msg="";
+        if(x.hd){ const I=slvInv(); I[2]=(I[2]||0)+1; slvSet(I); cp.c={lv:0,d:[],...(cp.c||{}),sl:1,out:0}; msg=`賣家用硬殼卡套寄來，卡完好；硬殼卡套收進你的庫存（+1）`; }
+        else if(x.hd===0){ const w=condShip(cp,x.id); msg=w?`賣家沒有套硬殼，寄送途中被壓到：多了「${w}」`:"賣家沒有套硬殼，還好寄送途中沒被壓到"; }
+        mkPut(x.cid,cp); if(msg){ const N=S.get(K.notifs,[]); N.unshift({id:"n"+Date.now(),kind:"core",direct:true,text:`你買的 ${mkLab(x.cid).who} ${mkLab(x.cid).kind} ${mkNo(x.cp.n)} 到了：${msg}`,ts:Date.now()}); S.set(K.notifs,N); setTimeout(()=>toast(msg),800); } }
       if(x.by===me&&x.st==="sold"&&!x.paid&&await flag(x.id,"paid",y=>y.st==="sold"&&!y.rv)){ const n=Math.floor(x.price*(1-MK_FEE)); S.set(K.points,points()+n); const N=S.get(K.notifs,[]); N.unshift({id:"n"+Date.now(),kind:"core",direct:true,text:`你在交易市場賣出 ${mkLab(x.cid).who} ${mkLab(x.cid).kind} ${mkNo(x.cp.n)}，入帳 ${fmt(n)} 積分（扣 5% 手續費）`,ts:Date.now()}); S.set(K.notifs,N); }
-      if(x.rv&&x.by===me&&!x.paid&&!x.back&&await flag(x.id,"back",y=>!!y.rv&&!y.paid)) mkPut(x.cid,x.cp);   /* 賣家還沒收錢就被退回：卡直接還他 */
-      if(x.by===me&&x.st==="off"&&!x.back&&await flag(x.id,"back",y=>y.st==="off")) mkPut(x.cid,x.cp);
+      if(x.rv&&x.by===me&&!x.paid&&!x.back&&await flag(x.id,"back",y=>!!y.rv&&!y.paid)) { mkPut(x.cid,x.cp); if(x.hd){ const I=slvInv(); I[2]=(I[2]||0)+1; slvSet(I); } }   /* 賣家還沒收錢就被退回：卡直接還他 */
+      if(x.by===me&&x.st==="off"&&!x.back&&await flag(x.id,"back",y=>y.st==="off")) { mkPut(x.cid,x.cp); if(x.hd){ const I=slvInv(); I[2]=(I[2]||0)+1; slvSet(I); } }
       if(x.rv&&x.buyer===me&&x.got&&!x.bRv&&await flag(x.id,"bRv",y=>!!y.rv)){ S.set(K.points,points()+x.price); const c=(getSerials()[x.cid]||[]).find(z=>z.id===x.cp.id); if(c) mkTake(x.cid,c.id); }
       if(x.rv&&x.by===me&&x.paid&&!x.sRv&&await flag(x.id,"sRv",y=>!!y.rv)){ S.set(K.points,points()-Math.floor(x.price*(1-MK_FEE))); mkPut(x.cid,x.cp); }
     } }catch(e){} finally{ mkCollect.on=false; } }

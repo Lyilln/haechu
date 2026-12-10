@@ -25,12 +25,18 @@ function condFx(cp){ const c=condOf(cp); if(!c.lv&&!c.sl) return ""; const D=c.d
   return `<i class="pcw ${k.join(" ")} l${c.lv}"></i>${c.sl&&!c.out?`<i class="pcs s${c.sl}"></i>`:""}`; }
 /* 11/18 點卡面就套／拿出卡套（沒有按鈕）：沒套→用選好的那種套上（庫存扣一個）；套著→拿出來（卡套收回庫存）。
    大圖下面只有一行提示；兩種卡套都有時多一排小選項選要用哪種；庫存都沒有才出現「去 SHOP 買卡套」 */
-const slvPick=()=>{ const I=slvInv(), k=+(ui.slvK||0); return I[k]>0?k:I[2]>0?2:I[1]>0?1:0; };
+/* 12/10 卡冊裡只能套軟卡套：硬殼卡套是賣卡／寄卡時才用（上架時選） */
+const slvPick=()=>slvInv()[1]>0?1:0;
+/* 之前套了硬殼的卡：硬殼退回庫存，卡留在裡面那層軟卡套（只做一次） */
+function slvHardBack(){ try{ const s=session(); if(!s||s.role!=="fan") return; const fk=acK("hc_slv_hd1"); if(localStorage.getItem(fk)) return; const L=getSerials(); let n=0;
+  Object.values(L).forEach(a=>(a||[]).forEach(c=>{ if(c&&c.c&&c.c.sl===2){ c.c.sl=1; c.c.out=0; n++; } })); if(n){ const I=slvInv(); I[2]=(I[2]||0)+n; slvSet(I); S.set(K.serials,L); }
+  localStorage.setItem(fk,"1"); if(n) setTimeout(()=>toast(`卡冊裡不放硬殼卡套：${n} 個硬殼收回庫存了，賣卡時可以用`),1500); }catch(e){} }
+setTimeout(slvHardBack,3000);
 function condBtns(cid,sid){ const c=condOf(condCp(cid,sid)), I=slvInv(), on=c.out?0:c.sl, k=slvPick();
   if(on) return `<small class="cv-tap">點卡面，把卡從${SLV[on].n}拿出來</small>`;
-  if(!k) return `<button class="btn btn-soft btn-sm" data-a="slvGoShop">去 SHOP 買卡套</button>`;
-  return `${I[1]>0&&I[2]>0?`<span class="cv-slk">${[1,2].map(x=>`<button class="${x===k?"on":""}" data-a="slvK" data-k="${x}" data-v="${cid}" data-s="${sid}">${SLV[x].n}・${I[x]}</button>`).join("")}</span>`:""}<small class="cv-tap">點卡面，套上${SLV[k].n}（剩 ${I[k]}）</small>`; }
-function condTap(cid,sid){ const now=Date.now(); if(now-(condTap.t||0)<700) return; condTap.t=now;   /* 3D 跟 CSS 版都會收到同一下點擊：只算一次 */ const c=condOf(condCp(cid,sid)), on=c.out?0:c.sl; if(on){ condTgGo(cid,sid,on); return; } const k=slvPick(); if(!k){ toast("沒有卡套了，到 SHOP 買"); return; } condTgGo(cid,sid,k); }
+  if(!k) return `<button class="btn btn-soft btn-sm" data-a="slvGoShop">去 SHOP 買軟卡套</button>`;
+  return `${0?`<span class="cv-slk">${[1,2].map(x=>`<button class="${x===k?"on":""}" data-a="slvK" data-k="${x}" data-v="${cid}" data-s="${sid}">${SLV[x].n}・${I[x]}</button>`).join("")}</span>`:""}<small class="cv-tap">點卡面，套上${SLV[k].n}（剩 ${I[k]}）</small>`; }
+function condTap(cid,sid){ const now=Date.now(); if(now-(condTap.t||0)<700) return; condTap.t=now;   /* 3D 跟 CSS 版都會收到同一下點擊：只算一次 */ const c=condOf(condCp(cid,sid)), on=c.out?0:c.sl; if(on){ condTgGo(cid,sid,on); return; } const k=slvPick(); if(!k){ toast("沒有軟卡套了，到 SHOP 買"); return; } condTgGo(cid,sid,k); }
 function condTgGo(cid,sid,k,btn){ if(condTgGo.on) return; const L=getSerials(), cp=(L[cid]||[]).find(x=>x.id===sid); if(!cp) return; const I=slvInv(), c={lv:0,d:[],...(cp.c||{})}, on=c.out?0:c.sl;
   if(on===k){ /* 拿出來：播滑出來的動畫，卡套收回庫存 */ condTgGo.on=1; if(btn) btn.disabled=true;
     const fin=()=>{ condTgGo.on=0; I[k]=(I[k]||0)+1; slvSet(I); cp.c={...c,sl:0,out:0}; S.set(K.serials,L); condTileUp(cid,sid); const v=layer.querySelector(".cv-cond"); if(v) v.outerHTML=condTxt(cid,sid); const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(cid,sid); };
@@ -44,8 +50,8 @@ function condTgGo(cid,sid,k,btn){ if(condTgGo.on) return; const L=getSerials(), 
 function condTileUp(cid,sid){ try{ const cp=condCp(cid,sid); document.querySelectorAll(`.cb-it[data-s="${sid}"]`).forEach(el=>{ const c=condOf(cp); el.querySelectorAll(".pcw,.pcs").forEach(x=>x.remove()); el.classList.remove("slv","sl1","sl2"); if(c.sl&&!c.out) el.classList.add("slv","sl"+c.sl); el.insertAdjacentHTML("beforeend",condFx(cp)); }); }catch(e){} }
 /* SHOP：收藏用品（卡套） */
 function slvShopHtml(){ const I=slvInv();
-  return `<section class="slv-shop" id="slvShop"><h2>收藏用品</h2><p>小卡拿出來看會磨損，套上卡套就安全了。買了放在你的庫存，在卡冊點開小卡就能套。</p>
-    ${[1,2].map(k=>`<div class="slv-it"><span class="slv-pic k${k}"><i></i></span><span class="slv-b"><b>${SLV[k].n}・${SLV[k].pk} 入</b><small>${k===1?"貼身透明袋（58×89mm），上面開口；拿出來看的磨損機率降到 1%":"硬塑膠殼，裡面已經套好一層軟卡套；不會再磨損"}</small><em>庫存 ${I[k]} 個</em></span><button class="btn btn-main btn-sm" data-a="slvBuy" data-k="${k}">${SLV[k].pp} 積分</button></div>`).join("")}</section>`; }
+  return `<section class="slv-shop" id="slvShop"><h2>收藏用品</h2><p>小卡拿出來看會磨損，套上軟卡套就安全多了，在卡冊點開小卡就能套。硬殼卡套是賣卡寄出時用的，上架時選。</p>
+    ${[1,2].map(k=>`<div class="slv-it"><span class="slv-pic k${k}"><i></i></span><span class="slv-b"><b>${SLV[k].n}・${SLV[k].pk} 入</b><small>${k===1?"貼身透明袋（58×89mm），上面開口；拿出來看的磨損機率降到 1%":"硬塑膠殼，賣卡寄出時套上，寄送途中不會被壓壞；買家收到會連硬殼一起收下"}</small><em>庫存 ${I[k]} 個</em></span><button class="btn btn-main btn-sm" data-a="slvBuy" data-k="${k}">${SLV[k].pp} 積分</button></div>`).join("")}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="condTg"],[data-a="slvBuy"],[data-a="slvGoShop"],[data-a="slvK"]'); if(!t) return; e.stopImmediatePropagation(); const a=t.dataset.a;
   if(a==="slvK"){ ui.slvK=+t.dataset.k; const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(t.dataset.v,t.dataset.s); return; }
   if(a==="condTg"){ condTgGo(t.dataset.v,t.dataset.s,+t.dataset.k,t); return; }
@@ -86,3 +92,7 @@ function condPaint(x,W,H,c,seed){ const D=(c&&c.d)||[], R=condRng(seed+"|p"), lv
   if(D.includes("卡角凹折")) corner(R()<.5?1:0,R()<.5?1:0,2*u);
   if(D.includes("印刷線")){ const y=H*(.3+R()*.4); x.fillStyle="rgba(255,255,255,.16)"; x.fillRect(0,y,W,Math.max(1,.8*u)); }
   if(D.includes("裁切偏移")){ const s=W*(.012+R()*.01); x.fillStyle="#f7f4ef"; if(R()<.5) x.fillRect(0,0,s,H); else x.fillRect(W-s,0,s,H); x.fillRect(0,0,W,s*.6); } }
+
+/* 12/10 市場寄送：賣家沒套硬殼 → 寄送途中 35% 被壓到（多一個凹痕／卡角凹折／輕微彎折，降一級）；有套硬殼 → 買家收到卡＋那個硬殼 */
+function condShip(cp,seed){ const R=condRng(seed+"|ship"); if(R()>=.35) return null; const c={lv:0,d:[],sl:0,...(cp.c||{})}; if(c.lv>=4) return null;
+  const pool=["小凹痕","卡角凹折","輕微彎折"].filter(x=>!c.d.includes(x)); const w=pool[R()*pool.length|0]||"小凹痕"; c.lv++; c.d=[...c.d,w]; cp.c=c; return w; }
