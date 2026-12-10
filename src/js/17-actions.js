@@ -437,7 +437,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "mcGrantOpen": ui.mcSel=null; mcGrantSheet(); break;
     case "mcSelT": { ui.mcSel=ui.mcSel||{}; ui.mcSel[t.dataset.v]=ui.mcSel[t.dataset.v]?0:1; const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; mcGrantSheet(); const s2=layer.querySelector(".tiei-body"); if(s2) s2.scrollTop=y; break; }
     case "mcGrantGo": mcGrantGo(); break;
-    case "bdTap": { const i=+t.dataset.i; if(i===(ui.bdI|0)) bndOpen(i); else { const sh=document.getElementById("bdShelf"), el=t; if(sh) sh.scrollTo({left:el.offsetLeft-(sh.clientWidth-el.offsetWidth)/2,behavior:"smooth"}); } break; }
+    case "bdTap": { if(ui.bdShMv){ ui.bdShMv=0; break; } const i=+t.dataset.i; if(i===(ui.bdI|0)) bndOpen(i); else if(bndShelf.go) bndShelf.go(i); break; }
     case "bdOpenC": bndOpen(ui.bdI|0); break;
     case "bndClose": bndClose(); break;
     case "bndGo": bndGo(+t.dataset.v); break;

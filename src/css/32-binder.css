@@ -92,3 +92,6 @@
 .bcs-none{font-size:13px;opacity:.6}
 .bcs-ok{margin-top:20px}
 .bcs-pv{position:-webkit-sticky;position:sticky;top:-10px;z-index:2;background:#1d171c;margin:0 -20px;padding:14px 20px 14px}
+.bnd-shelf{overflow:hidden!important;scroll-snap-type:none;padding:30px 0 34px;touch-action:pan-y}
+.bnd-trk{display:flex;will-change:transform}
+.bnd-trk .bnd-bk{margin:0 4%;margin:0 calc(min(58vw,260px)*.04);transition:none}

@@ -57,19 +57,12 @@ function bndHtml(al,own,prev){ const B=bndData(al,own,prev); ui.bdB=B; if(!B.len
       <div class="bnd-tabs">${b.secs.map((s,si)=>`<button class="${P[pi].si===si?"on":""}" data-a="bndGo" data-v="${P.findIndex(p=>p.si===si)}">${esc(s.a.title)}</button>`).join("")}</div>
       <p class="bnd-tip">左右拖動翻頁・點卡片拿出來看</p></div>`; }
   const ci=Math.max(0,Math.min(B.length-1,ui.bdI|0)), K=bndCol(B[ci]);
-  return `<div class="bnd bnd-s dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf">${B.map((b,i)=>bndBook(b,i)).join("")}</div>
+  return `<div class="bnd bnd-s dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf"><div class="bnd-trk" id="bdTrk">${B.map((b,i)=>bndBook(b,i)).join("")}</div></div>
     <div class="bnd-meta" id="bdMeta"></div><div class="bnd-acts"><button class="btn btn-main" data-a="bdOpenC">打開</button><button class="btn btn-soft" data-a="bdCv">換封面</button></div></div>`; }
 const bndMetaTxt=b=>`<b>${esc(b.g.name)}</b><small>${b.secs.length} 張專輯・收集 ${b.have} / ${b.tot}${b.have>=b.tot?"・畢業":""}</small>`;
 /* 畫面出來後接上手勢 */
 function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.on) return; bd.dataset.on="1";
-  if(bd.classList.contains("bnd-s")){ const sh=document.getElementById("bdShelf"), B=ui.bdB||[]; let bk=[...sh.children];
-    const upd=()=>{ bk=[...sh.children]; const r=sh.getBoundingClientRect(), cx=r.left+r.width/2; let best=0, bd0=1e9;
-      bk.forEach((el,i)=>{ const q=el.getBoundingClientRect(), d=(q.left+q.width/2-cx)/r.width; el.style.transform=`translateZ(0) scale(${(1-Math.min(.16,Math.abs(d)*.3)).toFixed(3)})`; el.style.zIndex=String(100-Math.round(Math.abs(d)*50)); if(Math.abs(d)<bd0){ bd0=Math.abs(d); best=i; } });
-      if(best!==ui.bdI||!document.getElementById("bdMeta").innerHTML){ ui.bdI=best; const b=B[best]; if(b){ bd.style.setProperty("--bg",bndCol(b).bg); document.getElementById("bdMeta").innerHTML=bndMetaTxt(b); } } };
-    const el0=bk[Math.max(0,Math.min(bk.length-1,ui.bdI|0))]; if(el0) sh.scrollLeft=el0.offsetLeft-(sh.clientWidth-el0.offsetWidth)/2;
-    let rq=0; sh.addEventListener("scroll",()=>{ if(rq) return; rq=requestAnimationFrame(()=>{ rq=0; upd(); }); },{passive:true}); upd();
-    if(ui.bdShut){ const el=bk[ui.bdI|0]; ui.bdShut=0; if(el){ el.classList.add("shut"); setTimeout(()=>el.classList.remove("shut"),40); } }
-    return; }
+  if(bd.classList.contains("bnd-s")){ bndShelf(); return; }
   bndStage(ui.bdOpening?1:0); ui.bdOpening=0; }
 /* 內頁：前一頁（翻在左邊）、這頁、下一頁疊在一起 */
 function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!st||!b) return; const P=bndPages(b), i=ui.bdP|0;
@@ -108,3 +101,21 @@ function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } const cid=t.dataset
   setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },300); }
 function bndCvTg(){ return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
   const el=document.querySelectorAll(".bnd-bk")[ui.bdI|0]; if(el){ el.outerHTML=bndBook(b,ui.bdI|0); const sh=document.getElementById("bdShelf"); sh&&sh.dispatchEvent(new Event("scroll")); } }
+
+/* 12/10 書櫃改自己做的輪播（不用原生捲動）：手指拖到哪書就跟到哪，放開用彈簧滑到下一本；全部只動 transform，舊 iPhone 也順 */
+function bndShelf(){ const sh=document.getElementById("bdShelf"), tr=document.getElementById("bdTrk"), B=ui.bdB||[]; if(!sh||!tr) return; const N=B.length;
+  let i=Math.max(0,Math.min(N-1,ui.bdI|0)), x=0, d=null, raf=0;
+  const bks=()=>[...tr.children], dims=()=>{ const b=bks()[0], W=sh.clientWidth, bw=b?b.offsetWidth:200, gap=Math.round(bw*.08); return {W,bw,gap,step:bw+gap}; };
+  const posOf=k=>{ const D=dims(); return D.W/2-D.bw/2-k*D.step; };
+  const paint=()=>{ const D=dims(); tr.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`; bks().forEach((el,k)=>{ const c=(x+k*D.step+D.bw/2-D.W/2)/D.step, a=Math.min(1,Math.abs(c)); el.style.transform=`translateZ(0) scale(${(1-.16*a).toFixed(3)})`; el.style.opacity=String(1-.35*Math.min(1,Math.max(0,Math.abs(c)-.6))); el.style.zIndex=String(100-Math.round(a*50)); }); };
+  const meta=()=>{ const b=B[i]; if(!b) return; ui.bdI=i; const bd=document.getElementById("bd"), m=document.getElementById("bdMeta"); if(bd) bd.style.setProperty("--bg",bndCol(b).bg); if(m) m.innerHTML=bndMetaTxt(b); };
+  const anim=(to,ms)=>{ cancelAnimationFrame(raf); const x0=x, t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-k,3); x=x0+(to-x0)*e; paint(); if(k<1) raf=requestAnimationFrame(f); }; raf=requestAnimationFrame(f); };
+  const go=k=>{ i=Math.max(0,Math.min(N-1,k)); meta(); anim(posOf(i),420); };
+  bndShelf.go=go; tr.style.display="flex"; x=posOf(i); paint(); meta();
+  if(ui.bdShut){ ui.bdShut=0; const el=bks()[i]; if(el){ el.classList.add("shut"); setTimeout(()=>el.classList.remove("shut"),40); } }
+  sh.addEventListener("pointerdown",e=>{ cancelAnimationFrame(raf); d={x0:e.clientX,y0:e.clientY,b:x,t:performance.now(),lx:e.clientX,lt:performance.now(),v:0,dir:0}; ui.bdShMv=0; });
+  sh.addEventListener("pointermove",e=>{ if(!d) return; const dx=e.clientX-d.x0, dy=e.clientY-d.y0; if(!d.dir){ if(Math.abs(dx)<6&&Math.abs(dy)<6) return; if(Math.abs(dy)>Math.abs(dx)){ d=null; return; } d.dir=1; ui.bdShMv=1; try{ sh.setPointerCapture(e.pointerId); }catch(_){} }
+    const now=performance.now(); d.v=(e.clientX-d.lx)/Math.max(1,now-d.lt); d.lx=e.clientX; d.lt=now; let nx=d.b+dx; const lo=posOf(N-1), hi=posOf(0); if(nx>hi) nx=hi+(nx-hi)*.35; if(nx<lo) nx=lo+(nx-lo)*.35; x=nx; cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); });
+  const up=()=>{ if(!d) return; const q=d; d=null; if(!q.dir){ return; } const D=dims(); let k=Math.round((posOf(0)-x)/D.step); if(Math.abs(q.v)>.35) k=Math.round((posOf(0)-q.b)/D.step)-(q.v>0?1:-1); go(k); };
+  sh.addEventListener("pointerup",up); sh.addEventListener("pointercancel",up);
+  addEventListener("resize",()=>{ if(document.getElementById("bdTrk")===tr){ x=posOf(i); paint(); } }); }
