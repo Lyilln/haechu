@@ -175,12 +175,13 @@ const TIE_GRP=1500;
 const grpTie=mid=>{ const m=MEMBERS[mid], ids=m?groupArtists(m.group):[]; return ids.length>1?{id:"grp",days:30,name:"全團 30 天",ids,pts:ids.reduce((a,id)=>a+(tieFree(id)?0:TIE_GRP),0)}:null; };
 const tiePlans=mid=>{ const g=grpTie(mid); return g?[...PLANS,g]:PLANS; };
 const subs=()=>S.get(K.tieSubs,{});
-const isActive=id=>{const r=subs()[id];return !!r&&Date.now()<=r.expires};
+/* 12/11 照 Bubble：到期後還有 24 小時緩衝，這段時間照樣收訊息、顯示天數、可以傳訊息；過了才算真正到期 */
+const isActive=id=>{const r=subs()[id];return !!r&&Date.now()<=r.expires+GRACE};
 /* 還沒買（或已經過了續訂寬限）就不能進 TIE 聊天室：直接跳商店的 TIE 券 */
-const tieNeedBuy=mid=>{ const st=passStatus(mid); return !st||st.cls==="off"; };
+const tieNeedBuy=mid=>!passStatus(mid);   /* 12/11 照 Bubble：買過（就算過期）點聊天室照樣打開看以前的對話，不會直接跳購買；從沒買過才去商店 */
 function tieGate(mid){ if(!MEMBERS[mid]||!tieNeedBuy(mid)) return false; tieStore(MEMBERS[mid].group); return true; }
 // seenUntil：示範用「模擬到期」時，已經收到的訊息不會因此消失
-function inPeriod(rec,ts){ return rec.periods.some(p=>ts>=p.start&&ts<=(p.end!=null?p.end:Math.max(rec.expires,rec.seenUntil||0))); }
+function inPeriod(rec,ts){ return rec.periods.some(p=>ts>=p.start&&ts<=(p.end!=null?p.end:Math.max(rec.expires+GRACE,rec.seenUntil||0))); }
 const welcomeOf=mid=>S.get(K.tieWelcome,{})[mid]||"歡迎來到我的 TIE 💜 以後我會常常在這裡跟你說悄悄話，有空也要回我喔！";
 const points=()=>S.get(K.points,0);
 /* 等級（#SUN）：由積分算；練習生（還沒出道）最高 T5，出道後至少 R1；已經升到的字母不會掉回去（字母保底） */

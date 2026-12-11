@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     if (a.startsWith("tie:")) {
       const mid = a.slice(4), pass = ((kv.get("daisuki_tie_passes@" + u) || {}) as Record<string, { expires?: number }>)[mid];
       const set = ((kv.get("daisuki_tie_settings@" + u) || {}) as Record<string, { muted?: boolean }>)[mid];
-      return !!pass && (pass.expires || 0) > Date.now() && !(set && set.muted);
+      return !!pass && (pass.expires || 0) + 86400000 > Date.now() && !(set && set.muted);   // 12/11 到期後 24 小時緩衝照樣推播
     }
     if (a.startsWith("u:")) return a.slice(2) === u;
     return false;
