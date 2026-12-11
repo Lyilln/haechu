@@ -115,12 +115,12 @@ function pollEdHtml(){ const d=ui.pollDraft;
       ${d.dur==="custom"?`<input type="datetime-local" id="plEnd" class="vt-end" value="${esc(d.end||"")}" aria-label="結束時間">`:""}</div>
     <footer class="vt-f"><button class="vt-ok" id="plOk" data-a="pollOk" ${pollOk()?"":"disabled"}>新增票選活動</button></footer></div>`; }
 function openPollEd(){ const c=ui.composePoll; ui.pollDraft=c?{q:c.q,opts:c.opts.map(o=>({...o})),dur:c.dur||"24h",end:c.endIn||null}:{q:"",opts:[{t:""},{t:""}],dur:"24h",end:null}; setLayer(pollEdHtml(),"poll"); }
-function pollCard(p){ const P=p.poll, V=S.get(K.pollVotes,{}), my=V[p.id], ended=Date.now()>=P.end, role=session()&&session().role, show=my!=null||ended||role!=="fan";
+function pollCard(p){ const P=p.poll, ok="pl:"+p.id, orig=!!(ui.ptOrig&&ui.ptOrig.has(ok)), lg=[P.q,...P.opts.map(o=>o.t)].map(x=>anyLang(x||"")).find(Boolean), done=lg&&[["pq|"+p.id,P.q],...P.opts.map((o,i)=>["po|"+p.id+"|"+i,o.t])].some(([k,t])=>anyLang(t||"")&&cmTrGet(k)), tx=(k,t,c,g)=>orig?`<${g} class="${c}">${esc(t)}</${g}>`:trPlain(k,t,c,g), V=S.get(K.pollVotes,{}), my=V[p.id], ended=Date.now()>=P.end, role=session()&&session().role, show=my!=null||ended||role!=="fan";
   const an=!(ui.pvSeen=ui.pvSeen||{})[p.id+":"+my]; if(show) ui.pvSeen[p.id+":"+my]=1; const cnt=P.opts.map((o,i)=>Math.max((P.base&&P.base[i])||0,my===i?1:0)), tot=cnt.reduce((a,b)=>a+b,0), mx=Math.max(...cnt);
-  return `<div class="pv">${trPlain("pq|"+p.id,P.q,"pv-q","b")}${P.opts.map((o,i)=>{ const pc=tot?Math.round(cnt[i]*100/tot):0, im=o.img?`<img src="${o.img}" alt="">`:"";
-    return show?`<div class="pv-o r ${my===i?"me":""} ${mx>0&&cnt[i]===mx?"top":""}"><i class="${an?"an":""}" style="width:${pc}%"></i>${im}${trPlain("po|"+p.id+"|"+i,o.t,"","span")}<em>${pc}%</em></div>`
-      :`<button class="pv-o" data-a="pollVote" data-id="${p.id}" data-i="${i}">${im}${trPlain("po|"+p.id+"|"+i,o.t,"","span")}</button>`; }).join("")}
-    <small class="pv-m">${tot?fmt(tot)+" 人參與":"還沒有人投票"}・${pollLeft(P.end)}</small></div>`; }
+  return `<div class="pv">${tx("pq|"+p.id,P.q,"pv-q","b")}${P.opts.map((o,i)=>{ const pc=tot?Math.round(cnt[i]*100/tot):0, im=o.img?`<img src="${o.img}" alt="">`:"";
+    return show?`<div class="pv-o r ${my===i?"me":""} ${mx>0&&cnt[i]===mx?"top":""}"><i class="${an?"an":""}" style="width:${pc}%"></i>${im}${tx("po|"+p.id+"|"+i,o.t,"","span")}<em>${pc}%</em></div>`
+      :`<button class="pv-o" data-a="pollVote" data-id="${p.id}" data-i="${i}">${im}${tx("po|"+p.id+"|"+i,o.t,"","span")}</button>`; }).join("")}
+    <small class="pv-m">${tot?fmt(tot)+" 人參與":"還沒有人投票"}・${pollLeft(P.end)}</small>${done?`<button class="pt-orig" data-a="plOrig" data-id="${p.id}">${orig?"查看翻譯":`查看原文 (${lg})`}</button>`:""}</div>`; }
 /* ===== TIE（藝人私訊） ===== */
 const getWhispers=()=>S.get(K.whispers,[]).sort((a,b)=>a.ts-b.ts);
 /* 粉絲看得到的訊息：只限「有 TIE 券的期間」，再扣掉被清除／新訂閱時收起來的舊紀錄 */

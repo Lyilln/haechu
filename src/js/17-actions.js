@@ -1040,6 +1040,7 @@ function clickTie(a,t,e,r){ switch(a){
     case "aTieBg": openArtTieBg(); break;
     case "trAsk": { ui.trAsk=ui.trAsk||new Set(); const k=t.dataset.k; ui.trAsk.add(k); const s=ui.trSrc[k]; t.textContent="翻譯中…"; if(cmTrGet(k)) trPaint(k); else if(s) trNeedT(k,s.text); break; }
     case "pdJump": { const l=document.getElementById("csl"); if(l) l.scrollTo({top:l.scrollHeight,behavior:"smooth"}); break; }
+    case "plOrig": { e&&e.stopPropagation&&e.stopPropagation(); ui.ptOrig=ui.ptOrig||new Set(); const k="pl:"+t.dataset.id; if(ui.ptOrig.has(k)) ui.ptOrig.delete(k); else ui.ptOrig.add(k); const pv=t.closest(".pv"), po=getPosts().find(x=>x.id===t.dataset.id); if(pv&&po) pv.outerHTML=pollCard(po); break; }   /* 12/11 投票：跟一般貼文一樣可以切換原文／翻譯 */
     case "trOrig": { ui.ptOrig=ui.ptOrig||new Set(); const k=t.dataset.k; if(ui.ptOrig.has(k)) ui.ptOrig.delete(k); else ui.ptOrig.add(k); trPaint(k); break; }
     case "tieArw": { ui.tReply=t.dataset.id; render(); const i=document.getElementById("win"); if(i) i.focus(); break; }
     
