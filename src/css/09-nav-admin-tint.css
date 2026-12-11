@@ -620,7 +620,11 @@ html[data-theme="dark"] .t-rh,html[data-theme="dark"] .t-foot{background:#323137
 /* 過期輸入列：看起來跟平常一樣 */
 .t-expired-in .t-inp.off{display:flex;align-items:center;justify-content:flex-end;padding-right:10px}
 .t-expired-in .t-smile{opacity:.55}
-.t-tip{position:absolute;left:34px;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);z-index:9999;max-width:calc(100% - 100px);padding:9px 12px;border-radius:12px;background:#2b2b2d;color:#fff;font-size:15px;font-weight:500;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none}
+.t-expired-in .t-inp{position:relative;overflow:visible}
+.t-tip{position:absolute;left:30px;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);z-index:9;padding:10px 14px;border-radius:12px;background:#333336;color:#fff;font-size:16px;font-weight:600;letter-spacing:.01em;line-height:1.25;white-space:nowrap;opacity:0;transition:opacity .18s;pointer-events:none}
 .t-tip.on{opacity:1}
 /* 12/11 藝人個人頁底部「添加 TIE 好友」（過期才有，照 Bubble 的白色底欄） */
 .apf-add{position:fixed!important;left:0;right:0;bottom:0;width:100%;margin:0;z-index:5;border:0;background:#fff;color:#111;font-size:15px;font-weight:600;padding:18px 0 calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:16px 16px 0 0}
+/* 12/11 收成愛心時那一欄只是藏起來（位置留著），標題列高度不變，訊息不會跟著跳 */
+.t-again.hid{visibility:hidden;pointer-events:none}
+.t-expired-in .t-inp.off{opacity:1}
