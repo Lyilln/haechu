@@ -46,9 +46,9 @@ function viewTieList(){
   const fav=rooms.filter(r=>r.st.fav), rest=rooms.filter(r=>!r.st.fav);
   const card=r=>{const m=MEMBERS[r.id];return `<button class="t-room ${r.active?"":"off"}" data-a="openChat" data-m="${r.id}">
       ${tieAv(m,"lg")}
-      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.active&&r.last?ago(r.last.ts):""}</span></div>
-        ${r.active?"":"<!--"}<p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p>${r.active?"":"-->"}</div>
-      ${r.active&&r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
+      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.last?ago(r.last.ts):""}</span></div>
+        <p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
+      ${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
     </button>`};
   const nlN=typeof npcTieCount==="function"?npcTieCount():0, all=fanRooms().length+nlN, nlH=typeof npcTieRows==="function"?npcTieRows(q):"";
   return `<div class="t-glow" aria-hidden="true"></div><header class="t-lh sh-head">${srchOn("tie")?srchBar("搜尋聊天室或藝人名稱..."):`
@@ -69,7 +69,7 @@ function viewTieRoom(member){
   const m=MEMBERS[member], st=tieSet(member), readTs=artistReadTs(member);
   const tr=new Set(S.get(K.tieTr,[]));
   const q=srchQ("tieroom");
-  let msgs=isActive(member)?fanRoom(member):[];   /* 12/11 照 Bubble：TIE 券過期後聊天室是空的（以前的對話也看不到），重新買了才回來 */
+  let msgs=fanRoom(member);   /* 過期後：以前（有效期間）的對話還看得到，只是收不到新的（fanRoom 只取有效期間的訊息） */
   if(q){ const since=(subs()[member]||{}).since||0; msgs=msgs.filter(w=>w.ts>=since&&hit(q,w.text,w.ko)); }
   else { const rec=subs()[member], cl=(S.get(K.tieCleared,{})[member])||0; if(rec){ const d=subDays(member);
     MILESTONES.filter(x=>x<=d).forEach(x=>{ const ts=rec.since+(x-1)*DAY+1; if(ts>cl&&ts<=Date.now()) msgs.push({anniv:x,ts,id:"an"+x}); }); msgs.sort((a,b)=>a.ts-b.ts); } }

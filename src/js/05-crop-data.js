@@ -254,7 +254,7 @@ function buyTie(mid,days,pts){
   if(Object.keys(out).length) S.set(K.tieSubs,out);
 })();
 function fanRooms(){
-  return Object.keys(subs()).filter(id=>MEMBERS[id]&&!roomHidden(id)).map(id=>{const msgs=fanRoom(id);const ac=isActive(id); return {id,last:msgs[msgs.length-1]||null,unread:ac?roomUnread(id):0,active:ac}})
+  return Object.keys(subs()).filter(id=>MEMBERS[id]&&!roomHidden(id)).map(id=>{const msgs=fanRoom(id);return {id,last:msgs[msgs.length-1]||null,unread:roomUnread(id),active:isActive(id)}})
     .sort((a,b)=>(b.active-a.active)||((b.last?b.last.ts:0)-(a.last?a.last.ts:0)));
 }
 const fanWhisperUnread=()=>fanRooms().reduce((n,r)=>n+r.unread,0);
