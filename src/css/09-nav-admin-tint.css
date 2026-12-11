@@ -611,10 +611,12 @@ html[data-theme="dark"] .t-rh,html[data-theme="dark"] .t-foot{background:#323137
 @media (prefers-reduced-motion:reduce){.t-hb-c{-webkit-animation:none;animation:none}}
 /* 12/11 有效期間的 TIE 愛心不閃（閃的是過期那顆） */
 .t-heart svg,.t-heart i{-webkit-animation:none!important;animation:none!important}
-/* 過期：右上角偶爾冒出來的雙色心（點了去買） */
-.t-hfl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 112px);right:14px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;opacity:0;-webkit-animation:tHfl 6s ease-in-out infinite;animation:tHfl 6s ease-in-out infinite}
-.t-hfl .t-hb-c{-webkit-animation:none;animation:none}
-@keyframes tHfl{0%,8%{opacity:0;transform:scale(.4)}14%{opacity:1;transform:scale(1.08)}18%,55%{opacity:1;transform:scale(1)}62%,100%{opacity:0;transform:scale(.6)}}
+/* 過期：點「我們是不是可以再見呢？」那欄會縮成右上角一顆愛心，再點愛心回到那一欄 */
+.t-hfl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);right:14px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;-webkit-animation:tHflIn .35s cubic-bezier(.3,1.4,.5,1);animation:tHflIn .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tHflIn{0%{opacity:0;transform:translate(-40vw,-10px) scale(.4)}100%{opacity:1;transform:none}}
+.t-again{-webkit-animation:tAgIn .3s ease-out;animation:tAgIn .3s ease-out}
+@keyframes tAgIn{0%{opacity:0;transform:scaleY(.4)}100%{opacity:1;transform:none}}
+.t-heart{width:22px!important;height:16px!important}
 /* 過期輸入列：看起來跟平常一樣 */
 .t-expired-in .t-inp.off{display:flex;align-items:center;justify-content:flex-end;padding-right:10px}
 .t-expired-in .t-smile{opacity:.55}

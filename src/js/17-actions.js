@@ -729,7 +729,8 @@ function clickTheme(a,t,e,r){ switch(a){
     case "uniSec": { const r0=route(); ui.secLast=ui.secLast||{}; ui.secLast[r0.role]=location.hash; const h=ui.secLast[t.dataset.v]||UNI_SEC[t.dataset.v]; layer.innerHTML=""; ui.secSw=true; navRoot(h); window.scrollTo(0,0); break; }
     case "tLeave": openLeaveRoom(t.dataset.m); break;
     case "tLeaveOk": { const m0=t.dataset.m, L=tieLeft(); L[m0]=tiePeriod(m0); S.set(K.tieLeft,L); layer.innerHTML=""; go("fan",null,"whisper"); toast("已離開聊天室"); break; }
-    case "tExpired": { const n=t.dataset.m?artName(t.dataset.m,"tie"):"ARTIST"; tieTip(`訂閱 ${n} 後可以給 ${n} 發送訊息`); break; }
+    case "tExpired": tieTip("訂閱 ARTIST 後可以給 ARTIST 發送訊息"); break;
+    case "tieCol": { const m=t.dataset.m, C=ui.tieCol=ui.tieCol||{}; C[m]=!C[m]; render(); break; }
     case "cdxTap": t.classList.toggle("out"); break;
     case "muReveal": muRevealOpen(t.dataset.v,t.dataset.w); break;
     case "muRevealX": document.querySelectorAll(".mrv").forEach(x=>x.remove()); break;
