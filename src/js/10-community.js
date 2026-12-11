@@ -464,7 +464,7 @@ function nfAttrs(n){ const act=n.kind==="tour"?"openTour":n.kind==="news"?"openN
   return `data-a="${go?"gOpen":act}" data-v="${go?esc(n.group||""):""}" data-ek="${esc(n.evKind||"")}" data-ev="${esc(n.eventId||"")}" data-lv="${esc(n.liveId||"")}" data-m="${esc(n.member||"")}" data-id="${esc(n.postId||n.newsId||n.tourId||"")}" data-c="${esc(n.commentId||"")}"`; }
 function viewNotifs(){
   const f=followed();
-  const all=getNotifications().filter(n=>n.kind!=="system"&&(n.direct||f.includes(n.group))&&!(n.kind==="whisper"&&n.member&&MEMBERS[n.member]&&MEMBERS[n.member].npc&&!(subs()[n.member]&&isActive(n.member))));   /* 12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
+  const all=getNotifications().filter(n=>n.kind!=="system"&&(n.direct||f.includes(n.group))&&!(n.kind==="whisper"&&n.member&&!(()=>{ const r=subs()[n.member]; return !!r&&inPeriod(r,n.ts||0); })()));   /* 12/11 TIE 通知：只顯示「TIE 券有效期間」收到的（過期後、沒買的都不顯示；真人、虛擬歌手一樣）。12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
   const list=ui.notifFilter==="all"?all:all.filter(n=>n.group===ui.notifFilter);
   const groups=f.map(groupOf).filter(Boolean);
   const card=n=>{const [lab,col]=NK[n.kind]||["NEWS","#D1D5DB"];
