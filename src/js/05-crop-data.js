@@ -117,9 +117,9 @@ function pollEdHtml(){ const d=ui.pollDraft;
 function openPollEd(){ const c=ui.composePoll; ui.pollDraft=c?{q:c.q,opts:c.opts.map(o=>({...o})),dur:c.dur||"24h",end:c.endIn||null}:{q:"",opts:[{t:""},{t:""}],dur:"24h",end:null}; setLayer(pollEdHtml(),"poll"); }
 function pollCard(p){ const P=p.poll, V=S.get(K.pollVotes,{}), my=V[p.id], ended=Date.now()>=P.end, role=session()&&session().role, show=my!=null||ended||role!=="fan";
   const an=!(ui.pvSeen=ui.pvSeen||{})[p.id+":"+my]; if(show) ui.pvSeen[p.id+":"+my]=1; const cnt=P.opts.map((o,i)=>Math.max((P.base&&P.base[i])||0,my===i?1:0)), tot=cnt.reduce((a,b)=>a+b,0), mx=Math.max(...cnt);
-  return `<div class="pv"><b class="pv-q">${esc(P.q)}</b>${P.opts.map((o,i)=>{ const pc=tot?Math.round(cnt[i]*100/tot):0, im=o.img?`<img src="${o.img}" alt="">`:"";
-    return show?`<div class="pv-o r ${my===i?"me":""} ${mx>0&&cnt[i]===mx?"top":""}"><i class="${an?"an":""}" style="width:${pc}%"></i>${im}<span>${esc(o.t)}</span><em>${pc}%</em></div>`
-      :`<button class="pv-o" data-a="pollVote" data-id="${p.id}" data-i="${i}">${im}<span>${esc(o.t)}</span></button>`; }).join("")}
+  return `<div class="pv">${trPlain("pq|"+p.id,P.q,"pv-q","b")}${P.opts.map((o,i)=>{ const pc=tot?Math.round(cnt[i]*100/tot):0, im=o.img?`<img src="${o.img}" alt="">`:"";
+    return show?`<div class="pv-o r ${my===i?"me":""} ${mx>0&&cnt[i]===mx?"top":""}"><i class="${an?"an":""}" style="width:${pc}%"></i>${im}${trPlain("po|"+p.id+"|"+i,o.t,"","span")}<em>${pc}%</em></div>`
+      :`<button class="pv-o" data-a="pollVote" data-id="${p.id}" data-i="${i}">${im}${trPlain("po|"+p.id+"|"+i,o.t,"","span")}</button>`; }).join("")}
     <small class="pv-m">${tot?fmt(tot)+" 人參與":"還沒有人投票"}・${pollLeft(P.end)}</small></div>`; }
 /* ===== TIE（藝人私訊） ===== */
 const getWhispers=()=>S.get(K.whispers,[]).sort((a,b)=>a.ts-b.ts);
