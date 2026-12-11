@@ -628,3 +628,4 @@ html[data-theme="dark"] .t-rh,html[data-theme="dark"] .t-foot{background:#323137
 /* 12/11 收成愛心時那一欄只是藏起來（位置留著），標題列高度不變，訊息不會跟著跳 */
 .t-again.hid{visibility:hidden;pointer-events:none}
 .t-expired-in .t-inp.off{opacity:1}
+.t-again{cursor:default;-webkit-user-select:none;user-select:none}

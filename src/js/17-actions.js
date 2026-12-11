@@ -731,12 +731,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "tLeave": openLeaveRoom(t.dataset.m); break;
     case "tLeaveOk": { const m0=t.dataset.m, L=tieLeft(); L[m0]=tiePeriod(m0); S.set(K.tieLeft,L); layer.innerHTML=""; go("fan",null,"whisper"); toast("已離開聊天室"); break; }
     case "tExpired": tieTip("訂閱 ARTIST 後可以給 ARTIST 發送訊息"); break;
-    case "tieCol": { const m=t.dataset.m, C=ui.tieCol=ui.tieCol||{}; C[m]=!C[m];   /* 12/11 原地換，不重畫；那一欄只藏起來不拿掉，標題列高度不變 */
-      const ag=document.querySelector(".t-again"), fl=document.querySelector(".t-hfl");
-      if(ag) ag.classList.toggle("hid",!!C[m]);
-      if(C[m]){ if(!fl) (document.querySelector(".app")||document.body).insertAdjacentHTML("beforeend",`<button class="t-hfl" data-a="tieCol" data-m="${m}" aria-label="展開">${tieHeartBr()}</button>`); }
-      else if(fl) fl.remove();
-      break; }
+    
     case "cdxTap": t.classList.toggle("out"); break;
     case "muReveal": muRevealOpen(t.dataset.v,t.dataset.w); break;
     case "muRevealX": document.querySelectorAll(".mrv").forEach(x=>x.remove()); break;
