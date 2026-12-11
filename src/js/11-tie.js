@@ -45,9 +45,9 @@ function viewTieList(){
   const fav=rooms.filter(r=>r.st.fav), rest=rooms.filter(r=>!r.st.fav);
   const card=r=>{const m=MEMBERS[r.id];return `<button class="t-room ${r.active?"":"off"}" data-a="openChat" data-m="${r.id}">
       ${tieAv(m,"lg")}
-      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.last?ago(r.last.ts):""}</span></div>
-        <p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
-      ${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
+      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.active&&r.last?ago(r.last.ts):""}</span></div>
+        ${r.active?"":"<!--"}<p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p>${r.active?"":"-->"}</div>
+      ${r.active&&r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
     </button>`};
   const nlN=typeof npcTieCount==="function"?npcTieCount():0, all=fanRooms().length+nlN, nlH=typeof npcTieRows==="function"?npcTieRows(q):"";
   return `<div class="t-glow" aria-hidden="true"></div><header class="t-lh sh-head">${srchOn("tie")?srchBar("搜尋聊天室或藝人名稱..."):`
@@ -68,7 +68,7 @@ function viewTieRoom(member){
   const m=MEMBERS[member], st=tieSet(member), readTs=artistReadTs(member);
   const tr=new Set(S.get(K.tieTr,[]));
   const q=srchQ("tieroom");
-  let msgs=fanRoom(member);
+  let msgs=isActive(member)?fanRoom(member):[];   /* 12/11 照 Bubble：TIE 券過期後聊天室是空的（以前的對話也看不到），重新買了才回來 */
   if(q){ const since=(subs()[member]||{}).since||0; msgs=msgs.filter(w=>w.ts>=since&&hit(q,w.text,w.ko)); }
   else { const rec=subs()[member], cl=(S.get(K.tieCleared,{})[member])||0; if(rec){ const d=subDays(member);
     MILESTONES.filter(x=>x<=d).forEach(x=>{ const ts=rec.since+(x-1)*DAY+1; if(ts>cl&&ts<=Date.now()) msgs.push({anniv:x,ts,id:"an"+x}); }); msgs.sort((a,b)=>a.ts-b.ts); } }
@@ -100,11 +100,11 @@ function viewTieRoom(member){
         <div class="t-rh-r"><button class="t-ib" data-a="shOpen" data-k="tieroom" aria-label="搜尋訊息">${TI.search}</button><button class="t-ib t-dots" data-a="tDrawer" aria-label="選單"><i></i><i></i></button></div></div>`}
       ${isActive(member)?`<div class="t-sub"><span class="t-sub-n">𝑇𝐼𝐸</span>${tieHeart()}<span>+${days||1}</span></div>`:`<button class="t-sub t-again" data-a="goSubs">${tieHeartBr()}我們是不是可以再見呢？</button>`}
     </header>
-    <main class="t-msgs" style="--trc:${artColor(member)}">${q?srchLabel("tieroom"):""}${body||(q?srchEmpty("訊息"):`<p class="t-none">還沒有訊息，等等${esc(st.chatName)}吧</p>`)}<div id="chat-end"></div></main>
+    <main class="t-msgs" style="--trc:${artColor(member)}">${q?srchLabel("tieroom"):""}${body||(q?srchEmpty("訊息"):isActive(member)?`<p class="t-none">還沒有訊息，等等${esc(st.chatName)}吧</p>`:"")}${isActive(member)?"":`<button class="t-hfl" data-a="goSubs" aria-label="重新購買 TIE 券">${tieHeartBr()}</button>`}<div id="chat-end"></div></main>
     
     ${isActive(member)?(()=>{const q0=fanQuota(member).left===0;return `<form class="t-foot" id="wform"><div class="t-inp ${q0?"locked":""}" ${q0?'data-a="tQuota"':""}><textarea rows="1" class="ag" id="win" maxlength="${charLimit(member)}" autocomplete="off" ${q0?'readonly placeholder="輸入次數已用完"':'placeholder=""'} aria-label="輸入訊息">${q0?"":esc(draft)}</textarea><button type="button" class="t-smile ${ui.tieEmoji?"on":""}" data-a="tEmojiToggle" aria-label="表情符號">${TI.smile}</button></div>
       <button class="t-send ${draft.trim()?"on":""}" id="wsend" type="submit" aria-label="送出">${TI.send}</button></form>`})()
-    :`<div class="t-foot t-expired-in" data-a="tExpired"><div class="t-inp off"></div><span class="t-send">${TI.send}</span></div>`}`;
+    :`<div class="t-foot t-expired-in" data-a="tExpired" data-m="${member}"><div class="t-inp off"><span class="t-smile">${TI.smile}</span></div><span class="t-send">${TI.send}</span></div>`}`;
 }
 function openTieDrawer(member){
   const m=MEMBERS[member], st=tieSet(member);
@@ -405,3 +405,6 @@ function tvUseAsk(id){ const v=tvLive().find(x=>x.id===id); if(!v) return; const
 function tvUse(id,mid){ const L=tvAll(), v=L.find(x=>x.id===id); if(!v||v.used||!MEMBERS[mid]) return; v.used=Date.now(); v.mid=mid; S.set(K.tieVch,L); buyTie(mid,v.days,0); layer.innerHTML=""; render(); toast(`已開通 ${artName(mid,"tie")} 的 ${WHISPER_NAME}・${v.days} 天`); }
 const tvRows=()=>{ const L=tvLive().sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!L.length) return ""; return `<div class="section-h">體驗券<span class="muted">${L.length} 張</span></div><section class="card me-list">${L.map(v=>{ const d=Math.ceil((v.exp-Date.now())/864e5); return `<button class="me-row" data-a="tvAsk" data-v="${v.id}"><span class="me-ic tv-ic">🎫</span><span class="me-t"><b>${WHISPER_NAME} ${v.days} 天體驗券</b><small>${esc(v.from||"")}・沒有使用期限</small></span><em class="tv-go">使用</em></button>`; }).join("")}</section>`; };
 
+
+/* 12/11 照 Bubble：過期時點輸入列，輸入列上方跳一個深色小提示，兩秒後消失 */
+function tieTip(t){ const f=document.querySelector(".t-expired-in"); if(!f) return toast(t); let e=document.querySelector(".t-tip"); if(!e){ e=document.createElement("div"); e.className="t-tip"; document.body.appendChild(e); } e.textContent=t; const r=f.getBoundingClientRect(); e.style.bottom=(innerHeight-r.top+8)+"px"; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); clearTimeout(tieTip.t); tieTip.t=setTimeout(()=>e.classList.remove("on"),2200); }
