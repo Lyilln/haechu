@@ -748,8 +748,8 @@ function svPeerHtml(s){ const me=svTrainee(s), m=svMsNow(s); if(!me||!m||m.k!=="
 const svHid=s=>!!s&&(s.ph==="r2"||s.ph==="final"||(s.ph==="r1"&&svDaysL(s)<=3)||svX2(s));   /* 12/8 第一輪最後 3 天也保密，發表才有懸念 */   /* 照 PD101 第二季：第二輪起排名保密，只公開出道邊緣那一位；決賽前最後一週也全部保密，留到發表現場 */
 const svHidN=()=>{ const s=svSeason(); return s&&s.ph==="final"?SV_DEB:SV_KEEP.r2+1; };
 /* 12/11 照 PD101：保密期間「只公開」的那一位一公布就固定，不會跟著票數一直換。管理員打開時記下來（每一輪一次），大家都看記下來的那位 */
-function svH11Fix(){ try{ const s=svReal(); if(!s||s.demo||svRehOn()||!isAdminAcct()||!svHid(s)||!["r1","r2","final"].includes(s.ph)) return; const H=s.h11||{}; if(H[s.ph]) return; const id=svRank()[svHidN()-1]; if(!id) return; S.set(SVS,{...s,h11:{...H,[s.ph]:id}}); }catch(e){} }
-const svH11Id=s=>{ const H=(s&&s.h11)||{}; return H[s.ph]||svRank()[svHidN()-1]; };
+function svH11Fix(){ try{ const s=svReal(); if(!s||s.demo||svRehOn()||!isAdminAcct()||!svHid(s)||!["r1","r2","final"].includes(s.ph)) return; const H=s.h11||{}; if(H[s.ph]) return; const pin=({r2:"루나"})[s.ph], pt=pin&&svAll().find(t=>String(t.name||"").trim()===pin&&svAlive().has(t.id));   /* 12/11 第二輪已經公開過的是 루나：固定成她 */ const id=pt?pt.id:svRank()[svHidN()-1]; if(!id) return; S.set(SVS,{...s,h11:{...H,[s.ph]:id}}); }catch(e){} }
+const svH11Id=s=>{ const H=(s&&s.h11)||{}; if(H[s.ph]) return H[s.ph]; const pin=({r2:"루나"})[s.ph], pt=pin&&svAll().find(t=>String(t.name||"").trim()===pin); return pt?pt.id:svRank()[svHidN()-1]; };
 function svHidPyr(s,my,tr){ const all=svAll(), x=all.find(t=>t.id===svH11Id(s));
   const q=(id,i)=>`<div class="sv2-t"><span class="sv3-av"><span class="sv2-p"><i class="sv2-sil"></i></span></span><b>？</b><span>？</span></div>`;
   return `<section class="sv5-pyr"><h4>排名保密中・${s.ph==="final"?"出道發表":"第二次排名發表"}才揭曉</h4>${svPyr(Array.from({length:s.ph==="final"?SV_DEB:SV_KEEP.r2},(v,i)=>i),q)}${x?`<div class="sv5-h11"><small>只公開</small>${svTile(x,`${svHidN()}位`,null,!tr&&my[x.id]||tr&&tr.id===x.id)}<small>${s.ph==="final"?`出道是前 ${SV_DEB} 位`:`晉級是前 ${SV_KEEP.r2} 位`}</small></div>`:""}</section>`; }
