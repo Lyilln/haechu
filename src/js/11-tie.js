@@ -26,6 +26,8 @@ const artColor=mid=>{ const c=artProf(mid).color; return ART_COLORS.some(x=>x[0]
 const gTag=g=>g&&!g.solo?esc(g.name)+"・":"";
 const artBadge=mid=>`<span class="t-badge" style="background:${artColor(mid)}">ARTIST</span>`;
 const tieAv=(m,cls="")=>`<div class="t-av ${cls}" style="background:${grad(m.g)};--ac:${artColor(midOf(m))}">${mAvIn(midOf(m),"tie")}</div>`;
+/* 12/11 到期時標題下那行的「呼吸愛心」：漸層心＋外圈光暈擴散＋撲通兩下的心跳 */
+const tieHeartBr=()=>`<span class="t-hb" aria-hidden="true"><i class="t-hb-g"></i><i class="t-hb-r"></i><svg viewBox="0 0 24 24" width="17" height="17"><defs><radialGradient id="tieHB" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#F3E8FF"/><stop offset="38%" stop-color="#C084FC"/><stop offset="100%" stop-color="#7C2FE6"/></radialGradient></defs><path fill="url(#tieHB)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/><ellipse cx="8.2" cy="7.6" rx="2.2" ry="1.3" fill="rgba(255,255,255,.75)" transform="rotate(-30 8.2 7.6)"/></svg></span>`;
 const tieHeart=()=>`<span class="t-heart"><svg viewBox="0 0 24 24" width="15" height="15"><defs><radialGradient id="tieHG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#D8B4FE"/><stop offset="50%" stop-color="#8843FB"/><stop offset="100%" stop-color="#8A2BE2"/></radialGradient></defs><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="url(#tieHG)"/></svg><i></i></span>`;
 function tieBgLayer(st,cls="t-bgl"){
   if(st.bgMode==="photo"&&st.bgImage) return `<div class="${cls}" style="background:var(--bg,#16151B) center/cover no-repeat url('${st.bgImage}')"><img src="${st.bgImage}" alt="" decoding="sync"><span class="t-veil"></span></div>`;   /* 底色不用白的、照片直接當底：進聊天室不會先閃白 */
@@ -42,8 +44,8 @@ function viewTieList(){
   const fav=rooms.filter(r=>r.st.fav), rest=rooms.filter(r=>!r.st.fav);
   const card=r=>{const m=MEMBERS[r.id];return `<button class="t-room ${r.active?"":"off"}" data-a="openChat" data-m="${r.id}">
       ${tieAv(m,"lg")}
-      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}${r.active?"":`<span class="t-exp">已到期</span>`}</span><span class="t-room-t">${r.last?ago(r.last.ts):""}</span></div>
-        <p>${r.active?"":"TIE 券已到期・"}${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
+      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.last?ago(r.last.ts):""}</span></div>
+        <p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
       ${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
     </button>`};
   const nlN=typeof npcTieCount==="function"?npcTieCount():0, all=fanRooms().length+nlN, nlH=typeof npcTieRows==="function"?npcTieRows(q):"";
@@ -95,7 +97,7 @@ function viewTieRoom(member){
       ${srchOn("tieroom")?`<div class="t-rh-row sh-row">${srchBar("搜尋這個聊天室的訊息...")}</div>`:`<div class="t-rh-row"><button class="t-ib" data-a="back" aria-label="返回">${TI.back}</button>
         <h3>${esc(st.chatName)}</h3>
         <div class="t-rh-r"><button class="t-ib" data-a="shOpen" data-k="tieroom" aria-label="搜尋訊息">${TI.search}</button><button class="t-ib t-dots" data-a="tDrawer" aria-label="選單"><i></i><i></i></button></div></div>`}
-      ${isActive(member)?`<div class="t-sub"><span class="t-sub-n">𝑇𝐼𝐸</span>${tieHeart()}<span>+${days||1}</span></div>`:`<button class="t-sub t-again" data-a="goSubs">💜 我們是不是可以再見呢？</button>`}
+      ${isActive(member)?`<div class="t-sub"><span class="t-sub-n">𝑇𝐼𝐸</span>${tieHeart()}<span>+${days||1}</span></div>`:`<button class="t-sub t-again" data-a="goSubs">${tieHeartBr()}我們是不是可以再見呢？</button>`}
     </header>
     <main class="t-msgs" style="--trc:${artColor(member)}">${q?srchLabel("tieroom"):""}${body||(q?srchEmpty("訊息"):`<p class="t-none">還沒有訊息，等等${esc(st.chatName)}吧</p>`)}<div id="chat-end"></div></main>
     

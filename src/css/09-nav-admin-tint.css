@@ -602,3 +602,13 @@ html[data-theme="dark"] .t-rh,html[data-theme="dark"] .t-foot{background:#323137
 .mk-deco2{top:auto!important;bottom:-9px}
 .mk-l .mk-b{border-radius:4px 16px 16px 16px}.mk-r .mk-b{border-radius:16px 16px 4px 16px}   /* 11/17 預覽的對話框跟真的 TIE 一樣形狀 */
 .thd-top{align-items:center}.thd-price{line-height:1}.thd-price i{line-height:1;padding-top:1px;box-sizing:border-box}
+/* 12/11 呼吸愛心 */
+.t-again{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.t-hb{position:relative;display:inline-grid;place-items:center;width:22px;height:20px;flex:none}
+.t-hb svg{position:relative;z-index:2;filter:drop-shadow(0 1px 3px rgba(136,67,251,.55));-webkit-animation:tHb 2.4s ease-in-out infinite;animation:tHb 2.4s ease-in-out infinite}
+.t-hb-g{position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(192,132,252,.55),rgba(192,132,252,0) 65%);-webkit-animation:tHbG 2.4s ease-in-out infinite;animation:tHbG 2.4s ease-in-out infinite}
+.t-hb-r{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1.5px solid rgba(192,132,252,.7);opacity:0;-webkit-animation:tHbR 2.4s ease-out infinite;animation:tHbR 2.4s ease-out infinite}
+@keyframes tHb{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}22%{transform:scale(.98)}32%{transform:scale(1.1)}50%{transform:scale(1)}}
+@keyframes tHbG{0%,100%{opacity:.35;transform:scale(.85)}20%,34%{opacity:1;transform:scale(1.15)}60%{opacity:.45;transform:scale(.95)}}
+@keyframes tHbR{0%,10%{opacity:0;transform:scale(.6)}16%{opacity:.85;transform:scale(.8)}70%,100%{opacity:0;transform:scale(2.1)}}
+@media (prefers-reduced-motion:reduce){.t-hb svg,.t-hb-g,.t-hb-r{-webkit-animation:none;animation:none}}
