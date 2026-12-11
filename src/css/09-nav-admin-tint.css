@@ -622,3 +622,5 @@ html[data-theme="dark"] .t-rh,html[data-theme="dark"] .t-foot{background:#323137
 .t-expired-in .t-smile{opacity:.55}
 .t-tip{position:fixed;left:16px;z-index:9999;max-width:calc(100% - 80px);padding:8px 12px;border-radius:8px;background:rgba(30,30,34,.92);color:#fff;font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
 .t-tip.on{opacity:1;transform:none}
+/* 12/11 藝人個人頁底部「添加 TIE 好友」（過期才有，照 Bubble 的白色底欄） */
+.apf-add{position:fixed!important;left:0;right:0;bottom:0;width:100%;margin:0;z-index:5;border:0;background:#fff;color:#111;font-size:15px;font-weight:600;padding:18px 0 calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:16px 16px 0 0}

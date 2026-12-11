@@ -250,7 +250,7 @@ function openArtistProfile(mid){ const m=MEMBERS[mid], p=tieProf(mid), g=groupOf
     <div class="apf-av" style="background:${grad(m.g)}">${mAvIn(mid,"tie")}</div>
     <div class="apf-nm">${artBadge(mid)}<h2>${esc(artName(mid,"tie"))}</h2></div>
     <div class="apf-bio">${p.bio?esc(p.bio):""}</div>
-    <div class="apf-pill">${g&&g.solo?esc(g.name):gTag(g)+esc(m.name)}</div></div>`,"apf"); }
+    <div class="apf-pill">${g&&g.solo?esc(g.name):gTag(g)+esc(m.name)}</div>${(()=>{ const se=session(); return se&&se.role==="fan"&&!isActive(mid)?`<button class="apf-add" data-a="apfAdd" data-m="${mid}">添加 ${WHISPER_NAME} 好友</button>`:""; })()}</div>`,"apf"); }
 /* 禁用字詞：粉絲的 TIE、留言、直播聊天都會擋 */
 const BAN_DEF=["幹你","操你","靠北","雞掰","雞巴","婊子","賤人","去死","死全家","白痴","智障","fuck","shit","bitch","asshole"];
 const bannedList=()=>S.get(K.banned,BAN_DEF);
