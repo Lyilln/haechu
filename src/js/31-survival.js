@@ -108,7 +108,7 @@ const svAt18=t=>{ const d=new Date(t); d.setHours(18,0,0,0); return d.getTime()<
 /* 11/30 雲端的資料還沒讀到之前，選秀一律不准自己動（舊手機拿很久以前存的那一份，會以為還沒開播 → 直接重新開播、把時間改成現在、再蓋回雲端） */
 const svCloudOk=()=>{ try{ if(typeof HB_ON==="undefined"||!HB_ON) return true; if(typeof sbxOn==="function"&&sbxOn()) return true; return !!HB.pulled&&HB.ver[SVS]!=null; }catch(e){ return false; } };
 function svTick(){ if(!svCloudOk()) return; return svRealDo(svTick0); }
-function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(), t2=s&&s.ph==="r2"&&svPhT0(s); if(s&&svAdmOk()&&s.ph==="r2"&&t2&&s.end>t2+7.2*864e5){ const e=t2+SV_DUR.r2*864e5; S.set(SVS,{...s,end:e,ends:{...(s.ends||{}),r2:e}}); } }catch(e){}
+function svTick0(){ try{ svLtdTick(); }catch(e){} try{ svH11Fix(); }catch(e){} try{ svLikeClean(); }catch(e){} try{ const s0=svReal(), n0=(S.get("daisuki_sv_doneN",0)||0)+1; if(s0&&s0.ph!=="done"&&s0.no!==n0&&svAdmOk()) S.set(SVS,{...s0,no:n0}); }catch(e){} try{ svGrTick(); }catch(e){} try{ const s=svReal(), t2=s&&s.ph==="r2"&&svPhT0(s); if(s&&svAdmOk()&&s.ph==="r2"&&t2&&s.end>t2+7.2*864e5){ const e=t2+SV_DUR.r2*864e5; S.set(SVS,{...s,end:e,ends:{...(s.ends||{}),r2:e}}); } }catch(e){}
   try{ const s=svReal(), r1=s&&(s.t0s||{}).r1; if(s&&svAdmOk()&&!s.prepTo&&r1&&r1<new Date(2026,11,1).getTime()&&/^(r2|final)$/.test(s.ph)) S.set(SVS,{...s,prepTo:new Date(2027,0,26,18,0,0,0).getTime()}); }catch(e){}   /* 12/9 第一季：第二輪縮短後，出道資料截止照原本講好的 1/26，不跟著提前 */   /* 12/9 第二輪縮成一週：已經開始的這一季也跟著改 */
   try{ const s=svReal(); if(!s||!svAdmOk()||!s.end||Date.now()<s.end) return; svAdvance(false); }catch(e){} }
 /* 等級：任務交件期限一到，管理員的手機自動公布（等級評價→主題曲重新評價） */
@@ -747,13 +747,16 @@ function svPeerHtml(s){ const me=svTrainee(s), m=svMsNow(s); if(!me||!m||m.k!=="
 /* 第二輪：排名保密，只公開晉級線下一位（第 11 名） */
 const svHid=s=>!!s&&(s.ph==="r2"||s.ph==="final"||(s.ph==="r1"&&svDaysL(s)<=3)||svX2(s));   /* 12/8 第一輪最後 3 天也保密，發表才有懸念 */   /* 照 PD101 第二季：第二輪起排名保密，只公開出道邊緣那一位；決賽前最後一週也全部保密，留到發表現場 */
 const svHidN=()=>{ const s=svSeason(); return s&&s.ph==="final"?SV_DEB:SV_KEEP.r2+1; };
-function svHidPyr(s,my,tr){ const rk=svRank(), all=svAll(), x=all.find(t=>t.id===rk[svHidN()-1]);
+/* 12/11 照 PD101：保密期間「只公開」的那一位一公布就固定，不會跟著票數一直換。管理員打開時記下來（每一輪一次），大家都看記下來的那位 */
+function svH11Fix(){ try{ const s=svReal(); if(!s||s.demo||svRehOn()||!isAdminAcct()||!svHid(s)||!["r1","r2","final"].includes(s.ph)) return; const H=s.h11||{}; if(H[s.ph]) return; const id=svRank()[svHidN()-1]; if(!id) return; S.set(SVS,{...s,h11:{...H,[s.ph]:id}}); }catch(e){} }
+const svH11Id=s=>{ const H=(s&&s.h11)||{}; return H[s.ph]||svRank()[svHidN()-1]; };
+function svHidPyr(s,my,tr){ const all=svAll(), x=all.find(t=>t.id===svH11Id(s));
   const q=(id,i)=>`<div class="sv2-t"><span class="sv3-av"><span class="sv2-p"><i class="sv2-sil"></i></span></span><b>？</b><span>？</span></div>`;
   return `<section class="sv5-pyr"><h4>排名保密中・${s.ph==="final"?"出道發表":"第二次排名發表"}才揭曉</h4>${svPyr(Array.from({length:s.ph==="final"?SV_DEB:SV_KEEP.r2},(v,i)=>i),q)}${x?`<div class="sv5-h11"><small>只公開</small>${svTile(x,`${svHidN()}位`,null,!tr&&my[x.id]||tr&&tr.id===x.id)}<small>${s.ph==="final"?`出道是前 ${SV_DEB} 位`:`晉級是前 ${SV_KEEP.r2} 位`}</small></div>`:""}</section>`; }
 
 /* 點進去的頁面 */
 function svRkList(s,pick){ const sc=svScores(), rk=svRank(), all=svAll(), B=ui.svB||{}, tr=svTrainee(s), cut=s.ph==="r1"?SV_KEEP.r1:s.ph==="r2"?SV_KEEP.r2:SV_DEB, T=id=>all.find(x=>x.id===id)||{id};
-  const hid=svHid(s), h11=rk[svHidN()-1], row=(id,i)=>{ const x=T(id), c=B[id]||0; if(hid) i=id===h11?svHidN()-1:-1; return `<div class="sv2-row ${tr&&tr.id===id?"me":""}" data-a="uniGo" data-v="#/fan/core?p=survival&id=${id}"><span class="sv2-rk">${i<0?"？":i+1+"位"}</span><span class="sv2-av">${svPh(x)}</span><div class="sv2-nm"><b>${esc(x.name)}${svGrB(x,"ln")}</b><small>${esc(x.co||"個人練習生")}${i<0?"":`・${fmt(sc[id]||0)} 票`}</small></div>${tr||!pick?"":`<button class="sv2-pk ${c?"on":svLeft()<=0?"off":""}" data-a="svPick" data-v="${id}">${c?`已選 ${c}`:"PICK"}</button>`}</div>`; };
+  const hid=svHid(s), h11=svH11Id(s), row=(id,i)=>{ const x=T(id), c=B[id]||0; if(hid) i=id===h11?svHidN()-1:-1; return `<div class="sv2-row ${tr&&tr.id===id?"me":""}" data-a="uniGo" data-v="#/fan/core?p=survival&id=${id}"><span class="sv2-rk">${i<0?"？":i+1+"位"}</span><span class="sv2-av">${svPh(x)}</span><div class="sv2-nm"><b>${esc(x.name)}${svGrB(x,"ln")}</b><small>${esc(x.co||"個人練習生")}${i<0?"":`・${fmt(sc[id]||0)} 票`}</small></div>${tr||!pick?"":`<button class="sv2-pk ${c?"on":svLeft()<=0?"off":""}" data-a="svPick" data-v="${id}">${c?`已選 ${c}`:"PICK"}</button>`}</div>`; };
   return (pick&&!tr?`<p class="sv5-tip">今天還能投 <b>${svLeft()}</b> 票。按 PICK 選人，選好按下面的「送出」才算。</p>`:"")
     +(hid?`<p class="sv5-tip">${s.ph==="final"?"決賽排名保密":"第二輪排名保密"}，照名字排。只公開第 ${svHidN()} 名，${s.ph==="final"?"出道發表":"第二次排名發表"}才揭曉。</p><div class="sv3-rl">${rk.slice().sort((a,b)=>String(T(a).name).localeCompare(String(T(b).name))).map(row).join("")}</div>`:"")
     +(hid?"":`<div class="sv3-rl">${rk.slice(0,cut).map(row).join("")}</div>`
