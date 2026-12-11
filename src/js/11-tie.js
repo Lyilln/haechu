@@ -408,4 +408,4 @@ const tvRows=()=>{ const L=tvLive().sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!L.leng
 
 
 /* 12/11 照 Bubble：過期時點輸入列，輸入列上方跳一個深色小提示，兩秒後消失 */
-function tieTip(t){ const f=document.querySelector(".t-expired-in"); if(!f) return toast(t); let e=document.querySelector(".t-tip"); if(!e){ e=document.createElement("div"); e.className="t-tip"; document.body.appendChild(e); } e.textContent=t; const r=f.getBoundingClientRect(); e.style.bottom=(innerHeight-r.top+8)+"px"; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); clearTimeout(tieTip.t); tieTip.t=setTimeout(()=>e.classList.remove("on"),2200); }
+function tieTip(t){ const f=document.querySelector(".t-expired-in"); if(!f) return toast(t); let e=f.querySelector(".t-tip"); if(!e){ e=document.createElement("div"); e.className="t-tip"; f.appendChild(e); } e.textContent=t; e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); clearTimeout(tieTip.t); tieTip.t=setTimeout(()=>e.classList.remove("on"),2200); }
