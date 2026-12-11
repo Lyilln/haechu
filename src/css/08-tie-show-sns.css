@@ -523,3 +523,4 @@ html:has(.sn),html:has(.sn) body{overflow-x:hidden;overscroll-behavior-x:none}
 .sn-feed,.sn-post{max-width:100%;overflow-x:clip}
 .sn .sn-post p,.sn .sn-post b,.sn .sn-cap,.sn .sn-cm p{overflow-wrap:anywhere;word-break:break-word}   /* 很長、沒空格的文字（網址、一串表情）不會把整頁撐寬 */
 .sn img,.sn video{max-width:100%}
+body:has(.cele) #confetti{z-index:96}

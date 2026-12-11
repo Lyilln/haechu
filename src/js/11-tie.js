@@ -183,11 +183,12 @@ function tieCeleCheck(member){ if(layer.innerHTML||!isActive(member)) return; co
   if(seen[key]||Date.now()-per>DAY){ if(!CELE_DAYS.includes(d)) return; key=`${member}|d${d}|${rec.since}`; kind="day"; if(seen[key]) return; }
   seen[key]=Date.now(); S.set(K.tieCele,seen); showCele(member,kind,d); }
 function showCele(member,kind,d){ const m=MEMBERS[member];
-  const hearts=Array.from({length:14},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%5)*.6}s;--c:${["#F9A8D4","#C7AEFF","#93C5FD","#FDE68A","#86EFAC"][i%5]}"></i>`).join("");
+  const hearts="";   /* 12/12 撒花改用 App 裡那套真的紙花（會翻面、飄、受空氣阻力），不用 CSS 小愛心 */
   setLayer(`<div class="cele" data-a="celeClose" role="dialog" aria-label="紀念日"><div class="cele-h">${hearts}</div>
     <div class="cele-t"><span class="cele-sp a"></span><b class="cele-hp">💗 HAPPY 💗</b><em class="cele-br">${WHISPER_NAME}</em><span class="cele-an"><i>๑</i> ANNIVERSARY <i>๑</i></span></div>
     ${kind==="new"?CAKE:`<div class="cele-avs">${tieAv(m,"cele-av")}<span class="cele-me">${cmAvatar(m.group,"big")}</span></div><b class="cele-d">D+${d}</b>`}
   </div>`,"cele");
+  try{ const C=["#F9A8D4","#C7AEFF","#93C5FD","#FDE68A","#86EFAC","#FFFFFF"]; confetti(innerWidth/2,innerHeight*.6,{mode:"cannon",shape:"heart",cols:C,n:120}); setTimeout(()=>{ if(layer.querySelector(".cele")) confetti(innerWidth/2,0,{mode:"snow",shape:"heart",cols:C,n:60}); },900); }catch(e){}
   clearTimeout(ui.celeT); ui.celeT=setTimeout(()=>{ const c=layer.querySelector(".cele"); if(c) layer.innerHTML=""; },5200); }
 /* 第一次（或斷掉後重新訂閱）點輸入框：先同意規範 */
 const tieAgreed=member=>(S.get(K.tieAgree,{}))[member]===tiePeriod(member);

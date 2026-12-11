@@ -469,7 +469,7 @@ function viewNotifs(){
   const groups=f.map(groupOf).filter(Boolean);
   const card=n=>{const [lab,col]=NK[n.kind]||["NEWS","#D1D5DB"];
     const m=MEMBERS[n.member], g=groupOf(n.group||(m&&m.group)), p0=n.postId&&getPosts().find(x=>x.id===n.postId), th=p0&&!postLocked(p0)&&(p0.media||[])[0];   /* 私密／Membership 沒解鎖：通知不露照片 */
-    const vf=`<span class="nz-vf">${I.verified}</span>`, nm=m?esc(artName(n.member,n.kind==="live"?"live":n.kind==="whisper"?"tie":"feed")):"";
+    const vf=`<span class="nz-vf">${I.verified}</span>`, nm=m?esc((n.kind==="whisper"&&(()=>{ try{ return (tieSet(n.member)||{}).chatName; }catch(e){ return ""; } })())||artName(n.member,n.kind==="live"?"live":n.kind==="whisper"?"tie":"feed")):"";   /* 12/12 TIE 自己改過聊天室名字的，名字後面也要有藍勾勾 */
     let tx=esc(notifMsg(n)); if(nm) tx=tx.split(nm).join(nm+vf);
     return `<button class="nz-card nz2 ${n.self?"self":""}" ${nfAttrs(n)}>
       <span class="nz-av" style="background:${m?grad(m.g):"var(--s3)"}">${m?mAvIn(n.member):`<b>H</b>`}</span>
