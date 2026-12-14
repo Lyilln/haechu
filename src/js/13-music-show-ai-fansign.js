@@ -287,14 +287,14 @@ const fsEntries=(ev,mid)=>ev.type==="solo"?((ev.entries||{})[mid]||{}):(ev.entri
 function fsNotify(text,gid){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now()+Math.random().toString(36).slice(2,5),kind:"core",direct:true,group:gid,text,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
 function fsCreate({gid,type,title,startTs,quota,specials,toSign,loc}){
   const members=fsMembersOf(gid), ev={id:"fs"+Date.now(),group:gid,type,toSign:!!toSign,title,startTs,closeTs:startTs-5*864e5,quota,specials,members,entries:type==="solo"?Object.fromEntries(members.map(m=>[m,{}])):{},names:{},notes:{},
-    status:"open",slots:[],wait:{},cur:-1,mi:0,curStart:0,chats:{},signed:{},seen:{}};
+    status:"open",slots:[],wait:{},cur:-1,mi:0,curStart:0,chats:{},signed:{},seen:{}}; ev.specials=Math.min(ev.specials||0,ev.quota||0);
   fsSave(ev); fsNotify(`✍️ ${fsName(ev)} ${fsTypeName(ev)}開放報名：${title}`,gid); gnAuto(gid,`✍️ ${fsName(ev)} ${fsTypeName(ev)}開放報名：${title}`,"","fs:"+ev.id); return ev;
 }
 function fsPick(pool){ const tot=pool.reduce((a,x)=>a+x.n,0); let r=Math.random()*tot; for(let i=0;i<pool.length;i++){ r-=pool[i].n; if(r<=0) return pool.splice(i,1)[0]; } return pool.pop(); }
 function fsLottery(ev,ent,mid){   // 一個名單：特別粉絲 → 其他中籤 → 候補
   const pool=Object.entries(ent).filter(([,n])=>n>0).map(([fk,n])=>({fk,n}));
   const who=fk=>({fk,mid,name:fk===FS_ME?fsMyName(ev.group):(ev.names[fk]||"粉絲"),note:fk===FS_ME?((ev.myNote||{})[mid||"all"]||""):(ev.notes[fk]||"")});
-  const sp=[]; for(let i=0;i<ev.specials&&pool.length;i++) sp.push({...who(fsPick(pool).fk),special:true});
+  const sp=[]; for(let i=0;i<Math.min(ev.specials||0,ev.quota||0)&&pool.length;i++)   /* 12/15 特別粉絲也算在總名額裡，不能抽超過 */ sp.push({...who(fsPick(pool).fk),special:true});
   const rest=[]; { const pi=(ev.pri||{})[mid||"all"]?pool.findIndex(x=>x.fk===FS_ME):-1; if(pi>=0&&!sp.some(x=>x.fk===FS_ME)) rest.push(who(pool.splice(pi,1)[0].fk)); }   /* 12/8 簽售優先籤：一定中 */ while(pool.length&&sp.length+rest.length<ev.quota) rest.push(who(fsPick(pool).fk));
   const wait=[]; while(pool.length) wait.push(who(fsPick(pool).fk));
   return {win:[...sp,...rest],wait};
@@ -317,8 +317,7 @@ function fsJoin(id,mid){ const ev=fsGet(id); if(!ev||ev.status!=="open") return 
 function fsBuy(id,mid){
   const ev=fsGet(id); if(!ev||ev.status!=="open") return false; const it=MERCH.find(x=>x.k==="album"), g=groupOf(ev.group), ent=ev.type==="solo"?ev.entries[mid]:ev.entries; if(!ent) return false;
   if(points()<it.pts){ toast("積分不夠，先補充積分吧"); return false; }
-  S.set(K.points,points()-it.pts); recordSale("merch",{gid:g.id,pts:it.pts,label:`${g.name}・${it.name}（${ev.title} 應募${mid?"・"+MEMBERS[mid].name:""}）`});
-  const o=S.get(K.owned,{}); o[g.id]={...(o[g.id]||{}),album:Date.now()}; S.set(K.owned,o);
+  S.set(K.points,points()-it.pts); recordSale("merch",{gid:g.id,pts:it.pts,label:`${g.name}・簽售抽籤機會（${ev.title}${mid?"・"+MEMBERS[mid].name:""}）`});   /* 12/15 這團沒上架專輯時只賣抽籤機會：不再塞一張「最新專輯」進周邊 */
   ent[FS_ME]=(ent[FS_ME]||0)+1; fsSave(ev); return true;
 }
 function fsStart(id){ const ev=fsGet(id); if(!ev||!ev.slots.length) return; ev.status="live"; ev.cur=0; ev.mi=0; ev.step=0; ev.curStart=Date.now(); fsSave(ev);
@@ -435,7 +434,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
       else { const my=ev.entries[FS_ME]||0, ppl=Object.keys(ev.entries).length;
         body=`<div class="fs-st"><span>報名中・${fsWhen(ev.closeTs)} 截止抽籤</span><span>${ppl} 人報名／抽 ${ev.quota} 名</span></div>
         <p class="fs-tip">${my?`已報名・目前 <b>${my}</b> 次機會`:"抽中後全體成員會輪流跟你通話。免費報名＝1 次機會，買專輯每張再多 1 次"}</p>
-        ${my?`<button class="btn btn-soft btn-block" data-a="fsBuy" data-v="${ev.id}">💿 買專輯多 1 次機會・${fmt(((a=>a&&a.vers[0])(fsShopAlb(ev.group))||MERCH.find(x=>x.k==="album")).pts)} 積分</button>`:`<button class="btn btn-main btn-block" data-a="fsJoin" data-v="${ev.id}">免費報名</button>`}`; } }
+        ${my?`<button class="btn btn-soft btn-block" data-a="fsBuy" data-v="${ev.id}">${fsShopAlb(ev.group)?"💿 買專輯多 1 次機會":"多買 1 次抽籤機會"}・${fmt(((a=>a&&a.vers[0])(fsShopAlb(ev.group))||MERCH.find(x=>x.k==="album")).pts)} 積分</button>`:`<button class="btn btn-main btn-block" data-a="fsJoin" data-v="${ev.id}">免費報名</button>`}`; } }
     else if(!mine.length){ const w=Object.entries(ev.wait||{}).map(([k,l])=>({k,i:l.findIndex(x=>x.fk===FS_ME)})).find(x=>x.i>=0);
       body=`<p class="fs-tip">${w&&ev.status!=="done"?`你在${w.k!=="all"&&MEMBERS[w.k]?" "+esc(artName(w.k,"feed"))+" 的":""}候補第 ${w.i+1} 位，有人缺席就會遞補你`:ev.status==="live"?"簽售進行中":"這次沒有抽中，下次再試試 💜"}</p>`; }
     else { const nx=fsMyNext(ev);
@@ -575,7 +574,7 @@ function adminFsHtml(){
     <span class="fld-lab">簽售名稱</span><label class="field"><input id="fsTitle" placeholder="輸入文字" value="${esc(cr.title||"")}"></label>
     <label class="foc-lab">簽售開始</label><label class="field"><input id="fsStartAt" type="datetime-local" value="${cr.start||d(Date.now()+6*864e5)}"></label><p class="fs-close" id="fsCloseTxt">${(()=>{ const t=new Date(cr.start||d(Date.now()+6*864e5)).getTime(); return t?`報名截止並抽籤：<b>${fsWhen(t-5*864e5)}</b>（開始前 5 天）`:""; })()}</p>
     <label class="foc-lab">${type==="solo"?"每位成員抽幾名":"總共抽幾名"}</label><div class="chips">${[3,5,10,20].map(n=>`<button class="chip ${(cr.quota||10)===n?"on":""}" data-a="fsQuota" data-v="${n}">${n} 名</button>`).join("")}</div>
-    <label class="foc-lab">特別粉絲（先進場${type==="solo"?"・每位成員":""}）</label><div class="chips">${[0,1,3,5].map(n=>`<button class="chip ${(cr.specials??3)===n?"on":""}" data-a="fsSpecials" data-v="${n}">${n?n+" 位":"不抽"}</button>`).join("")}</div>
+    <label class="foc-lab">特別粉絲（先進場${type==="solo"?"・每位成員":""}・算在名額裡）</label><div class="chips">${[0,1,3,5].map(n=>`<button class="chip ${(cr.specials??3)===n?"on":""}" data-a="fsSpecials" data-v="${n}" ${n>(cr.quota||10)?"disabled":""}>${n?n+" 位":"不抽"}</button>`).join("")}</div>
     <button class="btn btn-main btn-block" data-a="fsCreate" ${fsActiveGroup(gsel)?"":"disabled"}>開放報名</button></section>`:""}`;
 }
 /* 手寫簽名板 */
