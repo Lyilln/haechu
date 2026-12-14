@@ -78,3 +78,4 @@ html:not([data-theme="dark"]) .bnd-ic,html:not([data-theme="dark"]) .bnd-ic smal
 .bnd-mgt{border:1px solid rgba(255,255,255,.22);background:none;color:inherit;border-radius:999px;padding:4px 10px;font-size:11px;margin-left:8px}
 html:not([data-theme="dark"]) .bnd-mgt{border-color:rgba(59,47,56,.3)}
 html:not([data-theme="dark"]) .bdc-bar .bdc-nm{color:#2a2027;opacity:.8}.bdc-bar .bdc-nm{color:#f3ead8}
+.ph-view .ph-x{position:absolute;z-index:60}

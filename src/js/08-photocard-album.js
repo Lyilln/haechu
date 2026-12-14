@@ -333,7 +333,7 @@ function spin3d(obj,host,{onTap,auto=false,rx=-6,ry=-18}={}){ let vx=0, vy=0, dr
   const apply=()=>{ obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`; const r=ry*Math.PI/180, q=rx*Math.PI/180; obj.style.setProperty("--ang",(ry*1.5+rx)+"deg"); obj.style.setProperty("--mx",(50+Math.sin(r)*45)+"%"); obj.style.setProperty("--my",(45-Math.sin(q)*45)+"%"); };
   const loop=()=>{ if(!alive||!obj.isConnected){ alive=false; return; } if(!drag){ if(Math.abs(vx)+Math.abs(vy)>.03){ vx*=.95; vy*=.95; rx+=vx; ry+=vy; apply(); idle=performance.now(); } else if(auto&&performance.now()-idle>1800){ ry+=.25; apply(); } } raf=requestAnimationFrame(loop); };
   host.style.touchAction="none";
-  host.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; try{ host.setPointerCapture(e.pointerId); }catch(_){} });
+  host.addEventListener("pointerdown",e=>{ if(e.target.closest("button")||onX(e)) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; try{ host.setPointerCapture(e.pointerId); }catch(_){} });
   host.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.mv+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; ry+=dx*.55; rx-=dy*.45; vy=dx*.55; vx=-dy*.45; idle=performance.now(); apply(); });
   const up=()=>{ if(!drag) return; const tap=drag.mv<16||(performance.now()-(drag.t0||0)<260&&drag.mv<36);   /* 12/14 手機手指點一下會抖，以前超過 8px 就不算點 */ drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
   host.addEventListener("pointerup",up); host.addEventListener("pointercancel",up);

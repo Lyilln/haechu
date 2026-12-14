@@ -5,6 +5,8 @@
    ・演唱會應援棒：重做成高級款（珍珠白握把、香檳金環、玻璃燈頭、裡面發光）
    ========================================================= */
 let _threeP=null;
+/* 12/14 叉叉被 3D 畫面蓋住時：點在叉叉的位置就當作按叉叉，不要拿出／套上卡套 */
+const onX=e=>{ const x=document.querySelector(".ph-view .ph-x"); if(!x) return false; const r=x.getBoundingClientRect(), p=10; if(e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p){ if(!e.target.closest(".ph-x")){ e.preventDefault(); e.stopPropagation(); x.click(); } return true; } return false; };
 function loadThree(){ try{ MSO.load(); }catch(e){} if(window.THREE) return Promise.resolve(window.THREE); if(_threeP) return _threeP;
   const add=(src,next)=>{ const s=document.createElement("script"); s.src=src; s.async=true; s.onload=()=>window.THREE?res(window.THREE):rej(new Error("three")); s.onerror=()=>{ s.remove(); if(next) add(next); else { _threeP=null; rej(new Error("three")); } }; document.head.appendChild(s); };
   let res,rej; _threeP=new Promise((a,b)=>{ res=a; rej=b; }); add("vendor/three-r128.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js");
@@ -227,7 +229,7 @@ const C3={
       else if(!drag){ if(Math.abs(vx)+Math.abs(vy)>.03){ vx*=.95; vy*=.95; rx+=vx; ry+=vy; idle=now; } else if(auto&&now-idle>1800) ry+=.25; }
       apply(); if(tick) tick((now-t0)/1000); st.R.render(st.sc,st.cam); raf=requestAnimationFrame(loop); };
     host.style.touchAction="none";
-    const down=e=>{ if(!alive||e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
+    const down=e=>{ if(!alive||e.target.closest("button")||onX(e)) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
     const move=e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.mv+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; ry+=dx*.55; rx-=dy*.45; vy=dx*.55; vx=-dy*.45; idle=performance.now(); };
     const up=()=>{ if(!drag) return; const tap=drag.mv<16||(performance.now()-(drag.t0||0)<260&&drag.mv<36);   /* 12/14 手機手指點一下會抖，以前超過 8px 就不算點 */ drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
     host.addEventListener("pointerdown",down); host.addEventListener("pointermove",move); host.addEventListener("pointerup",up); host.addEventListener("pointercancel",up);
