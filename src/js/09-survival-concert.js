@@ -1021,7 +1021,7 @@ function mfDmIn(d){ const m=MEMBERS[d.id], g=groupOf(m.group); return `
       <div class="mf-dm-top"><span class="av mf-av" style="background:${grad(m.g)}">${mAvIn(d.id,"tie")}</span><div class="mf-dm-i"><b>${esc(m.name)} ${I.verified}</b><small>${g&&!g.solo?esc(g.name)+" · ":""}${ago(d.ts)}</small>
       <button class="mf-lock" data-a="tieIntro" data-m="${d.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>立即查看是什麼內容吧！</button></div></div>`; }
 setInterval(()=>{ try{ const el=document.getElementById("mfDm"); if(!el||document.hidden) return; const dms=feedDMs(); if(dms.length<2) return; const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
-  ui.dmIdx=(ui.dmIdx||0)+1; el.classList.add("sw"); setTimeout(()=>{ if(!el.isConnected) return; el.innerHTML=mfDmIn(dms[ui.dmIdx%dms.length]); el.classList.remove("sw"); },260); }catch(e){} },5000);
+  ui.dmIdx=(ui.dmIdx||0)+1; el.classList.add("mf-swp"); setTimeout(()=>{ if(!el.isConnected) return; el.innerHTML=mfDmIn(dms[ui.dmIdx%dms.length]); el.querySelector(".mf-dm-top").classList.add("mf-in"); void el.offsetWidth; el.classList.remove("mf-swp"); requestAnimationFrame(()=>{ const t=el.querySelector(".mf-dm-top"); if(t) t.classList.remove("mf-in"); }); },260); }catch(e){} },5000);
 function myFeedTop(){
   const dms=feedDMs(), f=followed(), ns=getGNotices().filter(n=>f.includes(n.group)&&!n.mv).slice(0,6); let h="";   /* MV 公開的自動公告不放這裡：下面「公司官方公告」已經有 MV */
   if(dms.length){ const d=dms[(ui.dmIdx||0)%dms.length];
