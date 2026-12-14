@@ -100,3 +100,6 @@ html[data-theme="dark"] .fm .xm-santa{-webkit-filter:saturate(.7) brightness(.62
 .ap2-hero.nocv .ap2-av{width:84px;height:84px}
 .prep-plan{margin-top:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .cf-bd{padding:16px;margin-top:12px}.ux-empty small{display:block;margin-top:6px;font-size:12.5px;opacity:.65;line-height:1.5}
+.pt-cfl{display:block;max-height:40vh;overflow:auto;margin:6px 0;text-align:left}.pt-cf{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}.pt-cf em{font-style:normal;font-weight:700}.pt-cf em.neg{color:#d23c3c}.pt-cfw{display:block;font-size:13px;opacity:.7;text-align:left}
+.fs-close{margin:6px 2px 4px;font-size:13px;color:var(--ink-2)}
+.uni-up{gap:10px}.uni-upd{flex:none;width:54px;font-size:12px;color:var(--ink-3)}.uni-upt{flex:1;min-width:0;text-align:left;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uni-upt em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(122,92,255,.12);color:var(--violet);margin-right:6px}

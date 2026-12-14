@@ -37,3 +37,14 @@ function lvWatch(){ try{ const s=session(); if(!s||!s.email||(typeof sbxOn==="fu
   feedPush({kind:"core",self:true,text:`你的等級從 ${last.code} 掉到 ${v.code}，積分再回到門檻就會升回去`},"u:"+s.email);
   Object.keys(ACCOUNTS).filter(e=>(ACCOUNTS[e]||{}).role==="admin"&&e!==s.email).forEach(e=>feedPush({kind:"core",self:true,text:`等級下降：${txt}`},"u:"+e)); }catch(e){} }
 setInterval(lvWatch,60e3); setTimeout(lvWatch,15e3);
+/* 12/14 數字滾動（照 ola 的做法：數字從舊值順順地滾到新值，不是直接跳）。
+   用法：<span data-roll="key" data-v="123">123</span>；同一個 key 換值時就滾，第一次出現不滾 */
+const ROLL={};
+const rollFmt=(v,el)=>el.dataset.sign&&v>0?"+"+fmt(v):fmt(v);
+function rollScan(){ try{ const red=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-roll]").forEach(el=>{ const k=el.dataset.roll, v=Math.round(+el.dataset.v||0); if(el._rv===v) return; const from=ROLL[k]; ROLL[k]=v; el._rv=v;
+    if(from==null||from===v||red){ el.textContent=rollFmt(v,el); return; }
+    const t0=performance.now(), D=Math.min(900,350+Math.abs(v-from)/4); el.textContent=rollFmt(from,el);
+    const step=t=>{ if(el._rv!==v) return; const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3); el.textContent=rollFmt(Math.round(from+(v-from)*e),el); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }catch(e){} }
+let _rollQ=0; new MutationObserver(()=>{ if(_rollQ) return; _rollQ=requestAnimationFrame(()=>{ _rollQ=0; rollScan(); }); }).observe(document.body,{childList:true,subtree:true});
+const rollN=(k,v,sign)=>`<span data-roll="${k}" data-v="${Math.round(v)}"${sign?' data-sign="1"':""}>${sign&&v>0?"+":""}${fmt(Math.round(v))}</span>`;

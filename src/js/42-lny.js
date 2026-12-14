@@ -145,10 +145,10 @@ function lnySpark(H){ if(H.length<2) return ""; const mn=Math.min(...H), mx=Math
 function lnyStHtml(){ const o=lnyData(), {s,val}=lnyStVal(o), F=new Set(lnyMems()), all=lnyAllMems(), q=String(ui.lnyQ||"").toLowerCase(), end=lnyEnded();
   const L=all.filter(m=>!q||String(artName(m,"feed")).toLowerCase().includes(q)||String((groupOf(MEMBERS[m].group)||{}).name||"").toLowerCase().includes(q)).sort((a,b)=>(F.has(b)?1:0)-(F.has(a)?1:0)||(s.h[b]||0)-(s.h[a]||0)||lnyPrice(b)-lnyPrice(a)).slice(0,ui.lnyN||30);
   const row=m=>{ const H=lnyHist(m), p=H[H.length-1], ch=H.length>1?Math.round((p-H[H.length-2])/H[H.length-2]*1000)/10:0, n=s.h[m]||0;
-    return `<div class="ln-sr">${lnyAv(m)}<span class="ln-sn"><b>${esc(artName(m,"feed"))}</b><small>${esc((groupOf(MEMBERS[m].group)||{}).name||"")}${n?`・持有 ${n} 股`:""}</small></span>${lnySpark(H)}<span class="ln-spx"><b>${fmt(p)}</b><small class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch}%</small></span>${end?"":`<span class="ln-sb"><button data-a="lnyBuy" data-v="${m}" ${s.cash>=p?"":"disabled"}>買</button><button data-a="lnySell" data-v="${m}" ${n?"":"disabled"}>賣</button></span>`}</div>`; };
+    return `<div class="ln-sr">${lnyAv(m)}<span class="ln-sn"><b>${esc(artName(m,"feed"))}</b><small>${esc((groupOf(MEMBERS[m].group)||{}).name||"")}${n?`・持有 ${n} 股`:""}</small></span>${lnySpark(H)}<span class="ln-spx"><b>${rollN("lnyp:"+m,p)}</b><small class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch}%</small></span>${end?"":`<span class="ln-sb"><button data-a="lnyBuy" data-v="${m}" ${s.cash>=p?"":"disabled"}>買</button><button data-a="lnySell" data-v="${m}" ${n?"":"disabled"}>賣</button></span>`}</div>`; };
   const gain=Math.round(val-LNY_CASH);
   return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・股價用最近 3 週的資料試算，正式開始會重來</p>`:""}
-    <div class="ln-wal"><small>壓歲錢總值</small><b>${fmt(Math.round(val))}</b><span class="${gain>=0?"up":"dn"}">${gain>=0?"+":""}${fmt(gain)}</span><small>現金 ${fmt(s.cash)}・2/10 結束後結算，賺的部分換成真積分</small>
+    <div class="ln-wal"><small>壓歲錢總值</small><b>${rollN("lnyval",val)}</b><span class="${gain>=0?"up":"dn"}">${gain<0?"−":""}${rollN("lnygain",Math.abs(gain),gain>=0)}</span><small>現金 ${fmt(s.cash)}・2/10 結束後結算，賺的部分換成真積分</small>
     ${end?(o.stDone?`<em class="ln-ok">已結算${o.stGot?`・換到 ${fmt(o.stGot)} 積分`:""}</em>`:`<button class="ln-big" data-a="lnySettle">結算</button>`):""}</div>
     <p class="ln-tip">每人 ${fmt(LNY_CASH)} 壓歲錢（不是積分，不能拿去 SHOP）。股價看新年期間藝人傳的 TIE、SNS 發文、打歌拿一位、粉絲在貼文的留言，越熱鬧漲越多。</p>
     <input class="ln-in" id="lnyQ" placeholder="搜尋藝人或團名" value="${esc(ui.lnyQ||"")}">
@@ -207,3 +207,5 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   else if(a==="lnySettle") lnySettle();
   else if(a==="lnyAns") lnyAns();
   else if(a==="lnyCard"){ const x=rwAll().find(z=>z.id===v); if(!x) return; setLayer(`<div class="t-modal-w ln-cv" data-a="tCloseLayer"><div class="ln-cvc"><img src="${x.img}" alt="特別小卡"><b>${esc(artName(x.mid,"feed"))}・2027 新年特別小卡</b><small>今年最好吃的一碗年糕湯</small></div></div>`,"modal"); } },true);
+/* 12/14 開簽售：改開場時間時，下面的「報名截止」日期跟著變 */
+document.addEventListener("change",e=>{ if(!e.target||e.target.id!=="fsStartAt") return; const el=document.getElementById("fsCloseTxt"), t=new Date(e.target.value).getTime(); if(el) el.innerHTML=t?`報名截止並抽籤：<b>${fsWhen(t-5*864e5)}</b>（開始前 5 天）${t-5*864e5<=Date.now()?`・<em style="color:#d23c3c;font-style:normal">已經來不及，要選 5 天以後</em>`:""}`:""; });

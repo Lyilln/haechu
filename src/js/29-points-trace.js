@@ -36,8 +36,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="ptTrUndo"){ const id=t.dataset.v, em=t.dataset.e, L=S.get(K.ptGrants,[])||[], g=L.find(x=>x.id===id); if(!g||L.some(x=>x.id==="rev_"+id)) return;
     ask(`撤銷這筆 ${g.n>=0?"+":"−"}${fmt(Math.abs(g.n||0))}？會補一筆相反的分數。`,()=>{ const L2=S.get(K.ptGrants,[])||[]; if(L2.some(x=>x.id==="rev_"+id)) return;
       L2.push({id:"rev_"+id,to:g.to,...(g.mid?{mid:g.mid}:{}),...(g.art?{art:1}:{}),n:-(g.n||0),why:`撤銷：${g.why||"打錯的分數"}`,by:myEmail(),ts:Date.now()}); S.set(K.ptGrants,L2.slice(-2000)); toast("已撤銷"); ptTraceOpen(em); },{title:"撤銷這筆",ok:"撤銷"}); return; }
-  if(a==="ptTrSet"){ const em=t.dataset.e, n=Math.round(+String((document.getElementById("pttN")||{}).value||"").replace(/[^\d]/g,"")); if(!String((document.getElementById("pttN")||{}).value||"").trim()){ toast("先填 LINE 上的分數"); return; }
-    ask(`把 ${acctUser(em)} 的積分設定為 ${fmt(n)}？`,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"t"+Math.random().toString(36).slice(2,5),to:em,n,why:"照 LINE 對帳",by:myEmail(),ts:now,set:true}); S.set(K.ptGrants,L.slice(-2000)); toast(`已設定為 ${fmt(n)}`); ptTraceOpen(em); },{title:"改成 LINE 的分數",ok:"設定"}); } },true);
+  if(a==="ptTrSet"){ const em=t.dataset.e, raw=String((document.getElementById("pttN")||{}).value||"").trim().replace(/,/g,""), n=+raw; if(!raw){ toast("先填 LINE 上的分數"); return; } if(!/^\d+$/.test(raw)){ toast("只能填整數，不能有小數點"); return; }
+    { const a0=ACCOUNTS[em]||{}, cur=ptTraceNow(em,a0.member&&MEMBERS[a0.member]?a0.member:""); var cfTxt=`把 ${acctUser(em)} 的積分從 ${cur==null?"—":fmt(cur)} 改成 ${fmt(n)}？原因：照 LINE 對帳`; }
+    ask(cfTxt,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"t"+Math.random().toString(36).slice(2,5),to:em,n,why:"照 LINE 對帳",by:myEmail(),ts:now,set:true}); S.set(K.ptGrants,L.slice(-2000)); toast(`已設定為 ${fmt(n)}`); ptTraceOpen(em); },{title:"改成 LINE 的分數",ok:"設定"}); } },true);
 /* ---------- 貼上 LINE 的全部登記，從頭照積分表重算 ----------
    跟「LINE 登記」那頁不一樣：那頁是加今天的分（會扣掉已經加過的、對 App 紀錄）；這裡是重算歷史，只照積分表算對不對
    ・每一天：登記寫的 vs 照積分表算的

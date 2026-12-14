@@ -792,9 +792,12 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsCreate": { const cr=ui.fsCreate||{}, gid=cr.gid||(GROUPS.find(g=>fsActiveGroup(g.id))||{}).id, ti=document.getElementById("fsTitle").value.trim(), st=new Date(document.getElementById("fsStartAt").value).getTime();
       if(!gid||!fsActiveGroup(gid)){ toast("這團現在不是歌曲活動期，不能開簽售"); break; } if(!ti){ toast("請輸入簽售名稱"); break; }
       if(!(st-5*864e5>Date.now())){ toast("簽售開始要在 5 天以後（開始前 5 天要截止報名抽籤）"); break; }
-      fsCreate({gid,type:cr.type||"all",title:ti,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
+      ui.fsCreate={...cr,gid,title:ti,start:document.getElementById("fsStartAt").value}; const ty=cr.type||"all", q=cr.quota||10;   /* 12/14 開放報名前一次列清楚 */
+      tieModal("確定開放報名？",`<span class="pt-cfl"><span class="pt-cf"><b>團</b><span>${esc(groupOf(gid).name)}</span></span><span class="pt-cf"><b>名稱</b><span>${esc(ti)}</span></span><span class="pt-cf"><b>模式</b><span>${ty==="solo"?"個人簽售":"全體簽售"}・${cr.toSign!==false?"To 簽":"盲簽"}</span></span><span class="pt-cf"><b>開場</b><span>${fsWhen(st)}</span></span><span class="pt-cf"><b>截止抽籤</b><span>${fsWhen(st-5*864e5)}</span></span><span class="pt-cf"><b>名額</b><span>${ty==="solo"?"每位成員 ":""}${q} 名・特別粉絲 ${cr.specials??3} 位</span></span></span><span class="pt-cfw">按下去粉絲會收到通知</span>`,`<button class="t-mbtn" data-a="tCloseLayer">再改改</button><button class="t-mbtn main" data-a="fsCreateOk">開放報名</button>`,"mrow"); break; }
+    case "fsCreateOk": { layer.innerHTML=""; const cr=ui.fsCreate||{}, st=new Date(cr.start).getTime(); if(!cr.gid||!cr.title||!(st-5*864e5>Date.now())) break;
+      fsCreate({gid:cr.gid,type:cr.type||"all",title:cr.title,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
     case "fsDraw": ask("現在就截止報名並抽籤嗎？",()=>{ const ev=fsDraw(fsGet(t.dataset.v)); lsRerender(); toast(ev.slots.length?`抽出 ${ev.slots.length} 位 🎉`:"沒有人報名"); },{ok:"抽籤",danger:false}); break;
-    case "fsStartAdm": fsStart(t.dataset.v); lsRerender(); toast("簽售開始了，藝人可以進簽售台"); break;
+    case "fsStartAdm": { const ev=fsGet(t.dataset.v); if(!ev) break; ask(`現在正式開場？\n${fsName(ev)}・${ev.title}\n抽中 ${ev.slots.length} 位・粉絲和藝人會收到開場通知`,()=>{ fsStart(t.dataset.v); lsRerender(); toast("簽售開始了，藝人可以進簽售台"); },{ok:"開場",danger:false}); break; }
     case "fsAdmSkip": ask("這位粉絲缺席了嗎？會由候補遞補到最後面。",()=>{ const sub=fsSkip(t.dataset.v); lsRerender(); toast(sub?`由候補 ${sub.name} 遞補`:"沒有候補了，直接換下一位"); },{ok:"缺席",danger:false}); break;
     case "fsAdmNext": fsNext(t.dataset.v,{wholeFan:true}); lsRerender(); break;
     case "fsAdmEnd": ask("要提早結束這場簽售嗎？還沒輪到的粉絲就簽不到了。",()=>{ const ev=fsGet(t.dataset.v); if(ev){ ev.status="done"; fsSave(ev); } lsRerender(); },{ok:"結束簽售"}); break;
@@ -1024,7 +1027,12 @@ function clickTie(a,t,e,r){ switch(a){
       L.push(id); S.set(K.boxKeep,L); toast(`已收藏到 ${WHISPER_NAME} BOX`); break; }
     case "ptTo": { const d=ui.ptD; if(!d) break; const v=t.dataset.v; d.to=d.to.includes(v)?d.to.filter(x=>x!==v):[...d.to,v]; lsRerender(); break; }
     case "ptSign": if(ui.ptD){ ui.ptD.sign=+t.dataset.v; lsRerender(); } break;
-    case "ptGo": { const d=ui.ptD; if(!d) break; const n=Math.round(+String(d.n).replace(/[^\d]/g,"")); if(!d.to.length){ toast("先選要給誰"); break; } if(!n){ toast("積分要填數字"); break; }
+    case "ptGo": { const d=ui.ptD; if(!d) break; const raw=String(d.n).trim().replace(/,/g,""); if(!d.to.length){ toast("先選要給誰"); break; }
+      if(!/^\d+$/.test(raw)||!+raw){ toast(/[.]/.test(raw)?"積分只能填整數，不能有小數點":"積分要填正整數"); break; } if(!String(d.why||"").trim()){ toast("原因要填（粉絲會看到）"); break; }
+      /* 12/14 送出前先列出「給誰｜原本 → 改後｜原因」，確認了才寫入 */
+      const n0=+raw, set0=d.sign===0, rows=d.to.map(e=>{ const a=ACCOUNTS[e]||{}, m=a.member&&MEMBERS[a.member]?a.member:"", cur=ptTraceNow(e,m), nx=cur==null?null:set0?n0:Math.max(0,cur+n0*d.sign); return `<div class="pt-cf"><b>${esc(acctUser(e))}</b><span>${cur==null?"—":fmt(cur)} → <em class="${nx!=null&&cur!=null&&nx<cur?"neg":""}">${nx==null?(set0?fmt(n0):(d.sign>0?"+":"−")+fmt(n0)):fmt(nx)}</em></span></div>`; }).join("");
+      tieModal(set0?"確定要把積分設定為這個數字？":d.sign>0?"確定要加積分？":"確定要扣積分？",`<span class="pt-cfl">${rows}</span><span class="pt-cfw">原因：${esc(d.why.trim())}</span>`,`<button class="t-mbtn" data-a="tCloseLayer">再改改</button><button class="t-mbtn main" data-a="ptGoOk">確定送出</button>`,"mrow"); break; }
+    case "ptGoOk": { layer.innerHTML=""; const d=ui.ptD; if(!d) break; const n=+String(d.n).trim().replace(/,/g,""); if(!d.to.length||!(n>0)||!Number.isInteger(n)) break;
       const set=d.sign===0, amt=set?n:n*d.sign, by=myEmail(), now=Date.now(), L=S.get(K.ptGrants,[])||[];
       d.to.forEach((e,i)=>L.push({id:"g"+now.toString(36)+i+Math.random().toString(36).slice(2,5),to:e,n:amt,why:d.why.trim(),by,ts:now,...(set?{set:true}:{})}));
       S.set(K.ptGrants,L.slice(-2000)); toast(set?`已把 ${d.to.length} 個帳號的積分設定為 ${fmt(n)}`:`已${amt>=0?"加":"扣"} ${fmt(n)} 積分給 ${d.to.length} 個帳號`); ui.ptD={to:[],n:"",why:"",q:"",sign:1}; lsRerender(); break; }

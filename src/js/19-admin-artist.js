@@ -488,13 +488,24 @@ const APITEM=p=>{const m=MEMBERS[p.member]||{name:"已刪除的藝人",g:0};retu
         <div class="adm-btns"><button class="btn btn-soft btn-sm" data-a="hide" data-id="${p.id}">${p.hidden?"恢復":"隱藏"}</button><button class="btn btn-soft btn-sm adm-del" data-a="admDel" data-id="${p.id}">刪除</button></div>
       </div>`};
 const uniContentSeg=i=>`<div class="seg2 mod-seg three" style="--i:${i}"><i class="seg2-ind"></i>${[["檢舉","reports"],["全部貼文","posts"],["公告","announce"]].map(([l,t],k)=>`<button class="${k===i?"on":""}" data-a="uniSeg" data-v="#/admin?tab=${t}">${l}</button>`).join("")}</div>`;
+/* 12/14 總覽：未來 14 天要準備的事（以前只數 Party，生日咖啡廳、演唱會、簽售都漏掉） */
+function uniUpcoming(){ const now=Date.now(), end=now+14*864e5, L=[], add=(ts,ic,t,h)=>{ if(ts>=now-36e5&&ts<=end) L.push({ts,ic,t,h}); };
+  try{ getEvents().forEach(e=>add(e.ts,"Party",`${esc(e.title||"Party")}${MEMBERS[e.member]?"・"+esc(artName(e.member,"feed")):""}`,"#/admin?tab=foc")); }catch(e){}
+  try{ getConcerts().filter(c=>!c.ended).forEach(c=>add(c.startTs,"演唱會",`${esc((groupOf(c.gid)||{}).name||"")} ${esc(c.title||"")}`,"#/admin?tab=foc")); }catch(e){}
+  try{ fsAll().filter(ev=>ev&&!ev.demo&&ev.id!=="fsshow").forEach(ev=>{ if(ev.status==="open") add(ev.closeTs,"簽售截止",`${esc(fsName(ev))}・${esc(ev.title)}・抽籤`,"#/admin?tab=foc&p=fansign"); if(ev.status!=="done") add(ev.startTs,"簽售開場",`${esc(fsName(ev))}・${esc(ev.title)}`,"#/admin?tab=foc&p=fansign"); }); }catch(e){}
+  try{ const B=getBdays(), t0=new Date(); t0.setHours(0,0,0,0); Object.keys(B).forEach(m=>{ if(!MEMBERS[m]||MEMBERS[m].official) return; const [mm,dd]=String(B[m]).split("-").map(Number); if(!mm||!dd) return; [t0.getFullYear(),t0.getFullYear()+1].forEach(y=>{ const d=new Date(y,mm-1,dd).getTime(); add(d,"生日",`${esc(artName(m,"feed"))} 生日・咖啡廳前 ${CF_DAYS} 天開店`,"#/admin?tab=foc"); }); }); }catch(e){}
+  try{ getPlans().forEach(p=>add(p.ts,"直播預告",`${MEMBERS[p.member]?esc(artName(p.member,"feed")):""}・${esc(p.title||"")}`,"")); }catch(e){}
+  try{ getCbr().filter(x=>x.status==="ok"&&x.day).forEach(x=>add(x.day,"回歸",`${esc((groupOf(x.gid)||{}).name||"")}《${esc(x.title||"")}》`,"#/admin?tab=cbreq")); }catch(e){}
+  return L.sort((a,b)=>a.ts-b.ts); }
+function uniUpHtml(){ const L=uniUpcoming(); return `<div class="section-h">接下來 14 天</div>${L.length?`<section class="card">${L.slice(0,30).map(x=>`<button class="list-btn uni-up" ${x.h?`data-a="uniGo" data-v="${x.h}"`:""}><span class="uni-upd">${mdTxt(x.ts)}</span><span class="uni-upt"><em>${x.ic}</em>${x.t}</span></button>`).join("")}</section>`:`<section class="card uni-empty">14 天內沒有排行程</section>`}`; }
 function viewUniTodo(){ const T=uniTodo(), on=getLives().filter(l=>!l.endTs), cm=S.get(K.comments,[]).filter(c=>c.ts>Date.now()-864e5).length, ev=getEvents().filter(e=>e.ts>=Date.now()).length;
   const rows=[[tryUnread(),"試玩訪客等你回覆","#/admin?tab=try"],[debutWait(),"待審核出道申請","#/admin?tab=debut"],[cbrWait(),"待審核回歸申請","#/admin?tab=cbreq"],[T.rep,"待處理檢舉","#/admin?tab=reports"],[T.th,"待審核主題","#/admin/themes"],[tieQuiet().length,"TIE 3 天沒傳訊息","tieQuiet"]].filter(x=>x[0]);
   return uniMainHead("總覽")+`<main class="page">
     <div class="section-h">要處理的事<span class="muted">${rows.length?rows.reduce((a,b)=>a+b[0],0)+" 件":""}</span></div>
     ${rows.length?`<section class="card">${rows.map(([n,l,h])=>`<button class="list-btn" ${h==="tieQuiet"?'data-a="tieQuietList"':`data-a="uniGo" data-v="${h}"`}>${l}<span class="r"><em class="t-cnt">${n}</em></span></button>`).join("")}</section>`:`<section class="card uni-empty">都處理完了 ✓</section>`}
     <div class="section-h">今天</div>
-    <div class="uni-stats"><button class="card" data-a="uniLives"><b>${on.length}</b><span>直播中</span></button><button class="card" data-a="uniGo" data-v="#/admin?tab=posts"><b>${fmt(cm)}</b><span>24 小時新留言</span></button><button class="card" data-a="uniGo" data-v="#/admin?tab=foc"><b>${ev}</b><span>即將舉辦的活動</span></button></div>
+    <div class="uni-stats"><button class="card" data-a="uniLives"><b>${on.length}</b><span>直播中</span></button><button class="card" data-a="uniGo" data-v="#/admin?tab=posts"><b>${fmt(cm)}</b><span>24 小時新留言</span></button><button class="card" data-a="uniGo" data-v="#/admin?tab=foc"><b>${uniUpcoming().length}</b><span>14 天內的行程</span></button></div>
+    ${uniUpHtml()}
   </main>`; }
 /* 藝人：從發掘到出道、回歸 */
 function viewUniArtist(){
