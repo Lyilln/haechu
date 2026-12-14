@@ -143,7 +143,7 @@ function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]
 /* 整本攤開放得下：以書脊為中心縮成一半、往右移半頁 → 左邊是翻開的封面、右邊是內頁 */
 function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; }; st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
 function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } if(ui.bdMode&&ui.bdMode!=="turn") return; const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
-  setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },300); }
+  setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },460); }
 function bndCvTg(){ ui.bcsT="cv"; ui.bcsSel=null; return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
   const el=document.querySelectorAll(".bnd-bk")[ui.bdI|0]; if(el){ el.outerHTML=bndBook(b,ui.bdI|0); const sh=document.getElementById("bdShelf"); sh&&sh.dispatchEvent(new Event("scroll")); } }
 

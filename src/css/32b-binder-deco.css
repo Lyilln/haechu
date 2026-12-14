@@ -45,3 +45,16 @@
 .bnd-bk.m-pp .bnd-band{right:9%;width:3px;background:linear-gradient(90deg,#111,#3a3a3a 50%,#111);z-index:4;box-shadow:1px 0 2px rgba(0,0,0,.35)}
 .bnd-bk.m-pp .bnd-nm{color:#6b6570;text-shadow:none;-webkit-text-fill-color:currentColor}
 .bnd-bk.m-pp .bnd-spn{background:linear-gradient(90deg,#d9d8de,#f1f0f4 50%,#d5d4da)!important}
+/* 12/14 穿模：書桌、紙邊、下一頁、這一頁原本都在同一個平面，轉動時會互相穿過 → 前後拉開一點點 */
+.bdc-orb .bnd-desk{-webkit-transform:translateZ(-4px);transform:translateZ(-4px)}
+.bdc-orb .bnd-stack{-webkit-transform:translateZ(-2.5px);transform:translateZ(-2.5px)}
+.bdc-orb .bnd-bind{-webkit-transform:translateZ(-3px);transform:translateZ(-3px)}
+.bdc-orb .bnd-pg[data-k="nx"]{-webkit-transform:translateZ(-1.2px);transform:translateZ(-1.2px)}
+.bdc-orb .bnd-f{-webkit-transform:translateZ(.4px);transform:translateZ(.4px)}
+.bdc-orb .bnd-b{-webkit-transform:rotateY(180deg) translateZ(.4px);transform:rotateY(180deg) translateZ(.4px)}
+/* 卡片從袋子上緣抽出來 */
+.bnd-c{-webkit-transition:-webkit-transform .42s cubic-bezier(.3,.7,.3,1),-webkit-filter .42s;transition:transform .42s cubic-bezier(.3,.7,.3,1),filter .42s}
+.bnd-c.pull{-webkit-transform:translateY(-78%) rotate(-2.5deg) scale(1.04)!important;transform:translateY(-78%) rotate(-2.5deg) scale(1.04)!important}
+/* 透明袋子：隔著這一頁隱約看得到下一頁 */
+.bnd-pg[data-k="cur"] .bnd-f{background:linear-gradient(90deg,rgba(221,213,201,.94),rgba(245,240,232,.86) 7%,rgba(243,238,230,.84))!important}
+.bnd-pg[data-k="cur"] .bnd-pk:not(:has(.bnd-c)){background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.55))}
