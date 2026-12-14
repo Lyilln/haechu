@@ -524,3 +524,5 @@ html:has(.sn),html:has(.sn) body{overflow-x:hidden;overscroll-behavior-x:none}
 .sn .sn-post p,.sn .sn-post b,.sn .sn-cap,.sn .sn-cm p{overflow-wrap:anywhere;word-break:break-word}   /* 很長、沒空格的文字（網址、一串表情）不會把整頁撐寬 */
 .sn img,.sn video{max-width:100%}
 body:has(.cele) #confetti{z-index:96}
+/* 12/14 藝人端 TIE：粉絲訊息泡泡最寬跟粉絲端一樣（70%），右邊的箭頭和時間另外留位置，不再被擠到螢幕邊（字級、行高、內距都沒動） */
+.t-art-c:has(.has-arw){max-width:calc(70% + 84px)}
