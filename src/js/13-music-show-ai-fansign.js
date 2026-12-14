@@ -193,7 +193,7 @@ async function tieRqShare(wid){ const w0=getWhispers().find(x=>x.id===wid), r=w0
   const list=S.get(K.whispers,[]), w=list.find(x=>x.id===wid); if(!w||!w.reply||w.reply.zh) return; w.reply={...w.reply,zh:t}; S.set(K.whispers,list); }
 async function tieOriginal(wid){
   const w0=getWhispers().find(x=>x.id===wid); if(!w0||w0.ko||!w0.text||stkOf(w0.text)) return;
-  const ko=hasHangul(w0.text);
+  const ko=hasHangul(w0.text); if(!ko) return;   /* 12/14 藝人打中文就維持中文，不再自動改寫成韓文 */
   const t=ko?await koToZh(w0.text):(()=>null)();
   let t2=null; if(!ko){ const out=await translateMany([w0.text],"ko","把這則偶像傳給粉絲的訊息，改寫成這位韓國偶像會親手打的自然韓文（語氣親切、像 Bubble 私訊）"); t2=out&&aiClean(out[0]); }
   if(ko?!t:!t2) return;

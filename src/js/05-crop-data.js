@@ -122,7 +122,9 @@ function pollCard(p){ const P=p.poll, ok="pl:"+p.id, orig=!!(ui.ptOrig&&ui.ptOri
       :`<button class="pv-o" data-a="pollVote" data-id="${p.id}" data-i="${i}">${im}${tx("po|"+p.id+"|"+i,o.t,"","span")}</button>`; }).join("")}
     <small class="pv-m">${tot?fmt(tot)+" 人參與":"還沒有人投票"}・${pollLeft(P.end)}</small>${done?`<button class="pt-orig" data-a="plOrig" data-id="${p.id}">${orig?"查看翻譯":`查看原文 (${lg})`}</button>`:""}</div>`; }
 /* ===== TIE（藝人私訊） ===== */
-const getWhispers=()=>S.get(K.whispers,[]).sort((a,b)=>a.ts-b.ts);
+/* 12/14 真人藝人打中文就顯示中文：以前自動改寫成的韓文（w.ko，不是 w.kt）不再顯示。虛擬歌手、示範訊息、藝人自己打韓文的不受影響 */
+const wNoKo=w=>w&&w.ko&&!w.kt&&!(typeof KO!=="undefined"&&KO[w.id])&&!String(w.id||"").startsWith("npcw")&&!(MEMBERS[w.member]&&MEMBERS[w.member].npc)&&typeof isZhText==="function"&&isZhText(w.text);
+const getWhispers=()=>S.get(K.whispers,[]).map(w=>wNoKo(w)?(({ko,...r})=>r)(w):w).sort((a,b)=>a.ts-b.ts);
 /* 粉絲看得到的訊息：只限「有 TIE 券的期間」，再扣掉被清除／新訂閱時收起來的舊紀錄 */
 const fanRoom=member=>{
   const c=(S.get(K.tieCleared,{})[member])||0, rec=subs()[member]; if(!rec) return [];
