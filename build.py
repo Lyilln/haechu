@@ -84,7 +84,7 @@ for _f in sorted(glob.glob(os.path.join(R, "src/lazy/*.js"))):
 js += "\nwindow.LAZY=" + _json.dumps(_lz) + ";\n"
 js_raw = js; js = mini(js, "js")
 open(os.path.join(R, "app.js"), "w", encoding="utf-8").write(js)
-# ===== 12/15 分包：App 每次更新，手機只重新下載「有改到的那幾包」，沒改的直接用手機裡存好的（以前一改就整包 1MB 多重下載）
+# ===== 12/15 分包（JS 要等全部 CSS 載完才執行：以前同步 <script> 會自動等，深色主題是從 CSS 算出來的）：App 每次更新，手機只重新下載「有改到的那幾包」，沒改的直接用手機裡存好的（以前一改就整包 1MB 多重下載）
 #   pk/j*.js、pk/c*.css 照檔名數字分組；index.html 先同時抓好全部 JS 包，再「接成一整段」執行（跟以前一支 app.js 完全一樣的效果）
 #   抓不到就退回整包的 app.js（app.js / app.css 還是照樣產生）
 _JG = [(0, 5), (6, 8), (9, 11), (12, 14), (15, 17), (18, 20), (21, 22), (23, 27), (28, 31), (32, 99)]
@@ -109,7 +109,7 @@ build = time.strftime("%Y%m%d%H%M%S", time.gmtime())
 shell = open(os.path.join(R, "src/index.html"), encoding="utf-8").read()
 _ld = '<script>(function(){try{window.__hcJ=Promise.all(' + _json.dumps(_ju) + '.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw Error(u);return r.text()})}));window.__hcJ.catch(function(){})}catch(e){}})();</script>\n'
 shell = shell.replace('<link rel="stylesheet" href="{{CSS}}" data-app>', _ld + "".join(f'<link rel="stylesheet" href="{u}" data-app>' for u in _cu))
-shell = shell.replace('<script src="{{JS}}"></script>', '<script>(function(){function fb(){var s=document.createElement("script");s.src="app.js?v=' + h(js) + '";document.body.appendChild(s)}var p=window.__hcJ;if(!p){fb();return}p.then(function(T){var s=document.createElement("script");s.textContent=T.join("\\n;\\n");document.body.appendChild(s)},fb)})();</script>')
+shell = shell.replace('<script src="{{JS}}"></script>', '<script>(function(){function fb(){var s=document.createElement("script");s.src="app.js?v=' + h(js) + '";document.body.appendChild(s)}var p=window.__hcJ;if(!p){fb();return}function css(cb){var L=[].slice.call(document.querySelectorAll("link[data-app]")),t0=Date.now();(function w(){var ok=L.every(function(l){try{return l.sheet&&l.sheet.cssRules.length>=0}catch(e){return false}});if(ok||Date.now()-t0>12000)cb();else setTimeout(w,25)})()}p.then(function(T){css(function(){var s=document.createElement("script");s.textContent=T.join("\\n;\\n");document.body.appendChild(s)})},fb)})();</script>')
 assert "{{" not in shell
 shell = shell.replace("<head>", f'<head>\n<script>window.HC_BUILD="{build}";</script>', 1)
 open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(shell)
