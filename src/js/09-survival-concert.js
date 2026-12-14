@@ -905,6 +905,10 @@ function openPwSheet(id){ setLayer(`<div class="pv-w sh" data-a="tCloseLayer"><d
 function pwTry(id){ const p=getPosts().find(x=>x.id===id), i=document.getElementById("pwIn"); if(!p||!i) return;
   if(String(i.value).trim()===String(p.pw)){ const L=S.get(K.pwOpen,[]); L.push(id); S.set(K.pwOpen,L); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("打開了！"); return; }
   const e=document.getElementById("pwErr"); if(e){ e.hidden=false; e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); clearTimeout(ui.pwT); ui.pwT=setTimeout(()=>{ e.hidden=true; },1600); } i.select(); }
+/* 12/14 貼文（像「1위」那種）當晚這位藝人有開直播 → 貼文下面放「看當晚重播」 */
+function postRpBtn(p){ try{ if(!p||!p.member||!p.ts) return ""; const d=new Date(p.ts), a0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(), a1=a0+30*3600e3;
+  const L=meetOf(l=>l.member===p.member&&l.endTs&&l.startTs>=a0&&l.startTs<a1&&!l.del&&!l.hidden).sort((x,y)=>Math.abs(x.startTs-p.ts)-Math.abs(y.startTs-p.ts)); const l=L[0]; if(!l) return "";
+  return `<button class="post-rp" data-a="openReplay" data-id="${l.id}"><span>${PLAY}</span><b>看當晚重播</b><small>${esc(l.title||"")}</small></button>`; }catch(e){ return ""; } }
 function postCard(p,{mine=false,prof=false}={}){
   const m=MEMBERS[p.member], g=groupOf(p.group), liked=likedSet().has(p.id); if(!m||!g) return "";   // 發文的藝人或團已刪除：跳過，不要讓整頁卡住
   const long=p.text.length>90 && !ui.expanded.has(p.id);
@@ -924,7 +928,7 @@ function postCard(p,{mine=false,prof=false}={}){
     ${postTextHtml(p,mine,long)}
     ${long?`<button class="more" data-a="expand" data-id="${p.id}">展開全文</button>`:""}
     ${p.media?postMediaHtml(p):p.color!=null?`<div class="pic" style="background:${grad(p.color)}">${I.heart}</div>`:""}
-    ${p.poll?pollCard(p):""}
+    ${p.poll?pollCard(p):""}${postRpBtn(p)}
     ${hide?`<button class="spoil-btn" data-a="spoil" data-id="${p.id}">這是劇透內容・點一下查看</button>`:""}</div>`; })()}
     <div class="post-foot">
       <button class="act ${liked?"liked":""}" data-a="like" data-id="${p.id}" aria-pressed="${liked}" aria-label="按讚">${I.heart}<span>${fmt(likeN(p))}</span></button>

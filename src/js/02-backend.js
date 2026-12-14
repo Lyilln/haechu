@@ -80,7 +80,11 @@ try{ if(!HB_ON){ Object.assign(REAL,JSON.parse(localStorage.getItem("daisuki_rea
 /* 出道預告中（核准時已經建好團、綁好帳號）：出道日還沒到就先藏起來，時間到每支手機自己顯示，不用等任何人 */
 /* 出道的那一刻＝出道日＋申請時選的發布時間（沒選就晚上 6 點） */
 const relTime=(day,pr)=>{ const m=/^(\d{1,2}):(\d{2})$/.exec((pr||{}).time||"")||[0,18,0]; return day+((+m[1])*60+(+m[2]))*60e3; };
-const debutHidden=()=>{ const now=Date.now(), H=new Set(); try{ (S.get(K.debut,[])||[]).forEach(x=>{ if(x&&x.status==="pre"&&x.gid&&relTime(x.day,x.pr)>now) H.add(x.gid); }); }catch(e){} return H; };
+/* 12/14 測試用藝人（ChatGPT BOT 的帳號 mochicotton）：團上有 tst＝[帳號]，只有 HUSSEY 和那個帳號本人的手機看得到，其他人整團不存在 */
+let TST_ME="";
+const tstMe=()=>{ try{ const s=(typeof ssMem!=="undefined"&&ssMem)||null; return String(TST_ME||(s&&s.email)||S.get(K.lastEmail,"")||"").toLowerCase(); }catch(e){ return String(TST_ME||"").toLowerCase(); } };
+const tstSee=g=>{ const e=tstMe(); if(!e) return false; if(e==="husay") return true; const a=ACCOUNTS[e]||{}; if(String(a.name||"").toUpperCase()==="HUSSEY") return true; return (g.tst||[]).map(x=>String(x).toLowerCase()).includes(e); };
+const debutHidden=()=>{ const now=Date.now(), H=new Set(); try{ (S.get(K.debut,[])||[]).forEach(x=>{ if(x&&x.status==="pre"&&x.gid&&relTime(x.day,x.pr)>now) H.add(x.gid); }); }catch(e){} try{ ((S.get(K.roster,{})||{}).groups||[]).forEach(g=>{ if(g&&g.tst&&!tstSee(g)) H.add(g.id); }); }catch(e){} return H; };
 let _dhT=0;
 function acctGate(){ try{ Object.values(ACCOUNTS).forEach(a=>{ if(!a) return; if(a.member&&!MEMBERS[a.member]&&a._hidOk!==a.member){ const r=S.get(K.roster,{})||{}; if(r.members&&r.members[a.member]){ a._hid=a.member; delete a.member; if(a.role==="artist") a.role="fan"; } }
     else if(a._hid&&MEMBERS[a._hid]){ a.member=a._hid; delete a._hid; if(a.role==="fan") a.role="artist"; } }); }catch(e){} }

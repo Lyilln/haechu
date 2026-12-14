@@ -25,7 +25,7 @@ function login(email,pw){
   const key=acctKey(email), a=key&&ACCOUNTS[key];
   if(!a||(a.pw!=null&&String(a.pw).toLowerCase()!==String(pw||"").trim().toLowerCase())){ ui.loginErr="帳號或密碼不正確"; return render(); }
   loginAs(key); }
-function loginAs(email){ const a=ACCOUNTS[email]; if(!a) return;
+function loginAs(email){ try{ TST_ME=String(email||"").toLowerCase(); applyRoster(); TST_ME=""; }catch(e){ TST_ME=""; }   /* 測試藝人帳號登入前先讓它看得到自己的團 */ const a=ACCOUNTS[email]; if(!a) return;
   { const sp=suspendOf(email.trim()); if(sp){ ui.loginErr=`這個帳號因為外流 TIE 內容，${suspendText(sp)}`; return render(); } }
   ui.loginErr="";
   if(a.role==="admin"){ SS.set({role:"fan",email:email.trim().toLowerCase(),member:null,home:a.member||"",admin:true,uni:true}); S.set(K.lastEmail,email.trim().toLowerCase()); ME.name=a.name||"管理員"; applyNick();

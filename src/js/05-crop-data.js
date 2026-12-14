@@ -234,7 +234,7 @@ function artLvLine(mid){ try{ const v=artLevel(mid); return `<div class="me-lv">
 function buyTie(mid,days,pts){
   if(points()<pts) return {type:"nopts"};
   S.set(K.points,points()-pts); if(pts) recordSale("tie",{mid,pts,label:`${WHISPER_NAME} 券・${MEMBERS[mid].name}（${days} 天）`});
-  logSelf("whisper",mid,`你買了 ${WHISPER_NAME} 券・${artName(mid,"tie")}（${days} 天）`);
+  logSelf("whisper",mid,pts?`你買了 ${WHISPER_NAME} 券・${artName(mid,"tie")}（${days} 天）`:`${WHISPER_NAME} 體驗券已啟用・${artName(mid,"tie")}（${days} 天）`);   /* 12/14 免費券不說「你買了」 */
   const all=subs(), rec=all[mid], now=Date.now();
   if(rec&&now<=rec.expires+GRACE){            // 連續訂閱（含還沒到期就先續）
     if(!pts&&tieFree(mid)){ rec.expires=tieFreeAdd(Math.max(rec.expires,now),days*DAY); rec.half=1; } else rec.expires=Math.max(rec.expires,now)+days*DAY; S.set(K.tieSubs,all); return {type:"renew",days:subDays(mid)};
