@@ -39,6 +39,8 @@ const BDC_LIB=[
   ...[["heart","#ff5c8a"],["star","#ffcf3a"],["flower","#ff9ec0"],["cherry","#e2203a"],["bow","#ff8fb5"],["cloud","#bfe2ff"],["straw","#ff4b5c"],["moon","#ffe28a"],["sparkle","#b99cff"],["smile","#ff7ab6"]].map(([k,c])=>["st_"+k,"sticker",14,()=>bdcSt(BDC_IC[k],c)]),
   ["dy0","sticker",22,()=>bdcDoily("#d6283c")],["dy1","sticker",22,()=>bdcDoily("#ffffff")],
   ["fb0","fabric",30,()=>bdcFabric("#e94b5a","#5b8fe0",0)],["fb1","fabric",30,()=>bdcFabric("#ff9cc0","#ff9cc0",1)],["fb2","fabric",30,()=>bdcFabric("#6cbf7a","#6cbf7a",2)],["fb3","fabric",30,()=>bdcFabric("#8f7ae6","#e0c35a",3)]];
+const BDC_NM={tp0:"粉紅圓點膠帶",tp1:"薄荷斜紋膠帶",tp2:"天藍格紋膠帶",tp3:"檸檬方格膠帶",tp4:"薰衣草字母膠帶",tp5:"蜜桃圓點膠帶",tp6:"湖水斜紋膠帶",tp7:"白底紅格膠帶",tk0:"粉紅車票",tk1:"演唱會票根",tk2:"電影票",tk3:"簽售入場券",rc0:"購物收據",sp0:"愛心郵票",sp1:"星星郵票",sp2:"小花郵票",sp3:"月亮郵票",sp4:"櫻桃郵票",lb0:"白色吊牌",lb1:"粉紅 LOVE 吊牌",lb2:"NO.1 吊牌",nt0:"橫線便條",nt1:"方格便條",nt2:"黃色便利貼",nt3:"粉紅便利貼",pl0:"拍立得",st_heart:"愛心貼紙",st_star:"星星貼紙",st_flower:"小花貼紙",st_cherry:"櫻桃貼紙",st_bow:"蝴蝶結貼紙",st_cloud:"雲朵貼紙",st_straw:"草莓貼紙",st_moon:"月亮貼紙",st_sparkle:"閃光貼紙",st_smile:"笑臉愛心貼紙",dy0:"紅色蕾絲愛心",dy1:"白色蕾絲愛心",fb0:"紅藍格紋布",fb1:"粉紅格紋布",fb2:"綠色格紋布",fb3:"紫黃格紋布"};
+const bdcName=t=>/^pc:/.test(t)?"小卡":/^ph:/.test(t)?"照片":BDC_NM[t]||"素材";
 const BDC_CAT=[["all","全部"],["photo","照片・小卡"],["tape","紙膠帶"],["ticket","票根・收據"],["stamp","郵票"],["label","標籤"],["note","便條"],["sticker","貼紙"],["fabric","布料"]];
 const _bdcSvgC={}; const bdcSvg=t=>{ const x=BDC_LIB.find(z=>z[0]===t); if(!x) return ""; return _bdcSvgC[t]||(_bdcSvgC[t]=x[3]()); };
 const bdcW=t=>{ if(/^ph:|^pc:/.test(t)) return 26; const x=BDC_LIB.find(z=>z[0]===t); return x?x[2]:20; };
@@ -59,12 +61,12 @@ function bdcTray(){ const c=ui.bdcCat||"all", own=getCards()||{};
   let items=[];
   if(c==="photo"||c==="all"){ const P=bdcPhGet(); items.push(`<label class="bdc-ti up" aria-label="上傳照片">＋<small>照片</small><input type="file" accept="image/*" id="bdcUp" hidden></label>`); Object.keys(P).reverse().forEach(id=>items.push(`<button class="bdc-ti" data-a="bdcAdd" data-v="ph:${id}"><img src="${P[id]}" alt=""></button>`));
     Object.keys(own).filter(k=>own[k]&&k.indexOf("it|")===0).slice(0,c==="photo"?60:12).forEach(cid=>items.push(`<button class="bdc-ti pc" data-a="bdcAdd" data-v="pc:${esc(cid)}">${itemFace(cid)}</button>`)); }
-  BDC_LIB.filter(x=>c==="all"||x[1]===c).forEach(x=>items.push(`<button class="bdc-ti" data-a="bdcAdd" data-v="${x[0]}">${bdcSvg(x[0])}</button>`));
+  BDC_LIB.filter(x=>c==="all"||x[1]===c).forEach(x=>items.push(`<button class="bdc-ti" data-a="bdcAdd" data-v="${x[0]}" aria-label="${bdcName(x[0])}" title="${bdcName(x[0])}">${bdcSvg(x[0])}</button>`));
   return `<nav class="bdc-cats">${BDC_CAT.map(([k,n])=>`<button class="${c===k?"on":""}" data-a="bdcCat" data-v="${k}">${n}</button>`).join("")}</nav><div class="bdc-tray">${items.join("")}</div>`; }
 function bdcBar(){ let bar=document.getElementById("bdcBar"); const on=(ui.bdMode==="stick")&&ui.bdcSel&&ui.bdcSelK; const bd=document.getElementById("bd"); if(!bd) return;
   if(!on){ if(bar) bar.remove(); return; }
   if(!bar){ bar=document.createElement("div"); bar.id="bdcBar"; bar.className="bdc-bar"; const st=document.getElementById("bndStage"); if(st) st.parentNode.insertBefore(bar,st); else bd.appendChild(bar); }
-  bar.innerHTML=[["r","-15","↺ 轉"],["r","15","轉 ↻"],["s","-1","縮小"],["s","1","放大"],["z","1","往前"],["z","-1","往後"],["del","","移除"]].map(([a,v,n])=>`<button data-a="bdcEd" data-k="${a}" data-v="${v}">${n}</button>`).join(""); }
+  const cur=bdcGet(ui.bdcSelK).find(x=>x.id===ui.bdcSel); bar.innerHTML=`<span class="bdc-nm">${cur?bdcName(cur.t):""}</span>`+[["r","-15","↺ 轉"],["r","15","轉 ↻"],["s","-1","縮小"],["s","1","放大"],["z","1","往前"],["z","-1","往後"],["del","","移除"]].map(([a,v,n])=>`<button data-a="bdcEd" data-k="${a}" data-v="${v}">${n}</button>`).join(""); }
 function bdcDockRe(){ const d=document.getElementById("bdcDock"); if(d){ const sx=(d.querySelector(".bdc-tray")||{}).scrollLeft||0, cx=(d.querySelector(".bdc-cats")||{}).scrollLeft||0; d.outerHTML=bdcDock(); const d2=document.getElementById("bdcDock"); if(d2){ const t=d2.querySelector(".bdc-tray"), c=d2.querySelector(".bdc-cats"); if(t) t.scrollLeft=sx; if(c) c.scrollLeft=cx; } } const bd=document.getElementById("bd"); if(bd) bd.classList.toggle("bdc-stick",ui.bdMode==="stick"); const tp=document.querySelector(".bnd-o .bnd-tip"); if(tp) tp.textContent=ui.bdMode==="stick"?"點素材貼到右頁・拖動貼紙移位置・可以拖到頁面外面":ui.bdMode==="orbit"?"拖動轉書・＋－放大縮小・正面回到原來的角度":"左右拖動翻頁・點卡片拿出來看"; bdcBar(); }
 /* 加到現在看的右頁（正中間附近，稍微隨機歪一點） */
 function bdcAdd(t){ const st=document.getElementById("bndStage"), cur=st&&st.querySelector('[data-k="cur"] .bnd-f .bdc-l'); if(!cur){ toast("這一頁不能貼"); return; } const k=cur.dataset.dk, L=bdcGet(k);

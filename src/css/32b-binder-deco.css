@@ -58,3 +58,23 @@
 /* 透明袋子：隔著這一頁隱約看得到下一頁 */
 .bnd-pg[data-k="cur"] .bnd-f{background:linear-gradient(90deg,rgba(221,213,201,.94),rgba(245,240,232,.86) 7%,rgba(243,238,230,.84))!important}
 .bnd-pg[data-k="cur"] .bnd-pk:not(:has(.bnd-c)){background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.55))}
+.bnd-c.gone{visibility:hidden}
+/* 大圖右上角的叉叉不要底 */
+.ph-view.s3view .ph-x{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 淺色主題：卡冊外面的字、按鈕看得清楚（卡冊本身的材質不動） */
+html:not([data-theme="dark"]) .bnd-o .bnd-top,html:not([data-theme="dark"]) .bnd-o .bnd-cap,html:not([data-theme="dark"]) .bnd-o .bnd-tip,html:not([data-theme="dark"]) .bnd-s .bnd-meta{color:#3b2f38!important}
+html:not([data-theme="dark"]) .bnd-o .bnd-x{color:#3b2f38!important;border-color:rgba(59,47,56,.35)!important;background:rgba(255,255,255,.6)!important}
+html:not([data-theme="dark"]) .bnd-o .bnd-tabs button{color:#5a4b55;border-color:rgba(59,47,56,.25)}
+html:not([data-theme="dark"]) .bnd-o .bnd-tabs button.on{color:#7a5520;border-color:#c99a4a;background:rgba(201,154,74,.14)}
+html:not([data-theme="dark"]) .bdc-modes button,html:not([data-theme="dark"]) .bdc-cats button{color:rgba(59,47,56,.55)}
+html:not([data-theme="dark"]) .bdc-modes button.on,html:not([data-theme="dark"]) .bdc-cats button.on{color:#2a2027;border-color:#2a2027}
+html:not([data-theme="dark"]) .bdc-ti{background:rgba(59,47,56,.07)}
+html:not([data-theme="dark"]) .bdc-ti.up{color:#3b2f38;border-color:rgba(59,47,56,.35)}
+html:not([data-theme="dark"]) .bdc-bar button{background:rgba(59,47,56,.1);color:#2a2027}
+html:not([data-theme="dark"]) .bnd-ic,html:not([data-theme="dark"]) .bnd-ic small{color:#3b2f38}
+.bdc-bar .bdc-nm{flex-basis:100%;text-align:center;font-size:12px;opacity:.75;margin-bottom:2px}
+.bnd-pn{display:inline-flex;align-items:center;gap:4px}.bnd-pn button{border:0;background:none;color:inherit;font-size:18px;line-height:1;padding:2px 6px;opacity:.8}.bnd-pn button:disabled{opacity:.25}
+.bnd-mg{position:absolute;right:4%;bottom:4%;z-index:7;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:rgba(30,20,30,.72);border-radius:99px;padding:1px 6px}
+.bnd-mgt{border:1px solid rgba(255,255,255,.22);background:none;color:inherit;border-radius:999px;padding:4px 10px;font-size:11px;margin-left:8px}
+html:not([data-theme="dark"]) .bnd-mgt{border-color:rgba(59,47,56,.3)}
+html:not([data-theme="dark"]) .bdc-bar .bdc-nm{color:#2a2027;opacity:.8}.bdc-bar .bdc-nm{color:#f3ead8}

@@ -227,9 +227,9 @@ const C3={
       else if(!drag){ if(Math.abs(vx)+Math.abs(vy)>.03){ vx*=.95; vy*=.95; rx+=vx; ry+=vy; idle=now; } else if(auto&&now-idle>1800) ry+=.25; }
       apply(); if(tick) tick((now-t0)/1000); st.R.render(st.sc,st.cam); raf=requestAnimationFrame(loop); };
     host.style.touchAction="none";
-    const down=e=>{ if(!alive||e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY,mv:0}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
+    const down=e=>{ if(!alive||e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
     const move=e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.mv+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; ry+=dx*.55; rx-=dy*.45; vy=dx*.55; vx=-dy*.45; idle=performance.now(); };
-    const up=()=>{ if(!drag) return; const tap=drag.mv<8; drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
+    const up=()=>{ if(!drag) return; const tap=drag.mv<16||(performance.now()-(drag.t0||0)<260&&drag.mv<36);   /* 12/14 手機手指點一下會抖，以前超過 8px 就不算點 */ drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
     host.addEventListener("pointerdown",down); host.addEventListener("pointermove",move); host.addEventListener("pointerup",up); host.addEventListener("pointercancel",up);
     apply(); raf=requestAnimationFrame(loop);
     const to=(x,y,d=600)=>{ vx=vy=0; tw={fx:rx,fy:ry,tx:x,ty:y,t0:performance.now(),d}; idle=performance.now(); };

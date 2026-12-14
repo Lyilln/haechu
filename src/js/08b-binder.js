@@ -7,12 +7,16 @@
 const BD_CV=()=>acK("daisuki_bdcv"), bndCvGet=()=>S.get(BD_CV(),{})||{};
 const bndDk=(h,k)=>{ const n=parseInt(String(h).replace("#","").slice(0,6),16); if(isNaN(n)) return "#3b2230"; const f=c=>Math.round(c*k); return `rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`; };
 /* 一個團的所有格子：[{a, title, slots:[{cid,c,it,p}|{e:1,nm}]}] */
+/* 12/14 同款合併（×N），想看每張卡況再展開；每本記住最後看到第幾頁 */
+const bndMg=()=>{ try{ return localStorage.getItem(acK("hc_bndmg"))==="1"; }catch(e){ return false; } };
+const bndPmGet=()=>{ try{ return JSON.parse(localStorage.getItem(acK("hc_bndpm"))||"{}")||{}; }catch(e){ return {}; } };
+function bndPmSet(gid,i){ try{ const o=bndPmGet(); o[gid]=i; localStorage.setItem(acK("hc_bndpm"),JSON.stringify(o)); }catch(e){} }
 function bndData(al,own,prev){ const by={}, ser=getSerials();
   al.forEach(a=>{ const its=[...a.vers.filter(v=>(v.inc||[]).some(it=>(it.pool||[]).length)).flatMap(v=>v.inc.filter(it=>(it.pool||[]).length)),
       ...(a.ex||[]).filter(e=>(!EXR[e.rule]||!EXR[e.rule].st||storeOf(e.store))&&mcShowIt(a,e,own))];
     const slots=[]; let have=0, tot=0;
     its.forEach(it=>(it.pool||[]).forEach(p=>{ const cid=`it|${a.id}|${it.id}|${p.id}`, n=own[cid]||0, m=MEMBERS[p.mid]; tot++;
-      if(n){ have++; const cs=prev?[]:(ser[cid]||[]).slice().sort((x,y)=>(x.n||1e9)-(y.n||1e9)); for(let i=0;i<n;i++) slots.push({cid,c:cs[i]||null,it,p}); }
+      if(n){ have++; const cs=prev?[]:(ser[cid]||[]).slice().sort((x,y)=>(x.n||1e9)-(y.n||1e9)); if(bndMg()&&n>1) slots.push({cid,c:cs[0]||null,it,p,mg:n}); else for(let i=0;i<n;i++) slots.push({cid,c:cs[i]||null,it,p}); }
       else slots.push({e:1,nm:(m?m.name:"")+(p.sp?" ✦":""),it}); }));
     if(!slots.length) return; const g=by[a.gid]||(by[a.gid]={gid:a.gid,g:groupOf(a.gid),secs:[],have:0,tot:0}); g.secs.push({a,slots}); g.have+=have; g.tot+=tot; });
   return Object.values(by).filter(x=>x.g); }
@@ -90,15 +94,15 @@ function bndSkAct(a,v){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const M=b
   M[b.gid]=cf; S.set(BD_CV(),M); bndCvRe(); bndShelfUp(b); }
 function bndPocket(x){ if(x.e) return `<div class="bnd-pk e"><small>${esc(x.nm)}</small></div>`;
   const c=x.c, sl=c&&condOf(c).sl&&!condOf(c).out;
-  return `<div class="bnd-pk"><button class="cb-it bnd-c ${sl?"slv sl"+condOf(c).sl:""}" data-a="bndCard" data-v="${x.cid}" data-s="${c?c.id:""}">${itemFace(x.cid)}${c?condFx(c):""}</button></div>`; }
+  return `<div class="bnd-pk"><button class="cb-it bnd-c ${sl?"slv sl"+condOf(c).sl:""}" data-a="bndCard" data-v="${x.cid}" data-s="${c?c.id:""}">${itemFace(x.cid)}${c?condFx(c):""}${x.mg?`<em class="bnd-mg">×${x.mg}</em>`:""}</button></div>`; }
 function bndPage(pg,k,b){ b=b||(ui.bdB||[]).find(x=>x.gid===ui.bdG)||{}; if(!pg) return `<div class="bnd-pg blank" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div></div><div class="bnd-b"></div></div>`;
   const sl=[...pg.sl]; while(sl.length<9) sl.push(null);
   return `<div class="bnd-pg" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div><div class="bnd-gr">${sl.map(x=>x?bndPocket(x):`<div class="bnd-pk z"></div>`).join("")}</div>${bdcLayer(bdcKey(b,pg,"f"))}</div><div class="bnd-b"><div class="bnd-gr">${[0,1,2].map(r=>[2,1,0].map(c=>{ const x=sl[r*3+c]; return x&&!x.e?`<div class="bnd-pk bk"><span class="cb-it bnd-c">${itemBack(x.cid)}</span></div>`:`<div class="bnd-pk z"></div>`; }).join("")).join("")}</div>${bdcLayer(bdcKey(b,pg,"b"))}</div></div>`; }   /* 12/14 九宮格袋子的背面＝看得到卡背（左右相反） */
 function bndHtml(al,own,prev){ const B=bndData(al,own,prev); ui.bdB=B; if(!B.length) return "";
   const gi=B.findIndex(b=>b.gid===ui.bdG);
   if(gi>=0){ const b=B[gi], P=bndPages(b), pi=Math.max(0,Math.min(P.length-1,ui.bdP|0)); ui.bdP=pi; const K=bndCol(b);
-    return `<div class="bnd bnd-o dk-keep-bnd ${ui.bdMode==="stick"?"bdc-stick":""}" data-noswipe id="bd" style="--bg:${K.bg};--lea:${bndCfg(b.gid).mat==="pp"?"#e4e3e8":(bndCfg(b.gid).col||K.lea)}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span id="bdPn">${pi+1} / ${P.length}</span></div>
-      <div class="bnd-cap" id="bdCap">${esc(P[pi].a.title)}</div><div class="bnd-stage" id="bndStage"><div class="bnd-desk"></div></div>
+    return `<div class="bnd bnd-o dk-keep-bnd ${ui.bdMode==="stick"?"bdc-stick":""}" data-noswipe id="bd" style="--bg:${K.bg};--lea:${bndCfg(b.gid).mat==="pp"?"#e4e3e8":(bndCfg(b.gid).col||K.lea)}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span class="bnd-pn"><button data-a="bndPg" data-v="-1" aria-label="上一頁" ${pi<=0?"disabled":""}>‹</button><span id="bdPn">${pi+1} / ${P.length}</span><button data-a="bndPg" data-v="1" aria-label="下一頁" ${pi>=P.length-1?"disabled":""}>›</button></span></div>
+      <div class="bnd-cap"><span id="bdCap">${esc(P[pi].a.title)}</span><button class="bnd-mgt" data-a="bndMg">${bndMg()?"同款展開":"同款合併"}</button></div><div class="bnd-stage" id="bndStage"><div class="bnd-desk"></div></div>
       <div class="bnd-tabs">${b.secs.map((s,si)=>`<button class="${P[pi].si===si?"on":""}" data-a="bndGo" data-v="${P.findIndex(p=>p.si===si)}">${esc(s.a.title)}</button>`).join("")}</div>
       ${bdcDock()}<p class="bnd-tip">${ui.bdMode==="stick"?"點素材貼到右頁・拖動貼紙移位置・可以拖到頁面外面":ui.bdMode==="orbit"?"拖動轉書・＋－放大縮小・正面回到原來的角度":"左右拖動翻頁・點卡片拿出來看"}</p></div>`; }
   const ci=Math.max(0,Math.min(B.length-1,ui.bdI|0)), K=bndCol(B[ci]);
@@ -112,7 +116,7 @@ function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.o
 /* 內頁：前一頁（翻在左邊）、這頁、下一頁疊在一起 */
 function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!st||!b) return; const P=bndPages(b), i=ui.bdP|0;
   st.innerHTML=`<div class="bdc-orb" style="transform:${bdcTf({x:0,y:0,z:1,...(ui.bdOrb||{})})}"><div class="bnd-desk"></div><div class="bnd-stack"></div><div class="bnd-bind"></div>${bndPage(P[i+1],"nx",b)}${bndPage(P[i],"cur",b)}${i>0?bndPage(P[i-1],"pv",b):""}${cover?`<div class="bnd-pg bnd-cvp" data-k="cv"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`:""}</div>`; bdcBind(st); st.classList.toggle("bdc-orbon",ui.bdMode==="orbit"); st.style.setProperty("--stk",String(Math.min(14,P.length-i-1)));
-  const pn=document.getElementById("bdPn"), cp=document.getElementById("bdCap"); if(pn) pn.textContent=`${i+1} / ${P.length}`; if(cp) cp.textContent=P[i].a.title;
+  const pn=document.getElementById("bdPn"), cp=document.getElementById("bdCap"); bndPmSet(b.gid,i); if(pn) pn.textContent=`${i+1} / ${P.length}`; document.querySelectorAll('[data-a="bndPg"]').forEach(x=>{ x.disabled=+x.dataset.v<0?i<=0:i>=P.length-1; }); if(cp) cp.textContent=P[i].a.title;
   document.querySelectorAll(".bnd-tabs button").forEach(x=>x.classList.toggle("on",+x.dataset.v===P.findIndex(p=>p.si===P[i].si)));
   const cur=st.querySelector('[data-k="cur"]'), pv=st.querySelector('[data-k="pv"]'), cv=st.querySelector('[data-k="cv"]');
   if(cv){ const z=bndZoom(st,1); requestAnimationFrame(()=>requestAnimationFrame(()=>{ cv.style.transition="transform .85s cubic-bezier(.3,.1,.2,1)"; cv.style.transform="rotateY(-180deg)";
@@ -135,7 +139,7 @@ function bndGo(n){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!b) return; 
   if(n>cur&&pg){ const nx=st.querySelector('[data-k="nx"]'); if(nx) nx.outerHTML=bndPage(P[n],"nx",b); pg.style.transition="transform .55s cubic-bezier(.25,.1,.25,1)"; pg.style.transform="rotateY(-180deg)"; setTimeout(()=>{ ui.bdP=n; bndStage(0); },560); return; }
   ui.bdP=n; bndStage(0); }
 function bndOpen(i){ const B=ui.bdB||[], b=B[i]; if(!b) return; const el=document.querySelectorAll(".bnd-bk")[i];
-  ui.bdI=i; ui.bdG=b.gid; ui.bdP=0; ui.bdOpening=1; if(el) el.classList.add("lift"); setTimeout(render,el?220:0); }
+  ui.bdI=i; ui.bdG=b.gid; ui.bdP=+bndPmGet()[b.gid]||0; ui.bdOpening=1; if(el) el.classList.add("lift"); setTimeout(render,el?220:0); }
 function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG);
   const fin=()=>{ ui.bdG=null; ui.bdShut=1; ui.bdMode="turn"; ui.bdcSel=null; ui.bdOrb=null; render(); };
   if(!st||!b) return fin(); st.insertAdjacentHTML("beforeend",`<div class="bnd-pg bnd-cvp" data-k="cv" style="transform:rotateY(-178deg)"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`);
@@ -143,7 +147,8 @@ function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]
 /* 整本攤開放得下：以書脊為中心縮成一半、往右移半頁 → 左邊是翻開的封面、右邊是內頁 */
 function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; }; st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
 function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } if(ui.bdMode&&ui.bdMode!=="turn") return; const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
-  setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },460); }
+  setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); t.classList.add("gone");   /* 12/14 拿出來看的時候那一格是空的；關掉時卡片從上面插回袋子 */
+    const w=setInterval(()=>{ if(layer.querySelector(".ph-view")) return; clearInterval(w); if(!t.isConnected) return; t.classList.remove("gone"); void t.offsetWidth; t.classList.remove("pull"); sfxOn()&&sfx("flip"); },150); },460); }
 function bndCvTg(){ ui.bcsT="cv"; ui.bcsSel=null; return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
   const el=document.querySelectorAll(".bnd-bk")[ui.bdI|0]; if(el){ el.outerHTML=bndBook(b,ui.bdI|0); const sh=document.getElementById("bdShelf"); sh&&sh.dispatchEvent(new Event("scroll")); } }
 
@@ -164,3 +169,8 @@ function bndShelf(){ const sh=document.getElementById("bdShelf"), tr=document.ge
   const up=()=>{ if(!d) return; const q=d; d=null; if(!q.dir){ return; } const D=dims(); let k=Math.round((posOf(0)-x)/D.step); if(Math.abs(q.v)>.35) k=Math.round((posOf(0)-q.b)/D.step)-(q.v>0?1:-1); go(k); };
   sh.addEventListener("pointerup",up); sh.addEventListener("pointercancel",up);
   addEventListener("resize",()=>{ if(document.getElementById("bdTrk")===tr){ x=posOf(i); paint(); } }); }
+
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="bndPg"],[data-a="bndMg"]'); if(!t) return; e.stopPropagation();
+  if(t.dataset.a==="bndMg"){ try{ localStorage.setItem(acK("hc_bndmg"),bndMg()?"0":"1"); }catch(_){} ui.bdP=0; render(); return; }
+  const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG), st=document.getElementById("bndStage"); if(!b||!st) return; const P=bndPages(b), i=ui.bdP|0, d=+t.dataset.v;
+  if(d>0&&i<P.length-1) bndGo(i+1); else if(d<0&&i>0){ const pv=st.querySelector('[data-k="pv"]'); if(pv) bndFlip(pv,-1,true); } },true);
