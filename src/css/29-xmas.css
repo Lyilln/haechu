@@ -106,3 +106,4 @@ html[data-theme="dark"] .fm .xm-santa{-webkit-filter:saturate(.7) brightness(.62
 /* 12/14 對比：FOC 卡片的小字太淡（淺色主題）、深色 TIE 的紫色翻譯在深底上看不清楚 */
 html[data-theme] .foc-now .t small{color:var(--ink-2)!important;opacity:1}
 html[data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(1.75) saturate(.85);filter:brightness(1.75) saturate(.85);border-top-color:rgba(255,255,255,.22)}
+.ac-lv{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;margin-right:6px;flex:none}.ac-lv b{font-size:13px;font-weight:800;color:var(--violet)}.ac-lv small{font-size:10.5px;color:var(--ink-3)}

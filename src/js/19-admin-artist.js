@@ -85,6 +85,12 @@ const acNumNext=()=>acPad(acNumAccs().length+1);
 const acNo=a=>{ const m=String((a||{}).name||"").match(/^\d{3,5}$/); return m?+m[0]:1e9; };
 const acKind=(e,a)=>a.role==="admin"?"admin":a.role==="artist"?"artist":isWealth(e)?"fan":"tr";
 const acKindLb={admin:"管理員",artist:"藝人",tr:"練習生",fan:"粉絲（財富榜）"};
+/* 12/14 帳號列表直接看每個人「現在」的等級（照他現在的積分算，跟他自己 ME 看到的一樣） */
+function acLevel(k,a){ try{ if(a.role==="admin"&&!a.member) return null; const m=a.member&&MEMBERS[a.member]?a.member:"";
+  if(m){ const v=artLevel(m); return {code:v.code,p:v.p}; }
+  let p=ptTraceNow(k,""); if(p==null) p=ptTraceRows(k).tot; p=Math.max(0,+p||0);
+  if(isWealth(k)){ const w=wlAt(p); return {code:w.code,p}; }
+  let li=0,si=0; LV_TBL.forEach(([,th],i)=>th.forEach((v,j)=>{ if(p>=v){ li=i; si=j; } })); if(li>0){ li=0; si=4; } return {code:lvCode(li,si),p}; }catch(e){ return null; } }
 function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort((a,b)=>(a[1].role==="admin"?0:a[1].role==="artist"?1:2)-(b[1].role==="admin"?0:b[1].role==="artist"?1:2)||acNo(a[1])-acNo(b[1])||acctUser(a[0]).localeCompare(acctUser(b[0])));
   return `<main class="page roster">
     <section class="card studio"><h3>建立帳號</h3>
@@ -99,7 +105,7 @@ function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort(
     <div class="section-h">全部帳號<span class="muted">${L.length} 個</span>${calPick("ac")}</div>
     ${(()=>{ const L2=calFilter("ac",L,([k,a])=>a.cts||0); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
       /* 11/12：管理員、藝人、粉絲分三塊 */
-      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(realName(k)||a.name||acctUser(k)||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span><span class="ac-go">${UI_S.chev}</span></div>`;
+      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(realName(k)||a.name||acctUser(k)||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span>${(()=>{ const v=acLevel(k,a); return v?`<span class="ac-lv"><b>${v.code}</b><small>${fmt(v.p)}</small></span>`:""; })()}<span class="ac-go">${UI_S.chev}</span></div>`;
       return [["admin","管理員"],["artist","藝人"],["tr","練習生"],["fan","粉絲（財富榜）"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>acKind(k,a)===r); if(!G.length) return "";
         return `<div class="ac-gh">${lb}<span class="muted">${G.length}</span></div><section class="card ac-list">${(r==="fan"||r==="tr"?G.slice(0,calMore("ac")):G).map(row).join("")}${r==="fan"||r==="tr"?calMoreBtn("ac",G.length):""}</section>`; }).join(""); })()}
   </main>`; }
