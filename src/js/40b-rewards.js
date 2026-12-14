@@ -17,7 +17,7 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
   if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
   const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
 /* 12/9 小卡單抽券的卡池：追蹤的藝人所有專輯的小卡（含打歌公放卡、特典卡），只抽有放照片的 */
-/* 12/14 公放卡太難抽：先抽類別再抽卡（專輯小卡 60%、公放卡 25%、特典／簽售卡 15%；某類沒有卡就把機率分給其他類） */
+/* 12/14 公放卡太難抽：先抽類別再抽卡（專輯小卡 77%、公放卡 8%（12/14 晚上從 25% 調低）、特典／簽售卡 15%；某類沒有卡就把機率分給其他類） */
 function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],ex:[]};
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) (it.rule==="mc"?P.mc:P.ex).push(`it|${a.id}|${it.id}|${p.id}`); }); }); });
