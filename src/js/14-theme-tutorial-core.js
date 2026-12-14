@@ -129,11 +129,13 @@ function viewArtistFoc(mid,p){
   if(!focListMode()) return focMapHtml(mid,{gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK});   /* 12/7 首爾地圖 */
   return `<main class="page foc">
     <button class="fm-back" data-a="fmMap">切回地圖</button>
-    ${artPromoCard(mid)}${typeof awFestHtml==="function"?awFestHtml(1):""}${(()=>{ try{ if(!svFestShow(1)) return ""; const lk=!svOpen(); return `<button class="fz-sv ${lk?"lock":""}" data-a="${lk?"coreLocked":"focGo"}" data-v="survival"><span>🏆</span><b>選秀</b><small>${svTileSub()}</small><i>›</i></button>`; }catch(e){ return ""; } })()}<div class="foc-thr">${muThrones()}</div>
+    ${artPromoCard(mid)}
+    ${secH("pen","工作・邀約")}<div class="tiles">${tile("focGo","sign","pen","簽售",fsLive?"● 簽售中":fsSubArt(fsOn))}${tile("focGo","show","star","綜藝",vsArtSub(mid),vsArtTodo(mid)?"on":"")}${tile("focGo","biz","cam","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)?"on":"")}</div>
     ${mine?`<button class="btn btn-main btn-block st-enter" data-a="stOn">${si("mic","ib")} 進入演唱會現場</button>`:""}
-    ${secH("cam","每天")}<div class="tiles">${tile("focGo","news","news","新聞",newsSub())}</div>
-    ${secH("star","檔期")}<div class="tiles">${tile("focGo","wiki","news","SKpedia","我的百科")}${tile("focGo","show","star","綜藝",vsArtSub(mid),vsArtTodo(mid)?"on":"")}${tile("focGo","biz","cam","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)?"on":"")}${tile("focGo","cafe","star","生日咖啡廳",(()=>{ const w=cfWindow(mid); return !w?"還沒設定生日":w.open?"● 營業中":`${w.diff-CF_DAYS} 天後開店`; })(),(cfWindow(mid)||{}).open?"on":"")}${tile("focGo","sign","pen","簽售",fsLive?"● 簽售中":fsSubArt(fsOn))}${tile("focGo","truck","truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid&&tkState(t)==="done").length} 台`)}</div>
+    ${secH("cam","每天")}<div class="tiles">${tile("focGo","news","news","新聞",newsSub())}${tile("focGo","wiki","news","SKpedia","我的百科")}${tile("focGo","cafe","star","生日咖啡廳",(()=>{ const w=cfWindow(mid); return !w?"還沒設定生日":w.open?"● 營業中":`${w.diff-CF_DAYS} 天後開店`; })(),(cfWindow(mid)||{}).open?"on":"")}${tile("focGo","truck","truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid&&tkState(t)==="done").length} 台`)}</div>
     ${secH("live","大型活動")}<div class="tiles">${tile("focGo","concert","live","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",mine?"on":"")}${tile("focGo","tour","globe","世巡",(()=>{ const ts=toursShown().filter(x=>x.gid===gid); return ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡"; })())}</div>
+    ${typeof awFestHtml==="function"?awFestHtml(1):""}${(()=>{ try{ if(!svFestShow(1)) return ""; const lk=!svOpen(); return `<button class="fz-sv ${lk?"lock":""}" data-a="${lk?"coreLocked":"focGo"}" data-v="survival"><span>🏆</span><b>選秀</b><small>${svTileSub()}</small><i>›</i></button>`; }catch(e){ return ""; } })()}
+    ${secH("star","榮譽")}<div class="foc-thr">${muThrones()}</div>
     
   </main>`;
 }

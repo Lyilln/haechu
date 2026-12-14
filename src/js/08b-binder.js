@@ -171,6 +171,6 @@ function bndShelf(){ const sh=document.getElementById("bdShelf"), tr=document.ge
   addEventListener("resize",()=>{ if(document.getElementById("bdTrk")===tr){ x=posOf(i); paint(); } }); }
 
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="bndPg"],[data-a="bndMg"]'); if(!t) return; e.stopPropagation();
-  if(t.dataset.a==="bndMg"){ try{ localStorage.setItem(acK("hc_bndmg"),bndMg()?"0":"1"); }catch(_){} ui.bdP=0; render(); return; }
+  if(t.dataset.a==="bndMg"){ try{ localStorage.setItem(acK("hc_bndmg"),bndMg()?"0":"1"); }catch(_){} render(); return; }   /* 12/15 不再跳回第 1 頁：停在原本頁數（合併後頁數變少就停在最後一頁） */
   const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG), st=document.getElementById("bndStage"); if(!b||!st) return; const P=bndPages(b), i=ui.bdP|0, d=+t.dataset.v;
   if(d>0&&i<P.length-1) bndGo(i+1); else if(d<0&&i>0){ const pv=st.querySelector('[data-k="pv"]'); if(pv) bndFlip(pv,-1,true); } },true);
