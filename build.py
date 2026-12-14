@@ -97,13 +97,14 @@ def _grp(fs, G):
     return out
 os.makedirs(os.path.join(R, "pk"), exist_ok=True)
 for _o in glob.glob(os.path.join(R, "pk", "*")): os.remove(_o)
+for _o in glob.glob(os.path.join(R, "pkc*.css")): os.remove(_o)   # CSS 分包放根目錄：裡面的 url(co/...) 是相對路徑，放 pk/ 會找不到圖（12/15 地圖變糊）
 _ju = []; _jcat = "\n".join(open(f, encoding="utf-8").read() for f in jf)
 _parts = ["\n".join(open(f, encoding="utf-8").read() for f in g) for g in _grp(jf, _JG)] + [js_raw[len(_jcat):]]
 for _i, _t in enumerate(_parts):
     _t = mini(_t, "js"); _fn = f"pk/j{_i}.js"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _ju.append(_fn + "?v=" + h(_t))
 _cu = []
 for _i, _g in enumerate(_grp(cf, _CG)):
-    _t = mini(_wk("\n".join(open(f, encoding="utf-8").read() for f in _g)), "css"); _fn = f"pk/c{_i}.css"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _cu.append(_fn + "?v=" + h(_t))
+    _t = mini(_wk("\n".join(open(f, encoding="utf-8").read() for f in _g)), "css"); _fn = f"pkc{_i}.css"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _cu.append(_fn + "?v=" + h(_t))
 build = time.strftime("%Y%m%d%H%M%S", time.gmtime())
 shell = open(os.path.join(R, "src/index.html"), encoding="utf-8").read()
 _ld = '<script>(function(){try{window.__hcJ=Promise.all(' + _json.dumps(_ju) + '.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw Error(u);return r.text()})}));window.__hcJ.catch(function(){})}catch(e){}})();</script>\n'
