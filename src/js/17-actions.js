@@ -48,6 +48,8 @@ function clickGen(a,t,e,r){ switch(a){
     case "addPlan": { const ti=document.getElementById("ptitle").value.trim(), wh=document.getElementById("pwhen").value; if(!ti){ toast("請先輸入直播標題"); break; }
       const ts=new Date(wh).getTime(); if(!ts||ts<Date.now()){ toast("請選一個之後的時間"); break; }
       addPlan(session().member,ti,ts); render(); if(layer.querySelector(".plan-sheet")||true) openPlanSheet(); toast("已公布預告，粉絲可以按提醒我了"); break; }
+    case "cfBdSave": { const v=String((document.getElementById("cfBdIn")||{}).value||"").trim().replace(/[\/月.]/g,"-").replace(/日$/,""), m=/^(\d{1,2})-(\d{1,2})$/.exec(v); if(!m||+m[1]<1||+m[1]>12||+m[2]<1||+m[2]>31){ toast("照「月-日」填，例：3-31"); break; } const all=S.get(K.bdays,{}); all[t.dataset.v]=`${+m[1]}-${+m[2]}`; S.set(K.bdays,all); render(); toast("生日存好了"); break; }
+    case "planOpen": openPlanSheet(); break;
     case "delPlan": ask("要刪除這個直播預告嗎？",()=>{ delPlan(t.dataset.id); render(); openPlanSheet(); toast("已刪除預告"); }); break;
     case "hostReplyTo": { const l=myLive(session().member); if(!l) break; const i=+t.dataset.i, x=l.msgs[i]; if(!x) break;
       ui.hostReply=ui.hostReply&&ui.hostReply.i===i?null:{i,name:x.name||"粉絲",text:x.text,from:x.from,by:x.by,ts:x.ts};
@@ -329,6 +331,7 @@ function clickCm(a,t,e,r){ switch(a){
       tieModal("要儲存草稿嗎？","捨棄的話，文字、照片、票選都會一起清掉。",`<button class="t-mbtn" data-a="awDiscard">捨棄</button><button class="t-mbtn" data-a="tCloseLayer">繼續編輯</button><button class="t-mbtn main" data-a="awSave">儲存草稿</button>`,"mrow"); break; }
     case "awSave": ui.awDraft={text:ui.composeText||"",media:(ui.composeMedia||[]).slice(),pw:ui.composePw||"",color:ui.composeColor,poll:ui.composePoll||null,tag:ui.composeTag}; awClear(); layer.innerHTML=""; navBack(); toast("草稿存好了，下次開新貼文會帶入"); break;
     case "awDiscard": ui.awDraft=null; awClear(); layer.innerHTML=""; navBack(); break;
+    case "dbFold": { ui.dbFold=ui.dbFold||{}; ui.dbFold[t.dataset.v]=!ui.dbFold[t.dataset.v]; dbReform(); break; }
     case "aWrite": { const v=ART_W[t.dataset.v]?t.dataset.v:"all", dr=ui.awDraft; ui.composeVis=v; if(dr){ ui.composeText=dr.text; ui.composeMedia=dr.media; ui.composePw=dr.pw; ui.composeColor=dr.color; ui.composePoll=dr.poll; ui.composeTag=dr.tag||"日常"; ui.awDraft=null; toast("已帶入上次存的草稿"); } else { awClear(); }   /* 12/14 開新的一篇：沒有草稿就整個清乾淨（以前票選會黏著） */ layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
     case "ltAll": ui.ltAll=!!t.dataset.v; render(); break;
     case "ltAllMe": ui.ltAllMe=!!t.dataset.v; render(); break;

@@ -72,3 +72,7 @@ function tstBotSetup(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdm
   saveRoster(x=>{ x.groups=x.groups||[]; x.members=x.members||{}; x.groups.push(g); x.members[id+"_o"]=off; x.members[mid]=m; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; MEMBERS[mid]=m;
   if(bindArtist(em,mid)) toast("已幫 mochicotton 開好測試藝人「0030」（只有你和它看得到）"); }catch(e){} }
 setTimeout(tstBotSetup,4000); setTimeout(tstBotSetup,15000);
+/* 12/14 BOT 帳號 mochicotton 也開管理員（幫忙抓後台的問題）；藝人身分「0030」保留。只在 HUSSEY 的管理員手機上做 */
+function tstBotAdmin(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; const em=acctKey("mochicotton"), a=em&&ACCOUNTS[em]; if(!a||a.role==="admin") return;
+  const n={...a,role:"admin"}; ACCOUNTS[em]=n; if(HB_ON) hbSetProfile(em,{role:"admin",member:a.member||a._hid||""}); else saveRoster(r=>{ r.accounts=r.accounts||{}; r.accounts[em]=n; }); toast("已幫 mochicotton 開管理員"); }catch(e){} }
+setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);

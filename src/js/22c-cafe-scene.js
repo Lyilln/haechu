@@ -90,7 +90,8 @@ function viewCafe(mid,emb){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,
     if(L.length) return `<main class="page cf-list"><div class="${full}"><div class="cfx-rail" id="cfxRail">${L.map(({m,w},i)=>cfxExt(cfGet(m,w.y),w,1,i,L.length,up.length)).join("")}</div></div></main>`;
     return `${emb?"":focHead("生日咖啡廳")}<main class="page cf-list"><div class="ux-empty"><span>☕</span><b>現在沒有營業中的生日咖啡廳</b></div>
       ${up.length?`<div class="section-h">即將開店</div><section class="card cf-up">${cfxUpRows(up)}</section>`:""}</main>`; }
-  const w=cfWindow(mid); if(!w) return `${focHead("生日咖啡廳")}<main class="page"><div class="ux-empty"><span>☕</span><b>這位藝人還沒設定生日</b></div></main>`;
+  const w=cfWindow(mid); if(!w){ const own=(session()||{}).member===mid;   /* 12/14 藝人自己可以填生日；不是本人就寫清楚要找誰 */
+    return `${focHead("生日咖啡廳")}<main class="page"><div class="ux-empty"><span>☕</span><b>${own?"還沒設定你的生日":"這位藝人還沒設定生日"}</b><small>${own?"填好後，生日前後咖啡廳會自動開店，粉絲可以去應援":"藝人可以在這裡自己填，或請管理員到「藝人與團」設定"}</small></div>${own?`<section class="card cf-bd"><span class="fld-lab">生日（月-日）</span><label class="field"><input id="cfBdIn" maxlength="5" inputmode="numeric" placeholder="例：3-31" aria-label="生日，月-日"></label><button class="btn btn-main btn-block" data-a="cfBdSave" data-v="${mid}">儲存生日</button></section>`:""}</main>`; }
   const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid;
   if(fan&&w.open&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
   if(!(ui.cfIn===mid)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;

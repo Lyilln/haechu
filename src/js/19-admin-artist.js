@@ -61,15 +61,15 @@ function viewPointsOne(mid){ const since=ptSince(), p=pointsOf(mid,since), m=MEM
   /* 不是賣東西來的：粉絲身分賺的／花的、併進來的粉絲積分、罰款、藝人自己送餐車… 也要看得到 */
   const G=ptGrants().filter(g=>g.mid===mid&&(String(g.id).startsWith("tqf2_")||g.art)&&(!since||g.ts>=since)), gp=G.reduce((s,g)=>s+Math.max(0,g.n||0),0), gm=G.reduce((s,g)=>s+Math.max(0,-(g.n||0)),0);
   const gT=g=>/^uf/.test(g.id)?"粉絲":/^tka_/.test(g.id)?"餐車":/^tqf2_/.test(g.id)?"罰款":"調整";
-  const rows=[...L.map(x=>({ts:x.ts,h:`<div class="pt-d"><span class="rev-t t-${x.type}">${PT_T[x.type]||x.type}</span><p>${esc(saleLbl(x))}<small>${ago(x.ts)}</small></p><b>+${fmt(Math.round(share(x)))}</b></div>`})),
+  const rows=[...L.map(x=>({ts:x.ts,h:`<div class="pt-d"><span class="rev-t t-${x.type}">${PT_T[x.type]||x.type}</span><p>${esc(saleLbl(x))}<small>${ago(x.ts)}</small></p><b>+${fmt(Math.round(share(x)*sh/100))}</b></div><div class="pt-sub">售價 ${fmt(Math.round(share(x)))} → 你的分潤 ${sh}%＝+${fmt(Math.round(share(x)*sh/100))}</div>`})),
     /* 同一天、同一個原因的調整併成一行（例：「重複計算的積分更正」×7），點開才看每一筆 */
     ...Object.values(G.reduce((A,g)=>{ const k=gT(g)+"|"+(g.why||"")+"|"+new Date(g.ts).toDateString(); (A[k]=A[k]||[]).push(g); return A; },{})).map(gs=>{ const g=gs[0], n=gs.reduce((t,x)=>t+(x.n||0),0), ts=Math.max(...gs.map(x=>x.ts));
       const one=x=>`<div class="pt-d"><span class="rev-t t-grant">${gT(x)}</span><p>${esc(x.why||"")}<small>${ago(x.ts)}</small></p><b class="${x.n<0?"neg":""}">${x.n<0?"−":"+"}${fmt(Math.abs(x.n||0))}</b></div>`;
       return {ts,h:gs.length<2?one(g):`<details class="pt-grp"><summary class="pt-d"><span class="rev-t t-grant">${gT(g)}</span><p><span>${esc(g.why||"")}<em class="pt-x">×${gs.length}</em></span><small>${ago(ts)}</small></p><b class="${n<0?"neg":""}">${n<0?"−":"+"}${fmt(Math.abs(n))}</b><i class="pt-chev"></i></summary>${gs.map(one).join("")}</details>`}; })].sort((a,b)=>b.ts-a.ts).slice(0,60);
   const mine=mid===(session()||{}).member||mid===uniMe(), solo=(groupOf(m.group)||{}).solo, who=mine?"你":"他", open=!!ui.ptOpen;
   return `<main class="page pt">${ptPeriodChips()}
-    <section class="card pt-sum"><div><span>收到</span><b>${fmt(p.got+gp)}</b></div><div><span>扣除</span><b class="${p.cut+gm?"neg":""}">${p.cut+gm?"−":""}${fmt(p.cut+gm)}</b></div><div><span>實得</span><b class="pos">${fmt(p.net)}</b></div></section>
-    <p class="pt-rule">${solo?`粉絲買${who}的 ${WHISPER_NAME} 券、Membership、周邊、主題，積分都算${who}的。`:`粉絲買${who}的 ${WHISPER_NAME} 券，積分全部算${who}的；買 Membership、周邊、主題這些，會先算給整個團，再平均分給團裡每一位。`}${who}實際拿到的是收到的 ${sh}%，就是右邊的「實得」。</p>
+    <section class="card pt-sum">${mine?`<div><span>帳戶餘額</span><b>${fmt(points())}</b></div>`:""}<div><span>藝人分潤</span><b class="pos">+${fmt(Math.round(p.got*sh/100))}</b></div><div><span>其他加減</span><b class="${gp-gm<0?"neg":""}">${gp-gm<0?"−":"+"}${fmt(Math.abs(gp-gm))}</b></div></section>
+    <p class="pt-rule">藝人分潤：粉絲買${who}的東西，${who}拿售價的 ${sh}%（例：${WHISPER_NAME} 券售價 500 → 分潤 +${fmt(Math.round(500*sh/100))}）。${solo?"":`Membership、周邊、主題先算給整個團，再平均分給每一位。`}其他加減：試玩資金、舊積分併入、罰款、餐車這些，不是分潤。${mine?"帳戶餘額是你現在全部的積分。":""}</p>
     ${rows.length?`<button class="section-h pt-fold ${open?"open":""}" data-a="ptFold" aria-expanded="${open}">明細<span class="muted">${rows.length} 筆</span><span class="foc-fold-r">${open?"收起":"展開"}<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span></button>${open?`<section class="card pt-list">${rows.map(r=>r.h).join("")}</section>`:""}`:`<div class="section-h">明細</div><p class="me-none">這段時間還沒有積分</p>`}
   </main>`; }
 /* 還沒有任何團：要團才能做的設定，先帶去新增團 */
@@ -202,7 +202,7 @@ function artProfileHtml(mid,own){ const M=MEMBERS[mid], p=artProf(mid), mates=ow
     :tab==="party"?(evs.length?evs.map(e=>eventCard(e,{artist:own})).join(""):`<p class="me-none">還沒有 Party</p>`)
     :(posts.length?posts.map(x=>postCard(x,{mine:own,prof:true})).join(""):`<p class="me-none">還沒有貼文</p>`);   // 個人社群：點貼文任何地方進貼文、頭貼不再重進個人社群
   return `<header class="ap2-bar" id="apBar" style="--apbg:${p.cover?`url('${p.cover}')`:grad(M.g)}">${own?`<span class="ap2-bsp"></span>`:`<button class="ap2-ib" data-a="back" aria-label="返回">${I.back}</button>`}<span class="ap2-bt"><span class="ap2-bav" style="background:${grad(M.g)}">${mAvIn(mid)}</span><b>${esc(nm)}</b><span class="ap2-vf">${I.verified}</span></span><span class="ap2-bsp"></span></header>
-  <section class="ap2-hero" id="apHero" style="${p.cover?`background-image:url('${p.cover}')`:`background:${grad(M.g)}`}"><span class="ap2-shade"></span>
+  <section class="ap2-hero${p.cover?"":" nocv"}" id="apHero" style="${p.cover?`background-image:url('${p.cover}')`:`background:${grad(M.g)}`}"><span class="ap2-shade"></span>
     ${own?"":`<button class="ap2-ib ap2-back" data-a="back" aria-label="返回">${I.back}</button>`}
     ${own?`<button class="ap2-pen" data-a="artCoverEd" aria-label="更換背景">${UI_S.pen}</button><button class="ap2-ib ap2-bell" data-a="artNotifs" aria-label="通知">${I.bell}${artNUnread(mid)?'<span class="dot"></span>':""}</button>`:""}
     <div class="ap2-c">${own?`<button class="ap2-av" data-a="artAvEd" aria-label="更換頭貼" style="background:${grad(M.g)}">${mAvIn(mid)}<i>${I.camera}</i></button>`:`<span class="ap2-av" style="background:${grad(M.g)}">${mAvIn(mid)}</span>`}

@@ -533,9 +533,11 @@ function viewArtist(tab){
       <div class="section-h">${WHISPER_NAME} 設定</div>
       <section class="card">
         <button class="list-btn" data-a="aNick">${I.star}Membership 粉絲的愛稱<span class="r">${esc(artistNick(mid)||"還沒設定")}</span></button>
-        <button class="list-btn" data-a="thMine">${I.star}申請主題<span class="r">${TH_STORE}</span></button>
-        <button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">${I.star}積分收入</button>
       </section>
+      <div class="section-h">收入</div>
+      <section class="card"><button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">${I.star}積分收入<span class="r">分潤和帳戶明細</span></button></section>
+      <div class="section-h">外觀</div>
+      <section class="card"><button class="list-btn" data-a="thMine">${I.star}申請主題<span class="r">${TH_STORE}</span></button></section>
       <div class="section-h">團體</div>
       <section class="card">
         ${cbrRow(mid)}
