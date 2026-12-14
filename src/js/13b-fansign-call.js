@@ -74,7 +74,7 @@ function viewFsDesk(id){
 function viewFsFanRoom(id){
   const ev=fsGet(id); if(!ev) return coreHead("簽售")+`<main class="page">${emptyBox("✍️","這場簽售已經不在了","")}</main>`;
   const mine=fsMySlots(ev); if(!mine.length) return viewFsFanRoom0(id);
-  if(ev.status==="done"||(ev.status==="live"&&fsMyNext(ev)<0)){ const g0=groupOf(ev.group), sg=mine.map(x=>ev.signed[fsSignKey(ev,x.s)]).filter(Boolean);
+  if(ev.status==="done"||(ev.status==="live"&&fsMyNext(ev)<0)){ fsSignSync(); const g0=groupOf(ev.group), sg=mine.map(x=>ev.signed[fsSignKey(ev,x.s)]).filter(x=>x&&x.sigs&&Object.keys(x.sigs).length);
     return fsWaitView(ev,{desk:false,title:esc(fsName(ev)),sub:"通話結束",photo:fsImg(g0?gPhoto(g0.id):"","","big blur2",""),big:"",
       card:`<div class="fsx-done">${sg.map(x=>fsAlbum(ev,x,{fan:true,big:true})).join("")||`<span class="fsx-done-e">✍️</span>`}</div><b class="fsx-dt">${sg.length?"拿到簽名專輯了 💜":"簽售結束了"}</b><small class="fsx-ds">${sg.length?"已收進 ME 的「簽名專輯」・參加積分 +100":"謝謝你的參加"}</small>
         <div class="fsx-db"><button class="fsx-gb" data-a="openSigned">看簽名專輯</button>${sg.length?`<button class="fsx-wb" data-a="fsShare" data-v="${ev.id}">分享到 SNS</button>`:""}</div>`}); }

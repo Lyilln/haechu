@@ -347,6 +347,17 @@ function fsTick(){
       if(s.fk===FS_ME) fsNotify(`輪到你的時候沒有進簽售室，這次算缺席了 🥲`,ev.group); fsSkip(ev.id); changed=true; } });
   return changed;
 }
+/* 12/14 修：藝人在自己手機上簽，以前「收進粉絲 ME」那段只在藝人手機跑，粉絲永遠收不到。
+   改成粉絲的手機自己看：這場有簽給我的（簽名 key 是我）就收進「簽名專輯」；同一場同一個 key 只收一次，重整不會重複發 */
+function fsSignSync(){ try{ const s=session(); if(!s||s.role!=="fan") return; const l=S.get(K.signedAlbums,[])||[]; let ch=0;
+  fsAll().forEach(ev=>{ if(!ev||ev.demo||!ev.signed) return; Object.keys(ev.signed).forEach(key=>{ if(key.split("|")[0]!==FS_ME) return; const sg=ev.signed[key]||{}, mids=Object.keys(sg.sigs||{}).filter(m=>sg.sigs[m]); if(!mids.length) return;
+    const old=l.find(x=>x.ev===ev.id&&x.key===key), solo=key.split("|")[1];
+    const rec={id:old?old.id:"sa"+Date.now()+Math.random().toString(36).slice(2,4),ev:ev.id,key,title:ev.title+(solo&&MEMBERS[solo]?`・${artName(solo,"feed")}`:""),group:ev.group,type:ev.type,members:ev.members,toSign:ev.toSign,to:fsMyTo(ev),startTs:ev.startTs,sigs:sg.sigs,msgs:sg.msgs||{},chat:(ev.chats||{})[FS_ME]||[],ts:old?old.ts:Date.now()};
+    if(old){ if(JSON.stringify(old.sigs)!==JSON.stringify(rec.sigs)||JSON.stringify(old.msgs||{})!==JSON.stringify(rec.msgs)){ Object.assign(old,rec); ch=1; } return; }
+    l.unshift(rec); ch=1; try{ giveFsCard(ev.group,mids[0]); }catch(e){} fsNotify(`✍️ ${MEMBERS[mids[0]]?artName(mids[0],"feed"):fsName(ev)} 幫你簽好專輯了！收在 ME 的「簽名專輯」，還多一張簽售卡`,ev.group); }); });
+  if(ch){ S.set(K.signedAlbums,l); } }catch(e){} }
+setInterval(fsSignSync,20e3); setTimeout(fsSignSync,5e3);
+const fsGotAlb=(ev,x)=>(S.get(K.signedAlbums,[])||[]).some(r=>r.ev===ev.id&&r.key===fsSignKey(ev,x.s));
 /* fsSay 搬到 13b（多了翻譯、動作） */
 function fsSign(id,key,mid,{sig,msg}){
   const ev=fsGet(id); if(!ev) return; const s=ev.signed[key]||(ev.signed[key]={sigs:{},msgs:{}});
@@ -434,7 +445,7 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
         ${ev.toSign?`<button class="btn ${need?"btn-main":"btn-soft"} btn-block" data-a="fsNote" data-v="${ev.id}">${si("pen","ib")} ${need?"填寫 To 簽資料（名字、祝福語）":"修改 To 簽資料"}</button>`:""}`; })()}`;
       else if(fsMyCall(ev)) body=`<button class="btn btn-main btn-block fs-go" data-a="fsRoom" data-v="${ev.id}">📞 輪到你了！進入簽售室</button>`;
       else if(ev.status==="live"&&nx>=0) body=`<div class="fs-win">前面還有 <b>${fsAhead(ev)}</b> 位</div><div class="fs-mine">${lines}</div><button class="btn btn-soft btn-block" data-a="fsRoom" data-v="${ev.id}">進入等候室</button>`;
-      else body=`<div class="fs-win">已完成 ✔ 簽名專輯收在 ME</div>`; }
+      else { fsSignSync(); body=mine.some(x=>fsGotAlb(ev,x))?`<div class="fs-win">已收到 ✔ 簽名專輯在 ME 的「簽名專輯」</div>`:ev.status==="done"?`<div class="fs-win">簽售已結束・藝人還沒簽到你的專輯</div>`:`<div class="fs-win">輪到的部分已結束・簽名專輯等藝人簽好就會送到 ME</div>`; } }
     return body; }
 const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
 function fsFanCards(){

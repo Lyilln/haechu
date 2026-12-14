@@ -28,3 +28,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     else { rwGive("gacha",{why:"新手三件事"}); toast("你追的藝人還沒有小卡，先送你一張小卡單抽券，卡池開放就能抽"); } }
   else if(a==="nqEnd"){ nqSet("end"); }
   nqPaint(); },true);
+/* 12/14 等級掉了：本人收到通知，管理員也收到（以前只要本人不講，管理員就不知道有人被降級） */
+function lvWatch(){ try{ const s=session(); if(!s||!s.email||(typeof sbxOn==="function"&&sbxOn())) return; if(HB_ON&&!HB.pulled) return; const v=myLevel(); if(!v||!v.code) return;
+  const k=acK("hc_lv_last_"+s.role), rank=x=>x.li*10+x.si; let last=null; try{ last=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){}
+  localStorage.setItem(k,JSON.stringify({li:v.li,si:v.si,code:v.code,ts:Date.now()}));
+  if(!last||rank(v)>=rank(last)) return;
+  const who=s.role==="artist"&&s.member&&MEMBERS[s.member]?artName(s.member,"feed"):((ACCOUNTS[s.email]||{}).name||s.email), txt=`${who} 從 ${last.code} 掉到 ${v.code}（現在 ${fmt(points())} 積分）`;
+  feedPush({kind:"core",self:true,text:`你的等級從 ${last.code} 掉到 ${v.code}，積分再回到門檻就會升回去`},"u:"+s.email);
+  Object.keys(ACCOUNTS).filter(e=>(ACCOUNTS[e]||{}).role==="admin"&&e!==s.email).forEach(e=>feedPush({kind:"core",self:true,text:`等級下降：${txt}`},"u:"+e)); }catch(e){} }
+setInterval(lvWatch,60e3); setTimeout(lvWatch,15e3);
