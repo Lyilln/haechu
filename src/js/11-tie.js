@@ -47,7 +47,7 @@ function viewTieList(){
   const card=r=>{const m=MEMBERS[r.id];return `<button class="t-room ${r.active?"":"off"}" data-a="openChat" data-m="${r.id}">
       ${tieAv(m,"lg")}
       <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${r.last?ago(r.last.ts):""}</span></div>
-        <p>${r.last?(r.last.from==="me"?"你：":"")+(stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
+        <p>${r.last?(r.last.from==="me"?"你：":"")+(r.last.recalled?"已回收的對話。":stkOf(r.last.ko||r.last.text)?"貼圖":esc((r.last.ko||r.last.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
       ${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}
     </button>`};
   const nlN=typeof npcTieCount==="function"?npcTieCount():0, all=fanRooms().length+nlN, nlH=typeof npcTieRows==="function"?npcTieRows(q):"";
@@ -75,8 +75,9 @@ function viewTieRoom(member){
     MILESTONES.filter(x=>x<=d).forEach(x=>{ const ts=rec.since+(x-1)*DAY+1; if(ts>cl&&ts<=Date.now()) msgs.push({anniv:x,ts,id:"an"+x}); }); msgs.sort((a,b)=>a.ts-b.ts); } }
   let lastDay="";
   const body=msgs.map(w=>{
-    const d=dayLabel(w.ts); let sep=""; if(d!==lastDay){ sep=`<div class="t-day"><span>${d}</span></div>`; lastDay=d; }
+    const d=tieDay(w.ts); let sep=""; if(d!==lastDay){ sep=`<div class="t-day"><span>${d}</span></div>`; lastDay=d; }
     if(w.anniv) return sep+`<div class="t-anniv"><b>🎉 D+${w.anniv}</b><span>今天是你和 ${esc(artName(member,"tie"))} 的 ${w.anniv} 天紀念日</span><small>從今天起，每則訊息最多可以打 ${w.anniv} 字</small></div>`;
+    if(w.from==="me"&&w.recalled) return sep+`<div class="t-me t-rcl"><div class="t-b me t-recl">已回收的對話。</div></div>`;
     if(w.from==="me"){
       const read=w.ts<=readTs;
       return sep+`<div class="t-me">
@@ -341,7 +342,7 @@ function viewTieArtist(mid){
   const fans=isActive(mid);
   let lastDay="";
   const body=msgs.map(w=>{
-    const d=dayLabel(w.ts); let sep=""; if(d!==lastDay){ sep=`<div class="t-day"><span>${d}</span></div>`; lastDay=d; }
+    const d=tieDay(w.ts); let sep=""; if(d!==lastDay){ sep=`<div class="t-day"><span>${d}</span></div>`; lastDay=d; }
     if(w.from==="artist") return sep+`<div class="t-me"><div class="t-meta"><span>${timeHM(w.ts)}</span></div><div class="t-mecol">${w.reply?tieRq(w.reply,true,true):""}${w.kind?mediaBubble(w):stkOf(w.ko||w.text)?`<div class="t-b me t-stk" data-stk="1">${stkImg(w.ko||w.text)}</div>`:`<div class="t-b me">${nickTag(esc(w.kt?(w.ko||w.text):w.text))}</div>`}</div></div>`;
     const sh=fanShown(w,mid);
     return sep+`<div class="t-art"><span class="fan-av">${mascot("msg:"+w.id)}</span>

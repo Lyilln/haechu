@@ -526,3 +526,8 @@ html:has(.sn),html:has(.sn) body{overflow-x:hidden;overscroll-behavior-x:none}
 body:has(.cele) #confetti{z-index:96}
 /* 12/14 藝人端 TIE：粉絲訊息泡泡最寬跟粉絲端一樣（70%），右邊的箭頭和時間另外留位置，不再被擠到螢幕邊（字級、行高、內距都沒動） */
 .t-art-c:has(.has-arw){max-width:calc(70% + 84px)}
+/* 12/14 照 Bubble：日期分隔是一條細線，下面置中灰字 */
+.t-day{text-align:center!important;margin:14px -16px 14px!important;padding-top:10px;border-top:1px solid rgba(128,128,140,.22)}
+.t-day span{background:none!important;padding:0!important;border-radius:0!important;font-size:12.5px!important;font-weight:600;letter-spacing:.02em;color:var(--ink-3)!important}
+/* 收回的訊息：灰色泡泡「已回收的對話。」，沒有時間 */
+.t-b.me.t-recl{background:rgba(160,160,170,.55)!important;color:rgba(255,255,255,.92)!important;box-shadow:none!important}

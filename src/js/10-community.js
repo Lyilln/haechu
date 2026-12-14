@@ -657,5 +657,7 @@ document.addEventListener("scroll",e=>{ const b=e.target; if(!b||!b.classList) r
 
 /* ---------- 聊天室共用：時間格式 ---------- */
 function timeHM(ts){const t=new Date(ts);return pad(t.getHours())+":"+pad(t.getMinutes())}
+/* 12/14 TIE 的日期分隔照 Bubble：一條細線＋「2026年2月21日 星期六」 */
+const tieDay=ts=>{ const t=new Date(ts); return `${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日 星期${"日一二三四五六"[t.getDay()]}`; };
 function dayLabel(ts){const t=new Date(ts),y=new Date();y.setDate(y.getDate()-1);
   if(isToday(ts)) return "今天"; if(t.toDateString()===y.toDateString()) return "昨天"; return (t.getMonth()+1)+" 月 "+t.getDate()+" 日";}

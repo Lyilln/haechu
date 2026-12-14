@@ -124,7 +124,7 @@ function pollCard(p){ const P=p.poll, ok="pl:"+p.id, orig=!!(ui.ptOrig&&ui.ptOri
 /* ===== TIE（藝人私訊） ===== */
 /* 12/14 真人藝人打中文就顯示中文：以前自動改寫成的韓文（w.ko，不是 w.kt）不再顯示。虛擬歌手、示範訊息、藝人自己打韓文的不受影響 */
 const wNoKo=w=>w&&w.ko&&!w.kt&&!(typeof KO!=="undefined"&&KO[w.id])&&!String(w.id||"").startsWith("npcw")&&!(MEMBERS[w.member]&&MEMBERS[w.member].npc)&&typeof isZhText==="function"&&isZhText(w.text);
-const getWhispers=()=>S.get(K.whispers,[]).map(w=>wNoKo(w)?(({ko,...r})=>r)(w):w).sort((a,b)=>a.ts-b.ts);
+const getWhispers=()=>S.get(K.whispers,[]).filter(w=>!w.recalled||(session()||{}).role==="fan").map(w=>wNoKo(w)?(({ko,...r})=>r)(w):w).sort((a,b)=>a.ts-b.ts);
 /* 粉絲看得到的訊息：只限「有 TIE 券的期間」，再扣掉被清除／新訂閱時收起來的舊紀錄 */
 const fanRoom=member=>{
   const c=(S.get(K.tieCleared,{})[member])||0, rec=subs()[member]; if(!rec) return [];
@@ -147,7 +147,8 @@ const DAY=864e5;
 const calDay=ts=>{ const d=new Date(ts); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); };
 const daysLeft=exp=>Math.max(1,calDay(exp)-calDay(Date.now()));
 const subDays=member=>{const r=subs()[member];return r?calDay(Math.min(Date.now(),r.expires))-calDay(r.since)+1:0};
-function recallWhisper(id){ S.set(K.whispers,S.get(K.whispers,[]).filter(w=>w.id!==id)); }
+/* 12/14 照 Bubble：收回的訊息不刪掉，粉絲自己這邊留一個灰色「已回收的對話。」；藝人那邊完全看不到 */
+function recallWhisper(id){ S.set(K.whispers,S.get(K.whispers,[]).map(w=>w.id===id?{id:w.id,member:w.member,from:w.from,ts:w.ts,text:"",recalled:1}:w)); }
 function clearRooms(){ const c={}; Object.keys(subs()).forEach(id=>c[id]=Date.now()); S.set(K.tieCleared,{...S.get(K.tieCleared,{}),...c}); }
 function restoreRoom(member){ const c=S.get(K.tieCleared,{}); delete c[member]; S.set(K.tieCleared,c); }
 function roomUnread(member){ const last=(S.get(K.wRead,{})[member])||0; return fanRoom(member).filter(w=>w.from==="artist"&&w.ts>last).length; }
