@@ -16,7 +16,7 @@ const ui={_wd:{},feedTab:"feed",notifFilter:"all",selectDraft:null,selectFilter:
       <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ltitle" placeholder="輸入文字" aria-label="直播標題" value="${esc(ui.lTitle||"")}"><button type="button" class="bgm-open ${(S.get(K.bgm,{})[t]||[]).length?"on":""}" data-a="bgmOpen" aria-label="選直播背景音樂">${BGM_IC}${(S.get(K.bgm,{})[t]||[]).length?`<b>${(S.get(K.bgm,{})[t]||[]).length}</b>`:""}</button></label>
       <button class="btn btn-main btn-block prep-go" data-a="startLive">開始直播</button><button class="btn btn-block prep-plan" data-a="planOpen">預告下一場直播${i.length?`・已排 ${i.length} 場`:""}</button>
     </section>
-    ${rpHead()}
+    ${o.length>1?rpHead():'<div class="lvr-h"><h2>重播</h2></div>'}
     ${o.length?rpSorted(o).map(replayRow).join(""):'<p class="meet-empty">尚無重播</p>'}
   </main>`}function openPlanSheet(){const t=session().member,e=getPlans().filter(a=>a.member===t);setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet plan-sheet" role="dialog" aria-label="預告下一場直播"><div class="grab"></div>
     <div class="cs-h"><h3>預告下一場直播</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>

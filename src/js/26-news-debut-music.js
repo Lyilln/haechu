@@ -333,6 +333,7 @@ function viewPromo(){ setTimeout(muRevealAuto,700);
   </main>`; }
 /* 三個王座（粉絲端、藝人端都看得到） */
 function muThrones(){ const th=monthThrones(), thr=(k,l,ic)=>{ const L=th[k], s=L[0], g=s&&groupOf(s.gid); return `<div class="mu3-th ${s?"on":""}"><span class="mu3-thi">${MU_IC[ic]}</span><b>${l}</b>${s?`<span class="mu3-thw"><span class="mu2-cv sm">${songCover(s.gid,s.title)}</span><span><i>${esc(g?g.name:"")}</i><small>《${esc(s.title)}》</small></span></span>`:`<small class="mu3-empty">虛位以待</small>`}</div>`; };
+  if(!["five","ak","pak"].some(k=>(th[k]||[])[0])) return `<p class="mu3-thr0">這個月的王座（五台冠軍・AK・PAK）還沒有人拿到</p>`;   /* 12/15 沒資料縮成一列 */
   return `<div class="mu3-thr">${thr("five","五台冠軍","five")}${thr("ak","AK","ak")}${thr("pak","PAK","pak")}</div>`; }
 const muWho=(s,win)=>{ const g=groupOf(s.gid); return `<span class="mu3-who ${win?"win":""}"><span class="mu2-cv sm">${songCover(s.gid,s.title)}</span><span><b>${esc(s.title)}</b><small>${esc(g?g.name:"")}</small></span>${win?`<span class="mu3-cup">${MU_IC.cup}</span>`:""}</span>`; };
 /* 規則：三張卡滑著看 */

@@ -559,22 +559,23 @@ function adminFsHtml(){
     return `<section class="tr2-c">${xvRow({...xvGAv(ev.group),title:`${esc(fsName(ev))}・${esc(ev.title)}`,sub:`${fsTypeName(ev)}・${fsWhen(ev.startTs)}・${stx(ev)}`,right:xvChip(st[0],st[1])})}
       ${ev.status==="live"&&s?`<p class="fs-adm-now">現在：${fsPipe(ev)?`接力中・${ev.members.map(m=>{ const i=fsPairIdx(ev,m); return `${esc(artName(m,"feed"))} ↔ ${i>=0?esc(ev.slots[i].name):"—"}`; }).join("・")}・`:`${s.special?"⭐":""}${esc(s.name)}・正在跟 ${esc(MEMBERS[fsTalking(ev)]?artName(fsTalking(ev),"feed"):"")} 通話・`}輪到後 20 秒沒進簽售室會自動算缺席、由候補遞補</p>`:""}
       <div class="tr2-b">${ev.status==="open"?`<button class="xv-bt g" data-a="fsDraw" data-v="${ev.id}">立即抽籤</button>`:""}${ev.status==="drawn"&&(ev.slots||[]).length?`<button class="xv-bt" data-a="fsStartAdm" data-v="${ev.id}">開始</button>`:""}${ev.status==="live"?`<button class="xv-bt g" data-a="fsAdmSkip" data-v="${ev.id}">缺席</button><button class="xv-bt g" data-a="fsAdmNext" data-v="${ev.id}">下一位</button><button class="xv-bt g" data-a="fsAdmEnd" data-v="${ev.id}">結束</button>`:""}${ev.status!=="live"?`<button class="xv-bt g" data-a="fsDel" data-v="${ev.id}">刪除</button>`:""}</div></section>`; }).join("");
-  return `<div class="xv fs2">${xvStats([[O.length,"報名中"],[W.length,"等開始・進行中"],[D.length,"30 天內結束"]])}
-    <div style="margin-top:12px">${xvSeg("fs",[["open",`報名中 ${O.length}`],["wait",`等開始 ${W.length}`],["done",`已結束 ${D.length}`]],cur)}</div>
+  /* 12/15 統計卡跟分頁重複 → 拿掉；「開一場簽售」打開時整頁只放表單，填完按底部的預覽 */
+  return `${ui.fsAddOpen?"":`<div class="xv fs2">
+    <div>${xvSeg("fs",[["open",`報名中 ${O.length}`],["wait",`等開始 ${W.length}`],["done",`已結束 ${D.length}`]],cur)}</div>
     <div style="margin-top:12px">${rows||xvEmpty(cur==="open"?"沒有報名中的簽售":cur==="wait"?"沒有等開始的簽售":"30 天內沒有結束的簽售")}</div>
-    ${ui.fsAddOpen?"":xvAdd("開一場簽售",`data-a="fsAddOpen"`)}</div>
-  ${ui.fsAddOpen?`<section class="card studio fs-adm"><div class="foc-cfg-h"><h3>開一場簽售</h3><button class="xv-bt g" data-a="fsAddOpen">收起</button></div>
-    <label class="foc-lab">模式</label>
-    <div class="chips"><button class="chip ${type==="all"?"on":""}" data-a="fsType" data-v="all">全體簽售</button><button class="chip ${type==="solo"?"on":""}" data-a="fsType" data-v="solo">個人簽售</button></div>
-    <label class="foc-lab">簽名福利</label>
-    <div class="chips"><button class="chip ${cr.toSign!==false?"on":""}" data-a="fsTo" data-v="1">To 簽（附粉絲名字）</button><button class="chip ${cr.toSign===false?"on":""}" data-a="fsTo" data-v="0">盲簽（只簽名）</button></div>
+    ${xvAdd("開一場簽售",`data-a="fsAddOpen"`)}</div>`}
+  ${ui.fsAddOpen?`<section class="card studio fs-adm"><div class="foc-cfg-h"><h3>開一場簽售</h3><button class="xv-bt g" data-a="fsAddOpen">返回列表</button></div>
     <label class="foc-lab">哪一團（只有歌曲活動期的團能開）</label>
     <div class="chips wrap">${GROUPS.filter(g=>!g.npc).map(g=>{ const ok=fsActiveGroup(g.id); return `<button class="chip ${gsel===g.id?"on":""}" data-a="fsGid" data-v="${g.id}" ${ok?"":"disabled"}>${esc(g.name)}${ok?"":"・非活動期"}</button>`; }).join("")}</div>
     <span class="fld-lab">簽售名稱</span><label class="field"><input id="fsTitle" placeholder="輸入文字" value="${esc(cr.title||"")}"></label>
     <label class="foc-lab">簽售開始</label><label class="field"><input id="fsStartAt" type="datetime-local" value="${cr.start||d(Date.now()+6*864e5)}"></label><p class="fs-close" id="fsCloseTxt">${(()=>{ const t=new Date(cr.start||d(Date.now()+6*864e5)).getTime(); return t?`報名截止並抽籤：<b>${fsWhen(t-5*864e5)}</b>（開始前 5 天）`:""; })()}</p>
     <label class="foc-lab">${type==="solo"?"每位成員抽幾名":"總共抽幾名"}</label><div class="chips">${[3,5,10,20].map(n=>`<button class="chip ${(cr.quota||10)===n?"on":""}" data-a="fsQuota" data-v="${n}">${n} 名</button>`).join("")}</div>
     <label class="foc-lab">特別粉絲（先進場${type==="solo"?"・每位成員":""}・算在名額裡）</label><div class="chips">${[0,1,3,5].map(n=>`<button class="chip ${(cr.specials??3)===n?"on":""}" data-a="fsSpecials" data-v="${n}" ${n>(cr.quota||10)?"disabled":""}>${n?n+" 位":"不抽"}</button>`).join("")}</div>
-    <button class="btn btn-main btn-block" data-a="fsCreate" ${fsActiveGroup(gsel)?"":"disabled"}>開放報名</button></section>`:""}`;
+    <label class="foc-lab">模式</label>
+    <div class="chips"><button class="chip ${type==="all"?"on":""}" data-a="fsType" data-v="all">全體簽售</button><button class="chip ${type==="solo"?"on":""}" data-a="fsType" data-v="solo">個人簽售</button></div>
+    <label class="foc-lab">簽名福利</label>
+    <div class="chips"><button class="chip ${cr.toSign!==false?"on":""}" data-a="fsTo" data-v="1">To 簽（附粉絲名字）</button><button class="chip ${cr.toSign===false?"on":""}" data-a="fsTo" data-v="0">盲簽（只簽名）</button></div>
+    <div class="fs-adm-go"><button class="btn btn-main btn-block" data-a="fsCreate" ${fsActiveGroup(gsel)?"":"disabled"}>預覽，再開放報名</button>${fsActiveGroup(gsel)?"":`<small>這團現在不是歌曲活動期，不能開簽售</small>`}</div></section>`:""}`;
 }
 /* 手寫簽名板 */
 function openSignPad(id){

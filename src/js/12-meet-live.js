@@ -64,7 +64,7 @@ function viewFanLive(){
   return head+`<main class="page meet">
     ${je?`<div class="just"><button class="just-b" data-a="openReplay" data-id="${je.id}"><span class="just-ic">${PLAY}</span><span><b>剛剛結束的直播</b><small>${esc(je.title)}・點一下看重播</small></span></button><button class="just-x" data-a="justClose" aria-label="關閉">${XI}</button></div>`:""}
     ${on.length?on.map(nowCard).join(""):""}
-    ${rpHead()}
+    ${rep.length>1?rpHead():`<div class="lvr-h"><h2>重播</h2></div>`}
     ${rep.length?rpSorted(rep).slice(0,20).map(replayRow).join(""):`<p class="meet-empty">尚無重播</p>`}
     ${mine.length?`<h2 class="meet-h">我預約的活動</h2>${mine.map(e=>eventCard(e)).join("")}`:""}
   </main>`;

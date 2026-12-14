@@ -17,7 +17,7 @@ function viewStudio(mid){
       <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ltitle" placeholder="輸入文字" aria-label="直播標題" value="${esc(ui.lTitle||"")}"><button type="button" class="bgm-open ${(S.get(K.bgm,{})[mid]||[]).length?"on":""}" data-a="bgmOpen" aria-label="選直播背景音樂">${BGM_IC}${(S.get(K.bgm,{})[mid]||[]).length?`<b>${(S.get(K.bgm,{})[mid]||[]).length}</b>`:""}</button></label>
       <button class="btn btn-main btn-block prep-go" data-a="startLive">開始直播</button><button class="btn btn-block prep-plan" data-a="planOpen">預告下一場直播${myPlans.length?`・已排 ${myPlans.length} 場`:""}</button>
     </section>
-    ${rpHead()}
+    ${past.length>1?rpHead():`<div class="lvr-h"><h2>重播</h2></div>`}
     ${past.length?rpSorted(past).map(replayRow).join(""):`<p class="meet-empty">尚無重播</p>`}
   </main>`;
 }

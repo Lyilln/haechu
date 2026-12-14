@@ -454,6 +454,7 @@ function clickCm(a,t,e,r){ switch(a){
       ask(`《${esc(a.title)}》要正式上架嗎？上架後粉絲就能在 SHOP 買。`,()=>{ delete a.draft; saveAlbum(a); openAlbumEditor(a.id); render(); toast("上架了"); },{title:"正式上架",ok:"上架",danger:false}); break; }
     case "artAlb": artAlbumsSheet(); break;
     case "artShop": artShopSheet(); break;
+    case "shopHc": ui.shopHc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "artShopStick": layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
     case "mcPv": ui.cvSid=""; ui.itPv=t.dataset.v; openItemView(t.dataset.v); break;
     case "mcShT": { ui.mcSh=t.dataset.v; const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; artAlbumsSheet(); const b=layer.querySelector(".tiei-body"); if(b) b.scrollTop=y; break; }
