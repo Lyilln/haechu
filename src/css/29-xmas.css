@@ -108,3 +108,4 @@ html[data-theme] .foc-now .t small{color:var(--ink-2)!important;opacity:1}
 html[data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(1.75) saturate(.85);filter:brightness(1.75) saturate(.85);border-top-color:rgba(255,255,255,.22)}
 .ac-lv{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;margin-right:6px;flex:none}.ac-lv b{font-size:13px;font-weight:800;color:var(--violet)}.ac-lv small{font-size:10.5px;color:var(--ink-3)}
 .ptt-lost{padding:12px 14px}.ptt-lr{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}.ptt-lr span{flex:none;width:76px;color:var(--ink-3);font-size:12px}.ptt-lr b{flex:none;width:60px}.ptt-lr small{flex:1;color:var(--ink-2)}
+#askLayer .t-modal p{white-space:pre-line}
