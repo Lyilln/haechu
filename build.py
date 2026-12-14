@@ -14,8 +14,10 @@ js, jf = cat("src/js/*.js")
 h = lambda s: hashlib.sha1(s.encode()).hexdigest()[:10]
 # ===== 舊 iPhone（iOS 15）向下相容 =====
 # 1) 補 -webkit- 前綴：iOS 15 的 Safari 只認 -webkit-mask-image / -webkit-backdrop-filter
-css = re.sub(r"([;{\s])mask-image:([^;}]+)", lambda m: f"{m.group(1)}-webkit-mask-image:{m.group(2)};mask-image:{m.group(2)}", css)
-css = re.sub(r"([;{\s])backdrop-filter:([^;}]+)", lambda m: f"{m.group(1)}-webkit-backdrop-filter:{m.group(2)};backdrop-filter:{m.group(2)}", css)
+def _wk(css):
+    css = re.sub(r"([;{\s])mask-image:([^;}]+)", lambda m: f"{m.group(1)}-webkit-mask-image:{m.group(2)};mask-image:{m.group(2)}", css)
+    return re.sub(r"([;{\s])backdrop-filter:([^;}]+)", lambda m: f"{m.group(1)}-webkit-backdrop-filter:{m.group(2)};backdrop-filter:{m.group(2)}", css)
+css = _wk(css)
 # 2) color-mix() 要 iOS 16.2：把用到的地方整理成清單放進 app.js，舊手機在畫面上自己算出顏色補上（新手機不會跑）
 def _cmx(src):
     t = re.sub(r"/\*.*?\*/", "", src, flags=re.S); out = []; i = 0; n = len(t)
@@ -82,9 +84,32 @@ for _f in sorted(glob.glob(os.path.join(R, "src/lazy/*.js"))):
 js += "\nwindow.LAZY=" + _json.dumps(_lz) + ";\n"
 js_raw = js; js = mini(js, "js")
 open(os.path.join(R, "app.js"), "w", encoding="utf-8").write(js)
+# ===== 12/15 分包：App 每次更新，手機只重新下載「有改到的那幾包」，沒改的直接用手機裡存好的（以前一改就整包 1MB 多重下載）
+#   pk/j*.js、pk/c*.css 照檔名數字分組；index.html 先同時抓好全部 JS 包，再「接成一整段」執行（跟以前一支 app.js 完全一樣的效果）
+#   抓不到就退回整包的 app.js（app.js / app.css 還是照樣產生）
+_JG = [(0, 5), (6, 8), (9, 11), (12, 14), (15, 17), (18, 20), (21, 22), (23, 27), (28, 31), (32, 99)]
+_CG = [(1, 5), (6, 10), (11, 15), (16, 22), (23, 99)]
+def _grp(fs, G):
+    out = [[] for _ in G]
+    for f in fs:
+        n = int(os.path.basename(f)[:2])
+        out[[i for i, (a, b) in enumerate(G) if a <= n <= b][0]].append(f)
+    return out
+os.makedirs(os.path.join(R, "pk"), exist_ok=True)
+for _o in glob.glob(os.path.join(R, "pk", "*")): os.remove(_o)
+_ju = []; _jcat = "\n".join(open(f, encoding="utf-8").read() for f in jf)
+_parts = ["\n".join(open(f, encoding="utf-8").read() for f in g) for g in _grp(jf, _JG)] + [js_raw[len(_jcat):]]
+for _i, _t in enumerate(_parts):
+    _t = mini(_t, "js"); _fn = f"pk/j{_i}.js"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _ju.append(_fn + "?v=" + h(_t))
+_cu = []
+for _i, _g in enumerate(_grp(cf, _CG)):
+    _t = mini(_wk("\n".join(open(f, encoding="utf-8").read() for f in _g)), "css"); _fn = f"pk/c{_i}.css"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _cu.append(_fn + "?v=" + h(_t))
 build = time.strftime("%Y%m%d%H%M%S", time.gmtime())
 shell = open(os.path.join(R, "src/index.html"), encoding="utf-8").read()
-shell = shell.replace("{{CSS}}", "app.css?v=" + h(css)).replace("{{JS}}", "app.js?v=" + h(js))
+_ld = '<script>(function(){try{window.__hcJ=Promise.all(' + _json.dumps(_ju) + '.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw Error(u);return r.text()})}));window.__hcJ.catch(function(){})}catch(e){}})();</script>\n'
+shell = shell.replace('<link rel="stylesheet" href="{{CSS}}" data-app>', _ld + "".join(f'<link rel="stylesheet" href="{u}" data-app>' for u in _cu))
+shell = shell.replace('<script src="{{JS}}"></script>', '<script>(function(){function fb(){var s=document.createElement("script");s.src="app.js?v=' + h(js) + '";document.body.appendChild(s)}var p=window.__hcJ;if(!p){fb();return}p.then(function(T){var s=document.createElement("script");s.textContent=T.join("\\n;\\n");document.body.appendChild(s)},fb)})();</script>')
+assert "{{" not in shell
 shell = shell.replace("<head>", f'<head>\n<script>window.HC_BUILD="{build}";</script>', 1)
 open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(shell)
 open(os.path.join(R, "version.txt"), "w").write(build + (" quiet" if "--quiet" in sys.argv else "") + "\n")   # --quiet：只改管理員端的東西，不跳「有新版本」，大家下次回到 App 時安靜換新
