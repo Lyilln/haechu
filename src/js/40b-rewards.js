@@ -42,6 +42,7 @@ const rwVinyls=()=>rwAll().filter(x=>x.type==="vinyl");
 function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm/.test(v.id));
   const row=(ic,t,s,btn)=>`<div class="me-row rw-row"><span class="me-ic rw-ic">${ic}</span><span class="me-t"><b>${t}</b><small>${s}</small></span>${btn||""}</div>`;
   const it=x=>{ const [n,s]=RW_T[x.type]||[x.type,""];
+    if(x.type==="lnyc") return `<button class="me-row rw-row ln-rw" data-a="lnyCard" data-v="${x.id}"><span class="me-ic rw-ic ln-rwi" style="background-image:url('${x.img}')"></span><span class="me-t"><b>${esc(artName(x.mid,"feed"))} 年糕湯特別小卡</b><small>親筆簽名・${esc(x.why)}</small></span><i>›</i></button>`;
     if(x.type==="xcard") return row("✦",`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`);
     if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?P.al.length+P.mc.length+P.ex.length:0; return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・可抽 ${nP} 種（公放卡 ${P.mc.length} 種）`:"等卡池開放：你追蹤的藝人還沒有小卡，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
     if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);

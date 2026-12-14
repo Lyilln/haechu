@@ -154,6 +154,7 @@ function viewCoreSub(page,id){
   if(page==="vod") return go("fan",null,"core");
   if(page==="gallery") return go("fan",null,"core");
   if(page==="xmas") return viewXmas(id);
+  if(page==="lny") return viewLny(id);
   if(page==="promo") return viewPromo();
   if(page==="concert") return coreHead("演唱會")+`<main class="page">${laFanConcert()}${ccFanPage()}</main>`;
   if(page==="fsl") return coreHead("簽售")+`<main class="page">${fsFanCards()}</main>`;
