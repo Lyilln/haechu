@@ -1,0 +1,30 @@
+/* =========================================================
+   12/14 新手三件事（粉絲端第一次登入）：不再一路按「下一個」看完整套教學，
+   先做三件事：追一位藝人 → 看一次重播 → 收第一張小卡；其他功能第一次點開時才跳那一頁的小教學
+   ・進度記在 K.tours（跟帳號走）：nq:on 開始、nq:rp 看過重播、nq:card 收過卡、nq:end 收起來
+   ========================================================= */
+const nqK=k=>{ const s=session()||{}; return (s.email||"")+"|nq:"+k; };
+const nqGet=k=>!!(S.get(K.tours,{})||{})[nqK(k)];
+const nqSet=k=>{ const T=S.get(K.tours,{})||{}; if(T[nqK(k)]) return; T[nqK(k)]=Date.now(); S.set(K.tours,T); };
+const nqFol=()=>followed().some(g=>g!=="tdm_g"&&groupOf(g)&&grpMembers(g).some(m=>MEMBERS[m]&&!MEMBERS[m].official));
+const nqSteps=()=>[nqFol(),nqGet("rp"),nqGet("card")||myCardN()>0];
+function nqStart(){ const s=session()||{}, e=s.email||"", T=S.get(K.tours,{})||{}; T[e+"|full:fan"]=true; T[e+"|fan:home"]=true; T[e+"|nq:on"]=Date.now(); S.set(K.tours,T);
+  const d=S.get(K.onboard,{}); d[e]=true; S.set(K.onboard,d); tourDemoOff(); ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); document.documentElement.classList.remove("coach-lock"); nqPaint(); }
+function nqPaint(){ let el=document.getElementById("nq"); try{ const s=session(); const show=s&&s.role==="fan"&&!s.uni&&nqGet("on")&&!nqGet("end")&&route().role==="fan"&&!document.getElementById("coach");
+  if(!show){ if(el) el.remove(); return; } const st=nqSteps(), n=st.filter(Boolean).length, all=n===3;
+  if(!el){ el=document.createElement("div"); el.id="nq"; el.className="nq"; document.body.appendChild(el); }
+  const open=ui.nqOpen!==false, cur=st.indexOf(false);
+  const rows=[["追一位藝人","到「探索」找喜歡的藝人按追蹤","nqFol"],["看一次重播","到 LOVE 的「直播」點一場重播","nqRp"],["收第一張小卡",st[0]&&st[1]?"送你一張，點右邊收下":"先完成上面兩件事就能收","nqCard"]];
+  const h=`<div class="nq-c ${open?"on":""}"><button class="nq-h" data-a="nqTg"><b>${all?"新手三件事完成了":"新手三件事"}</b><span class="nq-bar"><i style="width:${n/3*100}%"></i></span><em>${n}/3</em></button>
+    ${open?`<div class="nq-b">${all?`<p class="nq-fin">其他功能第一次點開時，會有那一頁的小教學。</p><button class="nq-x" data-a="nqEnd">收起來</button>`:rows.map(([t,d,a],i)=>`<div class="nq-r ${st[i]?"ok":""} ${i===cur?"cur":""}"><i class="nq-ck"></i><span><b>${t}</b><small>${st[i]?"完成":d}</small></span>${st[i]?"":i===2?(st[0]&&st[1]?`<button data-a="${a}">收下</button>`:""):`<button data-a="${a}">去做</button>`}</div>`).join("")}</div>`:""}</div>`;
+  if(el._h!==h){ el.innerHTML=h; el._h=h; } }catch(e){ if(el) el.remove(); } }
+setInterval(nqPaint,1200); window.addEventListener("hashchange",()=>{ try{ if(/\/replay\?id=/.test(location.hash)) nqSet("rp"); }catch(e){} setTimeout(nqPaint,60); });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="nq"]'); if(!t) return; const a=t.dataset.a; if(!/^nq[A-Z]/.test(a)) return; e.stopPropagation();
+  if(a==="nqTg"){ ui.nqOpen=ui.nqOpen===false; }
+  else if(a==="nqFol"){ ui.feedTab="discover"; navRoot("#/fan"); window.scrollTo(0,0); ui.nqOpen=false; }
+  else if(a==="nqRp"){ ui.feedTab="live"; navRoot("#/fan"); window.scrollTo(0,0); ui.nqOpen=false; }
+  else if(a==="nqCard"){ const c=typeof rwPcDraw==="function"?rwPcDraw():""; nqSet("card");
+    if(c){ giveItem([c]); render(); setTimeout(()=>{ try{ openItemView(c); confetti(innerWidth/2,innerHeight*.4); }catch(_){} },120); toast("第一張小卡收進卡冊了"); }
+    else { rwGive("gacha",{why:"新手三件事"}); toast("你追的藝人還沒有小卡，先送你一張小卡單抽券，卡池開放就能抽"); } }
+  else if(a==="nqEnd"){ nqSet("end"); }
+  nqPaint(); },true);

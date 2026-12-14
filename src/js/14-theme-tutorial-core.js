@@ -53,7 +53,7 @@ function suspendText(x){ return x.perm?"永久停用":`停用到 ${fsWhen(x.unti
 function onboardCheck(){ const s=session(); if(!s||ui.coach||layer.innerHTML||document.getElementById("coach")) return; if(!welcomeDone()){ if(document.querySelector(".nav")) coachWelcome(); return; } tourCheck(); }
 function coachEnd(){ const c0=ui.coach, s=session()||{};
   if(c0&&(c0.kind==="full"||c0.kind==="welcome")){ (s.uni?["fan","artist","admin"]:[c0.role||s.role]).forEach(fullMarkDone); }
-  if(c0&&c0.kind==="full"){ tourCloseOpen(); tourDemoOff(); ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); const h=c0.home; if(h&&location.hash!==h) navRoot(h); window.scrollTo(0,0); return; }
+  if(c0&&c0.kind==="full"){ tourCloseOpen(); tourDemoOff(); ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); document.documentElement.classList.remove("coach-lock"); return; }   /* 12/14 結束教學就停在現在這頁，不踢回 LOVE */
   if(c0&&c0.kind==="tour"){ const T=S.get(K.tours,{}); T[(s.email||"")+"|"+c0.key]=true; S.set(K.tours,T); }
   else { const d=S.get(K.onboard,{}); d[s.email||""]=true; S.set(K.onboard,d); }
   ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); window.scrollTo(0,0);

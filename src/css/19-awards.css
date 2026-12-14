@@ -418,3 +418,8 @@ html[data-theme="dark"] .aw .aw-cat,html[data-theme="dark"] .aw .aw-rw,html[data
 .aws2 .aws-ad.img em{top:auto!important;bottom:14px!important;left:14px!important}
 .aws2 .aws-ad.img .aws-adt{padding-bottom:52px}.aws2 .aws-ad.img.top .aws-adt{padding-top:58px}
 html body .aws-ad.img .aws-adt b:not(.dk-keep-x){background:rgba(255,255,255,.94)!important;color:#1d1626!important;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 6px 20px rgba(150,80,255,.35)}
+.aw-fz{position:relative;cursor:default}
+.aw-fz-m{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.aw-fz-s small.hot{color:#F5C542;font-weight:700}
+.aw-fz-b{flex:none;padding:9px 14px;border-radius:99px;border:0;background:#fff;color:#2B0B3E;font-weight:700;font-size:13px;white-space:nowrap}
+.aw-fz-b.off{background:rgba(255,255,255,.16);color:rgba(255,255,255,.8)}

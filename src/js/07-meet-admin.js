@@ -13,6 +13,7 @@ function viewStudio(mid){
     <section class="prep-card lvh-prep cv-fit" style="${lvCoverFit(mid)}"><span class="lvh-shade"></span>
       <span class="lvh-live off">LIVE<i></i></span>
       <h2>準備開播</h2>
+      ${(()=>{ const P=myPlans.filter(p=>p.ts>Date.now()-30*60e3); if(!P.length) return ""; if(ui.lPlan&&!P.some(p=>p.id===ui.lPlan)) ui.lPlan=null; return `<span class="fld-lab">排好的場次</span><div class="lp-l">${[["","臨時開播","不動排好的場次"],...P.map(p=>[p.id,p.title||"（沒有標題）",evWhen(p.ts)])].map(([id,t,s])=>`<button class="lp-c ${(ui.lPlan||"")===id?"on":""}" data-a="lpPick" data-v="${id}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</div>`; })()}
       <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ltitle" placeholder="輸入文字" value="${esc(ui.lTitle||"")}"><button type="button" class="bgm-open ${(S.get(K.bgm,{})[mid]||[]).length?"on":""}" data-a="bgmOpen" aria-label="背景音樂">${BGM_IC}${(S.get(K.bgm,{})[mid]||[]).length?`<b>${(S.get(K.bgm,{})[mid]||[]).length}</b>`:""}</button></label>
       <button class="btn btn-main btn-block prep-go" data-a="startLive">開始直播</button>
     </section>

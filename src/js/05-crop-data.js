@@ -318,9 +318,9 @@ function saveLive(l){ S.set(K.lives,getLives().map(x=>x.id===l.id?l:x)); }
 /* 舊的直播（還沒記住封面的）：從現在起固定用現在的頭貼，之後換頭貼不會再影響 */
 function lvCvFreeze(){ try{ const L=getLives(); let ch=false; L.forEach(l=>{ if(l.cv||!MEMBERS[l.member]) return; const av=artProf(l.member).avatar||mPhoto(l.member); if(av&&/^https?:/.test(av)){ l.cv=av; ch=true; } }); if(ch) S.set(K.lives,L); }catch(e){} }
 setTimeout(lvCvFreeze,8000);
-function startLive(mid,title){
+function startLive(mid,title,planId){
   const m=MEMBERS[mid];
-  const pl=S.get(K.plans,[]).filter(p=>p.member===mid).sort((a,b)=>a.ts-b.ts)[0];   // 有預告的話：開播就把預告收掉
+  const pl=planId?S.get(K.plans,[]).find(p=>p.id===planId&&p.member===mid):null;   // 12/14 只有選了「開這一場」才收掉那則預告；臨時開播不動任何排好的場次
   if(pl) S.set(K.plans,S.get(K.plans,[]).filter(p=>p.id!==pl.id));
   const l={id:"lv"+Date.now(),member:mid,group:m.group,title:title||(pl&&pl.title)||"正在分享生活與音樂... ✨",startTs:Date.now(),endTs:null,hearts:0,msgs:[]};
   { const av=artProf(mid).avatar||mPhoto(mid); if(av&&/^https?:/.test(av)) l.cv=av; }

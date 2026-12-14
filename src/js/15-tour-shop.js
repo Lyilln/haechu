@@ -157,7 +157,7 @@ function viewCoreSub(page,id){
   if(page==="lny") return viewLny(id);
   if(page==="promo") return viewPromo();
   if(page==="concert") return coreHead("演唱會")+`<main class="page">${laFanConcert()}${ccFanPage()}</main>`;
-  if(page==="fsl") return coreHead("簽售")+`<main class="page">${fsFanCards()}</main>`;
+  if(page==="fsl") return coreHead("簽售")+`<main class="page">${fsToProfRow()}${fsFanCards()}</main>`;
   if(page==="cards") return viewCards();
   if(page==="survival") return svArtAcct()?coreHead("選秀")+`<main class="page"><p class="me-none">你的選秀在藝人端的 FOC 裡</p></main>`:viewSurvival(id);
   if(page==="awards") return viewAwards();

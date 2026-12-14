@@ -268,6 +268,12 @@ const fsTypeName=ev=>(ev.type==="solo"?"個人簽售":"全體簽售");
 const fsPipe=ev=>!!ev&&ev.type!=="solo";   /* 12/1 示範也一樣是接力 */
 const fsSlot=ev=>fsPipe(ev)?(ev.slots||[])[ev.step||0]:(ev.slots||[])[ev.cur];
 const fsTalking=ev=>{ const s=fsSlot(ev); if(!s) return null; return ev.type==="solo"?s.mid:ev.members[ev.mi||0]; };   // 現在在通話的成員
+/* 12/14 先存一份自己的 To 簽資料（名字、祝福語），抽中 To 簽場次時自動帶進去，還可以改 */
+const fsToProf=()=>{ try{ return JSON.parse(localStorage.getItem(acK("hc_fsto"))||"{}")||{}; }catch(e){ return {}; } };
+const fsToProfSet=o=>{ try{ localStorage.setItem(acK("hc_fsto"),JSON.stringify(o)); }catch(e){} };
+function fsToProfRow(){ const p=fsToProf(); return `<button class="fs-prof" data-a="fsNote" data-v="_prof"><span><b>我的 To 簽資料</b><small>${p.toName?`To. ${esc(p.toName)}${(p.greet||[]).length?`・${esc(p.greet.join("、"))}`:""}・抽中自動帶入`:"先存好名字和祝福語，抽中 To 簽場次就不用再打字"}</small></span><i>›</i></button>`; }
+function fsToAuto(){ try{ const p=fsToProf(); if(!p.toName) return; fsAll().forEach(ev=>{ if(!ev||!ev.toSign||!ev.slots||ev.demo) return; let ch=0; ev.slots.forEach(x=>{ if(x.fk===FS_ME&&!x.toName){ x.toName=p.toName; x.greet=[...(p.greet||[])]; ch=1; } }); if(ch) fsSave(ev); }); }catch(e){} }
+setInterval(fsToAuto,30e3); setTimeout(fsToAuto,8e3);
 const fsMySlots=ev=>(ev.slots||[]).map((s,i)=>({s,i})).filter(x=>x.s.fk===FS_ME);
 const fsMyNext=ev=>{ const l=fsMySlots(ev).filter(x=>fsPipe(ev)?(ev.step||0)-x.i<ev.members.length:x.i>=Math.max(0,ev.cur)); return l.length?l[0].i:-1; };
 /* 成員 mid 現在在跟第幾位粉絲通話（沒有就 -1） */

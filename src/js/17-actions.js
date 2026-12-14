@@ -264,7 +264,10 @@ function clickCm(a,t,e,r){ switch(a){
     case "openEvent": ui.feedTab=t.dataset.ek==="spot"?"spot":"party"; ui.focusEv=t.dataset.ev; go("fan"); break;
     case "reserve": { const on=toggleReserve(t.dataset.id); render(); toast(on?"已預約，活動前會提醒你 💜":"已取消預約"); break; }
     case "heart": if(ui.heartPtr){ ui.heartPtr=false; break; } sendHeart(t.dataset.id); break;
-    case "startLive": { const title=(document.getElementById("ltitle")||{value:""}).value.trim(); ui.hostReply=null; const {l:nl,reached}=startLive(session().member,title); ui.lTitle=""; ui.lDraft=""; render(); window.scrollTo(0,0);
+    case "lpPick": { const i=document.getElementById("ltitle"); ui.lPlan=t.dataset.v||null; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan); ui.lTitle=p?(p.title||""):(i?i.value:""); const y=window.scrollY; render(); window.scrollTo(0,y); break; }
+    case "startLive": { const title=(document.getElementById("ltitle")||{value:""}).value.trim(); ui.lTitle=title; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan);
+      tieModal("現在開播？",`${title?`「${esc(title)}」`:"沒有填標題，會用預設標題"}<br>${p?"開的是排好的那一場，預告會收掉":"臨時開播，不會動到排好的場次"}・按下去粉絲會收到通知`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
+    case "startLiveGo": { layer.innerHTML=""; const title=String(ui.lTitle||"").trim(); ui.hostReply=null; const pid=ui.lPlan; ui.lPlan=null; const {l:nl,reached}=startLive(session().member,title,pid); ui.lTitle=""; ui.lDraft=""; render(); window.scrollTo(0,0);
       toast(reached?"開播了！粉絲收到通知了":"開播了！"); break; }
     case "delEvent": ask("確定要刪除這個活動嗎？",()=>{ deleteEvent(t.dataset.id); render(); toast("已刪除"); }); break;
     case "shOpen": ui.srch={key:t.dataset.k,q:""}; render(); { const i=document.getElementById("shq"); if(i) i.focus(); } break;
@@ -322,7 +325,11 @@ function clickCm(a,t,e,r){ switch(a){
       ui.composePoll={q:d.q.trim(),opts:d.opts.filter(o=>o.t.trim()).map(o=>({t:o.t.trim(),img:o.img||""})),end,dur:d.dur,endIn:d.end}; layer.innerHTML=""; render(); break; }
     case "pollVote": { const V=S.get(K.pollVotes,{}), p=getPosts().find(x=>x.id===t.dataset.id); if(!p||!p.poll||V[p.id]!=null) break; if(Date.now()>=p.poll.end){ toast("票選已經結束了"); break; } V[p.id]=+t.dataset.i; S.set(K.pollVotes,V); { const PL=S.get(K.posts,[]), q=PL.find(x=>x.id===p.id); if(q&&q.poll){ q.poll.base=q.poll.opts.map((o,i)=>((q.poll.base&&q.poll.base[i])||0)+(i===+t.dataset.i?1:0)); S.set(K.posts,PL); } } { const y=window.scrollY; render(); window.scrollTo(0,y); } break; }
     case "fabClose": if(e.target===t||t.tagName==="BUTTON") closeFab(); break;
-    case "aWrite": { const v=ART_W[t.dataset.v]?t.dataset.v:"all"; ui.composeVis=v; ui.composeText=""; ui.composeMedia=[]; ui.composePw=""; ui.composeColor=null; layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
+    case "awCancel": { const has=String(ui.composeText||"").trim()||(ui.composeMedia||[]).length||ui.composePoll; if(!has){ awClear(); navBack(); break; }
+      tieModal("要儲存草稿嗎？","捨棄的話，文字、照片、票選都會一起清掉。",`<button class="t-mbtn" data-a="awDiscard">捨棄</button><button class="t-mbtn" data-a="tCloseLayer">繼續編輯</button><button class="t-mbtn main" data-a="awSave">儲存草稿</button>`,"mrow"); break; }
+    case "awSave": ui.awDraft={text:ui.composeText||"",media:(ui.composeMedia||[]).slice(),pw:ui.composePw||"",color:ui.composeColor,poll:ui.composePoll||null,tag:ui.composeTag}; awClear(); layer.innerHTML=""; navBack(); toast("草稿存好了，下次開新貼文會帶入"); break;
+    case "awDiscard": ui.awDraft=null; awClear(); layer.innerHTML=""; navBack(); break;
+    case "aWrite": { const v=ART_W[t.dataset.v]?t.dataset.v:"all", dr=ui.awDraft; ui.composeVis=v; if(dr){ ui.composeText=dr.text; ui.composeMedia=dr.media; ui.composePw=dr.pw; ui.composeColor=dr.color; ui.composePoll=dr.poll; ui.composeTag=dr.tag||"日常"; ui.awDraft=null; toast("已帶入上次存的草稿"); } else { awClear(); }   /* 12/14 開新的一篇：沒有草稿就整個清乾淨（以前票選會黏著） */ layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
     case "ltAll": ui.ltAll=!!t.dataset.v; render(); break;
     case "ltAllMe": ui.ltAllMe=!!t.dataset.v; render(); break;
     case "ltArtAll": ui.ltArtAll=!!t.dataset.v; render(); break;   /* Letter 分頁預設「全部」（ui.ltAll 沒設過＝全部）；ME 裡預設「我的」 */
@@ -676,7 +683,7 @@ function clickAdm(a,t,e,r){ switch(a){
    回傳 CLICK_NO＝這裡沒有這個動作，交給下一份
    ========================================================= */
 function clickTheme(a,t,e,r){ switch(a){
-    case "coachNext": if(ui.coach){ if(ui.coach.kind==="welcome"||ui.coach.kind==="next"){ ui.coach=null; fullTourStart(); break; } ui.coach.i++; coachShow(); } break;
+    case "coachNext": if(ui.coach){ if(ui.coach.kind==="welcome"&&ui.coach.role==="fan"&&!(session()||{}).uni){ nqStart(); break; }   /* 12/14 粉絲新帳號：先做新手三件事，不跑整套教學 */ if(ui.coach.kind==="welcome"||ui.coach.kind==="next"){ ui.coach=null; fullTourStart(); break; } ui.coach.i++; coachShow(); } break;
     case "coachSkip": coachEnd(); break;
     case "coachSkipSec": if(ui.coach&&ui.coach.kind==="full") fullNext(); else coachEnd(); break;
     case "coachAgain": { const e=(session()||{}).email||"", d=S.get(K.onboard,{}), T=S.get(K.tours,{}); Object.keys(d).forEach(k=>{ if(k===e||k.startsWith(e+"|")) delete d[k]; }); Object.keys(T).forEach(k=>{ if(k.startsWith(e+"|")) delete T[k]; }); S.set(K.onboard,d); S.set(K.tours,T); window.scrollTo(0,0); coachWelcome(); break; }
@@ -766,13 +773,14 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; const al=fsShopAlb(ev.group), v=al&&al.vers[0];
       if(!al){ ask(`買一張 ${esc(fsName(ev))} 專輯（${fmt(MERCH.find(x=>x.k==="album").pts)} 積分），${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
       ask(`買一張《${esc(al.title)}》${esc(vNm(al,v))}（${fmt(v.pts)} 積分）。跟在 SHOP 買的一樣會收進你的專輯、拿到小卡，${mid?esc(artName(mid,"feed"))+" 的":""}簽售抽籤機會也多 1 次。`,()=>{ ui.fsBuyMid=mid||null; const r=buyAlbumV(al.id,v.id,1); ui.fsBuyMid=undefined; if(r.err){ toast(r.err); return; } abStart(r,0); },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
-    case "fsNote": { const ev=fsGet(t.dataset.v); if(!ev) break; const x=(fsMySlots(ev)[0]||{}).s||{}; ui.fsGreet=[...(x.greet||[])];
+    case "fsNote": { const ev=t.dataset.v==="_prof"?{id:"_prof",toSign:true}:fsGet(t.dataset.v); if(!ev) break; const pf=fsToProf(), x0=ev.id==="_prof"?{}:(fsMySlots(ev)[0]||{}).s||{}, x=x0.toName?x0:{...x0,toName:pf.toName,greet:x0.greet&&x0.greet.length?x0.greet:pf.greet}; ui.fsGreet=[...(x.greet||[])];
       tieModal("To 簽資料",`${ev.toSign?`<span class="fs-f-lab">To 簽的名字（只能用韓文或英文，不能有符號）</span><input id="fsToIn" class="a-nick-in" maxlength="12" placeholder="輸入文字" value="${esc(x.toName||"")}">
         <span class="fs-f-lab">想要的祝福語（最多選 2 個，不選就交給成員發揮）</span><span class="fs-greets">${FS_GREETS.map(g=>`<button class="chip ${ui.fsGreet.includes(g)?"on":""}" data-a="fsGreet" data-v="${g}">${g}</button>`).join("")}</span>`:""}
         `,`<button class="t-mbtn main" data-a="fsNoteSave" data-v="${ev.id}">儲存</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }
     case "fsGreet": { const g=t.dataset.v, l=ui.fsGreet||(ui.fsGreet=[]); if(l.includes(g)) l.splice(l.indexOf(g),1); else { if(l.length>=2){ toast("最多選 2 個"); break; } l.push(g); } t.classList.toggle("on",l.includes(g)); break; }
-    case "fsNoteSave": { const ev=fsGet(t.dataset.v); if(!ev) break; const ti=document.getElementById("fsToIn"), to=ti?ti.value.trim():"";
-      if(ti&&!fsToOk(to)){ toast("To 名字只能用韓文或英文，1～12 個字"); break; }
+    case "fsNoteSave": { const ti=document.getElementById("fsToIn"), to=ti?ti.value.trim():""; if(ti&&!fsToOk(to)){ toast("To 名字只能用韓文或英文，1～12 個字"); break; } if(ti) fsToProfSet({toName:to,greet:[...(ui.fsGreet||[])]});   /* 12/14 也存成自己的 To 簽資料，下次抽中自動帶入 */
+      if(t.dataset.v==="_prof"){ layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("存好了，抽中 To 簽場次會自動帶入，還可以改"); break; }
+      const ev=fsGet(t.dataset.v); if(!ev) break;
       ev.slots.forEach(x=>{ if(x.fk===FS_ME){ if(ti){ x.toName=to; x.greet=[...(ui.fsGreet||[])]; } } }); fsSave(ev); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast("存好了"); break; }
     case "fsRoom": layer.innerHTML=""; navTo("#/fan/core?p=fansign&id="+t.dataset.v); window.scrollTo(0,0); break;
     case "fsDesk": navTo("#/artist?tab=foc&p=fansign&id="+t.dataset.v); break;
@@ -1053,9 +1061,9 @@ function clickTie(a,t,e,r){ switch(a){
     case "tqSend": iosAlert(`要傳送 ${WHISPER_NAME} 嗎？`,"確認後，訊息會一起傳送。",`<button data-a="tCloseLayer">取消</button><button data-a="tqSendOk">確認</button>`); break;
     case "tqSendOk": { const mid=session().member, Q=tieQ(mid); layer.innerHTML=""; if(!Q.length||ui.tqBusy) break; ui.tqBusy=mid; ui.scrollChat=true; render();
       (async()=>{ const up={}; await Promise.all(Q.filter(q=>q.kind).map(async q=>{ try{ const b=await MDB.get(q.mid); up[q.mid]=!!b&&await hbUpload(q.mid,b); }catch(_){} }));   /* 照片、語音先一起上傳完，訊息再照順序一次送出 */
-        tieQSet(mid,[]); ui.tqBusy=null;
+        const fail=Q.filter(q=>q.kind&&!up[q.mid]); tieQSet(mid,fail); ui.tqBusy=null;   /* 12/14 上傳失敗的照片、語音留在待傳區，按傳送只重試它們（文字已經送出，不會再發一遍） */
         for(const q of Q){ try{ if(q.kind){ if(!up[q.mid]) continue; sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); } else sendWhisper(mid,q.text,q.rid); }catch(_){} await new Promise(r=>setTimeout(r,8)); }
-        ui.scrollChat=true; render(); tieToast("已傳送"); })(); break; }
+        ui.scrollChat=true; render(); if(fail.length) toast(`${fail.length} 個${fail.some(q=>q.kind==="photo")?"照片":"檔案"}沒傳上去，留在待傳區，再按傳送重試`); else tieToast("已傳送"); })(); break; }
     case "tkNew": { const ms=tkTargets(); ui.tkD={mid:ms[0]||null,shares:1,deco:{...TRUCK_DECO0(),from:tkNm()||""}}; render(); window.scrollTo(0,0); break; }
     case "tkMid": tkKeep(); ui.tkD.mid=t.dataset.v; render(); break;
     case "tkPal": tkKeep(); ui.tkD.deco.pal=+t.dataset.v; render(); break;

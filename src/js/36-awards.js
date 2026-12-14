@@ -107,9 +107,14 @@ const awActImg=x=>{ try{ if(x.id!==x.gid) return ""; let g=x.gid; if(String(g).s
 const awCov4=x=>`<span class="aw-cv mu2-cv">${awActImg(x)||awCover(x)}</span>`;
 
 /* ---------- 入口（粉絲 FEST、藝人 FOC） ---------- */
-function awFestHtml(art){ if(!awFestShow()) return ""; const c=awCfg(), n=awT(), cur=awCur(n);
-  const sub=!awLive()?"示範・只有你看得到":n<c.voteTo?`粉絲投票中・還有 ${awLeft(c.voteTo-n)}`:cur?(n>=cur.at?`${cur.sn} 典禮進行中`:`下一場 ${cur.sn} ${awMd(cur.at)}`):"三場典禮的得獎名單";
-  return `${art?"":`<div class="fz-sh"><b>年末大賞</b><span>${c.y}</span></div>`}<button class="aw-fz" data-a="${art?"focGo":"coreGo"}" data-v="awards"><span class="aw-fz-t"><i>${c.y}</i><b>年末</b><b>大賞</b></span><span class="aw-fz-s"><b>年末大賞</b><small>${sub}</small></span><i class="aw-fz-go">›</i></button>`; }
+/* 12/14 FEST 的大賞卡：一行日期＋一顆主按鈕（看現在的狀態換），最後一天才寫截止時間 */
+const awRmK=()=>acK("hc_aw_rm");
+function awFestHtml(art){ if(!awFestShow()) return ""; const c=awCfg(), n=awT(), cur=awCur(n), pre=n<c.voteFrom, vt=awVoting(), last=vt&&c.voteTo-n<864e5, hm=t=>{ const d=new Date(t); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  let rm=""; try{ rm=localStorage.getItem(awRmK())||""; if(rm==="1"&&vt&&!art){ localStorage.setItem(awRmK(),"done"); setTimeout(()=>toast("年末大賞開放投票了！"),300); } }catch(e){}
+  const voted=!art&&vt&&!!awMyFan("fan");
+  const line=!awLive()?"示範・只有你看得到":pre?`${awMd(c.voteFrom)} 開放粉絲投票`:vt?(last?`今天 ${hm(c.voteTo)} 截止投票`:`投票到 ${awMd(c.voteTo-1)}`):cur?(n>=cur.at?`${cur.sn} 典禮進行中`:`${cur.sn}・${awMd(cur.at)} 20:00`):"三場典禮的得獎名單";
+  const go=art?["focGo","awards","查看"]:pre?(rm?["","","已設定提醒"]:["awRemind","","開放時提醒我"]):vt?(voted?["","","今天已投"]:["coreGo","awards","去投票"]):cur&&n>=cur.at?["coreGo","awards","看典禮"]:["coreGo","awards","查看"];
+  return `${art?"":`<div class="fz-sh"><b>年末大賞</b><span>${c.y}</span></div>`}<div class="aw-fz"><button class="aw-fz-m" data-a="${art?"focGo":"coreGo"}" data-v="awards"><span class="aw-fz-t"><i>${c.y}</i><b>年末</b><b>大賞</b></span><span class="aw-fz-s"><b>年末大賞</b><small class="${last?"hot":""}">${line}</small></span></button>${go[0]?`<button class="aw-fz-b" data-a="${go[0]}" data-v="${go[1]}">${go[2]}</button>`:`<span class="aw-fz-b off">${go[2]}</span>`}</div>`; }
 /* 現在這個時間點的典禮：典禮開始後一天內都還是它，之後換下一場；三場都過了＝null（顯示全部得獎名單） */
 const awShE=x=>x.at+awSecOf(awSteps(x))*1e3;   /* 這一場直播播完的時間 */
 const awCur=n=>awCers().find(x=>(n||awNow())<awShE(x))||null;   /* 11/30 播完就換下一場（剛播完的收進「重播」） */
@@ -128,7 +133,7 @@ function viewAwards(head){ head=head||coreHead; if(!awFestShow()) return head("�
     const pre=n<c.voteFrom, tgt=pre?c.voteFrom:awVoting()?c.voteTo:cur.at, tlb=pre?"粉絲投票開始":awVoting()?"粉絲投票截止":"頒獎典禮開始", L0=Math.max(0,tgt-n), cdn=[[Math.floor(L0/864e5),"天"],[Math.floor(L0%864e5/36e5),"時"],[Math.floor(L0%36e5/6e4),"分"]];
     const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>${cur.n}</h1><p class="aw-hero-p">${awMd(cur.at)} 20:00 頒獎</p>${!shown&&n>=cur.at-AW_RC*1e3?`<button class="aw-enter" data-a="awLiveIn"><span>●</span><b>紅毯直播中・進場</b><i>›</i></button>`:""}${shown?(()=>{ const shE=cur.at+awSecOf(awSteps(cur))*1e3; if(n<shE) return `<button class="aw-enter" data-a="awLiveIn" data-v="${cur.k}"><span>●</span><b>進場看直播</b><i>›</i></button>`;
       const C=awCers(), nx=C[C.findIndex(x=>x.k===cur.k)+1], L1=nx?Math.max(0,nx.at-n):0;
-      return `<button class="aw-enter" data-a="awShow" data-v="${cur.k}"><span>🎬</span><b>看重播</b><i>›</i></button>${nx?`<p class="aw-cdl" style="margin-top:14px">下一場 ${nx.n}・${awMd(nx.at)} 20:00</p><div class="aw-cdn">${[[Math.floor(L1/864e5),"天"],[Math.floor(L1%864e5/36e5),"時"],[Math.floor(L1%36e5/6e4),"分"]].map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`:""}`; })():`<p class="aw-cdl">${tlb}還有</p><div class="aw-cdn">${cdn.map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`}</section>`;
+      return `<button class="aw-enter" data-a="awShow" data-v="${cur.k}"><span>🎬</span><b>看重播</b><i>›</i></button>${nx?`<p class="aw-cdl" style="margin-top:14px">下一場 ${nx.n}・${awMd(nx.at)} 20:00</p><div class="aw-cdn">${[[Math.floor(L1/864e5),"天"],[Math.floor(L1%864e5/36e5),"時"],[Math.floor(L1%36e5/6e4),"分"]].map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`:""}`; })():(L0<864e5?`<p class="aw-cdl">${tlb}還有</p><div class="aw-cdn">${cdn.map(([v,u])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${u}</span></div>`).join("")}</div>`:`<p class="aw-cdl">${tlb}・${awMd(tgt)}</p>`)}</section>`;   /* 12/14 平常只留一行日期，最後一天才放倒數 */
     const stp=`<div class="aw-steps">${[["粉絲投票",n<c.voteTo,n>=c.voteTo],["等頒獎",n>=c.voteTo&&!shown,shown],["頒獎典禮",shown,false]].map(([t,on,ok],i)=>`<span class="${on?"on":ok?"ok":""}">${ok?"✓":"①②③"[i]} ${t}</span>`).join("")}</div>`;
     return head("年末大賞","awards")+`<main class="page aw aw-c-${cur.k}">${hero}${stp}${awRpHtml()}${shown?awResHtml(cur):""}${awVoting()&&fv.length?awVoteHtml(fv,route().role==="artist"):""}${myIn&&!shown?awArtHtml(gid,cur):""}${shown?"":awNomsHtml(cur)}${awDemoBar()}</main>`; }
   /* 三場都結束：三場的得獎名單（留三天） */
@@ -375,3 +380,5 @@ ${AW_CAT.filter(k=>k.ds).map(k=>`・${k.n}：${(W[k.k]||[]).map(id=>awNmOf(find(
 主辦單位感謝所有參與投票、守在直播前的粉絲，並表示明年的年末大賞將帶來更精彩的舞台。三場典禮的重播與得獎名單，將在年末大賞頁面保留到 ${awDt(c.endAt)}。`); }
 }
 setInterval(()=>{ try{ awNewsTick(); }catch(e){} },60000); setTimeout(()=>{ try{ awNewsTick(); }catch(e){} },8000);
+
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="awRemind"]'); if(!t) return; e.stopPropagation(); try{ localStorage.setItem(awRmK(),"1"); }catch(_){} toast("開放投票時會提醒你"); const y=window.scrollY; render(); window.scrollTo(0,y); },true);

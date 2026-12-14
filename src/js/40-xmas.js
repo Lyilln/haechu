@@ -12,7 +12,7 @@ const xmData=()=>{ const o=S.get(K.xmas,{})||{}; if(!o.santa&&!o._mig&&(!HB_ON||
 const xmPut=o=>{ const cur=S.get(K.xmas,{})||{}; S.set(K.xmas,{...o,rw:cur.rw||o.rw||[]}); };   /* 12/8 修：發獎品時寫進去的 rw 不會被這份舊的蓋掉 */
 const XM_ORN=[[830,630,"r"],[572,735,"g"],[963,948,"s"],[443,1118,"r"],[752,1215,"g"],[1057,1360,"r"],[350,1465,"s"],[725,1645,"s"],[1135,1720,"g"],[322,1840,"r"],[645,2045,"g"],[1105,2065,"s"]];
 const XM_PZ={tv1:["TIE 1 天","體驗券"],tv3:["TIE 3 天","體驗券"],frame3:["聖誕頭像框","3 天"],fx3:["名字特效","3 天"],gacha:["小卡","單抽券"],cp90:["9 折","折價券"]};
-const xmPrize=k=>XM_PZ[k]?XM_PZ[k]:k==="x"?["空的",""]:k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:RW_T[k]?[RW_T[k][0],""]:["+"+k,"積分"];
+const xmPrize=k=>XM_PZ[k]?XM_PZ[k]:k==="x"?["空的",""]:k==="tv"?["TIE 7 天","體驗券"]:k==="gold"?["金色","抽獎券"]:k==="goldx"?["差一點","+50 積分"]:RW_T[k]?[RW_T[k][0],""]:["+"+k,"積分"];
 function xmGive(k,why){ if(RW_T[k]){ rwGive(k,{why}); return; } if(k==="tv"){ const L=tvAll(), id="tv_xm"+Date.now()+Math.random().toString(36).slice(2,6); L.push({id,from:why,days:TV_DAYS,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return; }
   if(k==="gold") return; const n=+k; if(n>0){ S.set(K.points,points()+n); try{ const lg=S.get(K.earnLog,[])||[]; lg.push({k:"xmas",n,why,ts:Date.now()}); S.set(K.earnLog,lg.slice(-600)); }catch(e){} } }
 /* 聖誕小卡：抽到的那位藝人（從追蹤的團裡挑） */
@@ -30,16 +30,28 @@ async function xmDraw(i){ const o=xmData(); if(!(o.ticket>0)||o.draw) return; le
   if(pz==="none"){} else if(pz==="pts") xmGive(500,"聖誕樹抽獎"); else if(pz==="tie") rwGive("tv30",{why:"聖誕樹抽獎"}); else if(pz!=="xcard") rwGive(pz,{why:"聖誕樹抽獎"});
   if(pz==="xcard"){ const L=rwAll(); L.push({id:"rw"+Date.now().toString(36),type:"xcard",mid:o2.draw.mid,no:1+(strHash(me+o2.draw.ts)%999),why:"聖誕樹抽獎",ts:Date.now()}); rwSave(L); }
   return o2.draw; }
+/* 12/14 金色抽獎券全站只有 3 張：戳到金色那格時才看運氣（越接近 12/25 機率越高，12/25 還有剩就一定中）；沒中的那格變「差一點」+50 積分 */
+const XM_GOLD="daisuki_xmas_gold";
+const xmGoldLeft=()=>Math.max(0,3-((S.get(XM_GOLD,[])||[]).length));
+async function xmGoldTry(d){ const o=xmData(), A=o.adv||{}, c=A[d]; if(!c||c.k!=="gold"||!c.pend) return null; const me=myEmail(), nd=new Date(), dd=nd.getMonth()===11?nd.getDate():31, p=dd>=25?1:dd>=24?.5:dd>=21?.2:.06; let win=false;
+  if(Math.random()<p){ try{ win=!!(await mkEdit(XM_GOLD,v=>{ const L=Array.isArray(v)?v.slice():[]; if(L.length>=3||L.includes(me)) return false; L.push(me); return {v:L}; })); }catch(e){} }
+  const o2=xmData(), c2=(o2.adv||{})[d]; if(!c2) return null; delete c2.pend; if(win){ o2.ticket=(o2.ticket||0)+1; } else { c2.k="goldx"; xmGive(50,"聖誕戳戳樂金色格"); } xmPut(o2); return win; }
+/* 之前已經拿到金券的人：先登記，3 張滿了就換成小卡單抽券 */
+function xmGoldMig(){ try{ if(HB_ON&&!HB.pulled) return; const o=xmData(), me=myEmail(); if(!me||o._g3) return; const has=o.ticket>0||!!o.draw; if(!has){ o._g3=1; xmPut(o); return; }
+  mkEdit(XM_GOLD,v=>{ const L=Array.isArray(v)?v.slice():[]; if(L.includes(me)) return {v:L,out:"in"}; if(L.length>=3) return false; L.push(me); return {v:L,out:"in"}; }).then(r=>{ const o2=xmData(); o2._g3=1;
+    if(!r&&!o2.draw){ o2.ticket=0; Object.keys(o2.adv||{}).forEach(d=>{ const c=o2.adv[d]; if(c&&c.k==="gold") c.k="goldx"; }); rwGive("gacha",{why:"金色抽獎券改成全站 3 張的補償"}); toast("金色抽獎券改成全站只有 3 張，已經被抽走了・送你一張小卡單抽券"); }
+    xmPut(o2); try{ render(); }catch(e){} }).catch(()=>{}); }catch(e){} }
+setTimeout(xmGoldMig,6000); setTimeout(xmGoldMig,20000);
 const xmTieLeft=()=>Math.max(0,3-((S.get(XM_TIE,[])||[]).length));
 
 /* ---------- 畫面 ---------- */
 /* 降臨曆戳戳樂：外觀跟降臨曆一樣（12/1～12/25 一天一格，沒開的可以補開），但每個人每格裡的東西不一樣（洗牌），戳下去紙破掉 */
 const xmBoard=()=>{ const me=String(myEmail()||"x"), A=xmData().adv||{}, L=XM_ADV.slice(1).map((k,i)=>({k,o:strHash(me+":xm:"+i)})).sort((a,b)=>a.o-b.o).map(x=>x.k);
   const B=[0,...L]; Object.keys(A).forEach(d=>{ if(typeof A[d]==="number"){ const j=B.indexOf(XM_LEG[d],1); if(j>0&&j!==+d){ const t=B[d]; B[d]=B[j]; B[j]=t; } } });   /* 舊版已經開過的格子維持當時拿到的 */
-  const g=B.indexOf("gold"), o=xmData(); if(g>0&&A[g]&&xmGot(A,g)!=="gold"&&!o.ticket&&!o.draw){ const fr=[]; for(let d=1;d<=25;d++) if(!A[d]) fr.push(d); if(fr.length){ const d=fr[strHash(me+":xg")%fr.length], t=B[d]; B[d]="gold"; B[g]=t; } }   /* 金色抽獎券一定留在還沒戳的格子 */
+  const g=B.indexOf("gold"), o=xmData(); if(g>0&&A[g]&&xmGot(A,g)!=="gold"&&xmGot(A,g)!=="goldx"&&!Object.keys(A).some(d=>xmGot(A,d)==="goldx")&&!o.ticket&&!o.draw){ const fr=[]; for(let d=1;d<=25;d++) if(!A[d]) fr.push(d); if(fr.length){ const d=fr[strHash(me+":xg")%fr.length], t=B[d]; B[d]="gold"; B[g]=t; } }   /* 金色抽獎券一定留在還沒戳的格子 */
   return B; };
 function xmOpen(days){ const o=xmData(), A=o.adv=o.adv||{}, B=xmBoard(), got=[];
-  days.forEach(d=>{ if(A[d]||d>xmToday()) return; const k=B[d]; A[d]={k,ts:Date.now()}; xmGive(k,`聖誕戳戳樂 12/${d}`); if(k==="gold") o.ticket=(o.ticket||0)+1; got.push(k); });
+  days.forEach(d=>{ if(A[d]||d>xmToday()) return; const k=B[d]; A[d]={k,ts:Date.now(),...(k==="gold"?{pend:1}:{})}; xmGive(k,`聖誕戳戳樂 12/${d}`); got.push(k); });
   xmPut(o); return got; }
 const xmPokes=o=>{ o=o||xmData(); const A=o.adv||{}; let n=0; for(let d=1;d<=xmToday();d++) if(!A[d]) n++; return n; };
 const xmGot=(A,d)=>{ const v=A[d]; return v&&typeof v==="object"?v.k:XM_LEG[d]; };
@@ -66,8 +78,9 @@ function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();
   if(t.dataset.a==="xmOpen"){ const ds=t.dataset.v.split(",").map(Number), one=ds.length===1; if(one) t.classList.add("tear"); else document.querySelectorAll(".xm-d.miss").forEach(c=>c.classList.add("tear"));
     const g=xmOpen(ds); if(!g.length){ render(); return; }
+    if(g.includes("gold")){ const B=xmBoard(), d=ds.find(x=>B[x]==="gold"); const w=await xmGoldTry(d); if(!w){ g[g.indexOf("gold")]="goldx"; } }
     setTimeout(()=>{ xmPatch(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold"), em=g.filter(k=>k==="x").length;
-      const got=g.filter(k=>k!=="x"); toast(one?(g[0]==="x"?"這格是空的，明天再來":g[0]==="gold"?"金色抽獎券！12/25 到聖誕樹抽大獎":`${xmPrize(g[0]).join(" ")}・收進 ME 的「獎品」`):`戳開 ${g.length} 格・拿到 ${got.length} 樣${gold?"・含金色抽獎券！":""}・在 ME 的「獎品」`);
+      const got=g.filter(k=>k!=="x"); toast(one?(g[0]==="x"?"這格是空的，明天再來":g[0]==="gold"?"金色抽獎券！全站只有 3 張，12/25 到聖誕樹抽大獎":g[0]==="goldx"?`金色格・這次沒抽中（全站剩 ${xmGoldLeft()} 張）・+50 積分`:`${xmPrize(g[0]).join(" ")}・收進 ME 的「獎品」`):`戳開 ${g.length} 格・拿到 ${got.length} 樣${gold?"・含金色抽獎券！":""}・在 ME 的「獎品」`);
       try{ const r=t.getBoundingClientRect(); if(!(one&&g[0]==="x")) confetti(one?r.left+r.width/2:innerWidth/2,one?r.top+r.height/2:innerHeight*.4,gold?{cols:["#e2bd73","#fff3c8","#b8283f"]}:{}); }catch(x){} },420); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r&&r.pz!=="none") try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);

@@ -366,7 +366,7 @@ function tourKey(){ const s=session(), r=route(); if(!s) return "";
   return r.role+":"+(r.tab||"home"); }
 const tourDone=k=>{ const s=session()||{}; return !!(S.get(K.tours,{})[(s.email||"")+"|"+k]); };
 function tourCheck(){ if(ui.noTour||ui.coach||layer.innerHTML||document.getElementById("coach")||!welcomeDone()) return;
-  { const ro=route().role; if(document.querySelector(".nav .nav-btn")&&!tourDone("full:"+ro)&&tourDone("_new")){ fullTourStart(); return; } }
+  { const ro=route().role; if(document.querySelector(".nav .nav-btn")&&!tourDone("full:"+ro)&&tourDone("_new")&&!(ro==="fan"&&!(session()||{}).uni)){ fullTourStart(); return; } }
   const k=tourKey(); if(!k||!TOURS[k]||tourDone(k)||!tourDone("_new")) return; /* 分頁小教學只給新帳號自動跳；舊帳號要到 ME 按「重看教學」 */
   const steps=TOURS[k].filter(([sel])=>{ const el=document.querySelector(sel); return el&&el.getBoundingClientRect().height>0; }); if(!steps.length) return;
   ui.coach={kind:"tour",key:k,steps,i:0}; coachShow(); }
@@ -447,7 +447,7 @@ function fullNext(){ const c=ui.coach; if(!c||c.kind!=="full") return;
     if(nx){ ui.secSw=true; navRoot(UNI_SEC[nx]+(nx==="artist"?"?tab=home":"")); const [t,d]=COACH_INTRO[nx]||["",""];
       setTimeout(()=>{ ui.coach={kind:"next",role:nx}; coachMount(`<div class="coach-dim"></div><div class="coach-card"><div class="coach-logo">${I.heart}</div><b>接下來：${{fan:"粉絲",artist:"藝人",admin:"管理"}[nx]}</b><div class="coach-role"><em>${t}</em><span>${d}</span></div><div class="coach-btns"><button class="btn btn-soft" data-a="coachSkip">結束教學</button><button class="btn btn-main" data-a="coachNext">繼續 ›</button></div></div>`); },500); return; }
     if(c.home&&location.hash!==c.home) navTo(c.home); setTimeout(()=>{ window.scrollTo(0,0); ui.coach={kind:"done"}; coachDone(); },350); return; }
-  const it=c.seq[c.si++], my=c.tick=(c.tick||0)+1; c.wait=true; coachMount(`<div class="coach-dim soft"></div>`);
+  const it=c.seq[c.si++], my=c.tick=(c.tick||0)+1; c.wait=true; c.navAt=Date.now(); coachMount(`<div class="coach-dim soft"></div>`);
   if(it.nav){ const ro=c.role, v=it.nav, h=ro==="admin"&&isUni()?(UNI_ATABGO[v]||"#/admin"):ro==="fan"&&isUni()?(UNI_ROUTE[v]||"#/fan"):(v==="home"?"#/"+ro+(ro==="artist"?"?tab=home":""):"#/"+ro+"?tab="+v); if(location.hash!==h) navRoot(h); else render(); c.label=(ro==="admin"?{home:"總覽",foc:"活動"}[v]:"")||TOUR_LBL[v]||v; }
   else if(it.hash){ navTo(it.hash); c.label=TOUR_LBL[it.lbl]||it.lbl||""; }
   else if(it.open){ try{ TOUR_OPEN[it.open](); }catch(e){} c.opened=it.open!=="ftLive"||true; c.label=TOUR_LBL[it.lbl]||it.lbl||c.label||""; }
@@ -456,7 +456,7 @@ function fullNext(){ const c=ui.coach; if(!c||c.kind!=="full") return;
 function fullMarkDone(ro){ const s=session()||{}, T=S.get(K.tours,{}), e=s.email||""; T[e+"|full:"+ro]=true; Object.keys(TOURS).filter(k=>k.startsWith(ro+":")).forEach(k=>T[e+"|"+k]=true); S.set(K.tours,T); }
 setTimeout(tourDemoOff,0);
 /* 單頁教學：換頁就收起來，提示不會停在別的頁面上 */
-window.addEventListener("hashchange",()=>{ if(ui.coach&&ui.coach.kind==="tour"){ ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); } });
+window.addEventListener("hashchange",()=>{ const c0=ui.coach; if(c0&&c0.kind==="full"&&!(c0.navAt&&Date.now()-c0.navAt<2500)){ try{ coachEnd(); }catch(e){} return; }   /* 12/14 整套教學進行中自己切到別頁（例如點 TIE）：前一頁的教學收掉，不跟過去 */ if(ui.coach&&ui.coach.kind==="tour"){ ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); } });
 const welcomeDone=()=>{ const s=session(); if(!s) return true; const d=S.get(K.onboard,{}), e=s.email||""; return !!(d[e]||Object.keys(d).some(k=>k.startsWith(e+"|"))); };
 
 I.camera=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>`;
