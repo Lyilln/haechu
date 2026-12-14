@@ -109,3 +109,8 @@ html[data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(1.7
 .ac-lv{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;margin-right:6px;flex:none}.ac-lv b{font-size:13px;font-weight:800;color:var(--violet)}.ac-lv small{font-size:10.5px;color:var(--ink-3)}
 .ptt-lost{padding:12px 14px}.ptt-lr{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}.ptt-lr span{flex:none;width:76px;color:var(--ink-3);font-size:12px}.ptt-lr b{flex:none;width:60px}.ptt-lr small{flex:1;color:var(--ink-2)}
 #askLayer .t-modal p{white-space:pre-line}
+/* 12/15 後台簽售：深色「收起」看不到、按鈕太小（至少 44px 高） */
+html[data-theme="dark"] .xv-bt.g{background:rgba(255,255,255,.12);color:#EDE7F7}
+.fs-adm .xv-bt,.tr2-b .xv-bt,.fs-adm .chip{min-height:44px}
+.fs-adm .foc-cfg-h .xv-bt{padding:0 16px}
+.sp .sp-f{margin:0 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sp .sp-f::-webkit-scrollbar{display:none}

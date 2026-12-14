@@ -9,6 +9,8 @@ const fmLny=()=>{ const d=new Date(); return window.__lny||d.getFullYear()===202
 const fmXmas=()=>{ const d=new Date(); return d.getMonth()===11&&d.getDate()<=26; };
 const FM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const focListMode=()=>{ try{ return localStorage.getItem("focList")==="1"; }catch(e){ return false; } };
+/* 12/15 沒開場的簽售不算「進行中」 */
+const fsSubArt=L=>{ const o=L.filter(e=>e.status==="open").length, d=L.filter(e=>e.status==="drawn").length; return o?`${o} 場報名中`:d?`${d} 場等開場`:"目前沒有"; };
 function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK}=c;
   const cf=(()=>{ try{ return cfWindow(mid); }catch(e){ return null; } })(), sv=(()=>{ try{ return svFestShow(1)?svTileSub():""; }catch(e){ return ""; } })();
   const aw=(()=>{ try{ return typeof awFestHtml==="function"&&awFestHtml(1)?"粉絲投票中":""; }catch(e){ return ""; } })();
@@ -19,7 +21,7 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
     [150,272,"機場",[["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
     [365,360,"公司大樓",[["honor","打歌戰況",wins?`一位 × ${wins}`:"還沒拿到一位",0]],1],
     [1473,245,"SCS 電視台",[["honor","打歌舞台","各台成績",0],["show","綜藝",vsArtSub(mid),vsArtTodo(mid)],...(sv?[["survival","選秀",sv,0]]:[])]],
-    [2252,285,"小劇場",[["sign","簽售",fsLive?"● 簽售中":fsOn.length?`${fsOn.length} 場進行中`:"目前沒有",!!fsLive]]],
+    [2252,285,"小劇場",[["sign","簽售",fsLive?"● 簽售中":fsSubArt(fsOn),!!fsLive]]],
     [2946,300,"報社",[["news","新聞",newsSub(),0],["wiki","SKpedia","我的百科",0]]],
     [1157,735,"漢江公園",[["truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid).length} 台`,!!tkArtNew(mid)]]],
     [694,855,"生日咖啡廳",[["cafe","生日咖啡廳",!cf?"還沒設定生日":cf.open?"● 營業中":`${cf.diff-CF_DAYS} 天後開店`,!!(cf&&cf.open)]]],

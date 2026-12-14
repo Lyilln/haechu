@@ -26,8 +26,8 @@ function openPlanSheet(){
   setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet plan-sheet" role="dialog" aria-label="預告下一場直播"><div class="grab"></div>
     <div class="cs-h"><h3>預告下一場直播</h3><div class="spacer"></div><button class="icon-btn sm" data-a="closeSheet" aria-label="關閉">${XI}</button></div>
     <p class="reach" style="margin:0 2px 12px">粉絲會在 MEET 的「即將開播」看到；按了「提醒我」的粉絲，開播時會收到專屬提醒。</p>
-    <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ptitle" placeholder="輸入文字"></label>
-    <label class="field">${I.bell}<input id="pwhen" type="datetime-local" value="${dtDefault()}"></label>
+    <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ptitle" placeholder="輸入文字" value="${esc((ui.planPend||{}).ti||"")}"></label>
+    <label class="field">${I.bell}<input id="pwhen" type="datetime-local" value="${ui.planPend?(d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16))(new Date(ui.planPend.ts)):dtDefault()}"></label>
     <button class="btn btn-main btn-block" data-a="addPlan">公布預告</button>
     ${myPlans.length?`<div class="plan-l">${myPlans.map(p=>planRow(p,true)).join("")}</div>`:""}
   </div></div>`,"plan");
@@ -392,10 +392,11 @@ function spendLog(nv){ const s=session(); if(!s||s.role!=="fan"||SPEND_SYS||(typ
 function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").trim().toLowerCase();
   /* 開始記錄以前的：從購買紀錄補（那時只記得到有買東西的） */
   const first=L.length?L[L.length-1].ts:Date.now(); (S.get(K.sales,[])||[]).filter(x=>x.ts<first&&x.buyer&&x.buyer!=="me").forEach(x=>L.push({id:x.id,u:x.buyer,n:x.pts,w:"",l:saleLbl(x),ts:x.ts}));
-  L.sort((a,b)=>b.ts-a.ts);
+  L.sort((a,b)=>b.ts-a.ts); L.forEach(x=>{ if(/p=fsl/.test(x.w||"")) x.w="簽售應募"; });   /* 12/15 舊紀錄寫成網址的換成看得懂的名字 */
   /* 12/1 一律顯示本名（沒設本名才顯示帳號） */
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e);
-  const F=q?L.filter(x=>[x.u,acc(x.u),nm(x.u)].some(v=>String(v).toLowerCase().includes(q))):L;
+  /* 12/15 日期、類型篩選 */ const dd=ui.spD||"all", ty=ui.spTy||"", typeOf=x=>String(x.w||"").replace(/^：/,"")||"其他", TY=[...new Set(L.map(typeOf))].sort();
+  const F=L.filter(x=>(!q||[x.u,acc(x.u),nm(x.u)].some(v=>String(v).toLowerCase().includes(q)))&&(dd==="all"||x.ts>Date.now()-(+dd)*864e5)&&(!ty||typeOf(x)===ty));
   /* 12/1 改成「一個人一列」：點開才看到他每一筆花在哪（折疊） */
   const G={}; F.forEach(x=>{ (G[x.u]=G[x.u]||[]).push(x); }); const P=Object.entries(G).map(([u,l])=>({u,l,n:l.reduce((a,x)=>a+x.n,0)})).sort((a,b)=>b.n-a.n), tot=F.reduce((a,x)=>a+x.n,0), mx=P.length?P[0].n:1;
   const day=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; }, hm=ts=>{ const t=new Date(ts); return `${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`; };
@@ -403,7 +404,10 @@ function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").tr
     <div class="sp-pl">${p.l.slice(0,200).map(x=>`<div class="sp-r"><span class="sp-t"><b>${esc(x.l||x.w||"其他")}</b><small>${day(x.ts)} ${hm(x.ts)}${x.l&&x.w?"・"+esc(x.w):""}</small></span><span class="sp-n">−${fmt(x.n)}</span></div>`).join("")}</div></details>`;
   return `<main class="page sp">
     <label class="field sp-q">${I.search||""}<input id="spQ" placeholder="搜尋本名或帳號" value="${esc(ui.spQ||"")}">${q?`<button class="sp-x" data-a="spWho" data-v="" aria-label="清除">✕</button>`:""}</label>
-    <section class="sp-hero"><small>大家總共花掉的積分</small><b>${fmt(tot)}</b><span>${P.length} 個人・${F.length} 筆</span></section>
+    <div class="chips sp-f">${[["all","全部時間"],["7","7 天"],["30","30 天"]].map(([v,n])=>`<button class="chip ${dd===v?"on":""}" data-a="spF" data-k="spD" data-v="${v}">${n}</button>`).join("")}</div>
+    ${TY.length>1?`<div class="chips sp-f">${[["","全部類型"],...TY.map(x=>[x,x])].map(([v,n])=>`<button class="chip ${ty===v?"on":""}" data-a="spF" data-k="spTy" data-v="${esc(v)}">${esc(n)}</button>`).join("")}</div>`:""}
+    <section class="sp-hero"><small>${q||ty||dd!=="all"?"篩選結果小計":"大家總共花掉的積分"}</small><b>${fmt(tot)}</b><span>${P.length} 個人・${F.length} 筆</span></section>
     <div class="section-h">每個人花了多少<small class="sp-hint">點名字看他每一筆</small></div><section class="card sp-top">${P.map(person).join("")||`<p class="muted">還沒有紀錄</p>`}</section></main>`; }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="spQ"){ ui.spQ=e.target.value; clearTimeout(ui.spT); ui.spT=setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); const i=document.getElementById("spQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },350); } });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="spF"]'); if(!t) return; e.stopImmediatePropagation(); ui[t.dataset.k]=t.dataset.v; const y=window.scrollY; render(); window.scrollTo(0,y); },true);
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="spWho"]'); if(!t) return; e.stopImmediatePropagation(); ui.spQ=t.dataset.v; render(); window.scrollTo(0,0); },true);

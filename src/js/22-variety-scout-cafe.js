@@ -245,7 +245,7 @@ document.addEventListener("submit",e=>{ if(e.target.id!=="vsCmForm") return; e.p
 /* ===== 試玩模式：開關、畫面最上方的提示 ===== */
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="sbxT"],[data-a="sbxOff"]'); if(!t) return;
   if(sbxOn()){ ask("結束試玩？剛剛玩的東西都會清掉，換回真正的資料。",()=>sbxOff(),{ok:"結束試玩",danger:false}); return; }
-  ask("開始試玩？\n所有東西只在這支手機上，不會上傳、不會影響其他人。積分給你 999,999 讓你隨便玩。",()=>{ sbxStart(); ui.vsDemo=null; ui.bzDemo=null; S.set(K.points,999999); sbxPill(); render(); toast("試玩開始"); },{ok:"開始",danger:false}); });
+  ask("開始試玩？\n所有東西只在這支手機上，不會上傳、不會影響其他人。積分給你 999,999 讓你隨便玩。",()=>{ sbxStart(); ui.vsDemo=null; ui.bzDemo=null; S.set(K.points,999999); sbxPill(); try{ for(const k in ROLL) delete ROLL[k]; }catch(e){} layer.innerHTML=""; render(); setTimeout(render,80); toast("試玩開始：積分換成試玩用的 999,999"); },{ok:"開始",danger:false}); });
 function sbxPill(){ const on=sbxOn(), el=document.getElementById("sbxPill"); if(on&&!el) document.body.insertAdjacentHTML("beforeend",`<button id="sbxPill" data-a="sbxOff">🎮 試玩中・不影響其他人<b>結束</b></button>`); else if(!on&&el) el.remove(); }
 setInterval(sbxPill,1500); setTimeout(sbxPill,800);
 

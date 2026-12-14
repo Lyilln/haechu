@@ -135,6 +135,10 @@ const FAB_GEM='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 3.5h9.
 const ART_W={all:"貼文",ms:"Membership",pw:"私密貼文"};
 function openArtFab(){ setLayer(fabMenu([["aWrite","pw","私密貼文",FAB_LOCK],["aWrite","ms","Membership",FAB_GEM],["aWrite","all","貼文",I3.pen]],"art"),"fab"); }
 function closeFab(){ const w=layer.querySelector(".cmx-fabw"); if(!w||w.classList.contains("out")) return; w.classList.add("out"); setTimeout(()=>{ if(layer.querySelector(".cmx-fabw.out")) layer.innerHTML=""; },230); }
+/* 12/15 草稿存在這支手機（重新整理也還在），每個藝人帳號各一份 */
+const awDrK=()=>"hc_awdraft|"+((session()||{}).member||"");
+function awDrGet(){ try{ return JSON.parse(localStorage.getItem(awDrK())||"null"); }catch(e){ return null; } }
+function awDrSet(d){ try{ if(d) localStorage.setItem(awDrK(),JSON.stringify(d)); else localStorage.removeItem(awDrK()); }catch(e){} }
 function awClear(){ ui.composeText=""; ui.composeMedia=[]; ui.composePw=""; ui.composeColor=null; ui.composePoll=null; ui.composeTag="日常"; }
 function viewArtWrite(v){ const s=session(), mid=s.member, vis=ART_W[v]?v:"all", ms=ui.composeMedia||[];
   return `<div class="cw aw"><header class="cw-h"><button data-a="awCancel">取消</button><span><b>${ART_W[vis]}</b><small>${esc(artName(mid,"feed"))}</small></span><button class="cw-ok" id="pubBtn" data-a="publish" ${ui.composeText.trim()||ms.length||ui.composePoll?"":"disabled"}>發布</button></header>

@@ -47,7 +47,9 @@ function clickGen(a,t,e,r){ switch(a){
     case "remind": { const on=toggleRemind(t.dataset.id); if(on===null) break; const y=window.scrollY; render(); window.scrollTo(0,y); toast(on?"開播時會提醒你 ⏰":"已取消提醒"); break; }
     case "addPlan": { const ti=document.getElementById("ptitle").value.trim(), wh=document.getElementById("pwhen").value; if(!ti){ toast("請先輸入直播標題"); break; }
       const ts=new Date(wh).getTime(); if(!ts||ts<Date.now()){ toast("請選一個之後的時間"); break; }
-      addPlan(session().member,ti,ts); render(); if(layer.querySelector(".plan-sheet")||true) openPlanSheet(); toast("已公布預告，粉絲可以按提醒我了"); break; }
+      /* 12/15 跟開播一樣，公布前先確認 */ const m=MEMBERS[session().member], g=m&&groupOf(m.group); ui.planPend={ti,ts};
+      tieModal("確定公布預告？",`<span class="pt-cfl"><span class="pt-cf"><b>標題</b><span>${esc(ti)}</span></span><span class="pt-cf"><b>時間</b><span>${fsWhen(ts)}</span></span><span class="pt-cf"><b>誰會看到</b><span>追蹤 ${esc(g?g.name:"你")} 的粉絲（MEET「即將開播」）</span></span></span>`,`<button class="t-mbtn" data-a="planOpen">再改改</button><button class="t-mbtn main" data-a="addPlanOk">公布</button>`); break; }
+    case "addPlanOk": { const pp=ui.planPend; ui.planPend=null; layer.innerHTML=""; if(!pp) break; addPlan(session().member,pp.ti,pp.ts); render(); openPlanSheet(); toast("已公布預告，粉絲可以按提醒我了"); break; }
     case "cfBdSave": { const v=String((document.getElementById("cfBdIn")||{}).value||"").trim().replace(/[\/月.]/g,"-").replace(/日$/,""), m=/^(\d{1,2})-(\d{1,2})$/.exec(v); if(!m||+m[1]<1||+m[1]>12||+m[2]<1||+m[2]>31){ toast("照「月-日」填，例：3-31"); break; } const all=S.get(K.bdays,{}); all[t.dataset.v]=`${+m[1]}-${+m[2]}`; S.set(K.bdays,all); render(); toast("生日存好了"); break; }
     case "planOpen": openPlanSheet(); break;
     case "delPlan": ask("要刪除這個直播預告嗎？",()=>{ delPlan(t.dataset.id); render(); openPlanSheet(); toast("已刪除預告"); }); break;
@@ -65,7 +67,7 @@ function clickGen(a,t,e,r){ switch(a){
     case "a2h": openA2H(); break;
     case "tAttach": openAttach(); break;
     case "tQuota": quotaBar(); break;
-    case "revSave": { const v=Math.max(0,Math.min(100,+(document.getElementById("revShare")||{}).value||0)); S.set(K.revShare,v); render(); toast(`藝人分潤比例設為 ${v}%`); break; }
+    case "revSave": { const raw=String((document.getElementById("revShare")||{}).value||"").trim(); if(!/^\d{1,3}$/.test(raw)||+raw>100){ toast("請填 0～100 的整數（不能空白、不能有小數點）"); break; } const old=revShare(), v=+raw; S.set(K.revShare,v); render(); toast(`藝人分潤比例 ${old}% → ${v}%`); break; }
     case "rsColor": ui.rsColor=+t.dataset.v; { const y=window.scrollY; const n=(document.getElementById("rgName")||{}).value; render(); window.scrollTo(0,y); const i=document.getElementById("rgName"); if(i&&n) i.value=n; } break;
     case "rsGroup": ui.rsGroup=t.dataset.v; { const y=window.scrollY, keep=["rmName","rmEmail"].map(id=>(document.getElementById(id)||{}).value||""); render(); window.scrollTo(0,y); ["rmName","rmEmail"].forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.value=keep[i]; }); } break;
     case "rmEdit": { const id=t.dataset.v, m=MEMBERS[id]; if(!m) break; ui.rmEd=id; const cur=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e].member===id)||"", bd=(S.get(K.bdays,{})[id])||"";
@@ -266,7 +268,8 @@ function clickCm(a,t,e,r){ switch(a){
     case "openEvent": ui.feedTab=t.dataset.ek==="spot"?"spot":"party"; ui.focusEv=t.dataset.ev; go("fan"); break;
     case "reserve": { const on=toggleReserve(t.dataset.id); render(); toast(on?"已預約，活動前會提醒你 💜":"已取消預約"); break; }
     case "heart": if(ui.heartPtr){ ui.heartPtr=false; break; } sendHeart(t.dataset.id); break;
-    case "lpPick": { const i=document.getElementById("ltitle"); ui.lPlan=t.dataset.v||null; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan); ui.lTitle=p?(p.title||""):(i?i.value:""); const y=window.scrollY; render(); window.scrollTo(0,y); break; }
+    case "lpPick": { const i=document.getElementById("ltitle"), cur=i?i.value:(ui.lTitle||""); ui.lpT=ui.lpT||{}; ui.lpT[ui.lPlan||""]=cur;   /* 12/15 臨時標題、各場次標題各自記住，切來切去不會互相蓋掉 */
+      ui.lPlan=t.dataset.v||null; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan); const k=ui.lPlan||""; ui.lTitle=k in ui.lpT?ui.lpT[k]:p?(p.title||""):""; const y=window.scrollY; render(); window.scrollTo(0,y); break; }
     case "startLive": { const title=(document.getElementById("ltitle")||{value:""}).value.trim(); ui.lTitle=title; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan);
       tieModal("現在開播？",`${title?`「${esc(title)}」`:"沒有填標題，會用預設標題"}<br>${p?"開的是排好的那一場，預告會收掉":"臨時開播，不會動到排好的場次"}・按下去粉絲會收到通知`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
     case "startLiveGo": { layer.innerHTML=""; const title=String(ui.lTitle||"").trim(); ui.hostReply=null; const pid=ui.lPlan; ui.lPlan=null; const {l:nl,reached}=startLive(session().member,title,pid); ui.lTitle=""; ui.lDraft=""; render(); window.scrollTo(0,0);
@@ -329,13 +332,13 @@ function clickCm(a,t,e,r){ switch(a){
     case "fabClose": if(e.target===t||t.tagName==="BUTTON") closeFab(); break;
     case "awCancel": { const has=String(ui.composeText||"").trim()||(ui.composeMedia||[]).length||ui.composePoll; if(!has){ awClear(); navBack(); break; }
       tieModal("要儲存草稿嗎？","捨棄的話，文字、照片、票選都會一起清掉。",`<button class="t-mbtn" data-a="awDiscard">捨棄</button><button class="t-mbtn" data-a="tCloseLayer">繼續編輯</button><button class="t-mbtn main" data-a="awSave">儲存草稿</button>`,"mrow"); break; }
-    case "awSave": ui.awDraft={text:ui.composeText||"",media:(ui.composeMedia||[]).slice(),pw:ui.composePw||"",color:ui.composeColor,poll:ui.composePoll||null,tag:ui.composeTag,vis:ui.composeVis||"all"}; awClear(); layer.innerHTML=""; navBack(); toast("草稿存好了，下次開新貼文會帶入"); break;
-    case "awDiscard": ui.awDraft=null; awClear(); layer.innerHTML=""; navBack(); break;
+    case "awSave": ui.awDraft={text:ui.composeText||"",media:(ui.composeMedia||[]).slice(),pw:ui.composePw||"",color:ui.composeColor,poll:ui.composePoll||null,tag:ui.composeTag,vis:ui.composeVis||"all"}; awDrSet(ui.awDraft); awClear(); layer.innerHTML=""; navBack(); toast("草稿存在這支手機，下次開「"+ART_W[ui.awDraft.vis]+"」會帶入"); break;
+    case "awDiscard": ui.awDraft=null; awDrSet(null); awClear(); layer.innerHTML=""; navBack(); break;
     case "dbFold": { ui.dbFold=ui.dbFold||{}; ui.dbFold[t.dataset.v]=!ui.dbFold[t.dataset.v]; dbReform(); break; }
     case "aWriteNew": { const v=ART_W[t.dataset.v]?t.dataset.v:"all"; ui.composeVis=v; awClear(); layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
-    case "aWrite": { const v=ART_W[t.dataset.v]?t.dataset.v:"all", dr=ui.awDraft;
+    case "aWrite": { const v=ART_W[t.dataset.v]?t.dataset.v:"all", dr=ui.awDraft||(ui.awDraft=awDrGet());
       /* 12/15 草稿要跟著原本的對象：私密草稿不能直接帶進公開貼文 */ if(dr&&(dr.vis||"all")!==v){ const dv=ART_W[dr.vis]?dr.vis:"all"; tieModal("你有一篇「"+ART_W[dv]+"」草稿",`草稿是存在「${ART_W[dv]}」裡的，不會自動帶進「${ART_W[v]}」。`,`<button class="t-mbtn" data-a="aWriteNew" data-v="${v}">開新的「${ART_W[v]}」</button><button class="t-mbtn on" data-a="aWrite" data-v="${dv}">繼續寫草稿</button>`); break; }
-      ui.composeVis=v; if(dr){ ui.composeText=dr.text; ui.composeMedia=dr.media; ui.composePw=dr.pw; ui.composeColor=dr.color; ui.composePoll=dr.poll; ui.composeTag=dr.tag||"日常"; ui.awDraft=null; toast("已帶入上次存的草稿"); } else { awClear(); }   /* 12/14 開新的一篇：沒有草稿就整個清乾淨（以前票選會黏著） */ layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
+      ui.composeVis=v; if(dr){ ui.composeText=dr.text; ui.composeMedia=dr.media; ui.composePw=dr.pw; ui.composeColor=dr.color; ui.composePoll=dr.poll; ui.composeTag=dr.tag||"日常"; ui.awDraft=null; awDrSet(null); toast("已帶入上次存的草稿"); } else { awClear(); }   /* 12/14 開新的一篇：沒有草稿就整個清乾淨（以前票選會黏著） */ layer.innerHTML=""; navTo("#/artist/write?p="+v); window.scrollTo(0,0); break; }
     case "ltAll": ui.ltAll=!!t.dataset.v; render(); break;
     case "ltAllMe": ui.ltAllMe=!!t.dataset.v; render(); break;
     case "ltArtAll": ui.ltArtAll=!!t.dataset.v; render(); break;   /* Letter 分頁預設「全部」（ui.ltAll 沒設過＝全部）；ME 裡預設「我的」 */
@@ -432,16 +435,23 @@ function clickCm(a,t,e,r){ switch(a){
     case "abEnv": abEnv(); break;
     case "pStore": ui.pStore=t.dataset.v; { const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; openProd(ui.prod); const b=layer.querySelector(".tiei-body"); if(b) b.scrollTop=y; } break;
     case "stAdd": { const L=getStores(); L.push({id:uid("st"),name:"新店家"}); S.set(K.stores,L); render(); break; }
-    case "stDel": { const id=t.dataset.v, st=storeOf(id); ask(`要刪除「${st?st.name:""}」嗎？這家店的預購特典和 Lucky Draw 也會一起刪掉。`,()=>{ S.set(K.stores,getStores().filter(x=>x.id!==id)); const L=S.get(K.albums2,[]); L.forEach(a=>a.ex=(a.ex||[]).filter(e=>e.store!==id)); S.set(K.albums2,L); render(); toast("已刪除店家"); },{title:"刪除店家",ok:"刪除"}); break; }
+    case "stDel": { const id=t.dataset.v, st=storeOf(id), hit=S.get(K.albums2,[]).map(a=>({a,n:(a.ex||[]).filter(e=>e.store===id).length})).filter(x=>x.n); ask(`要刪除「${st?st.name:""}」嗎？這家店的預購特典和 Lucky Draw 也會一起刪掉。${hit.length?"\n\n會受影響：\n"+hit.map(x=>`${esc(groupOf(x.a.gid)?groupOf(x.a.gid).name:"")}《${esc(x.a.title)}》${x.n} 項`).join("\n"):"\n\n目前沒有專輯用到這家店的特典。"}`,()=>{ S.set(K.stores,getStores().filter(x=>x.id!==id)); const L=S.get(K.albums2,[]); L.forEach(a=>a.ex=(a.ex||[]).filter(e=>e.store!==id)); S.set(K.albums2,L); render(); toast("已刪除店家"); },{title:"刪除店家",ok:"刪除"}); break; }
     case "abNext": { const st=ui.ab; if(!st) break; abStart(st.r,st.idx+1); break; }
     case "abSumV": { const w=document.getElementById("abW"); if(!w) break; const v=document.createElement("div"); v.className="s3v"; v.innerHTML=`<button class="ph-x" data-a="s3Close" aria-label="關閉">${XI}</button><div class="s3">${item3d(t.dataset.v,Math.min(260,innerWidth*.62))}</div><p class="s3-l">${esc(itemName(t.dataset.v))}</p><div class="s3-btns"><button class="btn btn-soft btn-sm" data-a="s3Flip">翻面</button></div>`; w.appendChild(v); ui.s3=spin3d(v.querySelector(".s3-obj"),v.querySelector(".s3"),{rx:-4,ry:-18}); C3.upItem(v.querySelector(".s3"),t.dataset.v,Math.min(260,innerWidth*.62)); break; }
     case "pQty": { ui.pQty=Math.max(1,Math.min(20,(ui.pQty||1)+(+t.dataset.v))); const p=prodBy(ui.prod); const q=document.getElementById("pQ"); if(q) q.textContent=ui.pQty; const b=layer.querySelector('[data-a="pBuy"]'); if(b&&p) b.textContent=`${storeOf(ui.pStore)?"在 "+storeOf(ui.pStore).name+" 買":"買"} ${ui.pQty} 張・${fmt(p.pts*ui.pQty)} 積分`; break; }
     case "aeNew": { const gid=ui.albG||GROUPS[0].id, now=Date.now(), used=new Set(S.get(K.albums2,[]).map(x=>x.rel).filter(Boolean));
       /* 12/1 照這個團最近一次（30 天內、還沒做成專輯的）出道／回歸自動帶 */
       const src=(typeof promoSrcs==="function"?promoSrcs():[]).filter(s=>s.gid===gid&&s.day>now-30*864e5&&!used.has(s.id)).sort((a,b)=>Math.abs(a.day-now)-Math.abs(b.day-now))[0];
-      const a=albFromSrc(gid,src); saveAlbum(a); openAlbumEditor(a.id); if(a.ord==="Digital Single") toast("數位單曲：先幫你開好平台版（只有小卡）"); break; }
+      const a=albFromSrc(gid,src); a.draft=1; saveAlbum(a); openAlbumEditor(a.id); toast("先存成草稿：粉絲看不到，弄好再按「正式上架」"); if(a.ord==="Digital Single") toast("數位單曲：先幫你開好平台版（只有小卡）"); break; }
     case "aeOpen": openAlbumEditor(t.dataset.v); break;
-    case "aeClose": ui.aeId=null; layer.innerHTML=""; if(aeArt()) artAlbumsSheet(); render(); break;
+    case "aeClose": { const a=aeA(); const empty=a&&a.draft&&!(a.vers||[]).some(v=>(v.inc||[]).some(it=>(it.pool||[]).some(p=>pcImg(a,p,"f"))));
+      if(empty&&!t.dataset.f){ tieModal("這張專輯還是空的草稿","還沒上架、也還沒放任何小卡圖。要留著下次再弄，還是刪掉？",`<button class="t-mbtn" data-a="aeDraftDel" data-v="${a.id}">刪掉</button><button class="t-mbtn main" data-a="aeClose" data-f="1">留著</button>`); break; }
+      ui.aeId=null; layer.innerHTML=""; if(aeArt()) artAlbumsSheet(); render(); break; }
+    case "aeDraftDel": { S.set(K.albums2,S.get(K.albums2,[]).filter(a=>!(a.id===t.dataset.v&&a.draft))); ui.aeId=null; layer.innerHTML=""; if(aeArt()) artAlbumsSheet(); render(); toast("草稿刪掉了"); break; }
+    case "aePub": { const a=aeA(); if(!a) break; const miss=[];   /* 12/15 上架前檢查：每張可抽的卡都要有正面圖 */
+      (a.vers||[]).forEach(v=>(v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; const P=it.pool||[]; if(!P.length) miss.push(`${v.name}・${it.name}：還沒放卡`); else { const n=P.filter(p=>!pcImg(a,p,"f")).length; if(n) miss.push(`${v.name}・${it.name}：${n} 張沒有正面圖`); } }));
+      if(miss.length){ ask("還不能上架，還缺：\n"+miss.slice(0,8).map(esc).join("\n")+(miss.length>8?`\n…還有 ${miss.length-8} 項`:""),()=>{},{title:"還缺東西",ok:"知道了",danger:false}); break; }
+      ask(`《${esc(a.title)}》要正式上架嗎？上架後粉絲就能在 SHOP 買。`,()=>{ delete a.draft; saveAlbum(a); openAlbumEditor(a.id); render(); toast("上架了"); },{title:"正式上架",ok:"上架",danger:false}); break; }
     case "artAlb": artAlbumsSheet(); break;
     case "artShop": artShopSheet(); break;
     case "artShopStick": layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
@@ -763,7 +773,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "uniLives": { const L=getLives().filter(l=>!l.endTs&&l.member!==uniMe()); if(!L.length){ toast("現在沒有人在直播"); break; } iosSheet(L.map(l=>[`強制結束・${esc(artName(l.member,"feed"))}「${esc(l.title)}」`,"admEndLive",`data-id="${l.id}"`])); break; }
     case "ptP": ui.ptP=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "ptShare": iosAlert("藝人分得比例","藝人收到的積分裡，有幾 % 歸藝人（其餘是扣除的部分）",`<button data-a="tCloseLayer">取消</button><button data-a="ptShareOk">儲存</button>`,`<label class="pt-in"><input id="ptShareIn" type="number" inputmode="numeric" min="0" max="100" value="${revShare()}"><span>%</span></label>`); break;
-    case "ptShareOk": { const v=Math.max(0,Math.min(100,parseInt((document.getElementById("ptShareIn")||{}).value,10)||0)); S.set(K.revShare,v); layer.innerHTML=""; render(); toast(`已改成 ${v}%`); break; }
+    case "ptShareOk": { const raw=String((document.getElementById("ptShareIn")||{}).value||"").trim(); if(!/^\d{1,3}$/.test(raw)||+raw>100){ toast("請填 0～100 的整數（不能空白、不能有小數點）"); break; } const old=revShare(), v=+raw; S.set(K.revShare,v); layer.innerHTML=""; render(); toast(`藝人分得比例 ${old}% → ${v}%`); break; }
     case "postMod": { const p=getPosts().find(x=>x.id===t.dataset.id); if(!p||!canModerate()) break; iosSheet([[p.hidden?"恢復顯示":"隱藏這則","hide",`data-id="${p.id}"`],["刪除","admDel",`data-id="${p.id}"`]]); break; }
     case "thGuide": openThGuide(); break;
     case "thAutoCol": { const d=thDraft(r.id); thAutoColor(d).then(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }); break; }
@@ -775,9 +785,11 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsDemoFan": fsDemoLive(false); navTo("#/fan/core?p=fansign&id=fsshow"); window.scrollTo(0,0); break;
     case "fsDemoSkip": { const ev=fsGet(t.dataset.v); if(!ev||!ev.demo||ev.status!=="live") break; const me=(ev.slots||[]).findIndex(x=>x.fk===FS_ME); if((ev.step||0)<me){ ev.step=me; ev.cur=Math.max(0,me-(ev.members.length-1)); ev.curStart=Date.now(); } else ev.curStart=Date.now()-99e3; fsSave(ev); render(); break; }
     case "fsDemoDesk": fsDemoLive(true); navTo("#/artist?tab=foc&p=fansign&id=fsshow"); window.scrollTo(0,0); break;
-    case "fsJoin": if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！目前 1 次機會`); } break;
+    case "fsJoin": { const ev=fsGet(t.dataset.v); if(!ev) break; const go=()=>{ if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！抽籤結果出來會通知你`); } };
+      ask(`${esc(ev.title)}${t.dataset.m?"・"+esc(artName(t.dataset.m,"feed")):""}\n免費報名 1 次機會，報名後不能取消。\n${fsWhen(ev.closeTs)} 截止抽籤，抽中、候補都會通知你；${fsWhen(ev.startTs)} 開場。`,go,{title:"報名簽售",ok:"免費報名",danger:false}); break; }
+    case "fsJoinOld": if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！目前 1 次機會`); } break;
     case "fsBuy": { const ev=fsGet(t.dataset.v), mid=t.dataset.m; if(!ev) break; const al=fsShopAlb(ev.group), v=al&&al.vers[0];
-      if(!al){ ask(`${esc(fsName(ev))} 還沒有在 SHOP 上架專輯，這次只買「簽售抽籤機會」：${fmt(MERCH.find(x=>x.k==="album").pts)} 積分，${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。\n不會拿到專輯或小卡。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買抽籤機會",ok:"買機會",danger:false}); break; }
+      if(!al){ ask(`${esc(fsName(ev))} 還沒有在 SHOP 上架專輯，這次只買「簽售抽籤機會」：${fmt(FS_CH)} 積分，${mid?esc(artName(mid,"feed"))+" 的":""}抽籤機會多 1 次。\n不會拿到專輯或小卡。`,()=>{ if(fsBuy(ev.id,mid)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`目前 ${fsEntries(fsGet(ev.id),mid)[FS_ME]} 次機會`); } },{title:"買抽籤機會",ok:"買機會",danger:false}); break; }
       ask(`買一張《${esc(al.title)}》${esc(vNm(al,v))}（${fmt(v.pts)} 積分）。跟在 SHOP 買的一樣會收進你的專輯、拿到小卡，${mid?esc(artName(mid,"feed"))+" 的":""}簽售抽籤機會也多 1 次。`,()=>{ ui.fsBuyMid=mid||null; const r=buyAlbumV(al.id,v.id,1); ui.fsBuyMid=undefined; if(r.err){ toast(r.err); return; } abStart(r,0); },{title:"買專輯增加機會",ok:"買專輯",danger:false}); break; }
     case "fsNote": { const ev=t.dataset.v==="_prof"?{id:"_prof",toSign:true}:fsGet(t.dataset.v); if(!ev) break; const pf=fsToProf(), x0=ev.id==="_prof"?{}:(fsMySlots(ev)[0]||{}).s||{}, x=x0.toName?x0:{...x0,toName:pf.toName,greet:x0.greet&&x0.greet.length?x0.greet:pf.greet}; ui.fsGreet=[...(x.greet||[])];
       tieModal("To 簽資料",`${ev.toSign?`<span class="fs-f-lab">To 簽的名字（只能用韓文或英文，不能有符號）</span><input id="fsToIn" class="a-nick-in" maxlength="12" placeholder="輸入文字" value="${esc(x.toName||"")}">
@@ -799,8 +811,8 @@ function clickTheme(a,t,e,r){ switch(a){
       tieModal("確定開放報名？",`<span class="pt-cfl"><span class="pt-cf"><b>團</b><span>${esc(groupOf(gid).name)}</span></span><span class="pt-cf"><b>名稱</b><span>${esc(ti)}</span></span><span class="pt-cf"><b>模式</b><span>${ty==="solo"?"個人簽售":"全體簽售"}・${cr.toSign!==false?"To 簽":"盲簽"}</span></span><span class="pt-cf"><b>開場</b><span>${fsWhen(st)}</span></span><span class="pt-cf"><b>截止抽籤</b><span>${fsWhen(st-5*864e5)}</span></span><span class="pt-cf"><b>名額</b><span>${ty==="solo"?"每位成員 ":""}${q} 名・特別粉絲 ${cr.specials??3} 位</span></span></span><span class="pt-cfw">按下去粉絲會收到通知</span>`,`<button class="t-mbtn" data-a="tCloseLayer">再改改</button><button class="t-mbtn main" data-a="fsCreateOk">開放報名</button>`,"mrow"); break; }
     case "fsCreateOk": { layer.innerHTML=""; const cr=ui.fsCreate||{}, st=new Date(cr.start).getTime(); if(!cr.gid||!cr.title||!(st-5*864e5>Date.now())) break;
       fsCreate({gid:cr.gid,type:cr.type||"all",title:cr.title,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
-    case "fsDraw": ask("現在就截止報名並抽籤嗎？",()=>{ const ev=fsDraw(fsGet(t.dataset.v)); lsRerender(); toast(ev.slots.length?`抽出 ${ev.slots.length} 位 🎉`:"沒有人報名"); },{ok:"抽籤",danger:false}); break;
-    case "fsStartAdm": { const ev=fsGet(t.dataset.v); if(!ev) break; ask(`現在正式開場？\n${fsName(ev)}・${ev.title}\n抽中 ${ev.slots.length} 位・粉絲和藝人會收到開場通知`,()=>{ fsStart(t.dataset.v); lsRerender(); toast("簽售開始了，藝人可以進簽售台"); },{ok:"開場",danger:false}); break; }
+    case "fsDraw": { const e0=fsGet(t.dataset.v); if(!e0) break; const nIn=e0.type==="solo"?e0.members.map(m=>`${artName(m,"feed")} ${Object.keys(fsEntries(e0,m)).length} 人`).join("・"):Object.keys(e0.entries||{}).length+" 人"; ask(`現在就截止報名並抽籤嗎？\n${fsName(e0)}・${e0.title}\n目前報名：${nIn}・名額 ${e0.quota} 名`,()=>{ const ev=fsDraw(fsGet(t.dataset.v)); lsRerender(); toast(ev.slots.length?`抽出 ${ev.slots.length} 位 🎉`:"沒有人報名，這場不能開場"); },{ok:"抽籤",danger:false}); break; }
+    case "fsStartAdm": { const ev=fsGet(t.dataset.v); if(!ev) break; if(!(ev.slots||[]).length){ toast("沒有人中籤，這場不能開場"); break; } ask(`現在正式開場？\n${fsName(ev)}・${ev.title}\n抽中 ${ev.slots.length} 位・粉絲和藝人會收到開場通知`,()=>{ fsStart(t.dataset.v); lsRerender(); const e1=fsGet(t.dataset.v); toast(e1&&e1.status==="live"?"簽售開始了，藝人可以進簽售台":"沒有開成功，重新整理再試一次"); },{ok:"開場",danger:false}); break; }
     case "fsAdmSkip": ask("這位粉絲缺席了嗎？會由候補遞補到最後面。",()=>{ const sub=fsSkip(t.dataset.v); lsRerender(); toast(sub?`由候補 ${sub.name} 遞補`:"沒有候補了，直接換下一位"); },{ok:"缺席",danger:false}); break;
     case "fsAdmNext": fsNext(t.dataset.v,{wholeFan:true}); lsRerender(); break;
     case "fsAdmEnd": ask("要提早結束這場簽售嗎？還沒輪到的粉絲就簽不到了。",()=>{ const ev=fsGet(t.dataset.v); if(ev){ ev.status="done"; fsSave(ev); } lsRerender(); },{ok:"結束簽售"}); break;
@@ -1031,11 +1043,11 @@ function clickTie(a,t,e,r){ switch(a){
     case "ptTo": { const d=ui.ptD; if(!d) break; const v=t.dataset.v; d.to=d.to.includes(v)?d.to.filter(x=>x!==v):[...d.to,v]; lsRerender(); break; }
     case "ptSign": if(ui.ptD){ ui.ptD.sign=+t.dataset.v; lsRerender(); } break;
     case "ptGo": { const d=ui.ptD; if(!d) break; const raw=String(d.n).trim().replace(/,/g,""); if(!d.to.length){ toast("先選要給誰"); break; }
-      if(!/^\d+$/.test(raw)||!+raw){ toast(/[.]/.test(raw)?"積分只能填整數，不能有小數點":"積分要填正整數"); break; } if(!String(d.why||"").trim()){ toast("原因要填（粉絲會看到）"); break; }
+      if(!/^\d+$/.test(raw)||(!+raw&&d.sign!==0)){ toast(/[.]/.test(raw)?"積分只能填整數，不能有小數點":d.sign===0?"積分要填 0 或正整數":"積分要填正整數"); break; }   /* 12/15「設定為」可以設 0，加減還是要正整數 */ if(!String(d.why||"").trim()){ toast("原因要填（粉絲會看到）"); break; }
       /* 12/14 送出前先列出「給誰｜原本 → 改後｜原因」，確認了才寫入 */
       const n0=+raw, set0=d.sign===0, rows=d.to.map(e=>{ const a=ACCOUNTS[e]||{}, m=a.member&&MEMBERS[a.member]?a.member:"", cur=ptTraceNow(e,m), nx=cur==null?null:set0?n0:Math.max(0,cur+n0*d.sign); return `<div class="pt-cf"><b>${esc(acctUser(e))}</b><span>${cur==null?"—":fmt(cur)} → <em class="${nx!=null&&cur!=null&&nx<cur?"neg":""}">${nx==null?(set0?fmt(n0):(d.sign>0?"+":"−")+fmt(n0)):fmt(nx)}</em></span></div>`; }).join("");
       tieModal(set0?"確定要把積分設定為這個數字？":d.sign>0?"確定要加積分？":"確定要扣積分？",`<span class="pt-cfl">${rows}</span><span class="pt-cfw">原因：${esc(d.why.trim())}</span>`,`<button class="t-mbtn" data-a="tCloseLayer">再改改</button><button class="t-mbtn main" data-a="ptGoOk">確定送出</button>`,"mrow"); break; }
-    case "ptGoOk": { layer.innerHTML=""; const d=ui.ptD; if(!d) break; const n=+String(d.n).trim().replace(/,/g,""); if(!d.to.length||!(n>0)||!Number.isInteger(n)) break;
+    case "ptGoOk": { layer.innerHTML=""; const d=ui.ptD; if(!d) break; const n=+String(d.n).trim().replace(/,/g,""); if(!d.to.length||!(n>0||(n===0&&d.sign===0))||!Number.isInteger(n)) break;
       const set=d.sign===0, amt=set?n:n*d.sign, by=myEmail(), now=Date.now(), L=S.get(K.ptGrants,[])||[];
       d.to.forEach((e,i)=>L.push({id:"g"+now.toString(36)+i+Math.random().toString(36).slice(2,5),to:e,n:amt,why:d.why.trim(),by,ts:now,...(set?{set:true}:{})}));
       S.set(K.ptGrants,ptGrKeep(L)); toast(set?`已把 ${d.to.length} 個帳號的積分設定為 ${fmt(n)}`:`已${amt>=0?"加":"扣"} ${fmt(n)} 積分給 ${d.to.length} 個帳號`); ui.ptD={to:[],n:"",why:"",q:"",sign:1}; lsRerender(); break; }
@@ -1075,9 +1087,12 @@ function clickTie(a,t,e,r){ switch(a){
     case "tqSend": iosAlert(`要傳送 ${WHISPER_NAME} 嗎？`,"確認後，訊息會一起傳送。",`<button data-a="tCloseLayer">取消</button><button data-a="tqSendOk">確認</button>`); break;
     case "tqSendOk": { const mid=session().member, Q=tieQ(mid); layer.innerHTML=""; if(!Q.length||ui.tqBusy) break; ui.tqBusy=mid; ui.scrollChat=true; render();
       (async()=>{ const up={}; await Promise.all(Q.filter(q=>q.kind).map(async q=>{ try{ const b=await MDB.get(q.mid); up[q.mid]=!!b&&await hbUpload(q.mid,b); }catch(_){} }));   /* 照片、語音先一起上傳完，訊息再照順序一次送出 */
-        const fail=Q.filter(q=>q.kind&&!up[q.mid]); tieQSet(mid,fail); ui.tqBusy=null;   /* 12/14 上傳失敗的照片、語音留在待傳區，按傳送只重試它們（文字已經送出，不會再發一遍） */
-        for(const q of Q){ try{ if(q.kind){ if(!up[q.mid]) continue; sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); } else sendWhisper(mid,q.text,q.rid); }catch(_){} await new Promise(r=>setTimeout(r,8)); }
-        ui.scrollChat=true; render(); if(fail.length) toast(`${fail.length} 個${fail.some(q=>q.kind==="photo")?"照片":"檔案"}沒傳上去，留在待傳區，再按傳送重試`); else tieToast("已傳送"); })(); break; }
+        const fail=Q.filter(q=>q.kind&&!up[q.mid]); ui.tqBusy=null;   /* 12/14 上傳失敗的照片、語音留在待傳區，按傳送只重試它們（文字已經送出，不會再發一遍） */
+        /* 12/15 每一則都要確認真的寫進聊天室；寫不進去的那則也留在待傳區，成功的不會重送 */
+        const has=(q,t0)=>{ try{ return getWhispers().some(x=>x.member===mid&&x.from==="artist"&&x.ts>=t0&&(q.kind?x.mid===q.mid:x.text===q.text)); }catch(_){ return false; } };
+        for(const q of Q){ if(q.kind&&!up[q.mid]) continue; const t0=Date.now(); try{ if(q.kind) sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); else sendWhisper(mid,q.text,q.rid); }catch(_){} if(!has(q,t0)) fail.push(q); await new Promise(r=>setTimeout(r,8)); }
+        tieQSet(mid,Q.filter(q=>fail.includes(q)));
+        ui.scrollChat=true; render(); if(fail.length) toast(`${fail.length} 則沒傳出去，留在待傳區，再按傳送重試（傳成功的不會重送）`); else tieToast("已傳送"); })(); break; }
     case "tkNew": { const ms=tkTargets(); ui.tkD={mid:ms[0]||null,shares:1,deco:{...TRUCK_DECO0(),from:tkNm()||""}}; render(); window.scrollTo(0,0); break; }
     case "tkMid": tkKeep(); ui.tkD.mid=t.dataset.v; render(); break;
     case "tkPal": tkKeep(); ui.tkD.deco.pal=+t.dataset.v; render(); break;
@@ -1125,6 +1140,8 @@ function clickTie(a,t,e,r){ switch(a){
     case "publish": {
       const text=ui.composeText.trim(); if(!text&&!(ui.composeMedia||[]).length&&!ui.composePoll) break;
       if(ui.composeVis==="pw"&&!String(ui.composePw||"").trim()){ toast("私密貼文要設定密碼"); break; }
+      /* 12/15 票選時間：固定時長從「發布這一刻」才開始算；自訂截止時間發布前再檢查一次（草稿放久了可能已經過了） */
+      if(ui.composePoll){ const cp=ui.composePoll; if(cp.dur==="custom"){ const end=Date.parse(cp.endIn); if(!(end>Date.now()+60e3)){ toast("票選的結束時間已經過了，點票選改一下再發布"); break; } cp.end=end; } else { const d=PL_DUR.find(x=>x[0]===cp.dur); if(d) cp.end=Date.now()+d[2]; } }
       const {post:np,reached}=createPost(session().member,text,ui.composeColor,ui.composeTag,ui.composeMedia,ui.composeVis,String(ui.composePw||"").trim(),ui.composePoll); ui.composePoll=null; ui.composeTag="日常"; ui.composeMedia=[]; ui.composeVis="all"; ui.composePw="";
       ui.composeText=""; ui.composeColor=null; if(route().sub==="write") navBack(); else render();
       toast(reached?"已發布，粉絲收到通知了":"已發布"); break; }
