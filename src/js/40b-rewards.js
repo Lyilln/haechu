@@ -22,7 +22,7 @@ function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],ex:[]};
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) (it.rule==="mc"?P.mc:P.ex).push(`it|${a.id}|${it.id}|${p.id}`); }); }); });
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
-function rwPcDraw(){ const P=rwPcPool(), W=[["al",60],["mc",25],["ex",15]].filter(([k])=>P[k].length); if(!W.length) return ""; let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=P[k]; return L[Math.random()*L.length|0]; } } const L=P[W[0][0]]; return L[Math.random()*L.length|0]; }
+function rwPcDraw(){ const P=rwPcPool(), W=[["al",77],["mc",8],["ex",15]].filter(([k])=>P[k].length); if(!W.length) return ""; let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=P[k]; return L[Math.random()*L.length|0]; } } const L=P[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
 const rwNmC=(o,base)=>{ try{ const by=o&&(o.by||o.email||o.fan); const on=by&&rwFxOf(by).fx; return on||base?` class="${[base||"",on?"rw-gold":""].join(" ").trim()}"`:""; }catch(e){ return base?` class="${base}"`:""; } };   /* 12/9 名字金色特效：別人也看得到 */
