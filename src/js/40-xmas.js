@@ -39,7 +39,7 @@ async function xmGoldTry(d){ const o=xmData(), A=o.adv||{}, c=A[d]; if(!c||c.k!=
 /* 之前已經拿到金券的人：先登記，3 張滿了就換成小卡單抽券 */
 function xmGoldMig(){ try{ if(HB_ON&&!HB.pulled) return; const o=xmData(), me=myEmail(); if(!me||o._g3) return; const has=o.ticket>0||!!o.draw; if(!has){ o._g3=1; xmPut(o); return; }
   mkEdit(XM_GOLD,v=>{ const L=Array.isArray(v)?v.slice():[]; if(L.includes(me)) return {v:L,out:"in"}; if(L.length>=3) return false; L.push(me); return {v:L,out:"in"}; }).then(r=>{ const o2=xmData(); o2._g3=1;
-    if(!r&&!o2.draw){ o2.ticket=0; Object.keys(o2.adv||{}).forEach(d=>{ const c=o2.adv[d]; if(c&&c.k==="gold") c.k="goldx"; }); rwGive("gacha",{why:"金色抽獎券改成全站 3 張的補償"}); toast("金色抽獎券改成全站只有 3 張，已經被抽走了・送你一張小卡單抽券"); }
+    if(!r&&!o2.draw){ o2.ticket=0; Object.keys(o2.adv||{}).forEach(d=>{ const c=o2.adv[d]; if(c&&c.k==="gold") c.k="goldx"; }); rwGive("gacha",{why:"聖誕戳戳樂"}); }   /* 12/14 不跳通知給粉絲 */
     xmPut(o2); try{ render(); }catch(e){} }).catch(()=>{}); }catch(e){} }
 setTimeout(xmGoldMig,6000); setTimeout(xmGoldMig,20000);
 const xmTieLeft=()=>Math.max(0,3-((S.get(XM_TIE,[])||[]).length));
