@@ -103,3 +103,6 @@ html[data-theme="dark"] .fm .xm-santa{-webkit-filter:saturate(.7) brightness(.62
 .pt-cfl{display:block;max-height:40vh;overflow:auto;margin:6px 0;text-align:left}.pt-cf{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:14px}.pt-cf em{font-style:normal;font-weight:700}.pt-cf em.neg{color:#d23c3c}.pt-cfw{display:block;font-size:13px;opacity:.7;text-align:left}
 .fs-close{margin:6px 2px 4px;font-size:13px;color:var(--ink-2)}
 .uni-up{gap:10px}.uni-upd{flex:none;width:54px;font-size:12px;color:var(--ink-3)}.uni-upt{flex:1;min-width:0;text-align:left;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uni-upt em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(122,92,255,.12);color:var(--violet);margin-right:6px}
+/* 12/14 對比：FOC 卡片的小字太淡（淺色主題）、深色 TIE 的紫色翻譯在深底上看不清楚 */
+html[data-theme] .foc-now .t small{color:var(--ink-2)!important;opacity:1}
+html[data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(1.75) saturate(.85);filter:brightness(1.75) saturate(.85);border-top-color:rgba(255,255,255,.22)}

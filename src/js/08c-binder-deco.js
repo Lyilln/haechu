@@ -54,7 +54,7 @@ const bdcKey=(b,pg,side)=>pg?`${b.gid}|${pg.a.id}#${pg.n|0}:${side}`:"";
 function bdcRepaint(k){ document.querySelectorAll(`.bdc-l[data-dk="${k.replace(/"/g,'\\"')}"]`).forEach(l=>{ l.outerHTML=bdcLayer(k); }); bdcBar(); }
 
 /* ---------- 下面的工具列、素材盤 ---------- */
-function bdcDock(){ const m=ui.bdMode||"turn"; return `<div class="bdc-dock" id="bdcDock">${m==="stick"?bdcTray():""}<div class="bdc-modes">${[["turn","翻頁"],["stick","貼貼"],["orbit","轉動"]].map(([k,n])=>`<button class="${m===k?"on":""}" data-a="bdcMode" data-v="${k}">${n}</button>`).join("")}<span class="bdc-sp"></span><button data-a="bdcZoom" data-v="-1" aria-label="縮小">−</button><button data-a="bdcZoom" data-v="1" aria-label="放大">＋</button><button data-a="bdcFront">正面</button></div></div>`; }
+function bdcDock(){ const m=ui.bdMode||"turn"; return `<div class="bdc-dock" id="bdcDock">${m==="stick"?bdcTray():""}<div class="bdc-modes">${[["turn","翻頁"],["stick","貼貼"],["orbit","轉動"]].map(([k,n])=>`<button class="${m===k?"on":""}" data-a="bdcMode" data-v="${k}">${n}</button>`).join("")}<span class="bdc-sp"></span><button data-a="bdcZoom" data-v="-1" aria-label="縮小">−</button><button data-a="bdcZoom" data-v="1" aria-label="放大">＋</button><button data-a="bdcSpread">${(ui.bdOrb||{}).z<.8?"單頁":"攤開"}</button><button data-a="bdcFront">正面</button></div></div>`; }
 function bdcTray(){ const c=ui.bdcCat||"all", own=getCards()||{};
   let items=[];
   if(c==="photo"||c==="all"){ const P=bdcPhGet(); items.push(`<label class="bdc-ti up" aria-label="上傳照片">＋<small>照片</small><input type="file" accept="image/*" id="bdcUp" hidden></label>`); Object.keys(P).reverse().forEach(id=>items.push(`<button class="bdc-ti" data-a="bdcAdd" data-v="ph:${id}"><img src="${P[id]}" alt=""></button>`));
@@ -79,7 +79,9 @@ document.addEventListener("change",async e=>{ const t=e.target; if(!t||t.id!=="b
   try{ const bl=await shrinkImg(f,700); const u=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl); }); const id=Date.now().toString(36); if(bdcPhPut(id,u)){ bdcAdd("ph:"+id); bdcDockRe(); } }catch(err){ toast("照片讀不到，換一張試試"); } });
 
 /* ---------- 手勢：貼貼模式拖動貼紙；轉動模式拖動整本書 ---------- */
-function bdcView(){ const st=document.getElementById("bndStage"); if(!st) return; const o=ui.bdOrb||{x:0,y:0,z:1}; const w=st.querySelector(".bdc-orb"); if(w) w.style.transform=`scale(${o.z}) rotateX(${o.x}deg) rotateY(${o.y}deg)`; }
+/* 縮小到一半以下＝攤開兩頁：書脊移到正中間，左邊看得到上一頁的背面 */
+const bdcTf=o=>`translateX(${Math.max(0,(1-o.z)*50).toFixed(1)}%) scale(${o.z}) rotateX(${o.x}deg) rotateY(${o.y}deg)`;
+function bdcView(){ const st=document.getElementById("bndStage"); if(!st) return; const o=ui.bdOrb||{x:0,y:0,z:1}; const w=st.querySelector(".bdc-orb"); if(w) w.style.transform=bdcTf(o); const sb=document.querySelector('[data-a="bdcSpread"]'); if(sb) sb.textContent=o.z<.8?"單頁":"攤開"; }
 function bdcBind(st){ if(st.dataset.dc) return; st.dataset.dc="1"; let g=null;
   st.addEventListener("pointerdown",e=>{ const m=ui.bdMode||"turn"; if(m==="turn") return;
     if(m==="orbit"){ const o=ui.bdOrb||(ui.bdOrb={x:0,y:0,z:1}); g={k:"o",x:e.clientX,y:e.clientY,ox:o.x,oy:o.y}; try{ st.setPointerCapture(e.pointerId); }catch(_){} e.stopPropagation(); return; }
@@ -98,5 +100,6 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   else if(a==="bdcCat"){ ui.bdcCat=t.dataset.v; bdcDockRe(); }
   else if(a==="bdcAdd") bdcAdd(t.dataset.v);
   else if(a==="bdcEd") bdcEd(t.dataset.k,t.dataset.v);
-  else if(a==="bdcZoom"){ const o=ui.bdOrb||(ui.bdOrb={x:0,y:0,z:1}); o.z=Math.max(.6,Math.min(1.8,+(o.z+(+t.dataset.v)*.15).toFixed(2))); bdcView(); }
+  else if(a==="bdcZoom"){ const o=ui.bdOrb||(ui.bdOrb={x:0,y:0,z:1}); o.z=Math.max(.45,Math.min(1.8,+(o.z+(+t.dataset.v)*.15).toFixed(2))); bdcView(); }
+  else if(a==="bdcSpread"){ const o=ui.bdOrb||(ui.bdOrb={x:0,y:0,z:1}); o.z=o.z<.8?1:.52; o.x=o.z<.8?14:0; o.y=0; const w=document.querySelector("#bndStage .bdc-orb"); if(w){ w.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; bdcView(); setTimeout(()=>{ w.style.transition=""; },580); } }
   else if(a==="bdcFront"){ ui.bdOrb={x:0,y:0,z:1}; const st=document.getElementById("bndStage"), w=st&&st.querySelector(".bdc-orb"); if(w){ w.style.transition="transform .5s cubic-bezier(.3,.1,.2,1)"; bdcView(); setTimeout(()=>{ w.style.transition=""; },520); } } },true);
