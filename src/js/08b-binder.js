@@ -16,7 +16,7 @@ function bndData(al,own,prev){ const by={}, ser=getSerials();
       else slots.push({e:1,nm:(m?m.name:"")+(p.sp?" ✦":""),it}); }));
     if(!slots.length) return; const g=by[a.gid]||(by[a.gid]={gid:a.gid,g:groupOf(a.gid),secs:[],have:0,tot:0}); g.secs.push({a,slots}); g.have+=have; g.tot+=tot; });
   return Object.values(by).filter(x=>x.g); }
-function bndPages(b){ const P=[]; b.secs.forEach((s,si)=>{ for(let i=0;i<s.slots.length;i+=9) P.push({si,a:s.a,sl:s.slots.slice(i,i+9),first:!i}); }); return P; }
+function bndPages(b){ const P=[]; b.secs.forEach((s,si)=>{ for(let i=0;i<s.slots.length;i+=9) P.push({si,a:s.a,sl:s.slots.slice(i,i+9),first:!i,n:i/9}); }); return P; }
 const bndCol=b=>{ const C=GRADS[(b.g.g||0)%GRADS.length]; return {c0:C[0],c1:C[1],lea:bndDk(C[1],.42),bg:bndDk(C[0],.3)}; };
 function bndCoverImg(b){ for(const s of b.secs) for(const x of s.slots) if(!x.e){ const o=parseIt(x.cid); const u=o&&pcImg(o.a,o.p,"f"); if(u) return u; } return ""; }
 /* 12/10 封面自己選：材質、顏色、照片（從自己的卡裡挑）、燙金色、書背色、裝飾（燙金字、包角、綁帶、縫線） */
@@ -91,16 +91,16 @@ function bndSkAct(a,v){ const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; const M=b
 function bndPocket(x){ if(x.e) return `<div class="bnd-pk e"><small>${esc(x.nm)}</small></div>`;
   const c=x.c, sl=c&&condOf(c).sl&&!condOf(c).out;
   return `<div class="bnd-pk"><button class="cb-it bnd-c ${sl?"slv sl"+condOf(c).sl:""}" data-a="bndCard" data-v="${x.cid}" data-s="${c?c.id:""}">${itemFace(x.cid)}${c?condFx(c):""}</button></div>`; }
-function bndPage(pg,k){ if(!pg) return `<div class="bnd-pg blank" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div></div><div class="bnd-b"></div></div>`;
+function bndPage(pg,k,b){ b=b||(ui.bdB||[]).find(x=>x.gid===ui.bdG)||{}; if(!pg) return `<div class="bnd-pg blank" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div></div><div class="bnd-b"></div></div>`;
   const sl=[...pg.sl]; while(sl.length<9) sl.push(null);
-  return `<div class="bnd-pg" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div><div class="bnd-gr">${sl.map(x=>x?bndPocket(x):`<div class="bnd-pk z"></div>`).join("")}</div></div><div class="bnd-b"><div class="bnd-gr">${"<div class='bnd-pk z'></div>".repeat(9)}</div></div></div>`; }
+  return `<div class="bnd-pg" data-k="${k}"><div class="bnd-f"><div class="bnd-rg">${"<i></i>".repeat(4)}</div><div class="bnd-gr">${sl.map(x=>x?bndPocket(x):`<div class="bnd-pk z"></div>`).join("")}</div>${bdcLayer(bdcKey(b,pg,"f"))}</div><div class="bnd-b"><div class="bnd-gr">${"<div class='bnd-pk z'></div>".repeat(9)}</div>${bdcLayer(bdcKey(b,pg,"b"))}</div></div>`; }
 function bndHtml(al,own,prev){ const B=bndData(al,own,prev); ui.bdB=B; if(!B.length) return "";
   const gi=B.findIndex(b=>b.gid===ui.bdG);
   if(gi>=0){ const b=B[gi], P=bndPages(b), pi=Math.max(0,Math.min(P.length-1,ui.bdP|0)); ui.bdP=pi; const K=bndCol(b);
-    return `<div class="bnd bnd-o dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg};--lea:${bndCfg(b.gid).col||K.lea}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span id="bdPn">${pi+1} / ${P.length}</span></div>
+    return `<div class="bnd bnd-o dk-keep-bnd ${ui.bdMode==="stick"?"bdc-stick":""}" data-noswipe id="bd" style="--bg:${K.bg};--lea:${bndCfg(b.gid).col||K.lea}"><div class="bnd-top"><button class="bnd-x" data-a="bndClose">闔上</button><b>${esc(b.g.name)}</b><span id="bdPn">${pi+1} / ${P.length}</span></div>
       <div class="bnd-cap" id="bdCap">${esc(P[pi].a.title)}</div><div class="bnd-stage" id="bndStage"><div class="bnd-desk"></div></div>
       <div class="bnd-tabs">${b.secs.map((s,si)=>`<button class="${P[pi].si===si?"on":""}" data-a="bndGo" data-v="${P.findIndex(p=>p.si===si)}">${esc(s.a.title)}</button>`).join("")}</div>
-      <p class="bnd-tip">左右拖動翻頁・點卡片拿出來看</p></div>`; }
+      ${bdcDock()}<p class="bnd-tip">${ui.bdMode==="stick"?"點素材貼到右頁・拖動貼紙移位置・可以拖到頁面外面":ui.bdMode==="orbit"?"拖動轉書・＋－放大縮小・正面回到原來的角度":"左右拖動翻頁・點卡片拿出來看"}</p></div>`; }
   const ci=Math.max(0,Math.min(B.length-1,ui.bdI|0)), K=bndCol(B[ci]);
   return `<div class="bnd bnd-s dk-keep-bnd" data-noswipe id="bd" style="--bg:${K.bg}"><div class="bnd-shelf" id="bdShelf"><div class="bnd-trk" id="bdTrk">${B.map((b,i)=>bndBook(b,i)).join("")}</div></div>
     <div class="bnd-meta" id="bdMeta"></div><div class="bnd-acts"><button class="bnd-ic" data-a="bdOpenC" aria-label="打開"><span class="bnd-icc"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.8 4.6 8.9 4.8 12 6.6c3.1-1.8 6.2-2 9-1.1v13c-2.8-.9-5.9-.7-9 1.1-3.1-1.8-6.2-2-9-1.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.6v12.9" stroke="currentColor" stroke-width="1.7"/></svg></span><small>打開</small></button><button class="bnd-ic" data-a="bdCv" aria-label="裝飾封面"><span class="bnd-icc"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L15.6 5a2.2 2.2 0 0 1 3.1 0l.3.3a2.2 2.2 0 0 1 0 3.1L8.6 18.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.8 6.8l3.4 3.4" stroke="currentColor" stroke-width="1.7"/></svg></span><small>裝飾封面</small></button></div></div>`; }
@@ -111,7 +111,7 @@ function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.o
   bndStage(ui.bdOpening?1:0); ui.bdOpening=0; }
 /* 內頁：前一頁（翻在左邊）、這頁、下一頁疊在一起 */
 function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!st||!b) return; const P=bndPages(b), i=ui.bdP|0;
-  st.innerHTML=`<div class="bnd-desk"></div><div class="bnd-bind"></div>${bndPage(P[i+1],"nx")}${bndPage(P[i],"cur")}${i>0?bndPage(P[i-1],"pv"):""}${cover?`<div class="bnd-pg bnd-cvp" data-k="cv"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`:""}`;
+  st.innerHTML=`<div class="bdc-orb" style="transform:scale(${(ui.bdOrb||{}).z||1}) rotateX(${(ui.bdOrb||{}).x||0}deg) rotateY(${(ui.bdOrb||{}).y||0}deg)"><div class="bnd-desk"></div><div class="bnd-stack"></div><div class="bnd-bind"></div>${bndPage(P[i+1],"nx",b)}${bndPage(P[i],"cur",b)}${i>0?bndPage(P[i-1],"pv",b):""}${cover?`<div class="bnd-pg bnd-cvp" data-k="cv"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`:""}</div>`; bdcBind(st); st.classList.toggle("bdc-orbon",ui.bdMode==="orbit"); st.style.setProperty("--stk",String(Math.min(14,P.length-i-1)));
   const pn=document.getElementById("bdPn"), cp=document.getElementById("bdCap"); if(pn) pn.textContent=`${i+1} / ${P.length}`; if(cp) cp.textContent=P[i].a.title;
   document.querySelectorAll(".bnd-tabs button").forEach(x=>x.classList.toggle("on",+x.dataset.v===P.findIndex(p=>p.si===P[i].si)));
   const cur=st.querySelector('[data-k="cur"]'), pv=st.querySelector('[data-k="pv"]'), cv=st.querySelector('[data-k="cv"]');
@@ -119,7 +119,7 @@ function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bd
       setTimeout(()=>{ z(0); setTimeout(()=>cv.remove(),560); },900); })); }
   if(st.dataset.on) return; st.dataset.on="1";
   let d=null; const W=()=>st.clientWidth||300;
-  st.addEventListener("pointerdown",e=>{ if(st.querySelector(".bnd-cvp")) return; d={x:e.clientX,y:e.clientY,t:performance.now(),mv:0,dir:0}; ui.bdMoved=0; });
+  st.addEventListener("pointerdown",e=>{ if(st.querySelector(".bnd-cvp")||(ui.bdMode&&ui.bdMode!=="turn")) return; d={x:e.clientX,y:e.clientY,t:performance.now(),mv:0,dir:0}; ui.bdMoved=0; });
   st.addEventListener("pointermove",e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.dir){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ d=null; return; } d.dir=dx<0?1:-1; ui.bdMoved=1; try{ st.setPointerCapture(e.pointerId); }catch(_){} }
     const P2=bndPages(b), i2=ui.bdP|0; if(d.dir>0&&i2>=P2.length-1||d.dir<0&&i2<=0){ d.lim=1; return; }
     const pg=st.querySelector(`[data-k="${d.dir>0?"cur":"pv"}"]`); if(!pg) return; d.pg=pg; pg.style.transition="none";
@@ -132,17 +132,17 @@ function bndFlip(pg,dir,go){ const to=dir>0?(go?-180:0):(go?0:-180); pg.style.tr
   setTimeout(()=>{ if(go){ ui.bdP=(ui.bdP|0)+dir; sfx&&sfxOn()&&sfx("flip"); bndStage(0); } },460); }
 function bndGo(n){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!b) return; const P=bndPages(b), cur=ui.bdP|0; if(n===cur) return;
   const st=document.getElementById("bndStage"), pg=st&&st.querySelector('[data-k="cur"]');
-  if(n>cur&&pg){ const nx=st.querySelector('[data-k="nx"]'); if(nx) nx.outerHTML=bndPage(P[n],"nx"); pg.style.transition="transform .55s cubic-bezier(.25,.1,.25,1)"; pg.style.transform="rotateY(-180deg)"; setTimeout(()=>{ ui.bdP=n; bndStage(0); },560); return; }
+  if(n>cur&&pg){ const nx=st.querySelector('[data-k="nx"]'); if(nx) nx.outerHTML=bndPage(P[n],"nx",b); pg.style.transition="transform .55s cubic-bezier(.25,.1,.25,1)"; pg.style.transform="rotateY(-180deg)"; setTimeout(()=>{ ui.bdP=n; bndStage(0); },560); return; }
   ui.bdP=n; bndStage(0); }
 function bndOpen(i){ const B=ui.bdB||[], b=B[i]; if(!b) return; const el=document.querySelectorAll(".bnd-bk")[i];
   ui.bdI=i; ui.bdG=b.gid; ui.bdP=0; ui.bdOpening=1; if(el) el.classList.add("lift"); setTimeout(render,el?220:0); }
 function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG);
-  const fin=()=>{ ui.bdG=null; ui.bdShut=1; render(); };
+  const fin=()=>{ ui.bdG=null; ui.bdShut=1; ui.bdMode="turn"; ui.bdcSel=null; ui.bdOrb=null; render(); };
   if(!st||!b) return fin(); st.insertAdjacentHTML("beforeend",`<div class="bnd-pg bnd-cvp" data-k="cv" style="transform:rotateY(-178deg)"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`);
   const cv=st.lastElementChild, z=bndZoom(st,0); z(1); setTimeout(()=>{ cv.style.transition="transform .8s cubic-bezier(.3,.1,.2,1)"; cv.style.transform="rotateY(0deg)"; },520); setTimeout(fin,1380); }
 /* 整本攤開放得下：以書脊為中心縮成一半、往右移半頁 → 左邊是翻開的封面、右邊是內頁 */
 function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; }; st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
-function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
+function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } if(ui.bdMode&&ui.bdMode!=="turn") return; const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
   setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); setTimeout(()=>t.classList.remove("pull"),500); },300); }
 function bndCvTg(){ ui.bcsT="cv"; ui.bcsSel=null; return bndCvSheet(); const b=(ui.bdB||[])[ui.bdI|0]; if(!b) return; if(!bndCoverImg(b)){ toast("要先有一張有照片的卡，才能做照片封面"); return; } const M=bndCvGet(); M[b.gid]=M[b.gid]==="pic"?"lea":"pic"; S.set(BD_CV(),M);
   const el=document.querySelectorAll(".bnd-bk")[ui.bdI|0]; if(el){ el.outerHTML=bndBook(b,ui.bdI|0); const sh=document.getElementById("bdShelf"); sh&&sh.dispatchEvent(new Event("scroll")); } }
