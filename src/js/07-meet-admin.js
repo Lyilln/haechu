@@ -365,7 +365,7 @@ function revBSettle(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.sales]==null)) r
     Object.keys(by).forEach(mid=>{ const n=Math.min(REVB_CAP,Math.round(by[mid]*sh/100*REVB_RATE)); if(n<=0) return;
       const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===mid); if(!em) return; const id="rb"+key+"_"+mid; res[mid]=n;
       if(!have.has(id)) L.push({id,to:em,n,why:`${mon} 月分潤`,by:"auto",ts:b}); });
-    S.set(K.ptGrants,L.slice(-2000)); done[key]={ts:Date.now(),res}; S.set(K.revB,done); }catch(e){} }
+    S.set(K.ptGrants,ptGrKeep(L)); done[key]={ts:Date.now(),res}; S.set(K.revB,done); }catch(e){} }
 /* 連續第 4 天起：每多一天扣一次，扣 30 天 TIE 券價格的 30%（ion 10%、Kirin 50% 的中間） */
 const TIE_QUIET_FINE=()=>"目前積分的 30%";
 /* 藝人的扣分（tqf2_）：從藝人自己的積分扣 */
@@ -373,7 +373,7 @@ const artFines=(mid,since)=>ptGrants().filter(g=>g.mid===mid&&(String(g.id).star
 function tieQuietFine(){ try{ if(!isAdminAcct()||(HB_ON&&(HB.ver[K.whispers]==null||HB.ver[K.ptGrants]==null&&Object.keys(HB.ver).length<3))) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0;
   tieQuiet().forEach(q=>{ if(q.days<4) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===q.mid); if(!em) return; const b0=calDay(q.at)-3;
     for(let d=4;d<=q.days;d++){ const id=`tqf2_${q.mid}_${b0}_${d}`; if(have.has(id)) continue; const cur=Math.max(0,((pointsOf(q.mid)||{}).net||0)+L.filter(g=>g.mid===q.mid&&(String(g.id).startsWith("tqf2_")||g.art)&&!ptGrants().some(x=>x.id===g.id)).reduce((s,g)=>s+(g.n||0),0)), n=Math.round(cur*.3); have.add(id); if(n<=0) continue; L.push({id,to:"art:"+q.mid,mid:q.mid,n:-n,why:`${WHISPER_NAME} 連續 ${d} 天沒傳訊息`,by:"auto",ts:q.at+(d-3)*864e5}); add++; } });
-  if(add) S.set(K.ptGrants,L.slice(-2000)); }catch(e){} }
+  if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
 /* 藝人生日：當天送「🎂 今天是 ○○ 的生日。留下生日祝福吧！」給追蹤的粉絲（一年一次，由管理員的手機送） */
 function bdayPush(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.feed]==null)) return; const now=new Date(), md=(now.getMonth()+1)+"-"+now.getDate(), y=now.getFullYear(), B=getBdays(), P=S.get(K.bdPush,{})||{}; let ch=false;
   Object.keys(MEMBERS).forEach(mid=>{ const m=MEMBERS[mid]; if(!m||m.official||!groupOf(m.group)) return; const b=String(B[mid]||m.bday||"").replace(/^0/,"").replace(/-0/,"-"); if(b!==md||P[mid]===y) return;

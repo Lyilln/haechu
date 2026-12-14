@@ -94,7 +94,7 @@ function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==n
     ep.mids.forEach(m=>{ const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return; const id=`vsa_${ep.id}_${m}`; if(have.has(id)) return; const w=win.includes(m);
       L.push({id,to:em,n:w?(ep.maf&&!res.caught?1600:600):100,why:`${VSHOW[ep.show].name}・${w?(ep.ob2?"睡室內（含出演費）":ep.rd?(ep.rd.w!=null?"傳話 MVP（含出演費）":"最暖回覆 MVP（含出演費）"):ep.maf?(res.caught?"抓到臥底（含出演費）":"臥底獨吞（含出演費）"):"冠軍（含出演費）"):"出演費"}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📺 ${artName(m,"feed")} 出演《${VSHOW[ep.show].name}》${w?"，拿下冠軍！":""}`,"","vs:"+id); });
     ep.paid=Date.now(); vsPut(ep); dirty=true; });
-  if(add) S.set(K.ptGrants,L.slice(-2000)); }catch(e){} }
+  if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
 setInterval(vsPayAll,60e3); setTimeout(vsPayAll,12e3);
 
 /* ===== 畫面 ===== */
@@ -214,7 +214,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       vsPut(ep);
       ui.vsD={show:d.show,mids:[],days:d.days,plays:d.plays}; render(); toast("開錄了！來賓的 FOC 會出現「輪到你了」"); break; }
     case "vsEnd": { const id=t.dataset.id; ask("現在收工，直接公布結果？",()=>{ const ep=vsGet(id); if(!ep) return; if(ep.show==="rm"&&ep.rm.alive.length>1){ /* 活著的一起贏 */ } vsFinish(ep); vsPut(ep); vsPayAll(); render(); }); break; }
-    case "vsDel": { const id=t.dataset.id; ask("刪除這集？押的積分會退回。",()=>{ const ep=vsGet(id); if(ep&&ep.st==="on"&&isAdminAcct()){ const L=S.get(K.ptGrants,[])||[]; Object.entries(ep.bets||{}).forEach(([em,b])=>L.push({id:`vsr_${ep.id}_${em}`,to:em,n:b.n,why:"節目取消，退回積分",by:"auto",ts:Date.now()})); S.set(K.ptGrants,L.slice(-2000)); }
+    case "vsDel": { const id=t.dataset.id; ask("刪除這集？押的積分會退回。",()=>{ const ep=vsGet(id); if(ep&&ep.st==="on"&&isAdminAcct()){ const L=S.get(K.ptGrants,[])||[]; Object.entries(ep.bets||{}).forEach(([em,b])=>L.push({id:`vsr_${ep.id}_${em}`,to:em,n:b.n,why:"節目取消，退回積分",by:"auto",ts:Date.now()})); S.set(K.ptGrants,ptGrKeep(L)); }
       S.set(VS_KEY,(S.get(VS_KEY,[])||[]).filter(x=>x.id!==id)); render(); }); break; }
     case "vsRmForce": { const ep=vsGet(t.dataset.id); if(!ep) break; vsRmResolve(ep,true); vsPut(ep); vsCheck(ep); rr(); break; }
     case "vsPlay": { const ep=vsGet(t.dataset.id); if(!ep) break; const mid=(session()||{}).member, me=ep.st==="on"&&ep.mids.includes(mid)?mid:null;
@@ -342,7 +342,7 @@ const bzFanSub=()=>{ const n=bzAll().filter(b=>b.type==="mag"&&bzOut(b)&&bzSubs(
 function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0;
   bzAll().forEach(b=>!String(b.id).startsWith("demo_")&&bzSubs(b).forEach(m=>{ const id=`bz_${b.id}_${m}`; if(have.has(id)) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return;
     L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); }));
-  if(add) S.set(K.ptGrants,L.slice(-2000)); }catch(e){} }
+  if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
 setInterval(bzPay,60e3); setTimeout(bzPay,13e3);
 function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; return a.img?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
 /* 藝人：邀約清單、交件 */

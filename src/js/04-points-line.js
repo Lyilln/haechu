@@ -254,7 +254,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="prgCopy"){ e.stopImmediatePropagation(); const v=t.dataset.v||""; try{ navigator.clipboard.writeText(v).then(()=>toast("新名字複製好了"),()=>toast(v)); }catch(er){ toast(v); } return; }
   if(a==="prgGo"){ e.stopImmediatePropagation(); const P=ui.prg; if(!P||!P.res||P.sync) return; const by=myEmail(), now=Date.now(), L=S.get(K.ptGrants,[])||[]; let sum=0, n=0;
     P.res.items.forEach((x,i)=>{ const v=Math.round(+x.give||0); if(!x.r||v<=0) return; sum+=v; n++; L.push({id:"lr"+now.toString(36)+i+Math.random().toString(36).slice(2,5),to:P.email,n:v,why:`LINE 登記・${x.r.name}`.slice(0,30),by,ts:now,reg:{d:x.d,ds:x.ds||[x.d],k:x.r.name,n:v}}); });
-    if(!sum){ toast("沒有可以加的分數"); return; } S.set(K.ptGrants,L.slice(-3000)); layer.innerHTML=""; ui.prg=null; toast(`已加 ${fmt(sum)} 分給 ${acctUser(P.email)}（${n} 項）`); lsRerender(); return; }
+    if(!sum){ toast("沒有可以加的分數"); return; } S.set(K.ptGrants,ptGrKeep(L)); layer.innerHTML=""; ui.prg=null; toast(`已加 ${fmt(sum)} 分給 ${acctUser(P.email)}（${n} 項）`); lsRerender(); return; }
   if(a==="prgRules"){ e.stopImmediatePropagation(); ui.prgRules=!ui.prgRules; const y=scrollY; render(); scrollTo(0,y); return; }
   if(a==="prgRulesSave"){ e.stopImmediatePropagation(); const v=((document.getElementById("prgRulesT")||{}).value||"").trim(); if(!v){ toast("先貼上積分表"); return; } const n=ptRulesParse(v).filter(r=>!r.neg).length; if(!n){ toast("看不懂這份積分表：每一項要用 ➞ 開頭，例如「➞打卡 +50｜一天一次」"); return; }
     S.set(PT_RULES_K,{text:v,ts:Date.now(),by:myEmail()}); toast(`積分表已更新（${n} 項）`); const y=scrollY; render(); scrollTo(0,y); return; }

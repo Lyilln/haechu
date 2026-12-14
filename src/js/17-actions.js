@@ -1035,7 +1035,7 @@ function clickTie(a,t,e,r){ switch(a){
     case "ptGoOk": { layer.innerHTML=""; const d=ui.ptD; if(!d) break; const n=+String(d.n).trim().replace(/,/g,""); if(!d.to.length||!(n>0)||!Number.isInteger(n)) break;
       const set=d.sign===0, amt=set?n:n*d.sign, by=myEmail(), now=Date.now(), L=S.get(K.ptGrants,[])||[];
       d.to.forEach((e,i)=>L.push({id:"g"+now.toString(36)+i+Math.random().toString(36).slice(2,5),to:e,n:amt,why:d.why.trim(),by,ts:now,...(set?{set:true}:{})}));
-      S.set(K.ptGrants,L.slice(-2000)); toast(set?`已把 ${d.to.length} 個帳號的積分設定為 ${fmt(n)}`:`已${amt>=0?"加":"扣"} ${fmt(n)} 積分給 ${d.to.length} 個帳號`); ui.ptD={to:[],n:"",why:"",q:"",sign:1}; lsRerender(); break; }
+      S.set(K.ptGrants,ptGrKeep(L)); toast(set?`已把 ${d.to.length} 個帳號的積分設定為 ${fmt(n)}`:`已${amt>=0?"加":"扣"} ${fmt(n)} 積分給 ${d.to.length} 個帳號`); ui.ptD={to:[],n:"",why:"",q:"",sign:1}; lsRerender(); break; }
     case "apFold": { const y=scrollY; ui.apOpen={...(ui.apOpen||{}),[t.dataset.v]:!(ui.apOpen||{})[t.dataset.v]}; render(); scrollTo(0,y); break; }
     case "apMore": { const y=scrollY; ui.apMore={...(ui.apMore||{}),[t.dataset.v]:!(ui.apMore||{})[t.dataset.v]}; render(); scrollTo(0,y); break; }
     case "snRpTg": { const d=snDB(), me=snMeId(), id=t.dataset.id; d.rp=d.rp||{}; const L=d.rp[me]||[], on=L.some(x=>x.id===id); d.rp[me]=on?L.filter(x=>x.id!==id):[{id,ts:Date.now()},...L]; snSave(d); toast(on?"已取消轉發":"已轉發到你的個人檔案"); hap(on?6:10);

@@ -5,7 +5,7 @@
    ・打錯的那筆可以「撤銷」：補一筆相反的（固定編號 rev_<原編號>，只會補一次）
    ・最下面可以直接「改成 LINE 的分數」（＝設定為）
    ========================================================= */
-function ptTraceRows(email){ const e=String(email||"").toLowerCase(), a=ACCOUNTS[e]||{}, m=a.member&&MEMBERS[a.member]?a.member:"", all=ptGrants(), have=new Set(all.map(g=>g.id));
+function ptTraceRows(email){ const e=String(email||"").toLowerCase(), a=ACCOUNTS[e]||{}, m=a.member&&MEMBERS[a.member]?a.member:"", all=ptGrantsAll(), have=new Set(all.map(g=>g.id));
   const fan=all.filter(g=>String(g.to||"").toLowerCase()===e&&!g.art), art=m?all.filter(g=>g.mid===m&&g.art&&!/^ufg_/.test(g.id)):[], ufm0=all.find(g=>g.id==="ufm_"+e), DB=ptDebutOf(e), ufm=ufm0||(DB.ts!=null?{ts:DB.ts,n:null}:null);
   const rows=[...fan.map(g=>({g,era:"fan"})),...art.filter(g=>!/^ufm_/.test(g.id)).map(g=>({g,era:"art"}))].sort((x,y)=>x.g.ts-y.g.ts);
   let tot=0; const out=[]; let deb=false;
@@ -25,7 +25,7 @@ function ptTraceOpen(email){ const T=ptTraceRows(email), now=ptTraceNow(T.e,T.m)
       ${ptRecountHtml(T.e)}
       <div class="section-h">全部紀錄<span class="muted">${T.rows.filter(r=>!r.div).length} 筆・新的在上面</span></div>
       <section class="card ptt-l">${rows.length?rows.map(row).join(""):`<p class="me-none">還沒有紀錄</p>`}</section>
-      <p class="ptt-note">只保留最近 2,000 筆積分紀錄，更早的看不到</p></main></div>`,"ptt"); }
+      ${ptLostHtml(T.e)}<p class="ptt-note">12/14 以前，超過 2,000 筆的舊紀錄會被丟掉；之後的會搬進舊紀錄保留</p></main></div>`,"ptt"); }
 function ptTraceHtml(){ const q=nz((ui.pttQ||"").trim()), L=Object.entries(ACCOUNTS).filter(([e])=>e!==DEMO_FAN).filter(([e,a])=>!q||hit(q,acctUser(e),a.name,realName(e))).sort((a,b)=>acctUser(a[0]).localeCompare(acctUser(b[0]))).slice(0,q?30:8);
   return `<section class="card studio ptt-pick"><p class="prg-d">查一個人從粉絲時期到出道後的全部積分紀錄，打錯的可以撤銷，或直接改成 LINE 上的分數。</p>
     <label class="field">${I.search}<input id="pttQ" placeholder="輸入文字" value="${esc(ui.pttQ||"")}" autocomplete="off"></label>
@@ -38,7 +38,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
       L2.push({id:"rev_"+id,to:g.to,...(g.mid?{mid:g.mid}:{}),...(g.art?{art:1}:{}),n:-(g.n||0),why:`撤銷：${g.why||"打錯的分數"}`,by:myEmail(),ts:Date.now()}); S.set(K.ptGrants,L2.slice(-2000)); toast("已撤銷"); ptTraceOpen(em); },{title:"撤銷這筆",ok:"撤銷"}); return; }
   if(a==="ptTrSet"){ const em=t.dataset.e, raw=String((document.getElementById("pttN")||{}).value||"").trim().replace(/,/g,""), n=+raw; if(!raw){ toast("先填 LINE 上的分數"); return; } if(!/^\d+$/.test(raw)){ toast("只能填整數，不能有小數點"); return; }
     { const a0=ACCOUNTS[em]||{}, cur=ptTraceNow(em,a0.member&&MEMBERS[a0.member]?a0.member:""); var cfTxt=`把 ${acctUser(em)} 的積分從 ${cur==null?"—":fmt(cur)} 改成 ${fmt(n)}？原因：照 LINE 對帳`; }
-    ask(cfTxt,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"t"+Math.random().toString(36).slice(2,5),to:em,n,why:"照 LINE 對帳",by:myEmail(),ts:now,set:true}); S.set(K.ptGrants,L.slice(-2000)); toast(`已設定為 ${fmt(n)}`); ptTraceOpen(em); },{title:"改成 LINE 的分數",ok:"設定"}); } },true);
+    ask(cfTxt,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"t"+Math.random().toString(36).slice(2,5),to:em,n,why:"照 LINE 對帳",by:myEmail(),ts:now,set:true}); S.set(K.ptGrants,ptGrKeep(L)); toast(`已設定為 ${fmt(n)}`); ptTraceOpen(em); },{title:"改成 LINE 的分數",ok:"設定"}); } },true);
 /* ---------- 貼上 LINE 的全部登記，從頭照積分表重算 ----------
    跟「LINE 登記」那頁不一樣：那頁是加今天的分（會扣掉已經加過的、對 App 紀錄）；這裡是重算歷史，只照積分表算對不對
    ・每一天：登記寫的 vs 照積分表算的
@@ -100,7 +100,7 @@ function ptRecountHtml(email){ const P=ui.ptRc&&ui.ptRc.e===email?ui.ptRc:(ui.pt
 document.addEventListener("input",e=>{ const id=e.target&&e.target.id; if(id!=="ptRcT"&&id!=="ptRcS") return; const P=ui.ptRc; if(!P) return; if(id==="ptRcT") P.text=e.target.value; else P.start=e.target.value;
   clearTimeout(ui.ptRcT); ui.ptRcT=setTimeout(()=>{ const box=document.getElementById("ptRcR"); if(!box) return; const tmp=document.createElement("div"); tmp.innerHTML=ptRecountHtml(P.e); const nb=tmp.querySelector("#ptRcR"); if(nb) box.innerHTML=nb.innerHTML; },350); });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="ptRcFix"]'); if(!t) return; e.stopImmediatePropagation(); const em=t.dataset.e, n=+t.dataset.v||0; if(!n) return;
-  ask(`${n<0?`扣 ${acctUser(em)} ${fmt(-n)} 分`:`補 ${acctUser(em)} ${fmt(n)} 分`}？只會${n<0?"扣":"加"}這個差額，其他分數不變。`,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"r"+Math.random().toString(36).slice(2,5),to:em,n,why:n<0?"登記算錯，扣回多加的":"登記算錯，補上少加的",by:myEmail(),ts:now}); S.set(K.ptGrants,L.slice(-2000)); toast(n<0?`已扣回 ${fmt(-n)}`:`已補上 ${fmt(n)}`); ptTraceOpen(em); },{title:n<0?"扣回多加的":"補上少加的",ok:n<0?"扣回":"補上"}); },true);
+  ask(`${n<0?`扣 ${acctUser(em)} ${fmt(-n)} 分`:`補 ${acctUser(em)} ${fmt(n)} 分`}？只會${n<0?"扣":"加"}這個差額，其他分數不變。`,()=>{ const L=S.get(K.ptGrants,[])||[], now=Date.now(); L.push({id:"g"+now.toString(36)+"r"+Math.random().toString(36).slice(2,5),to:em,n,why:n<0?"登記算錯，扣回多加的":"登記算錯，補上少加的",by:myEmail(),ts:now}); S.set(K.ptGrants,ptGrKeep(L)); toast(n<0?`已扣回 ${fmt(-n)}`:`已補上 ${fmt(n)}`); ptTraceOpen(em); },{title:n<0?"扣回多加的":"補上少加的",ok:n<0?"扣回":"補上"}); },true);
 /* 這個帳號有沒有出道、什麼時候：出道申請（自己或團員名單裡有他，已核准）→ 出道時間；沒有的話看「出道時積分帶過去」那筆的時間 */
 function ptDebutOf(email){ const e=String(email||"").toLowerCase(), a=ACCOUNTS[e]||{}, m=a.member&&MEMBERS[a.member]?a.member:"";
   let ts=null; try{ (S.get(K.debut,[])||[]).forEach(x=>{ if(!x||(x.status!=="ok"&&x.status!=="pre")) return; const mine=String(x.email||"").toLowerCase()===e||(x.mems||[]).some(mm=>String(mm.email||mm.acc||"").toLowerCase()===e); if(!mine||!x.day) return; const t=relTime(x.day,x.pr); if(ts==null||t<ts) ts=t; }); }catch(err){}
@@ -133,3 +133,17 @@ function cmxPoly(){ try{
   if(!cmxPoly.ob){ let tm=0; cmxPoly.ob=new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(cmxPoly,60); }); cmxPoly.ob.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class","style"]}); }
 }catch(e){} }
 setTimeout(cmxPoly,0);
+
+/* 12/14 找回被丟掉的紀錄：他手機收積分時留下的通知（最近 100 則）＋「已經收過哪幾筆」的編號，跟現在的紀錄對比
+   ・通知裡寫了分數和原因，可以照原本的編號補回紀錄：他手機已經收過的不會再加一次（編號一樣），只是回溯頁看得到 */
+function ptLost(e){ const k=e, have=new Set(ptGrantsAll().map(g=>g.id)), rd=key=>{ const kk=key+"@"+k, v=store.get(kk,undefined); return v===undefined?mem[kk]:v; };
+  const N=(rd(K.notifs)||[]).filter(x=>x&&/^pt/.test(x.id||"")&&!have.has(String(x.id).slice(2))), got=(rd(K.ptGot)||[]).filter(id=>!have.has(id));
+  const rows=N.map(x=>{ const t=String(x.text||""); let m=t.match(/^(獲得|扣除) ([\d,]+) 積分(?:・(.*))?$/), set=false, n=0, why="";
+    if(m){ n=+m[2].replace(/,/g,"")*(m[1]==="扣除"?-1:1); why=m[3]||""; } else if((m=t.match(/^積分更新為 ([\d,]+)(?:・(.*))?$/))){ set=true; n=+m[1].replace(/,/g,""); why=m[2]||""; } else return null;
+    return {id:String(x.id).slice(2),n,set,why,ts:x.ts}; }).filter(Boolean);
+  return {rows,got:got.length,miss:got.filter(id=>!rows.some(r=>r.id===id)).length}; }
+function ptLostHtml(e){ try{ const L=ptLost(e); if(!L.rows.length&&!L.got) return "";
+  return `<div class="section-h">被丟掉的舊紀錄</div><section class="card ptt-lost">${L.rows.length?`<p class="ptt-note">在他手機的通知裡找到 ${L.rows.length} 筆現在紀錄裡沒有的（他都已經收過，積分早就算進去了，補回來只是讓這頁看得到，不會再加一次）：</p>${L.rows.map(r=>`<div class="ptt-lr"><span>${ymd(r.ts)}</span><b>${r.set?"＝":r.n>=0?"+":"−"}${fmt(Math.abs(r.n))}</b><small>${esc(r.why)}</small></div>`).join("")}<button class="btn btn-main btn-block" data-a="ptLostFix" data-e="${esc(e)}">把這 ${L.rows.length} 筆補回紀錄</button>`:""}
+    ${L.miss?`<p class="ptt-note">另外還有 ${L.miss} 筆他收過、但分數和原因都找不到了（通知只留最近 100 則）。這些分數也早就算進他的積分，只是看不到明細。</p>`:""}</section>`; }catch(err){ return ""; } }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="ptLostFix"]'); if(!t) return; e.stopPropagation(); const em=t.dataset.e, L=ptLost(em).rows; if(!L.length) return;
+  ask(`把 ${L.length} 筆舊紀錄補回 ${acctUser(em)} 的回溯頁？他已經收過，不會再加分。`,()=>{ const A=S.get(PT_ARCH,[])||[], have=new Set(A.map(g=>g.id)); L.forEach(r=>{ if(!have.has(r.id)) A.push({id:r.id,to:em,n:r.n,...(r.set?{set:1}:{}),why:r.why,by:"找回",ts:r.ts}); }); A.sort((x,y)=>x.ts-y.ts); S.set(PT_ARCH,A.slice(-30000)); toast("補回了"); ptTraceOpen(em); },{ok:"補回"}); },true);

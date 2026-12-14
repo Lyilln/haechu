@@ -11,6 +11,11 @@ function logSelf(kind,member,text,extra={}){
 function feedPush(n,aud){ try{ try{ const g=n.group&&groupOf(n.group); if(n.kind!=="whisper"&&n.kind!=="system"){ n={...n,pt:g?g.name:"HAECHU",pb:notifMsg({...n,self:false})}; if(n.vis==="ms") n.pbMs=notifMsg({...n,text:"查看Membership貼文"}); } }catch(e){} const F=S.get(K.feed,[]); F.unshift({...n,id:"f"+Date.now()+Math.random().toString(36).slice(2,6),aud,ts:Date.now()}); S.set(K.feed,F.slice(0,300)); }catch(e){} return true; }
 /* 管理員加／扣積分：管理員寫進共用的「積分發放紀錄」，粉絲打開 App 時把給自己的那幾筆加進自己的積分（每筆只算一次） */
 const ptGrants=()=>(S.get(K.ptGrants,[])||[]).filter(g=>g&&g.id);
+/* 12/14 積分紀錄超過 2,000 筆時，以前最舊的會直接被丟掉（找不回來）。現在改成搬進「舊紀錄」另外存（最多 3 萬筆），回溯頁看得到 */
+const PT_ARCH="daisuki_ptgr_arch";
+function ptGrKeep(L){ L=(L||[]).filter(g=>g&&g.id); if(L.length<=2000) return L; const cut=L.slice(0,L.length-2000);
+  try{ const A=S.get(PT_ARCH,[])||[], have=new Set(A.map(g=>g.id)); cut.forEach(g=>{ if(!have.has(g.id)){ A.push(g); have.add(g.id); } }); S.set(PT_ARCH,A.slice(-30000)); }catch(e){} return L.slice(-2000); }
+const ptGrantsAll=()=>{ const L=ptGrants(), have=new Set(L.map(g=>g.id)); return [...(S.get(PT_ARCH,[])||[]).filter(g=>g&&g.id&&!have.has(g.id)),...L]; };
 /* 10/26：所有粉絲帳號的積分歸零重新開始（買過的東西都留著）。每個帳號第一次打開新版時歸零一次 */
 const PT_RESET=Date.UTC(2026,9,26,12,30);
 function ptResetCheck(){ if(HB_ON&&!Object.keys(HB.ver||{}).length) return false; if((S.get(K.ptRst,0)||0)>=PT_RESET) return true;
