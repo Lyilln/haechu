@@ -14,7 +14,7 @@ function ptTraceRows(email){ const e=String(email||"").toLowerCase(), a=ACCOUNTS
     if(g.set) tot=Math.max(0,g.n); else tot=Math.max(0,tot+(g.n||0)); out.push({...r,tot,undone:have.has("rev_"+g.id)||/^rev_/.test(g.id)}); });
   if(m&&!deb&&ufm) out.push({div:1,ts:ufm.ts,n:ufm.n});
   return {e,a,m,rows:out,tot}; }
-function ptTraceNow(e,m){ try{ if(m) return (pointsOf(m)||{}).net||0; const k=K.points+"@"+e, v=store.get(k,undefined); return Math.round(+(v===undefined?mem[k]:v)||0); }catch(err){ return null; } }
+function ptTraceNow(e,m){ try{ if(m) return (pointsOf(m)||{}).net||0; const k=K.points+"@"+e, v0=store.get(k,undefined), v=v0===undefined?mem[k]:v0; if(v===undefined||v===null) return null; return Math.round(+v||0);   /* 12/14 雲端沒有他的積分資料：顯示「—」，不要假裝是 0 */ }catch(err){ return null; } }
 function ptTraceOpen(email){ const T=ptTraceRows(email), now=ptTraceNow(T.e,T.m), who=esc(acctUser(T.e)), rows=T.rows.slice().reverse();
   const row=r=>r.div?`<div class="ptt-div">🎉 出道・身分變成藝人，積分原封不動帶過去<small>${ymd(r.ts)}・出道當下有 ${fmt(r.n||0)}，出道後還是 ${fmt(r.n||0)}，不會變多也不會變少</small></div>`
 :`<div class="ptt-r ${r.undone?"off":""}"><span class="ptt-era ${r.era}">${r.era==="art"?"藝人":"粉絲"}</span><div class="ptt-i"><b class="${r.g.set?"set":(r.g.n||0)<0?"neg":""}">${r.g.set?"＝":(r.g.n||0)>=0?"+":"−"}${fmt(Math.abs(r.g.n||0))}</b><small>${esc(r.g.why||"")}${r.g.why?"・":""}${ymd(r.g.ts)}・${esc(r.g.by==="auto"?"App 自動":acctUser(r.g.by||""))}${r.undone&&!/^rev_/.test(r.g.id)?"・已撤銷":""}</small></div><span class="ptt-t">${fmt(r.tot)}</span>${!r.undone&&!r.g.set&&r.g.by!=="auto"?`<button class="xv-bt g" data-a="ptTrUndo" data-v="${esc(r.g.id)}" data-e="${esc(T.e)}">撤銷</button>`:""}</div>`;
