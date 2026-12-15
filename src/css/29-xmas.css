@@ -151,3 +151,6 @@ html[data-theme="dark"] .page.sp{background:rgba(18,16,22,.62)}
 /* 12/15 直播：藝人卡片自己一層、蓋在留言區上面；留言區佔滿整個高度，卡片長高變矮都不會把留言擠來擠去 */
 .dl-main>#cmSpot{position:absolute;top:10px;left:16px;right:16px;z-index:6}
 .dl-main>.dl-chat{position:relative;z-index:1}
+/* 12/15 小卡格子看得懂：成員名字放最上面，下面正面・背面，再來動態，最後「看效果」整排 */
+.ae-ph .ae-mn{grid-column:1/-1;-webkit-box-ordinal-group:0;order:-1;text-align:left;margin:2px 2px 2px;font-size:13.5px;font-weight:700}
+.ae-ph .ae-pv{grid-column:1/-1;margin-top:2px}

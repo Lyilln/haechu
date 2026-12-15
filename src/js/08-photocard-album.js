@@ -327,6 +327,8 @@ document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList|
     if(cr){ const c=await cropImg(f,cr); t.value=""; if(!c) return; f=c; } }
   if(cell) cell.classList.add("busy");
   try{ const b=await shrinkImg(f, key.startsWith("vc")||key.startsWith("vb")?1400:1000); if(!b) throw 0; await PIMG.put(key,b); if(key.startsWith("cmav|")) cmAvSync(key.slice(5),b); if(key.startsWith("vc|")) await aeCoverAuto(key); else toast("照片上傳好了"); }catch(err){ toast("這張照片讀不出來，換一張試試"); }
+  /* 12/15 修：傳完重畫會跳回最上面（傳了下面的卡，畫面卻停在公放卡，看起來像沒傳上去）→ 記住捲到哪，重畫後捲回來 */
+  const _sc=layer.querySelector(".tiei-body,.ae-body"), _y=_sc?_sc.scrollTop:0; setTimeout(()=>{ const n=layer.querySelector(".tiei-body,.ae-body"); if(n&&_y) n.scrollTop=_y; },0);
   if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".ash")) artShopSheet(); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(layer.querySelector(".fsph")) fsPhotoSheet(); else if(/^(cm(av|bg)|vth|fsp|fsm)\|/.test(key)) render(); });
 /* ===== 自由轉：手指往哪拖就往哪轉，放開會順著慣性轉一下；正面、背面都看得到 ===== */
 function spin3d(obj,host,{onTap,auto=false,rx=-6,ry=-18}={}){ let vx=0, vy=0, drag=null, raf=0, alive=true, idle=performance.now();
