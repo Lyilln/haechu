@@ -250,8 +250,10 @@ const C3={
     const cd=ui.c3Cd; ui.c3Cd=null; let nm=null; if(cd&&cd.c&&typeof condPaint==="function"){ try{ const cvs=ft.image, x=cvs.getContext("2d"); condPaint(x,cvs.width,cvs.height,cd.c,cd.seed); ft.needsUpdate=true; const nc=condNmap(cd.c,cd.seed,w/h); if(nc){ nm=new THREE.CanvasTexture(nc); } }catch(e){} }
     const z=(typeof ZM==="function"?ZM():1)||1, VW=Math.round(Math.min(innerWidth/z*.94,420)), VH=Math.round(Math.min(innerHeight/z*.56,(maxPx||250)*1.75));
     const EX=1.5, st=C3.stage(host,VW,Math.round(VH*EX)), obj=new THREE.Group(), cardG=new THREE.Group(), slvG=new THREE.Group(); st.cv.style.margin=`${-Math.round(VH*(EX-1)/2)}px 0`; st.cv.style.position="relative"; st.cv.style.zIndex="2";   /* 12/9 畫布上下各多留空間（版面不變），卡從卡套抽出來不會被切到 */ st.sc.add(obj); obj.add(cardG,slvG); st.disp.push(ft,bt);
-    const card=(tex,back)=>{ const mt=new THREE.MeshPhysicalMaterial({map:tex,roughness:.42,metalness:0,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.32}); if(nm&&!back){ mt.normalMap=nm; mt.normalScale=new THREE.Vector2(1,1); mt.clearcoatNormalMap=nm; mt.clearcoatNormalScale=new THREE.Vector2(1,1); st.disp.push(nm); } const mesh=new THREE.Mesh(C3.plane(w,h,r),mt); mesh.position.z=back?-th/2-.001:th/2+.001; if(back) mesh.rotation.y=Math.PI; return mesh; };
-    cardG.add(card(ft,false),card(bt,true));
+    /* 12/15 色差：以前卡面當「被燈照的顏色」，經過燈光、紫色邊光、電影色調一轉，跟上傳的圖顏色不一樣 →
+       卡面改成「自己發光」：顏色就是原圖（不吃燈光、不調色），光澤只剩表面那層亮面反光 */
+    const card=(tex,back)=>{ const mt=new THREE.MeshPhysicalMaterial({color:0x000000,emissive:0xffffff,emissiveMap:tex,toneMapped:false,roughness:.42,metalness:0,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.32}); if(nm&&!back){ mt.normalMap=nm; mt.normalScale=new THREE.Vector2(1,1); mt.clearcoatNormalMap=nm; mt.clearcoatNormalScale=new THREE.Vector2(1,1); st.disp.push(nm); } const mesh=new THREE.Mesh(C3.plane(w,h,r),mt); mesh.position.z=back?-th/2-.001:th/2+.001; if(back) mesh.rotation.y=Math.PI; return mesh; };
+    const fMesh=card(ft,false); cardG.add(fMesh,card(bt,true));
     const edge=new THREE.Mesh(new THREE.ExtrudeGeometry(C3.shape(w,h,r),{depth:th,bevelEnabled:false,curveSegments:10}),[new THREE.MeshBasicMaterial({visible:false}),new THREE.MeshStandardMaterial({color:p.sp?0xF2ECFF:0xF4F1F6,roughness:.45,metalness:p.sp?.5:0,envMapIntensity:1})]);   /* 只畫側邊（厚度），正反面交給照片那兩片，才不會互相閃 */ edge.position.z=-th/2; cardG.add(edge);
     let holo=null; if(p.sp){ holo=C3.holo(.42); [false,true].forEach(b=>{ const hm=new THREE.Mesh(C3.plane(w,h,r),holo); hm.position.z=b?-th/2-.003:th/2+.003; if(b) hm.rotation.y=Math.PI; cardG.add(hm); }); }
     /* 11/18 卡套：軟卡套＝透明 PP 袋（上面開口、左右下熱封邊、比卡大一點點）；硬殼卡套＝硬 PVC 殼（四周厚邊、上面開口、正面有半圓拇指缺口） */
@@ -284,6 +286,14 @@ const C3={
     /* 12/7 套卡套：不重開大圖（重開會閃一下），直接在這張 3D 上把卡套做出來、播放進去 */
     if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:950,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:950,cb:cb2}; }; };
     if(api&&pin) setTimeout(()=>api.slide&&api.slide(false),350);
+    /* 12/15 動態小卡：按住時把卡面換成影片（照藝人裁好的位置），放開換回原圖 */
+    if(api) api.mot={ vt:null,
+      play(v,cr){ try{ const mw=v.videoWidth, mh=v.videoHeight; if(!mw||!mh) return false; const R=w/h, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
+          const cx=Math.max(cw/2,Math.min(1-cw/2,cr&&cr.cx!=null?cr.cx:.5)), cy=Math.max(ch/2,Math.min(1-ch/2,cr&&cr.cy!=null?cr.cy:.5));
+          if(!this.vt){ this.vt=new THREE.VideoTexture(v); this.vt.encoding=THREE.sRGBEncoding; this.vt.minFilter=THREE.LinearFilter; this.vt.magFilter=THREE.LinearFilter; }
+          this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; api.face&&api.face(); return true; }catch(e){ return false; } },
+      stop(){ try{ fMesh.material.emissiveMap=ft; fMesh.material.needsUpdate=true; }catch(e){} },
+      off(){ this.stop(); try{ this.vt&&this.vt.dispose(); }catch(e){} this.vt=null; } };
     return api; },
   /* 卡冊、拆專輯看單張：換掉原本的 CSS 版（ui.s3） */
   upItem(host,cid,maxPx,after){ const old=ui.s3; C3.swap(host,()=>C3.item(host,cid,maxPx)).then(api=>{ if(!api) return; if(ui.s3!==old||!host.isConnected){ api.stop(); return; } if(old) old.stop(); ui.s3=api; if(after) after(api); }); },
