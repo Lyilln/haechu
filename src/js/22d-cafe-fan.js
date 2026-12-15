@@ -8,7 +8,7 @@
      生日當天：40% 地圖看板全換壽星／70% 開場拍立得＋LOVE 生日橫幅／100% 整個 App 換壽星代表色
    ・照片：海報牆最多人按讚的那張，沒有就用公式照
    ========================================================= */
-const CF2=()=>{ try{ return isHussey(); }catch(e){ return false; } };
+const CF2=()=>true;   /* 12/15 她試過了，開給大家（「預覽生日當天」還是只有 HUSSEY 有） */
 const CF_PREP=7;
 function cfPayers(gid){ const t=Date.now()-60*864e5, P=new Set(); (S.get(K.sales,[])||[]).forEach(s=>{ if(s&&s.gid===gid&&s.ts>t&&s.pts>0&&s.buyer&&s.buyer!=="me") P.add(s.buyer); }); return P.size; }
 function cfGoal(c){ if(c.goal) return c.goal; const g=Math.max(500,Math.min(5000,cfPayers((MEMBERS[c.mid]||{}).group)*500)); if(!c.demo){ c.goal=g; try{ cfPut(c); }catch(e){} } return g; }   /* 開始籌備時算一次就固定 */
@@ -26,7 +26,7 @@ function fcAlb(cid){ const c=cfAll()[cid]; if(!c||!c.mid||!MEMBERS[c.mid]) retur
 function cfFreebie(c){ try{ if(!CF2()||c.demo) return; const em=cfMe(), F=(c.fc||[]).filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]); if(!em||!F.length) return; c.fcGot=c.fcGot||{}; if(c.fcGot[em]) return;
   const x=F[Math.random()*F.length|0]; c.fcGot[em]=x.id; cfPut(c); giveItem([`it|fc_${c.id}|fc|${x.id}`]); setTimeout(()=>toast(`來店特典：拿到一張「${x.name||"粉絲"}」做的應援小卡，收進卡冊了`),400); }catch(e){} }
 /* 生日當天的效果（HUSSEY 可以按「預覽生日當天」先看） */
-const cfPv=()=>{ try{ return localStorage.getItem("hc_cfbd_pv")||""; }catch(e){ return ""; } };
+const cfPv=()=>{ try{ return isHussey()?localStorage.getItem("hc_cfbd_pv")||"":""; }catch(e){ return ""; } };
 function cfBdNow(){ if(!CF2()) return []; const pv=cfPv(), L=[];
   cfMids().forEach(m=>{ const w=cfWindow(m); if(m===pv){ const c=w?cfGet(m,w.y):{mid:m,posters:[],pts:{},art:{}}; L.push({m,c,r:1,pv:1}); return; } if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y), r=cfRatio(c); if(r>=.4) L.push({m,c,r}); });
   return L; }
@@ -88,3 +88,13 @@ async function fcxOne(img){ const src=img.currentSrc||img.src; if(!src||img.data
     const cx=(t.x+t.width/2)/W*100, cy=(t.y+t.height/2)/H*100, v=`${cx.toFixed(1)}% ${Math.max(0,cy-6).toFixed(1)}%`;
     C[k]=v; const ks=Object.keys(C); if(ks.length>300) delete C[ks[0]]; try{ localStorage.setItem("hc_fcx",JSON.stringify(C)); }catch(_){} img.style.objectPosition=v; }catch(e){} }
 function fcxAll(root){ try{ (root||document).querySelectorAll("img.fcx").forEach(i=>{ if(i.src) fcxOne(i); else setTimeout(()=>{ if(i.src) fcxOne(i); },800); }); }catch(e){} }
+
+/* 12/15 100% 達標：生日當天官方 SNS 發感謝文＋一篇新聞（全站只發一次：誰的手機先跑到就由誰發，用 mkEdit 搶記號） */
+const CF_FX="daisuki_cf_fx";
+function cfBd100(){ try{ cfMids().forEach(m=>{ const w=cfWindow(m); if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y); if(c.demo||cfRatio(c)<1) return; if(((S.get(CF_FX,{})||{})[c.id])) return;
+    mkEdit(CF_FX,v=>{ const o={...(v||{})}; if(o[c.id]) return false; o[c.id]=Date.now(); return {v:o,out:1}; }).then(r=>{ if(!r) return;
+      const mm=MEMBERS[m], g=groupOf(mm.group)||{}, nm=artName(m,"feed")||mm.name, tot=cfTot(c), n=Object.keys(c.pts||{}).length, top=cfTopPoster(c);
+      try{ const d=snDB(), uid=snSubTo(m); if(uid){ d.posts.push({id:"spbd"+Date.now(),uid,media:top?[{mid:top.img,w:1080,h:1350}]:[],cap:`🎂 HAPPY ${String(nm).toUpperCase()} DAY\n\n${nm} 的生日應援廣告今天在全城點亮了。\n謝謝 ${n} 位粉絲一起送上的 ${fmt(tot)} 積分應援 💜\n\n#${nm} #HAPPY${String(nm).toUpperCase().replace(/\s+/g,"")}DAY`,ts:Date.now()}); snSave(d); } }catch(e){}
+      try{ const title=`粉絲集資 ${fmt(tot)} 積分！${nm} 生日應援廣告點亮全城`, body=`${new Date().getMonth()+1} 月 ${new Date().getDate()} 日是${g.name&&g.name!==nm?` ${g.name} 成員`:""} ${nm} 的生日。粉絲們從生日前一週就開始在生日咖啡廳籌備，一起佈置海報牆、做杯套、放立牌，還自己設計了來店特典的應援小卡。\n\n這次生日應援廣告由 ${n} 位粉絲一起集資，總共 ${fmt(tot)} 積分，順利達成全部目標。生日當天，城市裡的大樓 LED、路邊看板、地鐵站和公車站燈箱全部換上了 ${nm} 的照片，打開 App 的那一刻，迎接大家的也是掛在半空中的那張拍立得。\n\n生日咖啡廳會營業到生日後第三天，還沒去打卡的粉絲，可以去拿一張應援小卡，也在留言卡上寫下想對 ${nm} 說的話。`;
+        const nw={id:"nwbd"+Date.now(),title,body,img:"",gids:[mm.group],ts:Date.now()}; S.set(K.news,[nw,...getNewsM()].slice(0,200)); try{ feedPush({kind:"news",group:mm.group,text:title.slice(0,80),newsId:nw.id,direct:true},"all"); }catch(_){} }catch(e){} }).catch(()=>{}); }); }catch(e){} }
+setInterval(cfBd100,90e3); setTimeout(cfBd100,20e3);
