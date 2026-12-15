@@ -17,17 +17,19 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
   if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
   const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
 /* 12/9 小卡單抽券的卡池：追蹤的藝人所有專輯的小卡（含打歌公放卡、特典卡），只抽有放照片的 */
-/* 12/14 公放卡太難抽：先抽類別再抽卡（聖誕限定 35%（只到 12/26，有卡才算）；剩下照權重：專輯小卡 45、公放卡 40、特典／簽售卡 15；某類沒有卡就把機率分給其他類） */
+/* 12/14 公放卡太難抽：先抽類別再抽卡；12/15 改成：會動的卡 27%、聖誕限定 35%（只到 12/26）、專輯小卡＋公放卡 38%；特典／簽售卡不放（見 rwPcDraw） */
 function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],xm:[],ex:[]};
   if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
-    (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) (it.rule==="mc"?P.mc:P.ex).push(`it|${a.id}|${it.id}|${p.id}`); }); }); });
+    (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
 function rwPcDraw(){ const P=rwPcPool();
-  /* 12/15 會動的卡（有上傳動態的卡）固定 27%：卡池裡有會動的卡才算 */
-  try{ const M=[...new Set([].concat(P.al,P.mc,P.xm,P.ex))].filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); }); if(M.length){ if(Math.random()<.27) return M[Math.random()*M.length|0]; const ms=new Set(M), Q={}; Object.keys(P).forEach(k=>Q[k]=P[k].filter(c=>!ms.has(c))); if([Q.al,Q.mc,Q.xm,Q.ex].some(x=>x.length)) Object.assign(P,Q); else return M[Math.random()*M.length|0]; } }catch(e){}   /* 沒抽中 27% 就從不會動的卡裡抽，會動的卡總機率才會剛好 27% */
-  if(P.xm.length&&(Math.random()<.35||![P.al,P.mc,P.ex].some(x=>x.length))) return P.xm[Math.random()*P.xm.length|0];   /* 12/15 聖誕限定固定 35% */
-  const W=[["al",45],["mc",40],["ex",15]].filter(([k])=>P[k].length); if(!W.length) return ""; let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=P[k]; return L[Math.random()*L.length|0]; } } const L=P[W[0][0]]; return L[Math.random()*L.length|0]; }
+  /* 12/15 她定的機率（抽到的機率）：會動的卡 27%、聖誕限定 35%、剩下 38% 給專輯小卡和公放卡（照 45:40 分）；特典、簽售卡不放進抽卡券
+     某一類沒有卡，就把它的機率照比例分給其他類 */
+  let mo=new Set(); try{ mo=new Set([].concat(P.al,P.mc,P.xm).filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); })); }catch(e){}
+  const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c))};
+  const W=[["mo",27],["xm",35],["al",38*45/85],["mc",38*40/85]].filter(([k])=>C[k].length); if(!W.length) return "";
+  let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
 const rwNmC=(o,base)=>{ try{ const by=o&&(o.by||o.email||o.fan); const on=by&&rwFxOf(by).fx; return on||base?` class="${[base||"",on?"rw-gold":""].join(" ").trim()}"`:""; }catch(e){ return base?` class="${base}"`:""; } };   /* 12/9 名字金色特效：別人也看得到 */
