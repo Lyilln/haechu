@@ -107,9 +107,8 @@ for _i, _g in enumerate(_grp(cf, _CG)):
     _t = mini(_wk("\n".join(open(f, encoding="utf-8").read() for f in _g)), "css"); _fn = f"pkc{_i}.css"; open(os.path.join(R, _fn), "w", encoding="utf-8").write(_t); _cu.append(_fn + "?v=" + h(_t))
 build = time.strftime("%Y%m%d%H%M%S", time.gmtime())
 shell = open(os.path.join(R, "src/index.html"), encoding="utf-8").read()
-_ld = '<script>(function(){try{window.__hcJ=Promise.all(' + _json.dumps(_ju) + '.map(function(u){return fetch(u).then(function(r){if(!r.ok)throw Error(u);return r.text()})}));window.__hcJ.catch(function(){})}catch(e){}})();</script>\n'
-shell = shell.replace('<link rel="stylesheet" href="{{CSS}}" data-app>', _ld + "".join(f'<link rel="stylesheet" href="{u}" data-app>' for u in _cu))
-shell = shell.replace('<script src="{{JS}}"></script>', '<script>(function(){function fb(){var s=document.createElement("script");s.src="app.js?v=' + h(js) + '";document.body.appendChild(s)}var p=window.__hcJ;if(!p){fb();return}function css(cb){var L=[].slice.call(document.querySelectorAll("link[data-app]")),t0=Date.now();(function w(){var ok=L.every(function(l){try{return l.sheet&&l.sheet.cssRules.length>=0}catch(e){return false}});if(ok||Date.now()-t0>12000)cb();else setTimeout(w,25)})()}p.then(function(T){css(function(){var s=document.createElement("script");s.textContent=T.join("\\n;\\n");document.body.appendChild(s)})},fb)})();</script>')
+# 12/15 08:01 手機打開很久、全黑 → 分包先停用，回到一整包 app.js／app.css（pk 分包檔還是會產生，先不載入）
+shell = shell.replace("{{CSS}}", "app.css?v=" + h(css)).replace("{{JS}}", "app.js?v=" + h(js))
 assert "{{" not in shell
 shell = shell.replace("<head>", f'<head>\n<script>window.HC_BUILD="{build}";</script>', 1)
 open(os.path.join(R, "index.html"), "w", encoding="utf-8").write(shell)
