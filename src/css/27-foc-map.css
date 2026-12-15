@@ -88,3 +88,7 @@ html[data-theme="dark"] .fm-ads.lt,html:not([data-theme="dark"]) .fm-ads.dk{disp
 .fa-txt b{font-weight:900;letter-spacing:.03em}.fa-txt em{font-style:normal;font-weight:600;font-size:.5em;opacity:.9;margin-top:.35em}
 .fa-txt.xm{background:linear-gradient(135deg,#B3122E,#1F6B3A)}.fa-txt.ln{background:linear-gradient(135deg,#C8102E,#E8A317)}.fa-txt.aw{background:linear-gradient(135deg,#1b1530,#8a6a2a)}
 .fm-ad.tall .fa-txt b{font-size:.62em}.fm-ad.tall .fa-txt em{display:none}
+/* 12/15 看板像真的螢幕：玻璃反光＋細掃描線＋邊緣暗角；白天版降一點彩度、跟地圖的光線融在一起 */
+.fm-ad::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
+.fm-ads.lt .fm-ad{-webkit-filter:saturate(.85) contrast(.94) brightness(.97);filter:saturate(.85) contrast(.94) brightness(.97);opacity:.95}
+.fm-ads.dk .fm-ad{box-shadow:0 0 22px rgba(255,255,255,.22)}

@@ -35,15 +35,19 @@ const cfBdName=m=>String(artName(m,"feed")||MEMBERS[m].name||"").toUpperCase();
 const cfDate=()=>{ const d=new Date(); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; };
 function cfBdAds(){ return cfBdNow().map(b=>{ const p=cfBdPic(b); return {img:p.url||"",mm:p.mm||"",t:`HAPPY ${cfBdName(b.m)} DAY`,s:cfDate()}; }); }
 function cfBdBanner(){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return ""; const b=B[0], col=cfxCol(b.m), p=cfBdPic(b);
-  return `<div class="cf2-lb" style="--bc:${col}">${p.mm?`<img data-mid="${p.mm}" alt="">`:p.url?`<img src="${esc(p.url)}" alt="">`:""}<span><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}・粉絲們送的生日應援廣告</small></span></div>`; }catch(e){ return ""; } }
+  setTimeout(()=>fcxAll(document),400); return `<div class="cf2-lb" style="--bc:${col}">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}<span><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}・粉絲們送的生日應援廣告</small></span></div>`; }catch(e){ return ""; } }
 function cfBdSplash(force){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return; const b=B[0], k="hc_bdsp|"+b.m+"|"+cfDate();
   if(!force){ try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch(e){} }
   if(!document.getElementById("cfGVfont")){ const l=document.createElement("link"); l.id="cfGVfont"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@900&display=swap"; document.head.appendChild(l); }
   const col=cfxCol(b.m), p=cfBdPic(b), d=document.createElement("div"); d.id="cfBdSp"; d.className="cf2-sp"; d.style.setProperty("--bc",col);
   d.innerHTML=`${Array.from({length:26},(_,i)=>`<i class="cf2-cf" style="left:${(i*37)%100}%;animation-delay:${(i%9)*.35}s;animation-duration:${3+(i%5)*.6}s;background:${["#fff","#FAC775","#B5D4F4","#FFD3DF"][i%4]}"></i>`).join("")}
-    <div class="cf2-pol"><i class="cf2-str"></i><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="">`:p.url?`<img src="${esc(p.url)}" alt="">`:""}</div><em>with love</em></div>
+    <div class="cf2-hang"><i class="cf2-str"></i><div class="cf2-pol" style="background:#fff"><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}</div><em style="color:#72243E">with love</em></div></div>
     <div class="cf2-tx"><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}</small></div>`;
-  document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){} const off=()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),500); }; d.addEventListener("click",off); setTimeout(off,4200); }catch(e){} }
+  document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){} setTimeout(()=>fcxAll(d),300); cfMeta(col);
+  const off=()=>{ if(d._off) return; d._off=1; d.classList.add("out"); setTimeout(()=>{ d.remove(); cfMeta(""); },500); }; d.addEventListener("click",off); setTimeout(off,5200); }catch(e){} }
+/* iPhone Safari 會拿畫面最上面的顏色去塗狀態列，開場畫面收掉後還留著紫色 → 開場時指定、收掉後改回頁面底色 */
+function cfMeta(col){ try{ let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement("meta"); m.name="theme-color"; document.head.appendChild(m); }
+  m.content=col||getComputedStyle(document.body).backgroundColor||"#000"; if(!col) setTimeout(()=>{ try{ m.content=getComputedStyle(document.body).backgroundColor; }catch(_){} },300); }catch(e){} }
 setTimeout(()=>cfBdSplash(),1600);
 /* 100%：整個 App 的主色換成壽星代表色（當天） */
 let cfThOn="";
@@ -68,3 +72,19 @@ document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfBann
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfLike"],[data-a="cfBdPv"]'); if(!t) return; e.stopImmediatePropagation();
   if(t.dataset.a==="cfLike"){ const c=cfCur(t.dataset.v), em=cfMe(); if(!c||!em) return; c.likes=c.likes||{}; const L=c.likes[t.dataset.k]=c.likes[t.dataset.k]||[], i=L.indexOf(em); if(i>=0) L.splice(i,1); else L.push(em); cfPut(c); const y=window.scrollY; render(); window.scrollTo(0,y); }
   else { const mid=t.dataset.v, on=cfPv()===mid; try{ if(on) localStorage.removeItem("hc_cfbd_pv"); else localStorage.setItem("hc_cfbd_pv",mid); }catch(_){} cfBdTheme(); render(); if(!on){ cfBdSplash(true); toast("預覽中：地圖看板、開場畫面、LOVE 橫幅、App 主色都換成壽星了（只有你看得到）"); } else toast("預覽關掉了"); } },true);
+
+/* 12/15 照片自動找臉：用 smartcrop（找膚色、亮部、細節）算出照片的重點位置，裁切時對準它（看板、開場拍立得、LOVE 橫幅）
+   ・照片要讀得到像素才算得出來；讀不到就往上偏一點（人像的臉通常在上半部） */
+const FCX={L:null,c:null};
+function fcxLib(){ if(window.smartcrop) return Promise.resolve(); if(FCX.L) return FCX.L; FCX.L=new Promise(res=>{ const s=document.createElement("script"); s.src="vendor/smartcrop-2.0.5.js"; s.onload=res; s.onerror=res; document.head.appendChild(s); }); return FCX.L; }
+function fcxCache(){ if(!FCX.c){ try{ FCX.c=JSON.parse(localStorage.getItem("hc_fcx")||"{}"); }catch(e){ FCX.c={}; } } return FCX.c; }
+async function fcxOne(img){ const src=img.currentSrc||img.src; if(!src||img.dataset.fcx===src) return; img.dataset.fcx=src; img.style.objectPosition="50% 30%";
+  const C=fcxCache(), k=String(strHash(src)); if(C[k]){ img.style.objectPosition=C[k]; return; }
+  try{ await fcxLib(); if(!window.smartcrop) return; let el=img;
+    if(!/^(blob:|data:)/.test(src)){ const b=await fetch(src,{mode:"cors"}).then(r=>r.ok?r.blob():null).catch(()=>null); if(!b) return; const u=URL.createObjectURL(b); el=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=u; }); }
+    else if(!img.complete||!img.naturalWidth) await new Promise(r=>{ img.onload=r; setTimeout(r,3000); });
+    const W=el.naturalWidth, H=el.naturalHeight; if(!W||!H) return; const side=Math.min(W,H);
+    const r=await smartcrop.crop(el,{width:side,height:side,minScale:.6}); const t=r&&r.topCrop; if(!t) return;
+    const cx=(t.x+t.width/2)/W*100, cy=(t.y+t.height/2)/H*100, v=`${cx.toFixed(1)}% ${Math.max(0,cy-6).toFixed(1)}%`;
+    C[k]=v; const ks=Object.keys(C); if(ks.length>300) delete C[ks[0]]; try{ localStorage.setItem("hc_fcx",JSON.stringify(C)); }catch(_){} img.style.objectPosition=v; }catch(e){} }
+function fcxAll(root){ try{ (root||document).querySelectorAll("img.fcx").forEach(i=>{ if(i.src) fcxOne(i); else setTimeout(()=>{ if(i.src) fcxOne(i); },800); }); }catch(e){} }
