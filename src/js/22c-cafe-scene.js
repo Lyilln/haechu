@@ -83,7 +83,7 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
     <button class="cfx-back" data-a="cfOut" data-v="${mid}" aria-label="回到門口">${I.back}</button>
     <div class="cfx-ihd"><small>INSIDE · ${dts}</small><b>${esc(m.name)} café</b>${A.at?`<em>✨ ${esc(m.name)} 來過了</em>`:""}${isHussey()?`<button class="cf2-pv" data-a="cfBdPv" data-v="${mid}">${cfPv()===mid?"關掉生日預覽":"預覽生日當天"}</button>`:""}</div>
     <nav class="cfx-seg">${[["wall","海報牆"],["bar","吧台"],...(CF2()?[["pz","拍照區"]]:[]),["seat","留言卡"]].map(([k,l])=>`<button class="${k===z?"on":""}" data-a="cfTab" data-v="${k}">${l}</button>`).join("")}</nav>
-    ${CF2()&&/^<label class="cfx-fab"/.test(fab)?"":fab}<div class="cfx-card">${CF2()&&/^<label class="cfx-fab"/.test(fab)?fab:""}${card}</div>   <!-- 12/15 集資卡變高了，「貼海報」改成貼在卡片上方，不會跟卡片疊在一起 -->
+    ${CF2()&&/^<label class="cfx-fab"/.test(fab)?"":fab}<div class="cfx-card${CF2()?" has-t":""}">${CF2()&&/^<label class="cfx-fab"/.test(fab)?fab:""}${card}</div>   <!-- 12/15 集資卡變高了，「貼海報」改成貼在卡片上方，不會跟卡片疊在一起 -->
     ${z==="bar"?`<div class="cfx-board" data-a="cfBoardX"><div class="bd"><small>TODAY'S MENU · ${c.menu.length} 杯</small><div class="bl">${c.menu.slice().reverse().map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i>${cfFav(c,"m:"+x.id)?"<b>★</b>":""}${star("m:"+x.id)}</p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}</div>${fan&&dk?`<button class="add" data-a="cfMenu" data-v="${mid}">＋ 加一杯生日特調</button>`:""}</div></div>`:""}</section>`; }
 
 function viewCafe(mid,emb){ const L=CF2()?cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&(x.w.open||(x.w.prep&&cfFan()))):cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,0); if(L.length||mid) setTimeout(cfxWxFetch,600); const full=emb?"cf-emb":"cf-full";

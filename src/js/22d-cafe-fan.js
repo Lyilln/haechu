@@ -16,7 +16,7 @@ const cfTot=c=>Object.values(c.pts||{}).reduce((s,n)=>s+(+n||0),0);
 const cfRatio=c=>cfTot(c)/cfGoal(c);
 function cfGoalHtml(c){ const g=cfGoal(c), t=cfTot(c), r=Math.min(1,t/g);
   return `<div class="cf2-goal"><b>生日應援廣告 ${fmt(t)} / ${fmt(g)}</b><div class="cf2-bar"><i style="width:${(r*100).toFixed(1)}%"></i><em style="left:40%"></em><em style="left:70%"></em></div>
-    <small>${r>=1?"全部達成！生日當天整個 App 都是壽星":r>=.7?"已達 70%：生日當天開場畫面＋LOVE 橫幅":r>=.4?"已達 40%：生日當天地圖看板都是壽星":"達 40% 地圖看板換成壽星・70% 開場畫面・100% 整個 App 換色"}</small></div>`; }
+  </div><ol class="cf2-tiers">${[[.4,"地圖看板換成壽星"],[.7,"開場畫面＋LOVE 橫幅"],[1,"整個 App 換成壽星的顏色"]].map(([v,t])=>`<li class="${r>=v?"ok":""}"><b>達 ${v*100}%</b><span>${t}</span></li>`).join("")}</ol>`; }   /* 12/15 她的要求：三個門檻拆開、一行一個，放在框的底下 */
 /* 海報按讚：最多讚的那張當生日照片 */
 const cfLikes=(c,id)=>((c.likes||{})[id]||[]).length;
 function cfTopPoster(c){ const P=(c.posters||[]).slice(); if(!P.length) return null; P.sort((a,b)=>cfLikes(c,b.id)-cfLikes(c,a.id)||b.ts-a.ts); return P[0]; }
