@@ -133,3 +133,6 @@
 /* 12/10 修：袋子照「高度」排（三排一定塞得進一頁），寬度跟著小卡比例算，不會超出內頁 */
 .bnd-gr{grid-template-rows:repeat(3,minmax(0,1fr))!important;grid-template-columns:repeat(3,auto)!important;justify-content:center;align-content:stretch;top:4%;bottom:4%;left:11%;right:3%;column-gap:3%;row-gap:2.2%}
 .bnd-pk{height:100%;width:auto;aspect-ratio:61/92;box-sizing:border-box}
+/* 12/15 新版卡況疊圖：整張貼滿，不吃舊的 CSS 假線條 */
+.pcw.pcw2{background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;border:0}
+.pcw.pcw2::before,.pcw.pcw2::after{display:none}
