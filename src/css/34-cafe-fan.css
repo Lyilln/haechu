@@ -98,3 +98,11 @@
 .cf2-cupv-st canvas{width:100%;height:100%;display:block}
 .cf2-cupv p{margin:18px 0 4px;font-size:15px;letter-spacing:.06em}.cf2-cupv p b{font-family:var(--ck,serif);font-style:italic;font-size:18px}
 .cf2-cupv small{font-size:12px;opacity:.65}
+/* 12/15 生日蛋糕（3D） */
+.ck-box{border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(255,236,214,.16),rgba(0,0,0,.28) 75%);color:#fff;flex-shrink:0}
+.ck-st{position:relative;height:min(46vh,340px);touch-action:pan-y}
+.ck-st canvas{display:block;width:100%!important;height:100%!important}
+.ck-cap{padding:2px 14px 8px;text-align:center}.ck-cap b{display:block;font-family:var(--ck,serif);font-size:16px;letter-spacing:.14em}.ck-cap small{font-size:11.5px;opacity:.8}
+.ck-pk{display:flex;gap:6px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none}.ck-pk::-webkit-scrollbar{display:none}
+.ck-pk button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,226,186,.4);background:rgba(255,255,255,.08);color:#F6EAD8;font-size:12.5px}
+.ck-pk button.on{background:linear-gradient(180deg,#FFF4E2,#EBD6B4);color:#3a2617;border-color:transparent}

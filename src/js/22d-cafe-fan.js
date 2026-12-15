@@ -80,11 +80,11 @@ let cfThOn="";
 function cfBdTheme(){ try{ const b=cfBdNow().find(x=>x.r>=1), st=document.documentElement.style; if(b){ const c=cfxCol(b.m); if(cfThOn!==c){ cfThOn=c; st.setProperty("--violet",c); st.setProperty("--violet-ink",c); st.setProperty("--violet-soft",c+"22"); } } else if(cfThOn){ cfThOn=""; ["--violet","--violet-ink","--violet-soft"].forEach(k=>st.removeProperty(k)); } }catch(e){} }
 setInterval(cfBdTheme,4000); setTimeout(cfBdTheme,1800);
 /* ---- 店裡新增的「拍照區」：拍照背景（一個）、立牌（很多）、應援小卡 ---- */
-function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[], F=c.fc||[];
+function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[], F=c.fc||[];   /* 12/15 拍照背景換成生日蛋糕；之前放的拍照背景不刪，排在立牌第一個 */
   const scene=`<div class="cfx-bg blur" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>`;
   const over=`<div class="cf2-pz">
-    <div class="cf2-bd">${c.pz?`<button data-a="cfPh" data-v="${c.pz.img}">${cfImg(c.pz.img)}</button><small>拍照背景・${esc(c.pz.name||"")}</small>`:fan&&dk?`<label class="cf2-emp">＋ 放拍照區背景（只能放一張，先放先贏）<input type="file" accept="image/*" id="cfPz" data-v="${mid}"></label>`:`<p class="cfx-empty">拍照區還空空的</p>`}</div>
-    <div class="cf2-st">${S2.map(x=>`<button class="cf2-sd ac" data-a="cfPh" data-v="${x.img}" aria-label="${esc(x.name||"")} 放的立牌"><span class="cf2-acp">${cfImg(x.img)}<i class="cf2-acg"></i></span><span class="cf2-acb"><em>${esc(x.name||"")}</em></span></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
+    ${cfCakeHtml(c,w,fan)}
+    <div class="cf2-st">${(c.pz?[c.pz]:[]).concat(S2).map(x=>`<button class="cf2-sd ac" data-a="cfPh" data-v="${x.img}" aria-label="${esc(x.name||"")} 放的立牌"><span class="cf2-acp">${cfImg(x.img)}<i class="cf2-acg"></i></span><span class="cf2-acb"><em>${esc(x.name||"")}</em></span></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
     <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>營業期間來店打卡：洗牌後自己翻一張，翻到哪張拿哪張（收進卡冊「應援小卡」）</small>
       <div class="cf2-fcl">${F.map(x=>{ const u=x.by&&x.by===cfMe()?PCI[`ph|fc_${c.id}|${x.id}|f`]:""; return `<span class="cf2-fci${u?" own":" bk"}">${u?`<img src="${u}" alt=""><em>你做的</em>`:`<i>FAN<br>MADE</i>`}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
   /* 12/15 她：這麼早就公布卡面？→ 別人做的只看得到卡背（拿到才知道是哪張），自己做的自己看得到 */
