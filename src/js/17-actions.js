@@ -454,6 +454,8 @@ function clickCm(a,t,e,r){ switch(a){
       ask(`《${esc(a.title)}》要正式上架嗎？上架後粉絲就能在 SHOP 買。`,()=>{ delete a.draft; saveAlbum(a); openAlbumEditor(a.id); render(); toast("上架了"); },{title:"正式上架",ok:"上架",danger:false}); break; }
     case "artAlb": artAlbumsSheet(); break;
     case "artShop": artShopSheet(); break;
+    case "pcMot": { const k=t.dataset.k; fairyPickFile(async file=>{ toast("動態上傳中…"); try{ const rec=await fairyUploadFile(file); if(!rec) return; delete rec._pv; await mkEdit(PCMOT,v=>({v:{...(v||{}),[k]:rec},out:1})); motRe(); toast("動態放好了：粉絲按住卡片就會動"); }catch(e){ toast("上傳失敗，請再試一次"); } }); break; }
+    case "pcMotDel": { const k=t.dataset.k; ask("要拿掉這張卡的動態嗎？",async()=>{ await mkEdit(PCMOT,v=>{ const o={...(v||{})}; delete o[k]; return {v:o,out:1}; }); motRe(); },{ok:"拿掉",danger:false}); break; }
     case "xmcAdd": { const gid=t.dataset.g, mid=t.dataset.v; xmPoolEdit(gid,L=>{ L.push({id:mid+"_xm"+Date.now().toString(36),mid}); }).then(()=>{ artAlbumsSheet(); toast("多一格了，把正面、背面傳上去"); }); break; }
     case "xmcDel": { const gid=t.dataset.g, id=t.dataset.v; const a=xmAlb(gid), p=a&&a.ex[0].pool.find(x=>x.id===id); if(p&&pcImg(a,p,"f")){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); break; } xmPoolEdit(gid,L=>{ const i=L.findIndex(x=>x.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>artAlbumsSheet()); break; }   /* 12/15 只能拿掉還沒傳圖的空格 */
     case "shopHc": ui.shopHc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
