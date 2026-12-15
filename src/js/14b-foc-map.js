@@ -1,6 +1,6 @@
 /* =========================================================
    12/7 藝人端 FOC：首爾地圖（取代「檔期」「大型活動」格子；右上角可以切回列表）
-   ・圖：co/map/seoul.webp?v=1208b（3136×1344），高度撐滿、左右滑
+   ・圖：co/map/seoul.webp?v=1215a（3136×1344），高度撐滿、左右滑
    ・每個地點一張毛玻璃小卡；有事的地點右上角紅點；一個地點有好幾個功能 → 點了跳出小清單
    ========================================================= */
 const FMAP_W=3136, FMAP_H=1344;
@@ -40,7 +40,7 @@ function fmShell(cls,P,todo,bot){
   /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
   const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
-    <div class="fm-map"><div class="fm-in ${fmLny()?"ln":fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmLny()?"seoul-lny":fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmLny()?"seoul-lny-day":fmXmas()?"seoul-xmas-day":"seoul-day"]})">${P.map(pin).join("")}${typeof xmSantaHtml==="function"?xmSantaHtml():""}</div></div>
+    <div class="fm-map"><div class="fm-in ${fmLny()?"ln":fmXmas()?"xm":""}" style="--tn:url(${FMAP_TINY[fmLny()?"seoul-lny":fmXmas()?"seoul-xmas":"seoul"]});--td:url(${FMAP_TINY[fmLny()?"seoul-lny-day":fmXmas()?"seoul-xmas-day":"seoul-day"]})">${fmAdsHtml()}${P.map(pin).join("")}${typeof xmSantaHtml==="function"?xmSantaHtml():""}</div></div>
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     <div class="fm-shw">${sh}</div></main>`; }
@@ -98,9 +98,31 @@ document.addEventListener("touchstart",e=>{ const on=document.documentElement.cl
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
 
 /* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
-setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmLny()?"-lny":fmXmas()?"-xmas":""))+".webp?v=1208b"; }catch(e){} },1800);
+setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+(dk?"seoul":"seoul-day").replace("seoul","seoul"+(fmLny()?"-lny":fmXmas()?"-xmas":""))+".webp?v=1215a"; }catch(e){} },1800);
 /* 12/9 地點選單開著時，拖動地圖＝收起選單（跟 Google 地圖一樣）；不重畫，才不會打斷拖動 */
 (function(){ let o=null;
   document.addEventListener("touchstart",e=>{ o=ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")&&!e.target.closest(".fm-pop,.fm-top,.fm-bot")?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
   document.addEventListener("touchmove",e=>{ if(!o) return; const t=e.touches[0]; if(Math.hypot(t.clientX-o.x,t.clientY-o.y)<10) return; o=null; ui.fmOpen=null; const p=document.querySelector(".fm .fm-pop"); if(p){ p.classList.add("fm-pout"); setTimeout(()=>{ if(p.isConnected&&ui.fmOpen==null) p.remove(); },220); } },{passive:true});
 })();
+
+/* =========================================================
+   12/15 地圖上的廣告看板、大樓 LED（她重新生成了 6 張地圖：白天／晚上 × 平常／聖誕／新年，每張都留了空白的看板）
+   ・FMAP_ADS：每張圖上看板的位置（以 3136×1344 原圖的像素量的）
+   ・平常輪流播：出道預告（D-N）→ 代言廣告 → 新專輯 → 活動 → HAECHU 形象廣告，每 6 秒換一張
+   ・之後的「生日應援廣告」達標那天，全部換成壽星
+   ========================================================= */
+const FMAP_ADS={"seoul":[[1386,268,165,77],[2897,329,125,54],[2156,1105,29,55],[1123,1125,31,58],[366,467,174,111],[1200,980,144,86],[2538,924,156,89]],"seoul-day":[[1368,272,172,71],[2956,322,99,44],[1083,922,137,65],[2620,937,122,62],[2132,1090,23,56],[975,1101,31,69],[398,437,151,119]],"seoul-xmas":[[1373,265,171,72],[2195,338,156,58],[655,655,130,63],[2512,933,143,74],[1038,1096,42,83],[2250,1119,25,58],[385,453,159,120]],"seoul-xmas-day":[[1341,270,167,64],[2162,338,151,58],[654,646,128,58],[2494,926,136,68],[1027,1083,44,87],[2226,1113,26,60],[395,455,144,108]],"seoul-lny":[[1376,268,164,64],[2201,336,152,57],[611,618,143,62],[2549,904,157,74],[984,1089,43,87],[2296,1101,26,67],[387,448,140,85]],"seoul-lny-day":[[1374,292,161,71],[2175,364,157,65],[633,643,157,66],[2533,898,158,71],[1006,1088,46,91],[2249,1109,38,86],[376,462,153,107]]};
+function fmAdItems(){ const L=[], now=Date.now();
+  try{ getDebut().filter(x=>x.status==="pre"&&x.day).forEach(x=>L.push({img:x.teaser||"",t:x.name,s:`D-${dLeft(x.day)}・${mdTxt(x.day)} DEBUT`})); }catch(e){}
+  try{ bzAll().filter(b=>!String(b.id).startsWith("demo_")).forEach(b=>bzSubs(b).forEach(m=>{ const a=(b.ans||{})[m]||{}; if(a.img) L.push({img:a.img,t:artName(m,"feed"),s:b.name||"",ts:a.ts||b.ts||0}); })); }catch(e){}
+  try{ getAlbums().filter(a=>!a.sys&&a.ts>now-45*864e5).slice(0,6).forEach(a=>{ const v=(a.vers||[])[0], cov=v&&PCI[`vc|${a.id}|${v.id}`], g=groupOf(a.gid); if(cov) L.push({img:cov,t:g?g.name:"",s:`《${a.title}》 OUT NOW`}); }); }catch(e){}
+  try{ if(fmLny()) L.push({t:"HAPPY NEW YEAR",s:"새해 복 많이 받으세요",ev:"ln"}); else if(fmXmas()) L.push({t:"MERRY CHRISTMAS",s:"HAECHU",ev:"xm"}); }catch(e){}
+  try{ if(typeof awFestHtml==="function"&&awFestHtml(1)) L.push({t:"AWARDS 2026",s:"粉絲投票進行中",ev:"aw"}); }catch(e){}
+  L.push({t:"HAECHU",s:"ALWAYS WITH YOU",ev:"hc"});
+  return L; }
+const fmAdOne=(x,h)=>{ const fs=(h/1344*100).toFixed(2); return x.img?`<img src="${esc(x.img)}" alt=""><span class="fa-cap" style="font-size:${(fs*.13).toFixed(2)}vh">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${(fs*.2).toFixed(2)}vh"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
+function fmAdsHtml(){ try{ const base=fmLny()?"seoul-lny":fmXmas()?"seoul-xmas":"seoul", IT=fmAdItems(), k=Math.floor(Date.now()/6000);
+  const lay=(key,cls)=>`<div class="fm-ads ${cls}" aria-hidden="true">${(FMAP_ADS[key]||[]).map(([x,y,w,h],i)=>{ const it=IT[(k+i)%IT.length]; return `<div class="fm-ad ${w<h?"tall":""}" data-i="${i}" data-h="${h}" style="left:${(x/31.36).toFixed(3)}%;top:${(y/13.44).toFixed(3)}%;width:${(w/31.36).toFixed(3)}%;height:${(h/13.44).toFixed(3)}%">${fmAdOne(it,h)}</div>`; }).join("")}</div>`;
+  return lay(base,"dk")+lay(base+"-day","lt"); }catch(e){ return ""; } }
+setInterval(()=>{ try{ if(document.hidden) return; const A=document.querySelectorAll(".fm-ads .fm-ad"); if(!A.length) return; const IT=fmAdItems(), k=Math.floor(Date.now()/6000);
+  A.forEach(el=>{ const it=IT[(k+(+el.dataset.i))%IT.length], h=fmAdOne(it,+el.dataset.h); if(el._h===h) return; el._h=h; el.classList.add("fa-sw"); setTimeout(()=>{ el.innerHTML=h; el.classList.remove("fa-sw"); },260); }); }catch(e){} },6000);
