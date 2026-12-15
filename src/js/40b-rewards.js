@@ -23,7 +23,10 @@ function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],xm:[],ex:[]};
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) (it.rule==="mc"?P.mc:P.ex).push(`it|${a.id}|${it.id}|${p.id}`); }); }); });
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
-function rwPcDraw(){ const P=rwPcPool(); if(P.xm.length&&(Math.random()<.35||![P.al,P.mc,P.ex].some(x=>x.length))) return P.xm[Math.random()*P.xm.length|0];   /* 12/15 聖誕限定固定 35% */
+function rwPcDraw(){ const P=rwPcPool();
+  /* 12/15 會動的卡（有上傳動態的卡）固定 27%：卡池裡有會動的卡才算 */
+  try{ const M=[...new Set([].concat(P.al,P.mc,P.xm,P.ex))].filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); }); if(M.length){ if(Math.random()<.27) return M[Math.random()*M.length|0]; const ms=new Set(M), Q={}; Object.keys(P).forEach(k=>Q[k]=P[k].filter(c=>!ms.has(c))); if([Q.al,Q.mc,Q.xm,Q.ex].some(x=>x.length)) Object.assign(P,Q); else return M[Math.random()*M.length|0]; } }catch(e){}   /* 沒抽中 27% 就從不會動的卡裡抽，會動的卡總機率才會剛好 27% */
+  if(P.xm.length&&(Math.random()<.35||![P.al,P.mc,P.ex].some(x=>x.length))) return P.xm[Math.random()*P.xm.length|0];   /* 12/15 聖誕限定固定 35% */
   const W=[["al",45],["mc",40],["ex",15]].filter(([k])=>P[k].length); if(!W.length) return ""; let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=P[k]; return L[Math.random()*L.length|0]; } } const L=P[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
