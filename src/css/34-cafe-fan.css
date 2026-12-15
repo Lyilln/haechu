@@ -45,3 +45,4 @@
 .cf2-tx{margin-top:34px;text-align:center;color:#fff;display:flex;flex-direction:column;line-height:1}
 .cf2-tx em{font-family:"Great Vibes",cursive;font-style:normal;font-size:40px}.cf2-tx b{font-family:Montserrat,sans-serif;font-weight:900;font-size:46px;letter-spacing:.06em;line-height:1.1}.cf2-tx small{font-size:13px;letter-spacing:.3em;margin-top:12px;opacity:.9}
 .cf2-logo{width:min(48vw,200px);margin-bottom:6px;-webkit-filter:drop-shadow(0 4px 10px rgba(0,0,0,.12));filter:drop-shadow(0 4px 10px rgba(0,0,0,.12))}
+.cfx.dk-keep-cf .cfx-card>.cfx-fab{bottom:calc(100% + 12px);right:0}
