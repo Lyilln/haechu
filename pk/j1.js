@@ -148,7 +148,7 @@ const ui={_wd:{},feedTab:"feed",notifFilter:"all",selectDraft:null,selectFilter:
       <button class="ae-add" data-a="aePAdd" data-v="${e.id}" style="aspect-ratio:${e.w}/${e.h}">＋<small>加一張照片</small></button></div>
     <div class="ae-row"><span class="ae-lab">卡背設計（這一項整套共用；單張沒傳背面時就用這張）</span>${upCell(`ib|${t.id}|${e.id}`,"",`${e.w}/${e.h}`)}</div></div>`}const aeArt=()=>(session()||{}).role==="artist"&&!isAdminAcct();function artShopSheet(){const t=session()||{},e=(MEMBERS[t.member]||{}).group;if(!e)return;const a=(getSticks()||{})[e]||{},s=PCI["msc|"+e],n=(i,o,c,l,d,r)=>`<button class="ash-r" data-a="${i}"><i class="ash-ic">${o}</i><span><b>${c}</b><small>${l}</small></span><em class="${r?"miss":""}">${d}</em></button>`;setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="ash-tip">放設計圖就好，價格由管理員設定</p>
-    ${n("artAlb","💿","專輯・小卡","封面、小卡卡面、公放卡",mcDone(e)?"›":"公放卡還沒放",!mcDone(e))}
+    ${n("artAlb","💿","專輯・小卡",xmCardOn()?"封面、小卡卡面、公放卡、聖誕限定小卡":"封面、小卡卡面、公放卡",mcDone(e)?"›":"公放卡還沒放",!mcDone(e))}
     ${(()=>{if(typeof lnyOn!="function"||!(lnyOn()||lnyEnded()&&Date.now()<LNY_B+7*864e5)||!lnyArtMine().length)return"";const i=lnyArtTodo();return n("lnyArt","年","新年年糕湯",`粉絲煮給你的年糕湯・收到 ${lnyArtMine().length} 碗`,i?"挑一碗 ›":"›",!!i)})()}
     ${(()=>{const i=typeof sgrMine=="function"?sgrMine().length:0;return n("sgrSheet","✍️","簽名照請求","粉絲用簽名照兌換券請你簽名",i?`${i} 張待簽 ›`:"›",!!i)})()}
     ${n("artShopStick","🪄","官方應援棒","上傳設計圖",a.cut||a.front||a.photo?"已上傳 ›":"上傳 ›",!1)}

@@ -630,7 +630,7 @@ function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).grou
   const row=(a,ic,t,d,r,miss)=>`<button class="ash-r" data-a="${a}"><i class="ash-ic">${ic}</i><span><b>${t}</b><small>${d}</small></span><em class="${miss?"miss":""}">${r}</em></button>`;
   setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="ash-tip">放設計圖就好，價格由管理員設定</p>
-    ${row("artAlb","💿","專輯・小卡","封面、小卡卡面、公放卡",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
+    ${row("artAlb","💿","專輯・小卡",xmCardOn()?"封面、小卡卡面、公放卡、聖誕限定小卡":"封面、小卡卡面、公放卡",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
     ${(()=>{ if(typeof lnyOn!=="function"||!(lnyOn()||lnyEnded()&&Date.now()<LNY_B+7*864e5)||!lnyArtMine().length) return ""; const n=lnyArtTodo(); return row("lnyArt","年","新年年糕湯",`粉絲煮給你的年糕湯・收到 ${lnyArtMine().length} 碗`,n?"挑一碗 ›":"›",!!n); })()}
     ${(()=>{ const n=typeof sgrMine==="function"?sgrMine().length:0; return row("sgrSheet","✍️","簽名照請求","粉絲用簽名照兌換券請你簽名",n?`${n} 張待簽 ›`:"›",!!n); })()}
     ${row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false)}
