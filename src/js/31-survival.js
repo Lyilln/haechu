@@ -425,16 +425,17 @@ async function svSniff(f){ try{ const b=new Uint8Array(await f.slice(0,16).array
   if(t.startsWith("ftyp")){ const br=t.slice(4); return /^(heic|heix|hevc|heim|heis|mif1|msf1|avif)/.test(br)?"i":"v"; }
   if(String.fromCharCode(...b.slice(0,4))==="RIFF"&&String.fromCharCode(...b.slice(8,11))==="AVI") return "v"; }catch(e){} return ""; }
 async function svSniffWebm(f){ try{ const b=new Uint8Array(await f.slice(0,4).arrayBuffer()); return b[0]===0x1A&&b[1]===0x45; }catch(e){ return false; } }
-async function svMediaUp(id,blob,on){ if(!HB_ON) return URL.createObjectURL(blob);
+async function svMediaUp(id,blob,on){ svMediaUp.err=""; if(!HB_ON) return URL.createObjectURL(blob);
   const ct=blob.type||(/\.mov$/.test(id)?"video/quicktime":/\.mp4$/.test(id)?"video/mp4":/\.webm$/.test(id)?"video/webm":"image/jpeg"), pub=MEDIA_URL+"/media/"+encodeURIComponent(id);
-  if(MEDIA_URL&&blob.size>45*1024*1024){ hbUploadBig.on=p=>on&&on(p); try{ const ok=await hbUploadBig(id,blob.type?blob:new Blob([blob],{type:ct})); if(ok&&!(await svMediaOk(pub,blob.size))) return null; if(ok&&on) on(100); return ok?pub:null; } finally{ hbUploadBig.on=null; } }
+  if(MEDIA_URL&&blob.size>45*1024*1024){ hbUploadBig.on=p=>on&&on(p); try{ const ok=await hbUploadBig(id,blob.type?blob:new Blob([blob],{type:ct})); if(!ok){ svMediaUp.err=hbUploadBig.err||"分段上傳失敗"; return null; } if(!(await svMediaOk(pub,blob.size))){ svMediaUp.err="傳完了但伺服器查不到檔案"; return null; } if(on) on(100); return pub; } finally{ hbUploadBig.on=null; } }
   /* 12/5 LINE 內建瀏覽器（安卓）：XHR 上傳有時候整個卡住、進度一直 0%。
      ① 照片（小檔）直接用 fetch 傳，不靠進度；② 影片用 XHR，但 40 秒都沒有進度就中斷重來；③ 第二次起改用 fetch 傳 */
   const fput=()=>{ const ac=typeof AbortController==="function"?new AbortController():null, tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} },Math.max(120e3,blob.size/100)); return fetch(pub,{method:"PUT",headers:{Authorization:"Bearer "+HB.tok,"Content-Type":ct},body:blob,...(ac?{signal:ac.signal}:{})}).then(r=>r.status).catch(()=>0).finally(()=>clearTimeout(tm)); };
   if(MEDIA_URL){ for(let i=0;i<3;i++){ let st=(blob.size<6*1048576||i>0)?(on&&on(i>0?1:0),await fput()):await new Promise(res=>{ try{ const x=new XMLHttpRequest(); let lp=Date.now(), pc=0, dog=setInterval(()=>{ if(pc<99&&Date.now()-lp>40e3){ clearInterval(dog); try{ x.abort(); }catch(e){} res(0); } },5e3); const fin=v=>{ clearInterval(dog); res(v); };
         x.open("PUT",pub); x.setRequestHeader("Authorization","Bearer "+HB.tok); x.setRequestHeader("Content-Type",ct);
         x.upload.onprogress=e=>{ lp=Date.now(); if(e.lengthComputable){ pc=Math.round(e.loaded/e.total*100); on&&on(Math.min(99,pc)); } }; x.onload=()=>fin(x.status); x.onerror=()=>fin(0); x.ontimeout=()=>fin(0); x.onabort=()=>fin(0); x.timeout=10*60e3; x.send(blob); }catch(e){ res(0); } });
-      if(st>=200&&st<300||st===409){ if(await svMediaOk(pub,blob.size)){ on&&on(100); return pub; } st=0; } if(st===401){ try{ await hbRefresh(); }catch(e){} } else await new Promise(r=>setTimeout(r,1500*(i+1))); } }
+      svMediaUp.err=st?`伺服器回 ${st}`:"網路斷了／逾時";
+      if(st>=200&&st<300||st===409){ if(await svMediaOk(pub,blob.size)){ on&&on(100); return pub; } svMediaUp.err="傳完了但伺服器查不到檔案"; st=0; } if(st===401){ try{ await hbRefresh(); }catch(e){} } else await new Promise(r=>setTimeout(r,1500*(i+1))); } }
   if(MEDIA_URL&&/\.(mp4|mov|webm)$/.test(id)) return null;   /* 12/9 修：影片三次都傳不上去就直接說失敗（以前會再丟給沒有時間限制的備用上傳，卡在「上傳中」一直轉） */
   return await hbImgUrl(id,blob); }
 /* 12/8 Position 評價的名額：每個位置最多「這輪練習生人數 ÷ 3」（無條件進位）；只算真人交的舞台，不算自己 */
@@ -960,7 +961,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
           const tok=f.upTok=Date.now();
           const url=await svMediaUp("svs_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+ext,b,p=>{ f.busy=p>=99?"傳完了，正在確認…（請不要關掉）":p<=1?"上傳中…（請不要關掉）":`上傳中… ${p}%`; const el=document.querySelector(".sv3-upm b"); if(el) el.textContent=f.busy; });
           if(f.upTok!==tok) return;   /* 中途按了取消 */
-          svUKeep(); f.busy=""; if(!url){ toast("上傳失敗，網路好一點再試一次"); svUpForm(); return; } f.url=url; f.kind=v?"v":"i"; f.pu=""; if(v) svPuFromBlob(url,b); f.fp=v?{x:50,y:50,z:1}:null; try{ f.pv=URL.createObjectURL(b); }catch(e){} svUpForm(); toast("上傳完成 ✓"); }catch(er){ svUKeep(); f.busy=""; toast("這個檔案讀不出來"); svUpForm(); } }; pickClick(inp); return; }
+          svUKeep(); f.busy=""; if(!url){ const mb=(b.size/1048576).toFixed(0); ask(`檔案 ${mb}MB・${svMediaUp.err||"原因不明"}。可以再試一次；還是不行的話，把這個畫面截圖給管理員。`,()=>{},{title:"影片沒有傳上去",ok:"知道了",danger:false}); svUpForm(); return; } f.url=url; f.kind=v?"v":"i"; f.pu=""; if(v) svPuFromBlob(url,b); f.fp=v?{x:50,y:50,z:1}:null; try{ f.pv=URL.createObjectURL(b); }catch(e){} svUpForm(); toast("上傳完成 ✓"); }catch(er){ svUKeep(); f.busy=""; toast("這個檔案讀不出來"); svUpForm(); } }; pickClick(inp); return; }
     case "svUpCancel": { svUKeep(); const f=ui.svU; if(f){ f.busy=""; f.upTok=0; } svUpForm(); toast("取消了，可以重新選檔案"); return; }   /* 12/9 卡住時可以自己取消重來 */
     case "svUpDel": { const me=s&&s.demo?(svTrainee(s)||svRecMe(s)):svMyEntry(), {ph:uph,m}=svUpMs(s); if(!me||!m) return; ask("刪除這個舞台？刪除後就等於還沒交，期限內可以重新上傳。",()=>{
         if(s.demo){ const D={...(ui.svDemoSt||{})}; delete D[m.k]; ui.svDemoSt=D; ui.svU=null; layer.innerHTML=""; rr(); toast("示範：舞台刪掉了"); return; }

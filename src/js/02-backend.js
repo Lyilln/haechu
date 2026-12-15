@@ -346,13 +346,14 @@ setInterval(verCheck,5*60e3); document.addEventListener("visibilitychange",()=>{
 /* 照片、語音、影片放哪裡：MEDIA_URL 有填就放 Cloudflare R2（透過 haechu-media Worker），沒填就放 Supabase Storage */
 const MEDIA_URL="https://haechu-media.vinriu715.workers.dev";
 /* 大檔案（MV 等）：分成 32MB 一段傳到 R2，沒有大小上限 */
-async function hbUploadBig(id,blob){ const P=32*1024*1024, n=Math.ceil(blob.size/P), base=MEDIA_URL+"/mpu/"+encodeURIComponent(id);
-  const call=async(q,o)=>{ for(let i=0;i<4;i++){ try{ const r=await fetch(base+q,{...o,headers:{Authorization:"Bearer "+HB.tok,...(o.headers||{})}}); if(r.status===401){ await hbRefresh(); continue; } if(r.ok||r.status===409) return r; }catch(e){} await new Promise(r=>setTimeout(r,2000*(i+1))); } return null; };
-  const s=await call("?a=start&t="+encodeURIComponent(blob.type||"video/mp4"),{method:"POST"}); if(!s){ toast("超過 45MB 的影片現在傳不上去（後台還沒更新），請先傳小一點的檔案"); return false; } if(s.status===409) return true;
+/* 12/15 大影片分段上傳：每段 10MB（以前 32MB，手機網路一段要傳很久、斷一次就整段重來）；失敗時把原因記在 hbUploadBig.err，畫面上直接顯示，才查得到卡在哪 */
+async function hbUploadBig(id,blob){ const P=10*1024*1024, n=Math.ceil(blob.size/P), base=MEDIA_URL+"/mpu/"+encodeURIComponent(id); hbUploadBig.err=""; let last="";
+  const call=async(q,o)=>{ for(let i=0;i<5;i++){ try{ const r=await fetch(base+q,{...o,headers:{Authorization:"Bearer "+HB.tok,...(o.headers||{})}}); if(r.status===401){ last="401"; await hbRefresh(); continue; } if(r.ok||r.status===409) return r; last=String(r.status); }catch(e){ last="斷線"; } await new Promise(r=>setTimeout(r,2000*(i+1))); } return null; };
+  const s=await call("?a=start&t="+encodeURIComponent(blob.type||"video/mp4"),{method:"POST"}); if(!s){ hbUploadBig.err=`開始分段失敗・${last}`; return false; } if(s.status===409) return true;
   const {uploadId}=await s.json(), parts=[];
-  for(let k=0;k<n;k++){ ui.upPct=Math.round(k/n*100); try{ hbUploadBig.on&&hbUploadBig.on(ui.upPct); }catch(e){} const r=await call(`?a=part&u=${encodeURIComponent(uploadId)}&n=${k+1}`,{method:"PUT",body:blob.slice(k*P,Math.min(blob.size,(k+1)*P))}); if(!r){ call("?u="+encodeURIComponent(uploadId),{method:"DELETE"}); ui.upPct=null; toast("影片沒有上傳成功，請再傳一次"); return false; } parts.push(await r.json()); }
+  for(let k=0;k<n;k++){ ui.upPct=Math.round(k/n*100); try{ hbUploadBig.on&&hbUploadBig.on(ui.upPct); }catch(e){} const r=await call(`?a=part&u=${encodeURIComponent(uploadId)}&n=${k+1}`,{method:"PUT",body:blob.slice(k*P,Math.min(blob.size,(k+1)*P))}); if(!r){ call("?u="+encodeURIComponent(uploadId),{method:"DELETE"}); ui.upPct=null; hbUploadBig.err=`第 ${k+1}/${n} 段傳不上去・${last}`; return false; } parts.push(await r.json()); }
   const d=await call("?a=done&u="+encodeURIComponent(uploadId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(parts)}); ui.upPct=null;
-  if(!d){ toast("影片沒有上傳成功，請再傳一次"); return false; } return true; }
+  if(!d){ hbUploadBig.err=`最後合併失敗・${last}`; return false; } return true; }
 async function hbUpload(id,blob){ if(!HB_ON||!HB.tok||!blob||sbxOn()) return true;
   if(MEDIA_URL){ if(blob.size>45*1024*1024) return hbUploadBig(id,blob);
     for(let i=0;i<3;i++){ try{ const r=await fetch(MEDIA_URL+"/media/"+encodeURIComponent(id),{method:"PUT",headers:{Authorization:"Bearer "+HB.tok,"Content-Type":blob.type||"application/octet-stream"},body:blob}); if(r.ok||r.status===409) return true; if(r.status===401) await hbRefresh(); }catch(e){} await new Promise(r=>setTimeout(r,1500*(i+1))); }
