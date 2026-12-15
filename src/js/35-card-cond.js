@@ -37,10 +37,10 @@ function condBtns(cid,sid){ const c=condOf(condCp(cid,sid)), I=slvInv(), on=c.ou
   if(!k) return `<button class="btn btn-soft btn-sm" data-a="slvGoShop">去 SHOP 買軟卡套</button>`;
   return `${0?`<span class="cv-slk">${[1,2].map(x=>`<button class="${x===k?"on":""}" data-a="slvK" data-k="${x}" data-v="${cid}" data-s="${sid}">${SLV[x].n}・${I[x]}</button>`).join("")}</span>`:""}<small class="cv-tap">點卡面，套上${SLV[k].n}（剩 ${I[k]}）</small>`; }
 function condTap(cid,sid){ const now=Date.now(); if(now-(condTap.t||0)<700) return; condTap.t=now;   /* 3D 跟 CSS 版都會收到同一下點擊：只算一次 */ const c=condOf(condCp(cid,sid)), on=c.out?0:c.sl; if(on){ condTgGo(cid,sid,on); return; } const k=slvPick(); if(!k){ toast("沒有軟卡套了，到 SHOP 買"); return; } condTgGo(cid,sid,k); }
-function condTgGo(cid,sid,k,btn){ if(condTgGo.on) return; const L=getSerials(), cp=(L[cid]||[]).find(x=>x.id===sid); if(!cp) return; const I=slvInv(), c={lv:0,d:[],...(cp.c||{})}, on=c.out?0:c.sl;
-  if(on===k){ /* 拿出來：播滑出來的動畫，卡套收回庫存 */ condTgGo.on=1; if(btn) btn.disabled=true;
-    const fin=()=>{ condTgGo.on=0; I[k]=(I[k]||0)+1; slvSet(I); cp.c={...c,sl:0,out:0}; S.set(K.serials,L); condTileUp(cid,sid); const v=layer.querySelector(".cv-cond"); if(v) v.outerHTML=condTxt(cid,sid); const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(cid,sid); };
-    if(ui.s3&&ui.s3.slide){ ui.s3.slide(true,fin); return; }
+function condTgGo(cid,sid,k,btn){ if(condTgGo.on&&Date.now()-condTgGo.on<4000) return; condTgGo.on=0;   /* 12/15 修：拿出卡套的動畫被打斷（例如按住播動態），鎖不會解開，之後每張卡都套不了 → 4 秒後自動解開 */ const L=getSerials(), cp=(L[cid]||[]).find(x=>x.id===sid); if(!cp) return; const I=slvInv(), c={lv:0,d:[],...(cp.c||{})}, on=c.out?0:c.sl;
+  if(on===k){ /* 拿出來：播滑出來的動畫，卡套收回庫存 */ condTgGo.on=Date.now(); if(btn) btn.disabled=true; let done=0;
+    const fin=()=>{ if(done) return; done=1; condTgGo.on=0; I[k]=(I[k]||0)+1; slvSet(I); cp.c={...c,sl:0,out:0}; S.set(K.serials,L); condTileUp(cid,sid); const v=layer.querySelector(".cv-cond"); if(v) v.outerHTML=condTxt(cid,sid); const b=layer.querySelector(".cv-btns"); if(b) b.innerHTML=condBtns(cid,sid); };
+    if(ui.s3&&ui.s3.slide){ ui.s3.slide(true,fin); setTimeout(fin,2600); return; }   /* 動畫沒跑完也一定收尾 */
     const f=layer.querySelector(".s3-f"), o=layer.querySelector(".s3-obj"), p=f&&f.querySelector(".pcs"); if(o) o.classList.add("cso"); if(p){ p.style.transition="opacity .6s"; setTimeout(()=>{ p.style.opacity=0; },800); }
     setTimeout(()=>{ if(o) o.classList.remove("cso"); if(p) p.remove(); fin(); },1500); return; }
   if(!(I[k]>0)) return; if(c.sl){ I[c.sl]=(I[c.sl]||0)+1; } I[k]--;   /* 原本卡上有（含舊版「拿出來」放旁邊的）卡套 → 先收回庫存 */ slvSet(I); cp.c={...c,sl:k,out:0}; S.set(K.serials,L); condTileUp(cid,sid);

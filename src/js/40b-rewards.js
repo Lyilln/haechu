@@ -28,7 +28,10 @@ function rwPcDraw(){ const P=rwPcPool();
      某一類沒有卡，就把它的機率照比例分給其他類 */
   let mo=new Set(); try{ mo=new Set([].concat(P.al,P.mc,P.xm).filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); })); }catch(e){}
   const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c))};
-  const W=[["mo",27],["xm",35],["al",38*45/85],["mc",38*40/85]].filter(([k])=>C[k].length); if(!W.length) return "";
+  /* 12/15 修：以前某一類沒卡時，它的機率照比例分給「所有」類，連會動的也變多（聖誕卡只有會動的那張時，會動的變 41%）→
+     會動的固定 27%、聖誕限定固定 35%；空出來的機率只分給專輯小卡和公放卡 */
+  const fx=[["mo",27],["xm",35]].filter(([k])=>C[k].length), rest=100-fx.reduce((a,b)=>a+b[1],0), am=[["al",45],["mc",40]].filter(([k])=>C[k].length), ams=am.reduce((a,b)=>a+b[1],0);
+  const W=fx.concat(am.map(([k,w])=>[k,rest*w/ams])); if(!W.length) return "";
   let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
