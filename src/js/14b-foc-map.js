@@ -59,7 +59,9 @@ setInterval(()=>{ const on=!!document.querySelector("main.fm"); if(on!==document
 function fanMapHtml(f){ const g=festSel(f), gids=g?[g]:f, T=ui.festT||[], tl=k=>T.find(x=>x[0]===k), today=festToday(gids,!!g).sort((a,b)=>a.o-b.o), hot=new Set(today.map(x=>x.k));
   /* 切到某一組時：跟「這組」有關的地點小字也只看這組 */
   const GS={fsl:"這組目前沒有簽售",concert:"這組還沒排演唱會",tour:"這組沒有世巡",truck:"這組沒有餐車在集資",cafe:"這組沒有咖啡廳營業",promo:"這組這週沒有打歌"};
-  const subOf=(k,t)=>{ if(!g||!GS[k]) return t[3]; const x=today.find(y=>y.k===k); return x?`${x.t}・${x.b}`:GS[k]; };
+  /* 12/15 這組沒有咖啡廳、但別人今天生日（看板都在慶生）→ 寫出是誰的店在營業，不要只寫「這組沒有」 */
+  const cfAny=()=>{ try{ const pv=typeof cfPv==="function"?cfPv():""; const m=cfMids().find(x=>x===pv||(cfWindow(x)||{}).open); return m?`${MEMBERS[m].name} 生日咖啡廳營業中`:""; }catch(e){ return ""; } };
+  const subOf=(k,t)=>{ if(!g||!GS[k]) return t[3]; const x=today.find(y=>y.k===k); return x?`${x.t}・${x.b}`:k==="cafe"&&cfAny()||GS[k]; };
   const E=k=>{ if(k==="awards"){ try{ if(!awFestShow()) return null; const v=awVoting(); return ["awards","年末大賞",v?"粉絲投票中":"典禮・得獎名單・重播",v,"coreGo"]; }catch(e){ return null; } } if(k==="lny"){ if(typeof lnyOn!=="function"||!lnyOn()) return null; const o=lnyData(), n=lnyYutLeft(o); return ["lny","新年活動",lnyPre()?"預覽中・1/21 開始":n?`今天還可以擲柶 ${n} 次`:"年糕湯・股市・解謎",true,"coreGo"]; } if(k==="xmas"){ const o=xmData(), L=xmPokes(o), go=o.ticket>0&&xmToday()>=25&&!o.draw; return ["xmas","聖誕戳戳樂",go?"金色抽獎券可以抽了！":L?`還可以戳 ${L} 次`:`已戳 ${Object.keys(o.adv||{}).length} / 25`,!!L||go,"coreGo"]; } const t=tl(k); if(!t) return null; const lk=k==="survival"&&!svOpen(); return [k,t[2],subOf(k,t),hot.has(k),lk?"coreLocked":"coreGo"]; };
   const P=[[150,272,"機場",["tour"]],[365,360,"公司大樓",["cards","wiki"]],[1473,245,"SCS 電視台",["promo","show","survival"]],[2252,285,"小劇場",["fsl"]],[2946,300,"報社",["news"]],
     [1157,735,"漢江公園",[...(fmXmas()?["xmas"]:[]),"lny","truck"]],[694,855,"生日咖啡廳",["cafe"]],[1948,722,"攝影棚",["biz"]],[2788,625,"體育館",["concert","awards"]]].map(([x,y,n,ks])=>[x,y,n,ks.map(E).filter(Boolean)]).filter(p=>p[3].length);
