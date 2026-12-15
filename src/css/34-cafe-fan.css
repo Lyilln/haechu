@@ -106,3 +106,8 @@
 .ck-pk{display:flex;gap:6px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:none}.ck-pk::-webkit-scrollbar{display:none}
 .ck-pk button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,226,186,.4);background:rgba(255,255,255,.08);color:#F6EAD8;font-size:12.5px}
 .ck-pk button.on{background:linear-gradient(180deg,#FFF4E2,#EBD6B4);color:#3a2617;border-color:transparent}
+
+/* 12/15 蛋糕獨立分頁：蛋糕撐滿可用高度 */
+.cf2-ckz{overflow:hidden}
+.cf2-ckz .ck-box{-webkit-box-flex:1;-ms-flex:1 1 auto;flex:1 1 auto;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;min-height:0}
+.cf2-ckz .ck-st{-webkit-box-flex:1;-ms-flex:1 1 auto;flex:1 1 auto;height:auto;min-height:220px}

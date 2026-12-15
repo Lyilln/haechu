@@ -109,7 +109,7 @@ function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={s
     let raf=0, last=performance.now(), t=0;
     const frame=now=>{ if(!alive||!host.isConnected){ dispose(); return; } raf=requestAnimationFrame(frame); const dt=Math.min(.033,(now-last)/1000); last=now; t+=dt; if(document.hidden) return;
       if(!drag){ rot+=vr; vr*=.93; if(Math.abs(vr)<.0004) rot+=dt*.06; }
-      world.rotation.y=rot; const d=5.4; cam.position.set(0,.7+d*Math.sin(tilt),d*Math.cos(tilt)); cam.lookAt(0,.62,0);
+      world.rotation.y=rot; const d=Math.max(5.4,1.55/(.268*cam.aspect)); cam.position.set(0,.7+d*Math.sin(tilt),d*Math.cos(tilt)); cam.lookAt(0,.62,0);
       B.forEach(b=>{ if(!b.live) return; for(let s=0;s<3;s++){ if(ckStep(b,dt/3,B)){ b.live=false; b.v.set(0,0,0); b.w.set(0,0,0); if(b.done) b.done(b); break; } } sync(b); });
       flames.forEach((f,i)=>{ const k=1+Math.sin(t*14+i*2.3)*.08+Math.sin(t*23+i)*.05; f[0].scale.set(.75*(2-k),1.7*k,.75*(2-k)); f[0].position.x=Math.sin(t*9+i)*.003; f[2].material.opacity=.6+Math.sin(t*17+i)*.12; });
       R.render(sc,cam); };
@@ -121,7 +121,7 @@ function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={s
     host._ck=api; }).catch(()=>{});
   return { stop(){ alive=false; if(host._ck) host._ck.stop(); }, get api(){ return host._ck; } }; }
 
-/* ---------- 拍照區上面的蛋糕區塊 ---------- */
+/* ---------- 「蛋糕」分頁 ---------- */
 function cfCakeHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, n=(c.cake||[]).length, me=cfMe(), done=(c.cake||[]).some(x=>x.by===me&&x.d===ckDay());
   return `<div class="ck-box" data-mid="${mid}"><div class="ck-st" id="ckSt"></div>
     <div class="ck-cap"><b>生日蛋糕</b><small>${n?`${n} 個裝飾・`:""}${fan&&dk?(done?"今天放過了，明天可以再放一個":"選一種，再點蛋糕上想放的位置"):"大家一起裝飾的蛋糕"}</small></div>

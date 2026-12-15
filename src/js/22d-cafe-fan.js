@@ -83,7 +83,6 @@ setInterval(cfBdTheme,4000); setTimeout(cfBdTheme,1800);
 function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[], F=c.fc||[];   /* 12/15 拍照背景換成生日蛋糕；之前放的拍照背景不刪，排在立牌第一個 */
   const scene=`<div class="cfx-bg blur" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>`;
   const over=`<div class="cf2-pz">
-    ${cfCakeHtml(c,w,fan)}
     <div class="cf2-st">${(c.pz?[c.pz]:[]).concat(S2).map(x=>`<button class="cf2-sd ac" data-a="cfPh" data-v="${x.img}" aria-label="${esc(x.name||"")} 放的立牌"><span class="cf2-acp">${cfImg(x.img)}<i class="cf2-acg"></i></span><span class="cf2-acb"><em>${esc(x.name||"")}</em></span></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
     <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>營業期間來店打卡：洗牌後自己翻一張，翻到哪張拿哪張（收進卡冊「應援小卡」）</small>
       <div class="cf2-fcl">${F.map(x=>{ const u=x.by&&x.by===cfMe()?PCI[`ph|fc_${c.id}|${x.id}|f`]:""; return `<span class="cf2-fci${u?" own":" bk"}">${u?`<img src="${u}" alt=""><em>你做的</em>`:`<i>FAN<br>MADE</i>`}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
@@ -95,7 +94,7 @@ document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfBann
     if(id==="cfFc"){ let blob=f; try{ const cr=await cropImg(f,{ratio:5.5/8.5}); if(cr) blob=cr; else return; }catch(_){} const pid="f"+Date.now().toString(36); await PIMG.put(`ph|fc_${c.id}|${pid}|f`,await shrinkImg(blob,1000)); const c2=cfCur(mid); (c2.fc=c2.fc||[]).push({id:pid,...me}); c2.fc=c2.fc.slice(-60); cfPut(c2); render(); toast("應援小卡放好了：來店打卡的人會隨機拿到"); return; }
     const r=await cfUp(f,"cf2"), c2=cfCur(mid), it={id:"x"+Date.now().toString(36),img:r.id,...me};
     if(id==="cfStand"){ (c2.stands=c2.stands||[]).push(it); c2.stands=c2.stands.slice(-30); toast("立牌放好了"); }
-    else { const k=id==="cfBanner"?"banner":"pz"; if(c2[k]){ c2.posters.push(it); toast(`${k==="banner"?"門口條幅":"拍照背景"}已經有人放了，你的貼到海報牆上了`); } else { c2[k]=it; toast(k==="banner"?"門口條幅掛好了":"拍照背景放好了"); } }
+    else { const k=id==="cfBanner"?"banner":"pz"; if(c2[k]){ c2.posters.push(it); toast(`${k==="banner"?"門口條幅":"立牌"}已經有人放了，你的貼到海報牆上了`); } else { c2[k]=it; toast(k==="banner"?"門口條幅掛好了":"拍照背景放好了"); } }
     cfPut(c2); render(); }catch(err){ toast("這個檔案讀不出來"); } });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfLike"],[data-a="cfBdPv"]'); if(!t) return; e.stopImmediatePropagation();
   if(t.dataset.a==="cfLike"){ const c=cfCur(t.dataset.v), em=cfMe(); if(!c||!em) return; c.likes=c.likes||{}; const L=c.likes[t.dataset.k]=c.likes[t.dataset.k]||[], i=L.indexOf(em); if(i>=0) L.splice(i,1); else L.push(em); cfPut(c); const y=window.scrollY; render(); window.scrollTo(0,y); }
