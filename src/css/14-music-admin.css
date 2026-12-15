@@ -933,3 +933,6 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 /* 12/15 名次卡卡卡的：背後整片毛玻璃＋卡片一直浮動＋照片慢慢放大，iPhone 每一格都要重算模糊 → 背景改成不模糊的深色；會動的東西交給顯示卡 */
 .svx-fc{background:rgba(20,8,18,.84);-webkit-backdrop-filter:none;backdrop-filter:none}
 .svx-fc .fc-in,.svx-fc .fc-ph img,.fc-gl{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* 12/15 修：亮光平常就放在卡片外面（看不到）；手機開了「減少動態效果」時動畫會被關掉，以前亮光就停在卡片左邊 40% 變成一條帶子 */
+.fc-gl{-webkit-transform:translateX(-120%) skewX(-18deg);transform:translateX(-120%) skewX(-18deg)}
+@media (prefers-reduced-motion:reduce){.fc-gl{display:none!important}}
