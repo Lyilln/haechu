@@ -54,26 +54,37 @@ function cfCupBase(img){ if(img._cb) return img._cb; try{ const c=document.creat
     for(let i=0;i<16;i++) for(const [X,Y] of [[i,0],[i,15],[0,i],[15,i]]){ const p=(Y*16+X)*4; r+=d[p]; g+=d[p+1]; b+=d[p+2]; n++; } r/=n; g/=n; b/=n; const k=.25; r=r*(1-k)+233*k; g=g*(1-k)+220*k; b=b*(1-k)+199*k;
     img._cb=`rgb(${r|0},${g|0},${b|0})`; }catch(e){ img._cb="#E9DCC7"; } return img._cb; }
 /* 攤平的杯套：真的杯套打開是一段扇形的紙板，照片印在中間 */
-function cfSleeveDraw(cv,img){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); const x=cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
-  /* 圓心在畫面上方，內圈（短的那邊＝杯套上緣）在上、外圈在下，像一個微笑的弧 */
-  const phi=.95, Ro=W*.46/Math.sin(phi/2), band=Math.min(H*.42,Ro*.3), Ri=Ro-band, cx=W/2, yT=Ri*Math.cos(phi/2), yB=Ro, oy=H/2-(yT+yB)/2, a0=Math.PI/2-phi/2, a1=Math.PI/2+phi/2, A=phi*.7;
-  const path=()=>{ x.beginPath(); x.arc(cx,oy,Ro,a0,a1); x.arc(cx,oy,Ri,a1,a0,true); x.closePath(); };
-  x.save(); x.shadowColor="rgba(0,0,0,.5)"; x.shadowBlur=20; x.shadowOffsetY=12; path(); x.fillStyle=img?cfCupBase(img):"#E9DCC7"; x.fill(); x.restore();
-  if(img&&img.naturalWidth){ const IW=img.naturalWidth, IH=img.naturalHeight, Rm=(Ro+Ri)/2, asp=(A*Rm)/band; let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } const sx=(IW-sw)/2, sy=(IH-sh)*.4, N=Math.ceil(A*Ro*dpr/1.5);
-    x.save(); path(); x.clip(); for(let k=0;k<N;k++){ const u=(k+.5)/N, ang=Math.PI/2+A/2-u*A; x.save(); x.translate(cx+Math.cos(ang)*Ri,oy+Math.sin(ang)*Ri); x.rotate(ang-Math.PI/2); const w=A*Ro/N+1;
-      x.drawImage(img,sx+u*sw,sy,Math.max(1,sw/N)+.5,sh,-w/2,0,w,band); x.restore(); } x.restore(); }
-  /* 紙板質感：細纖維點點＋上下邊一點陰影＋一圈壓線 */
-  x.save(); path(); x.clip(); for(let i=0;i<1400;i++){ x.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"90,60,30"},${(Math.random()*.07).toFixed(3)})`; x.fillRect(Math.random()*W,Math.random()*H,1,1); }
-  const g=x.createRadialGradient(cx,oy,Ri,cx,oy,Ro); g.addColorStop(0,"rgba(0,0,0,.14)"); g.addColorStop(.07,"rgba(0,0,0,0)"); g.addColorStop(.93,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.18)"); x.fillStyle=g; x.fillRect(0,0,W,H); x.restore();
-  x.save(); x.setLineDash([4,3]); x.strokeStyle="rgba(255,255,255,.4)"; x.lineWidth=1; x.beginPath(); x.arc(cx,oy,Ro-6,a0+.03,a1-.03); x.stroke(); x.beginPath(); x.arc(cx,oy,Ri+6,a0+.03,a1-.03); x.stroke(); x.restore(); }
+/* 12/15 改：點杯套＝看「拿下來的杯套」——一圈上寬下窄的紙板環，從斜上方看得到裡面那一圈（牛皮紙內側），可以轉 */
+function cfSleeveDraw(cv,img,rot){ rot=rot||0; const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); const x=cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const cx=W/2, r1=W*.42, r2=W*.35, e=.24, hh=Math.min(H*.42,W*.5), sT=H/2-hh/2-r1*e*.3, sB=sT+hh, th=Math.max(2,W*.012), A=Math.PI*.82;
+  /* 地上的影子 */
+  x.save(); x.fillStyle="rgba(0,0,0,.35)"; x.filter="blur(10px)"; x.beginPath(); x.ellipse(cx+6,sB+r2*e+8,r2*1.05,r2*e*1.1,0,0,Math.PI*2); x.fill(); x.restore();
+  /* 裡面：看得到的後半圈內側（牛皮紙），越往下越暗 */
+  x.save(); x.beginPath(); x.ellipse(cx,sT,r1,r1*e,0,Math.PI,Math.PI*2); x.lineTo(cx+r2,sB); x.ellipse(cx,sB,r2,r2*e,0,0,Math.PI,true); x.closePath();
+  const gi=x.createLinearGradient(0,sT-r1*e,0,sB); gi.addColorStop(0,"#B8916A"); gi.addColorStop(1,"#6E4E33"); x.fillStyle=gi; x.fill();
+  const gs=x.createLinearGradient(cx-r1,0,cx+r1,0); gs.addColorStop(0,"rgba(0,0,0,.25)"); gs.addColorStop(.5,"rgba(255,235,200,.08)"); gs.addColorStop(1,"rgba(0,0,0,.3)"); x.fillStyle=gs; x.fill();
+  for(let k=0;k<400;k++){ x.fillStyle=`rgba(${Math.random()<.5?"255,240,210":"60,35,15"},${(Math.random()*.08).toFixed(3)})`; x.fillRect(cx-r1+Math.random()*r1*2,sT-r1*e+Math.random()*(hh+r1*e),1,1); } x.restore();
+  /* 外面（正面那半圈）：照片照圓柱包上去 */
+  x.save(); x.beginPath(); x.moveTo(cx-r1,sT); x.lineTo(cx-r2,sB); x.ellipse(cx,sB,r2,r2*e,0,Math.PI,0,true); x.lineTo(cx+r1,sT); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI,false); x.closePath(); x.clip();
+  x.fillStyle=img?cfCupBase(img):"#E9DCC7"; x.fillRect(0,0,W,H);
+  if(img&&img.naturalWidth){ const IW=img.naturalWidth, IH=img.naturalHeight, asp=(A*(r1+r2)/2)/(sB-sT); let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } const sx=(IW-sw)/2, sy=(IH-sh)*.4, N=Math.ceil(r1*2*dpr/1.5);
+    for(let k=0;k<N;k++){ const px=-1+2*(k+.5)/N, ang=Math.asin(px); let t=ang+rot*Math.PI*2; t=((t+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI; const u=.5+t/A; if(u<0||u>1) continue;
+      const dA=Math.asin(Math.min(1,px+2/N))-ang, colW=Math.max(1,dA/A*sw)+.5, q=Math.sqrt(Math.max(0,1-px*px)), y1=sT+q*r1*e, y2=sB+q*r2*e, xm=cx+px*(r1+r2)/2, w=2*r1/N+.8;
+      x.drawImage(img,sx+u*sw,sy,colW,sh,xm-w/2,y1,w,y2-y1); } }
+  const gc=x.createLinearGradient(cx-r1,0,cx+r1,0); [[0,"rgba(0,0,0,.42)"],[.08,"rgba(0,0,0,.14)"],[.3,"rgba(255,255,255,.1)"],[.36,"rgba(255,255,255,.02)"],[.75,"rgba(0,0,0,.06)"],[.94,"rgba(0,0,0,.22)"],[1,"rgba(0,0,0,.46)"]].forEach(([o,c])=>gc.addColorStop(o,c)); x.fillStyle=gc; x.fillRect(0,0,W,H);
+  for(let k=0;k<700;k++){ x.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"80,50,20"},${(Math.random()*.05).toFixed(3)})`; x.fillRect(cx-r1+Math.random()*r1*2,sT+Math.random()*(hh+r1*e),1,1); } x.restore();
+  /* 紙板厚度：上緣一圈亮邊（切口），下緣一圈暗邊；左右兩側看得到前後交界 */
+  x.save(); x.lineWidth=th; x.strokeStyle="#D9BF98"; x.beginPath(); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI*2); x.stroke();
+  x.lineWidth=1; x.strokeStyle="rgba(255,250,235,.85)"; x.beginPath(); x.ellipse(cx,sT-th/2,r1,r1*e,0,0,Math.PI); x.stroke();
+  x.strokeStyle="rgba(0,0,0,.35)"; x.lineWidth=1.5; x.beginPath(); x.ellipse(cx,sB,r2,r2*e,0,0,Math.PI); x.stroke(); x.restore(); }
 /* 12/15 她：點咖啡＝看整杯（可以轉）；點杯套＝看攤開的杯套 */
 function cfCupView(mid,img,name,sleeve){ const w=document.createElement("div"); w.className="cf2-cupv"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",sleeve?"杯套":"咖啡");
-  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st ${sleeve?"sl":"cp"}"><canvas></canvas></div><p><b>${esc(name||"")}</b> ${sleeve?"做的杯套":"做的杯套・套在咖啡上"}</p><small>${sleeve?"杯套攤開的樣子":"左右拖動，轉一圈看看"}</small>`;
+  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st ${sleeve?"sl":"cp"}"><canvas></canvas></div><p><b>${esc(name||"")}</b> ${sleeve?"做的杯套":"做的杯套・套在咖啡上"}</p><small>左右拖動，轉一圈看看</small>`;
   document.body.appendChild(w); const cv=w.querySelector("canvas"); let im=null, rot=0, v=0, drag=null, raf=0;
-  const draw=()=>{ if(sleeve) cfSleeveDraw(cv,im); else cfCupDraw(cv,im,rot); };
+  const draw=()=>{ if(sleeve) cfSleeveDraw(cv,im,rot); else cfCupDraw(cv,im,rot); };
   const loop=()=>{ if(!w.isConnected) return; raf=requestAnimationFrame(loop); if(!drag&&Math.abs(v)>.0002){ rot+=v; v*=.94; draw(); } };
   mediaSrc(img).then(src=>{ if(!src) return; const i=new Image(); i.onload=()=>{ im=i; draw(); }; i.src=src; }).catch(()=>{}); draw();
-  if(!sleeve){ loop(); const st=w.querySelector(".cf2-cupv-st"); st.addEventListener("pointerdown",e=>{ drag={x:e.clientX,r:rot,t:performance.now()}; v=0; st.setPointerCapture(e.pointerId); });
+  { loop(); const st=w.querySelector(".cf2-cupv-st"); st.addEventListener("pointerdown",e=>{ drag={x:e.clientX,r:rot,t:performance.now()}; v=0; st.setPointerCapture(e.pointerId); });
     st.addEventListener("pointermove",e=>{ if(!drag) return; const nr=drag.r-(e.clientX-drag.x)/(st.clientWidth*1.6); v=nr-rot; rot=nr; draw(); }); const up=()=>{ drag=null; }; st.addEventListener("pointerup",up); st.addEventListener("pointercancel",up); }
   w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ cancelAnimationFrame(raf); w.remove(); } }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfCup"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
