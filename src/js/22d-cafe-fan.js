@@ -41,14 +41,23 @@ function cfBdSplash(force){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.len
   if(!document.getElementById("cfGVfont")){ const l=document.createElement("link"); l.id="cfGVfont"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@900&display=swap"; document.head.appendChild(l); }
   const col=cfxCol(b.m), p=cfBdPic(b), d=document.createElement("div"); d.id="cfBdSp"; d.className="cf2-sp"; d.style.setProperty("--bc",col);
   d.innerHTML=`${Array.from({length:26},(_,i)=>`<i class="cf2-cf" style="left:${(i*37)%100}%;animation-delay:${(i%9)*.35}s;animation-duration:${3+(i%5)*.6}s;background:${["#fff","#FAC775","#B5D4F4","#FFD3DF"][i%4]}"></i>`).join("")}
-    <div class="cf2-hang"><i class="cf2-str"></i><div class="cf2-pol" style="background:#fff"><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}</div><em style="color:#72243E">with love</em></div></div>
+    <img class="cf2-logo" src="co/haechu-logo.png" alt=""><div class="cf2-hang"><i class="cf2-str"></i><div class="cf2-pol" style="background:#fff"><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}</div><em style="color:#72243E">with love</em></div></div>
     <div class="cf2-tx"><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}</small></div>`;
   document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){} setTimeout(()=>fcxAll(d),300); cfMeta(col);
   const off=()=>{ if(d._off) return; d._off=1; d.classList.add("out"); setTimeout(()=>{ d.remove(); cfMeta(""); },500); }; d.addEventListener("click",off); setTimeout(off,5200); }catch(e){} }
 /* iPhone Safari 會拿畫面最上面的顏色去塗狀態列，開場畫面收掉後還留著紫色 → 開場時指定、收掉後改回頁面底色 */
 function cfMeta(col){ try{ let m=document.querySelector('meta[name="theme-color"]'); if(!m){ m=document.createElement("meta"); m.name="theme-color"; document.head.appendChild(m); }
   m.content=col||getComputedStyle(document.body).backgroundColor||"#000"; if(!col) setTimeout(()=>{ try{ m.content=getComputedStyle(document.body).backgroundColor; }catch(_){} },300); }catch(e){} }
-setTimeout(()=>cfBdSplash(),1600);
+/* 12/15 開場拍立得要放在「打開 App 的那個開場畫面」裡：把今天的壽星資料（照片縮小存成圖）先存在手機，下次打開時開場畫面直接換成生日版 */
+async function cfBdCfg(){ try{ const B=cfBdNow().filter(b=>b.r>=.7), d=new Date(), td=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); if(!B.length){ localStorage.removeItem("hc_bdsp"); return; }
+  const b=B[0], old=JSON.parse(localStorage.getItem("hc_bdsp")||"null"), p=cfBdPic(b), key=b.m+"|"+(p.mm||p.url||"");
+  if(old&&old.d===td&&old.k===key&&old.u) return; let src=p.url||""; if(p.mm){ try{ src=await mediaSrc(p.mm)||""; }catch(_){} }
+  let u=src, pos="50% 30%"; if(src){ try{ const im=await new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src=src; });
+      const W=480, H=Math.round(W*1.12), cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), s=Math.max(W/im.naturalWidth,H/im.naturalHeight), dw=im.naturalWidth*s, dh=im.naturalHeight*s;
+      let fx=.5, fy=.3; try{ const t=new Image(); t.src=src; await fcxOne(t); const m=(t.style.objectPosition||"").match(/([\d.]+)% ([\d.]+)%/); if(m){ fx=+m[1]/100; fy=+m[2]/100; } }catch(_){}
+      x.drawImage(im,(W-dw)*fx,(H-dh)*fy,dw,dh); u=cv.toDataURL("image/jpeg",.82); pos="50% 50%"; }catch(_){ } }
+  localStorage.setItem("hc_bdsp",JSON.stringify({d:td,k:key,c:cfxCol(b.m),n:cfBdName(b.m),ds:cfDate(),u,p:pos})); }catch(e){} }
+setTimeout(()=>{ cfBdCfg(); if(!window.__hcBd) cfBdSplash(); },2500); setInterval(cfBdCfg,5*60e3);
 /* 100%：整個 App 的主色換成壽星代表色（當天） */
 let cfThOn="";
 function cfBdTheme(){ try{ const b=cfBdNow().find(x=>x.r>=1), st=document.documentElement.style; if(b){ const c=cfxCol(b.m); if(cfThOn!==c){ cfThOn=c; st.setProperty("--violet",c); st.setProperty("--violet-ink",c); st.setProperty("--violet-soft",c+"22"); } } else if(cfThOn){ cfThOn=""; ["--violet","--violet-ink","--violet-soft"].forEach(k=>st.removeProperty(k)); } }catch(e){} }
@@ -71,7 +80,7 @@ document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfBann
     cfPut(c2); render(); }catch(err){ toast("這個檔案讀不出來"); } });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfLike"],[data-a="cfBdPv"]'); if(!t) return; e.stopImmediatePropagation();
   if(t.dataset.a==="cfLike"){ const c=cfCur(t.dataset.v), em=cfMe(); if(!c||!em) return; c.likes=c.likes||{}; const L=c.likes[t.dataset.k]=c.likes[t.dataset.k]||[], i=L.indexOf(em); if(i>=0) L.splice(i,1); else L.push(em); cfPut(c); const y=window.scrollY; render(); window.scrollTo(0,y); }
-  else { const mid=t.dataset.v, on=cfPv()===mid; try{ if(on) localStorage.removeItem("hc_cfbd_pv"); else localStorage.setItem("hc_cfbd_pv",mid); }catch(_){} cfBdTheme(); render(); if(!on){ cfBdSplash(true); toast("預覽中：地圖看板、開場畫面、LOVE 橫幅、App 主色都換成壽星了（只有你看得到）"); } else toast("預覽關掉了"); } },true);
+  else { const mid=t.dataset.v, on=cfPv()===mid; try{ if(on) localStorage.removeItem("hc_cfbd_pv"); else localStorage.setItem("hc_cfbd_pv",mid); }catch(_){} cfBdTheme(); render(); cfBdCfg(); if(!on){ cfBdSplash(true); toast("預覽中：地圖看板、開場畫面、LOVE 橫幅、App 主色都換成壽星了（只有你看得到）"); } else toast("預覽關掉了"); } },true);
 
 /* 12/15 照片自動找臉：用 smartcrop（找膚色、亮部、細節）算出照片的重點位置，裁切時對準它（看板、開場拍立得、LOVE 橫幅）
    ・照片要讀得到像素才算得出來；讀不到就往上偏一點（人像的臉通常在上半部） */
