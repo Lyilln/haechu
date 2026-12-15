@@ -209,7 +209,7 @@ function svAdvance0(force){ if(!svReal()) return; const s={...svReal()}; const n
   if(s.ph==="r2"){ const rk=svRank("r2"), all=svAll(), D2=(s.drop||{}).r2||[], keep=rk.filter(id=>(all.find(t=>t.id===id)||{}).real&&!D2.includes(id)).slice(0,svK2(s));   /* 虛擬練習生在這裡全部淘汰；12/15 真人只淘汰最後一名 */
     s.rkv={...(s.rkv||{}),r2:svScores("r2")}; svBrkSave(s,"r2"); s.keep={...(s.keep||{}),r2:keep}; s.rk={...(s.rk||{}),r2:rk}; s.ann={...(s.ann||{}),r2:now}; nx("final",SV_DUR.final); S.set(SVS,s); return "final"; }   /* 12/8 拿掉 PR 週：第二次發表完直接進決賽 */
   if(s.ph==="pr"){ nx("final",SV_DUR.final); S.set(SVS,s); return "final"; }   /* 舊資料保險：萬一有季停在已經拿掉的 PR 週，直接進決賽 */
-  if(s.ph==="final"){ const rk=svRank("final"), n=rk.length>=SV_KEEP.r2?SV_DEB:Math.max(1,Math.min(SV_DEB,Math.round(rk.length*.7)));   /* 真人不夠就照人數調整 */
+  if(s.ph==="final"){ const rk=svRank("final"), n=rk.length>=SV_DEB+2?SV_DEB:Math.max(1,Math.min(SV_DEB,Math.round(rk.length*.7)));   /* 真人不夠就照人數調整；12/15 第二輪只淘汰 1 位真人後，決賽最少會有 9 位（招募要 10 位真人才開播）→ 9 位以上照樣選 7 位出道 */
     s.rkv={...(s.rkv||{}),final:svScores("final")}; svBrkSave(s,"final"); s.debut=rk.slice(0,n); s.rk={...(s.rk||{}),final:rk}; s.ann={...(s.ann||{}),final:now}; nx("prep",(s.prepW||3)*7); if(s.prepTo&&s.prepTo>s.t0){ s.end=s.prepTo; s.ends={...(s.ends||{}),prep:s.prepTo}; } S.set(SVS,s); return "prep"; } }
 
 /* ---------- 粉絲：排名發表（每一次發表，第一次打開 App 時跳出來）
