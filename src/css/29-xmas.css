@@ -126,3 +126,5 @@ html[data-theme] .lvr-sort button.on{background:#2B2633;color:#fff}html[data-the
 /* 12/15 消費紀錄：主題背景圖（爪印）淡一點，長清單好掃 */
 .page.sp{background:rgba(255,255,255,.62);min-height:100vh}
 html[data-theme="dark"] .page.sp{background:rgba(18,16,22,.62)}
+/* 12/15「拿掉這格」不要擠成兩行：橫跨整格、小小的文字按鈕 */
+.ae-ph .ae-xdel{grid-column:1/-1;white-space:nowrap;background:none;border:0;padding:6px 0 2px;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
