@@ -218,8 +218,12 @@ function svRevealCheck(){ try{ if(!session()||!myEmail()||/auth|login/.test(Stri
   seen[s.id+st]=Date.now(); S.set(acK("daisuki_sv_seen"),seen); svRevIntro(st); }catch(e){} }
 const svMine=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDV||{}):(S.get(acK("daisuki_sv_my"),{})||{}); };
 /* 三角形：1、2、3…一排比一排多；最後一排太少就併到上一排（7 位＝1・2・4） */
-function svRows(n){ const R=[]; let k=1; while(n>0){ const c=Math.min(k,n); R.push(c); n-=c; k++; } if(R.length>1&&R[R.length-1]<R[R.length-2]&&R[R.length-1]+R[R.length-2]<=6){ const l=R.pop(); R[R.length-1]+=l; } return R; }
-const svPyr=(ids,tile)=>{ let i=0; return svRows(ids.length).map(c=>`<div class="sv2-r">${ids.slice(i,i+c).map((id,j)=>tile(id,i+j)).join("")}${(i+=c,"")}</div>`).join(""); };
+function svRows0(n){ const R=[]; let k=1; while(n>0){ const c=Math.min(k,n); R.push(c); n-=c; k++; } if(R.length>1&&R[R.length-1]<R[R.length-2]&&R[R.length-1]+R[R.length-2]<=6){ const l=R.pop(); R[R.length-1]+=l; } return R; }
+/* 12/15 修：金字塔每一排都要比上一排多（以前 9 位排成 1、2、3、3，最後兩排一樣寬，不像三角形）
+   → 先排 1、2、3…，多出來的人從最下面一排往上補，排完一定是上窄下寬：9 位＝1、3、5；7 位＝1、2、4；11 位＝1、2、3、5 */
+function svRows(n){ if(n<=0) return []; if(n>15) return svRows0(n);   /* 開場 24 個座位維持原本排法 */ const R=[]; let k=1, s=0; while(s+k<=n){ R.push(k); s+=k; k++; } let left=n-s; if(R.length<2){ if(left) R.push(left); return R; }
+  while(left>0){ for(let i=R.length-1;i>=1&&left>0;i--){ const cap=i===R.length-1?Infinity:R[i+1]-1; if(R[i]<cap){ R[i]++; left--; } } } return R; }
+const svPyr=(ids,tile)=>{ let i=0; return svRows(ids.length).map(c=>`<div class="sv2-r n${c}">${ids.slice(i,i+c).map((id,j)=>tile(id,i+j)).join("")}${(i+=c,"")}</div>`).join(""); };
 /* 等級評價 A～F（PRODUCE 的分班）：管理員在後台標；虛擬練習生自動給一個，管理員也可以改 */
 const SV_GR=["A","B","C","D","F"];
 const svGrade=t=>{ const s=svSeason(); if(!s||!t||s.ph==="recruit") return ""; if(s.demo) return svGrDemo(s)[t.id]||""; return (s.grade||{})[t.id]||""; };   /* 11/18：公布後才有，自動算，管理員不能改 */

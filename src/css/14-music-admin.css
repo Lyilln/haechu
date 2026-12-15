@@ -925,3 +925,8 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .fc-gl{position:absolute;top:0;bottom:0;left:0;width:40%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);-webkit-animation:fcGl 2.4s .5s ease-in-out both;animation:fcGl 2.4s .5s ease-in-out both}
 .svx-fc.fly{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-transition:background .4s;transition:background .4s}
 .svx-fc.fly .fc-sp{opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
+/* 12/15 一排 5、6 個時格子跟著縮，不會超出畫面 */
+.sv2-rows .sv2-r.n5 .sv2-t{width:calc((100vw - 56px) / 5);max-width:80px}
+.sv2-rows .sv2-r.n6 .sv2-t{width:calc((100vw - 60px) / 6);max-width:80px}
+.sv2-rows .sv2-r.n5 .sv2-p,.sv2-rows .sv2-r.n6 .sv2-p{width:40px;height:40px}
+.sv5-pyr .sv2-r.n5 .sv2-t,.sv5-pyr .sv2-r.n6 .sv2-t{max-width:calc((100vw - 90px) / 5)}
