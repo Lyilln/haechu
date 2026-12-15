@@ -90,3 +90,11 @@
 .cf2-sd.ac .cf2-acb em{position:absolute;left:0;right:0;bottom:2px;font-style:italic;font-family:var(--ck,serif);font-size:10px;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .cf2-sd.ac small{display:none}
 .cf2-sd.add{height:128px;align-self:flex-end;margin-bottom:16px}
+/* 12/15 看咖啡／看杯套 */
+.cf2-cupv{position:fixed;inset:0;z-index:2147481400;background:radial-gradient(ellipse at 50% 45%,#3a2a1e,#120c08 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F6EAD8;text-align:center}
+.cf2-cupv-x{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+.cf2-cupv-x svg{width:20px;height:20px}
+.cf2-cupv-st{touch-action:none}.cf2-cupv-st.cp{width:min(62vw,280px);height:min(104vw,470px)}.cf2-cupv-st.sl{width:min(92vw,420px);height:min(70vw,320px)}
+.cf2-cupv-st canvas{width:100%;height:100%;display:block}
+.cf2-cupv p{margin:18px 0 4px;font-size:15px;letter-spacing:.06em}.cf2-cupv p b{font-family:var(--ck,serif);font-style:italic;font-size:18px}
+.cf2-cupv small{font-size:12px;opacity:.65}

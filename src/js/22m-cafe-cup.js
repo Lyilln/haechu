@@ -1,7 +1,7 @@
 /* 12/15 生日咖啡廳的杯子重做（她：做到極限）
    用畫布畫一個真的外帶紙杯：上寬下窄的杯身、杯口捲邊、有喝口的拱蓋、杯身圓柱的光影和亮面反光；
    杯套是一圈厚紙板包在杯身中段，照片「包」在圓柱上（兩側會往後彎、變窄），上下有紙板厚度和壓在杯身上的陰影 */
-function cfCupDraw(cv,img){ const dpr=Math.min(2,window.devicePixelRatio||1), CW=cv.clientWidth||120, CH=cv.clientHeight||200; cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr);
+function cfCupDraw(cv,img,rot){ rot=rot||0; const dpr=Math.min(2,window.devicePixelRatio||1), CW=cv.clientWidth||120, CH=cv.clientHeight||200; cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr);
   const x=cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,CW,CH);
   const W=CW, H=CH, cx=W/2, e=.085;                                   /* e：從稍微上方看，圓口變成橢圓的扁度 */
   const lidTop=H*.035, lidH=H*.105, topY=lidTop+lidH, botY=H*.97, rT=W*.43, rB=W*.315;   /* 杯口半徑 rT、杯底半徑 rB */
@@ -18,14 +18,13 @@ function cfCupDraw(cv,img){ const dpr=Math.min(2,window.devicePixelRatio||1), CW
   x.save(); x.beginPath(); x.ellipse(cx,botY,rB,rB*e,0,0,Math.PI); x.strokeStyle="rgba(0,0,0,.18)"; x.lineWidth=1; x.stroke(); x.restore();
   /* 杯套：中段，比杯身多一點點厚度 */
   const sT=H*.36, sB=H*.72, th=Math.max(1.2,W*.012);
-  if(img&&img.naturalWidth){ const r1=rAt(sT)+th, r2=rAt(sB)+th, IW=img.naturalWidth, IH=img.naturalHeight, vis=.74;   /* 看得到大約 62% 的一圈：照片只取中間那段 */
-    const asp=(Math.PI*((r1+r2)/2)*vis)/(sB-sT); let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } const sx=(IW-sw)/2, sy=(IH-sh)*.4;
+  if(img&&img.naturalWidth){ const r1=rAt(sT)+th, r2=rAt(sB)+th, IW=img.naturalWidth, IH=img.naturalHeight, A=Math.PI*.82, base=cfCupBase(img);   /* 照片印在杯套正面約 150°，其他地方是杯套底色；rot 轉杯子 */
+    const asp=(A*(r1+r2)/2)/(sB-sT); let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } const sx=(IW-sw)/2, sy=(IH-sh)*.4;
     x.save(); x.beginPath(); x.moveTo(cx-r1,sT); x.lineTo(cx-r2,sB); x.ellipse(cx,sB,r2,r2*e,0,Math.PI,0,true); x.lineTo(cx+r1,sT); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI,false); x.closePath(); x.clip();
-    x.fillStyle="#E9DCC7"; x.fillRect(0,0,W,H);
-    const N=Math.ceil(r1*2*dpr); for(let k=0;k<N;k++){ const px=-1+2*(k+.5)/N, th0=Math.asin(px), u=.5+th0/(Math.PI*vis), u2=.5+Math.asin(Math.min(1,px+2/N))/(Math.PI*vis); if(u<0||u>1) continue;
-      const X1=cx+px*r1, X2=cx+px*r2, yo1=Math.sqrt(Math.max(0,1-px*px))*r1*e, yo2=Math.sqrt(Math.max(0,1-px*px))*r2*e, colW=Math.max(1,(u2-u)*sw)+.5;
-      x.save(); x.setTransform(dpr,0,0,dpr,0,0); const y1=sT+yo1, y2=sB+yo2, xm=(X1+X2)/2, w=2*r1/N+.6;
-      x.drawImage(img,sx+u*sw,sy,colW,sh,xm-w/2,y1,w,y2-y1); x.restore(); }
+    x.fillStyle=base; x.fillRect(0,0,W,H);
+    const N=Math.ceil(r1*2*dpr); for(let k=0;k<N;k++){ const px=-1+2*(k+.5)/N, ang=Math.asin(px); let t=ang+rot*Math.PI*2; t=((t+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI; const u=.5+t/A; if(u<0||u>1) continue;
+      const dA=Math.asin(Math.min(1,px+2/N))-ang, colW=Math.max(1,dA/A*sw)+.5, X1=cx+px*r1, X2=cx+px*r2, yo1=Math.sqrt(Math.max(0,1-px*px))*r1*e, yo2=Math.sqrt(Math.max(0,1-px*px))*r2*e, y1=sT+yo1, y2=sB+yo2, xm=(X1+X2)/2, w=2*r1/N+.6;
+      x.drawImage(img,sx+u*sw,sy,colW,sh,xm-w/2,y1,w,y2-y1); }
     x.fillStyle=cyl(1.15,true); x.fillRect(0,0,W,H);   /* 杯套是霧面紙：光影比較柔，沒有亮晶晶的反光 */
     const gs=x.createLinearGradient(0,sT,0,sB); gs.addColorStop(0,"rgba(0,0,0,.14)"); gs.addColorStop(.06,"rgba(0,0,0,0)"); gs.addColorStop(.94,"rgba(0,0,0,0)"); gs.addColorStop(1,"rgba(0,0,0,.18)"); x.fillStyle=gs; x.fillRect(0,0,W,H); x.restore();
     /* 紙板的上下邊緣（看得到一點厚度）＋壓在杯身上的陰影 */
@@ -49,3 +48,33 @@ function cfCupDraw(cv,img){ const dpr=Math.min(2,window.devicePixelRatio||1), CW
 function cfCupBoot(){ document.querySelectorAll("canvas.cfx-cupc:not([data-on])").forEach(async cv=>{ cv.dataset.on="1"; cfCupDraw(cv,null);
   try{ const src=await mediaSrc(cv.dataset.mid); if(!src) return; const im=new Image(); im.onload=()=>{ if(cv.isConnected) cfCupDraw(cv,im); }; im.src=src; }catch(e){} }); }
 setInterval(()=>{ if(document.querySelector("canvas.cfx-cupc:not([data-on])")) cfCupBoot(); },400);
+
+/* 杯套底色：照片邊緣的平均色（像印刷時把背景延伸），太亮太暗就往牛皮紙色靠 */
+function cfCupBase(img){ if(img._cb) return img._cb; try{ const c=document.createElement("canvas"); c.width=16; c.height=16; const x=c.getContext("2d"); x.drawImage(img,0,0,16,16); const d=x.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
+    for(let i=0;i<16;i++) for(const [X,Y] of [[i,0],[i,15],[0,i],[15,i]]){ const p=(Y*16+X)*4; r+=d[p]; g+=d[p+1]; b+=d[p+2]; n++; } r/=n; g/=n; b/=n; const k=.25; r=r*(1-k)+233*k; g=g*(1-k)+220*k; b=b*(1-k)+199*k;
+    img._cb=`rgb(${r|0},${g|0},${b|0})`; }catch(e){ img._cb="#E9DCC7"; } return img._cb; }
+/* 攤平的杯套：真的杯套打開是一段扇形的紙板，照片印在中間 */
+function cfSleeveDraw(cv,img){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); const x=cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  /* 圓心在畫面上方，內圈（短的那邊＝杯套上緣）在上、外圈在下，像一個微笑的弧 */
+  const phi=.95, Ro=W*.46/Math.sin(phi/2), band=Math.min(H*.42,Ro*.3), Ri=Ro-band, cx=W/2, yT=Ri*Math.cos(phi/2), yB=Ro, oy=H/2-(yT+yB)/2, a0=Math.PI/2-phi/2, a1=Math.PI/2+phi/2, A=phi*.7;
+  const path=()=>{ x.beginPath(); x.arc(cx,oy,Ro,a0,a1); x.arc(cx,oy,Ri,a1,a0,true); x.closePath(); };
+  x.save(); x.shadowColor="rgba(0,0,0,.5)"; x.shadowBlur=20; x.shadowOffsetY=12; path(); x.fillStyle=img?cfCupBase(img):"#E9DCC7"; x.fill(); x.restore();
+  if(img&&img.naturalWidth){ const IW=img.naturalWidth, IH=img.naturalHeight, Rm=(Ro+Ri)/2, asp=(A*Rm)/band; let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } const sx=(IW-sw)/2, sy=(IH-sh)*.4, N=Math.ceil(A*Ro*dpr/1.5);
+    x.save(); path(); x.clip(); for(let k=0;k<N;k++){ const u=(k+.5)/N, ang=Math.PI/2+A/2-u*A; x.save(); x.translate(cx+Math.cos(ang)*Ri,oy+Math.sin(ang)*Ri); x.rotate(ang-Math.PI/2); const w=A*Ro/N+1;
+      x.drawImage(img,sx+u*sw,sy,Math.max(1,sw/N)+.5,sh,-w/2,0,w,band); x.restore(); } x.restore(); }
+  /* 紙板質感：細纖維點點＋上下邊一點陰影＋一圈壓線 */
+  x.save(); path(); x.clip(); for(let i=0;i<1400;i++){ x.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"90,60,30"},${(Math.random()*.07).toFixed(3)})`; x.fillRect(Math.random()*W,Math.random()*H,1,1); }
+  const g=x.createRadialGradient(cx,oy,Ri,cx,oy,Ro); g.addColorStop(0,"rgba(0,0,0,.14)"); g.addColorStop(.07,"rgba(0,0,0,0)"); g.addColorStop(.93,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.18)"); x.fillStyle=g; x.fillRect(0,0,W,H); x.restore();
+  x.save(); x.setLineDash([4,3]); x.strokeStyle="rgba(255,255,255,.4)"; x.lineWidth=1; x.beginPath(); x.arc(cx,oy,Ro-6,a0+.03,a1-.03); x.stroke(); x.beginPath(); x.arc(cx,oy,Ri+6,a0+.03,a1-.03); x.stroke(); x.restore(); }
+/* 12/15 她：點咖啡＝看整杯（可以轉）；點杯套＝看攤開的杯套 */
+function cfCupView(mid,img,name,sleeve){ const w=document.createElement("div"); w.className="cf2-cupv"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",sleeve?"杯套":"咖啡");
+  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st ${sleeve?"sl":"cp"}"><canvas></canvas></div><p><b>${esc(name||"")}</b> ${sleeve?"做的杯套":"做的杯套・套在咖啡上"}</p><small>${sleeve?"杯套攤開的樣子":"左右拖動，轉一圈看看"}</small>`;
+  document.body.appendChild(w); const cv=w.querySelector("canvas"); let im=null, rot=0, v=0, drag=null, raf=0;
+  const draw=()=>{ if(sleeve) cfSleeveDraw(cv,im); else cfCupDraw(cv,im,rot); };
+  const loop=()=>{ if(!w.isConnected) return; raf=requestAnimationFrame(loop); if(!drag&&Math.abs(v)>.0002){ rot+=v; v*=.94; draw(); } };
+  mediaSrc(img).then(src=>{ if(!src) return; const i=new Image(); i.onload=()=>{ im=i; draw(); }; i.src=src; }).catch(()=>{}); draw();
+  if(!sleeve){ loop(); const st=w.querySelector(".cf2-cupv-st"); st.addEventListener("pointerdown",e=>{ drag={x:e.clientX,r:rot,t:performance.now()}; v=0; st.setPointerCapture(e.pointerId); });
+    st.addEventListener("pointermove",e=>{ if(!drag) return; const nr=drag.r-(e.clientX-drag.x)/(st.clientWidth*1.6); v=nr-rot; rot=nr; draw(); }); const up=()=>{ drag=null; }; st.addEventListener("pointerup",up); st.addEventListener("pointercancel",up); }
+  w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ cancelAnimationFrame(raf); w.remove(); } }); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfCup"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
+  const cv=b.querySelector("canvas"), r=cv.getBoundingClientRect(), fy=(e.clientY-r.top)/r.height; cfCupView(b.dataset.m,b.dataset.v,b.dataset.n,fy>=.33&&fy<=.74); },true);
