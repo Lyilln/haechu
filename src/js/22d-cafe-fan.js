@@ -35,13 +35,13 @@ const cfBdName=m=>String(artName(m,"feed")||MEMBERS[m].name||"").toUpperCase();
 const cfDate=()=>{ const d=new Date(); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; };
 function cfBdAds(){ return cfBdNow().map(b=>{ const p=cfBdPic(b); return {img:p.url||"",mm:p.mm||"",t:`HAPPY ${cfBdName(b.m)} DAY`,s:cfDate()}; }); }
 function cfBdBanner(){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return ""; const b=B[0], col=cfxCol(b.m), p=cfBdPic(b);
-  setTimeout(()=>fcxAll(document),400); return `<div class="cf2-lb" style="--bc:${col}">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}<span><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}・粉絲們送的生日應援廣告</small></span></div>`; }catch(e){ return ""; } }
+  setTimeout(()=>fcxAll(document),400); return `<div class="cf2-lb" style="--bc:${col}">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx" style="object-position:${fcxPos(p.mm)}">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx" style="object-position:${fcxPos("",p.url)}">`:""}<span><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}・粉絲們送的生日應援廣告</small></span></div>`; }catch(e){ return ""; } }
 function cfBdSplash(force){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return; const b=B[0], k="hc_bdsp|"+b.m+"|"+cfDate();
   if(!force){ try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch(e){} }
   if(!document.getElementById("cfGVfont")){ const l=document.createElement("link"); l.id="cfGVfont"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@900&display=swap"; document.head.appendChild(l); }
   const col=cfxCol(b.m), p=cfBdPic(b), d=document.createElement("div"); d.id="cfBdSp"; d.className="cf2-sp"; d.style.setProperty("--bc",col);
   d.innerHTML=`${Array.from({length:26},(_,i)=>`<i class="cf2-cf" style="left:${(i*37)%100}%;animation-delay:${(i%9)*.35}s;animation-duration:${3+(i%5)*.6}s;background:${["#fff","#FAC775","#B5D4F4","#FFD3DF"][i%4]}"></i>`).join("")}
-    <img class="cf2-logo" src="co/haechu-logo.png" alt=""><div class="cf2-hang"><i class="cf2-str"></i><div class="cf2-pol" style="background:#fff"><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx">`:""}</div><em style="color:#72243E">with love</em></div></div>
+    <img class="cf2-logo" src="co/haechu-logo.png" alt=""><div class="cf2-hang"><i class="cf2-str"></i><div class="cf2-pol" style="background:#fff"><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="" class="fcx" style="object-position:${fcxPos(p.mm)}">`:p.url?`<img src="${esc(p.url)}" alt="" class="fcx" style="object-position:${fcxPos("",p.url)}">`:""}</div><em style="color:#72243E">with love</em></div></div>
     <div class="cf2-tx"><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}</small></div>`;
   document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){} setTimeout(()=>fcxAll(d),300); cfMeta(col);
   const off=()=>{ if(d._off) return; d._off=1; d.classList.add("out"); setTimeout(()=>{ d.remove(); cfMeta(""); },500); }; d.addEventListener("click",off); setTimeout(off,5200); }catch(e){} }
@@ -54,7 +54,7 @@ async function cfBdCfg(){ try{ const B=cfBdNow().filter(b=>b.r>=.7), d=new Date(
   if(old&&old.d===td&&old.k===key&&old.u) return; let src=p.url||""; if(p.mm){ try{ src=await mediaSrc(p.mm)||""; }catch(_){} }
   let u=src, pos="50% 30%"; if(src){ try{ const im=await new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src=src; });
       const W=480, H=Math.round(W*1.12), cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), s=Math.max(W/im.naturalWidth,H/im.naturalHeight), dw=im.naturalWidth*s, dh=im.naturalHeight*s;
-      let fx=.5, fy=.3; try{ const t=new Image(); t.src=src; await fcxOne(t); const m=(t.style.objectPosition||"").match(/([\d.]+)% ([\d.]+)%/); if(m){ fx=+m[1]/100; fy=+m[2]/100; } }catch(_){}
+      let fx=.5, fy=.3; try{ const t=new Image(); if(p.mm) t.dataset.mid=p.mm; t.src=src; await fcxOne(t); const m=(t.style.objectPosition||"").match(/([\d.]+)% ([\d.]+)%/); if(m){ fx=+m[1]/100; fy=+m[2]/100; } }catch(_){}
       x.drawImage(im,(W-dw)*fx,(H-dh)*fy,dw,dh); u=cv.toDataURL("image/jpeg",.82); pos="50% 50%"; }catch(_){ } }
   localStorage.setItem("hc_bdsp",JSON.stringify({d:td,k:key,c:cfxCol(b.m),n:cfBdName(b.m),ds:cfDate(),u,p:pos})); }catch(e){} }
 setTimeout(()=>{ cfBdCfg(); if(!window.__hcBd) cfBdSplash(); },2500); setInterval(cfBdCfg,5*60e3);
@@ -87,8 +87,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const FCX={L:null,c:null};
 function fcxLib(){ if(window.smartcrop) return Promise.resolve(); if(FCX.L) return FCX.L; FCX.L=new Promise(res=>{ const s=document.createElement("script"); s.src="vendor/smartcrop-2.0.5.js"; s.onload=res; s.onerror=res; document.head.appendChild(s); }); return FCX.L; }
 function fcxCache(){ if(!FCX.c){ try{ FCX.c=JSON.parse(localStorage.getItem("hc_fcx")||"{}"); }catch(e){ FCX.c={}; } } return FCX.c; }
-async function fcxOne(img){ const src=img.currentSrc||img.src; if(!src||img.dataset.fcx===src) return; img.dataset.fcx=src; img.style.objectPosition="50% 30%";
-  const C=fcxCache(), k=String(strHash(src)); if(C[k]){ img.style.objectPosition=C[k]; return; }
+/* 12/15 修：看板照片一直上下跳 → 記錄改用照片編號（data-mid）當 key（blob 網址每次都不一樣，記了等於沒記，每次重算）；
+   已經算過的直接在畫面產生時就寫進去（fcxPos），不要先放預設位置再跳過去 */
+const fcxKey=(mid,src)=>mid?"m:"+mid:String(strHash(String(src||"").replace(/[?#].*$/,"")));
+const fcxPos=(mid,src)=>fcxCache()[fcxKey(mid,src)]||"50% 30%";
+async function fcxOne(img){ const src=img.currentSrc||img.src; if(!src||img.dataset.fcx===src) return; img.dataset.fcx=src;
+  const C=fcxCache(), k=fcxKey(img.dataset.mid,img.dataset.mid?"":src); if(C[k]){ if(img.style.objectPosition!==C[k]) img.style.objectPosition=C[k]; return; } if(!img.style.objectPosition) img.style.objectPosition="50% 30%";
   try{ await fcxLib(); if(!window.smartcrop) return; let el=img;
     if(!/^(blob:|data:)/.test(src)){ const b=await fetch(src,{mode:"cors"}).then(r=>r.ok?r.blob():null).catch(()=>null); if(!b) return; const u=URL.createObjectURL(b); el=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=u; }); }
     else if(!img.complete||!img.naturalWidth) await new Promise(r=>{ img.onload=r; setTimeout(r,3000); });

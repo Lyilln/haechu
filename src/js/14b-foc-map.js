@@ -78,7 +78,10 @@ function fmPatch(html,navHtml){ try{
   const outer=html.slice(0,i)+html.slice(j+7)+"|"+navHtml; if(ui._fmOuter!==outer) return false;
   const t=document.createElement("div"); t.innerHTML=mainH; const nw=t.firstElementChild; if(!nw||nw.className!==cur.className.replace(/ fm-full/,"")) return false;
   const sw=(sel,how)=>{ const a=cur.querySelector(sel), b=nw.querySelector(sel); if(!a&&!b) return; if(a&&b){ if(how==="in"){ if(a.innerHTML!==b.innerHTML) a.innerHTML=b.innerHTML; } else if(a.outerHTML!==b.outerHTML) a.replaceWith(b); } else if(a) a.remove(); else cur.appendChild(b); };
-  sw(".fm-in","in"); sw(".fm-top","in"); sw(".fm-bot","in"); sw(".fm-shw","in");
+  /* 12/15 切換藝人時，看板那層（.fm-ads）留著原本的，不重畫：重畫會重新載照片、重算位置，看起來一直上下跳；看板內容本來就由每 6 秒輪播那邊換 */
+  { const a=cur.querySelector(".fm-in"), b=nw.querySelector(".fm-in"); if(a&&b&&a.innerHTML!==b.innerHTML){ const old={}; a.querySelectorAll(":scope>.fm-ads").forEach(x=>{ old[x.className]=x; });
+      const L=[...b.childNodes].map(n=>n.nodeType===1&&n.classList.contains("fm-ads")&&old[n.className]?old[n.className]:n); a.replaceChildren(...L); } }
+  sw(".fm-top","in"); sw(".fm-bot","in"); sw(".fm-shw","in");
   ui._pHtml=html; ui._pNav=navHtml; return true; }catch(e){ return false; } }
 
 /* 從地圖還是從列表點進來：從地圖進去的頁面不放分類切換列 */
@@ -128,11 +131,11 @@ function fmQuadM(q){ const [p0,p1,p2,p3]=q, w=Math.round((Math.hypot(p1[0]-p0[0]
   const g=(sx*dy2-dx2*sy)/den, hh=(dx1*sy-sx*dy1)/den, a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;   /* 單位正方形 → 四邊形 */
   const M=[a/w,d/w,0,g/w, b/h,e/h,0,hh/h, 0,0,1,0, x0,y0,0,1];
   return {w,h,m:`matrix3d(${M.map(v=>+v.toFixed(8)).join(",")})`}; }
-const fmAdOne=(x,w,h)=>{ const fs=Math.max(10,Math.min(h*.24,w*.2)); return x.img||x.mm?`${x.mm?`<img data-mid="${x.mm}" alt="" class="fcx" onerror="this.remove()">`:`<img src="${esc(x.img)}" alt="" class="fcx" onerror="this.remove()">`}<span class="fa-cap" style="font-size:${(fs*.45).toFixed(1)}px">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${fs.toFixed(1)}px"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
+const fmAdOne=(x,w,h)=>{ const fs=Math.max(10,Math.min(h*.24,w*.2)); return x.img||x.mm?`${x.mm?`<img data-mid="${x.mm}" alt="" class="fcx" style="object-position:${fcxPos(x.mm)}" onerror="this.remove()">`:`<img src="${esc(x.img)}" alt="" class="fcx" style="object-position:${fcxPos("",x.img)}" onerror="this.remove()">`}<span class="fa-cap" style="font-size:${(fs*.45).toFixed(1)}px">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${fs.toFixed(1)}px"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
 function fmAdsFit(){ document.querySelectorAll(".fm-in").forEach(fi=>{ const W=fi.offsetWidth, H=fi.offsetHeight; if(!W||!H) return; fi.querySelectorAll(".fm-ads").forEach(l=>{ l.style.transform=`scale(${W/3136},${H/1344})`; }); }); }
 window.addEventListener("resize",()=>setTimeout(fmAdsFit,60));
 function fmAdsHtml(){ try{ const base=fmLny()?"seoul-lny":fmXmas()?"seoul-xmas":"seoul", IT=fmAdItems(), k=Math.floor(Date.now()/6000); setTimeout(fmAdsFit,0); setTimeout(fmAdsFit,400); setTimeout(()=>{ try{ fcxAll(document.querySelector(".fm-in")); }catch(_){} },900);
-  const lay=(key,cls)=>`<div class="fm-ads ${cls}" aria-hidden="true">${(FMAP_ADS[key]||[]).map((q,i)=>{ const it=IT[(k+i)%IT.length], T=fmQuadM(q); return `<div class="fm-ad ${T.w<T.h?"tall":""}" data-i="${i}" data-w="${T.w}" data-h="${T.h}" style="width:${T.w}px;height:${T.h}px;transform:${T.m};-webkit-transform:${T.m}">${fmAdOne(it,T.w,T.h)}</div>`; }).join("")}</div>`;
+  const lay=(key,cls)=>`<div class="fm-ads ${cls}" aria-hidden="true">${(FMAP_ADS[key]||[]).map((q,i)=>{ const it=IT[(k+i)%IT.length], T=fmQuadM(q); return `<div class="fm-ad ${T.w<T.h?"tall":""}" data-i="${i}" data-k="${(k+i)%IT.length}|${IT.length}" data-w="${T.w}" data-h="${T.h}" style="width:${T.w}px;height:${T.h}px;transform:${T.m};-webkit-transform:${T.m}">${fmAdOne(it,T.w,T.h)}</div>`; }).join("")}</div>`;
   return lay(base,"dk")+lay(base+"-day","lt"); }catch(e){ return ""; } }
 setInterval(()=>{ try{ if(document.hidden) return; const A=document.querySelectorAll(".fm-ads .fm-ad"); if(!A.length) return; const IT=fmAdItems(), k=Math.floor(Date.now()/6000);
-  A.forEach(el=>{ const it=IT[(k+(+el.dataset.i))%IT.length], h=fmAdOne(it,+el.dataset.w,+el.dataset.h); if(el._h===h) return; el._h=h; el.classList.add("fa-sw"); setTimeout(()=>{ el.innerHTML=h; el.classList.remove("fa-sw"); try{ hydrateMedia(el); }catch(_){} setTimeout(()=>{ try{ fcxAll(el); }catch(_){} },500); },260); }); }catch(e){} },6000);
+  A.forEach(el=>{ const ix=(k+(+el.dataset.i))%IT.length, kk=ix+"|"+IT.length; if(el.dataset.k===kk) return; el.dataset.k=kk; const it=IT[ix], h=fmAdOne(it,+el.dataset.w,+el.dataset.h);   /* 12/15 同一則就不重換（以前比對整段 HTML，位置一寫進去就被當成不一樣，每 6 秒重載一次） */ el.classList.add("fa-sw"); setTimeout(()=>{ el.innerHTML=h; el.classList.remove("fa-sw"); try{ hydrateMedia(el); }catch(_){} setTimeout(()=>{ try{ fcxAll(el); }catch(_){} },500); },260); }); }catch(e){} },6000);
