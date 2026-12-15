@@ -355,7 +355,7 @@ async function hbUploadBig(id,blob){ const P=10*1024*1024, n=Math.ceil(blob.size
   const d=await call("?a=done&u="+encodeURIComponent(uploadId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(parts)}); ui.upPct=null;
   if(!d){ hbUploadBig.err=`最後合併失敗・${last}`; return false; } return true; }
 async function hbUpload(id,blob){ if(!HB_ON||!HB.tok||!blob||sbxOn()) return true;
-  if(MEDIA_URL){ if(blob.size>45*1024*1024) return hbUploadBig(id,blob);
+  if(MEDIA_URL){ if(blob.size>45*1024*1024){ const ok=await hbUploadBig(id,blob); if(!ok) toast(`影片沒有上傳成功（${hbUploadBig.err||"原因不明"}），請再傳一次`); return ok; }
     for(let i=0;i<3;i++){ try{ const r=await fetch(MEDIA_URL+"/media/"+encodeURIComponent(id),{method:"PUT",headers:{Authorization:"Bearer "+HB.tok,"Content-Type":blob.type||"application/octet-stream"},body:blob}); if(r.ok||r.status===409) return true; if(r.status===401) await hbRefresh(); }catch(e){} await new Promise(r=>setTimeout(r,1500*(i+1))); }
     }   // R2 傳不上去：改放 Supabase，至少大家看得到
   if(blob.size>48*1024*1024){ toast("檔案太大（超過 48MB），其他人會看不到"); return false; }
