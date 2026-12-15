@@ -616,7 +616,7 @@ function adminAlbumHtml(){ const gid=ui.albG||GROUPS[0].id, L=getAlbums().filter
 /* 12/15 動態卡：藝人可以替任何一張小卡加一段 5 秒內的短影片（選填、不特別標示）；粉絲在卡片大圖按住不放，卡面就動起來 */
 const PCMOT="daisuki_pc_motion";
 const motOf=(aid,pid)=>(S.get(PCMOT,{})||{})[aid+"|"+pid]||null;
-const motBtn=(aid,pid)=>{ const m=motOf(aid,pid); return `<span class="ae-mot">${m?`<button type="button" class="ae-mot-b on" data-a="pcMot" data-k="${aid}|${pid}">動態 ✓ 換一段</button><button type="button" class="ae-mot-x" data-a="pcMotDel" data-k="${aid}|${pid}">拿掉</button>`:`<button type="button" class="ae-mot-b" data-a="pcMot" data-k="${aid}|${pid}">＋ 動態（選填）</button>`}</span>`; };
+const motBtn=(aid,pid)=>{ const m=motOf(aid,pid); return `<span class="ae-mot">${m?`<button type="button" class="ae-mot-b on" data-a="pcMot" data-k="${aid}|${pid}">動態 ✓ 換一段</button><button type="button" class="ae-mot-x" data-a="pcMotDel" data-k="${aid}|${pid}">拿掉</button>`:`<button type="button" class="ae-mot-b" data-a="pcMot" data-k="${aid}|${pid}">＋ 動態（影片或 GIF・選填）</button>`}</span>`; };
 const upCell=(key,lab,ratio,extra="")=>`<label class="ap-cell ${PCI[key]?"has":""}" style="aspect-ratio:${ratio}">${PCI[key]?`<img src="${PCI[key]}" alt="">`:`<span>＋</span>`}<input type="file" accept="image/*" class="ap-in" data-pk="${key}" hidden>${lab?`<small>${esc(lab)}</small>`:""}${PCI[key]?`<button type="button" class="ap-x" data-a="apDel" data-v="${key}" aria-label="刪除">${XI}</button>`:""}${extra}</label>`;
 function aeItemHtml(a,it,ex){ const ms=groupArtists(a.gid);
   return `<div class="ae-it"><div class="ae-ith">${ex?`<b>${esc(EXR[it.rule].n)}</b><small>${esc(EXR[it.rule].d)}</small>`:`<div class="chips sm">${INC.map(x=>`<button class="chip ${it.k===x.k?"on":""}" data-a="aeIK" data-i="${it.id}" data-v="${x.k}">${x.n}</button>`).join("")}</div>`}<button class="ae-del" data-a="aeIDel" data-v="${it.id}" aria-label="刪除這一項">${XI}</button></div>
@@ -758,7 +758,8 @@ function mcGrantRun(){ try{ mcHeal(); }catch(e){} try{ const s=session(); if(!s|
 /* 12/15 動態卡：按住 0.35 秒卡面開始動，放開就停 */
 const motRe=()=>{ const sc=layer.querySelector(".tiei-body,.ae-body"), y=sc?sc.scrollTop:0; if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); const b=layer.querySelector(".tiei-body,.ae-body"); if(b) b.scrollTop=y; };
 function motArm(aid,pid){ const m=motOf(aid,pid), host=layer.querySelector(".s3"), f=layer.querySelector(".s3-f"); ui.motLp=0; if(!m||!m.m||!host||!f) return;
-  f.insertAdjacentHTML("beforeend",`<video class="s3-mot" playsinline muted loop preload="auto"></video>`); const v=f.querySelector(".s3-mot"); mediaSrc(m.m).then(u=>{ if(u&&v.isConnected) v.src=u; }).catch(()=>{});
+  f.insertAdjacentHTML("beforeend",m.gif?`<img class="s3-mot" alt="">`:`<video class="s3-mot" playsinline muted loop preload="auto"></video>`); const v=f.querySelector(".s3-mot"); let src=""; mediaSrc(m.m).then(u=>{ if(u&&v.isConnected){ src=u; if(!m.gif) v.src=u; } }).catch(()=>{});
+  if(m.gif){ v.play=()=>{ if(src){ v.src=""; v.src=src; } return Promise.resolve(); }; v.pause=()=>{}; }   /* GIF：每次按住都從頭播 */
   let tm=0, x0=0, y0=0, on=false; const stop=()=>{ clearTimeout(tm); if(on){ on=false; v.classList.remove("on"); try{ v.pause(); }catch(e){} } };
   host.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; clearTimeout(tm); tm=setTimeout(()=>{ on=true; ui.motLp=1; try{ v.currentTime=0; }catch(_){} v.play().catch(()=>{}); v.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){} },350); });
   host.addEventListener("pointermove",e=>{ if(!on&&Math.hypot(e.clientX-x0,e.clientY-y0)>10) clearTimeout(tm); });
