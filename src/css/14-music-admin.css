@@ -930,3 +930,6 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .sv2-rows .sv2-r.n6 .sv2-t{width:calc((100vw - 60px) / 6);max-width:80px}
 .sv2-rows .sv2-r.n5 .sv2-p,.sv2-rows .sv2-r.n6 .sv2-p{width:40px;height:40px}
 .sv5-pyr .sv2-r.n5 .sv2-t,.sv5-pyr .sv2-r.n6 .sv2-t{max-width:calc((100vw - 90px) / 5)}
+/* 12/15 名次卡卡卡的：背後整片毛玻璃＋卡片一直浮動＋照片慢慢放大，iPhone 每一格都要重算模糊 → 背景改成不模糊的深色；會動的東西交給顯示卡 */
+.svx-fc{background:rgba(20,8,18,.84);-webkit-backdrop-filter:none;backdrop-filter:none}
+.svx-fc .fc-in,.svx-fc .fc-ph img,.fc-gl{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
