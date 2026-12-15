@@ -59,3 +59,21 @@
 .cf2-fci.bk i{font-style:normal;font-size:9.5px;letter-spacing:.14em;line-height:1.3;text-align:center;color:rgba(255,226,186,.75);font-weight:700}
 .cf2-fci.own{position:relative}.cf2-fci.own em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:9.5px;text-align:center;background:rgba(0,0,0,.55);padding:1px 0}
 .cf2-pz>*{-ms-flex-negative:0;flex-shrink:0}
+/* 12/15 來店特典：洗牌、自己翻一張 */
+.cf2-fb{position:fixed;inset:0;z-index:2147481500;display:flex;align-items:center;justify-content:center}
+.cf2-fb-dim{position:absolute;inset:0;background:rgba(14,8,4,.92)}
+.cf2-fb-p{position:relative;width:min(92vw,420px);text-align:center;color:#F6EAD8}
+.cf2-fb-p>small{display:block;font-family:var(--ck,serif);font-style:italic;letter-spacing:.3em;font-size:11px;opacity:.75}
+.cf2-fb-p>b{display:block;font-size:18px;letter-spacing:.12em;margin:4px 0 2px}
+.cf2-fb-t{font-size:13px;opacity:.85;min-height:20px;margin:0 0 18px}.cf2-fb-t b{color:#FAC775}
+.cf2-fb-st{position:relative;height:min(52vw,230px);margin:10px 0 74px}
+.cf2-fb-c{position:absolute;left:50%;top:0;width:min(28vw,124px);aspect-ratio:5.5/8.5;margin-left:calc(min(28vw,124px) / -2);padding:0;border:0;background:none;-webkit-transition:transform .42s cubic-bezier(.3,1.25,.5,1),opacity .3s;transition:transform .42s cubic-bezier(.3,1.25,.5,1),opacity .3s;-webkit-perspective:800px;perspective:800px}
+.cf2-fb-c .in{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-transition:transform .6s;transition:transform .6s}
+.cf2-fb-c.flip .in{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.cf2-fb-c .bk,.cf2-fb-c .fr{position:absolute;inset:0;border-radius:8px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.cf2-fb-c .bk{background:radial-gradient(circle at 30% 20%,rgba(255,226,186,.18),transparent 45%),linear-gradient(145deg,#3A2A4A,#5B3E66 55%,#2E2236);border:1.5px solid rgba(255,226,186,.45);display:flex;align-items:center;justify-content:center}
+.cf2-fb-c .bk em{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.2em;line-height:1.4;color:rgba(255,226,186,.85)}
+.cf2-fb-c .fr{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);background:#222}.cf2-fb-c .fr img{width:100%;height:100%;object-fit:cover;display:block}
+.cf2-fb-c.off{opacity:0}
+.cf2-fb-c:not(:disabled):active{-webkit-filter:brightness(1.15);filter:brightness(1.15)}
+.cf2-fb-x{min-height:44px;padding:0 22px;border-radius:99px;border:1px solid rgba(255,226,186,.4);background:rgba(255,255,255,.08);color:#F6EAD8;font-size:14px}

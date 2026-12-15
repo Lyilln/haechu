@@ -24,7 +24,24 @@ function cfTopPoster(c){ const P=(c.posters||[]).slice(); if(!P.length) return n
 function fcAlb(cid){ const c=cfAll()[cid]; if(!c||!c.mid||!MEMBERS[c.mid]) return null; const m=MEMBERS[c.mid];
   return {id:"fc_"+cid,gid:m.group,title:`${m.name} 生日咖啡廳 ${c.y}`,ord:"應援小卡・FAN MADE",sys:1,fm:1,ts:0,vers:[],ex:[{id:"fc",rule:"fc",name:"應援小卡",w:5.5,h:8.5,pool:(c.fc||[]).map(x=>({id:x.id,mid:c.mid}))}]}; }
 function cfFreebie(c){ try{ if(!CF2()||c.demo) return; const em=cfMe(), F=(c.fc||[]).filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]); if(!em||!F.length) return; c.fcGot=c.fcGot||{}; if(c.fcGot[em]) return;
-  const x=F[Math.random()*F.length|0]; c.fcGot[em]=x.id; cfPut(c); giveItem([`it|fc_${c.id}|fc|${x.id}`]); setTimeout(()=>toast(`來店特典：拿到一張「${x.name||"粉絲"}」做的應援小卡，收進卡冊了`),400); }catch(e){} }
+  if(document.getElementById("cfFb")||(ui.cfFbSkip||{})[c.mid]) return; setTimeout(()=>cfFbGame(c.mid,F.length),500); }catch(e){} }
+/* 12/15 她：來店特典要「洗牌、自己翻一張」——卡背在畫面上洗一洗，攤開後點一張翻開，翻到哪張就拿哪張 */
+function cfFbGame(mid,nF){ if(document.getElementById("cfFb")) return; const n=Math.min(5,Math.max(3,nF)), w=document.createElement("div"); w.id="cfFb"; w.className="cf2-fb";
+  w.innerHTML=`<i class="cf2-fb-dim"></i><div class="cf2-fb-p"><small>BIRTHDAY CAFÉ</small><b>來店特典・應援小卡</b><p class="cf2-fb-t">洗牌中…</p>
+    <div class="cf2-fb-st">${Array.from({length:n},(_,i)=>`<button class="cf2-fb-c" data-i="${i}" disabled aria-label="第 ${i+1} 張"><span class="in"><i class="bk"><em>FAN<br>MADE</em></i><i class="fr"></i></span></button>`).join("")}</div>
+    <button class="cf2-fb-x" data-x="1">先不要，等一下再來拿</button></div>`;
+  document.body.appendChild(w); const C=[...w.querySelectorAll(".cf2-fb-c")], t=w.querySelector(".cf2-fb-t"), st=w.querySelector(".cf2-fb-st");
+  const spread=()=>{ const W=st.clientWidth, cw=C[0].offsetWidth, gap=Math.min(cw*.82,(W-cw)/(n-1||1)); C.forEach((el,i)=>{ const k=i-(n-1)/2; el.style.transform=`translateX(${(k*gap).toFixed(1)}px) translateY(${(Math.abs(k)*6).toFixed(1)}px) rotate(${(k*5).toFixed(1)}deg)`; el.style.zIndex=10+i; }); };
+  const stack=()=>C.forEach((el,i)=>{ el.style.transform=`translate(${((Math.random()-.5)*8).toFixed(1)}px,${(-i*1.5).toFixed(1)}px) rotate(${((Math.random()-.5)*6).toFixed(1)}deg)`; });
+  /* 洗牌：先疊成一疊，再一張一張從下面抽出來往上插，最後攤開 */
+  let k=0; stack(); setTimeout(function sh(){ if(!w.isConnected) return; if(k<7){ const el=C[k%n]; el.style.transform=`translate(${(k%2?1:-1)*70}px,-30px) rotate(${(k%2?1:-1)*14}deg)`; el.style.zIndex=50+k; setTimeout(()=>{ el.style.transform=`translate(0,${(-k*1.2).toFixed(1)}px) rotate(${((Math.random()-.5)*5).toFixed(1)}deg)`; },170); k++; setTimeout(sh,300); return; }
+      spread(); t.textContent="選一張翻開"; C.forEach(el=>el.disabled=false); },500);
+  w.addEventListener("click",async e=>{ if(e.target.closest("[data-x]")){ (ui.cfFbSkip=ui.cfFbSkip||{})[mid]=1; w.remove(); return; } const b=e.target.closest(".cf2-fb-c"); if(!b||b.disabled) return; C.forEach(el=>el.disabled=true);
+    const c=cfCur(mid), em=cfMe(); if(!c||!em){ w.remove(); return; } c.fcGot=c.fcGot||{}; if(c.fcGot[em]){ toast("你已經拿過這間的特典了"); w.remove(); return; }
+    const F=(c.fc||[]).filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]); if(!F.length){ w.remove(); return; } const x=F[Math.random()*F.length|0]; c.fcGot[em]=x.id; cfPut(c); giveItem([`it|fc_${c.id}|fc|${x.id}`]);
+    b.querySelector(".fr").innerHTML=`<img src="${PCI[`ph|fc_${c.id}|${x.id}|f`]}" alt="">`; C.forEach(el=>{ if(el!==b) el.classList.add("off"); });
+    b.style.zIndex=99; b.style.transform="translate(0,26px) scale(1.32)"; setTimeout(()=>b.classList.add("flip"),380);
+    setTimeout(()=>{ t.innerHTML=`拿到 <b>${esc(x.name||"粉絲")}</b> 做的應援小卡・收進卡冊了`; const xb=w.querySelector(".cf2-fb-x"); xb.textContent="好"; },1100); }); }
 /* 生日當天的效果（HUSSEY 可以按「預覽生日當天」先看） */
 const cfPv=()=>{ try{ return isHussey()?localStorage.getItem("hc_cfbd_pv")||"":""; }catch(e){ return ""; } };
 function cfBdNow(){ if(!CF2()) return []; const pv=cfPv(), L=[];
@@ -68,7 +85,7 @@ function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[],
   const over=`<div class="cf2-pz">
     <div class="cf2-bd">${c.pz?`<button data-a="cfPh" data-v="${c.pz.img}">${cfImg(c.pz.img)}</button><small>拍照背景・${esc(c.pz.name||"")}</small>`:fan&&dk?`<label class="cf2-emp">＋ 放拍照區背景（只能放一張，先放先贏）<input type="file" accept="image/*" id="cfPz" data-v="${mid}"></label>`:`<p class="cfx-empty">拍照區還空空的</p>`}</div>
     <div class="cf2-st">${S2.map(x=>`<button class="cf2-sd" data-a="cfPh" data-v="${x.img}">${cfImg(x.img)}<small>${esc(x.name||"")}</small></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
-    <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>營業期間來店打卡，隨機拿一張；卡面要拿到才看得到（收進卡冊「應援小卡」）</small>
+    <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>營業期間來店打卡：洗牌後自己翻一張，翻到哪張拿哪張（收進卡冊「應援小卡」）</small>
       <div class="cf2-fcl">${F.map(x=>{ const u=x.by&&x.by===cfMe()?PCI[`ph|fc_${c.id}|${x.id}|f`]:""; return `<span class="cf2-fci${u?" own":" bk"}">${u?`<img src="${u}" alt=""><em>你做的</em>`:`<i>FAN<br>MADE</i>`}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
   /* 12/15 她：這麼早就公布卡面？→ 別人做的只看得到卡背（拿到才知道是哪張），自己做的自己看得到 */
   return {scene,over,card:cfGoalHtml(c)}; }
