@@ -491,7 +491,7 @@ function cfWindow(mid){ const b=getBdays()[mid]||(MEMBERS[mid]||{}).bday;
   if(!b) return null; return cfWindowReal(mid,b); }
 function cfWindowReal(mid,b){ const [mm,dd]=String(b).split("-").map(Number); if(!mm||!dd) return null;
   const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  for(const y of [now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1]){ const t=new Date(y,mm-1,dd), diff=Math.round((t-t0)/864e5); if(Math.abs(diff)<=CF_DAYS) return {y,day:t,diff,open:true}; }
+  for(const y of [now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1]){ const t=new Date(y,mm-1,dd), diff=Math.round((t-t0)/864e5); if(Math.abs(diff)<=CF_DAYS) return {y,day:t,diff,open:true}; if(diff>CF_DAYS&&diff<=CF_DAYS+7&&typeof CF2==="function"&&CF2()) return {y,day:t,diff,open:false,prep:true}; }   /* 12/15 生日前 7 天籌備 */
   const t=new Date(now.getFullYear(),mm-1,dd); if(t<t0) t.setFullYear(now.getFullYear()+1); return {y:t.getFullYear(),day:t,diff:Math.round((t-t0)/864e5),open:false}; }
 const cfMids=()=>Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group));
 const cfOpenNow=()=>cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&x.w.open);

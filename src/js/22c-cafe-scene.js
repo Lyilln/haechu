@@ -37,23 +37,23 @@ function cfxExt(c,w,enter,idx,total,upN){ const m=MEMBERS[c.mid], name=m.name, o
   const base=ph==="day"&&k!=="clear"?"rain":ph, wet=k==="rain"||k==="storm", col=cfxCol(c.mid), lab=name+" café";
   const fs=Math.min(9.6,54/Math.max(5,lab.length*.5)).toFixed(2), d=new Date(), hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   const ic=wx?CFX_WXI[k]:ph==="night"?"☾":ph==="day"?"☀︎":"☁︎", clk=`${ic} ${hm}${wx?` · ${wx.c?esc(wx.c)+" ":""}${wx.t}°`:""}`;
-  const sub=open?`${w.diff===0?"今天生日":w.diff>0?`生日倒數 ${w.diff} 天`:`生日過後第 ${-w.diff} 天`}・營業到 ${ymd(+w.day+CF_DAYS*864e5).slice(5)}・${fmt(Object.keys(c.visits).length)} 位來過`:`${ymd(+w.day-CF_DAYS*864e5).slice(5)} 開店`;
+  const sub=w.prep?`籌備中・${ymd(+w.day-CF_DAYS*864e5).slice(5)} 開店・大家一起來佈置`:open?`${w.diff===0?"今天生日":w.diff>0?`生日倒數 ${w.diff} 天`:`生日過後第 ${-w.diff} 天`}・營業到 ${ymd(+w.day+CF_DAYS*864e5).slice(5)}・${fmt(Object.keys(c.visits).length)} 位來過`:`${ymd(+w.day-CF_DAYS*864e5).slice(5)} 開店`;
   return `<section class="cfx cfx-ext dk-keep-cf ph-${ph} wx-${k}${wet?" wet":""}" data-mid="${c.mid}" style="--aw:${col}">
     <div class="cfx-stage" data-door="1"><div class="cfx-bg" style="background-image:url(${CFX_IMG(base)}),url(${CFX_TINY[base]||""})"><i class="cfx-aw" style="-webkit-mask-image:url(${CFX_AW(base)});mask-image:url(${CFX_AW(base)})"></i><i class="cfx-aw m" style="-webkit-mask-image:url(${CFX_AW(base)});mask-image:url(${CFX_AW(base)})"></i></div>
       <i class="cfx-dim"></i><i class="cfx-lamp l"></i><i class="cfx-lamp r"></i><i class="cfx-wing"></i>
-      <b class="cfx-sign" style="font-size:calc(var(--u) * ${fs})">${esc(lab)}</b><i class="cfx-shine"></i></div>
+      <b class="cfx-sign" style="font-size:calc(var(--u) * ${fs})">${esc(lab)}</b>${CF2()&&c.banner?`<div class="cf2-ban">${cfImg(c.banner.img)}</div>`:""}<i class="cfx-shine"></i></div>
     <canvas class="cfx-fx"></canvas><i class="cfx-fog"></i><i class="cfx-bolt"></i><i class="cfx-flash"></i>
     <button class="cfx-back" data-a="back" aria-label="返回">${I.back}</button>
     <div class="cfx-top"><span><small>BIRTHDAY CAFÉ</small><b>${total>1?`${total} 家正在營業`:open?"營業中":"準備中"}</b></span><span class="cfx-tr"><em class="cfx-clk">${clk}</em>${upN?`<button class="cfx-up" data-a="cfUpList">即將開店 ${upN} ›</button>`:""}</span></div>
     ${total>1?`<div class="cfx-dots">${Array.from({length:total},(_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>`:""}
-    <div class="cfx-card"><div><b>${esc(lab)}</b><small>${sub}</small></div>${enter&&open?`<button class="cfx-go" data-a="cfIn" data-v="${c.mid}">推門進去</button>`:`<span class="cfx-go off">${open?"營業中":"還沒開店"}</span>`}</div></section>`; }
+    <div class="cfx-card"><div><b>${esc(lab)}</b><small>${sub}</small></div>${enter&&(open||(w.prep&&cfFan()))?`<button class="cfx-go" data-a="cfIn" data-v="${c.mid}">${open?"推門進去":"進去佈置"}</button>`:`<span class="cfx-go off">${open?"營業中":w.prep?"籌備中":"還沒開店"}</span>`}</div>${CF2()&&cfFan()&&(open||w.prep)&&!c.banner?`<label class="cf2-banup">＋ 掛門口條幅（只能一張）<input type="file" accept="image/*" id="cfBanner" data-v="${c.mid}"></label>`:""}</section>`; }
 
 /* ---- 店內 ---- */
 /* 吊燈：從照片裡切出來（原本的燈已經從背景圖拿掉），掛在天花板上會晃；by＝燈泡在圖裡的高度（%） */
 const CFX_LP={wall:[[1.49,7.66,28.53,92.0],[22.77,7.66,22.13,89.7],[65.21,7.66,16.45,86.2],[91.06,7.66,26.67,91.5]],bar:[[2.77,14.47,19.98,86.2],[43.62,14.47,18.42,85.1],[82.55,14.47,19.92,86.2]]};
 const cfxLamps=k=>`<div class="cfx-lps${k==="bar"?" cfx-pan":""}">${CFX_LP[k].map(([x,w,h,by],i)=>`<i class="cfx-lp" style="left:${x}%;width:${w}%;height:${h}%;background-image:url(co/cafe/${k}_l${i}.webp)"><i class="g" style="top:${by}%"></i></i>`).join("")}</div>`;
 const CFX_PSL=[[15.8,29.9,27.4,1.27,-3],[50.2,27.1,31.1,.79,2.5],[52.7,45.6,27.4,1.14,-2],[18.7,53.5,25.7,.77,3]];
-function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w.open, z=ui.cfZone||"wall", em=cfMe(), tot=Object.values(c.pts).reduce((s,n)=>s+n,0);
+function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w.open, dk=on||!!w.prep, z=ui.cfZone==="pz"&&!CF2()?"wall":(ui.cfZone||"wall"), em=cfMe(), tot=Object.values(c.pts).reduce((s,n)=>s+n,0);
   const dts=`${ymd(+w.day-CF_DAYS*864e5).slice(5).replace("-",".")} – ${ymd(+w.day+CF_DAYS*864e5).slice(5).replace("-",".")}`;
   const pick=`<span class="cfx-stamp">${esc(m.name)}'S<br>PICK</span>`;
   const star=k=>mine&&on?`<button class="cfx-star ${cfFav(c,k)?"on":""}" data-a="cfFav" data-v="${mid}" data-k="${k}" aria-label="藝人最愛">★</button>`:"";
@@ -61,31 +61,32 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
   if(z==="wall"){ const P=c.posters.slice(-4).reverse();
     scene=`<div class="cfx-bg" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>${cfxLamps("wall")}
       ${A.sig?`<span class="cfx-sig">${cfImg(A.sig)}</span>`:""}${A.selfie?`<button class="cfx-pol" data-a="cfPh" data-v="${A.selfie}">${cfImg(A.selfie)}<i>${esc(m.name)}</i></button>`:""}
-      ${P.map((p,i)=>{ const [x,y,wd,ar,r]=CFX_PSL[i]; return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}
+      ${P.map((p,i)=>{ const [x,y,wd,ar,r]=CFX_PSL[i]; return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${CF2()?`<button class="cf2-lk ${((c.likes||{})[p.id]||[]).includes(em)?"on":""}" data-a="cfLike" data-v="${mid}" data-k="${p.id}">♥ ${cfLikes(c,p.id)}</button>`:""}${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}
       ${c.posters.length?"":`<p class="cfx-empty">牆上還空空的，貼第一張海報吧</p>`}
       ${A.voice?`<button class="cfx-radio vp-w" data-a="cfVoice" data-v="${A.voice}" data-vid="${A.voice}"><span class="t-wave">${[46,78,100,62,88].map(h=>`<i style="height:${h}%"></i>`).join("")}</span>聽 ${esc(m.name)} 的語音</button>`:""}`;
     over=c.posters.length>4?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
     if(mine) fab=`<div class="cfx-arts"><button data-a="cfSign" data-v="${mid}">${si("pen","ib")} ${A.sig?"重簽":"簽名"}</button><label>${si("mic","ib")} ${A.voice?"換語音":"語音"}<input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label><label>${si("cam","ib")} ${A.selfie?"換自拍":"自拍"}<input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>`;
-    else fab=fan&&on?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
-    card=`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>${mine&&!on?"開店期間才能到店":`大家一起送給 ${esc(m.name)} 的`}</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
+    else fab=fan&&dk?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
+    card=CF2()?`${cfGoalHtml(c)}${fan&&dk?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`:`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>${mine&&!on?"開店期間才能到店":`大家一起送給 ${esc(m.name)} 的`}</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
   else if(z==="bar"){ const M=c.menu.slice().reverse(), C=c.cups.slice().reverse();
     scene=`<div class="cfx-bg cfx-pan" style="background-image:url(${CFX_IMG("bar")}),url(${CFX_TINY["bar"]||""})"></div>${cfxLamps("bar")}
       <button class="cfx-menu cfx-pan" data-a="cfBoard"><small>TODAY'S MENU</small>${M.slice(0,4).map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i></p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}${M.length>4?`<em>還有 ${M.length-4} 杯 · 點黑板看全部 ›</em>`:M.length?"":`<em>點黑板加第一杯 ›</em>`}</button>
       <div class="cfx-cups">${C.map((x,i)=>`<div class="cfx-cup" data-i="${i}" style="left:${16.6+i*17.4}%"><i class="sh"></i><button class="cv" data-a="cfPh" data-v="${x.img}"><i class="lid"></i><i class="bd"></i><span class="sl">${cfImg(x.img)}</span></button>${cfFav(c,"c:"+x.id)?`<span class="cfx-cpk">★</span>`:""}${star("c:"+x.id)}<small>${esc(x.name||"")}</small></div>`).join("")}</div>
       ${C.length>4?`<span class="cfx-cnt">‹ 左右滑吧台 · 共 ${C.length} 杯 ›</span>`:C.length?"":`<p class="cfx-empty b">吧台上還沒有杯子</p>`}`;
-    card=fan&&on?`<div><b>＋ 做一款杯套</b><small>做好會放上吧台</small></div><label class="cfx-go">做杯套<input type="file" accept="image/*" id="cfCup" data-v="${mid}"></label>`:`<div><b>吧台</b><small>${C.length} 款杯套・${M.length} 杯特調${mine&&on?"・按 ★ 選你最愛的":""}</small></div>`; }
+    card=fan&&dk?`<div><b>＋ 做一款杯套</b><small>做好會放上吧台</small></div><label class="cfx-go">做杯套<input type="file" accept="image/*" id="cfCup" data-v="${mid}"></label>`:`<div><b>吧台</b><small>${C.length} 款杯套・${M.length} 杯特調${mine&&on?"・按 ★ 選你最愛的":""}</small></div>`; }
+  else if(z==="pz"){ const P2=cfPzHtml(c,w,fan); scene=P2.scene; over=P2.over; card=P2.card; }
   else { const N=c.cards.slice().reverse();
     scene=`<div class="cfx-bg blur" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>`; over=`<div class="cfx-notes">${N.map(x=>`<div class="cfx-note" style="--r:${(strHash(x.id)%5)-2}deg"><p>${fan&&x.by===em?esc(x.text):trT("cf:"+x.id,x.text,"","span")}</p><small>— ${esc(x.name||"")}</small>${cfFav(c,"n:"+x.id)?`<span class="cfx-npk">♥ ${esc(m.name)}</span>`:""}${star("n:"+x.id)}
         ${x.reply?`<div class="cfx-rep"><b>${esc(m.name)}</b> ${fan?trT("cfr:"+x.id,x.reply,"","span"):esc(x.reply)}</div>`:mine&&on?`<button class="cfx-rb" data-a="cfReply" data-v="${mid}" data-k="${x.id}">回覆</button>`:""}</div>`).join("")||`<p class="cfx-empty n">還沒有留言卡</p>`}</div>`;
     card=fan&&on?`<div><b>寫一張生日卡片</b><small>${N.length} 張・${esc(m.name)} 可能會回你</small></div><button class="cfx-go" data-a="cfCard" data-v="${mid}">寫卡片</button>`:`<div><b>留言卡</b><small>${N.length} 張${mine&&on?"・按「回覆」回粉絲":""}</small></div>`; }
   return `<section class="cfx cfx-inr dk-keep-cf z-${z}${z==="bar"&&ui.cfBd===mid?" bdon":""}" data-mid="${mid}" data-z="${z}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cfxChalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.4 -0.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg><div class="cfx-stage">${scene}</div>${over}<canvas class="cfx-fx"></canvas>
     <button class="cfx-back" data-a="cfOut" data-v="${mid}" aria-label="回到門口">${I.back}</button>
-    <div class="cfx-ihd"><small>INSIDE · ${dts}</small><b>${esc(m.name)} café</b>${A.at?`<em>✨ ${esc(m.name)} 來過了</em>`:""}</div>
-    <nav class="cfx-seg">${[["wall","海報牆"],["bar","吧台"],["seat","留言卡"]].map(([k,l])=>`<button class="${k===z?"on":""}" data-a="cfTab" data-v="${k}">${l}</button>`).join("")}</nav>
+    <div class="cfx-ihd"><small>INSIDE · ${dts}</small><b>${esc(m.name)} café</b>${A.at?`<em>✨ ${esc(m.name)} 來過了</em>`:""}${CF2()?`<button class="cf2-pv" data-a="cfBdPv" data-v="${mid}">${cfPv()===mid?"關掉生日預覽":"預覽生日當天"}</button>`:""}</div>
+    <nav class="cfx-seg">${[["wall","海報牆"],["bar","吧台"],...(CF2()?[["pz","拍照區"]]:[]),["seat","留言卡"]].map(([k,l])=>`<button class="${k===z?"on":""}" data-a="cfTab" data-v="${k}">${l}</button>`).join("")}</nav>
     ${fab}<div class="cfx-card">${card}</div>
-    ${z==="bar"?`<div class="cfx-board" data-a="cfBoardX"><div class="bd"><small>TODAY'S MENU · ${c.menu.length} 杯</small><div class="bl">${c.menu.slice().reverse().map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i>${cfFav(c,"m:"+x.id)?"<b>★</b>":""}${star("m:"+x.id)}</p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}</div>${fan&&on?`<button class="add" data-a="cfMenu" data-v="${mid}">＋ 加一杯生日特調</button>`:""}</div></div>`:""}</section>`; }
+    ${z==="bar"?`<div class="cfx-board" data-a="cfBoardX"><div class="bd"><small>TODAY'S MENU · ${c.menu.length} 杯</small><div class="bl">${c.menu.slice().reverse().map(x=>`<p><span>${esc(x.name)}</span><i>by ${esc(x.by_n||"")}</i>${cfFav(c,"m:"+x.id)?"<b>★</b>":""}${star("m:"+x.id)}</p>`).join("")||`<p class="e">— 還沒有特調 —</p>`}</div>${fan&&dk?`<button class="add" data-a="cfMenu" data-v="${mid}">＋ 加一杯生日特調</button>`:""}</div></div>`:""}</section>`; }
 
-function viewCafe(mid,emb){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,0); if(L.length||mid) setTimeout(cfxWxFetch,600); const full=emb?"cf-emb":"cf-full";
+function viewCafe(mid,emb){ const L=CF2()?cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&(x.w.open||(x.w.prep&&cfFan()))):cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,0); if(L.length||mid) setTimeout(cfxWxFetch,600); const full=emb?"cf-emb":"cf-full";
   if(!mid){ const up=cfMids().map(m=>({m,w:cfWindow(m)})).filter(x=>x.w&&!x.w.open).sort((a,b)=>a.w.diff-b.w.diff).slice(0,6); ui.cfUpL=up;
     if(L.length) return `<main class="page cf-list"><div class="${full}"><div class="cfx-rail" id="cfxRail">${L.map(({m,w},i)=>cfxExt(cfGet(m,w.y),w,1,i,L.length,up.length)).join("")}</div></div></main>`;
     return `${emb?"":focHead("生日咖啡廳")}<main class="page cf-list"><div class="ux-empty"><span>☕</span><b>現在沒有營業中的生日咖啡廳</b></div>
@@ -94,7 +95,8 @@ function viewCafe(mid,emb){ const L=cfOpenNow(); cfxFonts(); setTimeout(cfxBoot,
     return `${focHead("生日咖啡廳")}<main class="page"><div class="ux-empty"><span>☕</span><b>${own?"還沒設定你的生日":"這位藝人還沒設定生日"}</b><small>${own?"填好後，生日前後咖啡廳會自動開店，粉絲可以去應援":"藝人可以在這裡自己填，或請管理員到「藝人與團」設定"}</small></div>${own?`<section class="card cf-bd"><span class="fld-lab">生日（月-日）</span><label class="field"><input id="cfBdIn" maxlength="5" inputmode="numeric" placeholder="例：3-31" aria-label="生日，月-日"></label><button class="btn btn-main btn-block" data-a="cfBdSave" data-v="${mid}">儲存生日</button></section>`:""}</main>`; }
   const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid;
   if(fan&&w.open&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
-  if(!(ui.cfIn===mid)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;
+  if(fan&&w.open) cfFreebie(c);
+  if(!(ui.cfIn===mid)||(w.prep&&!fan)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;
   return `<main class="page cf cf-inside"><div class="${full}">${cfxIn(c,w,mine,fan)}</div></main>`; }
 const cfxUpRows=up=>up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span class="cf-upt"><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("");
 

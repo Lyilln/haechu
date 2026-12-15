@@ -1,0 +1,70 @@
+/* =========================================================
+   12/15 生日咖啡廳 2.0：粉絲一起佈置＋生日應援廣告（她 12/15 定；先只開給 HUSSEY 帳號試，沒問題再開給大家）
+   ・生日前 7 天「籌備」：可以佈置、集資，還沒營業（藝人不能偷看）→ 生日前後 3 天營業：打卡、拿特典
+   ・門口大條幅、拍照區背景：只能放一個，先放先贏；晚一步的自動貼到海報牆
+   ・海報牆、杯套、立牌、菜單：可以放很多（免費）
+   ・特典：來店打卡隨機拿一張粉絲自製小卡（卡冊「應援小卡」、FAN MADE）；捐積分送 TIE 7 天體驗券（原本就有）
+   ・生日應援廣告：目標＝近 60 天在這團花過積分的人數 × 500（最少 500、最多 5,000）
+     生日當天：40% 地圖看板全換壽星／70% 開場拍立得＋LOVE 生日橫幅／100% 整個 App 換壽星代表色
+   ・照片：海報牆最多人按讚的那張，沒有就用公式照
+   ========================================================= */
+const CF2=()=>{ try{ return isHussey(); }catch(e){ return false; } };
+const CF_PREP=7;
+function cfPayers(gid){ const t=Date.now()-60*864e5, P=new Set(); (S.get(K.sales,[])||[]).forEach(s=>{ if(s&&s.gid===gid&&s.ts>t&&s.pts>0&&s.buyer&&s.buyer!=="me") P.add(s.buyer); }); return P.size; }
+function cfGoal(c){ if(c.goal) return c.goal; const g=Math.max(500,Math.min(5000,cfPayers((MEMBERS[c.mid]||{}).group)*500)); if(!c.demo){ c.goal=g; try{ cfPut(c); }catch(e){} } return g; }   /* 開始籌備時算一次就固定 */
+const cfTot=c=>Object.values(c.pts||{}).reduce((s,n)=>s+(+n||0),0);
+const cfRatio=c=>cfTot(c)/cfGoal(c);
+function cfGoalHtml(c){ const g=cfGoal(c), t=cfTot(c), r=Math.min(1,t/g);
+  return `<div class="cf2-goal"><b>生日應援廣告 ${fmt(t)} / ${fmt(g)}</b><div class="cf2-bar"><i style="width:${(r*100).toFixed(1)}%"></i><em style="left:40%"></em><em style="left:70%"></em></div>
+    <small>${r>=1?"全部達成！生日當天整個 App 都是壽星":r>=.7?"已達 70%：生日當天開場畫面＋LOVE 橫幅":r>=.4?"已達 40%：生日當天地圖看板都是壽星":"達 40% 地圖看板換成壽星・70% 開場畫面・100% 整個 App 換色"}</small></div>`; }
+/* 海報按讚：最多讚的那張當生日照片 */
+const cfLikes=(c,id)=>((c.likes||{})[id]||[]).length;
+function cfTopPoster(c){ const P=(c.posters||[]).slice(); if(!P.length) return null; P.sort((a,b)=>cfLikes(c,b.id)-cfLikes(c,a.id)||b.ts-a.ts); return P[0]; }
+/* 應援小卡（粉絲自製特典）：虛擬專輯 fc_<咖啡廳 id> */
+function fcAlb(cid){ const c=cfAll()[cid]; if(!c||!c.mid||!MEMBERS[c.mid]) return null; const m=MEMBERS[c.mid];
+  return {id:"fc_"+cid,gid:m.group,title:`${m.name} 生日咖啡廳 ${c.y}`,ord:"應援小卡・FAN MADE",sys:1,fm:1,ts:0,vers:[],ex:[{id:"fc",rule:"fc",name:"應援小卡",w:5.5,h:8.5,pool:(c.fc||[]).map(x=>({id:x.id,mid:c.mid}))}]}; }
+function cfFreebie(c){ try{ if(!CF2()||c.demo) return; const em=cfMe(), F=(c.fc||[]).filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]); if(!em||!F.length) return; c.fcGot=c.fcGot||{}; if(c.fcGot[em]) return;
+  const x=F[Math.random()*F.length|0]; c.fcGot[em]=x.id; cfPut(c); giveItem([`it|fc_${c.id}|fc|${x.id}`]); setTimeout(()=>toast(`來店特典：拿到一張「${x.name||"粉絲"}」做的應援小卡，收進卡冊了`),400); }catch(e){} }
+/* 生日當天的效果（HUSSEY 可以按「預覽生日當天」先看） */
+const cfPv=()=>{ try{ return localStorage.getItem("hc_cfbd_pv")||""; }catch(e){ return ""; } };
+function cfBdNow(){ if(!CF2()) return []; const pv=cfPv(), L=[];
+  cfMids().forEach(m=>{ const w=cfWindow(m); if(m===pv){ const c=w?cfGet(m,w.y):{mid:m,posters:[],pts:{},art:{}}; L.push({m,c,r:1,pv:1}); return; } if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y), r=cfRatio(c); if(r>=.4) L.push({m,c,r}); });
+  return L; }
+function cfBdPic(b){ const p=cfTopPoster(b.c); if(p) return {mm:p.img}; const u=(S.get(K.mPhoto,{})||{})[b.m]; return u?{url:u}:{}; }
+const cfBdName=m=>String(artName(m,"feed")||MEMBERS[m].name||"").toUpperCase();
+const cfDate=()=>{ const d=new Date(); return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`; };
+function cfBdAds(){ return cfBdNow().map(b=>{ const p=cfBdPic(b); return {img:p.url||"",mm:p.mm||"",t:`HAPPY ${cfBdName(b.m)} DAY`,s:cfDate()}; }); }
+function cfBdBanner(){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return ""; const b=B[0], col=cfxCol(b.m), p=cfBdPic(b);
+  return `<div class="cf2-lb" style="--bc:${col}">${p.mm?`<img data-mid="${p.mm}" alt="">`:p.url?`<img src="${esc(p.url)}" alt="">`:""}<span><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}・粉絲們送的生日應援廣告</small></span></div>`; }catch(e){ return ""; } }
+function cfBdSplash(force){ try{ const B=cfBdNow().filter(b=>b.r>=.7); if(!B.length) return; const b=B[0], k="hc_bdsp|"+b.m+"|"+cfDate();
+  if(!force){ try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,"1"); }catch(e){} }
+  if(!document.getElementById("cfGVfont")){ const l=document.createElement("link"); l.id="cfGVfont"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@900&display=swap"; document.head.appendChild(l); }
+  const col=cfxCol(b.m), p=cfBdPic(b), d=document.createElement("div"); d.id="cfBdSp"; d.className="cf2-sp"; d.style.setProperty("--bc",col);
+  d.innerHTML=`${Array.from({length:26},(_,i)=>`<i class="cf2-cf" style="left:${(i*37)%100}%;animation-delay:${(i%9)*.35}s;animation-duration:${3+(i%5)*.6}s;background:${["#fff","#FAC775","#B5D4F4","#FFD3DF"][i%4]}"></i>`).join("")}
+    <div class="cf2-pol"><i class="cf2-str"></i><div class="cf2-ph">${p.mm?`<img data-mid="${p.mm}" alt="">`:p.url?`<img src="${esc(p.url)}" alt="">`:""}</div><em>with love</em></div>
+    <div class="cf2-tx"><em>Happy</em><b>${esc(cfBdName(b.m))}</b><em>Day</em><small>${cfDate()}</small></div>`;
+  document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){} const off=()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),500); }; d.addEventListener("click",off); setTimeout(off,4200); }catch(e){} }
+setTimeout(()=>cfBdSplash(),1600);
+/* 100%：整個 App 的主色換成壽星代表色（當天） */
+let cfThOn="";
+function cfBdTheme(){ try{ const b=cfBdNow().find(x=>x.r>=1), st=document.documentElement.style; if(b){ const c=cfxCol(b.m); if(cfThOn!==c){ cfThOn=c; st.setProperty("--violet",c); st.setProperty("--violet-ink",c); st.setProperty("--violet-soft",c+"22"); } } else if(cfThOn){ cfThOn=""; ["--violet","--violet-ink","--violet-soft"].forEach(k=>st.removeProperty(k)); } }catch(e){} }
+setInterval(cfBdTheme,4000); setTimeout(cfBdTheme,1800);
+/* ---- 店裡新增的「拍照區」：拍照背景（一個）、立牌（很多）、應援小卡 ---- */
+function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[], F=c.fc||[];
+  const scene=`<div class="cfx-bg blur" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>`;
+  const over=`<div class="cf2-pz">
+    <div class="cf2-bd">${c.pz?`<button data-a="cfPh" data-v="${c.pz.img}">${cfImg(c.pz.img)}</button><small>拍照背景・${esc(c.pz.name||"")}</small>`:fan&&dk?`<label class="cf2-emp">＋ 放拍照區背景（只能放一張，先放先贏）<input type="file" accept="image/*" id="cfPz" data-v="${mid}"></label>`:`<p class="cfx-empty">拍照區還空空的</p>`}</div>
+    <div class="cf2-st">${S2.map(x=>`<button class="cf2-sd" data-a="cfPh" data-v="${x.img}">${cfImg(x.img)}<small>${esc(x.name||"")}</small></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
+    <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>營業期間來店打卡，隨機拿一張（FAN MADE，收進卡冊「應援小卡」）</small>
+      <div class="cf2-fcl">${F.map(x=>{ const u=PCI[`ph|fc_${c.id}|${x.id}|f`]; return `<span class="cf2-fci">${u?`<img src="${u}" alt="">`:""}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
+  return {scene,over,card:cfGoalHtml(c)}; }
+document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfBanner","cfPz","cfStand","cfFc"].includes(id)) return; const f=e.target.files&&e.target.files[0], mid=e.target.dataset.v; e.target.value=""; if(!f||!mid) return;
+  try{ const c=cfCur(mid); if(!c) return; const me={by:cfMe(),name:ME.name,ts:Date.now()};
+    if(id==="cfFc"){ let blob=f; try{ const cr=await cropImg(f,{ratio:5.5/8.5}); if(cr) blob=cr; else return; }catch(_){} const pid="f"+Date.now().toString(36); await PIMG.put(`ph|fc_${c.id}|${pid}|f`,await shrinkImg(blob,1000)); const c2=cfCur(mid); (c2.fc=c2.fc||[]).push({id:pid,...me}); c2.fc=c2.fc.slice(-60); cfPut(c2); render(); toast("應援小卡放好了：來店打卡的人會隨機拿到"); return; }
+    const r=await cfUp(f,"cf2"), c2=cfCur(mid), it={id:"x"+Date.now().toString(36),img:r.id,...me};
+    if(id==="cfStand"){ (c2.stands=c2.stands||[]).push(it); c2.stands=c2.stands.slice(-30); toast("立牌放好了"); }
+    else { const k=id==="cfBanner"?"banner":"pz"; if(c2[k]){ c2.posters.push(it); toast(`${k==="banner"?"門口條幅":"拍照背景"}已經有人放了，你的貼到海報牆上了`); } else { c2[k]=it; toast(k==="banner"?"門口條幅掛好了":"拍照背景放好了"); } }
+    cfPut(c2); render(); }catch(err){ toast("這個檔案讀不出來"); } });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfLike"],[data-a="cfBdPv"]'); if(!t) return; e.stopImmediatePropagation();
+  if(t.dataset.a==="cfLike"){ const c=cfCur(t.dataset.v), em=cfMe(); if(!c||!em) return; c.likes=c.likes||{}; const L=c.likes[t.dataset.k]=c.likes[t.dataset.k]||[], i=L.indexOf(em); if(i>=0) L.splice(i,1); else L.push(em); cfPut(c); const y=window.scrollY; render(); window.scrollTo(0,y); }
+  else { const mid=t.dataset.v, on=cfPv()===mid; try{ if(on) localStorage.removeItem("hc_cfbd_pv"); else localStorage.setItem("hc_cfbd_pv",mid); }catch(_){} cfBdTheme(); render(); if(!on){ cfBdSplash(true); toast("預覽中：地圖看板、開場畫面、LOVE 橫幅、App 主色都換成壽星了（只有你看得到）"); } else toast("預覽關掉了"); } },true);
