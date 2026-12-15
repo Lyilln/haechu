@@ -61,10 +61,10 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
   if(z==="wall"){ const P=CF2()?c.posters.slice().reverse():c.posters.slice(-4).reverse();
     /* 12/15 她選 B：海報牆變成可以左右滑的長牆，全部貼上去、有點交疊（兩排，一欄一欄往右排） */
     const slot=(p,i)=>{ if(!CF2()) return CFX_PSL[i]; const h=strHash(p.id||String(i)), col=i>>1, row=i&1, j=k=>((h>>k)&15)/15-.5;
-      return [13+col*22.5+j(0)*3, (row?49:27.5)+j(4)*4, 24+j(8)*3, [1.22,.8,1.1,.78][h&3], j(12)*7]; };
+      return [12+col*27+j(0)*2, (row?49:27.5)+j(4)*4, 23+j(8)*2, [1.22,.8,1.1,.78][h&3], j(12)*6]; };   /* 12/15 欄距拉開到 27%：旁邊那張只會蓋到一點點白框，不會蓋到愛心 */
     scene=`<div class="cfx-bg" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>${cfxLamps("wall")}
       ${A.sig?`<span class="cfx-sig">${cfImg(A.sig)}</span>`:""}${A.selfie?`<button class="cfx-pol" data-a="cfPh" data-v="${A.selfie}">${cfImg(A.selfie)}<i>${esc(m.name)}</i></button>`:""}
-      ${CF2()?'<div class="cfx-pws">':""}${P.map((p,i)=>{ const [x,y,wd,ar,r]=slot(p,i); return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${CF2()?`<button class="cf2-lk ${((c.likes||{})[p.id]||[]).includes(em)?"on":""}" data-a="cfLike" data-v="${mid}" data-k="${p.id}">♥ ${cfLikes(c,p.id)}</button>`:""}${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}${CF2()?"</div>":""}
+      ${CF2()?'<div class="cfx-pws">':""}${P.map((p,i)=>{ const [x,y,wd,ar,r]=slot(p,i); return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%${CF2()?`;z-index:${200-i}`:""}"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${CF2()?`<button class="cf2-lk ${((c.likes||{})[p.id]||[]).includes(em)?"on":""}" data-a="cfLike" data-v="${mid}" data-k="${p.id}">♥ ${cfLikes(c,p.id)}</button>`:""}${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}${CF2()?"</div>":""}
       ${c.posters.length?"":`<p class="cfx-empty">牆上還空空的，貼第一張海報吧</p>`}
       ${A.voice?`<button class="cfx-radio vp-w" data-a="cfVoice" data-v="${A.voice}" data-vid="${A.voice}"><span class="t-wave">${[46,78,100,62,88].map(h=>`<i style="height:${h}%"></i>`).join("")}</span>聽 ${esc(m.name)} 的語音</button>`:""}`;
     over=c.posters.length>(CF2()?8:4)?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
@@ -129,7 +129,7 @@ function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, s
       s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
       s.addEventListener("touchmove",e=>{ if(!dn) return; let v=sp+(e.touches[0].clientX-sx); if(v>0) v*=.35; if(v<o.panMin) v=o.panMin+(v-o.panMin)*.35; o.panT=v; },{passive:true});
       s.addEventListener("touchend",()=>{ dn=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); },{passive:true}); } }
-  if(z==="wall"){ const pw=s.querySelector(".cfx-pws"); if(pw){ const n=pw.children.length, cols=Math.ceil(n/2), span=Math.max(0,(13+(cols-1)*22.5+26)-100+10); o.panMin=-span*W/100; o.pwOn=span>0; let sx=0,sp=0,dn=0;
+  if(z==="wall"){ const pw=s.querySelector(".cfx-pws"); if(pw){ const n=pw.children.length, cols=Math.ceil(n/2), span=Math.max(0,(12+(cols-1)*27+26)-100+10); o.panMin=-span*W/100; o.pwOn=span>0; let sx=0,sp=0,dn=0;
       if(o.pwOn){ s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg,.cfx-fab")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
         s.addEventListener("touchmove",e=>{ if(!dn) return; let v=sp+(e.touches[0].clientX-sx); if(v>0) v*=.35; if(v<o.panMin) v=o.panMin+(v-o.panMin)*.35; o.panT=v; },{passive:true});
         s.addEventListener("touchend",()=>{ dn=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); },{passive:true});
