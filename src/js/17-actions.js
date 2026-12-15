@@ -454,6 +454,8 @@ function clickCm(a,t,e,r){ switch(a){
       ask(`《${esc(a.title)}》要正式上架嗎？上架後粉絲就能在 SHOP 買。`,()=>{ delete a.draft; saveAlbum(a); openAlbumEditor(a.id); render(); toast("上架了"); },{title:"正式上架",ok:"上架",danger:false}); break; }
     case "artAlb": artAlbumsSheet(); break;
     case "artShop": artShopSheet(); break;
+    case "xmcAdd": { const gid=t.dataset.g, mid=t.dataset.v; xmPoolEdit(gid,L=>{ L.push({id:mid+"_xm"+Date.now().toString(36),mid}); }).then(()=>{ artAlbumsSheet(); toast("多一格了，把正面、背面傳上去"); }); break; }
+    case "xmcDel": { const gid=t.dataset.g, id=t.dataset.v; const a=xmAlb(gid), p=a&&a.ex[0].pool.find(x=>x.id===id); if(p&&pcImg(a,p,"f")){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); break; } xmPoolEdit(gid,L=>{ const i=L.findIndex(x=>x.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>artAlbumsSheet()); break; }   /* 12/15 只能拿掉還沒傳圖的空格 */
     case "shopHc": ui.shopHc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "artShopStick": layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
     case "mcPv": ui.cvSid=""; ui.itPv=t.dataset.v; openItemView(t.dataset.v); break;
