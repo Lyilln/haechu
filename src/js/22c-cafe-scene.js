@@ -58,13 +58,16 @@ function cfxIn(c,w,mine,fan){ const mid=c.mid, m=MEMBERS[mid], A=c.art||{}, on=w
   const pick=`<span class="cfx-stamp">${esc(m.name)}'S<br>PICK</span>`;
   const star=k=>mine&&on?`<button class="cfx-star ${cfFav(c,k)?"on":""}" data-a="cfFav" data-v="${mid}" data-k="${k}" aria-label="藝人最愛">★</button>`:"";
   let scene="", card="", fab="", over="";
-  if(z==="wall"){ const P=c.posters.slice(-4).reverse();
+  if(z==="wall"){ const P=CF2()?c.posters.slice().reverse():c.posters.slice(-4).reverse();
+    /* 12/15 她選 B：海報牆變成可以左右滑的長牆，全部貼上去、有點交疊（兩排，一欄一欄往右排） */
+    const slot=(p,i)=>{ if(!CF2()) return CFX_PSL[i]; const h=strHash(p.id||String(i)), col=i>>1, row=i&1, j=k=>((h>>k)&15)/15-.5;
+      return [13+col*22.5+j(0)*3, (row?49:27.5)+j(4)*4, 24+j(8)*3, [1.22,.8,1.1,.78][h&3], j(12)*7]; };
     scene=`<div class="cfx-bg" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>${cfxLamps("wall")}
       ${A.sig?`<span class="cfx-sig">${cfImg(A.sig)}</span>`:""}${A.selfie?`<button class="cfx-pol" data-a="cfPh" data-v="${A.selfie}">${cfImg(A.selfie)}<i>${esc(m.name)}</i></button>`:""}
-      ${P.map((p,i)=>{ const [x,y,wd,ar,r]=CFX_PSL[i]; return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${CF2()?`<button class="cf2-lk ${((c.likes||{})[p.id]||[]).includes(em)?"on":""}" data-a="cfLike" data-v="${mid}" data-k="${p.id}">♥ ${cfLikes(c,p.id)}</button>`:""}${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}
+      ${CF2()?'<div class="cfx-pws">':""}${P.map((p,i)=>{ const [x,y,wd,ar,r]=slot(p,i); return `<div class="cfx-pst" data-i="${i}" data-r="${r}" style="left:${x}%;top:${y}%;width:${wd}%"><i class="cfx-pin"></i><button class="cfx-ph" data-a="cfPh" data-v="${p.img}" style="padding-top:${ar*100}%">${cfImg(p.img)}</button><em>${esc(p.name||"")}</em>${CF2()?`<button class="cf2-lk ${((c.likes||{})[p.id]||[]).includes(em)?"on":""}" data-a="cfLike" data-v="${mid}" data-k="${p.id}">♥ ${cfLikes(c,p.id)}</button>`:""}${cfFav(c,"p:"+p.id)?pick:""}${star("p:"+p.id)}</div>`; }).join("")}${CF2()?"</div>":""}
       ${c.posters.length?"":`<p class="cfx-empty">牆上還空空的，貼第一張海報吧</p>`}
       ${A.voice?`<button class="cfx-radio vp-w" data-a="cfVoice" data-v="${A.voice}" data-vid="${A.voice}"><span class="t-wave">${[46,78,100,62,88].map(h=>`<i style="height:${h}%"></i>`).join("")}</span>聽 ${esc(m.name)} 的語音</button>`:""}`;
-    over=c.posters.length>4?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
+    over=c.posters.length>(CF2()?8:4)?`<button class="cfx-more" data-a="cfAllP" data-v="${mid}">看全部 ${c.posters.length} 張 ›</button>`:"";
     if(mine) fab=`<div class="cfx-arts"><button data-a="cfSign" data-v="${mid}">${si("pen","ib")} ${A.sig?"重簽":"簽名"}</button><label>${si("mic","ib")} ${A.voice?"換語音":"語音"}<input type="file" accept="audio/*" id="cfVoiceIn" data-v="${mid}"></label><label>${si("cam","ib")} ${A.selfie?"換自拍":"自拍"}<input type="file" accept="image/*" id="cfSelfie" data-v="${mid}"></label></div>`;
     else fab=fan&&dk?`<label class="cfx-fab">＋ 貼海報<input type="file" accept="image/*" id="cfPoster" data-v="${mid}"></label>`:"";
     card=CF2()?`${cfGoalHtml(c)}${fan&&dk?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`:`<div><b>🎂 生日應援 ${fmt(tot)} 積分</b><small>${mine&&!on?"開店期間才能到店":`大家一起送給 ${esc(m.name)} 的`}</small></div>${fan&&on?`<button class="cfx-go" data-a="cfCheer" data-v="${mid}">應援</button>`:""}`; }
@@ -126,6 +129,11 @@ function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, s
       s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
       s.addEventListener("touchmove",e=>{ if(!dn) return; let v=sp+(e.touches[0].clientX-sx); if(v>0) v*=.35; if(v<o.panMin) v=o.panMin+(v-o.panMin)*.35; o.panT=v; },{passive:true});
       s.addEventListener("touchend",()=>{ dn=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); },{passive:true}); } }
+  if(z==="wall"){ const pw=s.querySelector(".cfx-pws"); if(pw){ const n=pw.children.length, cols=Math.ceil(n/2), span=Math.max(0,(13+(cols-1)*22.5+26)-100+10); o.panMin=-span*W/100; o.pwOn=span>0; let sx=0,sp=0,dn=0;
+      if(o.pwOn){ s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg,.cfx-fab")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
+        s.addEventListener("touchmove",e=>{ if(!dn) return; let v=sp+(e.touches[0].clientX-sx); if(v>0) v*=.35; if(v<o.panMin) v=o.panMin+(v-o.panMin)*.35; o.panT=v; },{passive:true});
+        s.addEventListener("touchend",()=>{ dn=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); },{passive:true});
+        let mx=0, md=0, mp=0; s.addEventListener("mousedown",e=>{ md=1; mx=e.clientX; mp=o.panT; }); addEventListener("mouseup",()=>{ if(md){ md=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); } }); s.addEventListener("mousemove",e=>{ if(md) o.panT=mp+(e.clientX-mx); }); } } }
   if(ui.cfPetal&&Date.now()-ui.cfPetal<4000&&z==="wall"){ ui.cfPetal=0; cfxPetals(o); }
   s._o=o; return o; }
 function cfxPetals(o){ if(cfxLow) return; o.gust=1.4; const s=o.s, cols=["#FFD3DF","#FFB8CB","#FFE4EC","#F7A8BE"];
@@ -147,6 +155,7 @@ function cfxStep(o,dt,t){ const s=o.s, cx=o.cx, Wc=s.offsetWidth, Hc=s.offsetHei
     p.d.style.transform=`translateY(${(p.drop*k).toFixed(1)}px) rotate(${ang.toFixed(2)}deg) skewX(${flex.toFixed(2)}deg) scaleY(${(1-p.sq*.06*Math.sin(t*40)).toFixed(3)})`;
     p.d.style.boxShadow=`0 1px 1px rgba(0,0,0,.15),${(-sx).toFixed(1)}px ${((18+lift*26)*k).toFixed(1)}px ${((26+lift*30)*k).toFixed(0)}px ${(-14*k).toFixed(0)}px rgba(40,18,5,${(.75-lift*.4).toFixed(2)})`; });
   /* 吧台：手指拖著滑（彈簧＋慣性，滑到底像橡皮筋）；杯子落下會壓扁再彈回，滑動時因為慣性歪一下 */
+  if(o.pwOn){ const pa=(o.panT-o.pan)*38-o.panV*7.5; o.panV+=pa*dt; o.pan+=o.panV*dt; const pw=s.querySelector(".cfx-pws"); if(pw) pw.style.transform=`translateX(${o.pan.toFixed(1)}px)`; }
   if(o.cups.length){ const pa=(o.panT-o.pan)*38-o.panV*7.5; o.panV+=pa*dt; o.panA=pa; o.pan+=o.panV*dt;
     const cw=s.querySelector(".cfx-cups"); if(cw) cw.style.transform=`translateX(${o.pan.toFixed(1)}px)`; s.querySelectorAll(".cfx-pan").forEach(e=>e.style.transform=`translateX(${(o.pan*.06).toFixed(1)}px)`);
     o.cups.forEach(c=>{ if(t<c.delay){ c.d.style.opacity=0; return; } c.d.style.opacity=1;
