@@ -74,18 +74,17 @@ html:not([data-theme="dark"]) .fm .fm-in.xm{background-image:url(co/map/seoul-xm
 .fm .fm-in.ln{background-image:url(co/map/seoul-lny.webp?v=1215a),var(--tn,none)}
 html:not([data-theme="dark"]) .fm .fm-in.ln{background-image:url(co/map/seoul-lny-day.webp?v=1215a),var(--td,none)}
 #fmBg.ln{background-image:url(co/map/seoul-lny.webp?v=1215a)}html:not([data-theme="dark"]) #fmBg.ln{background-image:url(co/map/seoul-lny-day.webp?v=1215a)}
-/* 12/15 地圖看板／LED */
-.fm-ads{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* 12/15 地圖看板／LED：整層照原圖 3136×1344 排，JS 再縮放；每塊用 matrix3d 貼成螢幕的透視形狀 */
+.fm-ads{position:absolute;left:0;top:0;width:3136px;height:1344px;pointer-events:none;z-index:1;-webkit-transform-origin:0 0;transform-origin:0 0}
 html[data-theme="dark"] .fm-ads.lt,html:not([data-theme="dark"]) .fm-ads.dk{display:none}
-.fm-ad{position:absolute;overflow:hidden;border-radius:2px;background:#11131a;transition:opacity .26s}
+.fm-ad{position:absolute;left:0;top:0;overflow:hidden;background:#11131a;-webkit-transform-origin:0 0;transform-origin:0 0;transition:opacity .26s}
 .fm-ad.fa-sw{opacity:0}
-.fm-ad img{width:100%;height:100%;object-fit:cover;display:block}
-.fm-ads.dk .fm-ad{box-shadow:0 0 12px rgba(255,255,255,.35)}
+.fm-ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fm-ads.dk .fm-ad img{-webkit-filter:brightness(1.08) saturate(1.1);filter:brightness(1.08) saturate(1.1)}
-.fa-cap{position:absolute;left:0;right:0;bottom:0;padding:2% 5%;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.fa-cap{position:absolute;left:0;right:0;bottom:0;padding:3% 5%;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fa-cap em{display:block;font-style:normal;font-weight:600;opacity:.85;font-size:.8em;overflow:hidden;text-overflow:ellipsis}
 .fm-ad.tall .fa-cap{display:none}
-.fa-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(135deg,#7B5CFF,#FF6FA8);line-height:1.1;padding:4%}
-.fa-txt b{font-weight:900;letter-spacing:.04em}.fa-txt em{font-style:normal;font-weight:600;font-size:.55em;opacity:.9;margin-top:.3em}
+.fa-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(135deg,#7B5CFF,#FF6FA8);line-height:1.08;padding:6%;overflow:hidden;word-break:break-word}
+.fa-txt b{font-weight:900;letter-spacing:.03em}.fa-txt em{font-style:normal;font-weight:600;font-size:.5em;opacity:.9;margin-top:.35em}
 .fa-txt.xm{background:linear-gradient(135deg,#B3122E,#1F6B3A)}.fa-txt.ln{background:linear-gradient(135deg,#C8102E,#E8A317)}.fa-txt.aw{background:linear-gradient(135deg,#1b1530,#8a6a2a)}
-.fm-ad.tall .fa-txt b{-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;font-size:.7em}.fm-ad.tall .fa-txt em{display:none}
+.fm-ad.tall .fa-txt b{font-size:.62em}.fm-ad.tall .fa-txt em{display:none}
