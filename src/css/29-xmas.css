@@ -138,3 +138,6 @@ html[data-theme="dark"] .page.sp{background:rgba(18,16,22,.62)}
 .s3{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .mc-shp[hidden]{display:none!important}
 .ae-mot-b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+/* 12/15 直播：藝人卡片自己一層、蓋在留言區上面；留言區佔滿整個高度，卡片長高變矮都不會把留言擠來擠去 */
+.dl-main>#cmSpot{position:absolute;top:10px;left:16px;right:16px;z-index:6}
+.dl-main>.dl-chat{position:relative;z-index:1}
