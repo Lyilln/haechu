@@ -101,9 +101,12 @@ function cfBnSheet(o){ const old=document.getElementById("cfBnSh"); if(old) old.
 
 async function cfBnSave(o){ try{ const c0=cfCur(o.mid); if(!c0){ toast("這間咖啡廳現在不能佈置"); return; }
     if(o.edit){ const c2=cfCur(o.mid); if(!c2.banner||c2.banner.by!==cfMe()){ toast("只有掛的人可以調整"); return; } Object.assign(c2.banner,{fx:+o.p.fx.toFixed(4),fy:+o.p.fy.toFixed(4),z:+o.p.z.toFixed(3)}); cfPut(c2); ui.cfBnPv=null; render(); toast("條幅位置調整好了"); return; }
-    const r=await cfUp(o.file,"cf2"), c2=cfCur(o.mid), it={id:"x"+Date.now().toString(36),img:r.id,by:cfMe(),name:ME.name,ts:Date.now(),fx:+o.p.fx.toFixed(4),fy:+o.p.fy.toFixed(4),z:+o.p.z.toFixed(3)};
-    ui.cfBnPv=null; if(c2.banner){ c2.posters.push(it); toast("門口條幅剛剛已經有人掛了，你的貼到海報牆上了"); } else { c2.banner=it; toast("門口條幅掛好了"); }
-    cfPut(c2); render(); }catch(e){ toast("這個檔案讀不出來"); } }
+    /* 已經有人掛了就掛不了（按鈕本來就會消失；這裡是兩個人同時按的情況）：不上傳、不偷偷改貼到海報牆 */
+    if(c0.banner){ ui.cfBnPv=null; render(); toast("門口條幅剛剛已經有人掛了"); return; }
+    const r=await cfUp(o.file,"cf2"), c2=cfCur(o.mid); if(c2.banner){ ui.cfBnPv=null; render(); toast("門口條幅剛剛已經有人掛了"); return; }
+    const it={id:"x"+Date.now().toString(36),img:r.id,by:cfMe(),name:ME.name,ts:Date.now(),fx:+o.p.fx.toFixed(4),fy:+o.p.fy.toFixed(4),z:+o.p.z.toFixed(3)};
+    ui.cfBnPv=null; c2.banner=it; toast("門口條幅掛好了");
+    cfPut(c2); render(); }catch(e){ console.warn("cfBnSave",e); toast("這個檔案讀不出來"); } }
 
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfBnEdit"],[data-a="cfBnBack"],[data-a="cfBnOk"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault();
   const a=t.dataset.a;
