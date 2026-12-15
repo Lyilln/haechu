@@ -326,7 +326,7 @@ main.wk{padding-bottom:110px}
 .wk-info2 td{padding:8px 10px;border:1px solid var(--wkb);word-break:break-word}.wk-info2 td small{color:#999}
 .wk-ih2{text-align:center;padding:12px!important;background:var(--wks)}.wk-ih2>b{display:block;font-size:20px;color:var(--wc)}.wk-ih2>small{color:var(--wc)}
 .wk-iph2{padding:0!important}.wk-iph2 span{display:block;aspect-ratio:3/4;background:center/cover}
-.wk-chip{display:inline-block;border:1px solid var(--wkt);border-radius:4px;font-size:11.5px;padding:0 5px;margin-left:4px;vertical-align:1px}.wk-chip.f{background:var(--wc);border-color:var(--wc);color:#fff;font-weight:800}
+.wk-chip{display:inline-block;border:1px solid var(--wkt);border-radius:4px;font-size:11.5px;padding:0 5px;margin-left:4px;vertical-align:1px}.wk-chip.f{background:var(--wc);border-color:rgba(0,0,0,.14);color:var(--wci,#fff);font-weight:800}
 .wk-pill{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:800;font-size:14px;line-height:1.55;letter-spacing:0;padding:3px 20px 3px 16px;border-radius:.3em 1.7em .4em 1.5em/20% 95% 30% 85%}
 .wk-sig img,.wk-sig span{max-height:60px;max-width:150px}
 .wk-ie{text-align:right;margin:4px 0 12px;font-size:13px}.wk-ie a,.wk-ed1{color:var(--wkl);cursor:pointer;font-weight:700}
