@@ -757,11 +757,36 @@ function mcGrantRun(){ try{ mcHeal(); }catch(e){} try{ const s=session(); if(!s|
 
 /* 12/15 動態卡：按住 0.35 秒卡面開始動，放開就停 */
 const motRe=()=>{ const sc=layer.querySelector(".tiei-body,.ae-body"), y=sc?sc.scrollTop:0; if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); const b=layer.querySelector(".tiei-body,.ae-body"); if(b) b.scrollTop=y; };
+/* 12/15 動態小卡可以裁剪：存 cr={cx,cy,z}（照片中心點 0~1、放大倍率），播放時照這個位置擺；沒裁過的照舊置中填滿 */
+const MOT_R=5.5/8.5;
+function motFit(el,box,cr,mw,mh){ if(!mw||!mh) return; const W=box.clientWidth, H=box.clientHeight||W/MOT_R, R=W/H, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
+  const cx=Math.max(cw/2,Math.min(1-cw/2,cr&&cr.cx!=null?cr.cx:.5)), cy=Math.max(ch/2,Math.min(1-ch/2,cr&&cr.cy!=null?cr.cy:.5)), ew=W/cw, eh=ew*mh/mw;
+  Object.assign(el.style,{position:"absolute",width:ew+"px",height:eh+"px",left:(-(cx-cw/2)*ew)+"px",top:(-(cy-ch/2)*eh)+"px",maxWidth:"none",objectFit:"fill"}); return {cx,cy,cw,ch}; }
+function motCrop(file){ return new Promise(done=>{ const url=URL.createObjectURL(file), gif=/gif$/i.test(file.type)||/\.gif$/i.test(file.name), cr={cx:.5,cy:.5,z:1};
+  const w=document.createElement("div"); w.className="mcr"; w.setAttribute("role","dialog"); w.setAttribute("aria-label","裁剪動態");
+  w.innerHTML=`<header class="crp-h"><button class="crp-x" type="button">取消</button><b>裁剪動態</b><button class="crp-ok" type="button">完成</button></header>
+    <div class="mcr-st"><div class="mcr-fr">${gif?`<img alt="" src="${url}">`:`<video src="${url}" playsinline muted loop autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>`}</div></div>
+    <div class="mcr-z"><span>縮放</span><input type="range" min="1" max="4" step=".01" value="1"></div><p class="mcr-tip">拖曳移動位置，雙指或滑桿放大縮小</p>`;
+  document.body.appendChild(w); const fr=w.querySelector(".mcr-fr"), md=fr.firstElementChild, rg=w.querySelector("input");
+  let mw=0, mh=0, k=null; const paint=()=>{ k=motFit(md,fr,cr,mw,mh); if(k){ cr.cx=k.cx; cr.cy=k.cy; } };
+  const meta=()=>{ mw=md.videoWidth||md.naturalWidth; mh=md.videoHeight||md.naturalHeight; paint(); };
+  if(gif){ md.onload=meta; if(md.complete) meta(); } else { md.addEventListener("loadedmetadata",meta); md.play&&md.play().catch(()=>{}); }
+  const P=new Map(); let g0=null; const begin=()=>{ const v=[...P.values()]; g0=v.length>=2?{d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y),z:cr.z}:v.length?{x:v[0].x,y:v[0].y,cx:cr.cx,cy:cr.cy}:null; };
+  fr.addEventListener("pointerdown",e=>{ fr.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY}); begin(); });
+  fr.addEventListener("pointermove",e=>{ if(!P.has(e.pointerId)||!g0||!k) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); const v=[...P.values()];
+    if(v.length>=2&&g0.d){ cr.z=Math.max(1,Math.min(4,g0.z*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/g0.d)); rg.value=cr.z; }
+    else if(v.length===1&&g0.x!=null){ cr.cx=g0.cx-(v[0].x-g0.x)/fr.clientWidth*k.cw; cr.cy=g0.cy-(v[0].y-g0.y)/fr.clientHeight*k.ch; } paint(); });
+  const up=e=>{ P.delete(e.pointerId); begin(); }; fr.addEventListener("pointerup",up); fr.addEventListener("pointercancel",up);
+  rg.addEventListener("input",()=>{ cr.z=+rg.value; paint(); });
+  const end=v=>{ try{ md.pause&&md.pause(); }catch(e){} w.remove(); URL.revokeObjectURL(url); done(v); };
+  w.querySelector(".crp-x").onclick=()=>end(null); w.querySelector(".crp-ok").onclick=()=>end({cx:+cr.cx.toFixed(4),cy:+cr.cy.toFixed(4),z:+cr.z.toFixed(3)}); }); }
 function motArm(aid,pid){ const m=motOf(aid,pid), host=layer.querySelector(".s3"), f=layer.querySelector(".s3-f"); ui.motLp=0; if(!m||!m.m||!host||!f) return;
-  f.insertAdjacentHTML("beforeend",m.gif?`<img class="s3-mot" alt="">`:`<video class="s3-mot" playsinline muted loop preload="auto"></video>`); const v=f.querySelector(".s3-mot"); let src=""; mediaSrc(m.m).then(u=>{ if(u&&v.isConnected){ src=u; if(!m.gif) v.src=u; } }).catch(()=>{});
+  f.insertAdjacentHTML("beforeend",`<div class="s3-mot">${m.gif?`<img alt="">`:`<video playsinline muted loop preload="auto" disablepictureinpicture disableremoteplayback></video>`}</div>`); const wr=f.querySelector(".s3-mot"), v=wr.firstElementChild; let src="";
+  const fit=()=>motFit(v,wr,m.cr,v.videoWidth||v.naturalWidth,v.videoHeight||v.naturalHeight); v.addEventListener(m.gif?"load":"loadedmetadata",fit);
+  mediaSrc(m.m).then(u=>{ if(u&&v.isConnected){ src=u; if(m.gif) v.src=u; else v.src=u; } }).catch(()=>{});
   if(m.gif){ v.play=()=>{ if(src){ v.src=""; v.src=src; } return Promise.resolve(); }; v.pause=()=>{}; }   /* GIF：每次按住都從頭播 */
-  let tm=0, x0=0, y0=0, on=false; const stop=()=>{ clearTimeout(tm); if(on){ on=false; v.classList.remove("on"); try{ v.pause(); }catch(e){} } };
-  host.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; clearTimeout(tm); tm=setTimeout(()=>{ on=true; ui.motLp=1; try{ v.currentTime=0; }catch(_){} v.play().catch(()=>{}); v.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){} },350); });
+  let tm=0, x0=0, y0=0, on=false; const stop=()=>{ clearTimeout(tm); if(on){ on=false; wr.classList.remove("on"); try{ v.pause(); }catch(e){} } };
+  host.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; clearTimeout(tm); tm=setTimeout(()=>{ on=true; ui.motLp=1; try{ v.currentTime=0; }catch(_){} v.play().catch(()=>{}); fit(); wr.classList.add("on"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){} },350); });
   host.addEventListener("pointermove",e=>{ if(!on&&Math.hypot(e.clientX-x0,e.clientY-y0)>10) clearTimeout(tm); });
   ["pointerup","pointercancel","pointerleave"].forEach(t=>host.addEventListener(t,stop));
   host.addEventListener("contextmenu",e=>e.preventDefault()); }
