@@ -31,7 +31,7 @@ function rwFxSync(){ try{ const me=String(myEmail()||"").toLowerCase(); if(!me) 
   const cur=(S.get(RWFX,{})||{})[me]||{}; if((cur.fr||0)===v.fr&&(cur.fs||0)===v.fs&&(cur.fx||0)===v.fx) return; mkEdit(RWFX,o=>({v:{...(o||{}),[me]:v}})).catch(()=>{}); }catch(e){} }
 setTimeout(rwFxSync,8e3);
 /* 12/9 還券：之前用小卡單抽券只跳到卡冊、沒抽到卡（沒有 got），券退回來 */
-setTimeout(()=>{ try{ if(localStorage.getItem(acK("hc_rwgc1209"))) return; const L=rwAll(); let n=0; L.forEach(x=>{ if(x.type==="gacha"&&x.used&&!x.got){ x.used=0; n++; } }); if(n){ rwSave(L); toast(`小卡單抽券退回 ${n} 張，到 ME 的「獎品」再抽一次`); } localStorage.setItem(acK("hc_rwgc1209"),"1"); }catch(e){} },6e3);
+/* 12/15 停用：這個一次性修正的「做過了」記號只存在這支手機，換手機／清快取／更新後會再跑一次，把已經用掉的東西又改回去。修正早就跑完了，不再執行 */ false&&setTimeout(()=>{ try{ if(localStorage.getItem(acK("hc_rwgc1209"))) return; const L=rwAll(); let n=0; L.forEach(x=>{ if(x.type==="gacha"&&x.used&&!x.got){ x.used=0; n++; } }); if(n){ rwSave(L); toast(`小卡單抽券退回 ${n} 張，到 ME 的「獎品」再抽一次`); } localStorage.setItem(acK("hc_rwgc1209"),"1"); }catch(e){} },6e3);
 const rwLeft=x=>x.on&&(!x.dur&&x.type==="frame"||x.on+(x.dur||30)*864e5>Date.now());
 const rwOwnFrame=()=>rwAll().find(x=>x.type==="frame"&&rwLeft(x));
 /* 12/14 頭像框有 6 款（花圈、雪花、拐杖糖、金星、冬青、粉紅緞帶），每張頭像框獎品抽到哪款就是哪款 */

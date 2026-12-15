@@ -28,7 +28,7 @@ function condFx(cp){ const c=condOf(cp); if(!c.lv&&!c.sl) return ""; const D=c.d
 /* 12/10 卡冊裡只能套軟卡套：硬殼卡套是賣卡／寄卡時才用（上架時選） */
 const slvPick=()=>slvInv()[1]>0?1:0;
 /* 之前套了硬殼的卡：硬殼退回庫存，卡留在裡面那層軟卡套（只做一次） */
-function slvHardBack(){ try{ const s=session(); if(!s||s.role!=="fan") return; const fk=acK("hc_slv_hd1"); if(localStorage.getItem(fk)) return; const L=getSerials(); let n=0;
+function slvHardBack(){ return; /* 12/15 停用：這個一次性修正的「做過了」記號只存在這支手機，換手機／清快取／更新後會再跑一次，把已經用掉的東西又改回去。修正早就跑完了，不再執行 */ try{ const s=session(); if(!s||s.role!=="fan") return; const fk=acK("hc_slv_hd1"); if(localStorage.getItem(fk)) return; const L=getSerials(); let n=0;
   Object.values(L).forEach(a=>(a||[]).forEach(c=>{ if(c&&c.c&&c.c.sl===2){ c.c.sl=1; c.c.out=0; n++; } })); if(n){ const I=slvInv(); I[2]=(I[2]||0)+n; slvSet(I); S.set(K.serials,L); }
   localStorage.setItem(fk,"1"); if(n) setTimeout(()=>toast(`卡冊的袋子放不進硬殼卡套：${n} 個硬殼收回庫存了，賣卡寄出時可以用`),1500); }catch(e){} }
 setTimeout(slvHardBack,3000);

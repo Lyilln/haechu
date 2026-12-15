@@ -353,9 +353,9 @@ function tieQ0Mark(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.whispers]==null))
 /* ===== 分潤：每月 1 號結算上個月，粉絲花在藝人身上的積分 × 藝人分得比例（預設 15%），不設上限（她 10/27 定） ===== */
 const REVB_RATE=1, REVB_CAP=Infinity, REVB_FIRST="2026-10";
 /* 舊的預設 50% 換成 15%（只換一次；之後管理員自己改的就照管理員的） */
-setTimeout(()=>{ try{ if(!isAdminAcct()||S.get("daisuki_rev15",0)) return; if(HB_ON&&HB.ver[K.revShare]===undefined&&!HB.pulled) return; const v=S.get(K.revShare,null); if(v==null||v===50) S.set(K.revShare,15); S.set("daisuki_rev15",1); }catch(e){} },20e3);
+/* 12/15 停用：舊的一次性改值，現在分潤由管理員自己設 */ false&&setTimeout(()=>{ try{ if(!isAdminAcct()||S.get("daisuki_rev15",0)) return; if(HB_ON&&HB.ver[K.revShare]===undefined&&!HB.pulled) return; const v=S.get(K.revShare,null); if(v==null||v===50) S.set(K.revShare,15); S.set("daisuki_rev15",1); }catch(e){} },20e3);
 /* 11/12：15% 換成 10%（只換一次；管理員之後自己改的照管理員的） */
-setTimeout(()=>{ try{ if(!isAdminAcct()||S.get("daisuki_rev10",0)) return; if(HB_ON&&HB.ver[K.revShare]===undefined&&!HB.pulled) return; const v=S.get(K.revShare,null); if(v==null||v===15||v===50) S.set(K.revShare,10); S.set("daisuki_rev10",1); }catch(e){} },25e3);
+/* 12/15 停用：舊的一次性改值，現在分潤由管理員自己設 */ false&&setTimeout(()=>{ try{ if(!isAdminAcct()||S.get("daisuki_rev10",0)) return; if(HB_ON&&HB.ver[K.revShare]===undefined&&!HB.pulled) return; const v=S.get(K.revShare,null); if(v==null||v===15||v===50) S.set(K.revShare,10); S.set("daisuki_rev10",1); }catch(e){} },25e3);
 const ymKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 function revBSettle(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.sales]==null)) return;   /* 雲端資料還沒載入就先不結算 */ const now=new Date(), last=new Date(now.getFullYear(),now.getMonth()-1,1), key=ymKey(last); if(key<REVB_FIRST) return;
     const done=S.get(K.revB,{})||{}; if(done[key]) return;
