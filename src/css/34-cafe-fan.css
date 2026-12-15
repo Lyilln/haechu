@@ -50,3 +50,12 @@
 .cf2-tiers{position:absolute;left:4px;right:4px;top:calc(100% + 8px);margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.3;color:rgba(255,240,220,.78);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .cf2-tiers li{display:flex;gap:10px;align-items:baseline}.cf2-tiers b{flex:0 0 auto;min-width:68px;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;font-weight:700;color:rgba(255,226,186,.95)}
 .cf2-tiers li.ok{color:#fff}.cf2-tiers li.ok span::after{content:"・已達成";color:#FAC775}
+/* 12/15 杯子改用畫布畫（22m-cafe-cup.js） */
+.cfx-cup .cfx-cupc{position:absolute;left:-6%;right:-6%;top:-3%;bottom:0;width:112%;height:103%;display:block}
+/* 12/15 拍照區不擠：內容停在集資卡上面；背景圖矮一點 */
+.cf2-pz{bottom:calc(var(--sb,24px) + 214px);padding-bottom:12px}
+.cf2-bd img{max-height:26vh}
+.cf2-fci.bk{background:linear-gradient(145deg,#3A2A4A,#5B3E66 55%,#2E2236);border:1px solid rgba(255,226,186,.35);position:relative}
+.cf2-fci.bk i{font-style:normal;font-size:9.5px;letter-spacing:.14em;line-height:1.3;text-align:center;color:rgba(255,226,186,.75);font-weight:700}
+.cf2-fci.own{position:relative}.cf2-fci.own em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:9.5px;text-align:center;background:rgba(0,0,0,.55);padding:1px 0}
+.cf2-pz>*{-ms-flex-negative:0;flex-shrink:0}
