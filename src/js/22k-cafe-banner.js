@@ -61,7 +61,7 @@ setInterval(()=>{ if(document.querySelector("canvas.cf2-cloth:not([data-on])")) 
 /* 門口那條的 HTML（外觀頁呼叫）：預覽中就用草稿 */
 function cfBnHtml(c){ const pv=ui.cfBnPv&&ui.cfBnPv.mid===c.mid?ui.cfBnPv:null;
   if(pv) return `<canvas class="cf2-cloth" data-src="${pv.src}" data-p="${pv.p.fx},${pv.p.fy},${pv.p.z}"></canvas>`;
-  if(!c.banner) return ""; const p=cfBnP(c.banner); return `<canvas class="cf2-cloth" data-img="${c.banner.img}" data-p="${p.fx},${p.fy},${p.z}"></canvas>`; }
+  if(!c.banner) return ""; const p=cfBnP(c.banner); return `<canvas class="cf2-cloth" data-img="${c.banner.img}" data-p="${p.fx},${p.fy},${p.z}"></canvas><button class="cf2-bnhit" data-a="cfBnHit" data-v="${c.banner.img}" aria-label="看門口條幅"></button>`; }
 function cfBnBar(c){ const pv=ui.cfBnPv&&ui.cfBnPv.mid===c.mid;
   if(pv) return `<div class="cf2-bnpv"><small>這是掛上去的樣子</small><div><button data-a="cfBnBack">回去調整</button><button class="p" data-a="cfBnOk">${ui.cfBnPv.edit?"儲存":"掛上去"}</button></div></div>`;
   if(!cfFan()) return ""; if(!c.banner) return `<label class="cf2-banup">＋ 掛門口條幅（只能一張）<input type="file" accept="image/*" id="cfBanner" data-v="${c.mid}"></label>`;
@@ -104,7 +104,7 @@ async function cfBnSave(o){ try{ const c0=cfCur(o.mid); if(!c0){ toast("這間�
     /* 已經有人掛了就掛不了（按鈕本來就會消失；這裡是兩個人同時按的情況）：不上傳、不偷偷改貼到海報牆 */
     if(c0.banner){ ui.cfBnPv=null; render(); toast("門口條幅剛剛已經有人掛了"); return; }
     const r=await cfUp(o.file,"cf2"), c2=cfCur(o.mid); if(c2.banner){ ui.cfBnPv=null; render(); toast("門口條幅剛剛已經有人掛了"); return; }
-    const it={id:"x"+Date.now().toString(36),img:r.id,by:cfMe(),name:ME.name,ts:Date.now(),fx:+o.p.fx.toFixed(4),fy:+o.p.fy.toFixed(4),z:+o.p.z.toFixed(3)};
+    const it={id:"x"+Date.now().toString(36),img:r.id,by:cfMe(),name:ME.name,ts:Date.now(),...(o.o?{o:o.o}:{}),fx:+o.p.fx.toFixed(4),fy:+o.p.fy.toFixed(4),z:+o.p.z.toFixed(3)};
     ui.cfBnPv=null; c2.banner=it; toast("門口條幅掛好了");
     cfPut(c2); render(); }catch(e){ console.warn("cfBnSave",e); toast("這個檔案讀不出來"); } }
 

@@ -16,3 +16,19 @@
 .cf2-bns-z label{padding:8px 12px;border-radius:99px;border:1px solid rgba(255,226,186,.35)}.cf2-bns-z label input{display:none}
 .cf2-bns-b{display:flex;gap:8px}.cf2-bns-b button{flex:1;padding:0 8px}.cf2-bns-b button:first-child{flex:0 0 auto}
 .ph-night .cf2-cloth{-webkit-filter:brightness(.62) saturate(.85);filter:brightness(.62) saturate(.85)}.ph-dusk .cf2-cloth,.ph-dawn .cf2-cloth{-webkit-filter:brightness(.85);filter:brightness(.85)}
+.cf2-bnhit{position:absolute;left:11.9%;width:76.2%;top:33.8%;height:9.8%;z-index:4;border:0;background:none;padding:0}
+/* 選照片 */
+.cf2-pk .cf2-bns-p{max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.cf2-pk-h{font-size:12.5px;opacity:.85;margin:2px 0 8px;letter-spacing:.06em}
+.cf2-pk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.cf2-pk-g button{position:relative;aspect-ratio:1/1;padding:0;border:0;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.cf2-pk-g img{width:100%;height:100%;object-fit:cover;display:block}.cf2-pk-g button.ld{opacity:.5}
+.cf2-pk-e{font-size:12.5px;opacity:.75;margin:6px 0 14px;line-height:1.5}
+.cf2-pk-own{display:block;padding:12px 14px;border-radius:12px;border:1px dashed rgba(255,226,186,.45);font-size:14px;font-weight:600;margin-bottom:12px}
+.cf2-pk-own small{display:block;font-weight:400;font-size:11.5px;opacity:.7;margin-top:3px}.cf2-pk-own input{display:none}
+/* 照片裡的撤下・檢舉 */
+.cf2-tk{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.cf2-tk small{font-size:12px;color:rgba(255,255,255,.75)}
+.cf2-tk button{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:14px}
+.cf2-tk button.sure{background:#C0392B;border-color:#C0392B}.cf2-tk button:disabled{opacity:.6}
+.cf2-pk .cf2-bns-b button:first-child{flex:1}
