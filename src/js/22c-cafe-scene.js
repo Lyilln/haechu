@@ -41,12 +41,12 @@ function cfxExt(c,w,enter,idx,total,upN){ const m=MEMBERS[c.mid], name=m.name, o
   return `<section class="cfx cfx-ext dk-keep-cf ph-${ph} wx-${k}${wet?" wet":""}" data-mid="${c.mid}" style="--aw:${col}">
     <div class="cfx-stage" data-door="1"><div class="cfx-bg" style="background-image:url(${CFX_IMG(base)}),url(${CFX_TINY[base]||""})"><i class="cfx-aw" style="-webkit-mask-image:url(${CFX_AW(base)});mask-image:url(${CFX_AW(base)})"></i><i class="cfx-aw m" style="-webkit-mask-image:url(${CFX_AW(base)});mask-image:url(${CFX_AW(base)})"></i></div>
       <i class="cfx-dim"></i><i class="cfx-lamp l"></i><i class="cfx-lamp r"></i><i class="cfx-wing"></i>
-      <b class="cfx-sign" style="font-size:calc(var(--u) * ${fs})">${esc(lab)}</b>${CF2()&&c.banner?`<div class="cf2-ban">${cfImg(c.banner.img)}</div>`:""}<i class="cfx-shine"></i></div>
+      <b class="cfx-sign" style="font-size:calc(var(--u) * ${fs})">${esc(lab)}</b>${CF2()?cfBnHtml(c):""}<i class="cfx-shine"></i></div>
     <canvas class="cfx-fx"></canvas><i class="cfx-fog"></i><i class="cfx-bolt"></i><i class="cfx-flash"></i>
     <button class="cfx-back" data-a="back" aria-label="返回">${I.back}</button>
     <div class="cfx-top"><span><small>BIRTHDAY CAFÉ</small><b>${total>1?`${total} 家正在營業`:open?"營業中":"準備中"}</b></span><span class="cfx-tr"><em class="cfx-clk">${clk}</em>${upN?`<button class="cfx-up" data-a="cfUpList">即將開店 ${upN} ›</button>`:""}</span></div>
     ${total>1?`<div class="cfx-dots">${Array.from({length:total},(_,i)=>`<i class="${i===idx?"on":""}"></i>`).join("")}</div>`:""}
-    <div class="cfx-card"><div><b>${esc(lab)}</b><small>${sub}</small></div>${enter&&(open||(w.prep&&cfFan()))?`<button class="cfx-go" data-a="cfIn" data-v="${c.mid}">${open?"推門進去":"進去佈置"}</button>`:`<span class="cfx-go off">${open?"營業中":w.prep?"籌備中":"還沒開店"}</span>`}</div>${CF2()&&cfFan()&&(open||w.prep)&&!c.banner?`<label class="cf2-banup">＋ 掛門口條幅（只能一張）<input type="file" accept="image/*" id="cfBanner" data-v="${c.mid}"></label>`:""}</section>`; }
+    <div class="cfx-card"><div><b>${esc(lab)}</b><small>${sub}</small></div>${enter&&(open||(w.prep&&cfFan()))?`<button class="cfx-go" data-a="cfIn" data-v="${c.mid}">${open?"推門進去":"進去佈置"}</button>`:`<span class="cfx-go off">${open?"營業中":w.prep?"籌備中":"還沒開店"}</span>`}</div>${CF2()&&(open||w.prep)?cfBnBar(c):""}</section>`; }
 
 /* ---- 店內 ---- */
 /* 吊燈：從照片裡切出來（原本的燈已經從背景圖拿掉），掛在天花板上會晃；by＝燈泡在圖裡的高度（%） */

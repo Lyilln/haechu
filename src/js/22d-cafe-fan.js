@@ -72,6 +72,7 @@ function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[],
       <div class="cf2-fcl">${F.map(x=>{ const u=PCI[`ph|fc_${c.id}|${x.id}|f`]; return `<span class="cf2-fci">${u?`<img src="${u}" alt="">`:""}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
   return {scene,over,card:cfGoalHtml(c)}; }
 document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfBanner","cfPz","cfStand","cfFc"].includes(id)) return; const f=e.target.files&&e.target.files[0], mid=e.target.dataset.v; e.target.value=""; if(!f||!mid) return;
+  if(id==="cfBanner"){ cfBnSheet({mid,file:f,src:URL.createObjectURL(f),p:{fx:.5,fy:.4,z:1}}); return; }   /* 12/15 條幅先調位置、可預覽，再掛 */
   try{ const c=cfCur(mid); if(!c) return; const me={by:cfMe(),name:ME.name,ts:Date.now()};
     if(id==="cfFc"){ let blob=f; try{ const cr=await cropImg(f,{ratio:5.5/8.5}); if(cr) blob=cr; else return; }catch(_){} const pid="f"+Date.now().toString(36); await PIMG.put(`ph|fc_${c.id}|${pid}|f`,await shrinkImg(blob,1000)); const c2=cfCur(mid); (c2.fc=c2.fc||[]).push({id:pid,...me}); c2.fc=c2.fc.slice(-60); cfPut(c2); render(); toast("應援小卡放好了：來店打卡的人會隨機拿到"); return; }
     const r=await cfUp(f,"cf2"), c2=cfCur(mid), it={id:"x"+Date.now().toString(36),img:r.id,...me};
