@@ -758,6 +758,7 @@ function morphNode(a,b){
   if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){ a.replaceWith(b); return; }
   if(a.nodeType!==1){ if(a.nodeValue!==b.nodeValue) a.nodeValue=b.nodeValue; return; }
   if(a.isEqualNode(b)) return;
+  if(a.getAttribute("data-keep")&&a.getAttribute("data-keep")===b.getAttribute("data-keep")) return;   /* 12/16 3D 蛋糕、杯子、條幅：別人資料同步進來時不要拆掉重建（以前每次都重建，會卡、會燙） */
   if(MORPH_MEDIA.has(a.nodeName)){ /* 圖片、影片：原本的屬性都還在（只是多了載好的 src）就整個留著，不重載 */
     const same=[...b.attributes].every(at=>a.getAttribute(at.name)===at.value||(at.name==="src"&&a.dataset.hyd)); if(!same) a.replaceWith(b); return; }
   if(a.nodeName==="svg"){ if(a.outerHTML!==b.outerHTML) a.replaceWith(b); return; }
@@ -776,6 +777,7 @@ function paint(html,hasNav,navHtml=""){
   /* 一模一樣的畫面就不要重畫（別人的資料同步進來、內容其實沒變時，重畫會讓照片閃一下、滑到一半跳掉） */
   if(ui._syncPaint&&!pgChg&&ui._pHtml===html&&ui._pNav===navHtml&&root.querySelector(":scope > .app")) return;
   ui._pHtml=html; ui._pNav=navHtml;
+  const KEEP0=new Map(); if(!pgChg) try{ root.querySelectorAll("[data-keep]").forEach(e=>KEEP0.set(e.getAttribute("data-keep"),e)); }catch(e){}
   setTimeout(onboardCheck,500);
   setTimeout(()=>{ const s=session(); if(s&&welcomeDone()&&!ui.coach&&(s.role==="artist"||s.uni)) artBdayCheck(s.role==="artist"?s.member:uniMe()); },900);
   try{ if(ui._ph&&ui._ph!==location.hash&&root.firstElementChild){ SNAP.set(ui._ph,{html:root.innerHTML,y:window.scrollY}); if(SNAP.size>12) SNAP.delete(SNAP.keys().next().value); } }catch(e){}
@@ -794,6 +796,7 @@ function paint(html,hasNav,navHtml=""){
     const L=oldNav.querySelector(".nav-lens"), i=nb.findIndex(b=>b.classList.contains("on")); if(L&&i>=0){ const f0=parseFloat(L.style.getPropertyValue("--i")); L.classList.remove("go"); L.style.setProperty("--i",i); L.style.setProperty("--f",i); if(!(f0!==i&&navTapped()&&AN.lens(L,f0,i))) L.style.transform=""; }
   } else if(!hasNav&&!oldNav&&ui._syncPaint&&!pgChg&&root.querySelector(":scope > .app")&&root.children.length===1){ const box=document.createElement("div"); box.innerHTML=`<div class="app no-nav${pc}">${html}</div>`; try{ morphNode(root.querySelector(":scope > .app"),box.firstElementChild); }catch(e){ root.innerHTML=box.innerHTML; } }
   else root.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>${hasNav?navHtml:""}`;
+  try{ KEEP0.forEach((o,k)=>{ const n=root.querySelector(`[data-keep="${k}"]`); if(n&&n!==o&&!o.isConnected) n.replaceWith(o); }); }catch(e){}   /* 12/16 同一頁重畫：沒變的 3D／畫布直接搬回去，不重建 */
   /* 保險：這頁應該有導覽列卻不見了，補回去 */
   if(hasNav&&navHtml&&!root.querySelector(":scope > .nav")) root.insertAdjacentHTML("beforeend",navHtml);
   /* SNS 下面的分頁列：保留原本那條，鏡片直接滑過去，不要整條重畫（才順） */

@@ -86,7 +86,7 @@ function ckStep(b,dt,B){ const g=-9.8*.55; b.v.y+=g*dt; b.p.addScaledVector(b.v,
 
 /* ---------- 場景 ---------- */
 function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={stop(){}}, alive=true;
-  loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||340, H=host.clientHeight||300, R=X3.renderer(true); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1.05; R.domElement.className="ck-cv"; host.appendChild(R.domElement);
+  loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||340, H=host.clientHeight||300, R=X3.renderer(true); R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1.05; R.domElement.className="ck-cv"; host.appendChild(R.domElement);
     const sc=new THREE.Scene(); sc.environment=X3.env(R); sc.add(new THREE.AmbientLight(0xfff3e6,.18)); const key=new THREE.DirectionalLight(0xfff0dc,1.35); key.position.set(3,5,2.5); sc.add(key); const fill=new THREE.DirectionalLight(0xffe6f0,.22); fill.position.set(-4,1.5,2); sc.add(fill); const rimL=new THREE.DirectionalLight(0xffffff,.45); rimL.position.set(-2,3,-4); sc.add(rimL);
     const cam=new THREE.PerspectiveCamera(30,W/H,.05,50), col=cfxCol(c.mid), world=new THREE.Group(); sc.add(world); world.add(ckBuild(col));
     /* 桌面上的柔影 */
@@ -107,7 +107,9 @@ function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={s
     cv.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x; drag.mv=Math.max(drag.mv,Math.abs(dx)+Math.abs(e.clientY-drag.y)); if(drag.mv>6){ const nr=drag.r+dx/W*3.2; vr=nr-rot; rot=nr; } });
     const up=e=>{ if(!drag) return; const tap=drag.mv<8; drag=null; if(tap&&onPick){ const p=hitTop(e.clientX,e.clientY); if(p) onPick(p.x,p.z); } }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",()=>{ drag=null; });
     let raf=0, last=performance.now(), t=0;
-    const frame=now=>{ if(!alive||!host.isConnected){ dispose(); return; } raf=requestAnimationFrame(frame); const dt=Math.min(.033,(now-last)/1000); last=now; t+=dt; if(document.hidden) return;
+    const frame=now=>{ if(!alive||!host.isConnected){ dispose(); return; } raf=requestAnimationFrame(frame); if(document.hidden){ last=now; return; }
+      const busy=drag||Math.abs(vr)>.0004||B.some(b=>b.live); if(!busy&&now-last<31) return;   /* 12/16 省電：沒人在動時一秒畫 30 張就好 */
+      const dt=Math.min(.033,(now-last)/1000); last=now; t+=dt;
       if(!drag){ rot+=vr; vr*=.93; if(Math.abs(vr)<.0004) rot+=dt*.06; }
       world.rotation.y=rot; const d=Math.max(5.4,1.55/(.268*cam.aspect)); cam.position.set(0,.7+d*Math.sin(tilt),d*Math.cos(tilt)); cam.lookAt(0,.62,0);
       B.forEach(b=>{ if(!b.live) return; for(let s=0;s<3;s++){ if(ckStep(b,dt/3,B)){ b.live=false; b.v.set(0,0,0); b.w.set(0,0,0); if(b.done) b.done(b); break; } } sync(b); });
@@ -115,7 +117,7 @@ function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={s
       R.render(sc,cam); };
     raf=requestAnimationFrame(frame);
     const dispose=()=>{ cancelAnimationFrame(raf); try{ sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); const m=o.material; (Array.isArray(m)?m:m?[m]:[]).forEach(x=>{ x.map&&x.map.dispose(); x.dispose(); }); }); sc.environment&&sc.environment.dispose(); R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} };
-    api={ stop(){ alive=false; dispose(); },
+    api={ stop(){ alive=false; dispose(); }, sync(L){ const have=new Set(B.map(b=>b.id)); (L||[]).slice(-120).forEach(it=>{ if(!have.has(it.id)) place(it,true); }); },   /* 別人新放的裝飾：直接掉下來 */
       drop(it,done){ const b=place(it,true); b.done=done; vr=0; const want=-Math.atan2(it.z,it.x)+Math.PI/2; /* 轉到放的那一面 */ rot+=0; return b; },
       resize(){ const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); } };
     host._ck=api; }).catch(()=>{});
@@ -123,12 +125,12 @@ function cfCake(host,c,{onPick}={}){ if(!host||!C3.gl()) return null; let api={s
 
 /* ---------- 「蛋糕」分頁 ---------- */
 function cfCakeHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, n=(c.cake||[]).length, me=cfMe(), done=(c.cake||[]).some(x=>x.by===me&&x.d===ckDay());
-  return `<div class="ck-box" data-mid="${mid}"><div class="ck-st" id="ckSt"></div>
+  return `<div class="ck-box" data-mid="${mid}"><div class="ck-st" id="ckSt" data-keep="ck:${mid}"></div>
     <div class="ck-cap"><b>生日蛋糕</b><small>${n?`${n} 個裝飾・`:""}${fan&&dk?(done?"今天放過了，明天可以再放一個":"選一種，再點蛋糕上想放的位置"):"大家一起裝飾的蛋糕"}</small></div>
     ${fan&&dk&&!done?`<div class="ck-pk">${CK_TYPES.map(([k,t])=>`<button data-a="ckPick" data-v="${mid}" data-k="${k}" class="${ui.ckK===k?"on":""}">${t}</button>`).join("")}</div>`:""}</div>`; }
 function cfCakeBoot(){ const box=document.querySelector(".ck-box"), st=box&&box.querySelector("#ckSt"); if(!st||st._on) return; st._on=1; const mid=box.dataset.mid, c=cfCur(mid)||((ui.cfDemoC&&ui.cfDemoC.mid===mid)?ui.cfDemoC:null); if(!c) return;
   cfCake(st,c,{onPick:(x,z)=>{ if(!ui.ckK){ toast("先在下面選一種裝飾"); return; } cfCakeAdd(mid,ui.ckK,x,z); }}); }
-setInterval(()=>{ const s=document.querySelector(".ck-box #ckSt"); if(s&&!s._on) cfCakeBoot(); },400);
+setInterval(()=>{ const s=document.querySelector(".ck-box #ckSt"); if(s&&!s._on) cfCakeBoot(); else if(s&&s._ck&&s._ck.sync){ const b=s.closest(".ck-box"), c=b&&cfCur(b.dataset.mid); if(c) s._ck.sync(c.cake); } },1500);
 function cfCakeAdd(mid,k,x,z){ const c=cfCur(mid); if(!c){ toast("這間咖啡廳現在不能佈置"); return; } const me=cfMe(); if(!me) return; c.cake=c.cake||[]; if(c.cake.some(i=>i.by===me&&i.d===ckDay())){ toast("今天已經放過一個了，明天再來"); return; }
   const it={id:"k"+Date.now().toString(36),k,x:+x.toFixed(3),z:+z.toFixed(3),yw:+(Math.random()*Math.PI*2).toFixed(2),by:me,name:ME.name,ts:Date.now(),d:ckDay()};
   const st=document.querySelector(".ck-box #ckSt"), api=st&&st._ck;

@@ -224,18 +224,20 @@ const C3={
   spin(st,obj,host,{onTap,auto=false,rx=-6,ry=-18,tick}={}){ let vx=0,vy=0,drag=null,raf=0,alive=true,idle=performance.now(),tw=null; const t0=performance.now(), D=Math.PI/180;
     const apply=()=>{ obj.rotation.x=-rx*D; obj.rotation.y=ry*D; };
     const dispose=()=>{ alive=false; cancelAnimationFrame(raf); try{ st.sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ ["map","alphaMap","emissiveMap"].forEach(k=>m[k]&&m[k]!==X3._g&&m[k].dispose()); m.dispose(); }); }); st.disp.forEach(t=>t&&t.dispose&&t.dispose()); st.R.dispose(); if(st.R.forceContextLoss) st.R.forceContextLoss(); }catch(e){} };
-    const loop=now=>{ if(!alive) return; if(!st.cv.isConnected){ dispose(); return; }
-      if(tw){ const k=Math.min(1,(now-tw.t0)/tw.d), e=1-Math.pow(1-k,3); rx=tw.fx+(tw.tx-tw.fx)*e; ry=tw.fy+(tw.ty-tw.fy)*e; if(k>=1) tw=null; }
-      else if(!drag){ if(Math.abs(vx)+Math.abs(vy)>.03){ vx*=.95; vy*=.95; rx+=vx; ry+=vy; idle=now; } else if(auto&&now-idle>1800) ry+=.25; }
-      apply(); if(tick) tick((now-t0)/1000); st.R.render(st.sc,st.cam); raf=requestAnimationFrame(loop); };
+    let need=40, lastR=0; const loop=now=>{ if(!alive) return; if(!st.cv.isConnected){ dispose(); return; } let mv=0;
+      if(tw){ mv=1; const k=Math.min(1,(now-tw.t0)/tw.d), e=1-Math.pow(1-k,3); rx=tw.fx+(tw.tx-tw.fx)*e; ry=tw.fy+(tw.ty-tw.fy)*e; if(k>=1) tw=null; }
+      else if(!drag){ if(Math.abs(vx)+Math.abs(vy)>.03){ vx*=.95; vy*=.95; rx+=vx; ry+=vy; idle=now; mv=1; } else if(auto&&now-idle>1800){ ry+=.25; mv=1; } }
+      apply(); const tk=tick?tick((now-t0)/1000):0;
+      /* 12/16 省電：卡沒在動就不要每一格都重畫（以前靜止時也 60 張/秒在畫，手機會燙）；靜止時每 1/4 秒補畫一次，接住晚到的圖片 */
+      if(mv||tk||need>0||drag||st.dirty||now-lastR>250){ if(need>0) need--; st.dirty=0; lastR=now; st.R.render(st.sc,st.cam); } raf=requestAnimationFrame(loop); };
     host.style.touchAction="none";
-    const down=e=>{ if(!alive||e.target.closest("button")||onX(e)) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
+    const down=e=>{ need=20; if(!alive||e.target.closest("button")||onX(e)) return; drag={x:e.clientX,y:e.clientY,mv:0,t0:performance.now()}; vx=vy=0; tw=null; try{ host.setPointerCapture(e.pointerId); }catch(_){} };
     const move=e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.mv+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; ry+=dx*.55; rx-=dy*.45; vy=dx*.55; vx=-dy*.45; idle=performance.now(); };
-    const up=()=>{ if(!drag) return; const tap=drag.mv<16||(performance.now()-(drag.t0||0)<260&&drag.mv<36);   /* 12/14 手機手指點一下會抖，以前超過 8px 就不算點 */ drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
+    const up=()=>{ need=20; if(!drag) return; const tap=drag.mv<16||(performance.now()-(drag.t0||0)<260&&drag.mv<36);   /* 12/14 手機手指點一下會抖，以前超過 8px 就不算點 */ drag=null; idle=performance.now(); if(tap){ vx=vy=0; if(onTap) onTap(); } };
     host.addEventListener("pointerdown",down); host.addEventListener("pointermove",move); host.addEventListener("pointerup",up); host.addEventListener("pointercancel",up);
     apply(); raf=requestAnimationFrame(loop);
     const to=(x,y,d=600)=>{ vx=vy=0; tw={fx:rx,fy:ry,tx:x,ty:y,t0:performance.now(),d}; idle=performance.now(); };
-    return { gl:true, flip(){ to(rx,Math.round((ry+180)/180)*180); }, face(){ const n=Math.round(ry/360)*360; rx=-6; ry=n-18; apply(); }, get:()=>({rx,ry}), to, stop(){ if(alive) dispose(); }, get alive(){ return alive; } }; },
+    return { gl:true, flip(){ to(rx,Math.round((ry+180)/180)*180); }, face(){ const n=Math.round(ry/360)*360; rx=-6; ry=n-18; apply(); need=10; }, kick(){ need=20; }, get:()=>({rx,ry}), to, stop(){ if(alive) dispose(); }, get alive(){ return alive; } }; },
   /* 把 CSS 版換成 3D：先照原本的 CSS 顯示，three.js 載好再換掉 */
   swap(host,make){ if(!host||!C3.gl()) return Promise.resolve(null); return loadThree().then(()=>{ if(!host.isConnected) return null; try{ return make(); }catch(e){ console.warn("C3",e); return null; } }).catch(()=>null); },
   /* ---------- 小卡、明信片、拍立得… ---------- */
@@ -275,13 +277,13 @@ const C3={
     let slMat=[]; const slCol=()=>{ slMat=[]; slvG.traverse(m=>{ if(m.material) slMat.push([m.material,m.material.opacity]); }); }; slCol(); const slA=a=>{ slMat.forEach(([mt,op])=>{ mt.opacity=op*a; }); slvG.visible=a>.01; }; if(out0) slA(0);
     host.querySelectorAll(".s3-obj").forEach(e=>e.style.display="none"); host.appendChild(st.cv); host.classList.add("c3-on");
     /* 11/18 從卡套拿出來／放回去：卡從上面開口滑出來，卡套淡掉；放回去反過來 */
-    let an=null; const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, up=h*.92;
-    const api=C3.spin(st,obj,host,{rx:-6,ry:-18,onTap:()=>layer.querySelector(".ph-view.cv")&&ui.cvTap&&ui.cvTap(),tick:t=>{ if(holo) holo.uniforms.uT.value=t;
+    let an=null, hk=-1; const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, up=h*.92;
+    const api=C3.spin(st,obj,host,{rx:-6,ry:-18,onTap:()=>layer.querySelector(".ph-view.cv")&&ui.cvTap&&ui.cvTap(),tick:t=>{ let need=!!an||!!(api&&api.mot&&api.mot.on); if(holo){ holo.uniforms.uT.value=t; const q=Math.floor(t*24); if(q!==hk){ hk=q; need=true; } }   /* 閃卡的光：一秒 24 張就夠 */
       if(an){ const k=Math.min(1,(performance.now()-an.t0)/an.d), e=ease(k);
         if(an.out){ if(k<.6){ cardG.position.y=up*ease(k/.6); } else { const q=ease((k-.6)/.4); cardG.position.y=up*(1-q); slA(1-q); slvG.position.y=-q*h*.5; } }
         else { if(k<.35){ const q=ease(k/.35); slvG.position.y=-(1-q)*h*.5; slA(q); cardG.position.y=up*q; } else cardG.position.y=up*(1-ease((k-.35)/.65)); }
         if(k>=1){ cardG.position.y=0; slvG.position.y=0; slA(an.out?0:1); const cb=an.cb; an=null; if(cb) cb(); } }
-      { const f=Math.max(0,cardG.position.y)/up, sc=1/(1+.62*f); obj.scale.set(sc,sc,sc); obj.position.y=-cardG.position.y*.5*sc; }   /* 12/9 修：卡滑出卡套時整個縮小、往下移，不會超出畫面被切掉 */ }});
+      { const f=Math.max(0,cardG.position.y)/up, sc=1/(1+.62*f); obj.scale.set(sc,sc,sc); obj.position.y=-cardG.position.y*.5*sc; } return need;   /* 12/9 修：卡滑出卡套時整個縮小、往下移，不會超出畫面被切掉 */ }});
     if(api&&sl) api.slide=(out,cb)=>{ an={out,t0:performance.now(),d:950,cb};   /* 轉到哪個角度都直接套／拿，不先轉回正面 */ };
     /* 12/7 套卡套：不重開大圖（重開會閃一下），直接在這張 3D 上把卡套做出來、播放進去 */
     if(api) api.put=(kind,cb)=>{ while(slvG.children.length){ const m=slvG.children[0]; slvG.remove(m); try{ m.geometry.dispose(); m.material.dispose(); }catch(e){} } mkSl(kind); slCol(); slA(0); slvG.position.y=-h*.5; an={out:false,t0:performance.now(),d:950,cb}; api.slide=(out,cb2)=>{ an={out,t0:performance.now(),d:950,cb:cb2}; }; };
@@ -291,8 +293,8 @@ const C3={
       play(v,cr){ try{ const mw=v.videoWidth, mh=v.videoHeight; if(!mw||!mh) return false; const R=w/h, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
           const cx=Math.max(cw/2,Math.min(1-cw/2,cr&&cr.cx!=null?cr.cx:.5)), cy=Math.max(ch/2,Math.min(1-ch/2,cr&&cr.cy!=null?cr.cy:.5));
           if(!this.vt){ this.vt=new THREE.VideoTexture(v); this.vt.encoding=THREE.sRGBEncoding; this.vt.minFilter=THREE.LinearFilter; this.vt.magFilter=THREE.LinearFilter; }
-          this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; api.face&&api.face(); return true; }catch(e){ return false; } },
-      stop(){ try{ fMesh.material.emissiveMap=ft; fMesh.material.needsUpdate=true; }catch(e){} },
+          this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; this.on=1; api.face&&api.face(); return true; }catch(e){ return false; } },
+      stop(){ this.on=0; st.dirty=1; try{ fMesh.material.emissiveMap=ft; fMesh.material.needsUpdate=true; }catch(e){} },
       off(){ this.stop(); try{ this.vt&&this.vt.dispose(); }catch(e){} this.vt=null; } };
     return api; },
   /* 卡冊、拆專輯看單張：換掉原本的 CSS 版（ui.s3） */

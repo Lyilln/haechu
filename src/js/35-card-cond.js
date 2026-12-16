@@ -20,7 +20,8 @@ function condWear(cid,sid){ const L=getSerials(), cp=(L[cid]||[]).find(x=>x.id==
 function condTxt(cid,sid){ const cp=condCp(cid,sid); if(!cp) return ""; const c=condOf(cp);
   return `<small class="cv-cond l${c.lv}">卡況：<b>${COND_N[c.lv]}</b>${c.d.length?`（${c.d.map(esc).join("、")}）`:""}${c.sl&&!c.out?`・${SLV[c.sl].n}`:"・沒套卡套"}</small>`; }
 /* 卡冊、市場的卡面：畫上瑕疵 */
-function condFx(cp){ const c=condOf(cp); if(!c.lv&&!c.sl) return ""; const D=c.d||[], u=D.length&&cp&&cp.id?condOvUrl(c,cp.id):"";   /* 12/15 瑕疵改用同一張疊圖（跟 3D 大圖一樣的位置），不再用 CSS 畫的假線條 */
+function condFx(cp){ const c=condOf(cp); if(!c.lv&&!c.sl) return ""; const D=c.d||[], q=D.length&&cp&&cp.id?condOvQ(c,cp.id):null, u=q&&q.u;
+  if(q&&!u) return `<i class="pcw pcw2 l${c.lv}" data-ovk="${q.h}"></i>${c.sl&&!c.out?`<i class="pcs s${c.sl}"></i>`:""}`;   /* 12/16 還沒畫好的瑕疵圖：先出畫面，背景再一張一張補（以前一次全畫完才出畫面，點了要等） */   /* 12/15 瑕疵改用同一張疊圖（跟 3D 大圖一樣的位置），不再用 CSS 畫的假線條 */
   return `${u?`<i class="pcw pcw2 l${c.lv}" style="background-image:url(${u})"></i>`:""}${c.sl&&!c.out?`<i class="pcs s${c.sl}"></i>`:""}`; }
 /* 11/18 點卡面就套／拿出卡套（沒有按鈕）：沒套→用選好的那種套上（庫存扣一個）；套著→拿出來（卡套收回庫存）。
    大圖下面只有一行提示；兩種卡套都有時多一排小選項選要用哪種；庫存都沒有才出現「去 SHOP 買卡套」 */
@@ -135,7 +136,16 @@ function condOverlay(c,seed,W,H){ const cv=document.createElement("canvas"); cv.
   if(G.cut){ const k=G.cut, a=k.a*W, b=k.b*W; x.fillStyle=`rgb(${PAPER})`; x.beginPath(); if(k.side){ x.moveTo(W,0); x.lineTo(W-a,0); x.lineTo(W-b,H); x.lineTo(W,H); } else { x.moveTo(0,0); x.lineTo(a,0); x.lineTo(b,H); x.lineTo(0,H); } x.closePath(); x.fill(); if(k.top) x.fillRect(0,0,W,Math.min(a,b)*.5); }
   return cv; }
 const CONDOV={};
-function condOvUrl(c,seed){ const k=seed+"|"+(c.lv||0)+"|"+(c.d||[]).join(","); if(CONDOV[k]) return CONDOV[k]; try{ CONDOV[k]=condOverlay(c,seed,240,371).toDataURL("image/png"); }catch(e){ CONDOV[k]=""; } return CONDOV[k]; }
+function condOvKey(c,seed){ return seed+"|"+(c.lv||0)+"|"+(c.d||[]).join(","); }
+/* 12/16 改用 blob: 短網址（以前是很長的 data: 圖片字串塞在畫面裡，每次重畫都要重新解碼，滑起來卡） */
+function condOvMake(c,seed){ const k=condOvKey(c,seed); if(CONDOV[k]!=null) return CONDOV[k]; try{ const d=condOverlay(c,seed,240,371).toDataURL("image/png"), b=atob(d.split(",")[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); CONDOV[k]=URL.createObjectURL(new Blob([a],{type:"image/png"})); }catch(e){ CONDOV[k]=""; } return CONDOV[k]; }
+function condOvUrl(c,seed){ return condOvMake(c,seed); }
+const CONDQ=new Map(); let condQT=0;
+function condOvQ(c,seed){ const k=condOvKey(c,seed); if(CONDOV[k]!=null) return {u:CONDOV[k]}; const h="o"+strHash(k); if(!CONDQ.has(h)) CONDQ.set(h,[c,seed]); if(!condQT) condQT=setTimeout(condQRun,16); return {u:"",h}; }
+function condQRun(){ condQT=0; const t=performance.now(); for(const [h,[c,seed]] of CONDQ){ CONDQ.delete(h); const u=condOvMake(c,seed); if(u) document.querySelectorAll(`[data-ovk="${h}"]`).forEach(e=>{ e.style.backgroundImage=`url(${u})`; e.removeAttribute("data-ovk"); }); if(performance.now()-t>12) break; }
+  if(CONDQ.size) condQT=setTimeout(condQRun,30); }
+/* 補畫好之後又重畫的元素：如果還是空的，照快取補上 */
+setInterval(()=>{ const L=document.querySelectorAll("[data-ovk]"); if(!L.length) return; L.forEach(e=>{ const h=e.getAttribute("data-ovk"); if(!CONDQ.has(h)){ for(const k in CONDOV){ if("o"+strHash(k)===h&&CONDOV[k]){ e.style.backgroundImage=`url(${CONDOV[k]})`; e.removeAttribute("data-ovk"); break; } } } }); },700);
 function condNmap(c,seed,aspect){ const D=(c&&c.d)||[]; if(!D.some(x=>/凹|刮|彎|磨|白邊/.test(x))) return null;
   const W=420, H=Math.round(W/aspect), h=new Float32Array(W*H), G=condGeo(c,seed), R=condRng(seed+"|nm");
   const dot=(x,y,r,d)=>{ const q=Math.ceil(r*2.2); for(let j=-q;j<=q;j++) for(let i=-q;i<=q;i++){ const X=x+i|0, Y=y+j|0; if(X<0||Y<0||X>=W||Y>=H) continue; h[Y*W+X]-=d*Math.exp(-(i*i+j*j)/(r*r)); } };
