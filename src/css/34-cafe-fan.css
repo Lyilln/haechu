@@ -151,3 +151,39 @@
 .cfd-mk .cfd-step{margin-top:2px;font-size:13px;opacity:.8;letter-spacing:.1em}
 .cfd-mk.ok .cfd-step{color:#E8C78F;opacity:1}
 .cfd-skip{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 12px);min-height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:#fff;font-size:13px}
+.cfd-snd{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 12px);min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:#fff;font-size:13px}
+.cf2-cupv-st>canvas{width:100%;height:100%;display:block}
+/* 新點的那杯：從右邊被推過來，停下時晃一下；杯底水漬圈 */
+.dk-keep-cf .cfx-cup.nw .cv{-webkit-animation:cfdIn 1.1s cubic-bezier(.2,.8,.25,1) both;animation:cfdIn 1.1s cubic-bezier(.2,.8,.25,1) both}
+@-webkit-keyframes cfdIn{0%{-webkit-transform:translateX(160vw) rotate(-4deg)}70%{-webkit-transform:translateX(-3%) rotate(2.5deg)}85%{-webkit-transform:translateX(1%) rotate(-1.2deg)}100%{-webkit-transform:none}}
+@keyframes cfdIn{0%{transform:translateX(160vw) rotate(-4deg)}70%{transform:translateX(-3%) rotate(2.5deg)}85%{transform:translateX(1%) rotate(-1.2deg)}100%{transform:none}}
+.dk-keep-cf .cfx-cup .wr{position:absolute;left:16%;right:16%;bottom:-5px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.14);-webkit-box-shadow:inset 0 0 3px rgba(255,255,255,.12);box-shadow:inset 0 0 3px rgba(255,255,255,.12)}
+/* 蓋章 */
+.cfd-sfx{position:fixed;inset:0;z-index:2147482100;background:rgba(10,6,3,.72);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-perspective:900px;perspective:900px}
+.cfd-sfx>p{margin-top:18px;font-size:12px;color:rgba(255,255,255,.6)}
+.cfd-sc{position:relative;width:min(82vw,330px);height:200px;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-transition:-webkit-transform .8s cubic-bezier(.3,1.4,.4,1);transition:transform .8s cubic-bezier(.3,1.4,.4,1)}
+.cfd-sfx.flip .cfd-sc{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.cfd-sc .f,.cfd-sc .bk{position:absolute;inset:0;border-radius:16px;background:#F3E7D6;color:#2A1D15;padding:18px;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-box-shadow:0 20px 50px rgba(0,0,0,.5);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.cfd-sc .bk{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:8px;text-align:center}
+.cfd-sc .bk b{font-size:22px;letter-spacing:.2em}.cfd-sc .bk small{font-size:13px;color:#6B4E35}
+.cfd-sc .bk button{margin-top:6px;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#2A1D15;color:#F6EAD8;font-size:15px;font-weight:600}
+.cfd-sc .f b{display:block;font-size:17px;font-style:italic;font-family:var(--ck,serif)}.cfd-sc .f small{font-size:10px;letter-spacing:.3em;opacity:.6}
+.cfd-sc .f>span{position:absolute;right:18px;top:18px;font-size:14px}
+.cfd-sc .d{display:-webkit-box;display:-ms-flexbox;display:flex;gap:10px;margin-top:22px}
+.cfd-sc .d i{position:relative;width:48px;height:48px;border-radius:50%;border:1.5px dashed #A88B6A;font-style:normal}
+.cfd-sc .d i em{position:absolute;inset:0;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;font-style:normal;font-size:12px;color:#A88B6A}
+.cfd-sc .d i.on,.cfd-sfx.go .cfd-sc .d i.nw{border:0;background:radial-gradient(circle at 45% 40%,#C0392B 0,#A8281D 55%,rgba(168,40,29,.85) 62%,rgba(168,40,29,0) 70%)}
+.cfd-sc .d i.on em,.cfd-sfx.go .cfd-sc .d i.nw em{color:#FFE9E0;font-weight:700}
+.cfd-sfx.go .cfd-sc .d i.nw{-webkit-animation:cfdSlam .45s cubic-bezier(.2,1.6,.4,1) both;animation:cfdSlam .45s cubic-bezier(.2,1.6,.4,1) both}
+.cfd-sfx.go .cfd-sc .d i.nw::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(168,40,29,.35),rgba(168,40,29,0) 70%);-webkit-animation:cfdInk .7s ease-out both;animation:cfdInk .7s ease-out both}
+@-webkit-keyframes cfdSlam{0%{-webkit-transform:scale(2.4) rotate(-14deg);opacity:0}60%{-webkit-transform:scale(.9) rotate(4deg);opacity:1}100%{-webkit-transform:scale(1) rotate(-6deg)}}
+@keyframes cfdSlam{0%{transform:scale(2.4) rotate(-14deg);opacity:0}60%{transform:scale(.9) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-6deg)}}
+@-webkit-keyframes cfdInk{0%{-webkit-transform:scale(.6);opacity:1}100%{-webkit-transform:scale(1.5);opacity:0}}
+@keyframes cfdInk{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+/* 領生日限定小卡：卡從卡套裡抽出來 */
+.cfd-rv{position:fixed;inset:0;z-index:2147482200;background:rgba(10,6,3,.78);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;color:#F6EAD8}
+.cfd-rv p{margin-top:24px;letter-spacing:.3em;font-size:14px}
+.cfd-rv .env{position:relative;width:180px;height:260px;margin-top:140px}
+.cfd-rv .cd{position:absolute;left:12px;right:12px;top:10px;height:240px;border-radius:10px;background:#ddd center/cover;-webkit-box-shadow:0 10px 30px rgba(0,0,0,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-transition:-webkit-transform 1.1s cubic-bezier(.2,.9,.3,1.15);transition:transform 1.1s cubic-bezier(.2,.9,.3,1.15)}
+.cfd-rv .fr{position:absolute;inset:0;top:90px;border-radius:8px;background:linear-gradient(180deg,#E9D2B3,#CDAE85);-webkit-box-shadow:0 -2px 0 rgba(255,255,255,.4) inset;box-shadow:0 -2px 0 rgba(255,255,255,.4) inset}
+.cfd-rv.go .cd{-webkit-transform:translateY(-170px) rotate(-3deg);transform:translateY(-170px) rotate(-3deg)}
