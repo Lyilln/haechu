@@ -50,9 +50,9 @@ function cfCupDraw(cv,img,rot){ const dpr=Math.min(2,window.devicePixelRatio||1)
   let C=cv._cl; if(!C||C.w!==w||C.h!==h){ const b=cfLayer(w,h); cfCupDraw0(b,CW,CH,dpr,null,0,"base"); C=cv._cl={w,h,b}; }
   const x=cv.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.drawImage(C.b,0,0); if(img&&img.naturalWidth) cfCupDraw0(cv,CW,CH,dpr,img,rot||0,"sleeve"); }
 /* 杯子的畫布：照片載完再畫 */
-function cfCupBoot(){ document.querySelectorAll("canvas.cfx-cupc:not([data-on])").forEach(async cv=>{ cv.dataset.on="1"; cfCupDraw(cv,null);
+function cfCupBoot(){ document.querySelectorAll("canvas.cfx-cupc:not([data-on]):not(.cfx-drkc)").forEach(async cv=>{ cv.dataset.on="1"; cfCupDraw(cv,null);
   try{ const src=await mediaSrc(cv.dataset.mid); if(!src) return; const im=new Image(); im.onload=()=>{ if(cv.isConnected) cfCupDraw(cv,im); }; im.src=src; }catch(e){} }); }
-setInterval(()=>{ if(document.querySelector("canvas.cfx-cupc:not([data-on])")) cfCupBoot(); },400);
+setInterval(()=>{ if(document.querySelector("canvas.cfx-cupc:not([data-on]):not(.cfx-drkc)")) cfCupBoot(); },400);
 
 /* 杯套底色：照片邊緣的平均色（像印刷時把背景延伸），太亮太暗就往牛皮紙色靠 */
 function cfCupBase(img){ if(img._cb) return img._cb; try{ const c=document.createElement("canvas"); c.width=16; c.height=16; const x=c.getContext("2d"); x.drawImage(img,0,0,16,16); const d=x.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;

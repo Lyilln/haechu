@@ -393,7 +393,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* 11/18：下架的專輯記在 daisuki_alb_del（大家共用），同步回來的舊資料也不會再冒出來 */
 const ALB_DEL="daisuki_alb_del", albGone=a=>!!((S.get(ALB_DEL,{})||{})[a.id]);
 const getAlbums=()=>cbDemo()?[...cbDemoAlbs(),...S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a))]:S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a)&&(route().role!=="fan"||!a.draft)&&(typeof albumOn!=="function"||route().role==="admin"||albumOn(a))).map(   /* 12/15 還沒「正式上架」的草稿專輯粉絲看不到 */a=>{ (a.ex||[]).forEach(e=>{ if(e.rule==="mc"&&e.name==="打歌節目卡") e.name="公放卡"; }); return a; }).sort((a,b)=>b.ts-a.ts);
-const albumOf=id=>String(id).startsWith("demo_")?cbDemoAlbs().find(a=>a.id===id):String(id).startsWith("mc_")?mcAlb(String(id).slice(3)):String(id).startsWith("xm_")?xmAlb(String(id).slice(3)):String(id).startsWith("fc_")?fcAlb(String(id).slice(3)):S.get(K.albums2,[]).find(a=>a.id===id);
+const albumOf=id=>String(id).startsWith("demo_")?cbDemoAlbs().find(a=>a.id===id):String(id).startsWith("mc_")?mcAlb(String(id).slice(3)):String(id).startsWith("xm_")?xmAlb(String(id).slice(3)):String(id).startsWith("fc_")?fcAlb(String(id).slice(3)):String(id).startsWith("bd_")?bdAlb(String(id).slice(3)):S.get(K.albums2,[]).find(a=>a.id===id);
 /* 11/17 預設公放卡：這個團的專輯裡沒有設定「公放卡」時，投票照樣拿得到一張（每位成員一款，卡面用成員的照片或顏色）。
    不是商品：不會出現在 SHOP、後台專輯清單；只在卡冊裡（有拿到才出現） */
 /* 公放卡是必放：每位成員的正面都傳了才算好（雲端有、或這支手機剛傳） */
