@@ -3,8 +3,8 @@
       下面才是「從相簿選」。資料記 o:"bd"（壽星照片）或 o:"own"（相簿）
    2. 點開照片：貼的人自己、壽星本人、管理員可以「撤下」；其他人可以「檢舉」（c.rep[照片 id]＝檢舉的人），管理員看得到被檢舉幾次
    撤下只動被按的那一張，不會自動刪任何東西 */
-const CFG_IDS=["cfPoster","cfBanner","cfPz","cfStand","cfFc"];
-const CFG_LAB={cfPoster:"貼海報",cfBanner:"掛門口條幅",cfPz:"放拍照區背景",cfStand:"放立牌",cfFc:"做應援小卡"};
+const CFG_IDS=["cfPoster","cfBanner","cfPz","cfStand","cfFc","cfCup"];   /* 12/16 杯套也要先選壽星照片 */
+const CFG_LAB={cfPoster:"貼海報",cfBanner:"掛門口條幅",cfPz:"放拍照區背景",cfStand:"放立牌",cfFc:"做應援小卡",cfCup:"做杯套"};
 
 /* 壽星本人的照片 */
 function cfgPics(m){ const L=[], seen={};
@@ -37,11 +37,12 @@ document.addEventListener("click",e=>{ const lb=e.target.closest&&e.target.close
 function cfgFind(c,img){ if(c.banner&&c.banner.img===img) return {k:"banner",it:c.banner}; if(c.pz&&c.pz.img===img) return {k:"pz",it:c.pz};
   for(const k of ["posters","stands","cups"]){ const it=(c[k]||[]).find(x=>x.img===img); if(it) return {k,it}; } return null; }
 const cfgCan=(c,it)=>{ const s=session()||{}; return (!!it.by&&it.by===cfMe())||(s.role==="artist"&&s.member===c.mid)||(typeof isAdminAcct==="function"&&isAdminAcct()); };
-function cfgBar(mid,img){ const lay=document.querySelector(".ph-view"); if(!lay||lay.querySelector(".cf2-tk")) return; const c=cfCur(mid); if(!c) return; const f=cfgFind(c,img); if(!f) return;
+function cfgBar(mid,img){ const lay=document.querySelector(".ph-view"); if(!lay||lay.querySelector(".cf2-tk")) return; const h=cfgBarHtml(mid,img); if(!h) return;
+  const d=document.createElement("div"); d.className="cf2-tk"; d.innerHTML=h; lay.appendChild(d); }
+/* 12/16 杯子／杯套大圖也有：放的人看得到「撤下」，別人看得到「檢舉」 */
+function cfgBarHtml(mid,img){ const c=cfCur(mid); if(!c) return ""; const f=cfgFind(c,img); if(!f) return "";
   const n=((c.rep||{})[img]||[]).length, adm=typeof isAdminAcct==="function"&&isAdminAcct(), me=cfMe(), did=((c.rep||{})[img]||[]).includes(me);
-  const d=document.createElement("div"); d.className="cf2-tk";
-  d.innerHTML=`${adm&&n?`<small>被檢舉 ${n} 次</small>`:f.it.name?`<small>${esc(f.it.name)} 放的</small>`:""}${cfgCan(c,f.it)?`<button data-a="cfTk" data-v="${mid}" data-k="${img}">撤下</button>`:me?`<button data-a="cfRp" data-v="${mid}" data-k="${img}" ${did?"disabled":""}>${did?"已檢舉":"不是壽星本人？檢舉"}</button>`:""}`;
-  lay.appendChild(d); }
+  return `${adm&&n?`<small>被檢舉 ${n} 次</small>`:f.it.name?`<small>${esc(f.it.name)} 放的</small>`:""}${cfgCan(c,f.it)?`<button data-a="cfTk" data-v="${mid}" data-k="${img}">撤下</button>`:me?`<button data-a="cfRp" data-v="${mid}" data-k="${img}" ${did?"disabled":""}>${did?"已檢舉":"不是壽星本人？檢舉"}</button>`:""}`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfPh"],[data-a="cfBnHit"]'); if(!t) return; const sec=t.closest("[data-mid]"); if(!sec) return; const mid=sec.dataset.mid;
   if(t.dataset.a==="cfBnHit"){ e.stopImmediatePropagation(); openPhoto(t.dataset.v); }
   setTimeout(()=>cfgBar(mid,t.dataset.v),0); },true);
@@ -53,4 +54,4 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(f.k==="banner"||f.k==="pz") c[f.k]=null; else c[f.k]=c[f.k].filter(x=>x!==f.it);
   if(c.likes&&f.it.id) delete c.likes[f.it.id]; if(c.rep) delete c.rep[img];
   cfPut(c); cfgClose(); render(); toast("撤下了"); },true);
-function cfgClose(){ const v=document.querySelector(".ph-view"); if(v&&v.parentNode) v.parentNode.innerHTML=""; }
+function cfgClose(){ const v=document.querySelector(".ph-view"); if(v&&v.parentNode) v.parentNode.innerHTML=""; document.querySelectorAll(".cf2-cupv").forEach(x=>x.remove()); }

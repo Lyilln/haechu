@@ -96,12 +96,12 @@ function cfSmallImg(img){ if(!img||!img.naturalWidth) return img; if(img._sm) re
   if(k>=1){ img._sm=img; return img; } const c=cfLayer(Math.round(IW*k),Math.round(IH*k)); c.getContext("2d").drawImage(img,0,0,c.width,c.height); c.naturalWidth=c.width; c.naturalHeight=c.height; c._cb=cfCupBase(img); img._sm=c; return c; }
 /* 12/15 她：點咖啡＝看整杯（可以轉）；點杯套＝看攤開的杯套 */
 function cfCupView(mid,img,name,sleeve){ const w=document.createElement("div"); w.className="cf2-cupv"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",sleeve?"杯套":"咖啡");
-  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st ${sleeve?"sl":"cp"}"><canvas></canvas></div><p><b>${esc(name||"")}</b> ${sleeve?"做的杯套":"做的杯套・套在咖啡上"}</p><small>左右拖動，轉一圈看看</small>`;
+  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st ${sleeve?"sl":"cp"}"><canvas></canvas></div><p><b>${esc(name||"")}</b> ${sleeve?"做的杯套":"做的杯套・套在咖啡上"}</p><small>左右拖動，轉一圈看看</small>${(()=>{ try{ const h=cfgBarHtml(mid,img); return h?`<div class="cf2-tk cf2-cupv-tk">${h}</div>`:""; }catch(e){ return ""; } })()}`;
   document.body.appendChild(w); const cv=w.querySelector("canvas"); let im=null, rot=0, v=0, drag=null, raf=0;
   const draw=()=>{ if(sleeve) cfSleeveDraw(cv,im,rot); else cfCupDraw(cv,im,rot); };
   let dirty=0; const loop=()=>{ if(!w.isConnected) return; raf=requestAnimationFrame(loop); if(!drag&&Math.abs(v)>.0002){ rot+=v; v*=.94; dirty=1; } if(dirty){ dirty=0; draw(); } };   /* 12/16 手指移動很多次也只在每一格畫一次 */
   mediaSrc(img).then(src=>{ if(!src) return; const i=new Image(); i.onload=()=>{ im=i; draw(); }; i.src=src; }).catch(()=>{}); draw();
-  { loop(); const st=w.querySelector(".cf2-cupv-st"); st.addEventListener("pointerdown",e=>{ drag={x:e.clientX,r:rot,t:performance.now()}; v=0; st.setPointerCapture(e.pointerId); });
+  { loop(); const st=w.querySelector(".cf2-cupv-st"); st.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag={x:e.clientX,r:rot,t:performance.now()}; v=0; st.setPointerCapture(e.pointerId); });
     st.addEventListener("pointermove",e=>{ if(!drag) return; const nr=drag.r-(e.clientX-drag.x)/(st.clientWidth*1.6); v=nr-rot; rot=nr; dirty=1; }); const up=()=>{ drag=null; }; st.addEventListener("pointerup",up); st.addEventListener("pointercancel",up); }
   w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ cancelAnimationFrame(raf); w.remove(); } }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfCup"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
