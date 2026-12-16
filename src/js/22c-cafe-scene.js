@@ -139,7 +139,7 @@ function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, s
 function cfxPetals(o){ if(cfxLow) return; o.gust=1.4; const s=o.s, cols=["#FFD3DF","#FFB8CB","#FFE4EC","#F7A8BE"];
   for(let i=0;i<60;i++) setTimeout(()=>{ if(!o.s.isConnected) return; const z=Math.random(); o.pets.push({x:.2+Math.random()*.6,y:.72,vx:(Math.random()-.5)*.55,vy:-(.85+Math.random()*.55),th:Math.random()*6,w:2.2+Math.random()*2.4,ry:Math.random()*360,vry:(Math.random()-.5)*500,r:Math.random()*360,b:0,lay:0,fl:.928+z*.058,sc:.65+z*.6,z,c:cols[i%4]}); },i*22); }
 function cfxFrame(now){ const els=document.querySelectorAll(".cfx"); if(!els.length){ CFX.run=0; return; } const dt=Math.min(.033,(now-CFX.last)/1000); CFX.last=now;
-  els.forEach(s=>{ const o=s._o||(s.offsetWidth?cfxInit(s):null); if(!o) return; cfxStep(o,dt,(now-o.t0)/1000); }); requestAnimationFrame(cfxFrame); }
+  if(!document.body.dataset.ov) els.forEach(s=>{ const o=s._o||(s.offsetWidth?cfxInit(s):null); if(!o) return; cfxStep(o,dt,(now-o.t0)/1000); }); requestAnimationFrame(cfxFrame); }   /* 12/16 有全螢幕的 3D 杯子蓋在上面時，後面的咖啡廳先停（省給 3D 用） */
 function cfxStep(o,dt,t){ const s=o.s, cx=o.cx, Wc=s.offsetWidth, Hc=s.offsetHeight; o.W=o.st.offsetWidth; o.Hs=o.st.offsetHeight; o.ox=(Wc-o.W)/2; o.oy=(Hc-o.Hs)/2; const k=o.W/482;
   if(cx&&(o.cv.width!==Wc||o.cv.height!==Hc)){ o.cv.width=Wc; o.cv.height=Hc; } if(cx) cx.clearRect(0,0,Wc,Hc);
   o.gust*=Math.pow(.25,dt); const sh=CFX.ax||0; CFX.ax*=Math.pow(.02,dt);

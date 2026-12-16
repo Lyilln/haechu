@@ -17,10 +17,10 @@ const CFDS={ on(){ try{ return localStorage.getItem("hc_cfdSnd")!=="0"; }catch(e
   press(){ this.noise(.06,3000,2000,.25); setTimeout(()=>this.noise(.5,4000,2500,.06),60); }, pop(){ this.ping(520,.12,.08); this.noise(.05,2500,1500,.1); }, slide(){ this.noise(.35,300,900,.08); } };
 
 /* ---------- 材質圖 ---------- */
-function cfd3SleeveTex(img){ return X3.ctex(2048,512,(x,W,H)=>{ const base=img?cfCupBase(img):"#E9DCC7"; x.fillStyle=base; x.fillRect(0,0,W,H);
+function cfd3SleeveTex(img){ return X3.ctex(1024,256,(x,W,H)=>{ const base=img?cfCupBase(img):"#E9DCC7"; x.fillStyle=base; x.fillRect(0,0,W,H);
   if(img&&img.naturalWidth){ const A=Math.PI*.82, rw=W*A/(Math.PI*2), asp=A*.585/.56, IW=img.naturalWidth, IH=img.naturalHeight; let sw=IW, sh=IW/asp; if(sh>IH){ sh=IH; sw=IH*asp; } x.drawImage(img,(IW-sw)/2,(IH-sh)*.4,sw,sh,W/2-rw/2,0,rw,H);
     const g=x.createLinearGradient(W/2-rw/2,0,W/2-rw/2+24,0); g.addColorStop(0,base); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(W/2-rw/2,0,24,H); const g2=x.createLinearGradient(W/2+rw/2,0,W/2+rw/2-24,0); g2.addColorStop(0,base); g2.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g2; x.fillRect(W/2+rw/2-24,0,24,H); }
-  for(let i=0;i<5000;i++){ x.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"70,45,20"},${(Math.random()*.06).toFixed(3)})`; x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5); }   /* 紙紋 */
+  for(let i=0;i<1400;i++){ x.fillStyle=`rgba(${Math.random()<.5?"255,255,255":"70,45,20"},${(Math.random()*.06).toFixed(3)})`; x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5); }   /* 紙紋 */
   x.fillStyle="rgba(0,0,0,.25)"; x.fillRect(0,0,W,5); x.fillRect(0,H-6,W,6); x.fillStyle="rgba(255,255,255,.35)"; x.fillRect(0,5,W,2); }); }
 function cfd3SealTex(col){ return X3.ctex(512,512,(x,W,H)=>{ x.fillStyle="rgba(255,255,255,.9)"; x.fillRect(0,0,W,H); x.fillStyle=col; x.globalAlpha=.55;
   for(let i=0;i<40;i++){ const a=i*2.4, r=60+((i*53)%180); const X=W/2+Math.cos(a)*r, Y=H/2+Math.sin(a)*r; x.beginPath(); x.moveTo(X,Y+8); x.bezierCurveTo(X-14,Y-4,X-6,Y-14,X,Y-5); x.bezierCurveTo(X+6,Y-14,X+14,Y-4,X,Y+8); x.fill(); }
@@ -42,8 +42,8 @@ function cfd3Liquid(mat,capMat,n){ const pos=new Float32Array((n+1)*6), uv=new F
   return g; }
 
 /* ---------- 一杯 3D ---------- */
-function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) return null; let alive=true, api={stop(){ alive=false; },finish(){}};
-  loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||280, H=host.clientHeight||460, R=X3.renderer(true); R.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1;
+function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK()) return null; let alive=true, api={stop(){ alive=false; },finish(){}};
+  loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||280, H=host.clientHeight||460, R=X3.renderer(true); R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1; CFD3.ov=(CFD3.ov||0)+1; document.body.dataset.ov="1";
     host.appendChild(R.domElement); R.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
     const sc=new THREE.Scene(); sc.environment=X3.env(R); sc.add(new THREE.AmbientLight(0xfff1e0,.25)); const key=new THREE.DirectionalLight(0xfff0dc,1.2); key.position.set(3,6,4); sc.add(key); const rim=new THREE.DirectionalLight(0xffffff,.6); rim.position.set(-3,3,-4); sc.add(rim);
     const cam=new THREE.PerspectiveCamera(28,W/H,.05,60), col=O.col||"#E58FA8", C=X3.C, T=O.t, clear=T!=="coffee", disp=[];
@@ -61,21 +61,21 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
       lid=new THREE.Group(); const lm=new THREE.MeshPhysicalMaterial({color:C("#F4F0EA"),roughness:.35,clearcoat:.4}); lid.add(new THREE.Mesh(lathe([[.655,-.02],[.66,.06],[.64,.1],[.6,.12],[.56,.2],[.48,.23],[0,.235]]),lm));
       const hole=new THREE.Mesh(new THREE.CircleGeometry(.07,24),new THREE.MeshBasicMaterial({color:0x3a2a1e})); hole.rotation.x=-Math.PI/2; hole.scale.set(1.7,1,1); hole.position.set(0,.237,.34); lid.add(hole); lid.position.y=2; cup.add(lid); }
     /* 飲料 */
-    const liqC=C(O.liq||"#C9A083"), liqMat=new THREE.MeshPhysicalMaterial({color:liqC,roughness:.22,clearcoat:.6,clearcoatRoughness:.2,transparent:true,opacity:T==="fruit"?.72:T==="pearl"?.8:.9,depthWrite:true,side:THREE.DoubleSide,envMapIntensity:.7});
+    const liqC=C(O.liq||"#C9A083"), liqMat=new THREE.MeshStandardMaterial({color:liqC,roughness:.2,transparent:true,opacity:T==="fruit"?.72:T==="pearl"?.8:.9,depthWrite:true,side:THREE.DoubleSide,envMapIntensity:.7});
     const liq=cfd3Liquid(liqMat,null,64); liq.renderOrder=2; cup.add(liq); let cream=null, creamCap=null;
     if(T==="cream"){ const ct=cfd3CreamTex(); const cm=new THREE.MeshStandardMaterial({color:C("#FFF9EF"),roughness:.55,map:ct,transparent:true,side:THREE.DoubleSide}); creamCap=new THREE.MeshStandardMaterial({color:C("#FFF8EC"),roughness:.6}); cream=cfd3Liquid(cm,creamCap,64); cream.renderOrder=3; cup.add(cream); }
     /* 珍珠、冰塊、果肉 */
     const PR=.072, P=[], F=[]; let pearlMesh=null;
-    if(T==="pearl"){ pearlMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(PR,18,14),new THREE.MeshPhysicalMaterial({color:C("#2b170e"),roughness:.12,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.2}),30); pearlMesh.count=0; pearlMesh.renderOrder=1; cup.add(pearlMesh); }
-    const mkFloat=(k,i)=>{ let m; if(k==="ice"){ m=new THREE.Mesh(X3.rbox(.2,.2,.2,.04),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.08,clearcoat:1,transparent:true,opacity:.38,envMapIntensity:1.8,depthWrite:false})); }
+    if(T==="pearl"){ pearlMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(PR,14,10),new THREE.MeshStandardMaterial({color:C("#2b170e"),roughness:.1,envMapIntensity:1.4}),30); pearlMesh.count=0; pearlMesh.renderOrder=1; cup.add(pearlMesh); }
+    const mkFloat=(k,i)=>{ let m; if(k==="ice"){ m=new THREE.Mesh(X3.rbox(.2,.2,.2,.04),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.06,transparent:true,opacity:.38,envMapIntensity:1.8,depthWrite:false})); }
       else { const fc=C(O.liq||"#E3485F"); m=new THREE.Group(); const sl=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.035,28),new THREE.MeshPhysicalMaterial({color:fc,roughness:.35,clearcoat:.6,transparent:true,opacity:.92})); const core=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.037,24),new THREE.MeshStandardMaterial({color:fc.clone().lerp(new THREE.Color(1,1,1),.45),roughness:.5})); m.add(sl,core); }
       m.renderOrder=k==="ice"?4:1; cup.add(m); return {k,m,p:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,Math.random()*3)),w:new THREE.Vector3((Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2),s:k==="ice"?.11:.1,on:0}; };
     if(T==="fruit") for(let i=0;i<9;i++) F.push(mkFloat(i%3===0?"ice":"fr",i));
     if(T==="pearl"||T==="cream") for(let i=0;i<(T==="cream"?4:0);i++) F.push(mkFloat("ice",i));
     /* 冰飲料的水珠：貼在杯子外面，有幾顆會慢慢往下滑 */
     let drops=null; const D=[];
-    if(clear){ drops=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0,clearcoat:1,transparent:true,opacity:.5,envMapIntensity:2.4,depthWrite:false}),170); drops.renderOrder=7; cup.add(drops);
-      for(let i=0;i<170;i++) D.push({a:Math.random()*Math.PI*2,y:.12+Math.random()*1.7,s:.008+Math.pow(Math.random(),3)*.03,v:0,run:Math.random()<.12}); }
+    if(clear){ drops=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0,transparent:true,opacity:.5,envMapIntensity:2.4,depthWrite:false}),90); drops.renderOrder=7; cup.add(drops);
+      for(let i=0;i<90;i++) D.push({a:Math.random()*Math.PI*2,y:.12+Math.random()*1.7,s:.008+Math.pow(Math.random(),3)*.03,v:0,run:Math.random()<.12}); }
     /* 杯套 */
     const yS0=.72, yS1=1.28; let sleeve=null, sTex=null;
     const sGeo=new THREE.CylinderGeometry(CFD3.r(yS1)+.014,CFD3.r(yS0)+.014,yS1-yS0,128,1,true,Math.PI,Math.PI*2);
@@ -90,7 +90,7 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
     /* 封膜、吸管 */
     let seal=null, straw=null;
     if(clear){ seal=new THREE.Mesh(new THREE.CircleGeometry(.632,72),new THREE.MeshPhysicalMaterial({map:cfd3SealTex(col),roughness:.25,clearcoat:.8,transparent:true,opacity:.95})); seal.rotation.x=-Math.PI/2; seal.position.y=2.033; seal.renderOrder=10; cup.add(seal);
-      straw=new THREE.Group(); const sc2=C(col); const so=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,3.1,28,1,true),new THREE.MeshPhysicalMaterial({color:sc2,roughness:.18,clearcoat:1,transparent:true,opacity:.86,side:THREE.DoubleSide})); const si=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3.1,24,1,true),new THREE.MeshStandardMaterial({color:sc2.clone().multiplyScalar(.45),side:THREE.BackSide}));
+      straw=new THREE.Group(); const sc2=C(col); const so=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,3.1,20,1,true),new THREE.MeshStandardMaterial({color:sc2,roughness:.15,transparent:true,opacity:.88,side:THREE.DoubleSide})); const si=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3.1,24,1,true),new THREE.MeshStandardMaterial({color:sc2.clone().multiplyScalar(.45),side:THREE.BackSide}));
       const tip=new THREE.Mesh(new THREE.TorusGeometry(.05,.008,8,28),new THREE.MeshStandardMaterial({color:sc2.clone().lerp(new THREE.Color(1,1,1),.3)})); tip.rotation.x=Math.PI/2; tip.position.y=1.55; straw.add(so,si,tip); straw.rotation.z=-.13; straw.rotation.x=.06; straw.position.set(.2,1.68,.12); straw.renderOrder=11; cup.add(straw); }
     /* 做飲料用的道具：雪克杯＋水柱、封膜機 */
     let shaker=null, stream=null, sealer=null, flash=null, steam=[];
@@ -113,14 +113,14 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
     cv.addEventListener("pointermove",e=>{ if(!drag) return; const now=performance.now(), nr=drag.r+(e.clientX-drag.x)/W*4; w=(nr-rot)/Math.max(.008,(now-drag.pt)/1000); drag.pt=now; rot=nr; tilt=Math.max(-.05,Math.min(1.05,drag.t+(e.clientY-drag.y)/H*1.6)); });
     const up=()=>{ drag=null; }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
     /* ---------- 物理 ---------- */
-    const tmp=new THREE.Vector3(), M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V1=new THREE.Vector3(1,1,1);
+    const tmp=new THREE.Vector3(), tmp2=new THREE.Vector3(), M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V1=new THREE.Vector3(1,1,1), UPV=new THREE.Vector3(0,1,0), SCV=new THREE.Vector3();
     const stepPearls=(dt,omega)=>{ const yl=yL(), n=P.length; for(let i=0;i<n;i++){ const b=P[i], p=b.p, v=b.v, inL=p.y<yl;
         v.y-=(inL?3.2:18)*dt; const dk=Math.exp(-(inL?2.6:.15)*dt); v.multiplyScalar(dk); p.addScaledVector(v,dt);
         if(inL&&!b.inl){ b.inl=1; v.y*=.35; if(make) CFDS.plop(); }
         const fl=.075+PR; if(p.y<fl){ p.y=fl; if(v.y<-.4&&make&&!b.hit){ b.hit=1; } v.y=-v.y*.25; if(Math.abs(v.y)<.05) v.y=0; const tvx=-omega*p.z, tvz=omega*p.x; v.x+=(tvx-v.x)*Math.min(1,dt*3.5); v.z+=(tvz-v.z)*Math.min(1,dt*3.5); }   /* 杯底的摩擦把珍珠帶著轉 */
         const d=Math.hypot(p.x,p.z), mr=CFD3.r(p.y)-.035-PR; if(d>mr){ const nx=p.x/d, nz=p.z/d; p.x=nx*mr; p.z=nz*mr; const vn=v.x*nx+v.z*nz; if(vn>0){ v.x-=vn*nx*1.3; v.z-=vn*nz*1.3; } const tvx=-omega*p.z, tvz=omega*p.x; v.x+=(tvx-v.x)*Math.min(1,dt*1.5); v.z+=(tvz-v.z)*Math.min(1,dt*1.5); } }
       for(let it=0;it<2;it++) for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const a=P[i].p, b=P[j].p; tmp.subVectors(b,a); const d2=tmp.lengthSq(), m=PR*2; if(d2>=m*m||d2<1e-9) continue; const d=Math.sqrt(d2), ov=(m-d)/2; tmp.multiplyScalar(1/d); a.addScaledVector(tmp,-ov); b.addScaledVector(tmp,ov);
-        const rv=tmp.dot(tmp.clone().copy(P[j].v).sub(P[i].v)); if(rv<0){ const im=-(1.3)*rv/2; P[i].v.addScaledVector(tmp,-im); P[j].v.addScaledVector(tmp,im); } }
+        const rv=tmp.dot(tmp2.copy(P[j].v).sub(P[i].v)); if(rv<0){ const im=-(1.3)*rv/2; P[i].v.addScaledVector(tmp,-im); P[j].v.addScaledVector(tmp,im); } }
       for(let i=0;i<n;i++){ M4.compose(P[i].p,Q.identity(),V1); pearlMesh.setMatrixAt(i,M4); } pearlMesh.instanceMatrix.needsUpdate=true; };
     const stepFloat=(dt,omega)=>{ const yl=yL(); F.forEach((f,i)=>{ if(!f.on) return; const p=f.p, v=f.v, sub=yl-p.y; if(S.lvl>.05&&sub>-f.s*.3){ v.y+=Math.min(6,sub*28)*dt-v.y*2.2*dt; v.x*=Math.exp(-1.5*dt); v.z*=Math.exp(-1.5*dt); } else v.y-=18*dt;
       p.addScaledVector(v,dt); const fl=.075+f.s; if(p.y<fl){ p.y=fl; v.y=-v.y*.3; if(make&&f.k==="ice"&&!f.cl){ f.cl=1; CFDS.clink(); } }
@@ -128,7 +128,7 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
       F.forEach((g,j)=>{ if(j<=i||!g.on) return; tmp.subVectors(g.p,p); const d2=tmp.length(), m=f.s+g.s; if(d2<m&&d2>1e-6){ tmp.multiplyScalar((m-d2)/2/d2); p.sub(tmp); g.p.add(tmp); } });
       const sp=Math.min(1,v.length()*2+.15); Q.setFromAxisAngle(tmp.copy(f.w).normalize(),f.w.length()*dt*sp*.5); f.q.premultiply(Q); f.m.position.copy(p); f.m.quaternion.copy(f.q); }); };
     const stepDrops=dt=>{ if(!drops) return; const yl=yL(), shown=S.lvl>.2; D.forEach((d,i)=>{ if(d.run&&shown){ d.v=Math.min(.25,d.v+dt*.06*(d.s*40)); d.y-=d.v*dt; if(d.y<.08){ d.y=1.3+Math.random()*.5; d.v=0; } }
-      const vis=shown&&d.y<yl+.05&&!(d.y>yS0-.02&&d.y<yS1+.02&&S.band>.9), r=CFD3.r(d.y)+.002, s=vis?d.s:0; tmp.set(Math.sin(d.a)*r,d.y,Math.cos(d.a)*r); Q.setFromAxisAngle(new THREE.Vector3(0,1,0),d.a); M4.compose(tmp,Q,new THREE.Vector3(s,s*(1.25+d.v*4),s*.45)); drops.setMatrixAt(i,M4); }); drops.instanceMatrix.needsUpdate=true; };
+      const vis=shown&&d.y<yl+.05&&!(d.y>yS0-.02&&d.y<yS1+.02&&S.band>.9), r=CFD3.r(d.y)+.002, s=vis?d.s:0; tmp.set(Math.sin(d.a)*r,d.y,Math.cos(d.a)*r); Q.setFromAxisAngle(UPV,d.a); SCV.set(s,s*(1.25+d.v*4),s*.45); M4.compose(tmp,Q,SCV); drops.setMatrixAt(i,M4); }); drops.instanceMatrix.needsUpdate=true; };
     /* ---------- 做飲料的時間軸 ---------- */
     const TL=T==="coffee"?[["倒咖啡",0,1.8],["蓋上杯蓋",1.8,2.5],["套上杯套",2.5,3.3]]:T==="pearl"?[["加珍珠",0,1.2],["倒奶茶",1.1,2.6],["封膜",2.7,3.5],["插吸管",3.5,4.1],["套上杯套",4.1,4.9]]:T==="cream"?[["加冰塊",0,.7],["倒茶",.5,1.9],["加奶蓋",1.9,2.9],["封膜",3,3.8],["插吸管",3.8,4.4],["套上杯套",4.4,5.2]]:[["加果肉跟冰塊",0,1.1],["倒果茶",.9,2.3],["封膜",2.4,3.2],["插吸管",3.2,3.8],["套上杯套",3.8,4.6]];
     const END=TL[TL.length-1][2]+.6, ph=(k,t)=>{ const s=TL.find(x=>x[0]===k); return s?Math.max(0,Math.min(1,(t-s[1])/(s[2]-s[1]))):1; }, ease=v=>1-Math.pow(1-v,3), outBack=v=>{ const c=1.9; return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2); };
@@ -151,6 +151,7 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
     /* ---------- 每一格 ---------- */
     let raf=0, last=performance.now(), om=0, sigReq=0;
     const frame=now=>{ if(!alive||!host.isConnected){ dispose(); return; } raf=requestAnimationFrame(frame); if(document.hidden){ last=now; return; }
+      const calm=!make&&!drag&&Math.abs(w)<.03&&Math.abs(vtx)+Math.abs(vtz)<.01&&!P.some(b=>b.v.lengthSq()>.0004); if(calm&&now-last<31) return;   /* 沒在動時一秒畫 30 張就好 */
       const rdt=Math.min(.12,(now-last)/1000), dt=Math.min(.033,rdt); last=now; if(make&&!fin){ tm+=rdt; runMake(tm,dt); }   /* 時間軸照真的時間走（手機慢也不會拖長） */
       if(!drag){ rot+=w*dt; w*=Math.exp(-2.2*dt); if(!make&&Math.abs(w)<.02) rot+=dt*.12; }
       const omega=drag?w:(w+(Math.abs(w)<.02&&!make?.12:0)); const aw=(omega-lastW)/Math.max(dt,.001); lastW=omega;
@@ -167,8 +168,8 @@ function cfd3(host,O,{make=false,onDone,onStep}={}){ if(!host||!CFD3_OK()) retur
       /* 鏡頭：整杯（含吸管）都在畫面裡 */
       const hTot=clear?3.1:2.4, fv=cam.fov*Math.PI/360, d=Math.max((hTot*.62)/Math.tan(fv),(1.05)/(Math.tan(fv)*cam.aspect))*(make?.9:.74); const cy=clear?1.42:1.15;
       cam.position.set(0,cy+Math.sin(tilt)*d,Math.cos(tilt)*d); cam.lookAt(0,cy-.05+(make?.25:0),0);
-      R.render(sc,cam); };
-    const dispose=()=>{ alive=false; cancelAnimationFrame(raf); try{ sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} if(R.domElement.parentNode) R.domElement.remove(); };
+      R.render(sc,cam); if(!api._r){ api._r=1; onReady&&onReady(); } };
+    const dispose=()=>{ if(!alive&&api._dz) return; api._dz=1; alive=false; cancelAnimationFrame(raf); CFD3.ov=Math.max(0,(CFD3.ov||1)-1); if(!CFD3.ov) delete document.body.dataset.ov; try{ sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} if(R.domElement.parentNode) R.domElement.remove(); };
     api.stop=dispose; api.setImg=img=>{ if(img) mkSleeve(img); }; api.setSig=setSig; api.rot=()=>rot;
     raf=requestAnimationFrame(frame); host._c3=api; }).catch(()=>{});
   return api; }

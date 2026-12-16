@@ -103,7 +103,8 @@ const CFD_IMG={};
 function cfdLoad(id){ if(!id) return Promise.resolve(null); if(CFD_IMG[id]) return CFD_IMG[id]; return CFD_IMG[id]=mediaSrc(id).then(src=>src?new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }):null).catch(()=>null); }
 function cfdOrderOpts(c,o){ const m=(c.menu||[]).find(x=>x.id===o.m)||{name:o.mn||""}, s=(c.cups||[]).find(x=>x.id===o.s), t=o.t||cfdType(m), G=cfdGeo(120,200);
   return {t,liq:cfdLiq(m,t),label:m.name||"",col:cfxCol(c.mid),simg:s&&s.img,sig:o.sig&&(c.art||{}).sig,P:t==="pearl"?cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)):[],F:t==="fruit"?cfdFruits(o.id,G):[],lvl:1,cream:1,seal:1,straw:t==="coffee"?0:1,band:1}; }
-function cfdBoot(){ document.querySelectorAll("canvas.cfx-drkc:not([data-on])").forEach(async cv=>{ cv.dataset.on="1"; const mid=cv.dataset.m, c=cfCur(mid); if(!c) return; const o=(c.orders||[]).find(x=>x.id===cv.dataset.o); if(!o) return;
+let cfdPre=0; function cfdBoot(){ if(!cfdPre&&typeof CFD3_OK==="function"&&CFD3_OK()){ cfdPre=1; setTimeout(()=>{ try{ loadThree(); }catch(e){} },800); }   /* 先把 3D 載好，點開才不會黑一下 */
+  document.querySelectorAll("canvas.cfx-drkc:not([data-on])").forEach(async cv=>{ cv.dataset.on="1"; const mid=cv.dataset.m, c=cfCur(mid); if(!c) return; const o=(c.orders||[]).find(x=>x.id===cv.dataset.o); if(!o) return;
   const O=cfdOrderOpts(c,o); const G=cfdGeo(cv.clientWidth||120,cv.clientHeight||200); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); cfdDraw(cv,O);
   const [im,sg]=await Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]); O.img=im; O.sig=sg; if(cv.isConnected) cfdDraw(cv,O); }); }
 setInterval(()=>{ if(document.querySelector("canvas.cfx-drkc:not([data-on])")) cfdBoot(); },400);
@@ -134,30 +135,31 @@ function cfdSheet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!
 function cfdOrder(mid,mId,sId){ const c=cfCur(mid), em=cfMe(); if(!c||!em) return; if(cfdToday(c,em)){ toast("今天已經點過了"); return; }
   const m=(c.menu||[]).find(x=>x.id===mId); if(!m){ toast("這款特調已經下架了"); return; }
   const o={id:"o"+Date.now().toString(36)+(Math.random()*1296|0).toString(36),by:em,name:ME.name||"",m:mId,mn:m.name,t:cfdType(m),s:sId,ts:Date.now(),d:cfdDay()};
-  cfdMake(c,o,()=>{ const c2=cfCur(mid); if(!c2) return; if(cfdToday(c2,em)){ toast("今天已經點過了"); return; } (c2.orders=c2.orders||[]).push(o); c2.orders=c2.orders.slice(-300); c2.pts=c2.pts||{}; cfPut(c2);
-    try{ fanEarn("cfdrink",10,{cap:10,why:"生日咖啡廳點一杯"}); }catch(e){} ui.cfdNew=o.id; setTimeout(()=>{ if(ui.cfdNew===o.id) ui.cfdNew=null; },2500); render(); setTimeout(()=>cfdStampFx(mid),1300); }); }
+  /* 12/16 順序：做好 → 在做飲料的畫面上蓋章 → 關掉回到吧台，才看到杯子滑進來（以前三件事疊在一起，還被積分提示蓋住） */
+  cfdMake(c,o,close=>{ const c2=cfCur(mid); if(!c2){ close(); return; } if(cfdToday(c2,em)){ toast("今天已經點過了"); close(); return; } (c2.orders=c2.orders||[]).push(o); c2.orders=c2.orders.slice(-300); cfPut(c2);
+    cfdStampFx(mid,()=>{ close(); ui.cfdNew=o.id; setTimeout(()=>{ if(ui.cfdNew===o.id) ui.cfdNew=null; },2500); render(); setTimeout(()=>{ try{ fanEarn("cfdrink",10,{cap:10,why:"生日咖啡廳點一杯"}); }catch(e){} },1300); }); }); }
 /* 蓋章：印章「啪」一聲蓋下去、墨水暈開；集滿時卡片翻過來 */
-function cfdStampFx(mid){ const c=cfCur(mid), em=cfMe(); if(!c||!em) return; const n=Math.min(CFD_N,cfdMine(c,em).length), w=cfWindow(mid), bd=w&&w.open&&w.diff===0||cfPv()===mid, full=n>=CFD_N, got=(c.bdGot||{})[em];
+function cfdStampFx(mid,onClose){ const c=cfCur(mid), em=cfMe(); if(!c||!em){ onClose&&onClose(); return; } const n=Math.min(CFD_N,cfdMine(c,em).length), w=cfWindow(mid), bd=w&&w.open&&w.diff===0||cfPv()===mid, full=n>=CFD_N, got=(c.bdGot||{})[em];
   const d=document.createElement("div"); d.className="cfd-sfx"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","集點卡");
   d.innerHTML=`<div class="cfd-sc"><div class="f"><b>${esc((MEMBERS[mid]||{}).name||"")} café</b><small>STAMP CARD</small><div class="d">${Array.from({length:CFD_N},(_,i)=>`<i class="${i<n-1?"on":i===n-1?"nw":""}"><em>${i+1}</em></i>`).join("")}</div><span>${n} / ${CFD_N}</span></div>
-    <div class="bk"><b>集滿了</b><small>${got?"生日限定小卡已經領了":bd?"現在就能領生日限定小卡":"生日當天回來領生日限定小卡"}</small>${bd&&!got?`<button data-a="cfdGet" data-v="${mid}">領生日限定小卡</button>`:""}</div></div><p>點任何地方關閉</p>`;
+    <div class="bk"><b>集滿了</b><small>${got?"生日限定小卡已經領了":bd?"現在就能領生日限定小卡":"生日當天回來領生日限定小卡"}</small>${bd&&!got?`<button data-a="cfdGet" data-v="${mid}">領生日限定小卡</button>`:""}</div></div><p>點任何地方回到吧台</p>`;
   document.body.appendChild(d); setTimeout(()=>{ d.classList.add("go"); try{ CFDS.press(); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){} },350); if(full) setTimeout(()=>d.classList.add("flip"),1500);
-  d.addEventListener("click",e=>{ if(e.target.closest("button")) { d.remove(); return; } d.remove(); }); }
+  let gone=false; const bye=()=>{ if(gone) return; gone=true; d.remove(); onClose&&onClose(); }; d.addEventListener("click",bye); d._bye=bye; }
 
 /* ---------- 店員做飲料（大約 4.5 秒，可以跳過） ---------- */
 function cfdMake(c,o,done){ const O=cfdOrderOpts(c,o), wv=document.createElement("div"); wv.className="cf2-cupv cfd-mk"; wv.setAttribute("role","dialog"); wv.setAttribute("aria-label","做飲料中");
   wv.innerHTML=`<div class="cf2-cupv-st cp"><canvas></canvas></div><p><b>${esc(O.label)}</b></p><small class="cfd-step">店員準備中</small><button class="cfd-skip">跳過</button>`;
   document.body.appendChild(wv); const cv=wv.querySelector("canvas"), stp=wv.querySelector(".cfd-step"); let raf=0, t0=0, fin=false;
   if(typeof CFD3_OK==="function"&&CFD3_OK()){   /* 12/16 3D 版：雪克杯、水柱、封膜機、音效 */
-    const st=wv.querySelector(".cf2-cupv-st"); cv.remove(); const sb=document.createElement("button"); sb.className="cfd-snd"; const lab=()=>{ sb.textContent=CFDS.on()?"音效 開":"音效 關"; }; lab(); sb.onclick=()=>{ CFDS.set(!CFDS.on()); lab(); }; wv.appendChild(sb);
-    let done3=false; const end=()=>{ if(done3) return; done3=true; wv.classList.add("ok"); stp.textContent="好了！放上吧台"; setTimeout(()=>{ try{ api.stop(); }catch(e){} wv.remove(); done(); },1100); };
-    const api=cfd3(st,O,{make:true,onStep:t=>{ stp.textContent=t; },onDone:end}); cfdLoad(O.simg).then(im=>{ O.img=im; if(im&&api.setImg) api.setImg(im); });
+    const st=wv.querySelector(".cf2-cupv-st"); cv.classList.add("cfd-ph"); { const P0=Object.assign({},O,{lvl:0,cream:0,seal:0,straw:0,band:0,P:[],F:[]}); requestAnimationFrame(()=>cfdDraw(cv,P0)); } const sb=document.createElement("button"); sb.className="cfd-snd"; const lab=()=>{ sb.textContent=CFDS.on()?"音效 開":"音效 關"; }; lab(); sb.onclick=()=>{ CFDS.set(!CFDS.on()); lab(); }; wv.appendChild(sb);
+    let done3=false; const end=()=>{ if(done3) return; done3=true; wv.classList.add("ok"); stp.textContent="好了！"; setTimeout(()=>done(()=>{ try{ api.stop(); }catch(e){} wv.remove(); }),700); };
+    const api=cfd3(st,O,{make:true,onStep:t=>{ stp.textContent=t; },onDone:end,onReady:()=>{ cv.remove(); }}); cfdLoad(O.simg).then(im=>{ O.img=im; if(im&&api.setImg) api.setImg(im); });
     wv.querySelector(".cfd-skip").addEventListener("click",()=>{ api.finish(); }); return; }
   const G=cfdGeo(cv.clientWidth||200,cv.clientHeight||330); O.P=O.t==="pearl"?cfdPearls(o.id,G,24).map(p=>(p.y=G.botY-G.topY+G.pr*2+p.ty*.3,p.v=0,p.on=0,p)):[]; O.P.forEach((p,i)=>p.dl=.15+i*.022);
   Promise.all([cfdLoad(O.simg)]).then(([im])=>{ O.img=im; });
   const T=O.t==="coffee"?[["倒咖啡",0,1.5],["套上杯套",1.5,2.6]]:O.t==="pearl"?[["加珍珠",0,1.1],["倒奶茶",.9,2],["封膜",2,2.8],["插吸管",2.8,3.4],["套上杯套",3.4,4.2]]:O.t==="cream"?[["倒茶",0,1.1],["加奶蓋",1.1,1.9],["封膜",1.9,2.7],["插吸管",2.7,3.3],["套上杯套",3.3,4.1]]:[["加果肉跟冰塊",0,.9],["倒果茶",.7,1.8],["封膜",1.8,2.6],["插吸管",2.6,3.2],["套上杯套",3.2,4]];
   const END=T[T.length-1][2]+.5, ph=(k,t)=>{ const s=T.find(x=>x[0]===k); return s?Math.max(0,Math.min(1,(t-s[1])/(s[2]-s[1]))):1; }, ease=v=>1-Math.pow(1-v,3);
-  const finish=()=>{ if(fin) return; fin=true; cancelAnimationFrame(raf); wv.classList.add("ok"); stp.textContent="好了！放上吧台"; setTimeout(()=>{ wv.remove(); done(); },700); };
+  const finish=()=>{ if(fin) return; fin=true; cancelAnimationFrame(raf); wv.classList.add("ok"); stp.textContent="好了！"; setTimeout(()=>done(()=>wv.remove()),600); };
   wv.querySelector(".cfd-skip").addEventListener("click",finish);
   let last=0; const frame=now=>{ if(!wv.isConnected||fin) return; raf=requestAnimationFrame(frame); if(!t0){ t0=now; last=now; } const t=(now-t0)/1000, dt=Math.min(.033,(now-last)/1000); last=now; const cur=T.find(x=>t>=x[1]&&t<x[2]); if(cur) stp.textContent=cur[0];
     if(O.t==="coffee"){ O.steam=t; O.band=ease(ph("套上杯套",t)); }
@@ -175,8 +177,8 @@ function cfdView(mid,oid){ const c=cfCur(mid); if(!c) return; const o=(c.orders|
     ${isArt?`<div class="cf2-tk cf2-cupv-tk">${o.sig?`<small>你簽過名了</small>`:sigId?`<button data-a="cfdSig" data-v="${mid}" data-k="${oid}">在這杯簽名</button>`:`<small>先到咖啡廳牆上簽名，就能在杯子上簽</small>`}</div>`:(()=>{ try{ const h=s?cfgBarHtml(mid,s.img):""; return h?`<div class="cf2-tk cf2-cupv-tk">${h}</div>`:""; }catch(e){ return ""; } })()}`;
   document.body.appendChild(w); const cv=w.querySelector("canvas"); let rot=0, v=0, drag=null, raf=0, sw=0, sv=0, dirty=1;
   if(typeof CFD3_OK==="function"&&CFD3_OK()){   /* 12/16 3D 版：可以轉、可以換角度，珍珠和液面有物理 */
-    const st=w.querySelector(".cf2-cupv-st"); cv.remove(); w.querySelector(".cf2-cupv>small, small").textContent=`${s&&s.name?`杯套：${s.name} 做的・`:""}左右拖動轉杯子、上下拖動換角度`;
-    const api=cfd3(st,O,{}); Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]).then(([im,sg])=>{ O.img=im; O.sigI=sg; if(im&&api.setImg) api.setImg(im); if(sg&&api.setSig) api.setSig(sg); });   /* 3D 還沒載好時，圖先放在 O 裡，載好會自己拿 */
+    const st=w.querySelector(".cf2-cupv-st"); cv.classList.add("cfd-ph"); requestAnimationFrame(()=>cfdDraw(cv,O)); w.querySelector(".cf2-cupv>small, small").textContent=`${s&&s.name?`杯套：${s.name} 做的・`:""}左右拖動轉杯子、上下拖動換角度`;
+    const api=cfd3(st,O,{onReady:()=>{ cv.remove(); }}); Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]).then(([im,sg])=>{ O.img=im; O.sigI=sg; if(im&&api.setImg) api.setImg(im); if(sg&&api.setSig) api.setSig(sg); });   /* 3D 還沒載好時，圖先放在 O 裡，載好會自己拿 */
     w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ try{ api.stop(); }catch(_){} w.remove(); return; }
       const b=e.target.closest('[data-a="cfdSig"]'); if(b){ e.stopPropagation(); const c2=cfCur(mid), o2=c2&&(c2.orders||[]).find(x=>x.id===oid); if(!o2) return; o2.sig=1; cfPut(c2); cfdLoad(sigId).then(sg=>{ O.sigI=sg; if(sg&&api.setSig) api.setSig(sg); }); b.parentNode.innerHTML="<small>簽好了</small>"; render(); toast("簽好了"); } }); return; }
   const G=cfdGeo(cv.clientWidth||200,cv.clientHeight||330); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); if(O.F.length) O.F=cfdFruits(o.id,G);
@@ -211,7 +213,7 @@ async function cfdBdFace(c){ const key=`ph|bd_${c.id}|b1|f`; if(PCI[key]) return
   try{ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9)); if(!bl) return false; await PIMG.put(key,bl); return true; }catch(e){ return false; } }
 async function cfdGet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!em) return; c.bdGot=c.bdGot||{}; if(c.bdGot[em]){ toast("你已經領過了"); return; }
   if(cfdMine(c,em).length<CFD_N){ toast(`集滿 ${CFD_N} 點才能領`); return; } if(!(w&&w.open&&w.diff===0)&&cfPv()!==mid){ toast("生日當天才能領"); return; }
-  document.querySelectorAll(".cfd-sfx").forEach(x=>x.remove()); toast("生日限定小卡準備中…"); const ok=await cfdBdFace(c); if(!ok){ toast("卡面做不出來，等一下再試"); return; }
+  document.querySelectorAll(".cfd-sfx").forEach(x=>{ if(x._bye) x._bye(); else x.remove(); }); toast("生日限定小卡準備中…"); const ok=await cfdBdFace(c); if(!ok){ toast("卡面做不出來，等一下再試"); return; }
   const c2=cfCur(mid); c2.bdGot=c2.bdGot||{}; if(c2.bdGot[em]) return; c2.bdGot[em]=Date.now(); cfPut(c2); const cid=`it|bd_${c2.id}|bd|b1`; giveItem([cid]); document.getElementById("cfdPk")&&document.getElementById("cfdPk").remove(); render();
   /* 小卡從信封裡抽出來，再打開 3D 小卡 */
   const d=document.createElement("div"); d.className="cfd-rv"; d.innerHTML=`<div class="env"><i class="cd" style="background-image:url(${PCI[`ph|bd_${c2.id}|b1|f`]||""})"></i><i class="fr"></i></div><p>生日限定小卡</p>`; document.body.appendChild(d);
