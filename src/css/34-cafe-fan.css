@@ -192,3 +192,15 @@
 .cfd-ms button.on span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#E8C78F;vertical-align:middle}
 .cfd-ss button{position:relative}.cfd-ss button.on img{border-width:3px;-webkit-transform:translateY(-2px);transform:translateY(-2px)}
 .cfd-ss button.on::after{content:"";position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;background:#E8C78F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%232A1D15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+/* 杯套架 */
+.cfd-rks{display:block;margin:-6px 0 12px;font-size:12px;opacity:.7}
+.cfd-rkg{display:-ms-grid;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px}
+.cfd-rkg .it{position:relative;text-align:center}
+.cfd-rkg .it>button:first-child{display:block;width:100%;padding:0;border:0;background:transparent;border-radius:10px;overflow:hidden;-webkit-box-shadow:0 6px 14px rgba(0,0,0,.35);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.cfd-rkg .it img{display:block;width:100%;aspect-ratio:3/2;-o-object-fit:cover;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.75),#000 18%,#000 82%,rgba(0,0,0,.75));mask-image:linear-gradient(90deg,rgba(0,0,0,.75),#000 18%,#000 82%,rgba(0,0,0,.75))}
+.cfd-rkg .it small{display:block;margin-top:5px;font-size:11px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfd-rkg .it .fv{position:absolute;left:6px;top:4px;font-style:normal;color:#FFD98A;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cfd-rkg .it .st{position:absolute;right:4px;top:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:rgba(255,255,255,.6);font-size:15px}
+.cfd-rkg .it .st.on{color:#FFD98A}
+.cfd-pk .cf2-bns-b label.p{-webkit-box-flex:1;-ms-flex:1;flex:1;position:relative;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;min-height:44px;border-radius:12px;background:linear-gradient(180deg,#FFF4E2,#EBD6B4);color:#3a2617;font-size:14px;font-weight:600;letter-spacing:.06em}
+.cfd-pk .cf2-bns-b label.p input{position:absolute;inset:0;opacity:0;font-size:0}

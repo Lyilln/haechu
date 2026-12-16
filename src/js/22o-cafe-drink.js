@@ -108,13 +108,20 @@ let cfdPre=0; function cfdBoot(){ if(!cfdPre&&typeof CFD3_OK==="function"&&CFD3_
   const O=cfdOrderOpts(c,o); const G=cfdGeo(cv.clientWidth||120,cv.clientHeight||200); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); cfdDraw(cv,O);
   const [im,sg]=await Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]); O.img=im; O.sig=sg; if(cv.isConnected) cfdDraw(cv,O); }); }
 setInterval(()=>{ if(document.querySelector("canvas.cfx-drkc:not([data-on])")) cfdBoot(); },400);
-/* 吧台的 html：先放點好的飲料，再放還沒被點過的杯套（紙杯） */
-function cfdBarCups(c,mid,star){ const O=(c.orders||[]).slice(-40).reverse(), used={}; O.forEach(o=>used[o.s]=1); const S2=c.cups.slice().reverse().filter(x=>!used[x.id]);
-  const L=O.map(o=>({k:"o",o})).concat(S2.map(x=>({k:"s",x})));
-  return {n:L.length,html:L.map((it,i)=>{ const pos=`style="left:${16.6+i*17.4}%"`; if(it.k==="o"){ const o=it.o, m=(c.menu||[]).find(x=>x.id===o.m);
-      return `<div class="cfx-cup drk${ui.cfdNew===o.id?" nw":""}" data-i="${i}" ${pos}><i class="sh"></i><i class="wr"></i><button class="cv" data-a="cfDrk" data-v="${o.id}" data-m="${mid}" aria-label="${esc(o.name||"")} 點的 ${esc(m?m.name:"飲料")}"><canvas class="cfx-cupc cfx-drkc" data-m="${mid}" data-o="${o.id}" data-keep="drk:${o.id}${o.sig?":s":""}"></canvas></button>${o.sig?`<span class="cfx-cpk">簽</span>`:""}<small>${esc(o.name||"")}</small></div>`; }
-    const x=it.x; return `<div class="cfx-cup" data-i="${i}" ${pos}><i class="sh"></i><button class="cv" data-a="cfCup" data-v="${x.img}" data-m="${mid}" data-n="${esc(x.name||"")}" aria-label="${esc(x.name||"")} 的杯套"><canvas class="cfx-cupc" data-mid="${x.img}" data-keep="cup:${x.id}"></canvas></button>${cfFav(c,"c:"+x.id)?`<span class="cfx-cpk">★</span>`:""}${star("c:"+x.id)}<small>${esc(x.name||"")}</small></div>`; }).join("")}; }
-
+/* 吧台的 html：12/16 她選「吧台只放飲料，杯套收到杯套架」 */
+function cfdBarCups(c,mid,star){ const O=(c.orders||[]).slice(-40).reverse();
+  return {n:O.length,html:O.map((o,i)=>{ const pos=`style="left:${16.6+i*17.4}%"`, m=(c.menu||[]).find(x=>x.id===o.m);
+    return `<div class="cfx-cup drk${ui.cfdNew===o.id?" nw":""}" data-i="${i}" ${pos}><i class="sh"></i><i class="wr"></i><button class="cv" data-a="cfDrk" data-v="${o.id}" data-m="${mid}" aria-label="${esc(o.name||"")} 點的 ${esc(m?m.name:"飲料")}"><canvas class="cfx-cupc cfx-drkc" data-m="${mid}" data-o="${o.id}" data-keep="drk:${o.id}${o.sig?":s":""}"></canvas></button>${o.sig?`<span class="cfx-cpk">簽</span>`:""}<small>${esc(o.name||"")}</small></div>`; }).join("")}; }
+/* 杯套架：大家做的杯套都掛在這裡，點一個看整圈杯套；粉絲在這裡做新的杯套；壽星本人按 ★ */
+function cfdRack(mid){ const c=cfCur(mid); if(!c) return; document.getElementById("cfdRk")&&document.getElementById("cfdRk").remove(); const w=cfWindow(mid), ss=session()||{}, fan=ss.role!=="artist", mine=ss.role==="artist"&&ss.member===mid, dk=w&&(w.open||w.prep), C=(c.cups||[]).slice().reverse(), used=cfdCount2(c);
+  const d=document.createElement("div"); d.id="cfdRk"; d.className="cf2-bns cfd-pk cfd-rk";
+  d.innerHTML=`<i class="cf2-bns-dim" data-x="1"></i><div class="cf2-bns-p" role="dialog" aria-label="杯套架"><b>杯套架</b><small class="cfd-rks">${C.length?`${C.length} 款杯套・點一個看整圈`:"還沒有杯套"}${mine?"・按 ★ 選你最愛的":""}</small>
+    <div class="cfd-rkg">${C.map(x=>`<div class="it"><button data-a="cfdRkV" data-v="${x.img}" data-n="${esc(x.name||"")}" aria-label="${esc(x.name||"")} 做的杯套"><img data-mid="${x.img}" alt=""></button><small>${esc(x.name||"")}${used[x.id]?`・${used[x.id]} 杯`:""}</small>${cfFav(c,"c:"+x.id)?`<i class="fv">★</i>`:""}${mine&&w&&w.open?`<button class="st ${cfFav(c,"c:"+x.id)?"on":""}" data-a="cfFav" data-v="${mid}" data-k="c:${x.id}" aria-label="藝人最愛">★</button>`:""}</div>`).join("")}</div>
+    <div class="cf2-bns-b"><button data-x="1">關閉</button>${fan&&dk?`<label class="p cfd-mkc">做一款杯套<input type="file" accept="image/*" id="cfCup" data-v="${mid}"></label>`:""}</div></div>`;
+  document.body.appendChild(d); try{ hydrateMedia(d); }catch(e){}
+  d.addEventListener("click",e=>{ if(e.target.closest("[data-x]")){ d.remove(); return; } const b=e.target.closest('[data-a="cfdRkV"]'); if(b) cfCupView(mid,b.dataset.v,b.dataset.n,true); if(e.target.closest('[data-a="cfFav"]')) setTimeout(()=>{ d.remove(); cfdRack(mid); },150); });
+  d.addEventListener("change",()=>setTimeout(()=>d.remove(),0)); }
+function cfdCount2(c){ const n={}; (c.orders||[]).forEach(o=>{ n[o.s]=(n[o.s]||0)+1; }); return n; }
 /* ---------- 點一杯 ---------- */
 function cfdStampsHtml(c,em,w){ const n=Math.min(CFD_N,cfdMine(c,em).length), got=(c.bdGot||{})[em], bd=w&&w.open&&w.diff===0||cfPv()===c.mid;
   return `<div class="cfd-stp"><div class="h"><b>${esc((MEMBERS[c.mid]||{}).name||"")} café 集點卡</b><span>${n} / ${CFD_N}</span></div><div class="d">${Array.from({length:CFD_N},(_,i)=>`<i class="${i<n?"on":""}">${i<n?"✓":""}</i>`).join("")}</div>
@@ -194,8 +201,8 @@ function cfdView(mid,oid){ const c=cfCur(mid); if(!c) return; const o=(c.orders|
   st.addEventListener("pointermove",e=>{ if(!drag) return; const nr=drag.r-(e.clientX-drag.x)/(st.clientWidth*1.6); v=nr-rot; rot=nr; dirty=1; }); const up=()=>{ drag=null; }; st.addEventListener("pointerup",up); st.addEventListener("pointercancel",up);
   w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ cancelAnimationFrame(raf); w.remove(); return; }
     const b=e.target.closest('[data-a="cfdSig"]'); if(b){ e.stopPropagation(); const c2=cfCur(mid), o2=c2&&(c2.orders||[]).find(x=>x.id===oid); if(!o2) return; o2.sig=1; cfPut(c2); cfdLoad(sigId).then(sg=>{ O.sig=sg; dirty=1; }); b.parentNode.innerHTML="<small>簽好了</small>"; render(); toast("簽好了"); } }); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfDrk"],[data-a="cfdOpen"],[data-a="cfdGet"],[data-a="cfdTp"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
-  const a=b.dataset.a; if(a==="cfDrk") cfdView(b.dataset.m,b.dataset.v); else if(a==="cfdOpen") cfdSheet(b.dataset.v); else if(a==="cfdGet") cfdGet(b.dataset.v);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfDrk"],[data-a="cfdOpen"],[data-a="cfdGet"],[data-a="cfdTp"],[data-a="cfdRack"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
+  const a=b.dataset.a; if(a==="cfDrk") cfdView(b.dataset.m,b.dataset.v); else if(a==="cfdOpen") cfdSheet(b.dataset.v); else if(a==="cfdRack") cfdRack(b.dataset.v); else if(a==="cfdGet") cfdGet(b.dataset.v);
   else if(a==="cfdTp"){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); } },true);
 
 /* ---------- 生日限定小卡：虛擬專輯 bd_<咖啡廳 id>，卡面用壽星最多讚的海報（或官方照）畫一張生日卡 ---------- */
