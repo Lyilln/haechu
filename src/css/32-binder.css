@@ -136,3 +136,6 @@
 /* 12/15 新版卡況疊圖：整張貼滿，不吃舊的 CSS 假線條 */
 .pcw.pcw2{background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;border:0}
 .pcw.pcw2::before,.pcw.pcw2::after{display:none}
+
+/* 12/17 她：卡冊頁跑到卡冊外面 → 翻頁時翻過去的那一頁超出書脊就裁掉（像翻到看不見的左半邊）；開書／闔書攤開、轉動模式不裁 */
+.bnd-o .bnd-stage:not(.bdc-orbon):not(.zm){-webkit-clip-path:inset(-60px -40px -60px -30px);clip-path:inset(-60px -40px -60px -30px)}

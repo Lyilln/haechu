@@ -123,7 +123,7 @@ function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bd
       setTimeout(()=>{ z(0); setTimeout(()=>cv.remove(),560); },900); })); }
   if(st.dataset.on) return; st.dataset.on="1";
   let d=null; const W=()=>st.clientWidth||300;
-  st.addEventListener("pointerdown",e=>{ if(st.querySelector(".bnd-cvp")||(ui.bdMode&&ui.bdMode!=="turn")) return; d={x:e.clientX,y:e.clientY,t:performance.now(),mv:0,dir:0}; ui.bdMoved=0; });
+  st.addEventListener("pointerdown",e=>{ if(st.querySelector(".bnd-cvp")||(ui.bdMode&&ui.bdMode!=="turn")||st._busy>performance.now()) return; d={x:e.clientX,y:e.clientY,t:performance.now(),mv:0,dir:0}; ui.bdMoved=0; });
   st.addEventListener("pointermove",e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.dir){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ d=null; return; } d.dir=dx<0?1:-1; ui.bdMoved=1; try{ st.setPointerCapture(e.pointerId); }catch(_){} }
     const P2=bndPages((ui.bdB||[]).find(x=>x.gid===ui.bdG)||b), i2=ui.bdP|0; if(d.dir>0&&i2>=P2.length-1||d.dir<0&&i2<=0){ d.lim=1; return; }   /* 12/17 用最新的卡冊算頁數（合併同款、抽到新卡後頁數會變；以前用的是第一次打開時的舊頁數，最後一頁還能往後翻） */
     const pg=st.querySelector(`[data-k="${d.dir>0?"cur":"pv"}"]`); if(!pg) return; d.pg=pg; pg.style.transition="none";
@@ -132,10 +132,11 @@ function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bd
     bndFlip(x.pg,x.dir,go); };
   st.addEventListener("pointerup",end); st.addEventListener("pointercancel",end); }
 function bndShade(pg,a){ const s=Math.sin(Math.abs(a)*Math.PI/180); pg.style.setProperty("--sh",(s*.35).toFixed(3)); }
-function bndFlip(pg,dir,go){ const to=dir>0?(go?-180:0):(go?0:-180); pg.style.transition="transform .45s cubic-bezier(.25,.1,.25,1)"; pg.style.transform=`rotateY(${to}deg)`; pg.style.setProperty("--sh",0);
+function bndFlip(pg,dir,go){ const stg=document.getElementById("bndStage"); if(stg) stg._busy=performance.now()+520; const to=dir>0?(go?-180:0):(go?0:-180); pg.style.transition="transform .45s cubic-bezier(.25,.1,.25,1)"; pg.style.transform=`rotateY(${to}deg)`; pg.style.setProperty("--sh",0);
   setTimeout(()=>{ if(go){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG), n=b?bndPages(b).length:1; ui.bdP=Math.max(0,Math.min(n-1,(ui.bdP|0)+dir)); sfx&&sfxOn()&&sfx("flip"); bndStage(0); } },460); }
 function bndGo(n){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!b) return; const P=bndPages(b), cur=ui.bdP|0; if(n===cur) return;
   const st=document.getElementById("bndStage"), pg=st&&st.querySelector('[data-k="cur"]');
+  if(st&&st._busy>performance.now()) return; if(st) st._busy=performance.now()+620;   /* 12/17 翻頁動畫還沒結束就不接新的翻頁（以前連續滑會一次跳兩三頁） */
   if(n>cur&&pg){ const nx=st.querySelector('[data-k="nx"]'); if(nx) nx.outerHTML=bndPage(P[n],"nx",b); pg.style.transition="transform .55s cubic-bezier(.25,.1,.25,1)"; pg.style.transform="rotateY(-180deg)"; setTimeout(()=>{ ui.bdP=n; bndStage(0); },560); return; }
   ui.bdP=n; bndStage(0); }
 function bndOpen(i){ const B=ui.bdB||[], b=B[i]; if(!b) return; const el=document.querySelectorAll(".bnd-bk")[i];
@@ -145,7 +146,7 @@ function bndClose(){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]
   if(!st||!b) return fin(); st.insertAdjacentHTML("beforeend",`<div class="bnd-pg bnd-cvp" data-k="cv" style="transform:rotateY(-178deg)"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`);
   const cv=st.lastElementChild, z=bndZoom(st,0); z(1); setTimeout(()=>{ cv.style.transition="transform .8s cubic-bezier(.3,.1,.2,1)"; cv.style.transform="rotateY(0deg)"; },520); setTimeout(fin,1380); }
 /* 整本攤開放得下：以書脊為中心縮成一半、往右移半頁 → 左邊是翻開的封面、右邊是內頁 */
-function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; }; st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
+function bndZoom(st,on){ const set=v=>{ st.style.transform=v?"translateX(50%) scale(.5)":""; if(v) st.classList.add("zm"); else setTimeout(()=>st.classList.remove("zm"),600); };   /* zm：開書／闔書攤開時不裁切 */ st.style.transformOrigin="0 50%"; st.style.transition="none"; set(on); void st.offsetWidth; return v=>{ st.style.transition="transform .55s cubic-bezier(.3,.1,.2,1)"; set(v); }; }
 function bndCard(t){ if(ui.bdMoved){ ui.bdMoved=0; return; } if(ui.bdMode&&ui.bdMode!=="turn") return; const cid=t.dataset.v, sid=t.dataset.s||""; t.classList.add("pull"); sfxOn()&&sfx("flip");
   setTimeout(()=>{ ui.cvSid=sid; openCardView(cid); t.classList.add("gone");   /* 12/14 拿出來看的時候那一格是空的；關掉時卡片從上面插回袋子 */
     const w=setInterval(()=>{ if(layer.querySelector(".ph-view")) return; clearInterval(w); if(!t.isConnected) return; t.classList.remove("gone"); void t.offsetWidth; t.classList.remove("pull"); sfxOn()&&sfx("flip"); },150); },460); }
