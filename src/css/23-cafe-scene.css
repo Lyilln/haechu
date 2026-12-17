@@ -89,7 +89,7 @@
 .cfx.dk-keep-cf .cfx-more{position:absolute;left:16px;bottom:calc(var(--sb) + 94px);z-index:7}
 .dk-keep-cf .cfx-radio{left:6%;top:79%}
 /* 吧台 */
-.dk-keep-cf .cfx-menu{position:absolute;left:16.6%;top:22.4%;width:66.8%;height:18%;border:0;background:none;padding:0;text-align:left;font-family:var(--ck);color:rgba(246,242,234,.92);filter:url(#cfxChalk);z-index:1}
+.dk-keep-cf .cfx-menu{position:absolute;left:16.6%;top:22.4%;width:66.8%;height:18%;border:0;background:none;padding:0;text-align:left;font-family:var(--ck);color:rgba(246,242,234,.92);text-shadow:0 0 1px rgba(255,255,255,.45),.6px .4px 0 rgba(255,255,255,.12);z-index:1}
 .dk-keep-cf .cfx-menu small{display:block;font-size:calc(var(--u)*3.1);letter-spacing:.12em;opacity:.8;margin-bottom:calc(var(--u)*1.2)}
 .dk-keep-cf .cfx-menu p,.dk-keep-cf .cfx-board p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 calc(var(--u)*1.4);font-size:calc(var(--u)*3.7);letter-spacing:.06em}
 .dk-keep-cf .cfx-menu p span,.dk-keep-cf .cfx-board p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -115,10 +115,10 @@
 .dk-keep-cf.bdon .cfx-stage{transform:translate(-50%,-50%) scale(1.35);filter:blur(4px) brightness(.6)}
 .dk-keep-cf .cfx-board .bd{position:absolute;left:14px;right:14px;top:calc(var(--st) + 56px);bottom:calc(var(--sb) + 80px);border-radius:12px;border:10px solid #7A5236;background:radial-gradient(ellipse at 40% 30%,#3A3632,#22201D 70%);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6);padding:20px 22px 74px;font-family:var(--ck);color:rgba(246,242,234,.92);transform:scale(.92);transition:transform .45s var(--mo-out)}
 .dk-keep-cf.bdon .cfx-board .bd{transform:none}
-.dk-keep-cf .cfx-board small{font-size:15px;letter-spacing:.12em;opacity:.8;filter:url(#cfxChalk)}
+.dk-keep-cf .cfx-board small{font-size:15px;letter-spacing:.12em;opacity:.8}
 .dk-keep-cf .cfx-board .bl{margin-top:12px;height:calc(100% - 30px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dk-keep-cf .cfx-board p{font-size:19px;border-bottom:1px dashed rgba(255,255,255,.08);padding-bottom:7px;position:relative}
-.dk-keep-cf .cfx-board p span,.dk-keep-cf .cfx-board p i{filter:url(#cfxChalk)}
+.dk-keep-cf .cfx-board p span,.dk-keep-cf .cfx-board p i{text-shadow:0 0 1px rgba(255,255,255,.45)}
 .dk-keep-cf .cfx-board p b{color:#FFD36E;font-size:14px}
 .dk-keep-cf .cfx-board .cfx-star{position:static;flex:none;width:26px;height:26px}
 .dk-keep-cf .cfx-board .add{position:absolute;left:22px;right:22px;bottom:18px;border:0;font-family:var(--zh);font-weight:500;letter-spacing:.16em;font-size:13.5px;padding:12px;background:linear-gradient(180deg,#FFF6E8,#F0DABA);color:#3A2213;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
@@ -182,3 +182,6 @@
 .dk-keep-cf .cfx-radio .t-wave{flex:none;width:30px;height:16px;display:flex;align-items:center;gap:2px}
 .dk-keep-cf .cfx-radio .t-wave i{flex:1;border-radius:2px;background:rgba(255,239,218,.45)}
 .dk-keep-cf .cfx-radio .t-wave i.on{background:#FFEFDA}
+
+/* 12/17 卡頓：粉筆字不再用 SVG 濾鏡（iPhone 上每一格都要重算，寫字動畫時很卡），杯子掉下來用獨立圖層 */
+.dk-keep-cf .cfx-cup .cv{will-change:transform}
