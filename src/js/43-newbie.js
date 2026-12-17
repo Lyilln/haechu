@@ -24,7 +24,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   else if(a==="nqFol"){ ui.feedTab="discover"; navRoot("#/fan"); window.scrollTo(0,0); ui.nqOpen=false; }
   else if(a==="nqRp"){ ui.feedTab="live"; navRoot("#/fan"); window.scrollTo(0,0); ui.nqOpen=false; }
   else if(a==="nqCard"){ const c=typeof rwPcDraw==="function"?rwPcDraw():""; nqSet("card");
-    if(c){ giveItem([c]); render(); setTimeout(()=>{ try{ openItemView(c); confetti(innerWidth/2,innerHeight*.4); }catch(_){} },120); toast("第一張小卡收進卡冊了"); }
+    if(c){ giveItem([c]); try{ rwPcLog(c,"新手"); }catch(_){} render(); setTimeout(()=>{ try{ openItemView(c); confetti(innerWidth/2,innerHeight*.4); }catch(_){} },120); toast("第一張小卡收進卡冊了"); }
     else { rwGive("gacha",{why:"新手三件事"}); toast("你追的藝人還沒有小卡，先送你一張小卡單抽券，卡池開放就能抽"); } }
   else if(a==="nqEnd"){ nqSet("end"); }
   nqPaint(); },true);

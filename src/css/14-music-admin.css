@@ -936,3 +936,11 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 /* 12/15 修：亮光平常就放在卡片外面（看不到）；手機開了「減少動態效果」時動畫會被關掉，以前亮光就停在卡片左邊 40% 變成一條帶子 */
 .fc-gl{-webkit-transform:translateX(-120%) skewX(-18deg);transform:translateX(-120%) skewX(-18deg)}
 @media (prefers-reduced-motion:reduce){.fc-gl{display:none!important}}
+/* 12/17 小卡抽卡紀錄 */
+.rwpc .rwpc-dr p{margin:0 0 10px;font-size:13px;opacity:.8;line-height:1.6}
+.rwpc .rwpc-t{width:100%;border-collapse:collapse;font-size:13px}
+.rwpc .rwpc-t th{font-weight:500;opacity:.6;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line,rgba(127,127,127,.2))}
+.rwpc .rwpc-t td{padding:8px 4px;border-bottom:1px solid var(--line,rgba(127,127,127,.12))}
+.rwpc .rwpc-t.u td:not(:first-child),.rwpc .rwpc-t.u th:not(:first-child){text-align:center;width:13%}
+.rwpc .rwpc-t td small{display:block;font-size:11px;opacity:.55}
+.rwpc .rwpc-n{display:block;margin-top:10px;font-size:12px;opacity:.6;line-height:1.6}

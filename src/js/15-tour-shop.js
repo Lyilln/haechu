@@ -410,6 +410,7 @@ function viewAdmin(tab){
     if(tab==="sndel") return uniHead("SNS 刪除紀錄")+viewSnDelAdm();
     if(tab==="snsub") return uniHead("SNS 投稿紀錄")+viewSnSubAdm();
     if(tab==="spend") return uniHead("消費紀錄")+viewSpend();
+    if(tab==="rwpc") return uniHead("小卡抽卡紀錄")+viewRwPc();
     if(tab==="ptadd"||tab==="revenue") return uniHead("加積分")+viewPtAdd()+`<main class="page pt-share-w"><button class="uni-row" data-a="ptShare"><span>藝人分得比例</span><small>${revShare()}%</small>${UI_S.chev}</button></main>`;
     if(tab==="banned") return uniHead("禁用字詞")+viewBanned();
     if(tab==="npcph") return uniHead("虛擬歌手照片")+viewNpcPh();

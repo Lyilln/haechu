@@ -68,7 +68,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="fsPri"){ fpPick(x.id); return; }
-  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } giveItem([c]); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
+  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } giveItem([c]); rwPcLog(c,"券"); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
   if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); rwFxSync(); toast("頭像框換上了"); render(); return; }
   if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); rwFxSync(); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
   if(x.type==="ms7"){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)); if(!f.length){ toast("先追蹤藝人"); return; }
@@ -88,3 +88,34 @@ setTimeout(tstBotSetup,4000); setTimeout(tstBotSetup,15000);
 function tstBotAdmin(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; const em=acctKey("mochicotton"), a=em&&ACCOUNTS[em]; if(!a||a.role==="admin") return;
   const n={...a,role:"admin"}; ACCOUNTS[em]=n; if(HB_ON) hbSetProfile(em,{role:"admin",member:a.member||a._hid||""}); else saveRoster(r=>{ r.accounts=r.accounts||{}; r.accounts[em]=n; }); toast("已幫 mochicotton 開管理員"); }catch(e){} }
 setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);
+
+/* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
+   發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
+   紀錄：共用的 daisuki_rwpc_log（最新在前，最多 2 萬筆）；只有管理員看得到 */
+const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={al:30,mc:20,xm:35,mo:15}, RW_NM={al:"專輯小卡",mc:"公放卡",xm:"聖誕限定",mo:"會動的卡"};
+function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^mc_/.test(aid)) return "mc";
+  try{ const a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid); if(it&&it.rule==="mc") return "mc"; }catch(e){} return "al"; }
+function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!c||!em) return; const r={e:em,n:ME.name||"",c,k:rwPcCat(c),s:src||"",ts:Date.now()};
+  mkEdit(RWLOG,v=>{ const L=Array.isArray(v)?v.slice():[]; L.unshift(r); return {v:L.slice(0,20000)}; }); }catch(e){} }
+function rwDropRun(){ try{ const s=session(); if(!s||!s.email||(typeof isDemoAcct==="function"&&isDemoAcct())) return; if(HB_ON&&(!HB.ver||HB.ver[pk(K.xmas)]==null)) return;   /* 自己的資料還沒從雲端載好就先不領，免得蓋掉 */
+  const D=S.get(RWDROP,[])||[], now=Date.now(); if(!Array.isArray(D)||!D.length) return; const o=S.get(K.xmas,{})||{}; o.drops=o.drops||{}; const todo=D.filter(d=>d&&d.id&&!o.drops[d.id]&&now>=d.ts&&now<d.end); if(!todo.length) return;
+  todo.forEach(d=>{ o.drops[d.id]=now; }); S.set(K.xmas,o); let n=0; todo.forEach(d=>{ for(let i=0;i<(d.n||1);i++){ rwGive(d.type||"gacha",{why:d.why||"管理員送的"}); n++; } });
+  if(n){ toast(`管理員送你 ${n} 張小卡單抽券，到 ME → 獎品抽抽看`); try{ render(); }catch(e){} } }catch(e){} }
+setInterval(rwDropRun,8000); setTimeout(rwDropRun,3500);
+function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(RWDROP,[])||[]).filter(Boolean), now=Date.now(), act=D.filter(d=>now<d.end);
+  const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
+  const P={}; L.forEach(x=>{ const p=P[x.e]||(P[x.e]={e:x.e,n:x.n,c:0,al:0,mc:0,xm:0,mo:0,last:0}); p.c++; p[x.k]=(p[x.k]||0)+1; p.last=Math.max(p.last,x.ts); if(x.n) p.n=x.n; });
+  const rows=Object.values(P).sort((a,b)=>(b.mo/b.c)-(a.mo/a.c)||(b.xm/b.c)-(a.xm/a.c)||b.c-a.c), N=L.length, pc=v=>N?(v/N*100).toFixed(1)+"%":"—";
+  return `<main class="page rwpc">
+    <div class="section-h">發券給全部帳號</div><section class="card rwpc-dr">
+      ${act.length?act.map(d=>`<p>正在發：每人 ${d.n} 張小卡單抽券・${((t)=>`${t.getMonth()+1}/${t.getDate()}`)(new Date(d.ts))} 開始，到 ${((t)=>`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`)(new Date(d.end-1))} 為止</p>`).join(""):`<p>每個帳號打開 App 時會自己領到，每人只領一次（換手機也不會重領）。</p>`}
+      <button class="list-btn" data-a="rwDropGo">全部帳號各發 5 張小卡單抽券</button></section>
+    <div class="section-h">全部的人加起來（共 ${N} 抽）</div><section class="card"><table class="rwpc-t"><tr><th>種類</th><th>設定</th><th>實際</th><th>張數</th></tr>
+      ${["xm","al","mc","mo"].map(k=>`<tr><td>${RW_NM[k]}</td><td>${RW_SET[k]}%</td><td><b>${pc(tot[k]||0)}</b></td><td>${tot[k]||0}</td></tr>`).join("")}</table>
+      <small class="rwpc-n">某一種卡如果還沒有人上傳卡面，它的機率會分給其他種，實際數字會跟設定不一樣。抽得越多越接近設定。</small></section>
+    <div class="section-h">每個帳號的運氣（${rows.length} 人，會動的卡比例高的排前面）</div><section class="card"><table class="rwpc-t u"><tr><th>帳號</th><th>抽</th><th>專輯</th><th>公放</th><th>聖誕</th><th>會動</th></tr>
+      ${rows.map(p=>`<tr><td>${esc(nm(p.e))}<small>${esc(p.n&&p.n!==nm(p.e)?p.n:"")}</small></td><td>${p.c}</td><td>${p.al||""}</td><td>${p.mc||""}</td><td>${p.xm||""}</td><td>${p.mo?`<b>${p.mo}</b>`:""}</td></tr>`).join("")||`<tr><td colspan="6">還沒有人抽</td></tr>`}</table></section></main>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
+  ask("全部帳號各發 5 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
+    const d={id:"d"+Date.now().toString(36),type:"gacha",n:5,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
+    Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ toast("發出去了，大家打開 App 就會領到"); render(); }); },{title:"發小卡單抽券",ok:"發"}); },true);
