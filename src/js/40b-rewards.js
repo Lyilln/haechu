@@ -32,8 +32,8 @@ function rwPcDraw(){ const P=rwPcPool();
   const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c))};
   /* 12/15 修：以前某一類沒卡時，它的機率照比例分給「所有」類，連會動的也變多（聖誕卡只有會動的那張時，會動的變 41%）→
      會動的固定 27%、聖誕限定固定 35%；空出來的機率只分給專輯小卡和公放卡 */
-  /* 12/17 她：不要太好抽也不要太難抽 → 專輯小卡 40%、公放卡 25%、聖誕限定 23%、會動的卡 12%（最稀有）；哪一類沒有卡，就照比例分給其他類 */
-  const W=[["al",40],["mc",25],["xm",23],["mo",12]].filter(([k])=>C[k].length); if(!W.length) return "";
+  /* 12/17 她：不要太好抽也不要太難抽；聖誕期間 → 專輯小卡 30%、公放卡 20%、聖誕限定 35%、會動的卡 15%（最稀有）；12/27 聖誕卡下架後聖誕那 35% 照比例分給其他類；哪一類沒有卡，就照比例分給其他類 */
+  const W=[["al",30],["mc",20],["xm",35],["mo",15]].filter(([k])=>C[k].length); if(!W.length) return "";
   let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
