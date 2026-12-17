@@ -293,7 +293,8 @@ const C3={
       play(v,cr){ try{ const mw=v.videoWidth, mh=v.videoHeight; if(!mw||!mh) return false; const R=w/h, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
           const cx=Math.max(cw/2,Math.min(1-cw/2,cr&&cr.cx!=null?cr.cx:.5)), cy=Math.max(ch/2,Math.min(1-ch/2,cr&&cr.cy!=null?cr.cy:.5));
           if(!this.vt){ this.vt=new THREE.VideoTexture(v); this.vt.encoding=THREE.sRGBEncoding; this.vt.minFilter=THREE.LinearFilter; this.vt.magFilter=THREE.LinearFilter; }
-          this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; this.on=1; api.face&&api.face(); return true; }catch(e){ return false; } },
+          this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; this.on=1; st.dirty=1; return true; }catch(e){ return false; } },   /* 12/17 她：轉到背面按住不能自己跳回正面 → 不再轉卡；影片就在正面播，轉過去才看得到 */
+      front(){ try{ const n=new THREE.Vector3(0,0,1).applyQuaternion(fMesh.getWorldQuaternion(new THREE.Quaternion())), p=fMesh.getWorldPosition(new THREE.Vector3()); return n.dot(st.cam.position.clone().sub(p))>0; }catch(e){ return true; } },
       stop(){ this.on=0; st.dirty=1; try{ fMesh.material.emissiveMap=ft; fMesh.material.needsUpdate=true; }catch(e){} },
       off(){ this.stop(); try{ this.vt&&this.vt.dispose(); }catch(e){} this.vt=null; } };
     return api; },
