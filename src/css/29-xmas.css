@@ -159,3 +159,7 @@ html[data-theme="dark"] .page.sp{background:rgba(18,16,22,.62)}
 html[data-theme="dark"] .t-bgl.lt~.t-msgs .t-art-n b:not(.a-nick),html[data-theme="dark"] .t-bgl.lt~main .t-art-n b:not(.a-nick){color:#2B2733!important;text-shadow:0 0 6px rgba(255,255,255,.6)}
 html[data-theme="dark"] .t-rh-row h3{color:#F1EEF7!important}
 html[data-theme="dark"] .t-bgl.ph~main .t-art-n b:not(.a-nick){text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.45)}   /* 照片當底：白字加陰影，亮的照片上也看得到 */
+
+/* 12/17 手指好點一點：按鈕 44px，聖誕老人圖還是 30px */
+.fm .xm-santa{width:44px;height:44px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center}
+.fm .xm-santa img{width:30px;height:30px}

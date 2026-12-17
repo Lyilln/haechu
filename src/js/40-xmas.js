@@ -92,7 +92,9 @@ const xmSlot=()=>{ const d=new Date(); return `${d.getMonth()+1}-${d.getDate()}-
 const XM_GAP=6*36e5;
 const xmFinds=o=>Object.values((o||{}).santa||{}).map(Number).filter(Boolean).sort((a,b)=>a-b);
 const xmSantaReady=o=>{ const F=xmFinds(o), last=F[F.length-1]||0; return Date.now()-last>=XM_GAP; };
-const xmSpot=()=>{ const F=xmFinds(xmData()), n=XM_SPOTS.length, em=String(myEmail()||""), a=F[F.length-1]||0, b=F[F.length-2]||0; let i=strHash("santa"+em+a)%n; if(F.length&&i===strHash("santa"+em+b)%n) i=(i+11)%n; return XM_SPOTS[i]; };
+/* 12/17 她：聖誕老人躲到最右下角、被底下選單蓋住根本點不到 → 只用畫面中間看得到的位置（上面的切換列、下面的藝人列和選單都會擋，地圖最左最右邊也不用） */
+const XM_OK=XM_SPOTS.filter(([x,y])=>y>=300&&y<=980&&x>=160&&x<=2970);
+const xmSpot=()=>{ const XM_SPOTS=XM_OK, F=xmFinds(xmData()), n=XM_SPOTS.length, em=String(myEmail()||""), a=F[F.length-1]||0, b=F[F.length-2]||0; let i=strHash("santa"+em+a)%n; if(F.length&&i===strHash("santa"+em+b)%n) i=(i+11)%n; return XM_SPOTS[i]; };
 function xmSantaHtml(){ try{ if(!fmXmas()||!session()) return ""; const o=xmData(); if(!xmSantaReady(o)) return ""; const [x,y,,h]=xmSpot();
   return `<button class="xm-santa hd-${h||"b"}" style="left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%" data-a="xmSanta" aria-label="聖誕老人"><img src="co/xmas/santa.webp?v=2" alt=""></button>`; }catch(e){ return ""; } }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="xmSanta"]'); if(!t) return; e.stopPropagation(); const o=xmData(), k="t"+Date.now(); o.santa=o.santa||{}; if(!xmSantaReady(o)) return;
