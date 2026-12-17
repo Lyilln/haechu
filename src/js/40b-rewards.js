@@ -106,16 +106,21 @@ setInterval(rwDropRun,8000); setTimeout(rwDropRun,3500);
 function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(RWDROP,[])||[]).filter(Boolean), now=Date.now(), act=D.filter(d=>now<d.end);
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
   const P={}; L.forEach(x=>{ const p=P[x.e]||(P[x.e]={e:x.e,n:x.n,c:0,al:0,mc:0,xm:0,mo:0,last:0}); p.c++; p[x.k]=(p[x.k]||0)+1; p.last=Math.max(p.last,x.ts); if(x.n) p.n=x.n; });
-  const rows=Object.values(P).sort((a,b)=>(b.mo/b.c)-(a.mo/a.c)||(b.xm/b.c)-(a.xm/a.c)||b.c-a.c), N=L.length, pc=v=>N?(v/N*100).toFixed(1)+"%":"—";
+  const rows=Object.values(P).sort((a,b)=>(b.mo/b.c)-(a.mo/a.c)||(b.xm/b.c)-(a.xm/a.c)||b.c-a.c), N=L.length, K4=["mo","xm","al","mc"], md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  /* 12/17 她：表格做漂亮一點 → 上面四格對照（實際長條＋設定的刻度），下面每人一張卡（名次、四色比例條、四種張數） */
+  const tile=k=>{ const v=N?(tot[k]||0)/N*100:0; return `<div class="rp-tl k-${k}"><small>${RW_NM[k]}</small><b>${N?v.toFixed(1):"—"}<i>%</i></b><div class="rp-bar"><span style="width:${Math.min(100,v*2)}%"></span><em style="left:${RW_SET[k]*2}%" aria-hidden="true"></em></div><p>設定 ${RW_SET[k]}%・${tot[k]||0} 張</p></div>`; };
+  const card=(p,i)=>{ const full=nm(p.e), sub=p.n&&p.n!==full?p.n:"", rk=i<3&&p.mo?`<span class="rp-rk r${i+1}">${i+1}</span>`:`<span class="rp-rk">${i+1}</span>`;
+    return `<div class="rp-u">${rk}<div class="rp-ui"><div class="rp-uh"><b>${esc(full)}</b>${sub?`<small>${esc(sub)}</small>`:""}<span class="rp-c">${p.c} 抽</span></div>
+      <div class="rp-st">${K4.map(k=>p[k]?`<span class="k-${k}" style="width:${p[k]/p.c*100}%"></span>`:"").join("")}</div>
+      <div class="rp-ch">${K4.map(k=>`<span class="k-${k}${p[k]?"":" z"}"><i></i>${RW_NM[k]} ${p[k]||0}</span>`).join("")}</div></div></div>`; };
   return `<main class="page rwpc">
-    <div class="section-h">發券給全部帳號</div><section class="card rwpc-dr">
-      ${act.length?act.map(d=>`<p>正在發：每人 ${d.n} 張小卡單抽券・${((t)=>`${t.getMonth()+1}/${t.getDate()}`)(new Date(d.ts))} 開始，到 ${((t)=>`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`)(new Date(d.end-1))} 為止</p>`).join(""):`<p>每個帳號打開 App 時會自己領到，每人只領一次（換手機也不會重領）。</p>`}
-      <button class="list-btn" data-a="rwDropGo">全部帳號各發 5 張小卡單抽券</button></section>
-    <div class="section-h">全部的人加起來（共 ${N} 抽）</div><section class="card"><table class="rwpc-t"><tr><th>種類</th><th>設定</th><th>實際</th><th>張數</th></tr>
-      ${["xm","al","mc","mo"].map(k=>`<tr><td>${RW_NM[k]}</td><td>${RW_SET[k]}%</td><td><b>${pc(tot[k]||0)}</b></td><td>${tot[k]||0}</td></tr>`).join("")}</table>
-      <small class="rwpc-n">某一種卡如果還沒有人上傳卡面，它的機率會分給其他種，實際數字會跟設定不一樣。抽得越多越接近設定。</small></section>
-    <div class="section-h">每個帳號的運氣（${rows.length} 人，會動的卡比例高的排前面）</div><section class="card"><table class="rwpc-t u"><tr><th>帳號</th><th>抽</th><th>專輯</th><th>公放</th><th>聖誕</th><th>會動</th></tr>
-      ${rows.map(p=>`<tr><td>${esc(nm(p.e))}<small>${esc(p.n&&p.n!==nm(p.e)?p.n:"")}</small></td><td>${p.c}</td><td>${p.al||""}</td><td>${p.mc||""}</td><td>${p.xm||""}</td><td>${p.mo?`<b>${p.mo}</b>`:""}</td></tr>`).join("")||`<tr><td colspan="6">還沒有人抽</td></tr>`}</table></section></main>`; }
+    <section class="rp-hero"><div><small>發券給全部帳號</small><b>${act.length?`每人 ${act[act.length-1].n} 張・發放中`:"還沒發"}</b><p>${act.length?`${md(new Date(act[act.length-1].ts))} 開始，到 ${md(new Date(act[act.length-1].end-1))} 為止。每個帳號打開 App 自己領，只領一次。`:"每個帳號打開 App 時自己領，只領一次，換手機也不會重領。"}</p></div>
+      <button class="rp-go" data-a="rwDropGo">全部帳號各發 5 張</button></section>
+    <div class="rp-h"><b>全部的人加起來</b><span>${N} 抽・${rows.length} 人</span></div>
+    <div class="rp-tls">${K4.map(tile).join("")}</div>
+    <p class="rp-note">長條是實際抽到的比例，細線是設定的機率。抽得越多越接近；某一種還沒有卡面時，它的機率會分給其他種。</p>
+    <div class="rp-h"><b>每個帳號的運氣</b><span>會動的卡比例高的排前面</span></div>
+    <div class="rp-us">${rows.map(card).join("")||`<p class="rp-empty">還沒有人抽</p>`}</div></main>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
   ask("全部帳號各發 5 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
     const d={id:"d"+Date.now().toString(36),type:"gacha",n:5,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
