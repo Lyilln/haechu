@@ -25,7 +25,7 @@ function cfdRand(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^
 function cfdShade(hex,k){ const n=parseInt(String(hex).slice(1),16); let r=n>>16&255,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
 
 /* ---------- 透明杯的幾何（CSS px） ---------- */
-function cfdGeo(W,H){ const topY=H*.17, botY=H*.965, rT=W*.40, rB=W*.29; return {W,H,cx:W/2,topY,botY,rT,rB,e:.085,rAt:y=>rT+(rB-rT)*(y-topY)/(botY-topY),sT:H*.47,sB:H*.68,pr:Math.max(2.2,W*.036)}; }
+function cfdGeo(W,H){ const topY=H*.16, botY=H*.965, rT=W*.37, rB=W*.27; return {W,H,cx:W/2,topY,botY,rT,rB,e:.09,rAt:y=>rT+(rB-rT)*(y-topY)/(botY-topY),sT:H*.5,sB:H*.72,pr:Math.max(2.2,W*.036)}; }
 /* 珍珠堆：每顆有角度 a、離中心 q、目標高度 ty（從杯底往上 px） */
 function cfdPearls(seed,G,n){ const R=cfdRand(seed), P=[]; const per=7; for(let i=0;i<n;i++){ const row=Math.floor(i/per), a=R()*Math.PI*2, q=Math.sqrt(R())*.92; P.push({a,q,ty:G.pr*(1+row*1.55)+R()*G.pr*.5,y:0,v:0,on:1}); } return P; }
 function cfdFruits(seed,G,ice){ const R=cfdRand(seed+"f"), F=[]; for(let i=0;i<11;i++) F.push({a:R()*Math.PI*2,q:.25+R()*.65,y:.03+R()*.9,s:.7+R()*.5,r:R()*Math.PI,k:ice||i%3===0?"ice":"fr"}); return F; }
@@ -61,46 +61,66 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
     if(f.k==="ice"){ cfdRR(x,-s*.7,-s*.7,s*1.4,s*1.4,s*.3); x.fillStyle="rgba(255,255,255,.28)"; x.fill(); x.strokeStyle="rgba(255,255,255,.7)"; x.lineWidth=1; x.stroke(); }
     else { x.fillStyle="rgba(255,255,255,.75)"; x.beginPath(); x.ellipse(0,0,s*.88,s*.62,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(o.liq,-.22); x.beginPath(); x.ellipse(0,0,s*.8,s*.55,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(o.liq,.5); x.beginPath(); x.ellipse(0,0,s*.45,s*.28,0,0,Math.PI*2); x.fill(); x.fillStyle="rgba(255,255,255,.6)"; for(let k=0;k<5;k++){ x.beginPath(); x.arc(Math.cos(k*1.3)*s*.55,Math.sin(k*1.3)*s*.35,.8,0,Math.PI*2); x.fill(); } }
     x.restore(); };
+  /* ===== 12/17 重畫（她選「真實照片感」）：杯子變瘦、顏色像真的飲料、杯套是印刷紙套、吸管半透明、封膜有印花跟反光 ===== */
+  const liq=cfdMix(o.liq,o.t==="fruit"?"#FFF4EC":"#EFE2D0",o.t==="fruit"?.1:.2), cold=o.lvl>=.95;
+  /* 杯子後面那半圈的杯壁（透過飲料上方看得到） */
+  x.save(); x.strokeStyle="rgba(255,255,255,.22)"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,Math.PI,Math.PI*2); x.stroke(); x.restore();
+  /* 吸管泡在飲料裡的那段：先畫，等一下被飲料蓋過一層 */
+  const stX=cx+G.rT*.22, stW=Math.max(2.6,W*.072), stA=.1, sc=o.col||"#E58FA8";
+  const strawIn=()=>{ if(!(o.straw>=.99)) return; x.save(); cupPath(topY); x.clip(); x.translate(stX,topY); x.rotate(stA); const g=x.createLinearGradient(-stW/2,0,stW/2,0); g.addColorStop(0,cfdShade(sc,-.3)); g.addColorStop(.4,cfdShade(sc,.3)); g.addColorStop(1,cfdShade(sc,-.35)); x.fillStyle=g; x.fillRect(-stW/2,0,stW,botY-topY-H*.02); x.restore(); };
+  strawIn();
   (o.P||[]).forEach(p=>pearl(p,true)); if(o.t==="fruit") (o.F||[]).forEach(f=>fruit(f,true));
   /* 飲料 */
-  if(surfY<botY-1){ x.save(); cupPath(surfY); x.clip(); const g=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); g.addColorStop(0,cfdShade(o.liq,-.28)); g.addColorStop(.3,cfdShade(o.liq,.06)); g.addColorStop(.62,o.liq); g.addColorStop(1,cfdShade(o.liq,-.32));
-    x.globalAlpha=o.t==="fruit"?.78:.9; x.fillStyle=g; x.fillRect(0,0,W,H); x.globalAlpha=1;
-    const gv=x.createLinearGradient(0,surfY,0,botY); gv.addColorStop(0,"rgba(255,255,255,.2)"); gv.addColorStop(.35,"rgba(255,255,255,0)"); gv.addColorStop(1,"rgba(40,10,0,.32)"); x.fillStyle=gv; x.fillRect(0,0,W,H);
-    if(o.t==="cream"&&o.cream>0){ const ch=H*.09*Math.min(1,o.cream), y1=surfY, y2=surfY+ch; x.beginPath(); x.moveTo(0,y1-20); x.lineTo(W,y1-20); x.lineTo(W,y2); for(let X=W;X>=0;X-=4){ x.lineTo(X,y2+Math.sin(X*.18+(o.rot||0)*20)*H*.008+Math.sin(X*.07)*H*.006); } x.closePath();
-      const gc=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); gc.addColorStop(0,"#E6D9C4"); gc.addColorStop(.35,"#FFFBF3"); gc.addColorStop(1,"#DCCDB6"); x.fillStyle=gc; x.fill(); }
-    x.restore();
+  if(surfY<botY-1){ x.save(); cupPath(surfY); x.clip();
+    x.globalAlpha=o.t==="fruit"?.8:.93; const g=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); g.addColorStop(0,cfdShade(liq,-.35)); g.addColorStop(.18,cfdShade(liq,-.06)); g.addColorStop(.42,cfdShade(liq,.12)); g.addColorStop(.7,liq); g.addColorStop(1,cfdShade(liq,-.4)); x.fillStyle=g; x.fillRect(0,0,W,H); x.globalAlpha=1;
+    const gv=x.createLinearGradient(0,surfY,0,botY); gv.addColorStop(0,"rgba(255,255,255,.16)"); gv.addColorStop(.3,"rgba(255,255,255,0)"); gv.addColorStop(1,"rgba(30,10,0,.3)"); x.fillStyle=gv; x.fillRect(0,0,W,H);
+    if(o.t==="pearl"||o.t==="cream"){ /* 奶茶裡一團一團的奶霧 */ const R=cfdRand(String(o.label)+"m"); for(let i=0;i<5;i++){ const yy=surfY+(botY-surfY)*(.08+R()*.5), X=cx+(R()-.5)*G.rT, r=W*(.14+R()*.12), gm=x.createRadialGradient(X,yy,0,X,yy,r); gm.addColorStop(0,"rgba(255,248,238,.22)"); gm.addColorStop(1,"rgba(255,248,238,0)"); x.fillStyle=gm; x.fillRect(X-r,yy-r,r*2,r*2); } }
+    if(o.t==="fruit"){ /* 光從後面透過來，中間比較亮 */ const gl=x.createRadialGradient(cx-G.rT*.15,surfY+(botY-surfY)*.35,0,cx,surfY+(botY-surfY)*.4,G.rT*1.1); gl.addColorStop(0,"rgba(255,250,235,.28)"); gl.addColorStop(1,"rgba(255,250,235,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H); }
+    if(o.t==="cream"&&o.cream>0){ const ch=H*.11*Math.min(1,o.cream), y1=surfY, y2=surfY+ch; x.beginPath(); x.moveTo(0,y1-20); x.lineTo(W,y1-20); x.lineTo(W,y2); for(let X=W;X>=0;X-=3){ x.lineTo(X,y2+Math.sin(X*.21+(o.rot||0)*20)*H*.006+Math.sin(X*.07)*H*.008); } x.closePath();
+      const gc=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); gc.addColorStop(0,"#D9CBB4"); gc.addColorStop(.3,"#FFFCF6"); gc.addColorStop(.75,"#F6EEE1"); gc.addColorStop(1,"#CFBFA6"); x.fillStyle=gc; x.fill();
+      x.strokeStyle="rgba(120,80,50,.18)"; x.lineWidth=1; x.stroke(); }
+    /* 貼著杯壁的那圈比較亮（光在塑膠跟飲料之間折射） */
+    x.globalAlpha=.5; x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.4; x.beginPath(); x.moveTo(cx-rAt(surfY)+1,surfY); x.lineTo(cx-G.rB+1,botY); x.moveTo(cx+rAt(surfY)-1,surfY); x.lineTo(cx+G.rB-1,botY); x.stroke(); x.restore();
     /* 液面 */
-    const rs=rAt(surfY)-.5; x.save(); x.beginPath(); x.ellipse(cx,surfY,rs,rs*e,0,0,Math.PI*2); x.fillStyle=o.t==="cream"&&o.cream>.3?"#FFF8EC":cfdShade(o.liq,.18); x.fill(); x.restore(); }
+    const rs=rAt(surfY)-.5; x.save(); x.beginPath(); x.ellipse(cx,surfY,rs,rs*e,0,0,Math.PI*2); const gs0=x.createLinearGradient(cx-rs,0,cx+rs,0); const top=o.t==="cream"&&o.cream>.3?"#FFF9F0":cfdMix(liq,"#FFFFFF",.22); gs0.addColorStop(0,cfdShade(top,-.12)); gs0.addColorStop(.4,top); gs0.addColorStop(1,cfdShade(top,-.15)); x.fillStyle=gs0; x.fill(); x.restore(); }
   (o.P||[]).forEach(p=>pearl(p,false)); if(o.t==="fruit") (o.F||[]).forEach(f=>fruit(f,false));
-  /* 12/17 冰塊浮在上面、吸管泡在飲料裡的那一段（隔著飲料看起來淡淡的） */
-  if(o.lvl>=.95&&(o.t==="pearl"||o.ice)&&!o.ice){ const R=cfdRand(String(o.label)+"i"); for(let i=0;i<4;i++){ const yy=surfY+H*(.02+R()*.08), r=rAt(yy), X=cx+(R()-.5)*r*1.3, s=W*(.07+R()*.03); x.save(); x.translate(X,yy); x.rotate(R()*1.2-.6); cfdRR(x,-s/2,-s/2,s,s,s*.25); x.fillStyle="rgba(255,255,255,.22)"; x.fill(); x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=.8; x.stroke(); x.fillStyle="rgba(255,255,255,.5)"; x.fillRect(-s*.3,-s*.32,s*.25,s*.08); x.restore(); } }
-  if(o.straw>=.99&&o.t!=="coffee"){ const sx=cx+G.rT*.28, sw=Math.max(2.4,W*.05); x.save(); cupPath(topY); x.clip(); x.translate(sx,topY); x.rotate(.12); x.globalAlpha=.32; x.fillStyle=cfdShade(o.col||"#E58FA8",.35); x.fillRect(-sw/2,0,sw,botY-topY); x.restore(); }
-  /* 杯套 */
-  if(o.img&&o.img.naturalWidth&&o.band>0){ const off=(1-o.band)*H*.32, sT=G.sT+off, sB=G.sB+off, th=Math.max(1.2,W*.012), r1=rAt(Math.min(sT,botY))+th, r2=rAt(Math.min(sB,botY))+th, im=cfSmallImg(o.img);
+  /* 冰塊浮在上面 */
+  if(cold&&o.t==="pearl"){ const R=cfdRand(String(o.label)+"i"); for(let i=0;i<4;i++){ const yy=surfY+H*(.015+R()*.07), r=rAt(yy), X=cx+(R()-.5)*r*1.3, s=W*(.08+R()*.035); x.save(); x.translate(X,yy); x.rotate(R()*1.2-.6); cfdRR(x,-s/2,-s/2,s,s,s*.22); const gi=x.createLinearGradient(-s/2,-s/2,s/2,s/2); gi.addColorStop(0,"rgba(255,255,255,.42)"); gi.addColorStop(.5,"rgba(255,255,255,.1)"); gi.addColorStop(1,"rgba(255,255,255,.3)"); x.fillStyle=gi; x.fill(); x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=.7; x.stroke(); x.restore(); } }
+  /* 杯套：印刷紙套，上下留白邊，照片印在中間 */
+  if(o.img&&o.img.naturalWidth&&o.band>0){ const off=(1-o.band)*H*.32, sT=G.sT+off, sB=G.sB+off, th=Math.max(1.2,W*.012), r1=rAt(Math.min(sT,botY))+th, r2=rAt(Math.min(sB,botY))+th, im=cfSmallImg(o.img), m=(sB-sT)*.09;
     x.save(); x.globalAlpha=Math.min(1,o.band*1.5); x.beginPath(); x.moveTo(cx-r1,sT); x.lineTo(cx-r2,sB); x.ellipse(cx,sB,r2,r2*e,0,Math.PI,0,true); x.lineTo(cx+r1,sT); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI,false); x.closePath(); x.clip();
-    x.fillStyle=cfCupBase(im); x.fillRect(0,0,W,H); cfdBand(x,im,cx,sT,sB,r1,r2,e,o.rot||0,dpr);
-    const gs=x.createLinearGradient(cx-r1,0,cx+r1,0); [[0,"rgba(0,0,0,.36)"],[.1,"rgba(0,0,0,.1)"],[.3,"rgba(255,255,255,.12)"],[.38,"rgba(255,255,255,0)"],[.8,"rgba(0,0,0,.06)"],[1,"rgba(0,0,0,.38)"]].forEach(([k,c])=>gs.addColorStop(k,c)); x.fillStyle=gs; x.fillRect(0,0,W,H); x.restore();
-    x.save(); x.globalAlpha=Math.min(1,o.band*1.5); x.strokeStyle="rgba(0,0,0,.25)"; x.lineWidth=1.6; x.beginPath(); x.ellipse(cx,sB+1,r2,r2*e,0,0,Math.PI); x.stroke(); x.strokeStyle="rgba(255,250,240,.7)"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI); x.stroke(); x.restore(); }
-  /* 塑膠杯：邊緣、亮面、杯底 */
-  x.save(); cupPath(topY); const gp=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); [[0,"rgba(255,255,255,.34)"],[.06,"rgba(255,255,255,.06)"],[.22,"rgba(255,255,255,0)"],[.27,"rgba(255,255,255,.38)"],[.31,"rgba(255,255,255,.05)"],[.86,"rgba(255,255,255,0)"],[.93,"rgba(255,255,255,.22)"],[1,"rgba(255,255,255,.4)"]].forEach(([k,c])=>gp.addColorStop(k,c)); x.fillStyle=gp; x.fill();
-  x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=1; x.stroke(); x.restore();
-  x.save(); x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=1.2; x.beginPath(); x.ellipse(cx,botY,G.rB,G.rB*e,0,0,Math.PI); x.stroke(); x.restore();
-  /* 12/17 杯身上的水珠（冰飲才有，杯套那一圈不畫） */
-  if(o.lvl>=.95&&o.seal){ const R=cfdRand(String(o.label)+"d"), n=Math.round(W*.32); x.save(); cupPath(topY); x.clip(); for(let i=0;i<n;i++){ const yy=topY+H*.04+R()*(botY-topY-H*.06); if(o.img&&o.band>.9&&yy>G.sT-2&&yy<G.sB+2) continue; const r=rAt(yy), X=cx+(R()*2-1)*r*.9, d=Math.max(.6,W*(.006+R()*.012)); x.fillStyle="rgba(255,255,255,.28)"; x.beginPath(); x.ellipse(X,yy,d*.8,d,0,0,Math.PI*2); x.fill(); x.fillStyle="rgba(255,255,255,.75)"; x.beginPath(); x.arc(X-d*.25,yy-d*.35,d*.32,0,Math.PI*2); x.fill(); } x.restore(); }
-  /* 杯口捲邊 */
-  x.save(); x.lineWidth=2.2; x.strokeStyle="rgba(255,255,255,.75)"; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,0,Math.PI*2); x.stroke(); x.restore();
+    x.fillStyle="#F6F1E9"; x.fillRect(0,0,W,H); const ra=r1+(r2-r1)*.09, rb=r2-(r2-r1)*.09; cfdBand(x,im,cx,sT+m,sB-m,ra,rb,e,o.rot||0,dpr);
+    x.strokeStyle=sc; x.globalAlpha*=.7; x.lineWidth=Math.max(.8,W*.008); x.beginPath(); x.ellipse(cx,sB-m*.5,(r2+rb)/2,(r2+rb)/2*e,0,0,Math.PI); x.stroke(); x.globalAlpha=Math.min(1,o.band*1.5);
+    const gs=x.createLinearGradient(cx-r1,0,cx+r1,0); [[0,"rgba(0,0,0,.42)"],[.12,"rgba(0,0,0,.1)"],[.28,"rgba(255,255,255,.16)"],[.36,"rgba(255,255,255,0)"],[.78,"rgba(0,0,0,.05)"],[1,"rgba(0,0,0,.45)"]].forEach(([k,c])=>gs.addColorStop(k,c)); x.fillStyle=gs; x.fillRect(0,0,W,H); x.restore();
+    x.save(); x.globalAlpha=Math.min(1,o.band*1.5)*.35; x.strokeStyle="#000"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,sB+.5,r2,r2*e,0,0,Math.PI); x.stroke(); x.restore(); }
+  /* 塑膠杯：杯身反光（左邊一條寬的柔光、右邊一條細的亮線）、上面的凸紋、杯底那圈 */
+  x.save(); cupPath(topY); const gp=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); [[0,"rgba(255,255,255,.4)"],[.05,"rgba(255,255,255,.08)"],[.16,"rgba(255,255,255,0)"],[.21,"rgba(255,255,255,.3)"],[.27,"rgba(255,255,255,.04)"],[.84,"rgba(255,255,255,0)"],[.9,"rgba(255,255,255,.26)"],[.93,"rgba(255,255,255,.04)"],[1,"rgba(255,255,255,.45)"]].forEach(([k,c])=>gp.addColorStop(k,c)); x.fillStyle=gp; x.fill();
+  if(cold&&o.seal){ x.fillStyle="rgba(255,255,255,.06)"; x.fill(); }
+  x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=.9; x.stroke(); x.clip();
+  x.strokeStyle="rgba(255,255,255,.3)"; x.lineWidth=.8; const ry=topY+H*.065, rr0=rAt(ry); x.beginPath(); x.ellipse(cx,ry,rr0,rr0*e,0,0,Math.PI); x.stroke();
+  const by=botY-H*.03, rb0=rAt(by); x.strokeStyle="rgba(255,255,255,.35)"; x.beginPath(); x.ellipse(cx,by,rb0,rb0*e,0,0,Math.PI); x.stroke(); x.restore();
+  x.save(); x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=1.1; x.beginPath(); x.ellipse(cx,botY,G.rB,G.rB*e,0,0,Math.PI); x.stroke(); x.restore();
+  /* 杯身上的水珠：大大小小、有亮點（杯套那圈不畫） */
+  if(cold&&o.seal){ const R=cfdRand(String(o.label)+"d"), n=Math.round(W*.5); x.save(); cupPath(topY); x.clip(); for(let i=0;i<n;i++){ const yy=topY+H*.03+R()*(botY-topY-H*.05); if(o.img&&o.band>.9&&yy>G.sT-2&&yy<G.sB+2) continue; const r=rAt(yy), X=cx+(R()*2-1)*r*.92, big=R()<.15, d=Math.max(.5,W*(big?.016:.006+R()*.007));
+      x.fillStyle="rgba(255,255,255,.2)"; x.beginPath(); x.ellipse(X,yy,d*.85,d*(big?1.25:1),0,0,Math.PI*2); x.fill(); x.fillStyle="rgba(0,0,0,.08)"; x.beginPath(); x.arc(X+d*.2,yy+d*.35,d*.6,0,Math.PI); x.fill(); x.fillStyle="rgba(255,255,255,.85)"; x.beginPath(); x.arc(X-d*.28,yy-d*.35,d*.3,0,Math.PI*2); x.fill(); } x.restore(); }
+  /* 杯口捲邊：有厚度的一圈 */
+  x.save(); x.lineWidth=Math.max(1.6,W*.022); x.strokeStyle="rgba(255,255,255,.55)"; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,0,Math.PI*2); x.stroke(); x.lineWidth=.8; x.strokeStyle="rgba(255,255,255,.95)"; x.beginPath(); x.ellipse(cx,topY-.6,G.rT,G.rT*e,0,Math.PI*.05,Math.PI*.6); x.stroke(); x.restore();
   /* 封膜機的壓板 */
   if(o.plate>0){ const py=topY-H*.2+H*.2*o.plate; x.save(); cfdRR(x,cx-G.rT*1.25,py-H*.08,G.rT*2.5,H*.08,6); const gm=x.createLinearGradient(0,py-H*.08,0,py); gm.addColorStop(0,"#5b5148"); gm.addColorStop(1,"#2a241f"); x.fillStyle=gm; x.fill(); x.fillStyle="rgba(255,200,120,.75)"; x.fillRect(cx-G.rT*1.1,py-3,G.rT*2.2,2); x.restore(); }
-  /* 封膜 */
-  if(o.seal>0){ x.save(); x.globalAlpha=Math.min(1,o.seal); x.beginPath(); x.ellipse(cx,topY,G.rT+1,(G.rT+1)*e,0,0,Math.PI*2); const gf=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); gf.addColorStop(0,"rgba(235,228,220,.92)"); gf.addColorStop(.4,"rgba(255,255,255,.95)"); gf.addColorStop(1,"rgba(225,216,205,.92)"); x.fillStyle=gf; x.fill(); x.clip();
-    x.fillStyle=o.col||"#E58FA8"; x.globalAlpha*=.55; for(let i=-6;i<=6;i++){ x.beginPath(); x.ellipse(cx+i*G.rT*.3,topY,G.rT*.06,G.rT*.06*e*2.2,0,0,Math.PI*2); x.fill(); } x.restore(); }
-  /* 吸管 */
-  if(o.straw>0){ const sx=cx+G.rT*.28, sw=Math.max(2.4,W*.05), len=topY-H*.035, yo=(1-o.straw)*-H*.45, sc=o.col||"#E58FA8"; x.save(); x.translate(sx,topY+yo); x.rotate(.12);
-    x.save(); x.beginPath(); x.rect(-sw*2,-len-sw,sw*4,len+sw+(o.seal>0?-.5:H*.18)); x.clip();
-    const g=x.createLinearGradient(-sw/2,0,sw/2,0); g.addColorStop(0,cfdShade(sc,-.12)); g.addColorStop(.3,cfdShade(sc,.55)); g.addColorStop(.55,cfdShade(sc,.25)); g.addColorStop(1,cfdShade(sc,-.2)); x.fillStyle=g; x.globalAlpha=.92;
-    cfdRR(x,-sw/2,-len,sw,len+H*.18,sw*.35); x.fill(); x.globalAlpha=1; x.fillStyle="rgba(255,255,255,.55)"; x.fillRect(-sw*.22,-len+sw*.5,sw*.14,len+H*.18-sw);
-    x.fillStyle=cfdShade(sc,-.35); x.beginPath(); x.ellipse(0,-len+sw*.18,sw*.36,sw*.14,0,0,Math.PI*2); x.fill(); x.restore(); x.restore(); }
-  cfdSticker(x,W,H,o,{cx,y:H*.33,r:rAt(H*.33)}); cfdSig(x,W,H,o,H*.875); }
+  /* 封膜：半透明塑膠膜，印一圈藝人代表色的花紋＋中間一顆愛心，有一道反光 */
+  if(o.seal>0){ const rT=G.rT-.5; x.save(); x.globalAlpha=Math.min(1,o.seal); x.beginPath(); x.ellipse(cx,topY,rT,rT*e,0,0,Math.PI*2); const gf=x.createLinearGradient(cx-rT,0,cx+rT,0); gf.addColorStop(0,"rgba(232,226,218,.82)"); gf.addColorStop(.45,"rgba(255,255,255,.9)"); gf.addColorStop(1,"rgba(220,212,202,.82)"); x.fillStyle=gf; x.fill(); x.clip();
+    x.strokeStyle=sc; x.globalAlpha*=.55; x.lineWidth=Math.max(.7,W*.01); x.beginPath(); x.ellipse(cx,topY,rT*.82,rT*.82*e,0,0,Math.PI*2); x.stroke(); x.setLineDash([1.5,2.5]); x.beginPath(); x.ellipse(cx,topY,rT*.68,rT*.68*e,0,0,Math.PI*2); x.stroke(); x.setLineDash([]);
+    x.fillStyle=sc; const hs=rT*.14; x.beginPath(); x.moveTo(cx-stW*1.6,topY+hs*e*1.2); x.bezierCurveTo(cx-stW*1.6-hs,topY-hs*e*.6,cx-stW*1.6-hs*.2,topY-hs*e*1.6,cx-stW*1.6,topY-hs*e*.5); x.bezierCurveTo(cx-stW*1.6+hs*.2,topY-hs*e*1.6,cx-stW*1.6+hs,topY-hs*e*.6,cx-stW*1.6,topY+hs*e*1.2); x.fill();
+    x.globalAlpha=Math.min(1,o.seal)*.7; const gh=x.createLinearGradient(cx-rT,topY-rT*e,cx+rT*.2,topY+rT*e); gh.addColorStop(0,"rgba(255,255,255,0)"); gh.addColorStop(.45,"rgba(255,255,255,.9)"); gh.addColorStop(.6,"rgba(255,255,255,0)"); x.fillStyle=gh; x.fillRect(cx-rT,topY-rT*e,rT*2,rT*e*2); x.restore(); }
+  /* 吸管：半透明的粗吸管，斜口，穿過封膜的地方有一圈皺褶 */
+  if(o.straw>0){ const len=topY-H*.02, yo=(1-o.straw)*-H*.45; x.save(); x.translate(stX,topY+yo); x.rotate(stA);
+    x.save(); x.beginPath(); x.rect(-stW*2,-len-stW*2,stW*4,len+stW*2+(o.seal>0?-.5:H*.2)); x.clip();
+    const g=x.createLinearGradient(-stW/2,0,stW/2,0); g.addColorStop(0,cfdShade(sc,-.22)); g.addColorStop(.22,cfdShade(sc,.15)); g.addColorStop(.36,cfdShade(sc,.62)); g.addColorStop(.5,cfdShade(sc,.18)); g.addColorStop(.85,cfdShade(sc,-.1)); g.addColorStop(1,cfdShade(sc,-.32)); x.fillStyle=g; x.globalAlpha=.9;
+    x.beginPath(); x.moveTo(-stW/2,-len+stW*.55); x.lineTo(stW/2,-len); x.lineTo(stW/2,H*.2); x.lineTo(-stW/2,H*.2); x.closePath(); x.fill(); x.globalAlpha=1;
+    x.fillStyle="rgba(255,255,255,.7)"; x.fillRect(-stW*.16,-len+stW*.8,stW*.1,len+H*.2-stW); x.fillStyle=cfdShade(sc,-.45); x.beginPath(); x.ellipse(0,-len+stW*.27,stW*.48,stW*.2,-.5,0,Math.PI*2); x.fill(); x.restore();
+    if(o.seal>0){ x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=.8; x.beginPath(); x.ellipse(0,0,stW*.78,stW*.78*e*1.6,0,0,Math.PI*2); x.stroke(); x.strokeStyle="rgba(0,0,0,.12)"; x.beginPath(); x.ellipse(0,.6,stW*.62,stW*.62*e*1.6,0,0,Math.PI); x.stroke(); } x.restore(); }
+  cfdSticker(x,W,H,o,{cx,y:H*.32,r:rAt(H*.32)}); cfdSig(x,W,H,o,H*.875); }
+function cfdMix(a,b,k){ const p=h=>{ const n=parseInt(String(h).slice(1),16); return [n>>16&255,n>>8&255,n&255]; }, A=p(a), B=p(b); return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,"0")).join(""); }
 /* 杯子上的貼紙：飲料名（轉到背面就看不到） */
 function cfdSticker(x,W,H,o,g){ if(!o.label) return; const vis=Math.cos((o.rot||0)*Math.PI*2-.5); if(vis<.15) return; const sw=W*.36*vis, sh=H*.06, X=g.cx+Math.sin((o.rot||0)*Math.PI*2-.5)*g.r*-.55-sw/2-g.r*.12, Y=g.y-sh/2;
   x.save(); x.globalAlpha=Math.min(1,vis*1.4); cfdRR(x,X,Y,sw,sh,3); x.fillStyle="#FFFDF7"; x.fill(); x.strokeStyle="rgba(0,0,0,.12)"; x.lineWidth=.6; x.stroke(); x.clip();

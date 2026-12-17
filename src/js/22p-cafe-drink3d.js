@@ -61,7 +61,7 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
       lid=new THREE.Group(); const lm=new THREE.MeshPhysicalMaterial({color:C("#F4F0EA"),roughness:.35,clearcoat:.4}); lid.add(new THREE.Mesh(lathe([[.655,-.02],[.66,.06],[.64,.1],[.6,.12],[.56,.2],[.48,.23],[0,.235]]),lm));
       const hole=new THREE.Mesh(new THREE.CircleGeometry(.07,24),new THREE.MeshBasicMaterial({color:0x3a2a1e})); hole.rotation.x=-Math.PI/2; hole.scale.set(1.7,1,1); hole.position.set(0,.237,.34); lid.add(hole); lid.position.y=2; cup.add(lid); }
     /* 飲料 */
-    const liqC=C(O.liq||"#C9A083"), liqMat=new THREE.MeshStandardMaterial({color:liqC,roughness:.2,transparent:true,opacity:T==="fruit"?.72:T==="pearl"?.8:.9,depthWrite:true,side:THREE.DoubleSide,envMapIntensity:.7});
+    const liqC=C(cfdMix(O.liq||"#C9A083",T==="fruit"?"#FFF4EC":"#EFE2D0",T==="fruit"?.1:.2)), liqMat=new THREE.MeshStandardMaterial({color:liqC,roughness:.2,transparent:true,opacity:T==="fruit"?.72:T==="pearl"?.8:.9,depthWrite:true,side:THREE.DoubleSide,envMapIntensity:.7});
     const liq=cfd3Liquid(liqMat,null,64); liq.renderOrder=2; cup.add(liq); let cream=null, creamCap=null;
     if(T==="cream"){ const ct=cfd3CreamTex(); const cm=new THREE.MeshStandardMaterial({color:C("#FFF9EF"),roughness:.55,map:ct,transparent:true,side:THREE.DoubleSide}); creamCap=new THREE.MeshStandardMaterial({color:C("#FFF8EC"),roughness:.6}); cream=cfd3Liquid(cm,creamCap,64); cream.renderOrder=3; cup.add(cream); }
     /* 珍珠、冰塊、果肉 */
