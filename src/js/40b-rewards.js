@@ -33,7 +33,8 @@ function rwPcDraw(){ const P=rwPcPool();
   /* 12/15 修：以前某一類沒卡時，它的機率照比例分給「所有」類，連會動的也變多（聖誕卡只有會動的那張時，會動的變 41%）→
      會動的固定 27%、聖誕限定固定 35%；空出來的機率只分給專輯小卡和公放卡 */
   /* 12/17 她：不要太好抽也不要太難抽；聖誕期間 → 專輯小卡 30%、公放卡 20%、聖誕限定 35%、會動的卡 15%（最稀有）；12/27 聖誕卡下架後聖誕那 35% 照比例分給其他類；哪一類沒有卡，就照比例分給其他類 */
-  const W=[["al",30],["mc",20],["xm",35],["mo",15]].filter(([k])=>C[k].length); if(!W.length) return "";
+  /* 12/17 她：運氣本來就是個謎 → 每個帳號有看不見的手氣：每天不一樣（今日運勢），加上很久沒抽到會動的卡會偷偷變好；只動「會動的卡」和「聖誕限定」，所有人平均起來還是設定的機率 */
+  const lk=rwLuck(), W=[["al",30],["mc",20],["xm",35*Math.sqrt(lk.day)],["mo",15*lk.day*lk.pity]].filter(([k])=>C[k].length); if(!W.length) return "";
   let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
@@ -56,7 +57,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
   const it=x=>{ const [n,s]=RW_T[x.type]||[x.type,""];
     if(x.type==="lnyc") return `<button class="me-row rw-row ln-rw" data-a="lnyCard" data-v="${x.id}"><span class="me-ic rw-ic ln-rwi" style="background-image:url('${x.img}')"></span><span class="me-t"><b>${esc(artName(x.mid,"feed"))} 年糕湯特別小卡</b><small>親筆簽名・${esc(x.why)}</small></span><i>›</i></button>`;
     if(x.type==="xcard") return row("✦",`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`);
-    if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?Object.values(P).reduce((n,L)=>n+L.length,0):0;   /* 12/15 跟實際抽卡用同一個卡池（含聖誕限定） */ return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・可抽 ${nP} 種（${[P.mc.length?`公放卡 ${P.mc.length} 種`:"",P.xm&&P.xm.length?`聖誕限定 ${P.xm.length} 種`:""].filter(Boolean).join("・")||"專輯小卡"}）`:"等卡池開放：還沒有小卡可以抽，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
+    if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?Object.values(P).reduce((n,L)=>n+L.length,0):0;   /* 12/15 跟實際抽卡用同一個卡池（含聖誕限定） */ return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・${rwLuckHint()}・可抽 ${nP} 種（${[P.mc.length?`公放卡 ${P.mc.length} 種`:"",P.xm&&P.xm.length?`聖誕限定 ${P.xm.length} 種`:""].filter(Boolean).join("・")||"專輯小卡"}）`:"等卡池開放：還沒有小卡可以抽，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
     if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
     if(x.type==="frame"||x.type==="nameFx"){ const nm=(x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n)+(x.type==="frame"?`・${["花圈","雪花","拐杖糖","金色星星","冬青","粉紅緞帶"][rwFs(x)-1]}`:""), end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0; return row(x.type==="frame"?"◎":"✧",nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`); }
     if(x.type==="vinyl") return row("◉",n,"已放進演唱會黑膠牆");
@@ -119,3 +120,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   ask("全部帳號各發 5 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
     const d={id:"d"+Date.now().toString(36),type:"gacha",n:5,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
     Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ toast("發出去了，大家打開 App 就會領到"); render(); }); },{title:"發小卡單抽券",ok:"發"}); },true);
+
+/* 手氣（12/17）：day＝今天的手氣 0.6～1.65 倍（每個帳號每天用帳號＋日期算，不存、不給看）；pity＝連續幾抽沒會動的卡，每抽 +8%，最多 2 倍，抽到就歸零 */
+function rwLuck(){ const em=String(myEmail()||"").toLowerCase(), d=new Date(), day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, u=(strHash("luck|"+em+"|"+day)%10000)/10000, dl=Math.exp((u-.5)*1);
+  let miss=0; try{ const G=rwAll().filter(x=>x.type==="gacha"&&x.used&&x.got).sort((a,b)=>b.used-a.used); for(const x of G){ if(rwPcCat(x.got)==="mo") break; miss++; } }catch(e){}
+  return {day:dl,pity:Math.min(2,1+miss*.08),u}; }
+/* 抽之前的模糊暗示：大致準，但每天有一點機會講錯（所以猜不透） */
+function rwLuckHint(){ const L=rwLuck(), em=String(myEmail()||""), d=new Date(), wr=strHash("hint|"+em+"|"+d.getDate()+"|"+d.getMonth())%5===0; let v=L.day>1.22?2:L.day<.82?0:1; if(wr) v=(v+1+(strHash(em+d.getDate())%2))%3;
+  return ["今天的手氣：小心一點","今天的手氣：普普通通","今天的手氣：好像不錯"][v]; }
