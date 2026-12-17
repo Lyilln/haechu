@@ -126,7 +126,7 @@ function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, s
   s.querySelectorAll(".cfx-cup").forEach((d,i)=>o.cups.push({d,y:first&&!cfxLow?-(260+i*20):0,v:0,rot:first?(Math.random()-.5)*14:0,rv:0,sq:0,sqv:0,delay:first?.25+i*.2:0,landed:!first||cfxLow}));
   const mn=s.querySelector(".cfx-menu"); if(mn&&first&&!cfxLow){ mn.classList.add("write"); }
   if(z==="bar"){ const cups=s.querySelector(".cfx-cups"); if(cups){ const n=o.cups.length, span=Math.max(0,(16.6+(n-1)*17.4+12.9)-100+6); o.panMin=-span*W/100; let sx=0,sp=0,dn=0;
-      s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
+      s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg,.cfx-menu")||s.classList.contains("bdon")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
       s.addEventListener("touchmove",e=>{ if(!dn) return; let v=sp+(e.touches[0].clientX-sx); if(v>0) v*=.35; if(v<o.panMin) v=o.panMin+(v-o.panMin)*.35; o.panT=v; },{passive:true});
       s.addEventListener("touchend",()=>{ dn=0; o.panT=Math.max(o.panMin,Math.min(0,o.panT)); },{passive:true}); } }
   if(z==="wall"){ const pw=s.querySelector(".cfx-pws"); if(pw){ const n=pw.children.length, cols=Math.ceil(n/2), span=Math.max(0,(12+(cols-1)*27+26)-100+10); o.panMin=-span*W/100; o.pwOn=span>0; let sx=0,sp=0,dn=0;

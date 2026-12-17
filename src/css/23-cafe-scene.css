@@ -110,9 +110,9 @@
 .dk-keep-cf .cfx-cup .cfx-star{right:-8px;top:-10px;width:26px;height:26px}
 .dk-keep-cf .cfx-cpk{position:absolute;right:-4px;top:-6px;color:#FFD36E;text-shadow:0 0 6px rgba(255,211,110,.8);font-size:14px}
 .dk-keep-cf .cfx-cnt{position:absolute;left:0;right:0;top:69%;text-align:center;z-index:2;font-size:11px;letter-spacing:.16em;color:rgba(255,240,225,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
-.dk-keep-cf .cfx-board{position:absolute;inset:0;z-index:12;background:rgba(10,6,3,.45);opacity:0;pointer-events:none;transition:opacity .45s}
+.dk-keep-cf .cfx-board{position:absolute;inset:0;z-index:12;background:rgba(10,6,3,.72);opacity:0;pointer-events:none;transition:opacity .45s}
 .dk-keep-cf.bdon .cfx-board{opacity:1;pointer-events:auto}
-.dk-keep-cf.bdon .cfx-stage{transform:translate(-50%,-50%) scale(1.35);filter:blur(4px) brightness(.6)}
+
 .dk-keep-cf .cfx-board .bd{position:absolute;left:14px;right:14px;top:calc(var(--st) + 56px);bottom:calc(var(--sb) + 80px);border-radius:12px;border:10px solid #7A5236;background:radial-gradient(ellipse at 40% 30%,#3A3632,#22201D 70%);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6);padding:20px 22px 74px;font-family:var(--ck);color:rgba(246,242,234,.92);transform:scale(.92);transition:transform .45s var(--mo-out)}
 .dk-keep-cf.bdon .cfx-board .bd{transform:none}
 .dk-keep-cf .cfx-board small{font-size:15px;letter-spacing:.12em;opacity:.8}
@@ -185,3 +185,4 @@
 
 /* 12/17 卡頓：粉筆字不再用 SVG 濾鏡（iPhone 上每一格都要重算，寫字動畫時很卡），杯子掉下來用獨立圖層 */
 .dk-keep-cf .cfx-cup .cv{will-change:transform}
+/* 12/17 點黑板：後面的吧台不再放大／模糊（她：飲料會跟著移動），只把畫面調暗 */
