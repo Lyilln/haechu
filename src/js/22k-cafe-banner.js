@@ -34,7 +34,13 @@ function cfBnRun(cv,img,p){ const st=cv.parentElement; if(!st) return;
     c.drawImage(img,0,0); c.restore(); };
   const draw=()=>{ c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,SW,SH); const P=q=>[q.x,q.y], lw=Math.max(.8,SW/390);
     /* 牆上的影子 */
-    c.save(); c.globalAlpha=.28; c.fillStyle="#000"; c.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; c[i?"lineTo":"moveTo"](q.x+3*lw,q.y+5*lw); } for(let i=NX-1;i>=0;i--){ const q=pts[id(i,NY-1)]; c.lineTo(q.x+3*lw,q.y+8*lw); } c.fill(); c.restore();
+    /* 12/17 她：影子很假（一條硬硬的黑邊）→ 用 shadowBlur 做柔和的影子：上面扣在牆上幾乎沒影子，越往下布離牆越遠，影子越往下、越散、越淡；
+       形狀畫在畫面外，只讓影子落進來（布本身不會被蓋黑） */
+    { const OFF=4000; const shape=(dy0,dy1)=>{ c.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; c[i?"lineTo":"moveTo"](q.x-OFF,q.y+dy0); } for(let j=1;j<NY;j++){ const q=pts[id(NX-1,j)], k=j/(NY-1); c.lineTo(q.x-OFF+k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } for(let i=NX-2;i>=0;i--){ const q=pts[id(i,NY-1)]; c.lineTo(q.x-OFF,q.y+dy1); } for(let j=NY-2;j>0;j--){ const q=pts[id(0,j)], k=j/(NY-1); c.lineTo(q.x-OFF-k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } c.closePath(); };
+      c.save(); c.fillStyle="#000"; c.shadowOffsetX=OFF*dpr;
+      c.shadowColor="rgba(25,12,0,.22)"; c.shadowBlur=16*lw*dpr; c.shadowOffsetY=0; shape(2*lw,12*lw); c.fill();   /* 大範圍的柔影 */
+      c.shadowColor="rgba(20,10,0,.28)"; c.shadowBlur=5*lw*dpr; shape(1*lw,5*lw); c.fill();   /* 靠近布邊的接觸影 */
+      c.restore(); }
     /* 下面兩角綁在牆上的繩子 */
     c.strokeStyle="rgba(240,230,210,.85)"; c.lineWidth=lw; c.beginPath(); ties.forEach(([i,x,y],k)=>{ const q=pts[i]; c.moveTo(q.x,q.y); c.lineTo(x+(k?5:-5)*lw,y+5*lw); }); c.stroke();
     /* 布＋照片 */
