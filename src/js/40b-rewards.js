@@ -16,9 +16,9 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
   if(/^tv(1|3|7|30)$/.test(type)){ const L=tvAll(); L.push({id:"tv_"+id,from:why,days:type==="tv7"?TV_DAYS:+type.slice(2),ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return id; }
   if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
   const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
-/* 12/9 小卡單抽券的卡池：追蹤的藝人所有專輯的小卡（含打歌公放卡、特典卡），只抽有放照片的 */
+/* 12/9 小卡單抽券的卡池：所有團（12/17 起不限追蹤，自己團除外）的專輯小卡、公放卡、聖誕限定，只抽有放照片的 */
 /* 12/14 公放卡太難抽：先抽類別再抽卡；12/15 改成：會動的卡 27%、聖誕限定 35%（只到 12/26）、專輯小卡＋公放卡 38%；特典／簽售卡不放（見 rwPcDraw） */
-function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],xm:[],ex:[]};
+function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id).filter(g=>!(typeof isSelfGid==="function"&&isSelfGid(g)))), P={al:[],mc:[],xm:[],ex:[]};   /* 12/17 她：不限追蹤，所有團的卡都抽得到（自己團的除外） */
   if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
@@ -32,8 +32,8 @@ function rwPcDraw(){ const P=rwPcPool();
   const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c))};
   /* 12/15 修：以前某一類沒卡時，它的機率照比例分給「所有」類，連會動的也變多（聖誕卡只有會動的那張時，會動的變 41%）→
      會動的固定 27%、聖誕限定固定 35%；空出來的機率只分給專輯小卡和公放卡 */
-  const fx=[["mo",27],["xm",35]].filter(([k])=>C[k].length), rest=100-fx.reduce((a,b)=>a+b[1],0), am=[["al",45],["mc",40]].filter(([k])=>C[k].length), ams=am.reduce((a,b)=>a+b[1],0);
-  const W=fx.concat(am.map(([k,w])=>[k,rest*w/ams])); if(!W.length) return "";
+  /* 12/17 她：不要太好抽也不要太難抽 → 專輯小卡 40%、公放卡 25%、聖誕限定 23%、會動的卡 12%（最稀有）；哪一類沒有卡，就照比例分給其他類 */
+  const W=[["al",40],["mc",25],["xm",23],["mo",12]].filter(([k])=>C[k].length); if(!W.length) return "";
   let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
@@ -56,7 +56,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
   const it=x=>{ const [n,s]=RW_T[x.type]||[x.type,""];
     if(x.type==="lnyc") return `<button class="me-row rw-row ln-rw" data-a="lnyCard" data-v="${x.id}"><span class="me-ic rw-ic ln-rwi" style="background-image:url('${x.img}')"></span><span class="me-t"><b>${esc(artName(x.mid,"feed"))} 年糕湯特別小卡</b><small>親筆簽名・${esc(x.why)}</small></span><i>›</i></button>`;
     if(x.type==="xcard") return row("✦",`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`);
-    if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?Object.values(P).reduce((n,L)=>n+L.length,0):0;   /* 12/15 跟實際抽卡用同一個卡池（含聖誕限定） */ return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・可抽 ${nP} 種（${[P.mc.length?`公放卡 ${P.mc.length} 種`:"",P.xm&&P.xm.length?`聖誕限定 ${P.xm.length} 種`:""].filter(Boolean).join("・")||"專輯小卡"}）`:"等卡池開放：你追蹤的藝人還沒有小卡，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
+    if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?Object.values(P).reduce((n,L)=>n+L.length,0):0;   /* 12/15 跟實際抽卡用同一個卡池（含聖誕限定） */ return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・可抽 ${nP} 種（${[P.mc.length?`公放卡 ${P.mc.length} 種`:"",P.xm&&P.xm.length?`聖誕限定 ${P.xm.length} 種`:""].filter(Boolean).join("・")||"專輯小卡"}）`:"等卡池開放：還沒有小卡可以抽，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
     if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
     if(x.type==="frame"||x.type==="nameFx"){ const nm=(x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n)+(x.type==="frame"?`・${["花圈","雪花","拐杖糖","金色星星","冬青","粉紅緞帶"][rwFs(x)-1]}`:""), end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0; return row(x.type==="frame"?"◎":"✧",nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`); }
     if(x.type==="vinyl") return row("◉",n,"已放進演唱會黑膠牆");
@@ -68,7 +68,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="fsPri"){ fpPick(x.id); return; }
-  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("你追蹤的藝人還沒有小卡可以抽"); return; } giveItem([c]); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
+  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } giveItem([c]); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
   if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); rwFxSync(); toast("頭像框換上了"); render(); return; }
   if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); rwFxSync(); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
   if(x.type==="ms7"){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)); if(!f.length){ toast("先追蹤藝人"); return; }
