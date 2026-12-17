@@ -22,6 +22,8 @@ function rwPcPool(){ const f=new Set(followed()), P={al:[],mc:[],xm:[],ex:[]};
   if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
+  /* 12/17 修：公放卡（每個打歌節目一款）放在「公放卡」虛擬專輯 mc_<團> 裡，不在 getAlbums() → 以前一張都進不了卡池，大家只抽得到專輯卡 */
+  [...f].forEach(gid=>{ try{ const ma=mcAlb(gid); if(!ma) return; ma.ex.forEach(it=>{ (it.pool||[]).forEach(p=>{ if(pcImg(ma,p,"f")) P.mc.push(`it|${ma.id}|${it.id}|${p.id}`); }); }); }catch(e){} });
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
 function rwPcDraw(){ const P=rwPcPool();
   /* 12/15 她定的機率（抽到的機率）：會動的卡 27%、聖誕限定 35%、剩下 38% 給專輯小卡和公放卡（照 45:40 分）；特典、簽售卡不放進抽卡券
