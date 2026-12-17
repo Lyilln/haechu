@@ -114,7 +114,7 @@ function bndInit(){ const bd=document.getElementById("bd"); if(!bd||bd.dataset.o
   if(bd.classList.contains("bnd-s")){ bndShelf(); return; }
   bndStage(ui.bdOpening?1:0); ui.bdOpening=0; }
 /* 內頁：前一頁（翻在左邊）、這頁、下一頁疊在一起 */
-function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!st||!b) return; const P=bndPages(b), i=ui.bdP|0;
+function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!st||!b) return; const P=bndPages(b), i=Math.max(0,Math.min(P.length-1,ui.bdP|0)); ui.bdP=i;   /* 12/17 頁數一定夾在範圍內（以前會翻到「4 / 3」空白頁） */
   st.innerHTML=`<div class="bdc-orb" style="transform:${bdcTf({x:0,y:0,z:1,...(ui.bdOrb||{})})}"><div class="bnd-desk"></div><div class="bnd-stack"></div><div class="bnd-bind"></div>${bndPage(P[i+1],"nx",b)}${bndPage(P[i],"cur",b)}${i>0?bndPage(P[i-1],"pv",b):""}${cover?`<div class="bnd-pg bnd-cvp" data-k="cv"><div class="bnd-f">${bndBook(b,0).replace(/^<button/,"<div").replace(/<\/button>$/,"</div>")}</div><div class="bnd-b bnd-in"></div></div>`:""}</div>`; bdcBind(st); st.classList.toggle("bdc-orbon",ui.bdMode==="orbit"); st.style.setProperty("--stk",String(Math.min(14,P.length-i-1)));
   const pn=document.getElementById("bdPn"), cp=document.getElementById("bdCap"); bndPmSet(b.gid,i); if(pn) pn.textContent=`${i+1} / ${P.length}`; document.querySelectorAll('[data-a="bndPg"]').forEach(x=>{ x.disabled=+x.dataset.v<0?i<=0:i>=P.length-1; }); if(cp) cp.textContent=P[i].a.title;
   document.querySelectorAll(".bnd-tabs button").forEach(x=>x.classList.toggle("on",+x.dataset.v===P.findIndex(p=>p.si===P[i].si)));
@@ -125,7 +125,7 @@ function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bd
   let d=null; const W=()=>st.clientWidth||300;
   st.addEventListener("pointerdown",e=>{ if(st.querySelector(".bnd-cvp")||(ui.bdMode&&ui.bdMode!=="turn")) return; d={x:e.clientX,y:e.clientY,t:performance.now(),mv:0,dir:0}; ui.bdMoved=0; });
   st.addEventListener("pointermove",e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y; if(!d.dir){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ d=null; return; } d.dir=dx<0?1:-1; ui.bdMoved=1; try{ st.setPointerCapture(e.pointerId); }catch(_){} }
-    const P2=bndPages(b), i2=ui.bdP|0; if(d.dir>0&&i2>=P2.length-1||d.dir<0&&i2<=0){ d.lim=1; return; }
+    const P2=bndPages((ui.bdB||[]).find(x=>x.gid===ui.bdG)||b), i2=ui.bdP|0; if(d.dir>0&&i2>=P2.length-1||d.dir<0&&i2<=0){ d.lim=1; return; }   /* 12/17 用最新的卡冊算頁數（合併同款、抽到新卡後頁數會變；以前用的是第一次打開時的舊頁數，最後一頁還能往後翻） */
     const pg=st.querySelector(`[data-k="${d.dir>0?"cur":"pv"}"]`); if(!pg) return; d.pg=pg; pg.style.transition="none";
     const k=Math.max(0,Math.min(1,Math.abs(dx)/W()*1.15)); d.k=d.dir>0?(dx<0?k:0):(dx>0?k:0); d.a=d.dir>0?-180*d.k:-180+180*d.k; pg.style.transform=`rotateY(${d.a}deg)`; bndShade(pg,d.a); });
   const end=e=>{ if(!d) return; const x=d; d=null; if(!x.pg||x.lim) return; const fast=performance.now()-x.t<280&&x.k>.08, go=x.k>.4||fast;
@@ -133,7 +133,7 @@ function bndStage(cover){ const st=document.getElementById("bndStage"), b=(ui.bd
   st.addEventListener("pointerup",end); st.addEventListener("pointercancel",end); }
 function bndShade(pg,a){ const s=Math.sin(Math.abs(a)*Math.PI/180); pg.style.setProperty("--sh",(s*.35).toFixed(3)); }
 function bndFlip(pg,dir,go){ const to=dir>0?(go?-180:0):(go?0:-180); pg.style.transition="transform .45s cubic-bezier(.25,.1,.25,1)"; pg.style.transform=`rotateY(${to}deg)`; pg.style.setProperty("--sh",0);
-  setTimeout(()=>{ if(go){ ui.bdP=(ui.bdP|0)+dir; sfx&&sfxOn()&&sfx("flip"); bndStage(0); } },460); }
+  setTimeout(()=>{ if(go){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG), n=b?bndPages(b).length:1; ui.bdP=Math.max(0,Math.min(n-1,(ui.bdP|0)+dir)); sfx&&sfxOn()&&sfx("flip"); bndStage(0); } },460); }
 function bndGo(n){ const b=(ui.bdB||[]).find(x=>x.gid===ui.bdG); if(!b) return; const P=bndPages(b), cur=ui.bdP|0; if(n===cur) return;
   const st=document.getElementById("bndStage"), pg=st&&st.querySelector('[data-k="cur"]');
   if(n>cur&&pg){ const nx=st.querySelector('[data-k="nx"]'); if(nx) nx.outerHTML=bndPage(P[n],"nx",b); pg.style.transition="transform .55s cubic-bezier(.25,.1,.25,1)"; pg.style.transform="rotateY(-180deg)"; setTimeout(()=>{ ui.bdP=n; bndStage(0); },560); return; }
