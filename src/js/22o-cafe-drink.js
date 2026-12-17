@@ -48,10 +48,11 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
     cfdSticker(x,W,H,o,{cx:W/2,y:H*.30,r:W*.40}); cfdSig(x,W,H,o,H*.86); return; }
   const G=cfdGeo(W,H), {cx,topY,botY,e,rAt,pr}=G; x.setTransform(dpr,0,0,dpr,0,0);
   const surfY=botY-(botY-(topY+H*.045))*Math.max(0,Math.min(1,o.lvl==null?1:o.lvl));
+  const tn=Math.tan(Math.max(-.45,Math.min(.45,o.tilt||0))), yl=X=>surfY+(X-cx)*tn, pdx=tn*G.rB*.45;   /* 12/17 液面傾斜（手機斜拿、搖、滑吧台）；珍珠往低的那邊滾一點 */
   /* 杯子的後半圈 */
   x.save(); x.strokeStyle="rgba(255,255,255,.28)"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,Math.PI,Math.PI*2); x.stroke(); x.restore();
   const cupPath=(y0)=>{ const r0=rAt(y0); x.beginPath(); x.moveTo(cx-r0,y0); x.lineTo(cx-G.rB,botY); x.ellipse(cx,botY,G.rB,G.rB*e,0,Math.PI,0,true); x.lineTo(cx+r0,y0); x.ellipse(cx,y0,r0,r0*e,0,0,Math.PI,false); x.closePath(); };
-  const proj=(a,q,yy)=>{ const r=rAt(yy)-pr*1.1, s=Math.sin(a), c=Math.cos(a); return {X:cx+s*q*r,Y:yy+c*q*r*e,d:c}; };
+  const proj=(a,q,yy)=>{ const r=rAt(yy)-pr*1.1, s=Math.sin(a), c=Math.cos(a); return {X:cx+s*q*r+pdx*Math.min(1,(botY-yy)/(H*.3)+.3),Y:yy+c*q*r*e,d:c}; };
   const rotA=(o.rot||0)*Math.PI*2+(o.swirl||0);
   /* 後面的珍珠／果肉（隔著飲料，看起來淡） */
   const pearl=(p,back)=>{ const yy=botY-p.y; const P=proj(p.a+rotA,p.q,yy); if(back!==(P.d<0)) return; const rr=pr*(.92+.08*P.d);
@@ -62,7 +63,7 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
     else { x.fillStyle="rgba(255,255,255,.75)"; x.beginPath(); x.ellipse(0,0,s*.88,s*.62,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(o.liq,-.22); x.beginPath(); x.ellipse(0,0,s*.8,s*.55,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(o.liq,.5); x.beginPath(); x.ellipse(0,0,s*.45,s*.28,0,0,Math.PI*2); x.fill(); x.fillStyle="rgba(255,255,255,.6)"; for(let k=0;k<5;k++){ x.beginPath(); x.arc(Math.cos(k*1.3)*s*.55,Math.sin(k*1.3)*s*.35,.8,0,Math.PI*2); x.fill(); } }
     x.restore(); };
   /* ===== 12/17 重畫（她選「真實照片感」）：杯子變瘦、顏色像真的飲料、杯套是印刷紙套、吸管半透明、封膜有印花跟反光 ===== */
-  const liq=cfdMix(o.liq,o.t==="fruit"?"#FFF4EC":"#EFE2D0",o.t==="fruit"?.1:.2), cold=o.lvl>=.95;
+  const liq=cfdMix(o.liq,o.t==="fruit"?"#FFF4EC":"#EFE2D0",o.t==="fruit"?.1:.2), cold=o.lvl>=.75;
   /* 杯子後面那半圈的杯壁（透過飲料上方看得到） */
   x.save(); x.strokeStyle="rgba(255,255,255,.22)"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,Math.PI,Math.PI*2); x.stroke(); x.restore();
   /* 吸管泡在飲料裡的那段：先畫，等一下被飲料蓋過一層 */
@@ -71,21 +72,21 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
   strawIn();
   (o.P||[]).forEach(p=>pearl(p,true)); if(o.t==="fruit") (o.F||[]).forEach(f=>fruit(f,true));
   /* 飲料 */
-  if(surfY<botY-1){ x.save(); cupPath(surfY); x.clip();
+  if(surfY<botY-1){ x.save(); cupPath(topY); x.clip(); x.beginPath(); x.moveTo(-2,yl(-2)); x.lineTo(W+2,yl(W+2)); x.lineTo(W+2,H+2); x.lineTo(-2,H+2); x.closePath(); x.clip();
     x.globalAlpha=o.t==="fruit"?.8:.93; const g=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); g.addColorStop(0,cfdShade(liq,-.35)); g.addColorStop(.18,cfdShade(liq,-.06)); g.addColorStop(.42,cfdShade(liq,.12)); g.addColorStop(.7,liq); g.addColorStop(1,cfdShade(liq,-.4)); x.fillStyle=g; x.fillRect(0,0,W,H); x.globalAlpha=1;
     const gv=x.createLinearGradient(0,surfY,0,botY); gv.addColorStop(0,"rgba(255,255,255,.16)"); gv.addColorStop(.3,"rgba(255,255,255,0)"); gv.addColorStop(1,"rgba(30,10,0,.3)"); x.fillStyle=gv; x.fillRect(0,0,W,H);
     if(o.t==="pearl"||o.t==="cream"){ /* 奶茶裡一團一團的奶霧 */ const R=cfdRand(String(o.label)+"m"); for(let i=0;i<5;i++){ const yy=surfY+(botY-surfY)*(.08+R()*.5), X=cx+(R()-.5)*G.rT, r=W*(.14+R()*.12), gm=x.createRadialGradient(X,yy,0,X,yy,r); gm.addColorStop(0,"rgba(255,248,238,.22)"); gm.addColorStop(1,"rgba(255,248,238,0)"); x.fillStyle=gm; x.fillRect(X-r,yy-r,r*2,r*2); } }
     if(o.t==="fruit"){ /* 光從後面透過來，中間比較亮 */ const gl=x.createRadialGradient(cx-G.rT*.15,surfY+(botY-surfY)*.35,0,cx,surfY+(botY-surfY)*.4,G.rT*1.1); gl.addColorStop(0,"rgba(255,250,235,.28)"); gl.addColorStop(1,"rgba(255,250,235,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H); }
-    if(o.t==="cream"&&o.cream>0){ const ch=H*.11*Math.min(1,o.cream), y1=surfY, y2=surfY+ch; x.beginPath(); x.moveTo(0,y1-20); x.lineTo(W,y1-20); x.lineTo(W,y2); for(let X=W;X>=0;X-=3){ x.lineTo(X,y2+Math.sin(X*.21+(o.rot||0)*20)*H*.006+Math.sin(X*.07)*H*.008); } x.closePath();
+    if(o.t==="cream"&&o.cream>0){ const ch=H*.11*Math.min(1,o.cream), y1=surfY, y2=surfY+ch; x.beginPath(); x.moveTo(0,y1-40); x.lineTo(W,y1-40); x.lineTo(W,y2); for(let X=W;X>=0;X-=3){ x.lineTo(X,y2+(X-cx)*tn+Math.sin(X*.21+(o.rot||0)*20)*H*.006+Math.sin(X*.07)*H*.008); } x.closePath();
       const gc=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); gc.addColorStop(0,"#D9CBB4"); gc.addColorStop(.3,"#FFFCF6"); gc.addColorStop(.75,"#F6EEE1"); gc.addColorStop(1,"#CFBFA6"); x.fillStyle=gc; x.fill();
       x.strokeStyle="rgba(120,80,50,.18)"; x.lineWidth=1; x.stroke(); }
     /* 貼著杯壁的那圈比較亮（光在塑膠跟飲料之間折射） */
     x.globalAlpha=.5; x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.4; x.beginPath(); x.moveTo(cx-rAt(surfY)+1,surfY); x.lineTo(cx-G.rB+1,botY); x.moveTo(cx+rAt(surfY)-1,surfY); x.lineTo(cx+G.rB-1,botY); x.stroke(); x.restore();
     /* 液面 */
-    const rs=rAt(surfY)-.5; x.save(); x.beginPath(); x.ellipse(cx,surfY,rs,rs*e,0,0,Math.PI*2); const gs0=x.createLinearGradient(cx-rs,0,cx+rs,0); const top=o.t==="cream"&&o.cream>.3?"#FFF9F0":cfdMix(liq,"#FFFFFF",.22); gs0.addColorStop(0,cfdShade(top,-.12)); gs0.addColorStop(.4,top); gs0.addColorStop(1,cfdShade(top,-.15)); x.fillStyle=gs0; x.fill(); x.restore(); }
+    const rs=rAt(surfY)-.5; x.save(); cupPath(topY); x.clip(); x.beginPath(); x.ellipse(cx,surfY,rs/Math.cos(Math.atan(tn)),rs*e,Math.atan(tn),0,Math.PI*2); const gs0=x.createLinearGradient(cx-rs,0,cx+rs,0); const top=o.t==="cream"&&o.cream>.3?"#FFF9F0":cfdMix(liq,"#FFFFFF",.22); gs0.addColorStop(0,cfdShade(top,-.12)); gs0.addColorStop(.4,top); gs0.addColorStop(1,cfdShade(top,-.15)); x.fillStyle=gs0; x.fill(); x.restore(); }
   (o.P||[]).forEach(p=>pearl(p,false)); if(o.t==="fruit") (o.F||[]).forEach(f=>fruit(f,false));
   /* 冰塊浮在上面 */
-  if(cold&&o.t==="pearl"){ const R=cfdRand(String(o.label)+"i"); for(let i=0;i<4;i++){ const yy=surfY+H*(.015+R()*.07), r=rAt(yy), X=cx+(R()-.5)*r*1.3, s=W*(.08+R()*.035); x.save(); x.translate(X,yy); x.rotate(R()*1.2-.6); cfdRR(x,-s/2,-s/2,s,s,s*.22); const gi=x.createLinearGradient(-s/2,-s/2,s/2,s/2); gi.addColorStop(0,"rgba(255,255,255,.42)"); gi.addColorStop(.5,"rgba(255,255,255,.1)"); gi.addColorStop(1,"rgba(255,255,255,.3)"); x.fillStyle=gi; x.fill(); x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=.7; x.stroke(); x.restore(); } }
+  if(cold&&o.t==="pearl"){ const R=cfdRand(String(o.label)+"i"); for(let i=0;i<4;i++){ const y0=surfY+H*(.015+R()*.07), r=rAt(y0), X=cx+(R()-.5)*r*1.3, yy=y0+(X-cx)*tn, s=W*(.08+R()*.035); x.save(); x.translate(X,yy); x.rotate(R()*1.2-.6); cfdRR(x,-s/2,-s/2,s,s,s*.22); const gi=x.createLinearGradient(-s/2,-s/2,s/2,s/2); gi.addColorStop(0,"rgba(255,255,255,.42)"); gi.addColorStop(.5,"rgba(255,255,255,.1)"); gi.addColorStop(1,"rgba(255,255,255,.3)"); x.fillStyle=gi; x.fill(); x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=.7; x.stroke(); x.restore(); } }
   /* 杯套：印刷紙套，上下留白邊，照片印在中間 */
   if(o.img&&o.img.naturalWidth&&o.band>0){ const off=(1-o.band)*H*.32, sT=G.sT+off, sB=G.sB+off, th=Math.max(1.2,W*.012), r1=rAt(Math.min(sT,botY))+th, r2=rAt(Math.min(sB,botY))+th, im=cfSmallImg(o.img), m=(sB-sT)*.09;
     x.save(); x.globalAlpha=Math.min(1,o.band*1.5); x.beginPath(); x.moveTo(cx-r1,sT); x.lineTo(cx-r2,sB); x.ellipse(cx,sB,r2,r2*e,0,Math.PI,0,true); x.lineTo(cx+r1,sT); x.ellipse(cx,sT,r1,r1*e,0,0,Math.PI,false); x.closePath(); x.clip();
@@ -132,16 +133,16 @@ function cfdSig(x,W,H,o,y){ if(!o.sig||!o.sig.naturalWidth) return; const vis=Ma
 const CFD_IMG={};
 function cfdLoad(id){ if(!id) return Promise.resolve(null); if(CFD_IMG[id]) return CFD_IMG[id]; return CFD_IMG[id]=mediaSrc(id).then(src=>src?new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }):null).catch(()=>null); }
 function cfdOrderOpts(c,o){ const m=(c.menu||[]).find(x=>x.id===o.m)||{name:o.mn||""}, s=(c.cups||[]).find(x=>x.id===o.s), v=o.t||cfdType(m), t=cfdB(v), np=v==="milk", ice=v==="soda", G=cfdGeo(120,200);
-  return {t,v,np,ice,lb:np?{"加珍珠":"加冰塊"}:ice?{"加果肉跟冰塊":"加冰塊","倒果茶":"倒氣泡飲"}:v==="hot"?{"倒咖啡":"倒熱飲"}:{},liq:cfdLiq(m,t),label:m.name||"",col:cfxCol(c.mid),simg:s&&s.img,sig:o.sig&&(c.art||{}).sig,P:t==="pearl"&&!np?cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)):[],F:t==="fruit"?cfdFruits(o.id,G,ice):[],lvl:1,cream:1,seal:1,straw:t==="coffee"?0:1,band:1}; }
+  return {t,v,np,ice,lb:np?{"加珍珠":"加冰塊"}:ice?{"加果肉跟冰塊":"加冰塊","倒果茶":"倒氣泡飲"}:v==="hot"?{"倒咖啡":"倒熱飲"}:{},liq:cfdLiq(m,t),label:m.name||"",col:cfxCol(c.mid),simg:s&&s.img,sig:o.sig&&(c.art||{}).sig,P:t==="pearl"&&!np?cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)):[],F:t==="fruit"?cfdFruits(o.id,G,ice):[],lvl:o.sip?.78:1,cream:1,seal:1,straw:t==="coffee"?0:1,band:1}; }
 let cfdPre=0; function cfdBoot(){ if(!cfdPre&&typeof CFD3_OK==="function"&&CFD3_OK()){ cfdPre=1; setTimeout(()=>{ try{ loadThree(); }catch(e){} },4000); }   /* 12/17 等杯子掉完、黑板寫完才載，不然進吧台那幾秒會卡 */   /* 先把 3D 載好，點開才不會黑一下 */
   document.querySelectorAll("canvas.cfx-drkc:not([data-on])").forEach(async cv=>{ cv.dataset.on="1"; const mid=cv.dataset.m, c=cfCur(mid); if(!c) return; const o=(c.orders||[]).find(x=>x.id===cv.dataset.o); if(!o) return;
-  const O=cfdOrderOpts(c,o); const G=cfdGeo(cv.clientWidth||120,cv.clientHeight||200); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); cfdDraw(cv,O);
+  const O=cfdOrderOpts(c,o); const G=cfdGeo(cv.clientWidth||120,cv.clientHeight||200); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); cv._O=O; cfdDraw(cv,O);
   const [im,sg]=await Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]); O.img=im; O.sig=sg; if(cv.isConnected) cfdDraw(cv,O); }); }
 setInterval(()=>{ if(document.querySelector("canvas.cfx-drkc:not([data-on])")) cfdBoot(); },400);
 /* 吧台的 html：12/16 她選「吧台只放飲料，杯套收到杯套架」 */
-function cfdBarCups(c,mid,star){ const O=(c.orders||[]).slice(-40).reverse();
+function cfdBarCups(c,mid,star){ const O=(c.orders||[]).slice(-40).reverse(), kg=cfdKing(c); cfdCkClaim(mid);
   return {n:O.length,html:O.map((o,i)=>{ const pos=`style="left:${16.6+i*17.4}%"`, m=(c.menu||[]).find(x=>x.id===o.m);
-    return `<div class="cfx-cup drk${ui.cfdNew===o.id?" nw":""}" data-i="${i}" ${pos}><i class="sh"></i><i class="wr"></i><button class="cv" data-a="cfDrk" data-v="${o.id}" data-m="${mid}" aria-label="${esc(o.name||"")} 點的 ${esc(m?m.name:"飲料")}"><canvas class="cfx-cupc cfx-drkc" data-m="${mid}" data-o="${o.id}" data-keep="drk:${o.id}${o.sig?":s":""}"></canvas></button>${o.sig?`<span class="cfx-cpk">簽</span>`:""}<small>${esc(o.name||"")}</small></div>`; }).join("")}; }
+    return `<div class="cfx-cup drk${ui.cfdNew===o.id?" nw":""}" data-i="${i}" ${pos}><i class="sh"></i><i class="wr"></i><button class="cv" data-a="cfDrk" data-v="${o.id}" data-m="${mid}" aria-label="${esc(o.name||"")} 點的 ${esc(m?m.name:"飲料")}"><canvas class="cfx-cupc cfx-drkc" data-m="${mid}" data-o="${o.id}" data-keep="drk:${o.id}${o.sig?":s":""}${o.sip?":p":""}"></canvas></button>${o.sig||o.sip?`<span class="cfx-cpk">${o.sig&&o.sip?"簽・喝":o.sig?"簽":"喝"}</span>`:""}${kg&&kg.id===o.id?`<span class="cfx-kg">♛</span>`:""}<small>${esc(o.name||"")}${cfdLk(o)?` <em class="cfx-lk">♥${cfdLk(o)}</em>`:""}</small></div>`; }).join("")}; }
 /* 杯套架：大家做的杯套都掛在這裡，點一個看整圈杯套；粉絲在這裡做新的杯套；壽星本人按 ★ */
 function cfdRack(mid){ const c=cfCur(mid); if(!c) return; document.getElementById("cfdRk")&&document.getElementById("cfdRk").remove(); const w=cfWindow(mid), ss=session()||{}, fan=ss.role!=="artist", mine=ss.role==="artist"&&ss.member===mid, dk=w&&(w.open||w.prep), C=(c.cups||[]).slice().reverse(), used=cfdCount2(c);
   const d=document.createElement("div"); d.id="cfdRk"; d.className="cf2-bns cfd-pk cfd-rk";
@@ -210,15 +211,16 @@ function cfdMake(c,o,done){ const O=cfdOrderOpts(c,o), wv=document.createElement
 /* ---------- 點開吧台上的一杯：可以轉、珍珠會晃 ---------- */
 function cfdView(mid,oid){ const c=cfCur(mid); if(!c) return; const o=(c.orders||[]).find(x=>x.id===oid); if(!o) return; const O=cfdOrderOpts(c,o), s=(c.cups||[]).find(x=>x.id===o.s), ss=session()||{}, isArt=ss.role==="artist"&&ss.member===mid, sigId=(c.art||{}).sig;
   const w=document.createElement("div"); w.className="cf2-cupv"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",O.label);
-  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st cp"><canvas></canvas></div><p><b>${esc(o.name||"")}</b> 點的 ${esc(O.label)}</p><small>${s&&s.name?`杯套：${esc(s.name)} 做的・`:""}左右拖動，轉一圈看看</small>
+  w.innerHTML=`<button class="cf2-cupv-x" aria-label="關閉">${typeof XI!=="undefined"?XI:"×"}</button><div class="cf2-cupv-st cp"><canvas></canvas></div><p><b>${esc(o.name||"")}</b> 點的 ${esc(O.label)}</p><small>${s&&s.name?`杯套：${esc(s.name)} 做的・`:""}左右拖動，轉一圈看看</small>${cfdActHtml(c,o,mid)}
     ${isArt?`<div class="cf2-tk cf2-cupv-tk">${o.sig?`<small>你簽過名了</small>`:sigId?`<button data-a="cfdSig" data-v="${mid}" data-k="${oid}">在這杯簽名</button>`:`<small>先到咖啡廳牆上簽名，就能在杯子上簽</small>`}</div>`:(()=>{ try{ const h=s?cfgBarHtml(mid,s.img):""; return h?`<div class="cf2-tk cf2-cupv-tk">${h}</div>`:""; }catch(e){ return ""; } })()}`;
-  document.body.appendChild(w); const cv=w.querySelector("canvas"); let rot=0, v=0, drag=null, raf=0, sw=0, sv=0, dirty=1;
+  document.body.appendChild(w); const cv=w.querySelector("canvas"); let rot=0, v=0, drag=null, raf=0, sw=0, sv=0, dirty=1, kick=()=>{}, sipF=()=>{}; cfdActBind(w,mid,oid,k=>kick(k),()=>sipF());
   if(typeof CFD3_OK==="function"&&CFD3_OK()){   /* 12/16 3D 版：可以轉、可以換角度，珍珠和液面有物理 */
     const st=w.querySelector(".cf2-cupv-st"); cv.classList.add("cfd-ph"); requestAnimationFrame(()=>cfdDraw(cv,O)); w.querySelector(".cf2-cupv>small, small").textContent=`${s&&s.name?`杯套：${s.name} 做的・`:""}左右拖動轉杯子、上下拖動換角度`;
-    const api=cfd3(st,O,{onReady:()=>{ cv.remove(); }}); Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]).then(([im,sg])=>{ O.img=im; O.sigI=sg; if(im&&api.setImg) api.setImg(im); if(sg&&api.setSig) api.setSig(sg); });   /* 3D 還沒載好時，圖先放在 O 裡，載好會自己拿 */
+    const api=cfd3(st,O,{onReady:()=>{ cv.remove(); }}); kick=k=>{ api.kick&&api.kick(k); }; sipF=()=>{ api.sip&&api.sip(); }; Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]).then(([im,sg])=>{ O.img=im; O.sigI=sg; if(im&&api.setImg) api.setImg(im); if(sg&&api.setSig) api.setSig(sg); });   /* 3D 還沒載好時，圖先放在 O 裡，載好會自己拿 */
     w.addEventListener("click",e=>{ if(e.target.closest(".cf2-cupv-x")||e.target===w){ try{ api.stop(); }catch(_){} w.remove(); return; }
       const b=e.target.closest('[data-a="cfdSig"]'); if(b){ e.stopPropagation(); const c2=cfCur(mid), o2=c2&&(c2.orders||[]).find(x=>x.id===oid); if(!o2) return; o2.sig=1; cfPut(c2); cfdLoad(sigId).then(sg=>{ O.sigI=sg; if(sg&&api.setSig) api.setSig(sg); }); b.parentNode.innerHTML="<small>簽好了</small>"; render(); toast("簽好了"); } }); return; }
-  const G=cfdGeo(cv.clientWidth||200,cv.clientHeight||330); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); if(O.F.length) O.F=cfdFruits(o.id,G);
+  kick=k=>{ sv+=k*.25; dirty=1; }; sipF=()=>{ O.lvl=.78; dirty=1; };
+  const G=cfdGeo(cv.clientWidth||200,cv.clientHeight||330); if(O.P.length) O.P=cfdPearls(o.id,G,24).map(p=>(p.y=p.ty,p)); if(O.F.length) O.F=cfdFruits(o.id,G,O.ice);
   Promise.all([cfdLoad(O.simg),cfdLoad(O.sig)]).then(([im,sg])=>{ O.img=im; O.sig=sg; dirty=1; });
   /* 飲料不會跟著杯子一起轉：杯子轉，裡面的珍珠慢半拍才跟上，還會晃 */
   let lastR=0; const loop=()=>{ if(!w.isConnected) return; raf=requestAnimationFrame(loop); if(!drag&&Math.abs(v)>.0002){ rot+=v; v*=.94; dirty=1; }
@@ -237,16 +239,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
 /* ---------- 生日限定小卡：虛擬專輯 bd_<咖啡廳 id>，卡面用壽星最多讚的海報（或官方照）畫一張生日卡 ---------- */
 function bdAlb(cid){ const c=cfAll()[cid]; if(!c||!c.mid||!MEMBERS[c.mid]) return null; const m=MEMBERS[c.mid];
-  return {id:"bd_"+cid,gid:m.group,title:`${m.name} 生日咖啡廳 ${c.y}`,ord:"生日限定小卡",sys:1,fm:1,ts:0,vers:[],ex:[{id:"bd",rule:"bd",name:"生日限定小卡",w:5.5,h:8.5,pool:[{id:"b1",mid:c.mid}]}]}; }
-async function cfdBdFace(c){ const key=`ph|bd_${c.id}|b1|f`; if(PCI[key]) return true; const W=550,H=850, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), col=cfxCol(c.mid), m=MEMBERS[c.mid]||{};
+  return {id:"bd_"+cid,gid:m.group,title:`${m.name} 生日咖啡廳 ${c.y}`,ord:"生日限定小卡",sys:1,fm:1,ts:0,vers:[],ex:[{id:"bd",rule:"bd",name:"生日限定小卡",w:5.5,h:8.5,pool:[{id:"b1",mid:c.mid},{id:"b2",mid:c.mid}]}]}; }
+async function cfdBdFace(c,v="b1"){ const key=`ph|bd_${c.id}|${v}|f`; if(PCI[key]) return true; const W=550,H=850, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), col=cfxCol(c.mid), m=MEMBERS[c.mid]||{};
   let im=null; try{ const p=cfTopPoster(c); if(p) im=await cfdLoad(p.img); if(!im){ const u=(S.get(K.mPhoto,{})||{})[c.mid]; if(u){ const bl=await (await fetch(u)).blob(); im=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=URL.createObjectURL(bl); }); } } }catch(e){}
   x.fillStyle=cfdShade(col,.75); x.fillRect(0,0,W,H);
   if(im){ const s=Math.max(W/im.naturalWidth,H/im.naturalHeight), iw=im.naturalWidth*s, ih=im.naturalHeight*s; x.drawImage(im,(W-iw)/2,(H-ih)*.35,iw,ih); }
   const g=x.createLinearGradient(0,H*.55,0,H); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.6)"); x.fillStyle=g; x.fillRect(0,0,W,H);
   x.strokeStyle="rgba(255,255,255,.85)"; x.lineWidth=3; x.strokeRect(22,22,W-44,H-44); x.fillStyle="#fff"; x.textAlign="center";
   x.font="italic 600 52px 'Cormorant Garamond',Georgia,serif"; x.fillText("Happy Birthday",W/2,H-150); x.font="600 30px -apple-system,sans-serif"; x.fillText(String(m.name||""),W/2,H-100);
-  const b=String(getBdays()[c.mid]||m.bday||"").split("-"); x.font="500 20px -apple-system,sans-serif"; x.fillStyle="rgba(255,255,255,.85)"; x.fillText(`${c.y}.${String(b[0]||"").padStart(2,"0")}.${String(b[1]||"").padStart(2,"0")}  ·  CAFÉ LIMITED`,W/2,H-62);
-  x.fillStyle=col; x.beginPath(); x.arc(W-62,62,22,0,Math.PI*2); x.fill(); x.fillStyle="#fff"; x.font="700 16px -apple-system,sans-serif"; x.fillText("BD",W-62,68);
+  const b=String(getBdays()[c.mid]||m.bday||"").split("-"); x.font="500 20px -apple-system,sans-serif"; x.fillStyle="rgba(255,255,255,.85)"; x.fillText(`${c.y}.${String(b[0]||"").padStart(2,"0")}.${String(b[1]||"").padStart(2,"0")}  ·  ${v==="b2"?"BEST DRINK":"CAFÉ LIMITED"}`,W/2,H-62);
+  x.fillStyle=col; x.beginPath(); x.arc(W-62,62,22,0,Math.PI*2); x.fill(); x.fillStyle="#fff"; x.font="700 16px -apple-system,sans-serif"; x.fillText(v==="b2"?"No.1":"BD",W-62,68); if(v==="b2"){ const k=cfdKing(c); x.font="600 22px -apple-system,sans-serif"; x.fillText(`人氣王 · ${String(k&&k.name||"")}`,W/2,H-200); }
   try{ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9)); if(!bl) return false; await PIMG.put(key,bl); return true; }catch(e){ return false; } }
 async function cfdGet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!em) return; c.bdGot=c.bdGot||{}; if(c.bdGot[em]){ toast("你已經領過了"); return; }
   if(cfdMine(c,em).length<CFD_N){ toast(`集滿 ${CFD_N} 點才能領`); return; } if(!(w&&w.open&&w.diff===0)&&cfPv()!==mid){ toast("生日當天才能領"); return; }
@@ -273,3 +275,41 @@ function cfdMenuSheet(mid){ document.getElementById("cfdMn")&&document.getElemen
     if(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); if(b.dataset.c!=null) d.querySelector(".cfd-cn").textContent=b.dataset.n||"照名字自動"; pv(); return; }
     if(e.target.closest('[data-a="cfdMnOk"]')){ const v=inp.value.trim(); if(!v) return; if(!isAdminAcct()&&banBlock(v)) return; const {v:t,c:col}=cur(), c=cfCur(mid); if(!c) return;
       c.menu.push(Object.assign({id:"m"+Date.now().toString(36),name:v,t,by:cfMe(),by_n:ME.name,ts:Date.now()},col?{c:col}:{})); c.menu=c.menu.slice(-30); cfPut(c); fanEarn("cfdeco_"+c.id,50,{cap:150,life:1,why:"幫忙佈置咖啡廳"}); d.remove(); const y=window.scrollY; render(); window.scrollTo(0,y); } }); }
+
+/* ---------- 12/17 玩法：乾杯、送給壽星、人氣投票（她選的三個）----------
+   資料都放在那杯 order 上：lk={email:1} 讚、ck={email:ts} 誰跟這杯乾杯、ckP=杯主已經領了幾次乾杯積分、sip={ts,msg} 壽星喝了一口＋留言
+   - 乾杯：點開別人的杯子按「乾杯」，你最新的那杯滑過來「叮」一聲、兩杯液體都晃；每人每天最多乾杯 5 次；你 +5，杯主下次進吧台 +5
+   - 送給壽星：吧台上每杯都是送給壽星的；壽星本人點開可以「喝一口」（液面真的降）＋留一句話，杯子上會有「壽星喝過」
+   - 人氣投票：每杯可以按讚（自己的不行）；活動最後一天讚最多的那杯（至少 3 讚）是人氣王，杯主領「人氣王限定小卡」，黑板上寫名字 */
+const CFD_CK=5;
+const cfdLk=o=>Object.keys(o.lk||{}).length;
+function cfdKing(c){ let b=null; (c.orders||[]).forEach(o=>{ const n=cfdLk(o); if(n>=3&&(!b||n>cfdLk(b))) b=o; }); return b; }
+const cfdKingDay=(mid,w)=>cfPv()===mid||!!(w&&w.open&&w.diff<=-CF_DAYS);
+function cfdCkToday(c,em){ const d=new Date(); d.setHours(0,0,0,0); let n=0; (c.orders||[]).forEach(o=>{ const t=(o.ck||{})[em]; if(t&&t>=+d) n++; }); return n; }
+function cfdActHtml(c,o,mid){ const em=cfMe(), ss=session()||{}, isArt=ss.role==="artist"&&ss.member===mid, mine=o.by===em, w=cfWindow(mid), on=w&&w.open||cfPv()===mid, lk=cfdLk(o), ck=Object.keys(o.ck||{}).length, king=cfdKing(c), my=cfdMine(c,em).slice(-1)[0];
+  const nm=esc((MEMBERS[mid]||{}).name||"壽星");
+  return `<div class="cfd-act">${o.sip?`<p class="sip"><b>${nm} 喝了一口</b>${o.sip.msg?`「${esc(o.sip.msg)}」`:""}</p>`:""}
+    ${king&&king.id===o.id?`<p class="kg">♛ ${cfdKingDay(mid,w)?"人氣王":"目前人氣第一"}</p>`:""}
+    <div class="row">${!isArt?`<button data-k="lk" class="${(o.lk||{})[em]?"on":""}" ${mine||!on?"disabled":""}>♥ <span>${lk}</span></button>`:`<span class="st">♥ ${lk}</span>`}
+      ${!isArt&&!mine&&on?`<button data-k="ck" ${(o.ck||{})[em]||!my?"disabled":""}>${(o.ck||{})[em]?"乾過杯了":my?"🥂 乾杯":"先點一杯才能乾杯"}</button>`:ck?`<span class="st">🥂 ${ck} 人乾杯</span>`:""}
+      ${isArt&&on&&!o.sip?`<button data-k="sip">喝一口</button>`:""}</div>
+    ${isArt&&on&&!o.sip?`<input class="msg" maxlength="30" placeholder="想跟 ${esc(o.name||"")} 說的話（可以不寫）">`:""}
+    ${mine&&king&&king.id===o.id&&cfdKingDay(mid,w)&&!(c.kgGot||{})[em]?`<button data-k="kg" class="p">領人氣王限定小卡</button>`:""}</div>`; }
+function cfdActBind(w,mid,oid,kick,sip){ const box=w.querySelector(".cfd-act"); if(!box) return;
+  const redo=()=>{ const c=cfCur(mid), o=c&&(c.orders||[]).find(x=>x.id===oid); if(!o) return; const t=document.createElement("div"); t.innerHTML=cfdActHtml(c,o,mid); box.innerHTML=t.firstElementChild.innerHTML; };
+  box.addEventListener("click",e=>{ const b=e.target.closest("button[data-k]"); if(!b||b.disabled) return; e.stopPropagation(); const k=b.dataset.k, em=cfMe(), c=cfCur(mid), o=c&&(c.orders||[]).find(x=>x.id===oid); if(!c||!o||!em) return;
+    if(k==="lk"){ o.lk=o.lk||{}; if(o.lk[em]) delete o.lk[em]; else o.lk[em]=1; cfPut(c); try{ navigator.vibrate&&navigator.vibrate(10); }catch(_){} redo(); }
+    else if(k==="ck"){ if((o.ck||{})[em]) return; if(cfdCkToday(c,em)>=CFD_CK){ toast(`今天乾杯 ${CFD_CK} 次了，明天再來`); return; } const my=cfdMine(c,em).slice(-1)[0]; if(!my) return;
+      o.ck=o.ck||{}; o.ck[em]=Date.now(); cfPut(c); b.disabled=true; cfdClink(w,c,my,kick,()=>{ fanEarn("cfck",5,{cap:5*CFD_CK,why:"生日咖啡廳乾杯"}); redo(); }); }
+    else if(k==="sip"){ if(o.sip) return; const msg=((box.querySelector(".msg")||{}).value||"").trim().slice(0,30); if(msg&&banBlock&&banBlock(msg)) return; o.sip={ts:Date.now(),msg}; cfPut(c); sip&&sip(); try{ CFDS.ping(330,.06,.2); }catch(_){} redo(); render(); }
+    else if(k==="kg") cfdKingGet(mid); }); }
+/* 乾杯動畫：你的杯子從左下滑進來碰一下 */
+function cfdClink(w,c,my,kick,done){ const st=w.querySelector(".cf2-cupv-st"); if(!st){ done(); return; } const d=document.createElement("div"); d.className="cfd-clk"; const cv=document.createElement("canvas"); d.appendChild(cv); st.appendChild(d);
+  const O=cfdOrderOpts(c,my); requestAnimationFrame(()=>{ const G=cfdGeo(cv.clientWidth||120,cv.clientHeight||200); if(O.P.length) O.P=cfdPearls(my.id,G,24).map(p=>(p.y=p.ty,p)); cfdDraw(cv,O); cfdLoad(O.simg).then(im=>{ O.img=im; if(cv.isConnected) cfdDraw(cv,O); }); d.classList.add("go"); });
+  setTimeout(()=>{ try{ CFDS.clink(); setTimeout(()=>CFDS.clink(),70); navigator.vibrate&&navigator.vibrate([12,40,12]); }catch(_){} kick&&kick(.55); O.tilt=-.35; cfdDraw(cv,O); let v=0, a=-.35, n=0; const sl=()=>{ if(!cv.isConnected||n++>90) return; v+=(-a*70-v*3)/60; a+=v/60; O.tilt=a; cfdDraw(cv,O); requestAnimationFrame(sl); }; sl(); },620);
+  setTimeout(()=>{ d.classList.add("out"); },1500); setTimeout(()=>{ d.remove(); done(); },1900); }
+async function cfdKingGet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid), k=c&&cfdKing(c); if(!c||!em||!k||k.by!==em) return; if(!cfdKingDay(mid,w)){ toast("活動最後一天才會選出人氣王"); return; } c.kgGot=c.kgGot||{}; if(c.kgGot[em]){ toast("你已經領過了"); return; }
+  toast("人氣王限定小卡準備中…"); const ok=await cfdBdFace(c,"b2"); if(!ok){ toast("卡面做不出來，等一下再試"); return; } const c2=cfCur(mid); c2.kgGot=c2.kgGot||{}; if(c2.kgGot[em]) return; c2.kgGot[em]=Date.now(); cfPut(c2); const cid=`it|bd_${c2.id}|bd|b2`; giveItem([cid]); render();
+  try{ openItemView(cid); confetti(innerWidth/2,innerHeight*.4); }catch(e){ toast("領到了！去卡冊看看"); } }
+/* 杯主進吧台時領別人跟他乾杯的積分 */
+function cfdCkClaim(mid){ try{ const c=cfCur(mid), em=cfMe(); if(!c||!em||(session()||{}).role!=="fan") return; let n=0; cfdMine(c,em).forEach(o=>{ const k=Object.keys(o.ck||{}).length, got=o.ckP||0; if(k>got){ n+=k-got; o.ckP=k; } }); if(!n) return; cfPut(c); setTimeout(()=>fanEarn("cfckr",5*n,{cap:5*CFD_CK,why:`${n} 個人跟你乾杯`}),900); }catch(e){} }

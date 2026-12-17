@@ -226,3 +226,21 @@
 .cfd-cl button.au.on{background:rgba(232,199,143,.16);box-shadow:none;border-color:#E8C78F;color:#FFE7B8}
 .cfd-mn .cf2-bns-b button.p[disabled]{opacity:.4}
 .dk-keep-cf .cfx-menu{overflow:hidden}
+/* 12/17 乾杯、送給壽星、人氣投票 */
+.cfd-act{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;max-width:86vw;position:relative;z-index:4}
+.cfd-act .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cfd-act button{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,226,186,.35);background:rgba(0,0,0,.35);color:#F6EAD8;font-size:14px}
+.cfd-act button.on{border-color:#F28BA8;color:#FFB3C6;background:rgba(242,139,168,.14)}
+.cfd-act button.p{background:linear-gradient(180deg,#FFF4E2,#EBD6B4);color:#3a2617;border:0;font-weight:600}
+.cfd-act button:disabled{opacity:.5}
+.cfd-act .st{font-size:13px;opacity:.75;align-self:center}
+.cfd-act .sip{margin:0;font-size:13px;line-height:1.5;color:#FFE7B8}.cfd-act .sip b{font-style:normal;font-family:inherit;font-size:13px;margin-right:4px}
+.cfd-act .kg{margin:0;font-size:13px;color:#FFD36E;letter-spacing:.1em}
+.cfd-act .msg{width:min(80vw,300px);height:40px;border-radius:12px;border:1px solid rgba(255,226,186,.28);background:rgba(255,255,255,.06);color:#F6EAD8;font-size:16px;padding:0 12px;text-align:center;-webkit-appearance:none;box-sizing:border-box}
+.cfd-clk{position:absolute;left:0;bottom:0;width:44%;height:44%;z-index:5;pointer-events:none;transform:translate(-120%,10%) rotate(-14deg);opacity:0;transition:transform .62s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.cfd-clk canvas{width:100%;height:100%;display:block}
+.cfd-clk.go{transform:translate(-18%,0) rotate(9deg);opacity:1}
+.cfd-clk.out{transform:translate(-130%,6%) rotate(-10deg);opacity:0;transition:transform .4s ease-in,opacity .4s}
+.dk-keep-cf .cfx-kg{position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:#FFD36E;font-size:15px;text-shadow:0 0 8px rgba(255,211,110,.9)}
+.dk-keep-cf .cfx-cup small .cfx-lk{font-style:normal;color:#FFB3C6;font-size:.9em}
+.dk-keep-cf .cfx-board p.kgb{display:block;color:#FFD36E;font-size:15px;border:0;margin:10px 0 0}
