@@ -70,7 +70,7 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
     const mkFloat=(k,i)=>{ let m; if(k==="ice"){ m=new THREE.Mesh(X3.rbox(.2,.2,.2,.04),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.06,transparent:true,opacity:.38,envMapIntensity:1.8,depthWrite:false})); }
       else { const fc=C(O.liq||"#E3485F"); m=new THREE.Group(); const sl=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.035,28),new THREE.MeshPhysicalMaterial({color:fc,roughness:.35,clearcoat:.6,transparent:true,opacity:.92})); const core=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.037,24),new THREE.MeshStandardMaterial({color:fc.clone().lerp(new THREE.Color(1,1,1),.45),roughness:.5})); m.add(sl,core); }
       m.renderOrder=k==="ice"?4:1; cup.add(m); return {k,m,p:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*3,Math.random()*3,Math.random()*3)),w:new THREE.Vector3((Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2),s:k==="ice"?.11:.1,on:0}; };
-    if(T==="fruit") for(let i=0;i<9;i++) F.push(mkFloat(i%3===0?"ice":"fr",i));
+    if(T==="fruit") for(let i=0;i<9;i++) F.push(mkFloat(O.ice||i%3===0?"ice":"fr",i));
     if(T==="pearl"||T==="cream") for(let i=0;i<(T==="cream"?4:0);i++) F.push(mkFloat("ice",i));
     /* 冰飲料的水珠：貼在杯子外面，有幾顆會慢慢往下滑 */
     let drops=null; const D=[];
@@ -140,7 +140,7 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
       S.lvl=ease(pk); if(pouring&&!snd.p){ snd.p=1; CFDS.pour(TL.find(x=>x[0]===pourK)[2]-TL.find(x=>x[0]===pourK)[1]); }
       shaker.visible=pk>0&&pk<1.0001&&t<TL.find(x=>x[0]===pourK)[2]+.2; if(shaker.visible){ const k=Math.sin(Math.min(1,pk*1.2)*Math.PI*.5); shaker.rotation.z=1.4+k*.9; shaker.position.set(1.0,3.0+Math.sin(t*16)*.01,0); }
       stream.visible=pouring; if(pouring){ const top=3.0-.15, bot=yL(); stream.scale.set(1+Math.sin(t*40)*.08,top-bot,1); stream.position.set(.38+Math.sin(t*23)*.01,(top+bot)/2,0); vtz+=(Math.random()-.5)*.02; }
-      if(T==="pearl"){ const k=ph("加珍珠",t); while(P.length<Math.floor(k*26)) addPearl(true); }
+      if(T==="pearl"&&!O.np){ const k=ph("加珍珠",t); while(P.length<Math.floor(k*26)) addPearl(true); }
       if(T==="cream"){ S.cream=ease(ph("加奶蓋",t)); const kk=ph("加冰塊",t); F.forEach((f,i)=>{ if(!f.on&&kk>i/F.length){ f.on=1; f.m.visible=true; f.p.set((Math.random()-.5)*.4,2.7,(Math.random()-.5)*.4); f.v.set(0,-1,0); } }); }
       if(T==="fruit"){ const kk=ph("加果肉跟冰塊",t); F.forEach((f,i)=>{ if(!f.on&&kk>i/F.length){ f.on=1; f.m.visible=true; f.p.set((Math.random()-.5)*.5,2.8,(Math.random()-.5)*.5); f.v.set(0,-1.2,0); } }); }
       if(clear){ const sp=ph("封膜",t); sealer.position.y=4.2-(4.2-2.04)*(sp<.5?ease(sp*2):1-ease((sp-.5)*2)); if(sp>=.5&&!snd.s){ snd.s=1; CFDS.press(); } S.seal=sp>=.5?1:0; flash.intensity=sp>.45&&sp<.75?Math.sin((sp-.45)/.3*Math.PI)*3:0;
