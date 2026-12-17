@@ -49,7 +49,8 @@ function cfBnRun(cv,img,p){ const st=cv.parentElement; if(!st) return;
     c.save(); c.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; c[i?"lineTo":"moveTo"](q.x,q.y); } for(let j=1;j<NY;j++){ const q=pts[id(NX-1,j)]; c.lineTo(q.x,q.y); } for(let i=NX-2;i>=0;i--){ const q=pts[id(i,NY-1)]; c.lineTo(q.x,q.y); } for(let j=NY-2;j>0;j--){ const q=pts[id(0,j)]; c.lineTo(q.x,q.y); } c.closePath();
     c.fillStyle=gr; c.fill(); const gv=c.createLinearGradient(0,Y0,0,Y0+BH); gv.addColorStop(0,"rgba(0,0,0,.18)"); gv.addColorStop(.12,"rgba(0,0,0,0)"); gv.addColorStop(.85,"rgba(0,0,0,0)"); gv.addColorStop(1,"rgba(0,0,0,.12)"); c.fillStyle=gv; c.fill(); c.restore();
     /* 扣環 */
-    c.fillStyle="#d8d2c4"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=lw*.6; pts.filter(q=>q.pin).concat([pts[id(0,NY-1)],pts[id(NX-1,NY-1)]]).forEach(q=>{ c.beginPath(); c.arc(q.x,q.y,2.4*lw,0,7); c.fill(); c.stroke(); }); };
+    c.fillStyle="#d8d2c4"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=lw*.6; pts.filter(q=>q.pin).concat([pts[id(0,NY-1)],pts[id(NX-1,NY-1)]]).forEach(q=>{ c.beginPath(); c.arc(q.x,q.y,2.4*lw,0,7); c.fill(); c.stroke(); });
+    const dk=cv.closest(".ph-night")?.4:cv.closest(".ph-dusk,.ph-dawn")?.15:0; if(dk){ c.save(); c.globalCompositeOperation="source-atop"; c.fillStyle=`rgba(20,12,30,${dk})`; c.fillRect(0,0,SW,SH); c.restore(); } };
   const loop=ts=>{ if(!cv.isConnected) return; requestAnimationFrame(loop); if(document.hidden||ts-last<33) return; last=ts;
     if(st.offsetWidth!==SW||st.offsetHeight!==SH){ if(!setup()) return; } sim(); draw(); };
   if(setup()) draw(); requestAnimationFrame(loop); }

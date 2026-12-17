@@ -15,7 +15,7 @@
 .cf2-bns-z{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-bottom:16px}.cf2-bns-z input[type=range]{flex:1;accent-color:#FAC775}
 .cf2-bns-z label{padding:8px 12px;border-radius:99px;border:1px solid rgba(255,226,186,.35)}.cf2-bns-z label input{display:none}
 .cf2-bns-b{display:flex;gap:8px}.cf2-bns-b button{flex:1;padding:0 8px}.cf2-bns-b button:first-child{flex:0 0 auto}
-.ph-night .cf2-cloth{-webkit-filter:brightness(.62) saturate(.85);filter:brightness(.62) saturate(.85)}.ph-dusk .cf2-cloth,.ph-dawn .cf2-cloth{-webkit-filter:brightness(.85);filter:brightness(.85)}
+/* 12/17 傍晚／晚上變暗改在 canvas 裡畫（iPhone 上對一直重畫的 canvas 加 filter，舊的畫面會殘留，條幅下面跟右邊變成一條黑邊） */
 .cf2-bnhit{position:absolute;left:11.9%;width:76.2%;top:33.8%;height:9.8%;z-index:4;border:0;background:none;padding:0}
 /* 選照片 */
 .cf2-pk .cf2-bns-p{max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch}
