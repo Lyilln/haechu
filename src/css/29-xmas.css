@@ -105,7 +105,7 @@ html[data-theme="dark"] .fm .xm-santa{-webkit-filter:saturate(.7) brightness(.62
 .uni-up{gap:10px}.uni-upd{flex:none;width:54px;font-size:12px;color:var(--ink-3)}.uni-upt{flex:1;min-width:0;text-align:left;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uni-upt em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(122,92,255,.12);color:var(--violet);margin-right:6px}
 /* 12/14 對比：FOC 卡片的小字太淡（淺色主題）、深色 TIE 的紫色翻譯在深底上看不清楚 */
 html[data-theme] .foc-now .t small{color:var(--ink-2)!important;opacity:1}
-html[data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(2.3) saturate(.8);filter:brightness(2.3) saturate(.8);border-top-color:rgba(255,255,255,.22)}
+html[data-th][data-theme="dark"] :is(.t-msgs,.t-page) .t-tr{-webkit-filter:brightness(2.3) saturate(.8);filter:brightness(2.3) saturate(.8);border-top-color:rgba(255,255,255,.22)}   /* 12/17 只有主題的深色泡泡才調亮；基本主題的泡泡是白的，調亮反而看不到 */
 .ac-lv{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;margin-right:6px;flex:none}.ac-lv b{font-size:13px;font-weight:800;color:var(--violet)}.ac-lv small{font-size:10.5px;color:var(--ink-3)}
 .ptt-lost{padding:12px 14px}.ptt-lr{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}.ptt-lr span{flex:none;width:76px;color:var(--ink-3);font-size:12px}.ptt-lr b{flex:none;width:60px}.ptt-lr small{flex:1;color:var(--ink-2)}
 #askLayer .t-modal p{white-space:pre-line}
@@ -154,3 +154,7 @@ html[data-theme="dark"] .page.sp{background:rgba(18,16,22,.62)}
 /* 12/15 小卡格子看得懂：成員名字放最上面，下面正面・背面，再來動態，最後「看效果」整排 */
 .ae-ph .ae-mn{grid-column:1/-1;-webkit-box-ordinal-group:0;order:-1;text-align:left;margin:2px 2px 2px;font-size:13.5px;font-weight:700}
 .ae-ph .ae-pv{grid-column:1/-1;margin-top:2px}
+
+/* 12/17 聊天室看不清楚：深色模式＋淺色聊天室底 → 藝人名字改深色；標題列的聊天室名稱在深色一定是淺色字 */
+html[data-theme="dark"] .t-bgl.lt~.t-msgs .t-art-n b:not(.a-nick),html[data-theme="dark"] .t-bgl.lt~main .t-art-n b:not(.a-nick){color:#2B2733!important;text-shadow:0 0 6px rgba(255,255,255,.6)}
+html[data-theme="dark"] .t-rh-row h3{color:#F1EEF7!important}
