@@ -55,7 +55,17 @@ function cfBnRun(cv,img,p){ const st=cv.parentElement; if(!st) return;
     c.save(); c.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; c[i?"lineTo":"moveTo"](q.x,q.y); } for(let j=1;j<NY;j++){ const q=pts[id(NX-1,j)]; c.lineTo(q.x,q.y); } for(let i=NX-2;i>=0;i--){ const q=pts[id(i,NY-1)]; c.lineTo(q.x,q.y); } for(let j=NY-2;j>0;j--){ const q=pts[id(0,j)]; c.lineTo(q.x,q.y); } c.closePath();
     c.fillStyle=gr; c.fill(); const gv=c.createLinearGradient(0,Y0,0,Y0+BH); gv.addColorStop(0,"rgba(0,0,0,.18)"); gv.addColorStop(.12,"rgba(0,0,0,0)"); gv.addColorStop(.85,"rgba(0,0,0,0)"); gv.addColorStop(1,"rgba(0,0,0,.12)"); c.fillStyle=gv; c.fill(); c.restore();
     /* 扣環 */
-    c.fillStyle="#d8d2c4"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=lw*.6; pts.filter(q=>q.pin).concat([pts[id(0,NY-1)],pts[id(NX-1,NY-1)]]).forEach(q=>{ c.beginPath(); c.arc(q.x,q.y,2.4*lw,0,7); c.fill(); c.stroke(); });
+    /* 12/17 她：扣環很假（灰色圓點）→ 真的金屬雞眼：外圈有立體亮面、中間是穿過去的洞；上排用 S 掛勾掛在遮雨棚邊 */
+    { const R1=2.9*lw, R2=1.35*lw; const eye=(q,hook)=>{ const x=q.x, y=q.y+R1*1.2;
+        if(hook){ c.save(); c.lineCap="round"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=1.3*lw; c.beginPath(); c.moveTo(x+.6*lw,y-R2*.2+.8*lw); c.quadraticCurveTo(x+2.4*lw,y-3.6*lw,x+.6*lw,Y0-4.2*lw+.8*lw); c.stroke();
+          const gh=c.createLinearGradient(x-2*lw,0,x+2*lw,0); gh.addColorStop(0,"#6f6a63"); gh.addColorStop(.45,"#e9e5dc"); gh.addColorStop(1,"#7b756c"); c.strokeStyle=gh; c.lineWidth=1.05*lw; c.beginPath(); c.moveTo(x,y-R2*.2); c.quadraticCurveTo(x+1.8*lw,y-3.8*lw,x,Y0-4.2*lw); c.stroke(); c.restore(); }
+        c.save(); c.shadowColor="rgba(0,0,0,.35)"; c.shadowBlur=1.6*lw*dpr; c.shadowOffsetY=.7*lw*dpr;
+        const g=c.createLinearGradient(x-R1,y-R1,x+R1,y+R1); g.addColorStop(0,"#f4efe4"); g.addColorStop(.35,"#b9b1a2"); g.addColorStop(.6,"#8c8577"); g.addColorStop(1,"#d9d3c6");
+        c.fillStyle=g; c.beginPath(); c.arc(x,y,R1,0,Math.PI*2); c.arc(x,y,R2,0,Math.PI*2,true); c.fill(); c.restore();
+        const gi=c.createRadialGradient(x+R2*.3,y+R2*.3,0,x,y,R2); gi.addColorStop(0,"rgba(40,25,10,.55)"); gi.addColorStop(1,"rgba(10,5,0,.85)"); c.fillStyle=gi; c.beginPath(); c.arc(x,y,R2,0,Math.PI*2); c.fill();   /* 洞裡看到的暗處 */
+        c.strokeStyle="rgba(255,255,255,.55)"; c.lineWidth=.5*lw; c.beginPath(); c.arc(x,y,R1-.5*lw,Math.PI*1.05,Math.PI*1.65); c.stroke();
+        c.strokeStyle="rgba(0,0,0,.35)"; c.beginPath(); c.arc(x,y,R2+.25*lw,Math.PI*1.1,Math.PI*1.7); c.stroke(); };
+      pts.filter(q=>q.pin).forEach(q=>eye(q,true)); [pts[id(0,NY-1)],pts[id(NX-1,NY-1)]].forEach((q,k)=>eye({x:q.x+(k?-1:1)*R1*1.2,y:q.y-R1*2.4},false)); }
     const dk=cv.closest(".ph-night")?.4:cv.closest(".ph-dusk,.ph-dawn")?.15:0; if(dk){ c.save(); c.globalCompositeOperation="source-atop"; c.fillStyle=`rgba(20,12,30,${dk})`; c.fillRect(0,0,SW,SH); c.restore(); } };
   const loop=ts=>{ if(!cv.isConnected) return; requestAnimationFrame(loop); if(document.hidden||ts-last<33) return; last=ts;
     if(st.offsetWidth!==SW||st.offsetHeight!==SH){ if(!setup()) return; } sim(); draw(); };
