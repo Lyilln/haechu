@@ -21,7 +21,7 @@ const clLeft=(gid,mid,vol)=>{ const L=clList(gid).filter(x=>x.mid===mid&&x.vol==
 const CM_TABS=[["cl","COLLECTION"],["ch","CHAPTER"],["ss","SEASON"],["lk","LUCKY"],["mc","公放卡"],["al","專輯"]];
 function cmTile(aid,iid,p,sub){ const f=PCI[`ph|${aid}|${p.id}|f`]||(p.base?PCI[`ph|${aid}|${p.base}|f`]:""), own=!!PCI[`ph|${aid}|${p.id}|f`], tg=[];
   if(motOf(aid,p.id)) tg.push("動態"); if(sigOf(aid,p.id)) tg.push("簽名"); if(p.xmas) tg.push("聖誕"); if(p.rar==="sp") tg.push("SPECIAL"); if(p.rar==="hd") tg.push("HIDDEN");
-  return `<button class="km-t${own?"":" empty"}" data-a="cmEd" data-k="${aid}|${iid}|${p.id}" aria-label="${esc((MEMBERS[p.mid]||{}).name||"")} ${esc(sub||"")}">${f?`<img src="${f}" alt="" loading="lazy">`:`<span class="km-ph">＋<small>放照片</small></span>`}
+  return `<button class="km-t${own?"":" empty"}" data-id="${aid}|${p.id}" data-a="cmEd" data-k="${aid}|${iid}|${p.id}" aria-label="${esc((MEMBERS[p.mid]||{}).name||"")} ${esc(sub||"")}">${f?`<img src="${f}" alt="" loading="lazy">`:`<span class="km-ph">＋<small>放照片</small></span>`}
     ${tg.length?`<span class="km-tg">${tg.map(x=>`<em>${x}</em>`).join("")}</span>`:""}${sub?`<i class="km-sub">${esc(sub)}</i>`:""}<b class="km-nm">${esc(p.mid&&MEMBERS[p.mid]?artName(p.mid,"feed"):"")}</b></button>`; }
 function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; ui.albG=gid;
   const tab=CM_TABS.some(t=>t[0]===ui.cmTab)?ui.cmTab:"cl", ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))], fm=ms.includes(ui.cmM)?ui.cmM:"", me=ms.includes(s.member)?s.member:ms[0]||"", who=fm||me, okM=p=>!fm||p.mid===fm;
@@ -56,11 +56,13 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
     body=`<p class="ae-tip">有出實體專輯（迷你、正規…）再新增；單曲、數位單曲出道不用放，只要放公放卡就好。</p>
       <section class="card studio">${L.map(a=>`<div class="leak-row"><span>《${esc(a.title)}》<small>${esc(a.ord)}・${a.vers.length} 個版本</small></span><span style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-a="albDel" data-v="${a.id}">刪除</button><button class="btn btn-main btn-sm" data-a="aeOpen" data-v="${a.id}">編輯</button></span></div>`).join("")||`<p class="me-none">還沒有專輯</p>`}
       <button class="btn btn-soft btn-block" data-a="aeNew" style="margin-top:8px">＋ 新增專輯</button></section>`; }
-  setLayer(`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>
+  const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>
     <div class="km-tabs" role="tablist">${CM_TABS.map(([k,n])=>`<button role="tab" class="${k===tab?"on":""}" aria-selected="${k===tab}" data-a="cmTab" data-v="${k}">${n}</button>`).join("")}</div>
     ${tab!=="al"&&ms.length>1?`<div class="km-ms" data-noswipe="1"><button class="${fm?"":"on"}" data-a="cmM" data-v="">全部</button>${ms.map(m=>`<button class="${fm===m?"on":""}" data-a="cmM" data-v="${m}">${esc(artName(m,"feed"))}</button>`).join("")}</div>`:""}
-    <div class="tiei-body">${body}</div></div>`);
-  if(same&&y){ const n2=layer.querySelector(".art-alb .tiei-body"); if(n2) n2.scrollTop=y; }   /* 改了東西重畫：留在原本捲到的地方 */
+    <div class="tiei-body">${body}</div></div>`;
+  /* 12/18 她：切換分頁整頁會重畫 → 頁面已經開著就只改有變的地方（圖片、分頁列的捲動位置都留著）；換分頁才捲回最上面 */
+  const old=layer.querySelector(".art-alb"); if(old&&typeof morphNode==="function"){ const tmp=document.createElement("div"); tmp.innerHTML=html; morphNode(old,tmp.firstElementChild); const n2=layer.querySelector(".art-alb .tiei-body"); if(n2&&!same) n2.scrollTop=0; }
+  else { setLayer(html); if(same&&y){ const n2=layer.querySelector(".art-alb .tiei-body"); if(n2) n2.scrollTop=y; } }
   if(ui.cmEd) cmEdOpen(ui.cmEd); }
 
 /* ---------- 單張設定（從下面滑上來） ---------- */
