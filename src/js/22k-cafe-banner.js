@@ -36,11 +36,14 @@ function cfBnRun(cv,img,p){ const st=cv.parentElement; if(!st) return;
     /* 牆上的影子 */
     /* 12/17 她：影子很假（一條硬硬的黑邊）→ 用 shadowBlur 做柔和的影子：上面扣在牆上幾乎沒影子，越往下布離牆越遠，影子越往下、越散、越淡；
        形狀畫在畫面外，只讓影子落進來（布本身不會被蓋黑） */
-    { const OFF=4000; const shape=(dy0,dy1)=>{ c.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; c[i?"lineTo":"moveTo"](q.x-OFF,q.y+dy0); } for(let j=1;j<NY;j++){ const q=pts[id(NX-1,j)], k=j/(NY-1); c.lineTo(q.x-OFF+k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } for(let i=NX-2;i>=0;i--){ const q=pts[id(i,NY-1)]; c.lineTo(q.x-OFF,q.y+dy1); } for(let j=NY-2;j>0;j--){ const q=pts[id(0,j)], k=j/(NY-1); c.lineTo(q.x-OFF-k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } c.closePath(); };
-      c.save(); c.fillStyle="#000"; c.shadowOffsetX=OFF*dpr;
-      c.shadowColor="rgba(25,12,0,.22)"; c.shadowBlur=16*lw*dpr; c.shadowOffsetY=0; shape(2*lw,12*lw); c.fill();   /* 大範圍的柔影 */
-      c.shadowColor="rgba(20,10,0,.28)"; c.shadowBlur=5*lw*dpr; shape(1*lw,5*lw); c.fill();   /* 靠近布邊的接觸影 */
-      c.restore(); }
+    /* 12/18 修：iPhone 的 Safari 算 shadowBlur 跟電腦不一樣，第一次打開時條幅四周會出現一大圈黑框 → 不用 shadowBlur，
+       改成把影子形狀畫在很小的畫布上再放大貼回來（放大時自然變模糊），每支手機看起來都一樣 */
+    { const shape=(x,dy0,dy1)=>{ x.beginPath(); for(let i=0;i<NX;i++){ const q=pts[id(i,0)]; x[i?"lineTo":"moveTo"](q.x,q.y+dy0); } for(let j=1;j<NY;j++){ const q=pts[id(NX-1,j)], k=j/(NY-1); x.lineTo(q.x+k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } for(let i=NX-2;i>=0;i--){ const q=pts[id(i,NY-1)]; x.lineTo(q.x,q.y+dy1); } for(let j=NY-2;j>0;j--){ const q=pts[id(0,j)], k=j/(NY-1); x.lineTo(q.x-k*1.5*lw,q.y+dy0+(dy1-dy0)*k); } x.closePath(); };
+      const soft=(key,k,col,dy0,dy1)=>{ const S=cv[key]||(cv[key]=document.createElement("canvas")), w=Math.max(1,Math.ceil(SW*k)), h=Math.max(1,Math.ceil(SH*k)); if(S.width!==w||S.height!==h){ S.width=w; S.height=h; }
+        const x=S.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(k,0,0,k,0,0); x.fillStyle=col; shape(x,dy0,dy1); x.fill();
+        c.save(); c.imageSmoothingEnabled=true; c.drawImage(S,0,0,w/k,h/k); c.restore(); };
+      soft("_sh1",1/14,"rgba(25,12,0,.26)",3*lw,13*lw);   /* 大範圍的柔影：越往下越散 */
+      soft("_sh2",1/4,"rgba(20,10,0,.24)",1*lw,5*lw); }   /* 靠近布邊的接觸影 */
     /* 下面兩角綁在牆上的繩子 */
     c.strokeStyle="rgba(240,230,210,.85)"; c.lineWidth=lw; c.beginPath(); ties.forEach(([i,x,y],k)=>{ const q=pts[i]; c.moveTo(q.x,q.y); c.lineTo(x+(k?5:-5)*lw,y+5*lw); }); c.stroke();
     /* 布＋照片 */
@@ -59,7 +62,7 @@ function cfBnRun(cv,img,p){ const st=cv.parentElement; if(!st) return;
     { const R1=2.9*lw, R2=1.35*lw; const eye=(q,hook)=>{ const x=q.x, y=q.y+R1*1.2;
         if(hook){ c.save(); c.lineCap="round"; c.strokeStyle="rgba(0,0,0,.35)"; c.lineWidth=1.3*lw; c.beginPath(); c.moveTo(x+.6*lw,y-R2*.2+.8*lw); c.quadraticCurveTo(x+2.4*lw,y-3.6*lw,x+.6*lw,Y0-4.2*lw+.8*lw); c.stroke();
           const gh=c.createLinearGradient(x-2*lw,0,x+2*lw,0); gh.addColorStop(0,"#6f6a63"); gh.addColorStop(.45,"#e9e5dc"); gh.addColorStop(1,"#7b756c"); c.strokeStyle=gh; c.lineWidth=1.05*lw; c.beginPath(); c.moveTo(x,y-R2*.2); c.quadraticCurveTo(x+1.8*lw,y-3.8*lw,x,Y0-4.2*lw); c.stroke(); c.restore(); }
-        c.save(); c.shadowColor="rgba(0,0,0,.35)"; c.shadowBlur=1.6*lw*dpr; c.shadowOffsetY=.7*lw*dpr;
+        c.save(); c.fillStyle="rgba(0,0,0,.22)"; c.beginPath(); c.arc(x+.25*lw,y+.7*lw,R1+.35*lw,0,Math.PI*2); c.fill();   /* 扣環的小影子（不用 shadowBlur） */
         const g=c.createLinearGradient(x-R1,y-R1,x+R1,y+R1); g.addColorStop(0,"#f4efe4"); g.addColorStop(.35,"#b9b1a2"); g.addColorStop(.6,"#8c8577"); g.addColorStop(1,"#d9d3c6");
         c.fillStyle=g; c.beginPath(); c.arc(x,y,R1,0,Math.PI*2); c.arc(x,y,R2,0,Math.PI*2,true); c.fill(); c.restore();
         const gi=c.createRadialGradient(x+R2*.3,y+R2*.3,0,x,y,R2); gi.addColorStop(0,"rgba(40,25,10,.55)"); gi.addColorStop(1,"rgba(10,5,0,.85)"); c.fillStyle=gi; c.beginPath(); c.arc(x,y,R2,0,Math.PI*2); c.fill();   /* 洞裡看到的暗處 */
