@@ -79,3 +79,5 @@
 .cf2-bns-p .cf2-bns-b label.p{position:relative;min-height:44px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;-webkit-box-flex:1;-ms-flex:1;flex:1;font-size:14px}
 .cf2-bns-p .cf2-bns-b label.p input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:0}
 .cf2-bns-p .cf2-bns-b button{min-height:44px}
+/* 12/18 裁切畫面要蓋在所有跳出來的面板上面（之前在咖啡廳選卡背，裁切被面板蓋住） */
+.crp{z-index:2147483200}
