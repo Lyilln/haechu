@@ -11,6 +11,8 @@ function pcupData(){ const G=[], CAT=(aid,pid,def)=>{ try{ if(motOf(aid,pid)) re
       (a.ex||[]).forEach(it=>{ if(it.rule!=="mc"||(it.k&&it.k!=="pc"&&it.k!=="polaroid")) return; (it.pool||[]).forEach(p=>add(a,p,"mc",`${a.title||"專輯"}・${it.name||"公放卡"}`)); }); });
     try{ const ma=mcAlb(g.id); ma&&ma.ex.forEach(it=>(it.pool||[]).forEach(p=>add(ma,p,"mc",it.name||"公放卡"))); }catch(e){}
     try{ const ca=clAlb(g.id); ca&&ca.ex.forEach(it=>it.pool.forEach(p=>add(ca,p,"cl",`COLLECTION Vol.${it.vol}・${CL_TY[p.ty]||""}${p.rar&&p.rar!=="n"?"・"+CL_RAR[p.rar]:""}`))); }catch(e){}
+    try{ const ha=chAlb(g.id); ha&&ha.ex.forEach(it=>it.pool.forEach(p=>add(ha,p,"cl",`${it.name.replace("ARCHIVE・","")}・${CL_TY[p.ty]||""}${p.rar&&p.rar!=="n"?"・"+CL_RAR[p.rar]:""}`))); }catch(e){}
+    try{ const sa=ssAlb(g.id); sa&&sa.ex.forEach(it=>it.pool.forEach(p=>add(sa,p,"xm",ssName(it.ss)))); }catch(e){}
     try{ const xa=xmAlb(g.id); xa&&xa.ex[0].pool.forEach(p=>add(xa,p,"xm",p.xmas?"2026 冬季限定・聖誕":"2026 冬季限定")); }catch(e){}
     const R=Object.values(rows).filter(r=>r.mid||r.L.length), n=R.reduce((s,r)=>s+r.L.length,0); G.push({g,R,n}); });
   return G; }

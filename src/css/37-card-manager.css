@@ -55,3 +55,7 @@
 .km-act button{min-height:46px;padding:0 16px;border-radius:13px;border:1px solid var(--line);background:transparent;color:inherit;font-size:14px;font-weight:600}
 .km-act button.p{-webkit-box-flex:1;-ms-flex:1;flex:1;border:0;background:var(--violet,#8b6cff);color:#fff}
 .km-act button:disabled{opacity:.4}
+/* 分頁變 6 個：改成可以左右滑 */
+.art-alb .km-tabs{display:-webkit-box;display:-ms-flexbox;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.art-alb .km-tabs::-webkit-scrollbar{display:none}
+.art-alb .km-tabs button{-ms-flex-negative:0;flex-shrink:0;padding:0 14px}

@@ -25,7 +25,9 @@ function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id).filter(g=>!(typeof isSe
   /* 12/17 修：公放卡（每個打歌節目一款）放在「公放卡」虛擬專輯 mc_<團> 裡，不在 getAlbums() → 以前一張都進不了卡池，大家只抽得到專輯卡 */
   [...f].forEach(gid=>{ try{ const ma=mcAlb(gid); if(!ma) return; ma.ex.forEach(it=>{ (it.pool||[]).forEach(p=>{ if(pcImg(ma,p,"f")) P.mc.push(`it|${ma.id}|${it.id}|${p.id}`); }); }); }catch(e){} });
   /* 12/18 PHOTOCARD COLLECTION：只抽這一期（月底關） */
-  P.cl=[]; try{ const n=clVolNow(); [...f].forEach(gid=>{ const ca=clAlb(gid), it=ca&&ca.ex.find(e=>e.vol===n); if(it) it.pool.forEach(p=>{ if(pcImg(ca,p,"f")) P.cl.push(`it|${ca.id}|${it.id}|${p.id}`); }); }); }catch(e){}
+  P.cl=[]; try{ const n=clVolNow(); [...f].forEach(gid=>{ const ca=clAlb(gid), it=ca&&ca.ex.find(e=>e.vol===n); if(it) it.pool.forEach(p=>{ if(pcImg(ca,p,"f")) P.cl.push(`it|${ca.id}|${it.id}|${p.id}`); });
+    const ha=chAlb(gid); if(ha) ha.ex.filter(e=>e.open).forEach(e=>e.pool.forEach(p=>{ if(pcImg(ha,p,"f")) P.cl.push(`it|${ha.id}|${e.id}|${p.id}`); }));   /* 回歸中的 CHAPTER 跟 COLLECTION 一起抽 */
+    const k=ssNow(), sa=ssAlb(gid), si=sa&&sa.ex.find(e=>e.ss===k); if(si&&k!=="2026wi") si.pool.forEach(p=>{ if(pcImg(sa,p,"f")) P.xm.push(`it|${sa.id}|${si.id}|${p.id}`); }); }); }catch(e){}   /* 這一季的 SEASON 卡 */
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
 function rwPcDraw(){ const P=rwPcPool();
   /* 12/15 她定的機率（抽到的機率）：會動的卡 27%、聖誕限定 35%、剩下 38% 給專輯小卡和公放卡（照 45:40 分）；特典、簽售卡不放進抽卡券
@@ -98,8 +100,8 @@ setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);
 /* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
    發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
    紀錄：共用的 daisuki_rwpc_log（最新在前，最多 2 萬筆）；只有管理員看得到 */
-const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={cl:30,al:25,mc:15,xm:15,mo:15}, RW_NM={cl:"COLLECTION",al:"專輯小卡",mc:"公放卡",xm:"冬季限定",mo:"會動的卡"};
-function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^cl_/.test(aid)) return "cl"; if(/^mc_/.test(aid)) return "mc";
+const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={cl:30,al:25,mc:15,xm:15,mo:15}, RW_NM={cl:"COLLECTION",al:"專輯小卡",mc:"公放卡",xm:"季節限定",mo:"會動的卡"};
+function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^c[lh]_/.test(aid)) return "cl"; if(/^ss_/.test(aid)) return "xm"; if(/^mc_/.test(aid)) return "mc";
   try{ const a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid); if(it&&it.rule==="mc") return "mc"; }catch(e){} return "al"; }
 function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!c||!em) return; const r={e:em,n:ME.name||"",c,k:rwPcCat(c),s:src||"",ts:Date.now()};
   mkEdit(RWLOG,v=>{ const L=Array.isArray(v)?v.slice():[]; L.unshift(r); return {v:L.slice(0,20000)}; }); }catch(e){} }

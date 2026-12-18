@@ -18,7 +18,7 @@ function clEdit(gid,fn){ return mkEdit(COLL,v=>{ const o={...(v||{})}, L=(Array.
 const clLeft=(gid,mid,vol)=>{ const L=clList(gid).filter(x=>x.mid===mid&&x.vol===vol); return {n:CL_MAX.n-L.filter(x=>x.rar!=="hd").length,hd:CL_MAX.hd-L.filter(x=>x.rar==="hd").length}; };
 
 /* ---------- 小卡管理頁（藝人：專輯・小卡） ---------- */
-const CM_TABS=[["cl","COLLECTION"],["xm","冬季限定"],["mc","公放卡"],["al","專輯"]];
+const CM_TABS=[["cl","COLLECTION"],["ch","CHAPTER"],["ss","SEASON"],["lk","LUCKY"],["mc","公放卡"],["al","專輯"]];
 function cmTile(aid,iid,p,sub){ const f=PCI[`ph|${aid}|${p.id}|f`]||(p.base?PCI[`ph|${aid}|${p.base}|f`]:""), own=!!PCI[`ph|${aid}|${p.id}|f`], tg=[];
   if(motOf(aid,p.id)) tg.push("動態"); if(sigOf(aid,p.id)) tg.push("簽名"); if(p.xmas) tg.push("聖誕"); if(p.rar==="sp") tg.push("SPECIAL"); if(p.rar==="hd") tg.push("HIDDEN");
   return `<button class="km-t${own?"":" empty"}" data-a="cmEd" data-k="${aid}|${iid}|${p.id}" aria-label="${esc((MEMBERS[p.mid]||{}).name||"")} ${esc(sub||"")}">${f?`<img src="${f}" alt="" loading="lazy">`:`<span class="km-ph">＋<small>放照片</small></span>`}
@@ -31,10 +31,21 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
     body=`<div class="km-q"><div><b>Vol.${n}・${clVolMonth(n)} 月號</b><small>到 ${d.getMonth()+1}/${d.getDate()}，月底這期就關了</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這期還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
       <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="clAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>
       ${a.ex.some(e=>e.vol<n&&e.pool.length)?`<div class="km-h">ARCHIVE<small>關掉的期數，抽不到了，粉絲手上的卡照常保留</small></div>${a.ex.filter(e=>e.vol<n&&e.pool.length).map(e=>`<div class="km-vh">Vol.${e.vol}・${clVolMonth(e.vol)} 月號</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""}`; }
-  else if(tab==="xm"){ const xa=xmAlb(gid), xp=xa?xa.ex[0].pool:[];
-    body=xmCardOn()?`<div class="km-q"><div><b>2026 WINTER SEASON</b><small>到 2/28；標「聖誕」的只到 12/26</small></div></div>
-      <div class="km-g">${xp.filter(okM).map(p=>cmTile(xa.id,"xm26",p,"")).join("")}<button class="km-t km-add" data-a="xmcAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button></div>`
-      :`<p class="km-none">冬季限定已經結束了</p>`; }
+  else if(tab==="ch"){ const cur=chNow(gid), a=chAlb(gid), it=cur&&a.ex.find(e=>e.ch===cur.id), lf=cur?chLeft(gid,who,cur.id):null, past=a.ex.filter(e=>!e.open&&e.pool.length);
+    body=(cur?`<div class="km-q"><div><b>CHAPTER ${it.no}・《${esc(cur.title||"")}》</b><small>回歸期間（宣傳週＋4 個打歌週）抽得到，打完就關</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這章還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
+      <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="chAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>`
+      :`<div class="km-q"><div><b>現在沒有回歸</b><small>發新歌（回歸）時會自動開一個新的 CHAPTER，那時候就可以放這次回歸的卡</small></div></div>`)
+      +(past.length?`<div class="km-h">ARCHIVE<small>打完的回歸，抽不到了，粉絲手上的卡照常保留</small></div>${past.map(e=>`<div class="km-vh">${esc(e.name.replace("ARCHIVE・",""))}</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""); }
+  else if(tab==="ss"){ const k=ssNow(), left=ssLeft(gid,who), add=left>0?`<button class="km-t km-add" data-a="${k==="2026wi"?"xmcAdd":"ssAdd"}" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:"", d=new Date(ssEnd(k)-1), sa=ssAlb(gid);
+    const head=`<div class="km-q"><div><b>${ssName(k)}</b><small>到 ${d.getMonth()+1}/${d.getDate()}${k==="2026wi"?"；標「聖誕」的只到 12/26":""}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這季還能放</small><b>${Math.max(0,left)}<i>張</i></b></div></div>`;
+    let cur="";
+    if(k==="2026wi"){ const xa=xmAlb(gid); cur=`<div class="km-g">${xa.ex[0].pool.filter(okM).map(p=>cmTile(xa.id,"xm26",p,"")).join("")}${add}</div>`; }
+    else { const it=sa.ex.find(e=>e.ss===k); cur=`<div class="km-g">${(it?it.pool:[]).filter(okM).map(p=>cmTile(sa.id,it.id,p,"")).join("")}${add}</div>`; }
+    const past=sa.ex.filter(e=>e.ss!==k&&e.pool.length), xa2=k!=="2026wi"?xmAlb(gid):null;
+    body=head+cur+(past.length||xa2&&xa2.ex[0].pool.some(p=>PCI[`ph|${xa2.id}|${p.id}|f`])?`<div class="km-h">ARCHIVE<small>過去的季節，抽不到了，粉絲手上的卡照常保留</small></div>${xa2?`<div class="km-vh">2026 WINTER SEASON</div><div class="km-g">${xa2.ex[0].pool.filter(okM).map(p=>cmTile(xa2.id,"xm26",p,"")).join("")}</div>`:""}${past.map(e=>`<div class="km-vh">${ssName(e.ss)}</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(sa.id,e.id,p,"")).join("")}</div>`).join("")}`:""); }
+  else if(tab==="lk"){ const la=lkAlb(gid), mm=ms.filter(m=>!fm||m===fm);
+    body=`<div class="km-q"><div><b>BIRTHDAY LUCKY CARD</b><small>每位成員每年一款。生日當天到生日咖啡廳打卡的粉絲會拿到一張，不進抽卡</small></div></div>
+      <div class="km-g">${mm.map(m=>{ const y=lkYear(m), it=la.ex.find(e=>e.yr===y), p=it&&it.pool.find(q=>q.mid===m); return p?cmTile(la.id,it.id,p,String(y)):""; }).join("")}</div>`; }
   else if(tab==="mc"){ const mc=mcAlb(gid), sh=SHOWS.some(x=>x.id===ui.mcSh)?ui.mcSh:SHOWS[0].id, e=mc&&mc.ex.find(q=>q.show===sh);
     body=`<div class="km-q"><div><b>公放卡 <span class="mc-must ${mcDone(gid)?"ok":""}">${mcDone(gid)?"✓ 已放好":"必放"}</span></b><small>每個打歌節目各一款，每位成員一張</small></div></div>
       <div class="chips wrap mc-shs">${SHOWS.map(x=>`<button class="chip ${x.id===sh?"on":""}" data-a="cmSh" data-v="${x.id}">${esc(x.name)}${mcDone(gid,x.id)?" ✓":""}</button>`).join("")}</div>
@@ -56,21 +67,21 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
 function cmEdOpen(k){ const [aid,iid,pid]=String(k).split("|"), a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid), p=it&&(it.pool||[]).find(q=>q.id===pid);
   let d=document.getElementById("cmEd"); if(!p){ if(d) d.remove(); ui.cmEd=null; return; } ui.cmEd=k;
   const fresh=!d; if(!d){ d=document.createElement("div"); d.id="cmEd"; d.className="km-ed"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","小卡設定"); document.body.appendChild(d); }
-  const gid=a.gid, cl=aid.startsWith("cl_"), xm=aid.startsWith("xm_"), up=!!PCI[`ph|${aid}|${pid}|f`], mo=motOf(aid,pid), sg=sigOf(aid,pid), cid=`it|${aid}|${iid}|${pid}`;
-  const series=cl?`COLLECTION Vol.${it.vol}・${clVolMonth(it.vol)} 月號`:xm?"2026 WINTER SEASON":it.name||"";
-  const lf=cl?clLeft(gid,p.mid,it.vol):null, canR=r=>!cl||p.rar===r||(r==="hd"?lf.hd>0:(p.rar==="hd"?lf.n>0:true));
+  const gid=a.gid, ch=aid.startsWith("ch_"), cl=aid.startsWith("cl_")||ch, xm=aid.startsWith("xm_"), ss=aid.startsWith("ss_"), lk=aid.startsWith("lk_"), up=!!PCI[`ph|${aid}|${pid}|f`], mo=motOf(aid,pid), sg=sigOf(aid,pid), cid=`it|${aid}|${iid}|${pid}`;
+  const series=ch?it.name.replace("ARCHIVE・",""):cl?`COLLECTION Vol.${it.vol}・${clVolMonth(it.vol)} 月號`:xm?"2026 WINTER SEASON":ss?ssName(it.ss):lk?`${it.yr} BIRTHDAY LUCKY CARD`:it.name||"";
+  const lf=ch?chLeft(gid,p.mid,it.ch):cl?clLeft(gid,p.mid,it.vol):null, canR=r=>!cl||p.rar===r||(r==="hd"?lf.hd>0:(p.rar==="hd"?lf.n>0:true));
   d.innerHTML=`<i class="km-dim" data-x="1"></i><div class="km-sh${fresh?" in":""}"><i class="km-gr" aria-hidden="true"></i>
     <div class="km-top"><div class="km-cards">${upCell(`ph|${aid}|${pid}|f`,"正面","5.5/8.5")}${upCell(`ph|${aid}|${pid}|b`,"背面","5.5/8.5")}</div>
       <div class="km-info"><b>${esc(p.mid&&MEMBERS[p.mid]?artName(p.mid,"feed"):(groupOf(gid)||{}).name||"")}</b><small>${esc(series)}</small><p>點卡面換照片${xm||cl?"":"・背面可以不放"}</p></div></div>
-    ${cl?`<div class="km-lb">照片類型</div><div class="km-seg n4">${Object.keys(CL_TY).map(t=>`<button class="${p.ty===t?"on":""}" data-a="clTy" data-g="${gid}" data-k="${pid}" data-v="${t}">${CL_TY[t]}</button>`).join("")}</div>
-      <div class="km-lb">稀有度</div><div class="km-seg n3">${Object.keys(CL_RAR).map(r=>`<button class="${(p.rar||"n")===r?"on":""}" data-a="clRar" data-g="${gid}" data-k="${pid}" data-v="${r}" ${canR(r)?"":"disabled"}>${CL_RAR[r]}</button>`).join("")}</div>`:""}
+    ${cl?`<div class="km-lb">照片類型</div><div class="km-seg n4">${Object.keys(CL_TY).map(t=>`<button class="${p.ty===t?"on":""}" data-a="${ch?"chTy":"clTy"}" data-g="${gid}" data-k="${pid}" data-v="${t}">${CL_TY[t]}</button>`).join("")}</div>
+      <div class="km-lb">稀有度</div><div class="km-seg n3">${Object.keys(CL_RAR).map(r=>`<button class="${(p.rar||"n")===r?"on":""}" data-a="${ch?"chRar":"clRar"}" data-g="${gid}" data-k="${pid}" data-v="${r}" ${canR(r)?"":"disabled"}>${CL_RAR[r]}</button>`).join("")}</div>`:""}
     <div class="km-tgl"><span>SIGNATURE<small>卡面有簽名</small></span><button class="km-sw${sg?" on":""}" data-a="pcSig" data-k="${aid}|${pid}" role="switch" aria-checked="${sg}" aria-label="SIGNATURE"></button></div>
     ${xm?`<div class="km-tgl"><span>聖誕<small>只到 12/26</small></span><button class="km-sw${p.xmas?" on":""}" data-a="xmcXmas" data-g="${gid}" data-v="${pid}" role="switch" aria-checked="${!!p.xmas}" aria-label="聖誕"></button></div>`:""}
     <div class="km-tgl"><span>動態<small>${mo?"按住卡會播":"影片或 GIF"}</small></span>${mo?`<span class="km-mo"><button data-a="pcMot" data-k="${aid}|${pid}">換一段</button><button data-a="pcMotDel" data-k="${aid}|${pid}">拿掉</button></span>`:`<button class="km-sw" data-a="pcMot" data-k="${aid}|${pid}" role="switch" aria-checked="false" aria-label="動態"></button>`}</div>
-    <div class="km-act"><button class="p" data-a="cmPv" data-v="${cid}" ${up?"":"disabled"}>看效果</button>${(cl||xm)&&!up?`<button data-a="${cl?"clDel":"xmcDel"}" data-g="${gid}" data-v="${pid}" data-k="${pid}">拿掉這張</button>`:""}<button data-x="1">好了</button></div></div>`;
+    <div class="km-act"><button class="p" data-a="cmPv" data-v="${cid}" ${up?"":"disabled"}>看效果</button>${(cl||xm||ss)&&!up?`<button data-a="${ch?"chDel":cl?"clDel":ss?"ssDel":"xmcDel"}" data-g="${gid}" data-v="${pid}" data-k="${pid}">拿掉這張</button>`:""}<button data-x="1">好了</button></div></div>`;
   d.onclick=e=>{ if(e.target.closest("[data-x]")){ d.remove(); ui.cmEd=null; } }; }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="cm"],[data-a^="cl"]'); if(!t) return; const a=t.dataset.a;
-  if(!["cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="cm"],[data-a^="cl"],[data-a^="ch"],[data-a^="ss"]'); if(!t) return; const a=t.dataset.a;
+  if(!["cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel","chAdd","chTy","chRar","chDel","ssAdd","ssDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
   if(a==="cmTab"){ ui.cmTab=t.dataset.v; ui.cmEd=null; artAlbumsSheet(); return; }
   if(a==="cmM"){ ui.cmM=t.dataset.v; artAlbumsSheet(); return; }
   if(a==="cmSh"){ ui.mcSh=t.dataset.v; artAlbumsSheet(); return; }
@@ -83,5 +94,49 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="clTy"||a==="clRar"){ const id=t.dataset.k, v=t.dataset.v; clEdit(gid,L=>{ const x=L.find(q=>q.id===id); if(!x) return false;
       if(a==="clRar"&&v!==x.rar){ const l2=L.filter(q=>q.mid===x.mid&&q.vol===x.vol&&q.id!==id); if(v==="hd"&&l2.filter(q=>q.rar==="hd").length>=CL_MAX.hd) return false; if(v!=="hd"&&x.rar==="hd"&&l2.filter(q=>q.rar!=="hd").length>=CL_MAX.n) return false; }
       x[a==="clTy"?"ty":"rar"]=v; }).then(()=>artAlbumsSheet()); return; }
+  if(a==="chAdd"){ const mid=t.dataset.v, cur=chNow(gid); if(!cur) return; const lf=chLeft(gid,mid,cur.id); if(lf.n+lf.hd<=0){ toast("這章已經放滿了"); return; } const id=(mid||"g")+"_ch"+Date.now().toString(36);
+    chEdit(gid,L=>{ const l2=L.filter(x=>x.mid===mid&&x.ch===cur.id), nn=l2.filter(x=>x.rar!=="hd").length, nh=l2.filter(x=>x.rar==="hd").length; if(nn>=CL_MAX.n&&nh>=CL_MAX.hd) return false; L.push({id,mid,ch:cur.id,ty:"selfie",rar:nn>=CL_MAX.n?"hd":"n",ts:Date.now()}); })
+      .then(()=>{ ui.cmEd=`ch_${gid}|c${cur.id}|${id}`; artAlbumsSheet(); }); return; }
+  if(a==="chTy"||a==="chRar"){ const id=t.dataset.k, v=t.dataset.v; chEdit(gid,L=>{ const x=L.find(q=>q.id===id); if(!x) return false;
+      if(a==="chRar"&&v!==x.rar){ const l2=L.filter(q=>q.mid===x.mid&&q.ch===x.ch&&q.id!==id); if(v==="hd"&&l2.filter(q=>q.rar==="hd").length>=CL_MAX.hd) return false; if(v!=="hd"&&x.rar==="hd"&&l2.filter(q=>q.rar!=="hd").length>=CL_MAX.n) return false; }
+      x[a==="chTy"?"ty":"rar"]=v; }).then(()=>artAlbumsSheet()); return; }
+  if(a==="chDel"){ const id=t.dataset.k; if(PCI[`ph|ch_${gid}|${id}|f`]){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); return; } chEdit(gid,L=>{ const i=L.findIndex(q=>q.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>{ ui.cmEd=null; artAlbumsSheet(); }); return; }
+  if(a==="ssAdd"){ const mid=t.dataset.v, k=ssNow(); if(ssLeft(gid,mid)<=0){ toast(`這季每人最多 ${SS_MAX} 張`); return; } const id=(mid||"g")+"_ss"+Date.now().toString(36);
+    ssEdit(gid,L=>{ if(L.filter(x=>x.mid===mid&&x.ss===k).length>=SS_MAX) return false; L.push({id,mid,ss:k,ts:Date.now()}); }).then(()=>{ ui.cmEd=`ss_${gid}|s${k}|${id}`; artAlbumsSheet(); }); return; }
+  if(a==="ssDel"){ const id=t.dataset.k; if(PCI[`ph|ss_${gid}|${id}|f`]){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); return; } ssEdit(gid,L=>{ const i=L.findIndex(q=>q.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>{ ui.cmEd=null; artAlbumsSheet(); }); return; }
   if(a==="clDel"){ const id=t.dataset.k; if(PCI[`ph|cl_${gid}|${id}|f`]){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); return; } clEdit(gid,L=>{ const i=L.findIndex(q=>q.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>{ ui.cmEd=null; artAlbumsSheet(); }); }
 },true);
+
+/* ===== 12/18 第三批：CHAPTER（回歸限定）、SEASON（季節限定，一季三個月自動換）、LUCKY CARD（生日當天到店送） ===== */
+/* CHAPTER：團體每一首歌（回歸）一章；那首歌在宣傳週＋打歌週期間開著，打完就關（進 ARCHIVE）；跟 COLLECTION 一起抽、不另外佔機率
+   共用 daisuki_chap = {gid:[{id,mid,ch:<歌的 id>,ty,rar,ts}]}；卡的編號 it|ch_<gid>|c<歌的 id>|<id> */
+const CHAP="daisuki_chap";
+const chSongs=gid=>{ try{ return getMShow().songs.filter(s=>s&&s.gid===gid&&!s.demo&&songRel(s)).sort((a,b)=>songRel(a)-songRel(b)); }catch(e){ return []; } };
+const chOpen=s=>{ try{ const ph=songPhase(s); return ph==="promo"||ph==="act"; }catch(e){ return false; } };
+const chNow=gid=>chSongs(gid).filter(chOpen).pop()||null;
+const chList=gid=>{ const L=(S.get(CHAP,{})||{})[gid]; return Array.isArray(L)?L:[]; };
+function chAlb(gid){ const g=groupOf(gid); if(!g) return null; const S0=chSongs(gid), L=chList(gid), cur=chNow(gid);
+  const ids=[...new Set([...(cur?[cur.id]:[]),...L.map(x=>x.ch)])], no=id=>{ const i=S0.findIndex(s=>s.id===id); return i<0?0:i+1; };
+  return {id:"ch_"+gid,gid,title:"CHAPTER",ord:"回歸限定",sys:1,ts:0,vers:[],ex:ids.sort((a,b)=>no(b)-no(a)).map(id=>{ const s=S0.find(q=>q.id===id), open=!!(s&&chOpen(s));
+    return {id:"c"+id,rule:"ch",ch:id,open,no:no(id),name:`${open?"":"ARCHIVE・"}CHAPTER ${no(id)||""}${s?`・《${s.title||""}》`:""}`,w:5.5,h:8.5,pool:L.filter(x=>x.ch===id).map(x=>({id:x.id,mid:x.mid,ty:x.ty,rar:x.rar,sp:x.rar==="sp"||x.rar==="hd"?1:0,hd:x.rar==="hd"?1:0}))}; })}; }
+function chEdit(gid,fn){ return mkEdit(CHAP,v=>{ const o={...(v||{})}, L=(Array.isArray(o[gid])?o[gid]:[]).map(x=>({...x})); if(fn(L)===false) return false; o[gid]=L; return {v:o,out:1}; }); }
+const chLeft=(gid,mid,ch)=>{ const L=chList(gid).filter(x=>x.mid===mid&&x.ch===ch); return {n:CL_MAX.n-L.filter(x=>x.rar!=="hd").length,hd:CL_MAX.hd-L.filter(x=>x.rar==="hd").length}; };
+
+/* SEASON：12～2 月 WINTER、3～5 SPRING、6～8 SUMMER、9～11 AUTUMN；2026 冬天就是原本的冬季限定（xm_，編號不動）
+   之後的季節放在 ss_<gid>，共用 daisuki_season = {gid:[{id,mid,ss,ts}]}；每位成員每季最多 2 張 */
+const SEASN="daisuki_season", SS_MAX=2, SS_NM={wi:"WINTER",sp:"SPRING",su:"SUMMER",au:"AUTUMN"};
+const ssOf=t=>{ const d=new Date(t), m=d.getMonth(), y=d.getFullYear(); return m===11?`${y}wi`:m<2?`${y-1}wi`:m<5?`${y}sp`:m<8?`${y}su`:`${y}au`; };
+const ssNow=()=>ssOf(Date.now());
+const ssName=k=>`${k.slice(0,4)} ${SS_NM[k.slice(4)]||""} SEASON`;
+const ssEnd=k=>{ const y=+k.slice(0,4), s=k.slice(4); return +new Date(s==="wi"?y+1:y,s==="wi"?2:s==="sp"?5:s==="su"?8:11,1); };
+const ssList=gid=>{ const L=(S.get(SEASN,{})||{})[gid]; return Array.isArray(L)?L:[]; };
+function ssAlb(gid){ const g=groupOf(gid); if(!g) return null; const L=ssList(gid), now=ssNow(), ks=[...new Set([...(now!=="2026wi"?[now]:[]),...L.map(x=>x.ss)])].sort().reverse();
+  return {id:"ss_"+gid,gid,title:"SEASON",ord:"季節限定",sys:1,ts:0,vers:[],ex:ks.map(k=>({id:"s"+k,rule:"ss",ss:k,name:`${k!==now?"ARCHIVE・":""}${ssName(k)}`,w:5.5,h:8.5,pool:L.filter(x=>x.ss===k).map(x=>({id:x.id,mid:x.mid,xmas:x.xmas}))}))}; }
+function ssEdit(gid,fn){ return mkEdit(SEASN,v=>{ const o={...(v||{})}, L=(Array.isArray(o[gid])?o[gid]:[]).map(x=>({...x})); if(fn(L)===false) return false; o[gid]=L; return {v:o,out:1}; }); }
+const ssLeft=(gid,mid)=>{ const k=ssNow(); if(k==="2026wi"){ const xa=xmAlb(gid); return SS_MAX-(xa?xa.ex[0].pool.filter(p=>p.mid===mid).length:0); } return SS_MAX-ssList(gid).filter(x=>x.mid===mid&&x.ss===k).length; };
+
+/* LUCKY CARD：每位成員每年一款，藝人自己放；生日當天到生日咖啡廳打卡的粉絲送一張（不進抽卡）；卡的編號 it|lk_<gid>|y<年>|<成員>_lk<年> */
+const lkYear=mid=>{ try{ const w=cfWindow(mid); return w&&w.y!=="demo"?w.y:new Date().getFullYear(); }catch(e){ return new Date().getFullYear(); } };
+function lkAlb(gid){ const g=groupOf(gid); if(!g) return null; const ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))], y0=new Date().getFullYear(), ys=[y0+1,y0,y0-1,y0-2].filter(y=>y>=2026);
+  return {id:"lk_"+gid,gid,title:"LUCKY CARD",ord:"生日限定",sys:1,ts:0,vers:[],ex:ys.map(y=>({id:"y"+y,rule:"lk",yr:y,name:`${y} BIRTHDAY LUCKY CARD`,w:5.5,h:8.5,pool:ms.map(m=>({id:`${m}_lk${y}`,mid:m}))}))}; }
+function lkGive(mid,y){ try{ const g=(MEMBERS[mid]||{}).group, cid=`it|lk_${g}|y${y}|${mid}_lk${y}`; if(!g||!PCI[`ph|lk_${g}|${mid}_lk${y}|f`]) return; if((getCards()||{})[cid]) return; giveItem([cid]); toast(`${artName(mid,"feed")} 的生日送你一張 LUCKY CARD，收在卡冊`); }catch(e){} }

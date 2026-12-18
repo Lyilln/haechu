@@ -99,6 +99,7 @@ function viewCafe(mid,emb){ const L=CF2()?cfMids().map(m=>({m,w:cfWindow(m)})).f
   const c=cfGet(mid,w.y), em=cfMe(), fan=cfFan(), mine=!fan&&(session()||{}).member===mid;
   if(fan&&w.open&&em&&!c.visits[em]){ c.visits[em]=Date.now(); cfPut(c); }
   if(fan&&w.open) cfFreebie(c);
+  if(fan&&w.open&&w.diff===0&&!c.demo&&typeof lkGive==="function") lkGive(mid,w.y);   /* 12/18 生日當天到店：送壽星的 LUCKY CARD（每人每年一張） */
   if(!(ui.cfIn===mid)||(w.prep&&!fan)) return `<main class="page cf"><div class="${full}">${cfxExt(c,w,1,0,1,0)}</div></main>`;
   return `<main class="page cf cf-inside"><div class="${full}">${cfxIn(c,w,mine,fan)}</div></main>`; }
 const cfxUpRows=up=>up.map(({m,w})=>`<div class="cf-upr">${vsAv(m,36)}<span class="cf-upt"><b>${esc(MEMBERS[m].name)}</b><small>${w.day.getMonth()+1} 月 ${w.day.getDate()} 日生日</small></span><em>${Math.max(0,w.diff-CF_DAYS)} 天後</em></div>`).join("");
