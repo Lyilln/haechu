@@ -165,3 +165,5 @@ html[data-theme="dark"] .t-bgl.ph~main .t-art-n b:not(.a-nick){text-shadow:0 1px
 .fm .xm-santa img{width:30px;height:30px}
 /* 12/18 她：照片當聊天室底時藝人名字看不清楚（淺色模式是深灰字貼在暗照片上）；膠囊太醜 → 跟 Bubble 一樣：白字＋柔和的深色陰影，不加底 */
 .t-bgl.ph~main .t-art-n b:not(.a-nick),.t-bgl.ph~.t-msgs .t-art-n b:not(.a-nick),html[data-theme="dark"] .t-bgl.ph~main .t-art-n b:not(.a-nick){color:#fff!important;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 6px rgba(0,0,0,.35),0 0 1px rgba(0,0,0,.6)}
+.ae-sig{grid-column:1/-1;justify-self:start;font-size:12px}
+.ae-sig.on{background:var(--violet,#8b6cff);color:#fff;border-color:transparent}

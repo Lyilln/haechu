@@ -6,7 +6,7 @@
 function pcupData(){ const G=[], CAT=(aid,pid,def)=>{ try{ if(motOf(aid,pid)) return "mo"; }catch(e){} return def; };
   GROUPS.filter(g=>!g.npc).forEach(g=>{ const ms=(grpMembers(g.id)||[]).filter(m=>MEMBERS[m]), rows={}, row=m=>rows[m||""]||(rows[m||""]={mid:m||"",c:{al:0,mc:0,xm:0,mo:0},L:[]});
     ms.forEach(row);
-    const add=(a,p,def,lab)=>{ const f=PCI[`ph|${a.id}|${p.id}|f`]; if(!f) return; const k=CAT(a.id,p.id,def), r=row(p.mid&&MEMBERS[p.mid]?p.mid:""); r.c[k]++; r.L.push({k,f,b:PCI[`ph|${a.id}|${p.id}|b`]||"",lab,ts:p.ts||0}); };
+    const add=(a,p,def,lab)=>{ const f=PCI[`ph|${a.id}|${p.id}|f`]; if(!f) return; const k=CAT(a.id,p.id,def), r=row(p.mid&&MEMBERS[p.mid]?p.mid:""); r.c[k]++; r.L.push({k,f,b:PCI[`ph|${a.id}|${p.id}|b`]||"",lab:lab+(sigOf(a.id,p.id)?"・SIGNATURE":""),ts:p.ts||0}); };
     getAlbums().filter(a=>a.gid===g.id).forEach(a=>{ (a.vers||[]).forEach(v=>(v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>add(a,p,"al",`${a.title||"專輯"}・${v.name||""}`)); }));
       (a.ex||[]).forEach(it=>{ if(it.rule!=="mc"||(it.k&&it.k!=="pc"&&it.k!=="polaroid")) return; (it.pool||[]).forEach(p=>add(a,p,"mc",`${a.title||"專輯"}・${it.name||"公放卡"}`)); }); });
     try{ const ma=mcAlb(g.id); ma&&ma.ex.forEach(it=>(it.pool||[]).forEach(p=>add(ma,p,"mc",it.name||"公放卡"))); }catch(e){}

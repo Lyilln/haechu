@@ -571,7 +571,7 @@ function abSummary(){ const st=ui.ab, r=st.r, all=r.opens.flatMap(o=>o.got.map((
 function openItemView(cid){ const o=parseIt(cid); if(!o) return; const own=getCards(), real=own[cid]||0, pv=!real&&(!!ui.cbPrev&&isHussey()||ui.itPv===cid), wr=real&&ui.cvSid&&!pv?condWear(cid,ui.cvSid):null, csid=ui.cvSid, n=real||(pv?1:0), mt=cardMeta()[cid]||{}, g=groupOf(o.a.gid);
   setLayer(`<div class="ph-view cv s3view" role="dialog" aria-label="收藏"><button class="ph-x" data-a="${ui.itPv===cid?"artAlb":"tCloseLayer"}" aria-label="關閉">${XI}</button>
     <div class="s3">${item3d(cid,Math.min(250,innerWidth*.6))}</div>
-    <div class="cv-info"><span class="cv-tag ${o.p.sp?"t3":"t1"}">${esc(o.it.name)}${o.it.rule==="xm"&&o.p.xmas?"・聖誕":""}${o.p.sp?` ✦ 貴卡${fxOf(o.p)!=="none"?"・"+FX_N[fxOf(o.p)]:""}`:""}</span><b>${esc(MEMBERS[o.p.mid]?MEMBERS[o.p.mid].name:g.name)}</b>
+    <div class="cv-info"><span class="cv-tag ${o.p.sp?"t3":"t1"}">${esc(o.it.name)}${o.it.rule==="xm"&&o.p.xmas?"・聖誕":""}${sigOf(o.a.id,o.p.id)?"・SIGNATURE":""}${o.p.sp?` ✦ 貴卡${fxOf(o.p)!=="none"?"・"+FX_N[fxOf(o.p)]:""}`:""}</span><b>${esc(MEMBERS[o.p.mid]?MEMBERS[o.p.mid].name:g.name)}</b>
       <small>${esc(g.name)}《${esc(o.a.title)}》${o.v&&vNm(o.a,o.v)?"・"+esc(o.v.name):""}${pv?"":serTxt(cid,ui.cvSid)}</small><small>${o.it.w} × ${o.it.h} 公分${pv?"・預覽":ui.cvSid?"":n?`・擁有 ${n} 張`:"・還沒收集到"}</small>${pv||!csid?"":condTxt(cid,csid)}</div>
     <div class="cv-btns">${!pv&&real&&csid?condBtns(cid,csid):""}</div>
     <small class="cv-tip">手指拖動，往哪轉都可以${motOf(o.a.id,o.p.id)?"・按住不放看看":""}</small></div>`,"cardview");
@@ -619,7 +619,10 @@ function adminAlbumHtml(){ const gid=ui.albG||GROUPS[0].id, L=getAlbums().filter
 /* 12/15 動態卡：藝人可以替任何一張小卡加一段 5 秒內的短影片（選填、不特別標示）；粉絲在卡片大圖按住不放，卡面就動起來 */
 const PCMOT="daisuki_pc_motion";
 const motOf=(aid,pid)=>(S.get(PCMOT,{})||{})[aid+"|"+pid]||null;
-const motBtn=(aid,pid)=>{ const m=motOf(aid,pid); return `<span class="ae-mot">${m?`<button type="button" class="ae-mot-b on" data-a="pcMot" data-k="${aid}|${pid}">動態 ✓ 換一段</button><button type="button" class="ae-mot-x" data-a="pcMotDel" data-k="${aid}|${pid}">拿掉</button>`:`<button type="button" class="ae-mot-b" data-a="pcMot" data-k="${aid}|${pid}">＋ 動態（影片或 GIF・選填）</button>`}</span>`; };
+/* 12/18 她：藝人做卡時把簽名印在卡面上的，自己標成 SIGNATURE（App 看不出圖上有沒有簽名）；共用 {aid|pid:1}，每種卡都能標 */
+const PCSIG="daisuki_pc_sig", sigOf=(aid,pid)=>!!(S.get(PCSIG,{})||{})[aid+"|"+pid];
+const sigBtn=(aid,pid)=>{ const on=sigOf(aid,pid); return `<button type="button" class="chip ae-sig ${on?"on":""}" data-a="pcSig" data-k="${aid}|${pid}" aria-pressed="${on}">${on?"SIGNATURE ✓":"有簽名・標成 SIGNATURE"}</button>`; };
+const motBtn=(aid,pid)=>{ const m=motOf(aid,pid); return sigBtn(aid,pid)+`<span class="ae-mot">${m?`<button type="button" class="ae-mot-b on" data-a="pcMot" data-k="${aid}|${pid}">動態 ✓ 換一段</button><button type="button" class="ae-mot-x" data-a="pcMotDel" data-k="${aid}|${pid}">拿掉</button>`:`<button type="button" class="ae-mot-b" data-a="pcMot" data-k="${aid}|${pid}">＋ 動態（影片或 GIF・選填）</button>`}</span>`; };
 const upCell=(key,lab,ratio,extra="")=>`<label class="ap-cell ${PCI[key]?"has":""}" style="aspect-ratio:${ratio}">${PCI[key]?`<img src="${PCI[key]}" alt="">`:`<span>＋</span>`}<input type="file" accept="image/*" class="ap-in" data-pk="${key}" hidden>${lab?`<small>${esc(lab)}</small>`:""}${PCI[key]?`<button type="button" class="ap-x" data-a="apDel" data-v="${key}" aria-label="刪除">${XI}</button>`:""}${extra}</label>`;
 function aeItemHtml(a,it,ex){ const ms=groupArtists(a.gid);
   return `<div class="ae-it"><div class="ae-ith">${ex?`<b>${esc(EXR[it.rule].n)}</b><small>${esc(EXR[it.rule].d)}</small>`:`<div class="chips sm">${INC.map(x=>`<button class="chip ${it.k===x.k?"on":""}" data-a="aeIK" data-i="${it.id}" data-v="${x.k}">${x.n}</button>`).join("")}</div>`}<button class="ae-del" data-a="aeIDel" data-v="${it.id}" aria-label="刪除這一項">${XI}</button></div>
