@@ -937,7 +937,8 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .fc-gl{-webkit-transform:translateX(-120%) skewX(-18deg);transform:translateX(-120%) skewX(-18deg)}
 @media (prefers-reduced-motion:reduce){.fc-gl{display:none!important}}
 /* 12/17 小卡抽卡紀錄（12/17 改漂亮） */
-.rwpc,.pcup,.pu-ov{--k-mo:var(--violet,#8b6cff);--k-xm:#e0707a;--k-al:#d9b27a;--k-mc:#6fb3c8}
+.rwpc,.pcup,.pu-ov{--k-mo:var(--violet,#8b6cff);--k-xm:#e0707a;--k-al:#d9b27a;--k-mc:#6fb3c8;--k-cl:#5fc39a}
+.k-cl{--c:var(--k-cl)}
 .rwpc .k-mo{--c:var(--k-mo)}.rwpc .k-xm{--c:var(--k-xm)}.rwpc .k-al{--c:var(--k-al)}.rwpc .k-mc{--c:var(--k-mc)}
 .rwpc .rp-hero{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;gap:14px;margin:4px 0 22px;padding:18px;border-radius:18px;background:linear-gradient(135deg,rgba(139,108,255,.22),rgba(224,112,122,.14));border:1px solid rgba(255,255,255,.08)}
 .rwpc .rp-hero>div{-webkit-box-flex:1;-ms-flex:1;flex:1;min-width:0}

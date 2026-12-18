@@ -24,18 +24,23 @@ function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id).filter(g=>!(typeof isSe
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
   /* 12/17 修：公放卡（每個打歌節目一款）放在「公放卡」虛擬專輯 mc_<團> 裡，不在 getAlbums() → 以前一張都進不了卡池，大家只抽得到專輯卡 */
   [...f].forEach(gid=>{ try{ const ma=mcAlb(gid); if(!ma) return; ma.ex.forEach(it=>{ (it.pool||[]).forEach(p=>{ if(pcImg(ma,p,"f")) P.mc.push(`it|${ma.id}|${it.id}|${p.id}`); }); }); }catch(e){} });
+  /* 12/18 PHOTOCARD COLLECTION：只抽這一期（月底關） */
+  P.cl=[]; try{ const n=clVolNow(); [...f].forEach(gid=>{ const ca=clAlb(gid), it=ca&&ca.ex.find(e=>e.vol===n); if(it) it.pool.forEach(p=>{ if(pcImg(ca,p,"f")) P.cl.push(`it|${ca.id}|${it.id}|${p.id}`); }); }); }catch(e){}
   Object.keys(P).forEach(k=>P[k]=[...new Set(P[k])]); return P; }
 function rwPcDraw(){ const P=rwPcPool();
   /* 12/15 她定的機率（抽到的機率）：會動的卡 27%、聖誕限定 35%、剩下 38% 給專輯小卡和公放卡（照 45:40 分）；特典、簽售卡不放進抽卡券
      某一類沒有卡，就把它的機率照比例分給其他類 */
-  let mo=new Set(); try{ mo=new Set([].concat(P.al,P.mc,P.xm).filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); })); }catch(e){}
-  const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c))};
+  let mo=new Set(); try{ mo=new Set([].concat(P.al,P.mc,P.xm,P.cl||[]).filter(c=>{ const [,aid,,pid]=c.split("|"); return !!motOf(aid,pid); })); }catch(e){}
+  const C={mo:[...mo], xm:P.xm.filter(c=>!mo.has(c)), al:P.al.filter(c=>!mo.has(c)), mc:P.mc.filter(c=>!mo.has(c)), cl:(P.cl||[]).filter(c=>!mo.has(c))};
   /* 12/15 修：以前某一類沒卡時，它的機率照比例分給「所有」類，連會動的也變多（聖誕卡只有會動的那張時，會動的變 41%）→
      會動的固定 27%、聖誕限定固定 35%；空出來的機率只分給專輯小卡和公放卡 */
   /* 12/17 她：不要太好抽也不要太難抽；聖誕期間 → 專輯小卡 30%、公放卡 20%、聖誕限定 35%、會動的卡 15%（最稀有）；12/27 聖誕卡下架後聖誕那 35% 照比例分給其他類；哪一類沒有卡，就照比例分給其他類 */
   /* 12/17 她：運氣本來就是個謎 → 每個帳號有看不見的手氣：每天不一樣（今日運勢），加上很久沒抽到會動的卡會偷偷變好；只動「會動的卡」和「聖誕限定」，所有人平均起來還是設定的機率 */
-  const lk=rwLuck(), W=[["al",30],["mc",20],["xm",35*Math.sqrt(lk.day)],["mo",15*lk.day*lk.pity]].filter(([k])=>C[k].length); if(!W.length) return "";
-  let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0){ const L=C[k]; return L[Math.random()*L.length|0]; } } const L=C[W[0][0]]; return L[Math.random()*L.length|0]; }
+  /* 12/18 她：COLLECTION 30%、專輯小卡 25%、公放卡 15%、冬季限定（SEASON）15%、會動的卡 15%；抽中 COLLECTION 再分一般 80%、SPECIAL 17%、HIDDEN 3% */
+  const lk=rwLuck(), W=[["cl",RW_SET.cl],["al",RW_SET.al],["mc",RW_SET.mc],["xm",RW_SET.xm*Math.sqrt(lk.day)],["mo",RW_SET.mo*lk.day*lk.pity]].filter(([k])=>C[k].length); if(!W.length) return "";
+  const pick=k=>{ const L=C[k]; if(k!=="cl") return L[Math.random()*L.length|0]; const T={n:[],sp:[],hd:[]}; L.forEach(c=>{ const o=parseIt(c); T[o&&o.p.rar==="hd"?"hd":o&&o.p.rar==="sp"?"sp":"n"].push(c); });
+    const R=[["n",80],["sp",17],["hd",3]].filter(([t])=>T[t].length); let q=Math.random()*R.reduce((a,b)=>a+b[1],0); for(const [t,w] of R){ if((q-=w)<0) return T[t][Math.random()*T[t].length|0]; } return L[Math.random()*L.length|0]; };
+  let r=Math.random()*W.reduce((a,b)=>a+b[1],0); for(const [k,w] of W){ if((r-=w)<0) return pick(k); } return pick(W[0][0]); }
 /* 12/9 頭像框、名字特效要讓別人也看得到：換上時寫進大家共用的表 */
 const RWFX="daisuki_rwfx";
 const rwNmC=(o,base)=>{ try{ const by=o&&(o.by||o.email||o.fan); const on=by&&rwFxOf(by).fx; return on||base?` class="${[base||"",on?"rw-gold":""].join(" ").trim()}"`:""; }catch(e){ return base?` class="${base}"`:""; } };   /* 12/9 名字金色特效：別人也看得到 */
@@ -93,8 +98,8 @@ setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);
 /* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
    發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
    紀錄：共用的 daisuki_rwpc_log（最新在前，最多 2 萬筆）；只有管理員看得到 */
-const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={al:30,mc:20,xm:35,mo:15}, RW_NM={al:"專輯小卡",mc:"公放卡",xm:"冬季限定",mo:"會動的卡"};
-function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^mc_/.test(aid)) return "mc";
+const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={cl:30,al:25,mc:15,xm:15,mo:15}, RW_NM={cl:"COLLECTION",al:"專輯小卡",mc:"公放卡",xm:"冬季限定",mo:"會動的卡"};
+function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^cl_/.test(aid)) return "cl"; if(/^mc_/.test(aid)) return "mc";
   try{ const a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid); if(it&&it.rule==="mc") return "mc"; }catch(e){} return "al"; }
 function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!c||!em) return; const r={e:em,n:ME.name||"",c,k:rwPcCat(c),s:src||"",ts:Date.now()};
   mkEdit(RWLOG,v=>{ const L=Array.isArray(v)?v.slice():[]; L.unshift(r); return {v:L.slice(0,20000)}; }); }catch(e){} }
@@ -104,9 +109,9 @@ function rwDropRun(){ try{ const s=session(); if(!s||!s.email||(typeof isDemoAcc
   if(n){ toast(`管理員送你 ${n} 張小卡單抽券，到 ME → 獎品抽抽看`); try{ render(); }catch(e){} } }catch(e){} }
 setInterval(rwDropRun,8000); setTimeout(rwDropRun,3500);
 function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(RWDROP,[])||[]).filter(Boolean), now=Date.now(), act=D.filter(d=>now<d.end);
-  const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
-  const P={}; L.forEach(x=>{ const p=P[x.e]||(P[x.e]={e:x.e,n:x.n,c:0,al:0,mc:0,xm:0,mo:0,last:0}); p.c++; p[x.k]=(p[x.k]||0)+1; p.last=Math.max(p.last,x.ts); if(x.n) p.n=x.n; });
-  const rows=Object.values(P).sort((a,b)=>(b.mo/b.c)-(a.mo/a.c)||(b.xm/b.c)-(a.xm/a.c)||b.c-a.c), N=L.length, K4=["mo","xm","al","mc"], md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={cl:0,al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
+  const P={}; L.forEach(x=>{ const p=P[x.e]||(P[x.e]={e:x.e,n:x.n,c:0,cl:0,al:0,mc:0,xm:0,mo:0,last:0}); p.c++; p[x.k]=(p[x.k]||0)+1; p.last=Math.max(p.last,x.ts); if(x.n) p.n=x.n; });
+  const rows=Object.values(P).sort((a,b)=>(b.mo/b.c)-(a.mo/a.c)||(b.xm/b.c)-(a.xm/a.c)||b.c-a.c), N=L.length, K4=["mo","cl","xm","al","mc"], md=d=>`${d.getMonth()+1}/${d.getDate()}`;
   /* 12/17 她：表格做漂亮一點 → 上面四格對照（實際長條＋設定的刻度），下面每人一張卡（名次、四色比例條、四種張數） */
   const tile=k=>{ const v=N?(tot[k]||0)/N*100:0; return `<div class="rp-tl k-${k}"><small>${RW_NM[k]}</small><b>${N?v.toFixed(1):"—"}<i>%</i></b><div class="rp-bar"><span style="width:${Math.min(100,v*2)}%"></span><em style="left:${RW_SET[k]*2}%" aria-hidden="true"></em></div><p>設定 ${RW_SET[k]}%・${tot[k]||0} 張</p></div>`; };
   const card=(p,i)=>{ const full=nm(p.e), sub=p.n&&p.n!==full?p.n:"", rk=i<3&&p.mo?`<span class="rp-rk r${i+1}">${i+1}</span>`:`<span class="rp-rk">${i+1}</span>`;

@@ -426,7 +426,7 @@ function clickCm(a,t,e,r){ switch(a){
       else { const it=MERCH.find(x=>x.k===p.k); if(points()<it.pts){ toast("積分不夠，先補充積分吧"); break; } S.set(K.points,points()-it.pts); recordSale("merch",{gid:p.gid,pts:it.pts,label:`${g.name}・${it.name}`}); const o=S.get(K.owned,{}); o[p.gid]={...(o[p.gid]||{}),[it.k]:Date.now()}; S.set(K.owned,o);
         logSelf("core",null,`你買了 ${g.name} 的${it.name}`); toast(it.k==="stick"?`已擁有 ${g.name} 官方應援棒，演唱會時可以舉起來了 ✨`:`已購買 ${g.name}・${it.name}`); }
       { const y=window.scrollY; render(); window.scrollTo(0,y); } openProd(p.id); break; }
-    case "apDel": { e.preventDefault(); const key=t.dataset.v; PIMG.del(key).then(()=>{ if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); toast("已刪除照片"); }); break; }
+    case "apDel": { e.preventDefault(); const key=t.dataset.v; PIMG.del(key).then(()=>{ if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); toast("已刪除照片"); }); break; }
     case "s3Flip": if(ui.s3) ui.s3.flip(); break;
     case "s3Close": { const v=document.querySelector(".s3v"); if(v) v.remove(); if(ui.s3) ui.s3.stop(); ui.s3=null; break; }
     case "abFlip": abFlip(+t.dataset.v); break;
@@ -458,7 +458,7 @@ function clickCm(a,t,e,r){ switch(a){
         if(/gif$/i.test(file.type)||/\.gif$/i.test(file.name)){ if(file.size>15e6){ toast("GIF 太大了（最多 15MB）"); return; } const id="mg"+Date.now().toString(36)+Math.random().toString(36).slice(2,4); if(!await hbUpload(id,file)){ toast("沒有上傳成功，請再試一次"); return; } memBlobs[id]=file; rec={m:id,gif:1,ts:Date.now()}; } else rec=await fairyUploadFile(file); if(!rec) return; delete rec._pv; rec.cr=cr; await mkEdit(PCMOT,v=>({v:{...(v||{}),[k]:rec},out:1})); motRe(); toast("動態放好了：粉絲按住卡片就會動"); }catch(e){ toast("上傳失敗，請再試一次"); } }; pickClick(inp); break; }
     case "pcSig": { const k=t.dataset.k; mkEdit(PCSIG,v=>{ const o={...(v||{})}; if(o[k]) delete o[k]; else o[k]=1; return {v:o,out:1}; }).then(()=>{ motRe(); }); break; }
     case "pcMotDel": { const k=t.dataset.k; ask("要拿掉這張卡的動態嗎？",async()=>{ await mkEdit(PCMOT,v=>{ const o={...(v||{})}; delete o[k]; return {v:o,out:1}; }); motRe(); },{ok:"拿掉",danger:false}); break; }
-    case "xmcAdd": { const gid=t.dataset.g, mid=t.dataset.v; xmPoolEdit(gid,L=>{ L.push({id:mid+"_xm"+Date.now().toString(36),mid}); }).then(()=>{ artAlbumsSheet(); toast("多一格了，把正面、背面傳上去"); }); break; }
+    case "xmcAdd": { const gid=t.dataset.g, mid=t.dataset.v; const nid=mid+"_xm"+Date.now().toString(36); xmPoolEdit(gid,L=>{ L.push({id:nid,mid}); }).then(()=>{ ui.cmEd=`xm_${gid}|xm26|${nid}`; artAlbumsSheet(); }); break; }
     case "xmcXmas": { const gid=t.dataset.g, id=t.dataset.v; xmPoolEdit(gid,L=>{ const p=L.find(x=>x.id===id); if(!p) return false; p.xmas=p.xmas?0:1; }).then(()=>{ artAlbumsSheet(); }); break; }   /* 12/18 冬季限定裡跟聖誕有關的卡，標起來只到 12/26 */
     case "xmcDel": { const gid=t.dataset.g, id=t.dataset.v; const a=xmAlb(gid), p=a&&a.ex[0].pool.find(x=>x.id===id); if(p&&pcImg(a,p,"f")){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); break; } xmPoolEdit(gid,L=>{ const i=L.findIndex(x=>x.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>artAlbumsSheet()); break; }   /* 12/15 只能拿掉還沒傳圖的空格 */
     case "shopHc": ui.shopHc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
