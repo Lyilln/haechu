@@ -5,34 +5,49 @@
 const CFM_CUP={plastic:["高塑膠杯","封膜"],dome:["胖胖杯","圓頂蓋"],glass:["玻璃直筒杯",""],mason:["梅森罐","有把手"],paper:["外帶紙杯","熱飲"],mug:["馬克杯","陶瓷"],sundae:["聖代杯","高腳"],collins:["可林杯","細長"],rocks:["威士忌杯","矮杯"],milk:["牛奶瓶",""],bulb:["燈泡杯",""],beer:["啤酒杯","有把手"]};
 const CFM_STRAW={plastic:1,dome:1,glass:1,mason:1,collins:1,milk:1,bulb:1,sundae:1};
 const CFM_GLASS={glass:1,mason:1,collins:1,rocks:1,beer:1};
-const CFM_BASE={black:["紅茶","#A4512D"],green:["綠茶","#B9C27C"],oolong:["烏龍","#B77A33"],milktea:["奶茶","#C9A083"],milk:["鮮奶","#F1ECE3"],coffee:["咖啡","#6A3F25"],cocoa:["可可","#6E4332"],soda:["氣泡水","#DCEFF0"],juice:["果汁","#F3B23E"]};
-const CFM_ADD={pearl:"珍珠",coco:"椰果",grass:"仙草",pudding:"布丁",taro:"芋圓",fruit:"果肉",ice:"冰塊"};
-const CFM_TOP={none:"不加",cream:"奶蓋",foam:"奶泡",whip:"鮮奶油",syrup:"黑糖漿",art:"拉花"};
-const CFM_FLOAT={ice:1,fruit:1};
+/* 12/18 她：基底、加料、頂層太少 → 基底 23、加料 14（最多 3 種）、頂層 7＋撒在上面的裝飾 7（可以疊） */
+const CFM_BASE={black:["紅茶","#A4512D"],green:["綠茶","#B9C27C"],oolong:["烏龍","#B77A33"],jasmine:["茉莉","#D9C27A"],matcha:["抹茶","#7FA650"],hojicha:["焙茶","#9B5E36"],
+  milktea:["奶茶","#C9A083"],milk:["鮮奶","#F1ECE3"],brownmilk:["黑糖鮮奶","#C79A72"],taromilk:["芋頭牛奶","#BFA6CF"],berrymilk:["草莓牛奶","#F2B6C3"],coconut:["椰奶","#F4EFE6"],
+  coffee:["咖啡","#6A3F25"],latte:["拿鐵","#B98C64"],cocoa:["可可","#6E4332"],
+  soda:["氣泡水","#DCEFF0"],juice:["柳橙汁","#F3A53A"],mango:["芒果","#F6C243"],peach:["水蜜桃","#F7B49A"],watermelon:["西瓜","#F06A6A"],grape:["葡萄","#7C3F7A"],lemon:["蜂蜜檸檬","#F2D27A"],butterfly:["蝶豆花","#5B7FD6"]};
+const CFM_BG=[["茶",["black","green","oolong","jasmine","matcha","hojicha"]],["奶",["milktea","milk","brownmilk","taromilk","berrymilk","coconut"]],["咖啡・可可",["coffee","latte","cocoa"]],["果汁・氣泡",["soda","juice","mango","peach","watermelon","grape","lemon","butterfly"]]];
+const CFM_LAYER={milktea:1,latte:1,brownmilk:1,taromilk:1,berrymilk:1,matcha:1,hojicha:1,coffee:1,cocoa:1};   /* 沒搖會分層（下面奶、上面茶／咖啡） */
+const CFM_FIZZ={soda:1,lemon:1,butterfly:1};
+const CFM_ADD={pearl:"珍珠",crystal:"白玉珍珠",taro:"芋圓",coco:"椰果",grass:"仙草",pudding:"布丁",aiyu:"愛玉",fengo:"粉粿",redbean:"紅豆",aloe:"蘆薈",fruit:"果肉",lemon:"檸檬片",mint:"薄荷葉",ice:"冰塊"};
+const CFM_TOP={none:"不加",cream:"奶蓋",cheese:"起司奶蓋",foam:"奶泡",whip:"鮮奶油",syrup:"黑糖漿",art:"拉花"};
+const CFM_DEC={caramel:"焦糖醬",choco:"巧克力醬",cinnamon:"肉桂粉",cocoapow:"可可粉",matchapow:"抹茶粉",sprinkle:"彩色糖珠",cookie:"餅乾碎"};
+const CFM_FLOAT={ice:1,fruit:1,lemon:1,mint:1};
+const CFM_ADDMAX=3;
 /* 杯子能做的頂層：塑膠杯有封膜、紙杯有蓋子、圓頂蓋放得下鮮奶油但看不到拉花、燈泡杯牛奶瓶杯口太小 */
-const cfmTopOk=(cup,k)=>k==="none"||(cup==="paper"?false:cup==="plastic"?["cream","foam","syrup"].includes(k):cup==="dome"?k!=="art":(cup==="bulb"||cup==="milk")?k!=="art"&&k!=="whip":true);
+const cfmDecOk=cup=>cup!=="plastic"&&cup!=="paper";
+const cfmTopOk=(cup,k0)=>{ const k=k0==="cheese"?"cream":k0; return k==="none"||(cup==="paper"?false:cup==="plastic"?["cream","foam","syrup"].includes(k):cup==="dome"?k!=="art":(cup==="bulb"||cup==="milk")?k!=="art"&&k!=="whip":true); };
 const cfmAddOk=(cup,k)=>!(cup==="paper"&&k==="ice");
-function cfmLegacyT(r){ return r.cup==="paper"?"coffee":r.top==="cream"?"cream":(r.add||[]).includes("pearl")?"pearl":(r.add||[]).some(k=>k==="fruit"||k==="ice")||r.base==="soda"||r.base==="juice"?"fruit":"milk"; }
+function cfmLegacyT(r){ return r.cup==="paper"?"coffee":(r.top==="cream"||r.top==="cheese")?"cream":(r.add||[]).includes("pearl")?"pearl":(r.add||[]).some(k=>k==="fruit"||k==="ice")||r.base==="soda"||r.base==="juice"?"fruit":"milk"; }
 /* 配方 → 畫杯子用的參數 */
 function cfdROpts(m,seed){ const r=m.r||{}, liq=/^#[0-9a-f]{6}$/i.test(m.c||"")?m.c:(CFM_BASE[r.base]||CFM_BASE.milktea)[1], paper=r.cup==="paper";
-  return {r,t:paper?"coffee":"pearl",v:cfmLegacyT(r),liq,cup:r.cup,top:r.top||"none",cov:r.cov==null?1:r.cov,wh:r.wh||0,mix:r.mix?1:0,lvl:Math.max(.05,Math.min(1.08,r.lvl==null?.85:r.lvl)),
+  return {r,t:paper?"coffee":"pearl",v:cfmLegacyT(r),liq,cup:r.cup,top:r.top==="cheese"?"cream":r.top||"none",cheese:r.top==="cheese"?1:0,cov:r.cov==null?1:r.cov,wh:r.wh||0,mix:r.mix?1:0,lvl:Math.max(.05,Math.min(1.08,r.lvl==null?.85:r.lvl)),
     P:[],F:[],TP:(r.tp||[]).map(([k,x,y],i)=>({k,x,y,s:(i*37%10)/10})),seal:r.cup==="plastic"?1:0,straw:CFM_STRAW[r.cup]?1:0,cream:1}; }
 /* ---------- 額外的畫法（給 cfdDraw 叫） ---------- */
 function cfdX(x,o,G,ph,A){ const {W,H,cx,topY,botY,e,rAt}=G, surfY=A.surfY, liq=A.liq, r=o.r||{};
   const toppingAt=(t,back)=>{ const q=Math.max(.25,Math.min(.95,Math.abs(t.x)+.1)), a=Math.asin(Math.max(-1,Math.min(1,t.x/q))), yy=CFM_FLOAT[t.k]?Math.max(surfY+H*.012,botY-t.y*(botY-topY)):botY-t.y*(botY-topY), P=A.proj(a+A.rotA,q,yy); if(back!==(P.d<0)) return;
-    const s=W*({pearl:.05,taro:.055,coco:.06,grass:.07,pudding:.11,fruit:.075,ice:.07}[t.k]||.05)*(.85+t.s*.4); x.save(); x.globalAlpha=back?.45:1; x.translate(P.X,P.Y);
+    const s=W*({pearl:.05,crystal:.05,taro:.055,coco:.06,grass:.07,pudding:.11,fruit:.075,ice:.07,aiyu:.065,fengo:.07,redbean:.03,aloe:.06,lemon:.09,mint:.07}[t.k]||.05)*(.85+t.s*.4); x.save(); x.globalAlpha=back?.45:1; x.translate(P.X,P.Y);
     if(t.k==="pearl"||t.k==="taro"){ const c1=t.k==="pearl"?["#7a4a33","#3a2014","#140904"]:(t.s>.5?["#F6E0B8","#E3B072","#B4783E"]:["#E2D2F0","#B596D6","#7B5AA6"]), g=x.createRadialGradient(-s*.3,-s*.35,s*.1,0,0,s*.95); g.addColorStop(0,c1[0]); g.addColorStop(.4,c1[1]); g.addColorStop(1,c1[2]); x.fillStyle=g; x.beginPath(); x.arc(0,0,s*(t.k==="taro"?1.05:.85),0,Math.PI*2); x.fill(); if(!back){ x.fillStyle="rgba(255,250,240,.55)"; x.beginPath(); x.arc(-s*.28,-s*.3,s*.2,0,Math.PI*2); x.fill(); } }
     else if(t.k==="coco"){ x.rotate(t.s*2); cfdRR(x,-s*.6,-s*.6,s*1.2,s*1.2,s*.25); x.fillStyle="rgba(250,250,240,.62)"; x.fill(); x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=.7; x.stroke(); }
     else if(t.k==="grass"){ x.rotate(t.s*2); cfdRR(x,-s*.7,-s*.7,s*1.4,s*1.4,s*.2); x.fillStyle="#241712"; x.fill(); x.fillStyle="rgba(255,255,255,.25)"; x.fillRect(-s*.5,-s*.55,s*.35,s*.12); }
     else if(t.k==="pudding"){ x.beginPath(); x.moveTo(-s*.8,s*.55); x.lineTo(-s*.55,-s*.55); x.lineTo(s*.55,-s*.55); x.lineTo(s*.8,s*.55); x.closePath(); x.fillStyle="#F4CF62"; x.fill(); x.fillStyle="#8A4B1D"; x.fillRect(-s*.55,-s*.6,s*1.1,s*.22); }
     else if(t.k==="fruit"){ x.rotate(t.s*3); x.fillStyle="rgba(255,255,255,.75)"; x.beginPath(); x.ellipse(0,0,s*.95,s*.62,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(liq,-.22); x.beginPath(); x.ellipse(0,0,s*.86,s*.55,0,0,Math.PI*2); x.fill(); x.fillStyle=cfdShade(liq,.5); x.beginPath(); x.ellipse(0,0,s*.45,s*.27,0,0,Math.PI*2); x.fill(); }
+    else if(t.k==="crystal"){ const g=x.createRadialGradient(-s*.3,-s*.35,s*.05,0,0,s*.9); g.addColorStop(0,"rgba(255,255,255,.95)"); g.addColorStop(.5,"rgba(240,240,245,.6)"); g.addColorStop(1,"rgba(200,205,215,.45)"); x.fillStyle=g; x.beginPath(); x.arc(0,0,s*.85,0,Math.PI*2); x.fill(); x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=.6; x.stroke(); }
+    else if(t.k==="aiyu"||t.k==="aloe"||t.k==="fengo"){ x.rotate(t.s*2-1); const z=s*1.3, c=t.k==="aiyu"?["rgba(246,226,150,.6)","rgba(200,160,60,.5)"]:t.k==="aloe"?["rgba(210,240,200,.6)","rgba(120,170,110,.5)"]:["rgba(214,150,70,.72)","rgba(140,80,30,.6)"]; cfdRR(x,-z/2,-z/2,z,z*(t.k==="fengo"?.8:1),z*.25); x.fillStyle=c[0]; x.fill(); x.strokeStyle=c[1]; x.lineWidth=.8; x.stroke(); x.fillStyle="rgba(255,255,255,.55)"; x.fillRect(-z*.32,-z*.36,z*.24,z*.1); }
+    else if(t.k==="redbean"){ x.rotate(t.s*3); x.fillStyle="#6E1F1A"; x.beginPath(); x.ellipse(0,0,s*1.2,s*.85,0,0,Math.PI*2); x.fill(); x.fillStyle="rgba(255,220,210,.45)"; x.beginPath(); x.arc(-s*.4,-s*.3,s*.28,0,Math.PI*2); x.fill(); }
+    else if(t.k==="lemon"){ x.rotate(t.s*2); x.scale(1,.55+t.s*.3); x.fillStyle="#E9C93C"; x.beginPath(); x.arc(0,0,s,0,Math.PI*2); x.fill(); x.fillStyle="#FBF0B4"; x.beginPath(); x.arc(0,0,s*.86,0,Math.PI*2); x.fill(); x.strokeStyle="rgba(230,200,70,.9)"; x.lineWidth=.7; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; x.beginPath(); x.moveTo(0,0); x.lineTo(Math.cos(a)*s*.8,Math.sin(a)*s*.8); x.stroke(); } }
+    else if(t.k==="mint"){ x.rotate(t.s*3); x.fillStyle="#4FA35A"; x.beginPath(); x.moveTo(-s,0); x.quadraticCurveTo(0,-s*.75,s,0); x.quadraticCurveTo(0,s*.75,-s,0); x.fill(); x.strokeStyle="rgba(220,255,220,.6)"; x.lineWidth=.6; x.beginPath(); x.moveTo(-s*.85,0); x.lineTo(s*.85,0); x.stroke(); }
     else if(t.k==="ice"){ x.rotate(t.s*1.2-.6); const z=s*1.5; cfdRR(x,-z/2,-z/2,z,z,z*.22); const gi=x.createLinearGradient(-z/2,-z/2,z/2,z/2); gi.addColorStop(0,"rgba(255,255,255,.45)"); gi.addColorStop(.5,"rgba(255,255,255,.1)"); gi.addColorStop(1,"rgba(255,255,255,.32)"); x.fillStyle=gi; x.fill(); x.strokeStyle="rgba(90,110,125,.45)"; x.lineWidth=1; x.stroke(); x.strokeStyle="rgba(255,255,255,.75)"; x.lineWidth=.6; x.stroke(); }
     x.restore(); };
   if(ph==="back"||ph==="front"){ if(ph==="back") cfmCupX(x,o,G,"back",A); (o.TP||[]).forEach(t=>toppingAt(t,ph==="back")); return; }
   if(ph==="liq"){
     /* 沒搖：上下分層（下面奶白、上面茶色），交界有一段漸層 */
-    if(!o.mix&&r.base!=="soda"&&r.base!=="juice"){ const mid=surfY+(botY-surfY)*.55, g=x.createLinearGradient(0,mid-H*.05,0,mid+H*.05); g.addColorStop(0,"rgba(250,244,234,0)"); g.addColorStop(1,"rgba(250,244,234,.82)"); x.fillStyle=g; x.fillRect(0,mid-H*.05,W,H*.1); x.fillStyle="rgba(250,244,234,.82)"; x.fillRect(0,mid+H*.05,W,botY); }
-    if(r.base==="soda"){ const R=cfdRand("b"+(o.label||"")); x.fillStyle="rgba(255,255,255,.75)"; for(let i=0;i<26;i++){ const yy=surfY+R()*(botY-surfY), X=cx+(R()-.5)*rAt(yy)*1.7; x.beginPath(); x.arc(X,yy,.6+R()*1.4,0,Math.PI*2); x.fill(); } }
+    if(!o.mix&&CFM_LAYER[r.base]){ const mid=surfY+(botY-surfY)*.55, g=x.createLinearGradient(0,mid-H*.05,0,mid+H*.05); g.addColorStop(0,"rgba(250,244,234,0)"); g.addColorStop(1,"rgba(250,244,234,.82)"); x.fillStyle=g; x.fillRect(0,mid-H*.05,W,H*.1); x.fillStyle="rgba(250,244,234,.82)"; x.fillRect(0,mid+H*.05,W,botY); }
+    if(CFM_FIZZ[r.base]){ const R=cfdRand("b"+(o.label||"")); x.fillStyle="rgba(255,255,255,.75)"; for(let i=0;i<26;i++){ const yy=surfY+R()*(botY-surfY), X=cx+(R()-.5)*rAt(yy)*1.7; x.beginPath(); x.arc(X,yy,.6+R()*1.4,0,Math.PI*2); x.fill(); } }
     /* 黑糖漿掛壁：從液面往下流的虎紋 */
     if(o.top==="syrup"){ const L=(r.sy&&r.sy.length?r.sy:[-.6,-.2,.25,.65]); L.forEach((sx,i)=>{ const R=cfdRand("s"+i+sx), X0=cx+sx*rAt(surfY)*.9; x.strokeStyle="rgba(78,36,12,.78)"; x.lineCap="round"; x.globalAlpha=.7; x.lineWidth=W*(.05+R()*.04); x.beginPath(); x.moveTo(X0,surfY); const Lb=(botY-surfY)*(.55+R()*.4); x.bezierCurveTo(X0+W*.06,surfY+Lb*.33,X0-W*.06,surfY+Lb*.66,X0+W*.02,surfY+Lb); x.stroke(); x.globalAlpha=1; x.lineWidth*=.35; x.strokeStyle="rgba(140,70,25,.45)"; x.stroke(); }); }
     /* 奶泡：比奶蓋厚、比較輕，上面一顆一顆小泡泡 */
@@ -46,10 +61,21 @@ function cfdX(x,o,G,ph,A){ const {W,H,cx,topY,botY,e,rAt}=G, surfY=A.surfY, liq=
     /* 鮮奶油：杯口上面一坨一坨捲起來 */
     if(o.top==="whip"&&o.wh>0){ const hh=H*.13*o.wh, R=cfdRand("w"); x.save(); for(let i=0;i<7;i++){ const k=i/6, ww=G.rT*(1-k*.75), yy=topY-hh*k; const g=x.createRadialGradient(cx-ww*.3,yy-hh*.08,0,cx,yy,ww); g.addColorStop(0,"#FFFFFF"); g.addColorStop(1,"#EDE4D6"); x.fillStyle=g; x.beginPath(); x.ellipse(cx+(R()-.5)*ww*.2,yy,ww,hh*.2+ww*e,0,0,Math.PI*2); x.fill(); x.strokeStyle="rgba(170,140,110,.25)"; x.lineWidth=.7; x.stroke(); } x.restore(); }
     /* 拉花：畫在液面上（從側面看是扁的） */
+    if(r.dec&&r.dec.length&&cfmDecOk(r.cup)) cfmDecDraw(x,o,G,A);
     if(G.shape==="dome") cfmCupX(x,o,G,"top",A);   /* 圓頂蓋蓋在鮮奶油外面 */
     if(o.top==="art"&&r.art&&r.art.length){ const surfY=o._sy||A.surfY, rs=o._sy?o._sr:rAt(surfY)-2; cfmArtPaint(x,cx,surfY,rs,e,r.art,liq); }
   } }
 
+/* 撒在最上面的裝飾：在鮮奶油上（有的話）或飲料表面；醬是之字形淋、粉是細點、糖珠是小彩條 */
+function cfmDecDraw(x,o,G,A){ const {W,H,cx,topY,e,rAt}=G, r=o.r||{}; let ex,ey,rx,ry;
+  if(o.top==="whip"&&o.wh>0){ const hh=H*.13*o.wh; ex=cx; ey=topY-hh*.45; rx=G.rT*.75; ry=hh*.55; } else { ey=o._sy||A.surfY; rx=(o._sy?o._sr:rAt(ey)-2)*.9; ex=cx; ry=rx*e; }
+  x.save(); r.dec.forEach((k,di)=>{ const Rn=cfdRand("dec"+k+di);
+    if(k==="caramel"||k==="choco"){ const c=k==="caramel"?["#C8822E","#F2B866"]:["#3B2015","#7A4A33"]; x.lineCap="round"; x.lineJoin="round"; const pts=[]; for(let i=0;i<=9;i++){ const t=i/9, X=ex-rx*.85+t*rx*1.7, Y=ey+(i%2?1:-1)*ry*.6*Math.sqrt(Math.max(0,1-Math.pow((X-ex)/rx,2))); pts.push([X,Y]); }
+      [[c[0],Math.max(1.2,W*.014)],[c[1],Math.max(.5,W*.004)]].forEach(([cc,lw])=>{ x.strokeStyle=cc; x.lineWidth=lw; x.beginPath(); pts.forEach(([X,Y],i)=>i?x.lineTo(X,Y):x.moveTo(X,Y)); x.stroke(); }); }
+    else if(k==="cinnamon"||k==="cocoapow"||k==="matchapow"){ x.fillStyle=k==="cinnamon"?"rgba(139,84,40,.75)":k==="cocoapow"?"rgba(70,40,26,.8)":"rgba(110,160,70,.8)"; for(let i=0;i<150;i++){ const a=Rn()*Math.PI*2, q=Math.sqrt(Rn())*.95; x.beginPath(); x.arc(ex+Math.cos(a)*q*rx,ey+Math.sin(a)*q*ry,.35+Rn()*.7,0,Math.PI*2); x.fill(); } }
+    else if(k==="sprinkle"){ const C=["#F28AA8","#7FC8F0","#F7D35A","#9BD67F","#C79BEB","#FFFFFF"]; for(let i=0;i<34;i++){ const a=Rn()*Math.PI*2, q=Math.sqrt(Rn())*.9; x.save(); x.translate(ex+Math.cos(a)*q*rx,ey+Math.sin(a)*q*ry); x.rotate(Rn()*3); x.fillStyle=C[i%C.length]; cfdRR(x,-W*.012,-W*.004,W*.024,W*.008,W*.004); x.fill(); x.restore(); } }
+    else if(k==="cookie"){ for(let i=0;i<22;i++){ const a=Rn()*Math.PI*2, q=Math.sqrt(Rn())*.85, s=W*(.008+Rn()*.014); x.fillStyle=Rn()<.8?"#2A1A14":"#EDE6DA"; x.beginPath(); x.moveTo(ex+Math.cos(a)*q*rx-s,ey+Math.sin(a)*q*ry); x.lineTo(ex+Math.cos(a)*q*rx+s*.4,ey+Math.sin(a)*q*ry-s*.8); x.lineTo(ex+Math.cos(a)*q*rx+s,ey+Math.sin(a)*q*ry+s*.5); x.closePath(); x.fill(); } } });
+  x.restore(); }
 /* 杯子本身的造型：玻璃厚底、把手、梅森蓋環、圓頂蓋、高腳、燈泡螺口、馬克杯陶瓷 */
 function cfmCupX(x,o,G,ph,A){ const {W,H,cx,topY,botY,e,rAt}=G, sh=G.shape;
   const handle=(y1,y2,glass)=>{ const hx=cx+rAt((y1+y2)/2)-2, w=W*.17; x.save(); x.lineCap="round"; x.strokeStyle=glass?"rgba(255,255,255,.42)":"#EFE7DA"; x.lineWidth=W*(glass?.05:.065); x.beginPath(); x.moveTo(hx,y1); x.bezierCurveTo(hx+w,y1,hx+w,y2,hx,y2); x.stroke(); x.strokeStyle=glass?"rgba(255,255,255,.2)":"rgba(160,140,120,.5)"; x.lineWidth=W*.018; x.stroke(); x.restore(); };
@@ -108,7 +134,7 @@ function cfmArtPaint(x,cx,cy,R,ey,art,liq,tk){ const crema=cfdMix(liq,"#B5753F",
 
 /* ---------- 調飲台小遊戲 ---------- */
 function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementById("cfm")&&document.getElementById("cfm").remove();
-  const r={cup:"plastic",base:"milktea",add:[],top:"none",lvl:0,mix:0,tp:[],cov:0,wh:0,sy:[],art:[]}; let step=0, col="", name="";
+  const r={cup:"plastic",base:"milktea",add:[],top:"none",dec:[],lvl:0,mix:0,tp:[],cov:0,wh:0,sy:[],art:[]}; let step=0, col="", name="";
   const STEPS=["杯子","倒基底","加料","搖一搖","頂層","取名字"];
   const d=document.createElement("div"); d.id="cfm"; d.className="cfm"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","調一杯生日特調");
   try{ cfxFonts(); }catch(e){}
@@ -125,13 +151,14 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
   const nav=(ok,lab)=>`<div class="cfm-nav">${step?`<button data-b="1">上一步</button>`:""}<button class="p" data-n="1" ${ok?"":"disabled"}>${lab||"下一步"}</button></div>`;
   const UI=[
     ()=>`<div class="cfm-q">選一個杯子</div><div class="cfm-cg">${Object.keys(CFM_CUP).map(k=>`<button class="${r.cup===k?"on":""}" data-cup="${k}" aria-label="${CFM_CUP[k][0]}"><canvas data-th="${k}"></canvas><b>${CFM_CUP[k][0]}</b></button>`).join("")}</div>${nav(1)}`,
-    ()=>`<div class="cfm-q">選基底，按住「倒」倒到刻度線</div><div class="cfm-ch">${Object.keys(CFM_BASE).map(k=>`<button class="${r.base===k?"on":""}" data-base="${k}"><i style="background:${CFM_BASE[k][1]}"></i>${CFM_BASE[k][0]}</button>`).join("")}</div>
-      <div class="cfm-pr"><button class="cfm-hold" data-pour="1">按住倒</button><button class="cfm-sub" data-dump="1">倒掉重來</button></div>${nav(r.lvl>.2)}`,
-    ()=>`<div class="cfm-q">把料拖進杯子（最多 2 種，每拖一次加一匙）</div><div class="cfm-ch">${Object.keys(CFM_ADD).map(k=>`<button class="${r.add.includes(k)?"on":""}" data-add="${k}" ${cfmAddOk(r.cup,k)?"":"disabled"}>${CFM_ADD[k]}${r.tp.filter(t=>t[0]===k).length?`<em>${Math.ceil(r.tp.filter(t=>t[0]===k).length/3)}</em>`:""}</button>`).join("")}</div>
+    ()=>`<div class="cfm-q">選基底，再按住「倒」倒到刻度線</div>${CFM_BG.map(([g,L])=>`<div class="cfm-ch cfm-row" data-noswipe="1"><em class="gh">${g}</em>${L.map(k=>`<button class="${r.base===k?"on":""}" data-base="${k}" aria-pressed="${r.base===k}"><i style="background:${CFM_BASE[k][1]}"></i>${CFM_BASE[k][0]}</button>`).join("")}</div>`).join("")}
+      <div class="cfm-pr"><button class="cfm-hold" data-pour="1"><i style="background:${CFM_BASE[r.base][1]}"></i>按住倒<span>${CFM_BASE[r.base][0]}</span></button><button class="cfm-sub" data-dump="1">倒掉重來</button></div>${nav(r.lvl>.2)}`,
+    ()=>`<div class="cfm-q">點一下加一匙，或拖到杯子上想放的位置（最多 ${CFM_ADDMAX} 種）</div><div class="cfm-ch">${Object.keys(CFM_ADD).map(k=>`<button class="${r.add.includes(k)?"on":""}" data-add="${k}" ${cfmAddOk(r.cup,k)?"":"disabled"}>${CFM_ADD[k]}${r.tp.filter(t=>t[0]===k).length?`<em>${Math.ceil(r.tp.filter(t=>t[0]===k).length/3)}</em>`:""}</button>`).join("")}</div>
       <div class="cfm-pr"><button class="cfm-sub" data-clr="1">清掉加料</button></div>${nav(1,r.tp.length?"下一步":"不加料，下一步")}`,
     ()=>`<div class="cfm-q">搖一搖：搖手機，或手指在杯子上快速左右滑</div><div class="cfm-bar"><i style="width:${r.mix?100:0}%"></i></div>
       <div class="cfm-pr">${typeof DeviceMotionEvent!=="undefined"?`<button class="cfm-sub" data-motion="1">用手機搖</button>`:""}</div>${nav(1,r.mix?"搖好了，下一步":"不搖（會分層），下一步")}`,
-    ()=>`<div class="cfm-q">${r.top==="none"?"選一種頂層":r.top==="cream"||r.top==="foam"?"手指在杯口左右拉，鋪滿一層":r.top==="whip"?"按住擠鮮奶油":r.top==="syrup"?"手指在杯子上往下畫，糖漿沿著杯壁流":"在圓圈裡畫拉花"}</div><div class="cfm-ch">${Object.keys(CFM_TOP).map(k=>`<button class="${r.top===k?"on":""}" data-top="${k}" ${cfmTopOk(r.cup,k)?"":"disabled"}>${CFM_TOP[k]}</button>`).join("")}</div>
+    ()=>`<div class="cfm-q">${r.top==="none"?"選一種頂層":r.top==="cream"||r.top==="cheese"||r.top==="foam"?"手指在杯口左右拉，鋪滿一層":r.top==="whip"?"按住擠鮮奶油":r.top==="syrup"?"手指在杯子上往下畫，糖漿沿著杯壁流":"在圓圈裡畫拉花"}</div><div class="cfm-ch">${Object.keys(CFM_TOP).map(k=>`<button class="${r.top===k?"on":""}" data-top="${k}" aria-pressed="${r.top===k}" ${cfmTopOk(r.cup,k)?"":"disabled"}>${CFM_TOP[k]}</button>`).join("")}</div>
+      ${cfmDecOk(r.cup)?`<div class="cfm-gh">撒在最上面（可以疊）</div><div class="cfm-ch">${Object.keys(CFM_DEC).map(k=>`<button class="${(r.dec||[]).includes(k)?"on":""}" data-dec="${k}" aria-pressed="${(r.dec||[]).includes(k)}">${CFM_DEC[k]}</button>`).join("")}</div>`:`<div class="cfm-gh">${r.cup==="paper"?"紙杯有蓋子":"塑膠杯有封膜"}，撒在上面的裝飾看不到</div>`}
       ${r.top==="art"?`<div class="cfm-q s">倒一個範本，或直接在杯子上畫（慢慢拉比較粗、快快拉比較細）</div><div class="cfm-ch">${Object.keys(CFM_TPL).map(k=>`<button data-tpl="${k}">${CFM_TPL[k]}</button>`).join("")}</div>`:""}<div class="cfm-pr">${r.top==="whip"?`<button class="cfm-hold" data-whip="1">按住擠</button>`:""}${r.top!=="none"?`<button class="cfm-sub" data-tclr="1">重來</button>`:""}</div>${nav(1)}`,
     ()=>`<div class="cfm-q">幫它取個名字，寫上黑板</div><div class="cfd-mni cfm-in"><input maxlength="16" placeholder="例如：草莓雲朵奶蓋" value="${esc(name)}" autocomplete="off"><span>${[...name].length}/16</span></div>
       <div class="cfm-q s">顏色・${col?"自己選":"照基底"}</div><div class="cfd-cl" role="group" aria-label="顏色"><button type="button" class="${col?"":"on"} au" data-c="">自動</button>${CFD_C.map(([n,cc])=>`<button type="button" class="${col===cc?"on":""}" data-c="${cc}" aria-label="${n}" style="background:${cc}"></button>`).join("")}</div>${nav(name.trim(),"寫上黑板")}`];
@@ -144,14 +171,14 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
       h.addEventListener("pointerdown",start); ["pointerup","pointercancel","pointerleave"].forEach(t=>h.addEventListener(t,stop)); },
     ()=>{ /* 從料的按鈕拖一匙到杯子上：放開的位置就是掉下去的地方；也可以點料再點杯子 */
       let sel=null, ghost=null; const drop=(k,clientX)=>{ const {b,G}=cupRect(), rx=(clientX-b.left-G.cx)/G.rT; if(Math.abs(rx)>1.25) return false;
-        if(!r.add.includes(k)){ if(r.add.length>=2){ say("最多 2 種料"); return true; } r.add.push(k); }
+        if(!r.add.includes(k)){ if(r.add.length>=CFM_ADDMAX){ say(`最多 ${CFM_ADDMAX} 種料`); return true; } r.add.push(k); }
         if(r.tp.length>=36){ say("杯子裝不下了"); return true; } const fl=CFM_FLOAT[k], n=k==="pudding"?1:3, tops=r.tp.filter(t=>!CFM_FLOAT[t[0]]).length;
         r.tp=r.tp.map(t=>t._a?[t[0],t[1],t._ty]:t);   /* 上一匙還在掉的，直接放到底 */
         const news=[]; for(let i=0;i<n;i++){ const x0=Math.max(-.85,Math.min(.85,rx+(Math.random()-.5)*.35)), ty=fl?.86-Math.random()*.06:.02+.045*Math.floor((tops+i)/5)+Math.random()*.02; news.push({k,x:x0,y:1.15,ty,v:0}); }
         snd("plop"); loop(dt=>{ let mv=false; news.forEach(p=>{ if(p.y>p.ty){ p.v+=(p.y<.85&&!fl?1.2:3.5)*dt; p.y=Math.max(p.ty,p.y-p.v*dt); mv=true; } }); r.tp=r.tp.filter(t=>!t._a).concat(news.map(p=>Object.assign([p.k,+p.x.toFixed(3),+p.y.toFixed(3)],mv?{_a:1,_ty:+p.ty.toFixed(3)}:{}))); draw(); if(!mv){ r.tp=r.tp.map(t=>[t[0],t[1],t[2]]); ctl.innerHTML=UI[2](); bind[2](); return false; } });
         return true; };
-      ctl.querySelectorAll("[data-add]").forEach(bn=>{ bn.addEventListener("pointerdown",e=>{ const k=bn.dataset.add; sel=k; ghost=document.createElement("div"); ghost.className="cfm-spoon"; ghost.textContent=CFM_ADD[k]; document.body.appendChild(ghost); const mv=ev=>{ ghost.style.transform=`translate(${ev.clientX-28}px,${ev.clientY-40}px)`; }; mv(e);
-        const up=ev=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost.remove(); ghost=null; const st=cupEl.getBoundingClientRect(); if(ev.clientY<st.bottom&&ev.clientY>st.top) drop(k,ev.clientX); else say(`把「${CFM_ADD[k]}」拖到杯子上`); };
+      ctl.querySelectorAll("[data-add]").forEach(bn=>{ bn.addEventListener("pointerdown",e=>{ const k=bn.dataset.add, sx0=e.clientX, sy0=e.clientY; sel=k; ghost=document.createElement("div"); ghost.className="cfm-spoon"; ghost.textContent=CFM_ADD[k]; document.body.appendChild(ghost); const mv=ev=>{ ghost.style.transform=`translate(${ev.clientX-28}px,${ev.clientY-40}px)`; }; mv(e);
+        const up=ev=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); ghost.remove(); ghost=null; const st=cupEl.getBoundingClientRect(); if(Math.hypot(ev.clientX-sx0,ev.clientY-sy0)<12) drop(k,st.left+st.width/2+(Math.random()-.5)*st.width*.45); else if(ev.clientY<st.bottom&&ev.clientY>st.top) drop(k,ev.clientX); else say(`把「${CFM_ADD[k]}」拖到杯子上`); };
         document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
       const clr=ctl.querySelector("[data-clr]"); clr&&clr.addEventListener("click",()=>{ r.tp=[]; r.add=[]; ctl.innerHTML=UI[2](); bind[2](); draw(); }); },
     ()=>{ /* 搖：左右快速滑（換方向一次 +8%）或搖手機 */ const bar=ctl.querySelector(".cfm-bar i"); let p=r.mix?1:0, lx=null, dir=0; const add=v=>{ if(r.mix) return; p=Math.min(1,p+v); bar.style.width=p*100+"%"; cupEl.classList.remove("shk"); void cupEl.offsetWidth; cupEl.classList.add("shk"); if(p>=1){ r.mix=1; snd("clink"); say("搖勻了！"); ctl.querySelector("[data-n]").textContent="搖好了，下一步"; draw(); } };
@@ -163,7 +190,7 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
       const wb=ctl.querySelector("[data-whip]"); if(wb){ let on=false; const st=e=>{ e.preventDefault(); on=true; wb.classList.add("on"); loop(dt=>{ if(!on) return false; r.wh=Math.min(1,r.wh+dt*.5); draw(); }); }; const sp=()=>{ on=false; wb.classList.remove("on"); }; wb.addEventListener("pointerdown",st); ["pointerup","pointercancel","pointerleave"].forEach(t=>wb.addEventListener(t,sp)); }
       const tc=ctl.querySelector("[data-tclr]"); tc&&tc.addEventListener("click",()=>{ r.cov=0; r.wh=0; r.sy=[]; r.art=[]; draw(); if(r.top==="art") artDraw(); });
       let lx=null, sy0=null; cupEl.onpointerdown=e=>{ lx=e.clientX; sy0=e.clientY; try{ cupEl.setPointerCapture(e.pointerId); }catch(_){} };
-      cupEl.onpointermove=e=>{ if(lx==null) return; if(r.top==="cream"||r.top==="foam"){ r.cov=Math.min(1,r.cov+Math.abs(e.clientX-lx)/400); lx=e.clientX; draw(); if(r.cov>=1) say("鋪滿了！"); } };
+      cupEl.onpointermove=e=>{ if(lx==null) return; if(r.top==="cream"||r.top==="cheese"||r.top==="foam"){ r.cov=Math.min(1,r.cov+Math.abs(e.clientX-lx)/400); lx=e.clientX; draw(); if(r.cov>=1) say("鋪滿了！"); } };
       cupEl.onpointerup=e=>{ if(r.top==="syrup"&&sy0!=null&&e.clientY-sy0>30&&r.sy.length<6){ const {b,G}=cupRect(); r.sy.push(+Math.max(-.9,Math.min(.9,(e.clientX-b.left-G.cx)/G.rT)).toFixed(2)); draw(); } lx=null; sy0=null; };
       if(r.top==="art") artBind(); },
     ()=>{ const inp=ctl.querySelector("input"); inp.addEventListener("input",()=>{ name=inp.value; ctl.querySelector(".cfm-in span").textContent=`${[...name].length}/16`; ctl.querySelector("[data-n]").disabled=!name.trim(); }); setTimeout(()=>inp.focus(),200); }];
@@ -183,15 +210,17 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
     if(t.closest("[data-x]")){ cancelAnimationFrame(raf); d.remove(); return; }
     const b=t.closest("button"); if(!b||b.disabled) return;
     if(b.dataset.cup){ r.cup=b.dataset.cup; r.add=r.add.filter(k=>cfmAddOk(r.cup,k)); r.tp=r.tp.filter(t2=>cfmAddOk(r.cup,t2[0])); if(!cfmTopOk(r.cup,r.top)) r.top="none"; ctl.querySelectorAll("[data-cup]").forEach(x=>x.classList.toggle("on",x===b)); cupEl.classList.remove("pop"); void cupEl.offsetWidth; cupEl.classList.add("pop"); draw(); return; }
-    if(b.dataset.base){ r.base=b.dataset.base; go(1); return; }
+    if(b.dataset.base){ r.base=b.dataset.base; const B=CFM_BASE[r.base]; ctl.querySelectorAll("[data-base]").forEach(x=>{ const on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const h=ctl.querySelector("[data-pour]"); h.innerHTML=`<i style="background:${B[1]}"></i>按住倒<span>${B[0]}</span>`; h.classList.remove("ready"); void h.offsetWidth; h.classList.add("ready");
+      say(r.lvl>0?`換成${B[0]}`:`選好了：${B[0]}`); pourEl.style.background=B[1]; b.classList.remove("pk"); void b.offsetWidth; b.classList.add("pk"); draw(); return; }
+    if(b.dataset.dec){ const k=b.dataset.dec, L=r.dec, i=L.indexOf(k); if(i>=0) L.splice(i,1); else L.push(k); b.classList.toggle("on",i<0); b.setAttribute("aria-pressed",i<0); say(i<0?`撒上${CFM_DEC[k]}`:""); draw(); return; }
     if(b.dataset.dump){ r.lvl=0; go(1); return; }
     if(b.dataset.tpl){ artPour(b.dataset.tpl); return; }
-    if(b.dataset.top){ r.top=b.dataset.top; r.cov=r.top==="cream"||r.top==="foam"?0:r.cov; go(4); return; }
+    if(b.dataset.top){ r.top=b.dataset.top; r.cov=r.top==="cream"||r.top==="cheese"||r.top==="foam"?0:r.cov; go(4); return; }
     if(b.dataset.c!=null){ col=b.dataset.c; ctl.querySelectorAll(".cfd-cl button").forEach(x=>x.classList.toggle("on",x===b)); ctl.querySelector(".cfm-q.s").textContent=`顏色・${col?"自己選":"照基底"}`; draw(); return; }
     if(b.dataset.b){ go(Math.max(0,step-1)); return; }
-    if(b.dataset.n){ if(step===4&&(r.top==="cream"||r.top==="foam")&&r.cov<.25){ r.cov=.6; } if(step===4&&r.top==="whip"&&r.wh<.2) r.wh=.6; if(step<5){ go(step+1); return; } save(); } });
+    if(b.dataset.n){ if(step===4&&(r.top==="cream"||r.top==="cheese"||r.top==="foam")&&r.cov<.25){ r.cov=.6; } if(step===4&&r.top==="whip"&&r.wh<.2) r.wh=.6; if(step<5){ go(step+1); return; } save(); } });
   const save=()=>{ const v=name.trim(); if(!v) return; if(!isAdminAcct()&&banBlock(v)) return; const c2=cfCur(mid); if(!c2) return;
-    const rr={cup:r.cup,base:r.base,add:r.add.slice(0,2),top:r.top,lvl:+r.lvl.toFixed(3),mix:r.mix?1:0,tp:r.tp.slice(0,36),cov:+(r.cov||0).toFixed(2),wh:+(r.wh||0).toFixed(2),sy:r.sy.slice(0,6),art:r.top==="art"?r.art.slice(0,300):[]};
+    const rr={cup:r.cup,base:r.base,add:r.add.slice(0,CFM_ADDMAX),top:r.top,dec:cfmDecOk(r.cup)?r.dec.slice(0,7):[],lvl:+r.lvl.toFixed(3),mix:r.mix?1:0,tp:r.tp.slice(0,36),cov:+(r.cov||0).toFixed(2),wh:+(r.wh||0).toFixed(2),sy:r.sy.slice(0,6),art:r.top==="art"?r.art.slice(0,300):[]};
     c2.menu=c2.menu||[]; c2.menu.push(Object.assign({id:"m"+Date.now().toString(36),name:v,t:cfmLegacyT(rr),r:rr,by:cfMe(),by_n:ME.name,ts:Date.now()},col?{c:col}:{})); c2.menu=c2.menu.slice(-30); cfPut(c2);
     try{ fanEarn("cfdeco_"+c2.id,50,{cap:150,life:1,why:"幫忙佈置咖啡廳"}); }catch(e){} cancelAnimationFrame(raf); d.remove(); const y=window.scrollY; render(); window.scrollTo(0,y); toast("寫上黑板了"); };
   go(0); }

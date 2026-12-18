@@ -81,3 +81,23 @@
 .cf2-bns-p .cf2-bns-b button{min-height:44px}
 /* 12/18 裁切畫面要蓋在所有跳出來的面板上面（之前在咖啡廳選卡背，裁切被面板蓋住） */
 .crp{z-index:2147483200}
+/* 12/18 她：選了基底看不出有沒有選到 → 選到的那顆整顆變奶油色＋打勾，按住倒的按鈕寫上選了什麼 */
+.cfm-gh{margin:12px 0 7px;font-size:11.5px;letter-spacing:.24em;color:#E9C08A;font-weight:500}
+.cfm-gh:first-of-type{margin-top:2px}
+.cfm-ch{gap:7px}
+.cfm-ch button{min-height:38px;padding:0 12px;font-size:13px}
+.cfm-ch button.on{background:linear-gradient(180deg,#FFF6E8,#F0DABA);color:#3A2213;border-color:#FFE9C9;font-weight:500;-webkit-box-shadow:0 0 0 2px rgba(255,214,160,.25),0 0 14px rgba(255,190,110,.35);box-shadow:0 0 0 2px rgba(255,214,160,.25),0 0 14px rgba(255,190,110,.35)}
+.cfm-ch button.on::after{content:"✓";margin-left:2px;font-size:12px}
+.cfm-ch button.on i{border-color:rgba(58,34,19,.35)}
+.cfm-ch button.pk{-webkit-animation:cfmPk .32s ease;animation:cfmPk .32s ease}
+@-webkit-keyframes cfmPk{0%{-webkit-transform:scale(.9)}60%{-webkit-transform:scale(1.08)}100%{-webkit-transform:none}}
+@keyframes cfmPk{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:none}}
+.cfm-hold{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;gap:8px;letter-spacing:.14em;font-size:15px}
+.cfm-hold i{width:14px;height:14px;border-radius:50%;-webkit-box-shadow:0 0 0 1.5px rgba(58,34,19,.35);box-shadow:0 0 0 1.5px rgba(58,34,19,.35)}
+.cfm-hold span{font-weight:700;letter-spacing:.08em}
+.cfm-hold.ready{-webkit-animation:cfmPk .4s ease;animation:cfmPk .4s ease}
+/* 基底一類一排、左右滑，按住倒的按鈕永遠看得到 */
+.cfm-row{-ms-flex-wrap:nowrap;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px 8px;padding:3px 16px;-webkit-box-align:center;-ms-flex-align:center;align-items:center}
+.cfm-row::-webkit-scrollbar{display:none}
+.cfm-row button{-ms-flex-negative:0;flex-shrink:0;white-space:nowrap}
+.cfm-row .gh{-ms-flex-negative:0;flex-shrink:0;font-style:normal;font-size:11px;letter-spacing:.16em;color:#E9C08A;-webkit-writing-mode:horizontal-tb;min-width:2.4em}
