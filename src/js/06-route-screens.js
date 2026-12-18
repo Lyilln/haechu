@@ -61,8 +61,10 @@ function setLayer(html,key){
   if(/^\s*<div class="ph-view"/.test(html)&&layer.firstElementChild&&!layer.firstElementChild.classList.contains("ph-view")){ ovl.innerHTML=html; return; }
   if(ovl.firstElementChild) ovlClose();
   const same=!!(key&&layer.firstElementChild&&layer.firstElementChild.dataset.lk===key);
+  const fromPage=!!(layer.firstElementChild&&layer.firstElementChild.classList.contains("tiei"));   /* 12/18 她：從「我的 SHOP」點進下一頁會先閃一下底下的頁面 → 全螢幕頁換到另一個全螢幕頁時不要再從下面滑上來 */
   layer.innerHTML=html; const el=layer.firstElementChild;
   if(el&&key){ el.dataset.lk=key; if(same) el.classList.add("static"); }
+  if(el&&fromPage&&el.classList.contains("tiei")) el.classList.add("static");
 }
 
 
