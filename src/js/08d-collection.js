@@ -56,7 +56,7 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
     body=`<p class="ae-tip">有出實體專輯（迷你、正規…）再新增；單曲、數位單曲出道不用放，只要放公放卡就好。</p>
       <section class="card studio">${L.map(a=>`<div class="leak-row"><span>《${esc(a.title)}》<small>${esc(a.ord)}・${a.vers.length} 個版本</small></span><span style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-a="albDel" data-v="${a.id}">刪除</button><button class="btn btn-main btn-sm" data-a="aeOpen" data-v="${a.id}">編輯</button></span></div>`).join("")||`<p class="me-none">還沒有專輯</p>`}
       <button class="btn btn-soft btn-block" data-a="aeNew" style="margin-top:8px">＋ 新增專輯</button></section>`; }
-  const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>
+  const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="cmBack" aria-label="返回我的 SHOP">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>
     <div class="km-tabs" role="tablist">${CM_TABS.map(([k,n])=>`<button role="tab" class="${k===tab?"on":""}" aria-selected="${k===tab}" data-a="cmTab" data-v="${k}">${n}</button>`).join("")}</div>
     ${tab!=="al"&&ms.length>1?`<div class="km-ms" data-noswipe="1"><button class="${fm?"":"on"}" data-a="cmM" data-v="">全部</button>${ms.map(m=>`<button class="${fm===m?"on":""}" data-a="cmM" data-v="${m}">${esc(artName(m,"feed"))}</button>`).join("")}</div>`:""}
     <div class="tiei-body">${body}</div></div>`;
@@ -83,6 +83,7 @@ function cmEdOpen(k){ const [aid,iid,pid]=String(k).split("|"), a=albumOf(aid), 
     <div class="km-act"><button class="p" data-a="cmPv" data-v="${cid}" ${up?"":"disabled"}>看效果</button>${(cl||xm||ss)&&!up?`<button data-a="${ch?"chDel":cl?"clDel":ss?"ssDel":"xmcDel"}" data-g="${gid}" data-v="${pid}" data-k="${pid}">拿掉這張</button>`:""}<button data-x="1">好了</button></div></div>`;
   d.onclick=e=>{ if(e.target.closest("[data-x]")){ d.remove(); ui.cmEd=null; } }; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="cm"],[data-a^="cl"],[data-a^="ch"],[data-a^="ss"]'); if(!t) return; const a=t.dataset.a;
+  if(a==="cmBack"){ e.stopImmediatePropagation(); e.preventDefault(); const d=document.getElementById("cmEd"); if(d) d.remove(); ui.cmEd=null; artShopSheet(); return; }   /* 12/18 她：返回要回到「我的 SHOP」，不是整個關掉 */
   if(!["cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel","chAdd","chTy","chRar","chDel","ssAdd","ssDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
   if(a==="cmTab"){ ui.cmTab=t.dataset.v; ui.cmEd=null; artAlbumsSheet(); return; }
   if(a==="cmM"){ ui.cmM=t.dataset.v; artAlbumsSheet(); return; }
