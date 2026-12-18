@@ -76,7 +76,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="fsPri"){ fpPick(x.id); return; }
-  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } giveItem([c]); rwPcLog(c,"券"); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openItemView(c); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
+  if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } const prev=serIds(c); giveItem([c]); rwPcLog(c,"券"); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openNewCard(c,prev); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
   if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); rwFxSync(); toast("頭像框換上了"); render(); return; }
   if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); rwFxSync(); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }
   if(x.type==="ms7"){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)); if(!f.length){ toast("先追蹤藝人"); return; }

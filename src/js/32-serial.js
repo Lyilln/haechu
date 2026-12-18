@@ -45,6 +45,11 @@ async function serialSync(){ if(serialSync.on) return; const s=session(); if(!s|
 /* 連號算同一組的依據：同一批（公放卡＝同一團同一週）、同一位成員 */
 function serKey(cid,x){ const kd=serKind(cid,x); if(!kd) return ""; const o=parseIt(cid); return kd.r+"|"+(o?o.p.mid||"":""); }
 /* 卡片資訊那行：No.0003，有好幾張就全部列出來 */
+/* 12/19 她：抽完卡跳出來的那張，只要寫這次抽到的那張的編號（以前把手上同款的全部編號都列出來）
+   → 抽之前記下已經有的，抽完等新的那張有了編號，再用它打開 */
+function openNewCard(cid,prev,after){ const P=new Set(prev||[]); let n=0; try{ serialSync(); }catch(e){}
+  const go=()=>{ const nw=(getSerials()[cid]||[]).find(x=>!P.has(x.id)); if(!nw&&n++<20){ setTimeout(go,100); return; } ui.cvSid=nw?nw.id:""; openItemView(cid); if(after) after(); }; go(); }
+const serIds=cid=>(getSerials()[cid]||[]).map(x=>x.id);
 function serTxt(cid,sid){ const a=(getSerials()[cid]||[]).filter(x=>!sid||x.id===sid).sort((x,y)=>(x.n||1e9)-(y.n||1e9)); if(!a.length) return "";
   const ns=a.filter(x=>x.n).map(x=>String(x.n).padStart(4,"0")); return "・"+(ns.length?"No."+ns.join("、"):"")+(ns.length<a.length?(ns.length?"・":"")+"序號產生中":"")+(sid&&a[0].rd?"・已兌換":""); }
 setInterval(serialSync,20e3); setTimeout(serialSync,6e3);
