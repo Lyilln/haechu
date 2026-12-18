@@ -28,32 +28,32 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
   const sc=layer.querySelector(".art-alb .tiei-body"), y=sc?sc.scrollTop:0, same=!!layer.querySelector(`.art-alb[data-tab="${tab}"]`);
   let body="";
   if(tab==="cl"){ const a=clAlb(gid), n=clVolNow(), it=a.ex.find(e=>e.vol===n), lf=clLeft(gid,who,n), d=new Date(clVolEnd(n)-1);
-    body=`<div class="km-q"><div><b>Vol.${n}・${clVolMonth(n)} 月號</b><small>到 ${d.getMonth()+1}/${d.getDate()}，月底這期就關了</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這期還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
+    body=`<div class="km-q"><div><b>Vol.${n}・${clVolMonth(n)} 月號</b><small>平常做的卡・到 ${d.getMonth()+1}/${d.getDate()}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這期還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
       <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="clAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>
       ${a.ex.some(e=>e.vol<n&&e.pool.length)?`<div class="km-h">ARCHIVE<small>關掉的期數，抽不到了，粉絲手上的卡照常保留</small></div>${a.ex.filter(e=>e.vol<n&&e.pool.length).map(e=>`<div class="km-vh">Vol.${e.vol}・${clVolMonth(e.vol)} 月號</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""}`; }
   else if(tab==="ch"){ const cur=chNow(gid), a=chAlb(gid), it=cur&&a.ex.find(e=>e.ch===cur.id), lf=cur?chLeft(gid,who,cur.id):null, past=a.ex.filter(e=>!e.open&&e.pool.length);
-    body=(cur?`<div class="km-q"><div><b>CHAPTER ${it.no}・《${esc(cur.title||"")}》</b><small>回歸期間（宣傳週＋4 個打歌週）抽得到，打完就關</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這章還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
+    body=(cur?`<div class="km-q"><div><b>CHAPTER ${it.no}・《${esc(cur.title||"")}》</b><small>這次回歸的卡・打歌結束就關</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這章還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
       <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="chAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>`
-      :`<div class="km-q"><div><b>現在沒有回歸</b><small>發新歌（回歸）時會自動開一個新的 CHAPTER，那時候就可以放這次回歸的卡</small></div></div>`)
+      :`<div class="km-q"><div><b>現在沒有回歸</b><small>發新歌時會自動開一章</small></div></div>`)
       +(past.length?`<div class="km-h">ARCHIVE<small>打完的回歸，抽不到了，粉絲手上的卡照常保留</small></div>${past.map(e=>`<div class="km-vh">${esc(e.name.replace("ARCHIVE・",""))}</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""); }
   else if(tab==="ss"){ const k=ssNow(), left=ssLeft(gid,who), add=left>0?`<button class="km-t km-add" data-a="${k==="2026wi"?"xmcAdd":"ssAdd"}" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:"", d=new Date(ssEnd(k)-1), sa=ssAlb(gid);
-    const head=`<div class="km-q"><div><b>${ssName(k)}</b><small>到 ${d.getMonth()+1}/${d.getDate()}${k==="2026wi"?"；標「聖誕」的只到 12/26":""}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這季還能放</small><b>${Math.max(0,left)}<i>張</i></b></div></div>`;
+    const head=`<div class="km-q"><div><b>${ssName(k)}</b><small>季節限定・到 ${d.getMonth()+1}/${d.getDate()}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這季還能放</small><b>${Math.max(0,left)}<i>張</i></b></div></div>`;
     let cur="";
     if(k==="2026wi"){ const xa=xmAlb(gid); cur=`<div class="km-g">${xa.ex[0].pool.filter(okM).map(p=>cmTile(xa.id,"xm26",p,"")).join("")}${add}</div>`; }
     else { const it=sa.ex.find(e=>e.ss===k); cur=`<div class="km-g">${(it?it.pool:[]).filter(okM).map(p=>cmTile(sa.id,it.id,p,"")).join("")}${add}</div>`; }
     const past=sa.ex.filter(e=>e.ss!==k&&e.pool.length), xa2=k!=="2026wi"?xmAlb(gid):null;
     body=head+cur+(past.length||xa2&&xa2.ex[0].pool.some(p=>PCI[`ph|${xa2.id}|${p.id}|f`])?`<div class="km-h">ARCHIVE<small>過去的季節，抽不到了，粉絲手上的卡照常保留</small></div>${xa2?`<div class="km-vh">2026 WINTER SEASON</div><div class="km-g">${xa2.ex[0].pool.filter(okM).map(p=>cmTile(xa2.id,"xm26",p,"")).join("")}</div>`:""}${past.map(e=>`<div class="km-vh">${ssName(e.ss)}</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(sa.id,e.id,p,"")).join("")}</div>`).join("")}`:""); }
   else if(tab==="lk"){ const la=lkAlb(gid), mm=ms.filter(m=>!fm||m===fm);
-    body=`<div class="km-q"><div><b>BIRTHDAY LUCKY CARD</b><small>每位成員每年一款。生日當天到生日咖啡廳打卡的粉絲會拿到一張，不進抽卡</small></div></div>
+    body=`<div class="km-q"><div><b>BIRTHDAY LUCKY CARD</b><small>生日當天到店的粉絲拿得到</small></div></div>
       <div class="km-g">${mm.map(m=>{ const y=lkYear(m), it=la.ex.find(e=>e.yr===y), p=it&&it.pool.find(q=>q.mid===m); return p?cmTile(la.id,it.id,p,String(y)):""; }).join("")}</div>`; }
   else if(tab==="mc"){ const mc=mcAlb(gid), sh=SHOWS.some(x=>x.id===ui.mcSh)?ui.mcSh:SHOWS[0].id, e=mc&&mc.ex.find(q=>q.show===sh);
-    body=`<div class="km-q"><div><b>公放卡 <span class="mc-must ${mcDone(gid)?"ok":""}">${mcDone(gid)?"✓ 已放好":"必放"}</span></b><small>每個打歌節目各一款，每位成員一張</small></div></div>
+    body=`<div class="km-q"><div><b>公放卡 <span class="mc-must ${mcDone(gid)?"ok":""}">${mcDone(gid)?"✓ 已放好":"必放"}</span></b><small>每個節目一款・每人都要放</small></div></div>
       <div class="chips wrap mc-shs">${SHOWS.map(x=>`<button class="chip ${x.id===sh?"on":""}" data-a="cmSh" data-v="${x.id}">${esc(x.name)}${mcDone(gid,x.id)?" ✓":""}</button>`).join("")}</div>
       <div class="km-g">${(e?e.pool:[]).filter(okM).map(p=>cmTile(mc.id,e.id,p,"")).join("")}</div>
       <details class="km-rule"><summary>公放卡怎麼發</summary><ul><li>新歌 MV 公開那一週是宣傳週（不排名），下一週起連續 4 個打歌週。</li><li>只在出道／回歸後的第一個打歌週發：每個節目最先投票的 3 位粉絲各拿 1 張，同一位粉絲同一個節目只拿 1 張。</li><li>還沒傳的節目，粉絲會先拿到你們之前傳的那款；背面沒放就用預設卡背。</li></ul></details>
       ${isAdminAcct()?`<button class="btn btn-soft btn-block" data-a="mcGrantOpen" style="margin-top:12px">補發公放卡給之前投票的粉絲</button>`:""}`; }
   else { const L=getAlbums().filter(a=>a.gid===gid);
-    body=`<p class="ae-tip">有出實體專輯（迷你、正規…）再新增；單曲、數位單曲出道不用放，只要放公放卡就好。</p>
+    body=`<div class="km-q"><div><b>專輯</b><small>有出實體專輯才需要</small></div></div>
       <section class="card studio">${L.map(a=>`<div class="leak-row"><span>《${esc(a.title)}》<small>${esc(a.ord)}・${a.vers.length} 個版本</small></span><span style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-a="albDel" data-v="${a.id}">刪除</button><button class="btn btn-main btn-sm" data-a="aeOpen" data-v="${a.id}">編輯</button></span></div>`).join("")||`<p class="me-none">還沒有專輯</p>`}
       <button class="btn btn-soft btn-block" data-a="aeNew" style="margin-top:8px">＋ 新增專輯</button></section>`; }
   const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="cmBack" aria-label="返回我的 SHOP">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>

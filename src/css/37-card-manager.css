@@ -59,3 +59,7 @@
 .art-alb .km-tabs{display:-webkit-box;display:-ms-flexbox;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .art-alb .km-tabs::-webkit-scrollbar{display:none}
 .art-alb .km-tabs button{-ms-flex-negative:0;flex-shrink:0;padding:0 14px}
+/* 12/18 她：說明不要擠、不要斷行斷得很奇怪 → 一句話一行，太長就省略，不換行 */
+.km-q>div:first-child{min-width:0;-webkit-box-flex:1;-ms-flex:1;flex:1}
+.km-q b,.km-q small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+.km-left{-ms-flex-negative:0;flex-shrink:0}
