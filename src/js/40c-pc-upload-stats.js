@@ -1,9 +1,10 @@
 /* 12/18 她：後台要看得到各個藝人放了多少張小卡、長什麼樣子
    ・只算「進得了小卡單抽卡池」的卡：專輯小卡、公放卡、聖誕限定、會動的卡（特典、簽售卡不算）
    ・公放卡沒傳的節目會先借用舊的那張 → 借來的不算張數，只算真的傳的
+   ・虛擬藝人不列（12/18 她：虛擬藝人的不用）
    ・每位成員一排：四種各幾張＋卡面縮圖，點縮圖看正反面；一張都沒放的也列出來 */
 function pcupData(){ const G=[], CAT=(aid,pid,def)=>{ try{ if(motOf(aid,pid)) return "mo"; }catch(e){} return def; };
-  GROUPS.forEach(g=>{ const ms=(grpMembers(g.id)||[]).filter(m=>MEMBERS[m]), rows={}, row=m=>rows[m||""]||(rows[m||""]={mid:m||"",c:{al:0,mc:0,xm:0,mo:0},L:[]});
+  GROUPS.filter(g=>!g.npc).forEach(g=>{ const ms=(grpMembers(g.id)||[]).filter(m=>MEMBERS[m]), rows={}, row=m=>rows[m||""]||(rows[m||""]={mid:m||"",c:{al:0,mc:0,xm:0,mo:0},L:[]});
     ms.forEach(row);
     const add=(a,p,def,lab)=>{ const f=PCI[`ph|${a.id}|${p.id}|f`]; if(!f) return; const k=CAT(a.id,p.id,def), r=row(p.mid&&MEMBERS[p.mid]?p.mid:""); r.c[k]++; r.L.push({k,f,b:PCI[`ph|${a.id}|${p.id}|b`]||"",lab,ts:p.ts||0}); };
     getAlbums().filter(a=>a.gid===g.id).forEach(a=>{ (a.vers||[]).forEach(v=>(v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>add(a,p,"al",`${a.title||"專輯"}・${v.name||""}`)); }));
