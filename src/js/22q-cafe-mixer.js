@@ -47,7 +47,7 @@ function cfdX(x,o,G,ph,A){ const {W,H,cx,topY,botY,e,rAt}=G, surfY=A.surfY, liq=
     if(o.top==="whip"&&o.wh>0){ const hh=H*.13*o.wh, R=cfdRand("w"); x.save(); for(let i=0;i<7;i++){ const k=i/6, ww=G.rT*(1-k*.75), yy=topY-hh*k; const g=x.createRadialGradient(cx-ww*.3,yy-hh*.08,0,cx,yy,ww); g.addColorStop(0,"#FFFFFF"); g.addColorStop(1,"#EDE4D6"); x.fillStyle=g; x.beginPath(); x.ellipse(cx+(R()-.5)*ww*.2,yy,ww,hh*.2+ww*e,0,0,Math.PI*2); x.fill(); x.strokeStyle="rgba(170,140,110,.25)"; x.lineWidth=.7; x.stroke(); } x.restore(); }
     /* 拉花：畫在液面上（從側面看是扁的） */
     if(G.shape==="dome") cfmCupX(x,o,G,"top",A);   /* 圓頂蓋蓋在鮮奶油外面 */
-    if(o.top==="art"&&r.art&&r.art.length){ const surfY=o._sy||A.surfY, rs=o._sy?o._sr:rAt(surfY)-2; x.save(); x.beginPath(); x.ellipse(cx,surfY,rs,rs*e,0,0,Math.PI*2); x.fillStyle=cfdMix(liq,"#F3E5D0",.35); x.fill(); x.clip(); x.strokeStyle="#FFF8EE"; x.lineWidth=Math.max(1.2,W*.02); x.lineCap="round"; x.lineJoin="round"; x.beginPath(); let pen=false; r.art.forEach(p=>{ if(!p){ pen=false; return; } const X=cx+p[0]*rs, Y=surfY+p[1]*rs*e; if(pen) x.lineTo(X,Y); else { x.moveTo(X,Y); pen=true; } }); x.stroke(); x.restore(); }
+    if(o.top==="art"&&r.art&&r.art.length){ const surfY=o._sy||A.surfY, rs=o._sy?o._sr:rAt(surfY)-2; cfmArtPaint(x,cx,surfY,rs,e,r.art,liq); }
   } }
 
 /* 杯子本身的造型：玻璃厚底、把手、梅森蓋環、圓頂蓋、高腳、燈泡螺口、馬克杯陶瓷 */
@@ -67,6 +67,45 @@ function cfmCupX(x,o,G,ph,A){ const {W,H,cx,topY,botY,e,rAt}=G, sh=G.shape;
     o._sy=null; if(A.surfY<botY-1){ const yy=topY+Math.min((A.surfY-topY)*.35,G.rT*e*.7), rr=G.rT*.95; o._sy=yy; o._sr=rr; x.save(); x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,0,Math.PI*2); x.clip(); x.beginPath(); x.ellipse(cx,yy,rr,rr*e,0,0,Math.PI*2); const lq=(o.top==="cream"||o.top==="foam")&&o.cov>.2?"#FFF9F0":cfdMix(A.liq,"#FFFFFF",.12), g2=x.createLinearGradient(cx-rr,0,cx+rr,0); g2.addColorStop(0,cfdShade(lq,-.2)); g2.addColorStop(.45,lq); g2.addColorStop(1,cfdShade(lq,-.22)); x.fillStyle=g2; x.fill(); x.restore(); }
     x.save(); x.lineWidth=Math.max(2,W*.02); x.strokeStyle="#FBF7F0"; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,0,Math.PI*2); x.stroke(); x.restore(); } }
 const cfxCol0=o=>o.col||"#E58FA8";
+/* ---------- 拉花（12/18 她：高級一點）----------
+   art 裡可以放範本代號（"T:heart" 這種，畫的時候才展開，不佔同步空間）或手畫的點 [x,y,粗細]，null 是抬筆 */
+const CFM_TPL={heart:"愛心",tulip:"鬱金香",rosetta:"葉子",hearts:"雙愛心"};
+/* 範本是畫出來的形狀（不是一堆點），座標以杯面半徑 1 為準；k 是倒到哪（0～1，動畫用） */
+function cfmTplDraw(x,k,K){ const MILK="#FFF9F0", RIP="rgba(160,100,55,.3)";
+  const soft=(path,ripN)=>{ x.save(); path(); x.fillStyle="rgba(92,48,20,.18)"; x.lineWidth=.07; x.strokeStyle="rgba(92,48,20,.16)"; x.stroke(); path(); const g=x.createRadialGradient(0,-.1,0,0,0,.9); g.addColorStop(0,"#FFFDF8"); g.addColorStop(1,"#F7EAD6"); x.fillStyle=g; x.fill(); x.lineWidth=.025; x.strokeStyle="rgba(255,246,232,.7)"; x.stroke();
+    if(ripN){ x.clip(); x.strokeStyle=RIP; x.lineWidth=.012; ripN(); } x.restore(); };
+  const heartP=(cx,cy,sx,sy,rot)=>()=>{ x.save(); x.translate(cx,cy); x.rotate(rot||0); x.scale(sx,sy); x.beginPath(); x.moveTo(0,.32); x.bezierCurveTo(-.15,.18,-.5,0,-.5,-.25); x.bezierCurveTo(-.5,-.5,-.15,-.58,0,-.34); x.bezierCurveTo(.15,-.58,.5,-.5,.5,-.25); x.bezierCurveTo(.5,0,.15,.18,0,.32); x.closePath(); x.restore(); };
+  const ripH=(cx,cy,sx,sy,rot)=>()=>{ for(let t=.82;t>.2;t-=.16){ heartP(cx,cy-(1-t)*.06*sy,sx*t,sy*t,rot)(); x.stroke(); } };
+  const cut=(x1,y1,x2,y2,p)=>{ if(p<=0) return; x.save(); x.lineCap="round"; x.strokeStyle=MILK; const n=12; for(let i=0;i<n*p;i++){ const a=i/n, b=Math.min(p,(i+1)/n); x.lineWidth=.05*(1-a)+.008; x.beginPath(); x.moveTo(x1+(x2-x1)*a,y1+(y2-y1)*a); x.lineTo(x1+(x2-x1)*b,y1+(y2-y1)*b); x.stroke(); } x.restore(); };
+  const g=Math.min(1,k/.75), c=(k-.75)/.25, e=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),2);
+  if(K==="heart"){ const s=.3+.85*e(g); soft(heartP(0,0,s*1.25,s*1.2),ripH(0,0,s*1.25,s*1.2)); cut(0,-.55,0,.62,c); }
+  else if(K==="hearts"){ const s=.3+.55*e(g); soft(heartP(-.26,.08,s*.95,s*.92,-.35),ripH(-.26,.08,s*.95,s*.92,-.35)); soft(heartP(.28,-.12,s*.85,s*.82,.35),ripH(.28,-.12,s*.85,s*.82,.35)); cut(-.2,-.4,-.32,.5,c); cut(.36,-.55,.22,.28,c); }
+  else if(K==="tulip"){ /* 由下往上一層一層推出來，每層是一個月牙，最上面一顆小愛心 */
+    const L=[[.42,.5,.3],[.27,.42,.24],[.1,.35,.2],[-.06,.28,.17]];
+    L.forEach(([cy,rx,ry],i)=>{ const t=e(g*L.length-i); if(t<=0) return; const sx=rx*(.4+.6*t), sy=ry*(.4+.6*t), yy=cy-.08*i*t;
+      soft(()=>{ x.beginPath(); x.ellipse(0,yy,sx,sy,0,0,Math.PI*2); x.moveTo(sx*.62,yy-sy*.42); x.ellipse(0,yy-sy*.42,sx*.62,sy*.62,0,0,Math.PI*2,true); },()=>{ x.beginPath(); x.ellipse(0,yy+sy*.1,sx*.8,sy*.7,0,Math.PI*.1,Math.PI*.9); x.stroke(); }); });
+    const th=e(g*5-4); if(th>0) soft(heartP(0,-.36,.42*th,.4*th),null); cut(0,.68,0,-.52,c); }
+  else if(K==="rosetta"){ /* 葉子：一片一片的葉紋，下面寬上面窄 */
+    const n=13; x.save(); x.lineCap="round"; for(let i=0;i<n;i++){ const t=e(g*n-i); if(t<=0) continue; const q=i/(n-1), y=.5-q*.95, a=(.56*Math.sin(Math.PI*(.14+.8*(1-q))))*(.55+.45*t), sag=.11+.1*(1-q);
+      x.strokeStyle="rgba(92,48,20,.18)"; x.lineWidth=.085; x.beginPath(); x.moveTo(-a,y-sag*.4); x.quadraticCurveTo(0,y+sag*1.6,a,y-sag*.4); x.stroke(); x.strokeStyle=MILK; x.lineWidth=.052; x.stroke(); x.strokeStyle="rgba(255,252,246,.8)"; x.lineWidth=.02; x.stroke(); }
+    x.restore(); const th=e(g*n-(n-1)); if(th>0) soft(heartP(0,-.52,.26*th,.24*th),null); cut(0,.66,0,-.62,c); } }
+function cfmArtPts(art){ return (art||[]).filter(p=>typeof p!=="string"); }
+/* 在 (cx,cy) 半徑 R 的圓上畫一杯拉花（ey<1 就是從側面看、壓扁）；tk：最後一個範本倒到哪（動畫） */
+function cfmArtPaint(x,cx,cy,R,ey,art,liq,tk){ const crema=cfdMix(liq,"#B5753F",.55), A=art||[];
+  x.save(); x.beginPath(); x.ellipse(cx,cy,R,R*ey,0,0,Math.PI*2); x.clip();
+  x.save(); x.translate(cx,cy); x.scale(1,ey); x.translate(-cx,-cy);
+  /* 咖啡底：中間焦糖色、外圈深、靠杯壁一圈奶白，加一點點油脂的斑點 */
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,cfdShade(crema,.12)); g.addColorStop(.62,crema); g.addColorStop(.86,cfdShade(crema,-.32)); g.addColorStop(.95,cfdMix(crema,"#F1E1C8",.45)); g.addColorStop(1,cfdShade(crema,-.2)); x.fillStyle=g; x.fillRect(cx-R,cy-R,R*2,R*2);
+  const Rn=cfdRand("crema"); for(let i=0;i<Math.round(R*1.4);i++){ const a=Rn()*Math.PI*2, q=Math.sqrt(Rn())*R; x.fillStyle=Rn()<.5?"rgba(70,35,12,.13)":"rgba(255,230,190,.1)"; x.beginPath(); x.arc(cx+Math.cos(a)*q,cy+Math.sin(a)*q,.4+Rn()*R*.018,0,Math.PI*2); x.fill(); }
+  /* 照順序畫：範本、手畫的線 */
+  const lastT=(()=>{ for(let i=A.length-1;i>=0;i--) if(typeof A[i]==="string") return i; return -1; })();
+  let run=[]; const flush=()=>{ if(run.length<1){ run=[]; return; } x.lineCap="round"; x.lineJoin="round"; [["rgba(92,48,20,.2)",1.7],["rgba(252,244,230,.55)",1.28],["#FFF9F0",1]].forEach(([c,m])=>{ x.strokeStyle=c; let a=null; run.forEach(p=>{ if(!p){ a=null; return; } const w=(p[2]||.05)*R*m; if(a){ x.lineWidth=w; x.beginPath(); x.moveTo(cx+a[0]*R,cy+a[1]*R); x.lineTo(cx+p[0]*R,cy+p[1]*R); x.stroke(); } else { x.fillStyle=c; x.beginPath(); x.arc(cx+p[0]*R,cy+p[1]*R,w/2,0,Math.PI*2); x.fill(); } a=p; }); }); run=[]; };
+  A.forEach((p,i)=>{ if(typeof p==="string"){ flush(); if(p.slice(0,2)==="T:"){ x.save(); x.translate(cx,cy); x.scale(R,R); cfmTplDraw(x,i===lastT&&tk!=null?tk:1,p.slice(2)); x.restore(); } } else run.push(p); }); flush();
+  x.restore();
+  /* 表面光澤 */
+  const gl=x.createRadialGradient(cx-R*.35,cy-R*ey*.45,0,cx-R*.35,cy-R*ey*.45,R*.9); gl.addColorStop(0,"rgba(255,255,255,.16)"); gl.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gl; x.fillRect(cx-R,cy-R*ey,R*2,R*2*ey);
+  x.restore(); }
+
 /* ---------- 調飲台小遊戲 ---------- */
 function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementById("cfm")&&document.getElementById("cfm").remove();
   const r={cup:"plastic",base:"milktea",add:[],top:"none",lvl:0,mix:0,tp:[],cov:0,wh:0,sy:[],art:[]}; let step=0, col="", name="";
@@ -93,7 +132,7 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
     ()=>`<div class="cfm-q">搖一搖：搖手機，或手指在杯子上快速左右滑</div><div class="cfm-bar"><i style="width:${r.mix?100:0}%"></i></div>
       <div class="cfm-pr">${typeof DeviceMotionEvent!=="undefined"?`<button class="cfm-sub" data-motion="1">用手機搖</button>`:""}</div>${nav(1,r.mix?"搖好了，下一步":"不搖（會分層），下一步")}`,
     ()=>`<div class="cfm-q">${r.top==="none"?"選一種頂層":r.top==="cream"||r.top==="foam"?"手指在杯口左右拉，鋪滿一層":r.top==="whip"?"按住擠鮮奶油":r.top==="syrup"?"手指在杯子上往下畫，糖漿沿著杯壁流":"在圓圈裡畫拉花"}</div><div class="cfm-ch">${Object.keys(CFM_TOP).map(k=>`<button class="${r.top===k?"on":""}" data-top="${k}" ${cfmTopOk(r.cup,k)?"":"disabled"}>${CFM_TOP[k]}</button>`).join("")}</div>
-      <div class="cfm-pr">${r.top==="whip"?`<button class="cfm-hold" data-whip="1">按住擠</button>`:""}${r.top!=="none"?`<button class="cfm-sub" data-tclr="1">重來</button>`:""}</div>${nav(1)}`,
+      ${r.top==="art"?`<div class="cfm-q s">倒一個範本，或直接在杯子上畫（慢慢拉比較粗、快快拉比較細）</div><div class="cfm-ch">${Object.keys(CFM_TPL).map(k=>`<button data-tpl="${k}">${CFM_TPL[k]}</button>`).join("")}</div>`:""}<div class="cfm-pr">${r.top==="whip"?`<button class="cfm-hold" data-whip="1">按住擠</button>`:""}${r.top!=="none"?`<button class="cfm-sub" data-tclr="1">重來</button>`:""}</div>${nav(1)}`,
     ()=>`<div class="cfm-q">幫它取個名字，寫上黑板</div><div class="cfd-mni cfm-in"><input maxlength="16" placeholder="例如：草莓雲朵奶蓋" value="${esc(name)}" autocomplete="off"><span>${[...name].length}/16</span></div>
       <div class="cfm-q s">顏色・${col?"自己選":"照基底"}</div><div class="cfd-cl" role="group" aria-label="顏色"><button type="button" class="${col?"":"on"} au" data-c="">自動</button>${CFD_C.map(([n,cc])=>`<button type="button" class="${col===cc?"on":""}" data-c="${cc}" aria-label="${n}" style="background:${cc}"></button>`).join("")}</div>${nav(name.trim(),"寫上黑板")}`];
   /* ---- 每一步的手勢 ---- */
@@ -129,24 +168,30 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
       if(r.top==="art") artBind(); },
     ()=>{ const inp=ctl.querySelector("input"); inp.addEventListener("input",()=>{ name=inp.value; ctl.querySelector(".cfm-in span").textContent=`${[...name].length}/16`; ctl.querySelector("[data-n]").disabled=!name.trim(); }); setTimeout(()=>inp.focus(),200); }];
   /* 拉花：從上面看的一杯（圓），手指畫線；存成 -1～1 的座標 */
-  const artDraw=()=>{ const W=acv.clientWidth||220, dpr=Math.min(2,devicePixelRatio||1); acv.width=W*dpr; acv.height=W*dpr; const x=acv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); const R=W/2-6, liq=/^#[0-9a-f]{6}$/i.test(col)?col:CFM_BASE[r.base][1];
-    x.fillStyle="rgba(255,255,255,.85)"; x.beginPath(); x.arc(W/2,W/2,R+5,0,Math.PI*2); x.fill(); const g=x.createRadialGradient(W/2,W/2,0,W/2,W/2,R); g.addColorStop(0,cfdMix(liq,"#F3E5D0",.35)); g.addColorStop(1,cfdShade(liq,-.15)); x.fillStyle=g; x.beginPath(); x.arc(W/2,W/2,R,0,Math.PI*2); x.fill();
-    x.strokeStyle="#FFF8EE"; x.lineWidth=W*.035; x.lineCap="round"; x.lineJoin="round"; x.beginPath(); let pen=false; r.art.forEach(p=>{ if(!p){ pen=false; return; } const X=W/2+p[0]*R, Y=W/2+p[1]*R; if(pen) x.lineTo(X,Y); else { x.moveTo(X,Y); pen=true; } }); x.stroke(); };
-  const artBind=()=>{ artDraw(); let on=false; const pt=e=>{ const b=acv.getBoundingClientRect(), R=b.width/2-6; let px=(e.clientX-b.left-b.width/2)/R, py=(e.clientY-b.top-b.height/2)/R; const m=Math.hypot(px,py); if(m>1){ px/=m; py/=m; } return [+px.toFixed(3),+py.toFixed(3)]; };
-    acv.onpointerdown=e=>{ if(r.art.length>400) return say("畫太多了，按重來"); on=true; if(r.art.length) r.art.push(null); r.art.push(pt(e)); try{ acv.setPointerCapture(e.pointerId); }catch(_){} artDraw(); };
-    acv.onpointermove=e=>{ if(!on||r.art.length>400) return; r.art.push(pt(e)); artDraw(); }; acv.onpointerup=()=>{ on=false; draw(); }; };
+  let artN=null;
+  const artDraw=()=>{ const W=acv.clientWidth||220, dpr=Math.min(2,devicePixelRatio||1); if(acv.width!==Math.round(W*dpr)){ acv.width=Math.round(W*dpr); acv.height=Math.round(W*dpr); } const x=acv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,W); const c=W/2, R=W/2-W*.09, liq=/^#[0-9a-f]{6}$/i.test(col)?col:CFM_BASE[r.base][1];
+    /* 從上面看的一杯：陶瓷杯緣（外圈有影子、內圈有一點杯壁） */
+    const rim=x.createRadialGradient(c-W*.12,c-W*.14,R*.6,c,c,W/2); rim.addColorStop(0,"#FFFFFF"); rim.addColorStop(.85,"#F1EBE2"); rim.addColorStop(1,"#C9BFB1"); x.fillStyle=rim; x.beginPath(); x.arc(c,c,W/2-1,0,Math.PI*2); x.fill();
+    x.fillStyle="#E4DACC"; x.beginPath(); x.arc(c,c,R+W*.025,0,Math.PI*2); x.fill();
+    cfmArtPaint(x,c,c,R,1,r.art,liq,artN);
+    const sh=x.createRadialGradient(c,c,R*.82,c,c,R+1); sh.addColorStop(0,"rgba(0,0,0,0)"); sh.addColorStop(1,"rgba(40,20,5,.32)"); x.fillStyle=sh; x.beginPath(); x.arc(c,c,R+1,0,Math.PI*2); x.fill(); };
+  const artPour=k=>{ if(r.art.length>290) return say("畫太多了，按重來"); if(r.art.length) r.art.push(null); r.art.push("T:"+k); snd("pour",.4); let t0=performance.now(); loop(()=>{ const k2=Math.min(1,(performance.now()-t0)/1600); artN=k2; artDraw(); if(k2>=1){ artN=null; artDraw(); draw(); return false; } }); };
+  const artBind=()=>{ artDraw(); let on=false; const pt=e=>{ const b=acv.getBoundingClientRect(), R=b.width/2-6; let px=(e.clientX-b.left-b.width/2)/R, py=(e.clientY-b.top-b.height/2)/R; const m=Math.hypot(px,py); if(m>.97){ px*=.97/m; py*=.97/m; } const L=r.art[r.art.length-1]; let w=.075; if(L&&typeof L!=="string"){ const dd=Math.hypot(px-L[0],py-L[1]); w=(L[2]||.06)*.6+Math.max(.022,Math.min(.085,.085-dd*1.1))*.4; } return [+px.toFixed(2),+py.toFixed(2),+w.toFixed(3)]; };
+    acv.onpointerdown=e=>{ if(r.art.length>290) return say("畫太多了，按重來"); on=true; if(r.art.length) r.art.push(null); r.art.push(pt(e)); try{ acv.setPointerCapture(e.pointerId); }catch(_){} artDraw(); };
+    acv.onpointermove=e=>{ if(!on||r.art.length>290) return; const q=pt(e), L=r.art[r.art.length-1]; if(L&&Math.hypot(q[0]-L[0],q[1]-L[1])<.015) return; r.art.push(q); artDraw(); }; acv.onpointerup=()=>{ on=false; draw(); }; };
   d.addEventListener("click",e=>{ const t=e.target;
     if(t.closest("[data-x]")){ cancelAnimationFrame(raf); d.remove(); return; }
     const b=t.closest("button"); if(!b||b.disabled) return;
     if(b.dataset.cup){ r.cup=b.dataset.cup; r.add=r.add.filter(k=>cfmAddOk(r.cup,k)); r.tp=r.tp.filter(t2=>cfmAddOk(r.cup,t2[0])); if(!cfmTopOk(r.cup,r.top)) r.top="none"; ctl.querySelectorAll("[data-cup]").forEach(x=>x.classList.toggle("on",x===b)); cupEl.classList.remove("pop"); void cupEl.offsetWidth; cupEl.classList.add("pop"); draw(); return; }
     if(b.dataset.base){ r.base=b.dataset.base; go(1); return; }
     if(b.dataset.dump){ r.lvl=0; go(1); return; }
+    if(b.dataset.tpl){ artPour(b.dataset.tpl); return; }
     if(b.dataset.top){ r.top=b.dataset.top; r.cov=r.top==="cream"||r.top==="foam"?0:r.cov; go(4); return; }
     if(b.dataset.c!=null){ col=b.dataset.c; ctl.querySelectorAll(".cfd-cl button").forEach(x=>x.classList.toggle("on",x===b)); ctl.querySelector(".cfm-q.s").textContent=`顏色・${col?"自己選":"照基底"}`; draw(); return; }
     if(b.dataset.b){ go(Math.max(0,step-1)); return; }
     if(b.dataset.n){ if(step===4&&(r.top==="cream"||r.top==="foam")&&r.cov<.25){ r.cov=.6; } if(step===4&&r.top==="whip"&&r.wh<.2) r.wh=.6; if(step<5){ go(step+1); return; } save(); } });
   const save=()=>{ const v=name.trim(); if(!v) return; if(!isAdminAcct()&&banBlock(v)) return; const c2=cfCur(mid); if(!c2) return;
-    const rr={cup:r.cup,base:r.base,add:r.add.slice(0,2),top:r.top,lvl:+r.lvl.toFixed(3),mix:r.mix?1:0,tp:r.tp.slice(0,36),cov:+(r.cov||0).toFixed(2),wh:+(r.wh||0).toFixed(2),sy:r.sy.slice(0,6),art:r.top==="art"?r.art.slice(0,420):[]};
+    const rr={cup:r.cup,base:r.base,add:r.add.slice(0,2),top:r.top,lvl:+r.lvl.toFixed(3),mix:r.mix?1:0,tp:r.tp.slice(0,36),cov:+(r.cov||0).toFixed(2),wh:+(r.wh||0).toFixed(2),sy:r.sy.slice(0,6),art:r.top==="art"?r.art.slice(0,300):[]};
     c2.menu=c2.menu||[]; c2.menu.push(Object.assign({id:"m"+Date.now().toString(36),name:v,t:cfmLegacyT(rr),r:rr,by:cfMe(),by_n:ME.name,ts:Date.now()},col?{c:col}:{})); c2.menu=c2.menu.slice(-30); cfPut(c2);
     try{ fanEarn("cfdeco_"+c2.id,50,{cap:150,life:1,why:"幫忙佈置咖啡廳"}); }catch(e){} cancelAnimationFrame(raf); d.remove(); const y=window.scrollY; render(); window.scrollTo(0,y); toast("寫上黑板了"); };
   go(0); }
