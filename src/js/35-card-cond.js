@@ -1,7 +1,7 @@
 /* ===== 11/18 小卡卡況：廠損、多次拿出來看會磨損、卡套保護 =====
    卡況記在每一張卡的序號那筆上（K.serials 的 {id,n,ts,c}）：c={lv,d:[瑕疵],sl}；沒有 c＝全新、沒套卡套。
    ・廠損：拿到新卡時 8% 機率（印刷線、裁切偏移、小凹痕）→ 一拿到就是「近全新」。這個版本之前拿到的卡都算全新。
-   ・磨損：點開看大圖時，沒套卡套 3%、軟卡套 1%、硬殼卡套 0% 機率降一級；同一張一天最多一次。
+   ・磨損：（拿到 24 小時後）點開看大圖時，沒套卡套 3%、軟卡套 1%、硬殼卡套 0% 機率降一級；同一張一天最多一次。
    ・卡套：在大圖按「套卡套」，用積分買了直接套上（軟 5、硬殼 20），可以拿掉。
    ・賣到市場：整筆跟著卡走，買的人看得到卡況。 */
 const COND_N=["全新","近全新","輕微使用","明顯使用","嚴重損傷"];
@@ -14,6 +14,9 @@ const condNew=()=>Math.random()<.08?{c:{lv:1,d:[COND_F[Math.random()*COND_F.leng
 const condCp=(cid,sid)=>(getSerials()[cid]||[]).find(x=>x.id===sid)||null;
 /* 點開看：可能磨損一級 */
 function condWear(cid,sid){ const L=getSerials(), cp=(L[cid]||[]).find(x=>x.id===sid); if(!cp) return null; const c={lv:0,d:[],sl:0,...(cp.c||{})}, day=ymd(Date.now());
+  /* 12/19 修：剛抽到、拿到當天就被判磨損（打開看、套卡套重開都會算）→ 只把「拿到那天的那一次磨損」退回去。記號 fx0 存在這張卡自己的紀錄上（會跟帳號同步），只跑到 2027/1/31 */
+  if(!c.fx0&&cp.ts&&c.wd&&c.wd===ymd(cp.ts)&&Date.now()<new Date(2027,0,31).getTime()&&c.d.length&&COND_W.includes(c.d[c.d.length-1])&&c.lv>0){ c.d=c.d.slice(0,-1); c.lv--; c.fx0=1; cp.c=c; S.set(K.serials,L); }
+  if(Date.now()-(cp.ts||0)<864e5||ui.c3In) return null;   /* 12/19 拿到 24 小時內不會磨損；套／拿卡套後重開大圖不算「拿出來看」 */
   if(c.lv>=4||c.wd===day) return null; const odd=c.sl&&!c.out?SLV[c.sl].odd:.03;   /* 拿出卡套的卡＝裸卡 */ if(Math.random()>=odd) return null;
   const pool=COND_W.filter(x=>!c.d.includes(x)&&(c.lv>=2||x!=="輕微彎折")), w=pool[Math.random()*pool.length|0]||COND_W[0];
   c.lv++; c.d=[...c.d,w]; c.wd=day; cp.c=c; S.set(K.serials,L); return w; }
