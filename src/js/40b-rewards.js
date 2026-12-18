@@ -122,15 +122,15 @@ function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(R
       <div class="rp-ch">${K4.map(k=>`<span class="k-${k}${p[k]?"":" z"}"><i></i>${RW_NM[k]} ${p[k]||0}</span>`).join("")}</div></div></div>`; };
   return `<main class="page rwpc">
     <section class="rp-hero"><div><small>發券給全部帳號</small><b>${act.length?`每人 ${act[act.length-1].n} 張・發放中`:"還沒發"}</b><p>${act.length?`${md(new Date(act[act.length-1].ts))} 開始，到 ${md(new Date(act[act.length-1].end-1))} 為止。每個帳號打開 App 自己領，只領一次。`:"每個帳號打開 App 時自己領，只領一次，換手機也不會重領。"}</p></div>
-      <button class="rp-go" data-a="rwDropGo">全部帳號各發 5 張</button></section>
+      <button class="rp-go" data-a="rwDropGo">全部帳號各發 15 張</button></section>
     <div class="rp-h"><b>全部的人加起來</b><span>${N} 抽・${rows.length} 人</span></div>
     <div class="rp-tls">${K4.map(tile).join("")}</div>
     <p class="rp-note">長條是實際抽到的比例，細線是設定的機率。抽得越多越接近；某一種還沒有卡面時，它的機率會分給其他種。</p>
     <div class="rp-h"><b>每個帳號的運氣</b><span>會動的卡比例高的排前面</span></div>
     <div class="rp-us">${rows.map(card).join("")||`<p class="rp-empty">還沒有人抽</p>`}</div></main>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
-  ask("全部帳號各發 5 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
-    const d={id:"d"+Date.now().toString(36),type:"gacha",n:5,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
+  ask("全部帳號各發 15 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
+    const d={id:"d"+Date.now().toString(36),type:"gacha",n:15,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
     Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ toast("發出去了，大家打開 App 就會領到"); render(); }); },{title:"發小卡單抽券",ok:"發"}); },true);
 
 /* 手氣（12/17）：day＝今天的手氣 0.6～1.65 倍（每個帳號每天用帳號＋日期算，不存、不給看）；pity＝連續幾抽沒會動的卡，每抽 +8%，最多 2 倍，抽到就歸零 */
