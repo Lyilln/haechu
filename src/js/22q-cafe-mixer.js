@@ -72,7 +72,8 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
   const r={cup:"plastic",base:"milktea",add:[],top:"none",lvl:0,mix:0,tp:[],cov:0,wh:0,sy:[],art:[]}; let step=0, col="", name="";
   const STEPS=["杯子","倒基底","加料","搖一搖","頂層","取名字"];
   const d=document.createElement("div"); d.id="cfm"; d.className="cfm"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","調一杯生日特調");
-  d.innerHTML=`<div class="cfm-h"><button class="cfm-x" data-x="1" aria-label="關閉">取消</button><b>調一杯生日特調</b><span class="cfm-dots"></span></div>
+  try{ cfxFonts(); }catch(e){}
+  d.innerHTML=`<i class="cfm-bg" aria-hidden="true"></i><div class="cfm-h"><button class="cfm-x" data-x="1" aria-label="不調了，回吧台">${I.back}</button><div class="cfm-t"><small>MIX BAR</small><b>調一杯生日特調</b></div><span class="cfm-dots"></span></div>
     <div class="cfm-st"><div class="cfm-cup"><canvas></canvas><i class="cfm-line" aria-hidden="true"><em>剛好</em></i><i class="cfm-pour" aria-hidden="true"></i></div><div class="cfm-art" hidden><canvas></canvas><small>在杯子上畫拉花</small></div><p class="cfm-msg"></p></div>
     <div class="cfm-ctl"></div>`;
   document.body.appendChild(d);
@@ -81,7 +82,7 @@ function cfmOpen(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
   const opts=()=>Object.assign(cfdROpts({r,c:col},"pv"),{label:step===5?name:"",col:cfxCol(mid),band:0,lvl:r.lvl,steam:r.cup==="paper"&&r.lvl>.2?.5:0});
   const draw=()=>{ const G=cfdGeo(cv.clientWidth||200,cv.clientHeight||320,r.cup); cfdDraw(cv,opts()); const surf=G.botY-(G.botY-(G.topY+G.H*.045))*.85; line.style.top=surf+"px"; };
   const say=t=>{ msg.textContent=t||""; };
-  const go=n=>{ step=n; d.querySelector(".cfm-dots").innerHTML=STEPS.map((s,i)=>`<i class="${i<step?"ok":i===step?"on":""}">${i+1}</i>`).join(""); line.hidden=step!==1; artBox.hidden=!(step===4&&r.top==="art"); cupEl.hidden=!artBox.hidden; say(""); ctl.innerHTML=UI[step](); bind[step]&&bind[step](); draw(); };
+  const go=n=>{ step=n; d.querySelector(".cfm-dots").innerHTML=`<em>STEP ${step+1} / ${STEPS.length}</em><span>${STEPS.map((s,i)=>`<i class="${i<step?"ok":i===step?"on":""}"></i>`).join("")}</span><small>${STEPS[step]}</small>`; line.hidden=step!==1; artBox.hidden=!(step===4&&r.top==="art"); cupEl.hidden=!artBox.hidden; say(""); ctl.innerHTML=UI[step](); bind[step]&&bind[step](); draw(); };
   const nav=(ok,lab)=>`<div class="cfm-nav">${step?`<button data-b="1">上一步</button>`:""}<button class="p" data-n="1" ${ok?"":"disabled"}>${lab||"下一步"}</button></div>`;
   const UI=[
     ()=>`<div class="cfm-q">選一個杯子</div><div class="cfm-cg">${Object.keys(CFM_CUP).map(k=>`<button class="${r.cup===k?"on":""}" data-cup="${k}" aria-label="${CFM_CUP[k][0]}"><canvas data-th="${k}"></canvas><b>${CFM_CUP[k][0]}</b></button>`).join("")}</div>${nav(1)}`,
