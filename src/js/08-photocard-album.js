@@ -785,15 +785,16 @@ function motCrop(file){ return new Promise(done=>{ const url=URL.createObjectURL
 function motArm(aid,pid){ const m=motOf(aid,pid), host=layer.querySelector(".s3"), f=layer.querySelector(".s3-f"); ui.motLp=0; if(!m||!m.m||!host||!f) return;
   f.insertAdjacentHTML("beforeend",`<div class="s3-mot">${m.gif?`<img alt="">`:`<video playsinline muted loop preload="auto" disablepictureinpicture disableremoteplayback></video>`}</div>`); const wr=f.querySelector(".s3-mot"), v=wr.firstElementChild; let src="";
   const fit=()=>motFit(v,wr,m.cr,v.videoWidth||v.naturalWidth,v.videoHeight||v.naturalHeight); v.addEventListener(m.gif?"load":"loadedmetadata",fit);
-  mediaSrc(m.m).then(u=>{ if(u&&v.isConnected){ src=u; if(m.gif) v.src=u; else v.src=u; } }).catch(()=>{});
+  let GF, gp=null; mediaSrc(m.m).then(u=>{ if(u&&v.isConnected){ src=u; v.src=u; if(m.gif) gifLoad(u).then(G=>{ GF=G; }); } }).catch(()=>{});
   if(m.gif){ v.play=()=>{ if(src){ v.src=""; v.src=src; } return Promise.resolve(); }; v.pause=()=>{}; }   /* GIF：每次按住都從頭播 */
   /* 12/15 修：有 3D 的手機，卡是畫在 3D 畫布上的，以前影片放在底下的 CSS 卡上 → 被 3D 畫布蓋住，按住看起來不會動。
      現在 3D 卡直接把卡面換成影片；GIF 沒辦法貼到 3D 上，按住時先把 3D 畫布藏起來、露出 CSS 卡播 GIF */
   const gl=()=>ui.s3&&ui.s3.gl&&ui.s3.mot?ui.s3:null, cvs=()=>host.querySelector("canvas");
   let glOn=false, cvHid=false;
   const glStart=()=>{ const g=gl(); if(!g) return; if(!m.gif){ let n=0; const go=()=>{ if(!on||glOn) return; if(v.readyState>=2&&v.videoWidth) glOn=g.mot.play(v,m.cr); if(!glOn&&n++<60) setTimeout(go,80); }; go(); }   /* 影片剛跳回開頭時還沒準備好：等它準備好再換（最多等約 5 秒） */
-    else { if(g.mot.front&&!g.mot.front()) return; const c=cvs(); if(c){ c.style.opacity="0"; cvHid=true; } } };   /* 12/17 GIF 沒辦法貼在 3D 上：只有正面朝前時才換成平面卡播；背面朝前就不播，也不會把卡轉回正面 */
-  const glStop=()=>{ const g=gl(); if(glOn&&g) g.mot.stop(); glOn=false; if(cvHid){ const c=cvs(); if(c) c.style.opacity=""; cvHid=false; } };
+    else { const go=n=>{ if(!on||glOn) return; if(GF){ if(!gp) gp=gifPlayer(GF,()=>{ const g2=gl(); g2&&g2.mot.frame(); }); gp.start(); glOn=g.mot.play(gp.cv,m.cr); if(!glOn) gp.stop(); }
+        if(!glOn&&GF===undefined&&n<40) setTimeout(()=>go(n+1),80); else if(!glOn){ const c=cvs(), ob=host.querySelector(".s3-obj"); if(c&&ob){ ob.style.display=""; c.style.opacity="0"; cvHid=true; } } }; go(0); } };   /* 12/18 GIF 也貼到 3D 卡正面播（自己解 GIF 畫到畫布上）；解不開才退回平面卡 */
+  const glStop=()=>{ const g=gl(); if(gp) gp.stop(); if(glOn&&g) g.mot.stop(); glOn=false; if(cvHid){ const c=cvs(), ob=host.querySelector(".s3-obj"); if(c) c.style.opacity=""; if(ob) ob.style.display="none"; cvHid=false; } };
   let tm=0, x0=0, y0=0, on=false; const stop=()=>{ clearTimeout(tm); if(on){ on=false; wr.classList.remove("on"); glStop(); try{ v.pause(); }catch(e){} } };
   host.addEventListener("pointerdown",e=>{ x0=e.clientX; y0=e.clientY; clearTimeout(tm); tm=setTimeout(()=>{ on=true; ui.motLp=1; try{ v.currentTime=0; }catch(_){} v.play().catch(()=>{}); fit(); wr.classList.add("on"); glStart(); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){} },350); });
   host.addEventListener("pointermove",e=>{ if(!on&&Math.hypot(e.clientX-x0,e.clientY-y0)>10) clearTimeout(tm); });

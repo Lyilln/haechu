@@ -290,13 +290,14 @@ const C3={
     if(api&&pin) setTimeout(()=>api.slide&&api.slide(false),350);
     /* 12/15 動態小卡：按住時把卡面換成影片（照藝人裁好的位置），放開換回原圖 */
     if(api) api.mot={ vt:null,
-      play(v,cr){ try{ const mw=v.videoWidth, mh=v.videoHeight; if(!mw||!mh) return false; const R=w/h, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
+      play(v,cr){ try{ const isC=v&&v.tagName==="CANVAS", mw=isC?v.width:v.videoWidth, mh=isC?v.height:v.videoHeight; if(!mw||!mh) return false; const R=w/h, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);
           const cx=Math.max(cw/2,Math.min(1-cw/2,cr&&cr.cx!=null?cr.cx:.5)), cy=Math.max(ch/2,Math.min(1-ch/2,cr&&cr.cy!=null?cr.cy:.5));
-          if(!this.vt){ this.vt=new THREE.VideoTexture(v); this.vt.encoding=THREE.sRGBEncoding; this.vt.minFilter=THREE.LinearFilter; this.vt.magFilter=THREE.LinearFilter; }
+          if(!this.vt||this.vtSrc!==v){ try{ this.vt&&this.vt.dispose(); }catch(e){} this.vtSrc=v; this.vt=isC?new THREE.CanvasTexture(v):new THREE.VideoTexture(v); this.vt.encoding=THREE.sRGBEncoding; this.vt.minFilter=THREE.LinearFilter; this.vt.magFilter=THREE.LinearFilter; }
           this.vt.repeat.set(cw,ch); this.vt.offset.set(cx-cw/2,1-(cy+ch/2)); fMesh.material.emissiveMap=this.vt; fMesh.material.needsUpdate=true; this.on=1; st.dirty=1; return true; }catch(e){ return false; } },   /* 12/17 她：轉到背面按住不能自己跳回正面 → 不再轉卡；影片就在正面播，轉過去才看得到 */
       front(){ try{ const n=new THREE.Vector3(0,0,1).applyQuaternion(fMesh.getWorldQuaternion(new THREE.Quaternion())), p=fMesh.getWorldPosition(new THREE.Vector3()); return n.dot(st.cam.position.clone().sub(p))>0; }catch(e){ return true; } },
+      frame(){ if(this.vt){ this.vt.needsUpdate=true; } st.dirty=1; },   /* GIF：畫布換一格就叫一次 */
       stop(){ this.on=0; st.dirty=1; try{ fMesh.material.emissiveMap=ft; fMesh.material.needsUpdate=true; }catch(e){} },
-      off(){ this.stop(); try{ this.vt&&this.vt.dispose(); }catch(e){} this.vt=null; } };
+      off(){ this.stop(); try{ this.vt&&this.vt.dispose(); }catch(e){} this.vt=null; this.vtSrc=null; } };
     return api; },
   /* 卡冊、拆專輯看單張：換掉原本的 CSS 版（ui.s3） */
   upItem(host,cid,maxPx,after){ const old=ui.s3; C3.swap(host,()=>C3.item(host,cid,maxPx)).then(api=>{ if(!api) return; if(ui.s3!==old||!host.isConnected){ api.stop(); return; } if(old) old.stop(); ui.s3=api; if(after) after(api); }); },
