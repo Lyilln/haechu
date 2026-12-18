@@ -128,7 +128,7 @@ const getWhispers=()=>S.get(K.whispers,[]).filter(w=>!w.recalled||(session()||{}
 /* 粉絲看得到的訊息：只限「有 TIE 券的期間」，再扣掉被清除／新訂閱時收起來的舊紀錄 */
 const fanRoom=member=>{
   const c=(S.get(K.tieCleared,{})[member])||0, rec=subs()[member]; if(!rec) return [];
-  return getWhispers().filter(w=>w.member===member&&((w.from==="artist"&&(!w.to||w.to===myEmail()))||mineX(w))&&w.ts>c&&inPeriod(rec,w.ts));
+  return getWhispers().filter(w=>w.member===member&&!(w.recalled&&!w.by)&&((w.from==="artist"&&(!w.to||w.to===myEmail()))||mineX(w))&&w.ts>c&&inPeriod(rec,w.ts));   /* 舊的收回紀錄沒有 by、不知道是誰的 → 誰都不顯示（資料不動） */
 };
 /* TIE 聊天室：每個聊天室各自的設定 */
 function tieSet(member){
@@ -148,7 +148,9 @@ const calDay=ts=>{ const d=new Date(ts); return Math.round(Date.UTC(d.getFullYea
 const daysLeft=exp=>Math.max(1,calDay(exp)-calDay(Date.now()));
 const subDays=member=>{const r=subs()[member];return r?calDay(Math.min(Date.now(),r.expires))-calDay(r.since)+1:0};
 /* 12/14 照 Bubble：收回的訊息不刪掉，粉絲自己這邊留一個灰色「已回收的對話。」；藝人那邊完全看不到 */
-function recallWhisper(id){ S.set(K.whispers,S.get(K.whispers,[]).map(w=>w.id===id?{id:w.id,member:w.member,from:w.from,ts:w.ts,text:"",recalled:1}:w)); }
+/* 12/18 修：以前收回時把 by（誰傳的）也一起丟掉 → 大家的訊息放在同一個地方，沒有 by 就被每個粉絲當成「自己的」，
+   結果一個人收回，所有訂閱同一位藝人的粉絲都看到「已回收的對話。」→ 收回時保留 by／to */
+function recallWhisper(id){ S.set(K.whispers,S.get(K.whispers,[]).map(w=>w.id===id?{id:w.id,member:w.member,from:w.from,ts:w.ts,text:"",recalled:1,...(w.by?{by:w.by}:{}),...(w.to?{to:w.to}:{})}:w)); }
 function clearRooms(){ const c={}; Object.keys(subs()).forEach(id=>c[id]=Date.now()); S.set(K.tieCleared,{...S.get(K.tieCleared,{}),...c}); }
 function restoreRoom(member){ const c=S.get(K.tieCleared,{}); delete c[member]; S.set(K.tieCleared,c); }
 function roomUnread(member){ const last=(S.get(K.wRead,{})[member])||0; return fanRoom(member).filter(w=>w.from==="artist"&&w.ts>last).length; }
