@@ -187,6 +187,7 @@ ${(()=>{if(1.05/(wcagLum(s.ac)+.05)>=3)return"";const v=(k,H)=>{const G=wcagLum(
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=ptadd">${AIC.plus}加積分</button>
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=spend">${I.shop}消費紀錄<span class="r">誰花了多少積分</span></button>
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=rwpc">${I.star}小卡抽卡紀錄<span class="r">每個帳號的運氣</span></button>
+      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=rwgive">${I.star}自訂發券<span class="r">小卡單抽券・選人、選張數</span></button>
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=pcup">${I.star}各藝人放的小卡<span class="r">張數和卡面</span></button>
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=npcph">${I.star}虛擬歌手照片<span class="r">${GROUPS.filter(n=>n.npc).length} 組</span></button>
       <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=albums">${I.shop}專輯與店家<span class="r">${getStores().length} 家店</span></button>
