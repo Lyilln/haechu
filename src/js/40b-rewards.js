@@ -59,20 +59,51 @@ const rwFs=x=>x&&(x.sty||1+strHash(String(x.id))%6)||1;
 const rwFsCls=()=>{ const f=rwOwnFrame(); return f?" rw-fr fs"+rwFs(f):""; };
 const rwNameFx=()=>rwAll().some(x=>x.type==="nameFx"&&rwLeft(x));
 const rwVinyls=()=>rwAll().filter(x=>x.type==="vinyl");
+/* 12/19 她：我的獎品整頁 UI 優化
+   ・小卡單抽券合成最上面一張大卡：剩幾張、抽一張、連抽 5 張；用過的券不再一行一行列，改成「最近抽到的」卡面縮圖
+   ・其他獎品：能用的在上面（右邊直接寫怎麼用），用過／到期的收在最下面「用過的」 */
+const rwIco={cp:"％",alb:"CD",xcard:"✦",ms7:"M",frame:"◎",nameFx:"✧",vinyl:"◉",fsPri:"FS",sign:"✍",tie:"TIE",lnyc:"✦"};
 function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm/.test(v.id));
-  const row=(ic,t,s,btn)=>`<div class="me-row rw-row"><span class="me-ic rw-ic">${ic}</span><span class="me-t"><b>${t}</b><small>${s}</small></span>${btn||""}</div>`;
-  const it=x=>{ const [n,s]=RW_T[x.type]||[x.type,""];
-    if(x.type==="lnyc") return `<button class="me-row rw-row ln-rw" data-a="lnyCard" data-v="${x.id}"><span class="me-ic rw-ic ln-rwi" style="background-image:url('${x.img}')"></span><span class="me-t"><b>${esc(artName(x.mid,"feed"))} 年糕湯特別小卡</b><small>親筆簽名・${esc(x.why)}</small></span><i>›</i></button>`;
-    if(x.type==="xcard") return row("✦",`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`);
-    if(x.type==="gacha"){ const P=x.used?null:rwPcPool(), nP=P?Object.values(P).reduce((n,L)=>n+L.length,0):0;   /* 12/15 跟實際抽卡用同一個卡池（含聖誕限定） */ return row("🎴",n,x.used?"已使用":nP?`${esc(x.why)}・可抽 ${nP} 種（${[P.mc.length?`公放卡 ${P.mc.length} 種`:"",P.xm&&P.xm.length?`聖誕限定 ${P.xm.length} 種`:""].filter(Boolean).join("・")||"專輯小卡"}）`:"等卡池開放：還沒有小卡可以抽，券先幫你留著",x.used?"":nP?`<button class="t-pill" data-a="rwUse" data-v="${x.id}">抽</button>`:`<span class="t-pill off">等卡池</span>`); }   /* 12/14 先告訴你能不能抽，不用按了才知道 */
-    if(x.type==="ms7") return row("💎",n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
-    if(x.type==="frame"||x.type==="nameFx"){ const nm=(x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n)+(x.type==="frame"?`・${["花圈","雪花","拐杖糖","金色星星","冬青","粉紅緞帶"][rwFs(x)-1]}`:""), end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0; return row(x.type==="frame"?"◎":"✧",nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">換上</button>`); }
-    if(x.type==="vinyl") return row("◉",n,"已放進演唱會黑膠牆");
-    if(x.type==="fsPri") return row("🎟️",n,x.used?`已用在「${esc((fsGet(x.eid)||{}).title||"簽售會")}」`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">使用</button>`);
-    if(x.type==="sign") return row("✍️",n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="t-pill" data-a="rwUse" data-v="${x.id}">兌換</button>`);
-    return row("🎟️",n,`${esc(s)}・${esc(x.why)}`); };
-  const all=[...C.map(c=>row(c.pay?"％":"💿",esc(c.n),`${c.pay?"可用在 SHOP 的專輯、Membership、周邊；卡套、TINT、TIE 不能用，結帳頁選":"SHOP 買專輯時選，換一張"}・${esc(c.from||"")}`)),...L.map(it)];
-  return `${T.length?"":""}<section class="card me-list">${all.length?all.join(""):`<p class="me-none">活動拿到的獎品會放在這裡</p>`}</section>${T.length?`<p class="rw-note">TIE 體驗券在「${WHISPER_NAME} 券」裡</p>`:""}`; }
+  const G=L.filter(x=>x.type==="gacha"), left=G.filter(x=>!x.used), got=G.filter(x=>x.used&&x.got).sort((a,b)=>b.used-a.used), P=left.length?rwPcPool():null, nP=P?Object.values(P).reduce((n,q)=>n+q.length,0):0;
+  const thumb=c=>{ const o=parseIt(c); if(!o) return ""; const k=rwPcCat(c); return `<button class="rw-th" data-a="rwSee" data-v="${esc(c)}" aria-label="${esc(RW_NM[k]||"")}">${itemFace(c)}<i class="rw-k k-${k}"></i></button>`; };
+  const hero=(left.length||got.length)?`<section class="rw-hero">
+      <div class="rw-hh"><span class="rw-hi" aria-hidden="true"><i></i><i></i></span><div class="rw-ht"><b>小卡單抽券</b><small>${left.length?(nP?"COLLECTION・專輯・公放・季節":"卡池還沒有卡，券先幫你留著"):"抽完了，活動拿到會放這裡"}</small></div><div class="rw-hn"><b>${left.length}</b><small>張可以抽</small></div></div>
+      ${left.length?`<div class="rw-hb"><button class="p" data-a="rwDraw" data-v="1" ${nP?"":"disabled"}>抽一張</button>${left.length>=2?`<button data-a="rwDraw" data-v="${Math.min(5,left.length)}" ${nP?"":"disabled"}>連抽 ${Math.min(5,left.length)} 張</button>`:""}</div>`:""}
+      ${got.length?`<div class="rw-gh"><span>${ui.rwAllGot?"抽到的卡":"最近抽到的"}</span><button data-a="rwAllGot">${ui.rwAllGot?"收起來":`已經抽了 ${got.length} 張 ›`}</button></div>
+      <div class="rw-ths${ui.rwAllGot?" all":""}" data-noswipe="1">${(ui.rwAllGot?got:got.slice(0,10)).map(x=>thumb(x.got)).join("")}</div>`:""}</section>`:"";
+  const row=(ic,t,s,btn,dim)=>`<div class="rw-it${dim?" dim":""}"><span class="rw-ic2">${ic}</span><span class="rw-tx"><b>${t}</b><small>${s}</small></span>${btn||""}</div>`;
+  const act=[], done=[];
+  C.forEach(c=>act.push(row(c.pay?rwIco.cp:rwIco.alb,esc(c.n),c.pay?"SHOP 專輯、Membership、周邊":"SHOP 買專輯時換一張",`<span class="rw-tag">結帳時選</span>`)));
+  L.forEach(x=>{ const [n]=RW_T[x.type]||[x.type,""];
+    if(x.type==="gacha") return;
+    if(x.type==="lnyc"){ act.push(`<button class="rw-it" data-a="lnyCard" data-v="${x.id}"><span class="rw-ic2" style="background-image:url('${x.img}');background-size:cover"></span><span class="rw-tx"><b>${esc(artName(x.mid,"feed"))} 年糕湯特別小卡</b><small>親筆簽名・${esc(x.why)}</small></span><span class="rw-tag">看卡</span></button>`); return; }
+    if(x.type==="xcard"){ act.push(row(rwIco.xcard,`${esc(artName(x.mid,"feed"))} 限定小卡`,`No.${String(x.no).padStart(3,"0")}・${esc(x.why)}`)); return; }
+    if(x.type==="ms7"){ (x.used?done:act).push(row(rwIco.ms7,n,x.used?`已用在 ${esc((groupOf(x.gid)||{}).name||"")}`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
+    if(x.type==="frame"||x.type==="nameFx"){ const nm=(x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n)+(x.type==="frame"?`・${["花圈","雪花","拐杖糖","金色星星","冬青","粉紅緞帶"][rwFs(x)-1]}`:""), end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0, exp=x.on&&!rwLeft(x);
+      (exp?done:act).push(row(x.type==="frame"?rwIco.frame:rwIco.nameFx,nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?(exp?"":`<span class="rw-tag">使用中</span>`):`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">換上</button>`,exp)); return; }
+    if(x.type==="vinyl"){ act.push(row(rwIco.vinyl,n,"已放進演唱會黑膠牆")); return; }
+    if(x.type==="fsPri"){ (x.used?done:act).push(row(rwIco.fsPri,n,x.used?`已用在「${esc((fsGet(x.eid)||{}).title||"簽售會")}」`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
+    if(x.type==="sign"){ (x.used?done:act).push(row(rwIco.sign,n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">兌換</button>`,x.used)); return; }
+    act.push(row(rwIco.tie,n,esc(x.why||""))); });
+  T.forEach(v=>act.push(row(rwIco.tie,`${WHISPER_NAME} ${v.days} 天體驗券`,"到 ME →「"+WHISPER_NAME+" 券」選一位藝人開始用",`<span class="rw-tag">去使用</span>`)));
+  const empty=!hero&&!act.length&&!done.length;
+  return `<div class="rw-pg">${hero}
+    ${act.length?`<div class="rw-sh">其他獎品</div><section class="rw-list">${act.join("")}</section>`:""}
+    ${done.length?`<details class="rw-done"><summary>用過的・${done.length} 個</summary><section class="rw-list">${done.join("")}</section></details>`:""}
+    ${empty?`<p class="me-none">活動拿到的獎品會放在這裡</p>`:""}</div>`; }
+/* 抽一張／連抽：連抽一次發好，跳出一排翻開的卡 */
+function rwDraw(n){ const L=rwAll(), T=L.filter(x=>x.type==="gacha"&&!x.used).slice(0,n), out=[];
+  for(const x of T){ const c=rwPcDraw(); if(!c) break; const prev=serIds(c); giveItem([c]); rwPcLog(c,"券"); x.used=Date.now(); x.got=c; out.push({c,prev}); }
+  if(!out.length){ toast("目前還沒有小卡可以抽"); return; } rwSave(L); render();
+  if(out.length===1){ setTimeout(()=>{ openNewCard(out[0].c,out[0].prev); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }
+  try{ serialSync(); }catch(e){}
+  const d=document.createElement("div"); d.className="rw-multi"; d.setAttribute("role","dialog"); d.setAttribute("aria-label",`抽到 ${out.length} 張`);
+  d.innerHTML=`<div class="rw-mi"><b>抽到 ${out.length} 張</b><small>點卡看大張</small><div class="rw-mg">${out.map(({c},i)=>{ const k=rwPcCat(c), o=parseIt(c); return `<button class="rw-mc" style="--d:${i*.12}s" data-a="rwSee" data-v="${esc(c)}">${itemFace(c)}<em class="k-${k}">${esc(RW_NM[k]||"")}</em><small>${esc(o&&o.p.mid&&MEMBERS[o.p.mid]?artName(o.p.mid,"feed"):"")}</small></button>`; }).join("")}</div><button class="rw-mx" data-x="1">收進卡冊</button></div>`;
+  d.addEventListener("click",e=>{ if(e.target===d||e.target.closest("[data-x]")) d.remove(); }); document.body.appendChild(d); try{ confetti(innerWidth/2,innerHeight*.35); }catch(e){} }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="rwDraw"],[data-a="rwSee"],[data-a="rwAllGot"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault();
+  if(t.dataset.a==="rwDraw"){ rwDraw(+t.dataset.v||1); return; }
+  if(t.dataset.a==="rwAllGot"){ ui.rwAllGot=!ui.rwAllGot; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  const m=document.querySelector(".rw-multi"); if(m) m.remove(); ui.cvSid=""; openItemView(t.dataset.v); },true);
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
   if(x.type==="fsPri"){ fpPick(x.id); return; }
