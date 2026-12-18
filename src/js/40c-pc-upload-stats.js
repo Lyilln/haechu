@@ -10,7 +10,7 @@ function pcupData(){ const G=[], CAT=(aid,pid,def)=>{ try{ if(motOf(aid,pid)) re
     getAlbums().filter(a=>a.gid===g.id).forEach(a=>{ (a.vers||[]).forEach(v=>(v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>add(a,p,"al",`${a.title||"專輯"}・${v.name||""}`)); }));
       (a.ex||[]).forEach(it=>{ if(it.rule!=="mc"||(it.k&&it.k!=="pc"&&it.k!=="polaroid")) return; (it.pool||[]).forEach(p=>add(a,p,"mc",`${a.title||"專輯"}・${it.name||"公放卡"}`)); }); });
     try{ const ma=mcAlb(g.id); ma&&ma.ex.forEach(it=>(it.pool||[]).forEach(p=>add(ma,p,"mc",it.name||"公放卡"))); }catch(e){}
-    try{ const xa=xmAlb(g.id); xa&&xa.ex[0].pool.forEach(p=>add(xa,p,"xm","2026 聖誕限定")); }catch(e){}
+    try{ const xa=xmAlb(g.id); xa&&xa.ex[0].pool.forEach(p=>add(xa,p,"xm",p.xmas?"2026 冬季限定・聖誕":"2026 冬季限定")); }catch(e){}
     const R=Object.values(rows).filter(r=>r.mid||r.L.length), n=R.reduce((s,r)=>s+r.L.length,0); G.push({g,R,n}); });
   return G; }
 function viewPcUp(){ const G=pcupData(), K4=["al","mc","xm","mo"], tot={al:0,mc:0,xm:0,mo:0}; G.forEach(x=>x.R.forEach(r=>K4.forEach(k=>tot[k]+=r.c[k]))); const N=K4.reduce((s,k)=>s+tot[k],0);
@@ -22,7 +22,7 @@ function viewPcUp(){ const G=pcupData(), K4=["al","mc","xm","mo"], tot={al:0,mc:
   return `<main class="page pcup">
     <div class="rp-h"><b>卡池裡全部的卡</b><span>${N} 張・${G.filter(x=>x.n).length} 團有放</span></div>
     <div class="pu-f" role="group" aria-label="只看哪一種">${[["","全部",N]].concat(K4.map(k=>[k,RW_NM[k],tot[k]])).map(([k,lb,n])=>`<button class="${f===k?"on":""} ${k?"k-"+k:""}" data-a="pcupF" data-v="${k}">${k?"<i></i>":""}${lb}<em>${n}</em></button>`).join("")}</div>
-    <p class="rp-note">只算抽得到的卡（專輯小卡、公放卡、聖誕限定、會動的卡），特典和簽售卡不算。公放卡還沒傳的節目會先借舊的那張，借的不算張數。點卡面看正反面。</p>
+    <p class="rp-note">只算抽得到的卡（專輯小卡、公放卡、冬季限定、會動的卡），特典和簽售卡不算。公放卡還沒傳的節目會先借舊的那張，借的不算張數。點卡面看正反面。</p>
     ${G.slice().sort((a,b)=>b.n-a.n).map(x=>`<section class="pu-g"><div class="pu-gh"><b>${esc(x.g.name)}</b><span>${x.n} 張</span></div>${x.R.map(r=>card(r,x.g)).join("")}</section>`).join("")}</main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="pcupF"],[data-a="pcupV"]'); if(!t) return; e.stopImmediatePropagation();
   if(t.dataset.a==="pcupF"){ ui.pcupF=t.dataset.v; const y=window.scrollY; render(); window.scrollTo(0,y); return; }

@@ -19,7 +19,7 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
 /* 12/9 小卡單抽券的卡池：所有團（12/17 起不限追蹤，自己團除外）的專輯小卡、公放卡、聖誕限定，只抽有放照片的 */
 /* 12/14 公放卡太難抽：先抽類別再抽卡；12/15 改成：會動的卡 27%、聖誕限定 35%（只到 12/26）、專輯小卡＋公放卡 38%；特典／簽售卡不放（見 rwPcDraw） */
 function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id).filter(g=>!(typeof isSelfGid==="function"&&isSelfGid(g)))), P={al:[],mc:[],xm:[],ex:[]};   /* 12/17 她：不限追蹤，所有團的卡都抽得到（自己團的除外） */
-  if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
+  if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(p.xmas&&Date.now()>=XM_XMAS_END) return; if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
   /* 12/17 修：公放卡（每個打歌節目一款）放在「公放卡」虛擬專輯 mc_<團> 裡，不在 getAlbums() → 以前一張都進不了卡池，大家只抽得到專輯卡 */
@@ -93,7 +93,7 @@ setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);
 /* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
    發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
    紀錄：共用的 daisuki_rwpc_log（最新在前，最多 2 萬筆）；只有管理員看得到 */
-const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={al:30,mc:20,xm:35,mo:15}, RW_NM={al:"專輯小卡",mc:"公放卡",xm:"聖誕限定",mo:"會動的卡"};
+const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={al:30,mc:20,xm:35,mo:15}, RW_NM={al:"專輯小卡",mc:"公放卡",xm:"冬季限定",mo:"會動的卡"};
 function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^mc_/.test(aid)) return "mc";
   try{ const a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid); if(it&&it.rule==="mc") return "mc"; }catch(e){} return "al"; }
 function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!c||!em) return; const r={e:em,n:ME.name||"",c,k:rwPcCat(c),s:src||"",ts:Date.now()};
