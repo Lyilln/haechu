@@ -25,7 +25,21 @@ function cfdRand(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^
 function cfdShade(hex,k){ const n=parseInt(String(hex).slice(1),16); let r=n>>16&255,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
 
 /* ---------- 透明杯的幾何（CSS px） ---------- */
-function cfdGeo(W,H){ const topY=H*.16, botY=H*.965, rT=W*.37, rB=W*.27; return {W,H,cx:W/2,topY,botY,rT,rB,e:.09,rAt:y=>rT+(rB-rT)*(y-topY)/(botY-topY),sT:H*.5,sB:H*.72,pr:Math.max(2.2,W*.036)}; }
+/* 12/18 杯型：t 從杯口 0 到杯底 1 的半徑（佔寬度比例）；y0/y1 杯口杯底高度；e 橢圓扁度（矮杯從上面看比較多） */
+const CFD_SHAPE={
+  plastic:{y0:.16,y1:.965,e:.09,r:t=>.37-.10*t},
+  dome:{y0:.33,y1:.965,e:.09,r:t=>.40-.10*t},
+  glass:{y0:.2,y1:.965,e:.1,r:t=>.31},
+  mason:{y0:.22,y1:.965,e:.1,r:t=>t<.05?.31:t<.09?.30:.34},
+  collins:{y0:.1,y1:.965,e:.1,r:t=>.22},
+  milk:{y0:.12,y1:.965,e:.1,r:t=>t<.07?.17:t<.3?.17+.16*(1-Math.cos((t-.07)/.23*Math.PI))/2:.33-.01*(t-.3)},
+  bulb:{y0:.12,y1:.965,e:.1,r:t=>Math.max(t<.14?.15:.13,.37*Math.sqrt(Math.max(0,1-Math.pow((t-.58)/.45,2))))},
+  sundae:{y0:.22,y1:.64,e:.12,r:t=>.37-.27*Math.pow(t,1.5)},
+  mug:{y0:.38,y1:.93,e:.2,r:t=>.35},
+  rocks:{y0:.5,y1:.93,e:.2,r:t=>.39-.02*t},
+  beer:{y0:.2,y1:.965,e:.13,r:t=>.31}};
+function cfdGeo(W,H,shape){ const S=CFD_SHAPE[shape]||CFD_SHAPE.plastic, topY=H*S.y0, botY=H*S.y1, rf=y=>W*S.r(Math.max(0,Math.min(1,(y-topY)/(botY-topY)))); let rM=0; for(let i=0;i<=20;i++) rM=Math.max(rM,rf(topY+(botY-topY)*i/20));
+  return {W,H,cx:W/2,topY,botY,rT:rf(topY),rB:rf(botY),rM,e:S.e,shape:CFD_SHAPE[shape]?shape:"plastic",rAt:rf,sT:H*.5,sB:H*.72,pr:Math.max(2.2,W*.036)}; }
 /* 珍珠堆：每顆有角度 a、離中心 q、目標高度 ty（從杯底往上 px） */
 function cfdPearls(seed,G,n){ const R=cfdRand(seed), P=[]; const per=7; for(let i=0;i<n;i++){ const row=Math.floor(i/per), a=R()*Math.PI*2, q=Math.sqrt(R())*.92; P.push({a,q,ty:G.pr*(1+row*1.55)+R()*G.pr*.5,y:0,v:0,on:1}); } return P; }
 function cfdFruits(seed,G,ice){ const R=cfdRand(seed+"f"), F=[]; for(let i=0;i<11;i++) F.push({a:R()*Math.PI*2,q:.25+R()*.65,y:.03+R()*.9,s:.7+R()*.5,r:R()*Math.PI,k:ice||i%3===0?"ice":"fr"}); return F; }
@@ -46,12 +60,13 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
     if(o.img&&o.img.naturalWidth&&o.band>0){ x.save(); x.globalAlpha=Math.min(1,o.band*1.6); x.translate(0,(1-o.band)*H*.3*dpr); cfCupDraw0(cv,W,H,dpr,o.img,o.rot||0,"sleeve"); x.restore(); }
     x.setTransform(dpr,0,0,dpr,0,0); if(o.steam){ for(let i=0;i<3;i++){ const ph=o.steam*2+i*1.3; x.strokeStyle=`rgba(255,255,255,${.16*Math.sin(Math.min(1,o.steam)*Math.PI)})`; x.lineWidth=3; x.beginPath(); for(let k=0;k<=12;k++){ const yy=H*.13-k*H*.012, xx=W*(.4+i*.1)+Math.sin(ph+k*.6)*W*.03; k?x.lineTo(xx,yy):x.moveTo(xx,yy); } x.stroke(); } }
     cfdSticker(x,W,H,o,{cx:W/2,y:H*.30,r:W*.40}); cfdSig(x,W,H,o,H*.86); return; }
-  const G=cfdGeo(W,H), {cx,topY,botY,e,rAt,pr}=G; x.setTransform(dpr,0,0,dpr,0,0);
+  const G=cfdGeo(W,H,o.r&&o.r.cup), {cx,topY,botY,e,rAt,pr}=G; x.setTransform(dpr,0,0,dpr,0,0);
   const surfY=botY-(botY-(topY+H*.045))*Math.max(0,Math.min(1,o.lvl==null?1:o.lvl));
   const tn=Math.tan(Math.max(-.45,Math.min(.45,o.tilt||0))), yl=X=>surfY+(X-cx)*tn, pdx=tn*G.rB*.45;   /* 12/17 液面傾斜（手機斜拿、搖、滑吧台）；珍珠往低的那邊滾一點 */
   /* 杯子的後半圈 */
   x.save(); x.strokeStyle="rgba(255,255,255,.28)"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,topY,G.rT,G.rT*e,0,Math.PI,Math.PI*2); x.stroke(); x.restore();
-  const cupPath=(y0)=>{ const r0=rAt(y0); x.beginPath(); x.moveTo(cx-r0,y0); x.lineTo(cx-G.rB,botY); x.ellipse(cx,botY,G.rB,G.rB*e,0,Math.PI,0,true); x.lineTo(cx+r0,y0); x.ellipse(cx,y0,r0,r0*e,0,0,Math.PI,false); x.closePath(); };
+  const side=(y0,sg)=>{ const N=G.shape==="plastic"?1:24; for(let i=0;i<=N;i++){ const k=sg<0?i/N:1-i/N, yy=y0+(botY-y0)*k; x.lineTo(cx+sg*rAt(yy),yy); } };
+  const cupPath=(y0)=>{ const r0=rAt(y0); x.beginPath(); x.moveTo(cx-r0,y0); side(y0,-1); x.ellipse(cx,botY,G.rB,G.rB*e,0,Math.PI,0,true); side(y0,1); x.ellipse(cx,y0,r0,r0*e,0,0,Math.PI,false); x.closePath(); };
   const proj=(a,q,yy)=>{ const r=rAt(yy)-pr*1.1, s=Math.sin(a), c=Math.cos(a); return {X:cx+s*q*r+pdx*Math.min(1,(botY-yy)/(H*.3)+.3),Y:yy+c*q*r*e,d:c}; };
   const rotA=(o.rot||0)*Math.PI*2+(o.swirl||0);
   /* 後面的珍珠／果肉（隔著飲料，看起來淡） */
@@ -74,7 +89,7 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
   const XA={surfY,tn,proj,rotA,liq,yl}; if(o.r) cfdX(x,o,G,"back",XA);   /* 12/18 自己調的特調（o.r）：加料、分層、頂層、杯子種類 */
   /* 飲料 */
   if(surfY<botY-1){ x.save(); cupPath(topY); x.clip(); x.beginPath(); x.moveTo(-2,yl(-2)); x.lineTo(W+2,yl(W+2)); x.lineTo(W+2,H+2); x.lineTo(-2,H+2); x.closePath(); x.clip();
-    x.globalAlpha=o.t==="fruit"?.8:.93; const g=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); g.addColorStop(0,cfdShade(liq,-.35)); g.addColorStop(.18,cfdShade(liq,-.06)); g.addColorStop(.42,cfdShade(liq,.12)); g.addColorStop(.7,liq); g.addColorStop(1,cfdShade(liq,-.4)); x.fillStyle=g; x.fillRect(0,0,W,H); x.globalAlpha=1;
+    x.globalAlpha=o.t==="fruit"?.8:.93; const g=x.createLinearGradient(cx-G.rM,0,cx+G.rM,0); g.addColorStop(0,cfdShade(liq,-.35)); g.addColorStop(.18,cfdShade(liq,-.06)); g.addColorStop(.42,cfdShade(liq,.12)); g.addColorStop(.7,liq); g.addColorStop(1,cfdShade(liq,-.4)); x.fillStyle=g; x.fillRect(0,0,W,H); x.globalAlpha=1;
     const gv=x.createLinearGradient(0,surfY,0,botY); gv.addColorStop(0,"rgba(255,255,255,.16)"); gv.addColorStop(.3,"rgba(255,255,255,0)"); gv.addColorStop(1,"rgba(30,10,0,.3)"); x.fillStyle=gv; x.fillRect(0,0,W,H);
     if(o.t==="pearl"||o.t==="cream"){ /* 奶茶裡一團一團的奶霧 */ const R=cfdRand(String(o.label)+"m"); for(let i=0;i<5;i++){ const yy=surfY+(botY-surfY)*(.08+R()*.5), X=cx+(R()-.5)*G.rT, r=W*(.14+R()*.12), gm=x.createRadialGradient(X,yy,0,X,yy,r); gm.addColorStop(0,"rgba(255,248,238,.22)"); gm.addColorStop(1,"rgba(255,248,238,0)"); x.fillStyle=gm; x.fillRect(X-r,yy-r,r*2,r*2); } }
     if(o.t==="fruit"){ /* 光從後面透過來，中間比較亮 */ const gl=x.createRadialGradient(cx-G.rT*.15,surfY+(botY-surfY)*.35,0,cx,surfY+(botY-surfY)*.4,G.rT*1.1); gl.addColorStop(0,"rgba(255,250,235,.28)"); gl.addColorStop(1,"rgba(255,250,235,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H); }
@@ -83,7 +98,7 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
       const gc=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); gc.addColorStop(0,"#D9CBB4"); gc.addColorStop(.3,"#FFFCF6"); gc.addColorStop(.75,"#F6EEE1"); gc.addColorStop(1,"#CFBFA6"); x.fillStyle=gc; x.fill();
       x.strokeStyle="rgba(120,80,50,.18)"; x.lineWidth=1; x.stroke(); }
     /* 貼著杯壁的那圈比較亮（光在塑膠跟飲料之間折射） */
-    x.globalAlpha=.5; x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.4; x.beginPath(); x.moveTo(cx-rAt(surfY)+1,surfY); x.lineTo(cx-G.rB+1,botY); x.moveTo(cx+rAt(surfY)-1,surfY); x.lineTo(cx+G.rB-1,botY); x.stroke(); x.restore();
+    x.globalAlpha=.5; x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.4; x.beginPath(); x.moveTo(cx-rAt(surfY)+1,surfY); side(surfY,-1); x.moveTo(cx+G.rB-1,botY); side(surfY,1); x.stroke(); x.restore();
     /* 液面 */
     const rs=rAt(surfY)-.5; x.save(); cupPath(topY); x.clip(); x.beginPath(); x.ellipse(cx,surfY,rs/Math.cos(Math.atan(tn)),rs*e,Math.atan(tn),0,Math.PI*2); const gs0=x.createLinearGradient(cx-rs,0,cx+rs,0); const top=(o.t==="cream"||o.top==="cream"||o.top==="foam")&&o.cream>.3?"#FFF9F0":cfdMix(liq,"#FFFFFF",.22); gs0.addColorStop(0,cfdShade(top,-.12)); gs0.addColorStop(.4,top); gs0.addColorStop(1,cfdShade(top,-.15)); x.fillStyle=gs0; x.fill(); x.restore(); }
   (o.P||[]).forEach(p=>pearl(p,false)); if(o.t==="fruit") (o.F||[]).forEach(f=>fruit(f,false)); if(o.r) cfdX(x,o,G,"front",XA);
@@ -97,7 +112,7 @@ function cfdDraw(cv,o){ const dpr=Math.min(2,window.devicePixelRatio||1), W=cv.c
     const gs=x.createLinearGradient(cx-r1,0,cx+r1,0); [[0,"rgba(0,0,0,.42)"],[.12,"rgba(0,0,0,.1)"],[.28,"rgba(255,255,255,.16)"],[.36,"rgba(255,255,255,0)"],[.78,"rgba(0,0,0,.05)"],[1,"rgba(0,0,0,.45)"]].forEach(([k,c])=>gs.addColorStop(k,c)); x.fillStyle=gs; x.fillRect(0,0,W,H); x.restore();
     x.save(); x.globalAlpha=Math.min(1,o.band*1.5)*.35; x.strokeStyle="#000"; x.lineWidth=1; x.beginPath(); x.ellipse(cx,sB+.5,r2,r2*e,0,0,Math.PI); x.stroke(); x.restore(); }
   /* 塑膠杯：杯身反光（左邊一條寬的柔光、右邊一條細的亮線）、上面的凸紋、杯底那圈 */
-  x.save(); cupPath(topY); const gp=x.createLinearGradient(cx-G.rT,0,cx+G.rT,0); [[0,"rgba(255,255,255,.4)"],[.05,"rgba(255,255,255,.08)"],[.16,"rgba(255,255,255,0)"],[.21,"rgba(255,255,255,.3)"],[.27,"rgba(255,255,255,.04)"],[.84,"rgba(255,255,255,0)"],[.9,"rgba(255,255,255,.26)"],[.93,"rgba(255,255,255,.04)"],[1,"rgba(255,255,255,.45)"]].forEach(([k,c])=>gp.addColorStop(k,c)); x.fillStyle=gp; x.fill();
+  x.save(); cupPath(topY); const gp=x.createLinearGradient(cx-G.rM,0,cx+G.rM,0); [[0,"rgba(255,255,255,.4)"],[.05,"rgba(255,255,255,.08)"],[.16,"rgba(255,255,255,0)"],[.21,"rgba(255,255,255,.3)"],[.27,"rgba(255,255,255,.04)"],[.84,"rgba(255,255,255,0)"],[.9,"rgba(255,255,255,.26)"],[.93,"rgba(255,255,255,.04)"],[1,"rgba(255,255,255,.45)"]].forEach(([k,c])=>gp.addColorStop(k,c)); x.fillStyle=gp; x.fill();
   if(cold&&o.seal){ x.fillStyle="rgba(255,255,255,.06)"; x.fill(); }
   x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=.9; x.stroke(); x.clip();
   x.strokeStyle="rgba(255,255,255,.3)"; x.lineWidth=.8; const ry=topY+H*.065, rr0=rAt(ry); x.beginPath(); x.ellipse(cx,ry,rr0,rr0*e,0,0,Math.PI); x.stroke();
