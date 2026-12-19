@@ -109,7 +109,7 @@ const cbrMine=gid=>getCbr().filter(x=>x.gid===gid&&x.status==="wait")[0]||null;
 const cbrPre=gid=>(getMShow().pre||[]).filter(p=>p.gid===gid&&p.day>Date.now()).sort((a,b)=>a.day-b.day)[0]||null;
 /* 藝人 ME 的那一行 */
 function cbrRow(mid){ const m=MEMBERS[mid]; if(!m) return ""; const w=cbrMine(m.group), p=cbrPre(m.group);
-  return `<button class="list-btn" data-a="cbrAsk">${I.star}申請回歸<span class="r">${w?"審核中":p?`${mdTxt(p.day)} 回歸`:""}</span></button>`; }
+  return `<button class="list-btn" data-a="cbrAsk">${I.star}申請回歸<span class="r">${typeof hrPaused==="function"&&hrPaused(groupOf(m.group))?`暫停活動中・${mdTxt(hrPaused(groupOf(m.group)))} 恢復`:w?"審核中":p?`${mdTxt(p.day)} 回歸`:""}</span></button>`; }
 /* =========================================================
    管理員「補出道資料」：先出道、後補 MV 的團，出道宣傳（預告照、概念照、曲目表、專輯介紹…）後來再補
    ・當作出道那時候發的：照出道日往前排，不會洗到動態最上面
@@ -153,7 +153,7 @@ function cbrAdmHtml(){ const L=getCbr().slice().sort((a,b)=>b.ts-a.ts), W=L.filt
   return `<main class="page">${W.length?`<section class="card">${W.map(row).join("")}</section>`:`<div class="t-empty"><span class="t-empty-ico">${I.star}</span><p>目前沒有申請</p></div>`}${H.length?`<div class="section-h">紀錄</div><section class="card">${H.slice(0,30).map(row).join("")}</section>`:""}${muSchedHtml()}</main>`; }
 const cbrEms=gid=>Object.keys(ACCOUNTS).filter(e=>{ const m=MEMBERS[(ACCOUNTS[e]||{}).member]; return m&&m.group===gid; });
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t||!/^cbr[A-Z]/.test(t.dataset.a)) return; const a=t.dataset.a, s=session()||{};
-  if(a==="cbrAsk"){ const m=MEMBERS[s.member]; if(!m) return; const gid=m.group, w=cbrMine(gid), p=cbrPre(gid);
+  if(a==="cbrAsk"){ const m=MEMBERS[s.member]; if(!m) return; const gid=m.group, w=cbrMine(gid), p=cbrPre(gid); { const pz=typeof hrPaused==="function"&&hrPaused(groupOf(gid)); if(pz){ toast(`暫停活動中，${mdTxt(pz)} 恢復後才能申請回歸`); return; } }
     if(w){ tieModal("申請回歸",`<span class="info-row"><em>歌名</em>《${esc(w.title)}》${w.rtype?`・${esc(w.rtype)}`:""}</span><span class="info-row"><em>回歸日</em>${mdTxt(w.day)}</span><span class="info-row"><em>狀態</em>審核中</span>${cbrMedia(w)}`,`${w.by===myEmail()?`<button class="t-mbtn" data-a="cbrCancel" data-v="${w.id}">撤回申請</button>`:""}<button class="t-mbtn main" data-a="tCloseLayer">好</button>`); hydrateMedia(layer); return; }
     if(p){ tieModal("回歸",`<span class="info-row"><em>歌名</em>《${esc(p.title)}》</span><span class="info-row"><em>回歸日</em>${mdTxt(p.day)}（D-${dLeft(p.day)}）</span>`,`<button class="t-mbtn main" data-a="tCloseLayer">好</button>`); return; }
     if(!ui.dbF||!ui.dbF.cb||ui.dbF.gid!==gid||ui.dbF.editId) ui.dbF={cb:true,gid,title:"",teaser:"",tPrev:"",mv:null,mPrev:"",busy:""}; cbrForm(); return; }

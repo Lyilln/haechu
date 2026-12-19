@@ -191,9 +191,17 @@ function svTmRstMe(){ const s=svReal(); if(!s||!s.tmRst) return; const K=acK("da
 function svGrTick(){ try{ svOutUndo3(); }catch(e){} try{ svTmRst(); }catch(e){} try{ svCenNewsFix(); }catch(e){} try{ svNewsTick(); }catch(e){} const s=svReal(); if(!s||s.ph!=="r1"||!svAdmOk()) return; const d=(Date.now()-((s.t0s||{}).r1||s.t0||Date.now()))/864e5;
   for(const k of SV_GRK){ const m=svMsList("r1").find(x=>x.k===k); if(m&&d>=m.d[1]&&!(s.grPub||{})[k]&&(k==="lv"||(s.grPub||{}).lv)){ S.set(SVS,svGrPub(s,k)); return; } } }
 /* 限定團體到期（出道日＋一年半）：團員的帳號變回一般粉絲帳號，團留著當紀錄 */
-function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0;
-  const L2=L.map(x=>{ if(!x||!x.ltd||x.ltdOff||x.status!=="ok") return x; const st=x.day||x.appr||x.ts||now; if(now<st+x.ltd*864e5) return x; dbEms(x).forEach(e=>{ try{ unbindArtist(e); }catch(er){} }); ch=1; return {...x,ltdOff:now}; });
-  if(ch){ S.set(K.debut,L2); feedPush&&feedPush({kind:"core",self:true,text:"限定團體活動期間結束，團員帳號已變回一般粉絲帳號"}); } }
+function svLtdTick(){ if(!isAdminAcct()) return; const L=getDebut(), now=Date.now(); let ch=0; const notes=[];
+  const L2=L.map(x=>{ if(!x||!x.ltd||x.ltdOff||x.status!=="ok") return x; const st=x.day||x.appr||x.ts||now; if(now<st+x.ltd*864e5) return x;
+    const mid=e=>(ACCOUNTS[e]||{}).member||"";
+    /* 12/19 延長活動：到原本結束那天，沒續約的成員回原公司（退團），團繼續活動到新的日期 */
+    if(x.ltdTo&&x.ltdTo>now){ const keep=new Set(x.ltdKeep||[]); dbEms(x).forEach(e=>{ if(keep.has(e)) return; const m=mid(e); try{ if(m&&MEMBERS[m]&&typeof hrRemoveMember==="function") hrRemoveMember(m,now); else unbindArtist(e); }catch(er){} });
+      ch=1; const y={...x,ltd:Math.ceil((x.ltdTo-st)/864e5)}; delete y.ltdKeep; delete y.ltdTo; return y; }
+    const M={}; dbEms(x).forEach(e=>{ const m=mid(e); if(m) M[e]=m; try{ unbindArtist(e); }catch(er){} }); ch=1;
+    /* 12/19 到期：照現實發一篇活動結束的聲明＋新聞（發在團的官方 SNS） */
+    try{ const g=groupOf(x.gid); if(g&&typeof hrDraft==="function"){ const d=hrDraft({kind:"ltdEnd",gid:x.gid,eff:st+x.ltd*864e5,mids:[]}); notes.push({id:"hl"+x.gid+"_"+(st+x.ltd*864e5).toString(36),co:"",sv:1,gid:x.gid,kind:"ltdEnd",title:d.title,body:d.body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name}); } }catch(er){}
+    return {...x,ltdOff:now,ltdMap:{...(x.ltdMap||{}),...M}}; });
+  if(ch){ S.set(K.debut,L2); if(notes.length){ const N=S.get(CO_NOTE,[])||[], have=new Set(N.map(n=>n&&n.id)); S.set(CO_NOTE,[...N,...notes.filter(n=>!have.has(n.id))]); } feedPush&&feedPush({kind:"core",self:true,text:"限定團體活動期間結束，團員帳號已變回一般粉絲帳號"}); } }
 /* 11/25 投票期間排名只算粉絲 PICK 的票（中間排名）；舞台加分、SNS 加分等發表時才一起算進去 */
 var svFull=0;
 function svAdvance(force){ svFull=1; try{ return svRealDo(()=>svAdvance0(force)); } finally{ svFull=0; } }

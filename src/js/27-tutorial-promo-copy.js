@@ -656,7 +656,11 @@ document.addEventListener("scroll",e=>{ const r=e.target; if(!r.classList||!r.cl
    ・沒有公司的團：用 HAECHU 公告發
    ========================================================= */
 const HR_DEP="daisuki_departed";   /* {"m:<mid>":{ts,name,gid}, "g:<gid>":{ts,name}} → 粉絲那邊拿來退積分 */
-const HR_KIND={coEnd:"合約到期不續約",term:"提前解約",move:"轉到別的公司",leave:"成員退團",disband:"解散"};
+const HR_KIND={coEnd:"合約到期不續約",term:"提前解約",move:"轉到別的公司",leave:"成員退團",disband:"解散",renew:"續約",pause:"暫停活動",join:"新成員加入",extend:"延長活動",reunite:"重組",svDisband:"提前解散"};
+/* 12/19 選秀限定團：出道紀錄（K.debut 裡有 sv 的那筆）；結束了＝ltdOff */
+const hrSv=gid=>{ try{ return getDebut().find(x=>x.gid===gid&&x.sv&&x.status==="ok")||null; }catch(e){ return null; } };
+const hrSvEnd=x=>(x.day||x.appr||x.ts||0)+(x.ltd||0)*864e5;
+const hrPaused=g=>g&&g.pause&&g.pause>Date.now()?g.pause:0;
 const hrMembers=gid=>grpMembers(gid).filter(m=>MEMBERS[m]&&!MEMBERS[m].official);
 const hrYmd=ts=>{ const d=new Date(ts); return `${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`; };
 /* 聲明範本（照真實公司聲明的順序：問候 → 說明 → 感謝 → 祝福 → 之後怎麼走） */
@@ -682,21 +686,56 @@ function hrDraft(o){ const g=groupOf(o.gid)||{name:""}, G=g.name, co=coInfo(g.co
     body:`您好，這裡是 ${me}。\n\n在此向一直以來支持 ${G} 的粉絲們，告知關於成員 ${who} 的消息。\n\n${who} 經過長時間的思考，表達了希望走上不同道路的意願。${hasCo?"本公司與成員們":"成員們"}經過多次慎重討論後，決定尊重 ${who} 的決定。${who} 將自 ${date} 起退出 ${G}${hasCo?"，並結束與本公司的專屬合約":""}。\n\n突然傳達這個消息，讓粉絲們擔心，我們深感抱歉。\n\n${G} 今後將以 ${rest} 人體制繼續活動${hasCo?"，本公司也會全力支持成員們":""}。請大家為 ${who} 的新開始，以及繼續前進的 ${G} 送上溫暖的支持。\n\n謝謝。`,
     newsTitle:`${who} 退出 ${G}，${G} 將以 ${rest} 人體制繼續活動`,
     newsBody:`${me} 今天發表官方聲明，${G} 成員 ${who} 將自 ${date} 起退出團體。\n\n聲明表示，這是尊重 ${who} 希望走上不同道路的意願後做出的決定。${G} 今後將以 ${rest} 人體制繼續活動。`};
+  const sv=hrSv(o.gid), svMe=`${G} 營運團隊`, end=o.eff?hrYmd(o.eff):"";
+  if(o.kind==="renew") return {title:`[公告] ${G} 與 ${co||me} 續約相關說明`,
+    body:`您好，這裡是 ${co||me}。\n\n首先，感謝一直以來支持 ${G} 的粉絲們。\n\n很高興在此告知，${G} 已與本公司完成續約，今後也將在 ${co||me} 繼續活動。\n\n${G} 與本公司經過充分的討論，彼此對未來的方向有深厚的信任，因此決定繼續攜手前進。\n\n本公司會一如既往，全力支持 ${G} 的音樂與舞台。也請大家繼續給予 ${G} 溫暖的支持。\n\n謝謝。`,
+    newsTitle:`${G} 與 ${co||me} 完成續約…「繼續攜手前進」`, newsBody:`${co||me} 今天發表官方聲明，宣布 ${G} 已完成續約，今後將繼續在 ${co||me} 活動。\n\n聲明表示，雙方對未來的方向有深厚的信任，因此決定繼續攜手前進。`};
+  if(o.kind==="pause") return {title:`[公告] ${G} 暫停活動相關說明`,
+    body:`您好，這裡是 ${sv?svMe:me}。\n\n在此告知關於 ${G} 今後活動的消息。\n\n${G} 出道以來一直全力奔跑，為了讓成員們好好休息、充電，並準備更好的音樂與舞台，${G} 將暫停活動一段時間，預計在 ${end} 回來和大家見面。\n\n暫停期間，成員們會好好照顧自己的身心。突然傳達這個消息，讓大家擔心了，我們深感抱歉。\n\n請大家給 ${G} 一點時間，我們會帶著更好的樣子回來。\n\n謝謝。`,
+    newsTitle:`${G} 暫停活動…預計 ${end} 回歸`, newsBody:`${sv?svMe:me} 今天發表官方聲明，${G} 將暫停活動一段時間，讓成員休息充電、準備新的音樂，預計在 ${end} 回來。`};
+  if(o.kind==="join"){ const nm=o.jn||"新成員"; return {title:`[公告] ${G} 新成員 ${nm} 加入相關說明`,
+    body:`您好，這裡是 ${sv?svMe:me}。\n\n在此向一直以來支持 ${G} 的粉絲們，告知一個新的消息。\n\n經過長時間的準備，${nm} 將自 ${date} 起以 ${G} 新成員的身分一起活動。${G} 今後將以 ${hrMembers(o.gid).length+1} 人體制，帶來更豐富的音樂與舞台。\n\n請大家給予 ${nm} 溫暖的歡迎，也繼續支持全新的 ${G}。\n\n謝謝。`,
+    newsTitle:`${G} 迎來新成員 ${nm}…以 ${hrMembers(o.gid).length+1} 人體制活動`, newsBody:`${sv?svMe:me} 今天發表官方聲明，${nm} 將自 ${date} 起以新成員身分加入 ${G}。\n\n${G} 今後將以 ${hrMembers(o.gid).length+1} 人體制活動。`}; }
+  if(o.kind==="extend"){ const keep=(o.mids||[]).map(m=>stageNm(m)), go=hrMembers(o.gid).filter(m=>!(o.mids||[]).includes(m)).map(m=>stageNm(m)), e0=sv?hrYmd(hrSvEnd(sv)):"";
+    return {title:`[公告] ${G} 延長活動相關說明`,
+    body:`您好，這裡是 ${svMe}。\n\n首先，感謝一直以來給予 ${G} 滿滿愛與支持的粉絲們。\n\n${G} 原本的活動期間將在 ${e0} 結束。經過與成員們、各成員所屬公司的長時間討論，${go.length?`${keep.join("、")} ${keep.length} 位成員決定延長合約，`:"全體成員決定延長合約，"}${G} 將繼續活動到 ${end}。${go.length?`\n\n${go.join("、")} 經過慎重的考慮，將在原本的活動期間結束後，回到原本的公司，開始新的旅程。我們由衷感謝 ${go.join("、")} 這段時間的努力。`:""}\n\n${G} 今後${go.length?`將以 ${keep.length} 人體制`:""}繼續帶來更好的音樂與舞台，也請大家繼續支持。\n\n謝謝。`,
+    newsTitle:go.length?`${G} 延長活動…${keep.length} 人續約，${go.join("、")} 回原公司`:`${G} 全員續約，活動延長到 ${end}`,
+    newsBody:`${svMe} 今天發表官方聲明，選秀限定團 ${G} 的活動將延長到 ${end}。${go.length?`\n\n${keep.join("、")} 決定延長合約，${go.join("、")} 則會在原本的活動期間結束後回到原本的公司。`:"\n\n全體成員都決定延長合約。"}`}; }
+  if(o.kind==="reunite"){ const who=(o.mids||[]).map(m=>stageNm(m));
+    return {title:`[公告] ${G} 重組相關說明`,
+    body:`您好，這裡是 ${svMe}。\n\n一直等待著 ${G} 的粉絲們，好久不見。\n\n很高興在此告知，${G} 將自 ${date} 起重新集合，再次以 ${G} 的名字活動到 ${end}。${who.length?`這次參與的成員是 ${who.join("、")}。`:""}\n\n這一切都要感謝粉絲們這段時間沒有忘記 ${G}。請大家期待 ${G} 再一次的舞台。\n\n謝謝。`,
+    newsTitle:`${G} 重組！${who.length} 人再次集合，活動到 ${end}`, newsBody:`${svMe} 今天發表官方聲明，${G} 將自 ${date} 起重新集合，活動到 ${end}。${who.length?`\n\n參與的成員是 ${who.join("、")}。`:""}`}; }
+  if(o.kind==="svDisband"||o.kind==="ltdEnd") return {title:`[公告] ${G} 活動${o.kind==="ltdEnd"?"期間結束":"提前結束"}相關說明`,
+    body:`您好，這裡是 ${svMe}。\n\n首先，向一直以來深愛 ${G} 的粉絲們致上深深的感謝。\n\n${o.kind==="ltdEnd"?`${G} 的活動期間已於 ${date} 結束。`:`經過長時間的慎重討論，${G} 將於 ${date} 提前結束活動。`}成員們將回到各自原本的公司，開始新的旅程。\n\n${G} 這段時間帶給大家許多珍貴的回憶，這一切都是因為有粉絲們的陪伴。\n\n請大家記得和 ${G} 一起度過的時光，也為成員們各自的新開始送上祝福。\n\n謝謝。`,
+    newsTitle:o.kind==="ltdEnd"?`選秀限定團 ${G} 活動期間結束…成員回到原公司`:`選秀限定團 ${G} 提前結束活動`, newsBody:`${svMe} 今天發表官方聲明，${G} ${o.kind==="ltdEnd"?`的活動期間已於 ${date} 結束`:`將於 ${date} 提前結束活動`}，成員們將回到各自原本的公司。`};
+  if(o.kind==="leave"&&sv) return {title:`[公告] ${G} 成員 ${who} 相關說明`,
+    body:`您好，這裡是 ${svMe}。\n\n在此向一直以來支持 ${G} 的粉絲們，告知關於成員 ${who} 的消息。\n\n經過與成員及所屬公司的長時間討論，${who} 將自 ${date} 起結束 ${G} 的活動，回到原本的公司。\n\n${G} 今後將以 ${rest} 人體制繼續活動。請大家為 ${who} 的新開始，以及繼續前進的 ${G} 送上溫暖的支持。\n\n謝謝。`,
+    newsTitle:`${who} 結束 ${G} 活動回原公司，${G} 以 ${rest} 人繼續`, newsBody:`${svMe} 今天發表官方聲明，${G} 成員 ${who} 將自 ${date} 起回到原本的公司。${G} 今後將以 ${rest} 人體制繼續活動。`};
   return {title:"",body:""}; }
 
 /* 管理員：團的頁面最下面 */
-function hrHtml(g){ if(!g) return ""; const b=(k,l,d)=>`<button class="list-btn" data-a="hrNew" data-v="${k}" data-g="${g.id}">${l}<span class="r">${d||""}</span></button>`;
-  return `<div class="section-h">人事異動</div><section class="card hr-c">${g.co?b("coEnd","合約到期不續約",esc(g.co))+b("term","提前解約")+b("move","轉到別的公司"):b("move","簽約公司","無所屬")}${g.solo?"":b("leave","成員退團")}${b("disband",g.solo?"結束活動":"解散")}</section>`; }
+function hrHtml(g){ if(!g) return ""; const b=(k,l,d)=>`<button class="list-btn" data-a="hrNew" data-v="${k}" data-g="${g.id}">${l}<span class="r">${d||""}</span></button>`, sv=hrSv(g.id), pz=hrPaused(g), sec=(h,x)=>x?`<div class="hr-sh">${h}</div><section class="card hr-c">${x}</section>`:"";
+  /* 12/19 她：好消息放上面；會自己分一般團體／SOLO／選秀限定團 */
+  if(sv){ const end=hrSvEnd(sv), off=!!sv.ltdOff, left=Math.max(0,Math.ceil((end-Date.now())/864e5));
+    return `<div class="section-h">人事異動</div><section class="card hr-c"><div class="hr-st">選秀限定團・${off?`活動已結束（${hrYmd(sv.ltdOff)}）`:`活動到 ${hrYmd(end)}<small>還有 ${left} 天${sv.ltdKeep?"・已延長，到期時沒續約的成員回原公司":""}</small>`}</div></section>
+      ${off?sec("好消息",b("reunite","重組","再次集合")):sec("好消息",b("extend","延長活動","選誰留下"))+sec("其他",(pz?b("pause","暫停活動中",`到 ${mdTxt(pz)}・按這裡提前恢復`):b("pause","暫停活動","休息一段時間"))+b("leave","成員退團","回原公司")+b("svDisband","提前解散"))}`; }
+  const good=g.co?b("renew","續約",esc(g.co))+(g.solo?"":b("join","新成員加入"))+b("move","轉到別的公司"):(g.solo?"":b("join","新成員加入"))+b("move","簽約公司","無所屬");
+  const other=(pz?b("pause","暫停活動中",`到 ${mdTxt(pz)}・按這裡提前恢復`):b("pause","暫停活動","休息一段時間"))+(g.solo?"":b("leave","成員退團"))+(g.co?b("coEnd","合約到期不續約")+b("term","提前解約"):"")+b("disband",g.solo?"結束活動":"解散");
+  return `<div class="section-h">人事異動</div>${sec("好消息",good)}${sec("其他",other)}`; }
 function hrSheet(){ const o=ui.hr; if(!o) return; const g=groupOf(o.gid); if(!g) return; const ms=hrMembers(o.gid);
   if(!o.edited){ const d=hrDraft(o); o.title=d.title; o.body=d.body; }
-  const opts=o.kind==="move"?`<span class="fs-f-lab">新公司</span><div class="chips wrap co-chips">${SK_COS.filter(c=>c!==g.co).map(c=>`<button class="chip ${o.co2===c?"on":""}" data-a="hrCo" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`
+  const sv=hrSv(o.gid), memChips=lab=>`<span class="fs-f-lab">${lab}</span><div class="chips wrap">${ms.map(m=>`<button class="chip ${(o.mids||[]).includes(m)?"on":""}" data-a="hrMem" data-v="${m}">${esc(stageNm(m))}</button>`).join("")}</div>`;
+  const effLab=o.kind==="pause"?"休息到哪一天（這天恢復）":o.kind==="extend"||o.kind==="reunite"?"活動到哪一天":"生效日期";
+  const opts=o.kind==="extend"?memChips("要留下的成員（沒選到的，到原本結束那天回原公司）"):o.kind==="reunite"?memChips("回來的成員"):o.kind==="join"?`<span class="fs-f-lab">新成員的藝名</span><input id="hrJn" class="a-nick-in" maxlength="16" value="${esc(o.jn||"")}"><span class="fs-f-lab">新成員的帳號</span><select id="hrJe" class="a-nick-in">${fanAccOpts()}</select>`:o.kind==="move"?`<span class="fs-f-lab">新公司</span><div class="chips wrap co-chips">${SK_COS.filter(c=>c!==g.co).map(c=>`<button class="chip ${o.co2===c?"on":""}" data-a="hrCo" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`
     :o.kind==="leave"?`<span class="fs-f-lab">退團的成員</span><div class="chips wrap">${ms.map(m=>`<button class="chip ${(o.mids||[]).includes(m)?"on":""}" data-a="hrMem" data-v="${m}">${esc(stageNm(m))}</button>`).join("")}</div>`:"";
-  tieModal(`${esc(g.name)}・${g.co||o.kind!=="move"?HR_KIND[o.kind]:"簽約公司"}`,`${opts}<span class="fs-f-lab">生效日期</span><input id="hrEff" class="a-nick-in" type="date" value="${esc(ymdIn(o.eff||Date.now()))}">
+  tieModal(`${esc(g.name)}・${g.co||o.kind!=="move"?HR_KIND[o.kind]:"簽約公司"}`,`${opts}<span class="fs-f-lab">${effLab}</span><input id="hrEff" class="a-nick-in" type="date" value="${esc(ymdIn(o.eff||Date.now()))}">
     <span class="fs-f-lab">公告標題</span><input id="hrTi" class="a-nick-in" maxlength="60" placeholder="輸入文字" value="${esc(o.title||"")}">
     <span class="fs-f-lab">公告內容</span><textarea id="hrBody" class="a-nick-in hr-body" rows="12" placeholder="輸入文字">${esc(o.body||"")}</textarea>`,
     `<button class="t-mbtn main" data-a="hrGo">發布</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); }
-function hrKeep(){ const o=ui.hr; if(!o) return; const v=id=>{ const e=document.getElementById(id); return e?e.value:null; }, ti=v("hrTi"), bd=v("hrBody"), ef=v("hrEff");
-  if(ef!=null){ const t=ymdTs(ef); if(t&&t!==o.eff){ o.eff=t; } } if(ti!=null&&bd!=null&&(ti!==o.title||bd!==o.body)){ o.title=ti; o.body=bd; o.edited=true; } }
+function hrKeep(){ const o=ui.hr; if(!o) return; const v=id=>{ const e=document.getElementById(id); return e?e.value:null; }, ti=v("hrTi"), bd=v("hrBody"), ef=v("hrEff"), jn=v("hrJn"), je=v("hrJe");
+  if(je!=null) o.je=je; if(ef!=null){ const t=ymdTs(ef); if(t&&t!==o.eff){ o.eff=t; } }
+  if(ti!=null&&bd!=null&&(ti!==o.title||bd!==o.body)){ o.title=ti; o.body=bd; o.edited=true; }
+  if(jn!=null&&jn.trim()!==(o.jn||"")){ o.jn=jn.trim(); if(!o.edited){ const d=hrDraft(o); o.title=d.title; o.body=d.body; const t1=document.getElementById("hrTi"), b1=document.getElementById("hrBody"); if(t1) t1.value=o.title; if(b1) b1.value=o.body; } } }
 /* 真的執行 */
 function hrRemoveMember(mid,now){ const m=MEMBERS[mid]; if(!m) return; const D=S.get(HR_DEP,{})||{}; D["m:"+mid]={ts:now,name:m.name,gid:m.group}; S.set(HR_DEP,D);
   const P=S.get(K.posts,[])||[], gone=new Set(P.filter(p=>p.member===mid).map(p=>p.id)); if(gone.size){ postsDel(p=>gone.has(p.id),"成員離開"); S.set(K.comments,(S.get(K.comments,[])||[]).filter(c=>!gone.has(c.postId))); }
@@ -705,29 +744,48 @@ function hrRemoveMember(mid,now){ const m=MEMBERS[mid]; if(!m) return; const D=S
 function hrDisband(gid,now){ const g=groupOf(gid); if(!g) return; hrMembers(gid).forEach(m=>hrRemoveMember(m,now)); const D=S.get(HR_DEP,{})||{}; D["g:"+gid]={ts:now,name:g.name}; S.set(HR_DEP,D);
   saveRoster(r=>{ r.groups=(r.groups||[]).filter(x=>x.id!==gid); delete r.members[gid+"_o"]; }); const i=GROUPS.findIndex(x=>x.id===gid); if(i>=0) GROUPS.splice(i,1); delete MEMBERS[gid+"_o"]; }
 function hrSetCo(gid,co){ saveRoster(r=>{ const x=(r.groups||[]).find(y=>y.id===gid); if(x){ if(co) x.co=co; else delete x.co; } }); const g=groupOf(gid); if(g){ if(co) g.co=co; else delete g.co; } }
-function hrGo(){ hrKeep(); const o=ui.hr, g=o&&groupOf(o.gid); if(!g) return; const now=Date.now(), title=(o.title||"").trim(), body=(o.body||"").trim();
-  if(o.kind==="move"&&!o.co2){ toast("請選新公司"); return; } if(o.kind==="leave"&&!(o.mids||[]).length){ toast("請選退團的成員"); return; } if(!title||!body){ toast("請輸入公告內容"); return; }
-  const d=hrDraft(o), oldCo=g.co||"", disb=o.kind==="disband"||(o.kind==="leave"&&hrMembers(o.gid).every(m=>o.mids.includes(m))), L=S.get(CO_NOTE,[])||[];
-  if(o.kind==="move"&&!oldCo) L.push({id:"hr"+now.toString(36),co:o.co2,gid:o.gid,kind:"join",title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name});
-  else if(oldCo) L.push({id:"hr"+now.toString(36),co:oldCo,gid:o.gid,kind:o.kind,title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name});
-  else { publishAnnounce(title); L.push({id:"hr"+now.toString(36),co:"",gid:o.gid,kind:o.kind,title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name}); }
+function hrSetPause(gid,ts){ saveRoster(r=>{ const x=(r.groups||[]).find(y=>y.id===gid); if(x){ if(ts) x.pause=ts; else delete x.pause; } }); const g=groupOf(gid); if(g){ if(ts) g.pause=ts; else delete g.pause; } }
+/* 限定團：改出道紀錄那一筆（只改這一團的） */
+function hrSvEdit(gid,fn){ const L=getDebut().map(x=>x&&x.gid===gid&&x.sv&&x.status==="ok"?fn({...x})||x:x); S.set(K.debut,L); }
+const hrEmOf=mid=>Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid)||"";
+function hrGo(){ hrKeep(); const o=ui.hr, g=o&&groupOf(o.gid); if(!g) return; const now=Date.now(), title=(o.title||"").trim(), body=(o.body||"").trim(), sv=hrSv(o.gid);
+  if(o.kind==="move"&&!o.co2){ toast("請選新公司"); return; } if((o.kind==="leave"||o.kind==="extend"||o.kind==="reunite")&&!(o.mids||[]).length){ toast(o.kind==="leave"?"請選退團的成員":o.kind==="extend"?"請選要留下的成員":"請選回來的成員"); return; }
+  if(o.kind==="join"&&!o.jn){ toast("請輸入新成員的藝名"); return; } if(!title||!body){ toast("請輸入公告內容"); return; }
+  if(o.kind==="pause"&&!(o.eff>now)){ toast("恢復的日期要在今天以後"); return; }
+  if(o.kind==="extend"&&!(sv&&o.eff>hrSvEnd(sv))){ toast("延長到的日期要比原本結束的那天晚"); return; }
+  if(o.kind==="reunite"&&!(o.eff>now)){ toast("活動到的日期要在今天以後"); return; }
+  const d=hrDraft(o), oldCo=g.co||"", disb=o.kind==="disband"||(o.kind==="leave"&&hrMembers(o.gid).every(m=>o.mids.includes(m))), L=S.get(CO_NOTE,[])||[], nid="hr"+now.toString(36);
+  if(sv) L.push({id:nid,co:"",sv:1,gid:o.gid,kind:o.kind,title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name});   /* 限定團：發在團的官方 SNS（不發成員原本公司的帳號） */
+  else if(o.kind==="move"&&!oldCo) L.push({id:nid,co:o.co2,gid:o.gid,kind:"join",title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name});
+  else if(oldCo) L.push({id:nid,co:oldCo,gid:o.gid,kind:o.kind,title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name});
+  else { publishAnnounce(title); L.push({id:nid,co:"",gid:o.gid,kind:o.kind,title,body,ts:now,newsTitle:d.newsTitle,newsBody:d.newsBody,gname:g.name}); }
   if(o.kind==="move"&&oldCo) L.push({id:"hw"+now.toString(36),co:o.co2,gid:o.gid,kind:"join",title:`[公告] 歡迎 ${g.name} 加入 ${coInfo(o.co2).n}`,body:d.welcome||"",ts:now+1000,noNews:1,gname:g.name});
   S.set(CO_NOTE,L);
-  if(o.kind==="coEnd"||o.kind==="term") hrSetCo(o.gid,"");
+  if(o.kind==="renew"){}
+  else if(o.kind==="pause") hrSetPause(o.gid,dayStart(o.eff));
+  else if(o.kind==="join"){ const id="m"+now, m={name:o.jn,group:o.gid,g:g.g}; saveRoster(r=>{ r.members[id]=m; }); MEMBERS[id]=m; if(o.je) bindArtist(o.je,id); }
+  else if(o.kind==="extend"){ const keep=o.mids.map(hrEmOf).filter(Boolean); hrSvEdit(o.gid,x=>{ x.ltdKeep=keep; x.ltdTo=dayStart(o.eff); return x; }); }
+  else if(o.kind==="reunite"){ const st=sv.day||sv.appr||sv.ts||now, M=sv.ltdMap||{}; hrMembers(o.gid).forEach(m=>{ if(!o.mids.includes(m)) hrRemoveMember(m,now); });
+    o.mids.forEach(m=>{ const em=Object.keys(M).find(e=>M[e]===m); if(em) bindArtist(em,m); }); hrSvEdit(o.gid,x=>{ delete x.ltdOff; delete x.ltdKeep; delete x.ltdTo; x.ltd=Math.ceil((dayStart(o.eff)-st)/864e5); x.reTs=now; return x; }); }
+  else if(o.kind==="svDisband"){ const M={}; hrMembers(o.gid).forEach(m=>{ const em=hrEmOf(m); if(em){ M[em]=m; try{ unbindArtist(em); }catch(e){} } }); hrSvEdit(o.gid,x=>{ x.ltdOff=now; x.ltdMap={...(x.ltdMap||{}),...M}; delete x.ltdKeep; delete x.ltdTo; return x; }); }
+  else if(o.kind==="coEnd"||o.kind==="term") hrSetCo(o.gid,"");
   else if(o.kind==="move") hrSetCo(o.gid,o.co2);
   else if(disb) hrDisband(o.gid,now);
   else o.mids.forEach(m=>hrRemoveMember(m,now));
   ui.hr=null; layer.innerHTML=""; if(disb) navTo("#/admin?tab=roster"); render(); toast("已發布"); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t||!/^hr[A-Z]/.test(t.dataset.a)) return; e.stopImmediatePropagation(); const a=t.dataset.a;
-  if(a==="hrNew"){ ui.hr={kind:t.dataset.v,gid:t.dataset.g,mids:[],eff:dayStart(Date.now())}; hrSheet(); return; }
+  if(a==="hrNew"){ const k=t.dataset.v, gid=t.dataset.g, g=groupOf(gid), sv=hrSv(gid);
+    if(k==="pause"&&hrPaused(g)){ ask(`讓 ${g.name} 提前恢復活動？`,()=>{ hrSetPause(gid,0); render(); toast("已恢復活動"); }); return; }
+    const D=864e5, eff=k==="pause"?dayStart(Date.now()+30*D):k==="extend"&&sv?dayStart(hrSvEnd(sv)+365*D):k==="reunite"?dayStart(Date.now()+180*D):dayStart(Date.now());
+    ui.hr={kind:k,gid,mids:k==="extend"||k==="reunite"?hrMembers(gid):[],eff}; hrSheet(); return; }
   hrKeep(); const o=ui.hr; if(!o) return;
   if(a==="hrCo"){ o.co2=o.co2===t.dataset.v?"":t.dataset.v; hrSheet(); return; }
   if(a==="hrMem"){ const v=t.dataset.v; o.mids=o.mids.includes(v)?o.mids.filter(x=>x!==v):[...o.mids,v]; hrSheet(); return; }
   if(a==="hrGo"){ const g=groupOf(o.gid), n=o.kind==="leave"?(o.mids||[]).map(m=>stageNm(m)).join("、"):(g||{}).name;
-    ask(o.kind==="leave"||o.kind==="disband"?`確定要發布嗎？${n} 的貼文會刪掉、TIE 會結束（粉絲照剩下的天數退積分），帳號變回一般粉絲。`:"確定要發布嗎？",hrGo); return; }
+    ask(o.kind==="svDisband"?`確定要發布嗎？${n} 的成員帳號會變回一般粉絲帳號，團留著當紀錄。`:o.kind==="leave"||o.kind==="disband"?`確定要發布嗎？${n} 的貼文會刪掉、TIE 會結束（粉絲照剩下的天數退積分），帳號變回一般粉絲。`:"確定要發布嗎？",hrGo); return; }
 },true);
 /* 選項變了、還沒自己改過內容 → 範本跟著換 */
-document.addEventListener("change",e=>{ if(e.target&&e.target.id==="hrEff"&&ui.hr){ hrKeep(); if(!ui.hr.edited) hrSheet(); } });
+document.addEventListener("change",e=>{ if(!e.target||!ui.hr) return; if(e.target.id==="hrJn"){ hrKeep(); return; } if(e.target.id==="hrEff"){ hrKeep(); if(!ui.hr.edited) hrSheet(); } });   /* 藝名改了：範本在原地換字（不重畫，免得按「發布」那一下被吃掉） */
 
 /* ---------- 粉絲那邊：藝人退團／解散 → TIE、Membership 結束，照剩下的天數退積分 ---------- */
 function hrRefund(){ try{ const D=S.get(HR_DEP,{})||{}; if(!Object.keys(D).length) return; const s=session(); if(!s) return;

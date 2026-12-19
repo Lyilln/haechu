@@ -1028,3 +1028,7 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .rg-log{display:-ms-grid;display:grid;gap:8px;margin-bottom:28px}
 .rg-lr{padding:12px 14px;border-radius:14px;background:rgba(127,127,127,.08)}
 .rg-lr b{display:block;font-size:13.5px}.rg-lr span{display:block;font-size:12px;opacity:.75;margin-top:3px}.rg-lr small{display:block;font-size:11.5px;opacity:.55;margin-top:3px}
+/* 12/19 人事異動：好消息／其他 */
+.hr-sh{margin:14px 4px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--sub)}
+.hr-st{padding:14px 16px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.45}
+.hr-st small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--sub)}
