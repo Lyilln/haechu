@@ -46,3 +46,6 @@ button.rw-tag.on{background:linear-gradient(180deg,#ee9a7f,#d36f56);color:#fff;f
 .rw-th .itf img,.rw-mc .itf img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 @supports not (aspect-ratio:1){.rw-mc .itf{height:150px}.rw-th .itf{height:78px}}
 .rw-mc{-webkit-box-flex:0;-ms-flex:0 0 auto;flex:0 0 auto}
+/* 12/19 修：提示文字太長會超出畫面右邊（以前整句不換行）→ 太長就換行 */
+.toast span,html[data-th] .toast span,html[data-theme] body .toast span{white-space:normal!important;min-width:0;overflow-wrap:break-word;word-break:break-word}
+.toast{max-width:calc(100% - 32px)!important;box-sizing:border-box}

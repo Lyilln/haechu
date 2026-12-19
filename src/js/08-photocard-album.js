@@ -306,7 +306,7 @@ const albMine=()=>{ try{ return JSON.parse(localStorage.getItem("hc_alb_mine")||
 async function albImgUp(key,blob){ if(!ALB_K.test(key)||!HB_ON||!blob) return true; try{ const url=await hbImgUrl("alb_"+key.replace(/[^a-z0-9]/gi,"_")+"_"+Date.now().toString(36)+".jpg",blob); if(!url) return false;
   const M={...(S.get(ALBU,{})||{})}, old=M[key]; M[key]=url; S.set(ALBU,M); const my=albMine(); my[key]=url; try{ localStorage.setItem("hc_alb_mine",JSON.stringify(my)); }catch(e){} if(old&&old!==url) mediaDel(old); return true; }catch(e){ return false; } }
 function albImgApply(){ const M=S.get(ALBU,{})||{}, my=albMine(); for(const k in M){ const u=M[k]; if(!u||PCI[k]===u) continue; if(PCI[k]&&PCI[k].startsWith("blob:")&&my[k]===u) continue; if(PCI[k]&&PCI[k].startsWith("blob:")) URL.revokeObjectURL(PCI[k]); PCI[k]=u; } }
-/* 12/19 修：Yoon 的冬季卡背只在她手機裡，粉絲看到的是預設卡背 → 傳圖時「傳上雲端」才算好（以前存進手機就說好了，馬上關 App 就沒傳上去）；
+/* 12/19 修：Yoon 的冬季卡背只在她手機裡，粉絲看到的是預設卡背。她不要藝人等上傳 → 放了馬上好、雲端在背景傳；
    沒傳上去的：開 App 4 秒後、之後每分鐘、回到 App 時都再傳一次，直到傳好 */
 const albPend=()=>{ const M=S.get(ALBU,{})||{}; return (S.get(K.pcImgs,[])||[]).filter(k=>ALB_K.test(k)&&!M[k]&&PCI[k]&&PCI[k].startsWith("blob:")); };
 let albRetryBusy=false;
@@ -315,7 +315,7 @@ setTimeout(albRetry,4000); setInterval(()=>{ if(!document.hidden&&albPend().leng
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(albRetry,1500); });
 const PIMG={
   async put(key,blob){ try{ const d=await MDB.open(), ab=await blob.arrayBuffer(); await new Promise((res,rej)=>{ const tx=d.transaction("m","readwrite"); tx.objectStore("m").put({ab,type:blob.type},"img_"+key); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){}
-    if(PCI[key]&&PCI[key].startsWith("blob:")) URL.revokeObjectURL(PCI[key]); PCI[key]=URL.createObjectURL(blob); const L=S.get(K.pcImgs,[]); if(!L.includes(key)) S.set(K.pcImgs,[...L,key]); return await albImgUp(key,blob); },
+    if(PCI[key]&&PCI[key].startsWith("blob:")) URL.revokeObjectURL(PCI[key]); PCI[key]=URL.createObjectURL(blob); const L=S.get(K.pcImgs,[]); if(!L.includes(key)) S.set(K.pcImgs,[...L,key]); albImgUp(key,blob); return true; },
   async del(key){ try{ const d=await MDB.open(); d.transaction("m","readwrite").objectStore("m").delete("img_"+key); }catch(e){} if(PCI[key]&&PCI[key].startsWith("blob:")) URL.revokeObjectURL(PCI[key]); delete PCI[key]; S.set(K.pcImgs,S.get(K.pcImgs,[]).filter(k=>k!==key)); if(ALB_K.test(key)){ const M={...(S.get(ALBU,{})||{})}; if(M[key]){ mediaDel(M[key]); delete M[key]; S.set(ALBU,M); } } },
   async loadAll(){ const L=S.get(K.pcImgs,[]); if(!L.length) return; let d; try{ d=await MDB.open(); }catch(e){ return; }
     await Promise.all(L.map(key=>new Promise(res=>{ try{ const q=d.transaction("m").objectStore("m").get("img_"+key); q.onsuccess=()=>{ const v=q.result; if(v&&v.ab) PCI[key]=URL.createObjectURL(new Blob([v.ab],{type:v.type||"image/jpeg"})); res(); }; q.onerror=()=>res(); }catch(e){ res(); } })));
@@ -331,7 +331,7 @@ document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList|
     const cr=key.startsWith("cmav|")?{ratio:1,round:true,max:1080}:key.startsWith("cmbg|")?{ratio:hero?hero.clientWidth/Math.max(1,hero.clientHeight):CROP_PROF}:key.startsWith("vth|")?{ratio:16/9}:ar&&ar[0]?{ratio:ar.length>1&&ar[1]?ar[0]/ar[1]:ar[0]}:null;
     if(cr){ const c=await cropImg(f,cr); t.value=""; if(!c) return; f=c; } }
   if(cell) cell.classList.add("busy");
-  try{ const b=await shrinkImg(f, key.startsWith("vc")||key.startsWith("vb")?1400:1000); if(!b) throw 0; const up=await PIMG.put(key,b); if(key.startsWith("cmav|")) cmAvSync(key.slice(5),b); if(key.startsWith("vc|")) await aeCoverAuto(key); else toast(up===false?"照片存在這支手機了，但還沒傳上雲端（別人看不到）。App 開著會自動再傳":"照片上傳好了，大家都看得到"); }catch(err){ toast("這張照片讀不出來，換一張試試"); }
+  try{ const b=await shrinkImg(f, key.startsWith("vc")||key.startsWith("vb")?1400:1000); if(!b) throw 0; const up=await PIMG.put(key,b); if(key.startsWith("cmav|")) cmAvSync(key.slice(5),b); if(key.startsWith("vc|")) await aeCoverAuto(key); else toast("照片上傳好了"); }catch(err){ toast("這張照片讀不出來，換一張試試"); }
   /* 12/15 修：傳完重畫會跳回最上面（傳了下面的卡，畫面卻停在公放卡，看起來像沒傳上去）→ 記住捲到哪，重畫後捲回來 */
   const _sc=layer.querySelector(".tiei-body,.ae-body"), _y=_sc?_sc.scrollTop:0; setTimeout(()=>{ const n=layer.querySelector(".tiei-body,.ae-body"); if(n&&_y) n.scrollTop=_y; },0);
   if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".ash")) artShopSheet(); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else if(layer.querySelector(".fsph")) fsPhotoSheet(); else if(/^(cm(av|bg)|vth|fsp|fsm)\|/.test(key)) render(); });

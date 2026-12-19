@@ -139,7 +139,7 @@ function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!
 function rwDropRun(){ try{ const s=session(); if(!s||!s.email||(typeof isDemoAcct==="function"&&isDemoAcct())) return; if(HB_ON&&(!HB.ver||HB.ver[pk(K.xmas)]==null)) return;   /* 自己的資料還沒從雲端載好就先不領，免得蓋掉 */
   const D=S.get(RWDROP,[])||[], now=Date.now(); if(!Array.isArray(D)||!D.length) return; const o=S.get(K.xmas,{})||{}; o.drops=o.drops||{}; const me=String(s.email).toLowerCase(), todo=D.filter(d=>d&&d.id&&!o.drops[d.id]&&now>=d.ts&&now<d.end&&(!Array.isArray(d.to)||d.to.includes(me))); if(!todo.length) return;   /* 12/18 自訂發券：d.to 有名單就只發給名單上的人 */
   todo.forEach(d=>{ o.drops[d.id]=now; }); S.set(K.xmas,o); let n=0; todo.forEach(d=>{ for(let i=0;i<(d.n||1);i++){ rwGive(d.type||"gacha",{why:d.why||"管理員送的"}); n++; } });
-  if(n){ const why=todo.map(d=>d.to&&d.why?d.why:"").filter(Boolean)[0]; toast(`管理員送你 ${n} 張小卡單抽券${why?"："+why:""}，到 ME → 獎品抽抽看`); try{ render(); }catch(e){} } }catch(e){} }
+  if(n){ const why=todo.map(d=>d.to&&d.why?d.why:"").filter(Boolean)[0]; toast(`管理員送你 ${n} 張小卡單抽券${why&&why!=="管理員送的"?`（${why}）`:""}，到 ME → 我的獎品去抽`); try{ render(); }catch(e){} } }catch(e){} }
 setInterval(rwDropRun,8000); setTimeout(rwDropRun,3500);
 function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(RWDROP,[])||[]).filter(Boolean), now=Date.now(), act=D.filter(d=>now<d.end);
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={cl:0,al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
