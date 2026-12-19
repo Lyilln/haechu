@@ -523,30 +523,23 @@ function viewUniArtist(){
       <button class="list-btn" data-a="uniGo" data-v="#/admin/sns?p=scout">${AIC.scout}星探<span class="r">${scGet().list.length} 人</span></button></section>
   </main>`; }
 /* 營運：帳號、積分、商店，加上系統設定 */
-function viewUniOps(){ const th=getThemes().filter(t=>t.status==="pending").length, tu=tryUnread();
-  return uniMainHead("營運")+`<main class="page">
-    <div class="section-h">粉絲與商店</div>
-    <section class="card">
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=accounts">${AIC.acct}帳號<span class="r">${Object.keys(ACCOUNTS).length} 個</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=ptadd">${AIC.plus}加積分</button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=spend">${I.shop}消費紀錄<span class="r">誰花了多少積分</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=rwpc">${I.star}小卡抽卡紀錄<span class="r">每個帳號的運氣</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=rwgive">${I.star}自訂發券<span class="r">小卡單抽券・選人、選張數</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=pcup">${I.star}各藝人放的小卡<span class="r">張數和卡面</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=npcph">${I.star}虛擬歌手照片<span class="r">${GROUPS.filter(g=>g.npc).length} 組</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=albums">${I.shop}專輯與店家<span class="r">${getStores().length} 家店</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin/themes">${I.star}主題（${TH_STORE}）<span class="r">${th?`<em class="t-cnt">${th}</em>`:""}</span></button></section>
-    <div class="section-h">系統</div>
-    <section class="card">
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=translate">${AIC.globe}翻譯服務<span class="r">${trEngine()}</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=sndel">${AIC.shield}SNS 刪除紀錄<span class="r">${(S.get("daisuki_sn_posts",[])||[]).filter(x=>x&&x.del).length||""}</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=snsub">${AIC.chat}SNS 投稿紀錄<span class="r">${(()=>{ const n=snSubWait().length; return n?`${n} 則排隊中`:""; })()}</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=banned">${AIC.shield}禁用字詞<span class="r">${bannedList().length} 個</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=cloud">${AIC.cloud}雲端用量<span class="r">${HB.kvSz?fmtB(HB.kvSz):""}</span></button>
-      <button class="list-btn" data-a="maintToggle">${AIC.wrench}維修模式<span class="r">${maintOn()?"維修中":"關閉"}</span></button>
-      <button class="list-btn" data-a="uniGo" data-v="#/admin?tab=try">${AIC.chat}試玩訊息<span class="r">${tu?`<em class="t-cnt">${tu}</em>`:""}</span></button></section>
+/* 12/19 她：營運頁東西太多 → 先分 6 類（格子），點進去才看到細項；有要處理的事，格子右上角顯示數字 */
+function opsItems(){ const th=getThemes().filter(t=>t.status==="pending").length, tu=tryUnread(), sq=snSubWait().length;
+  const B=(href,ic,t,r)=>`<button class="list-btn" data-a="uniGo" data-v="${href}">${ic}${t}<span class="r">${r||""}</span></button>`;
+  return {
+    acct:{t:"帳號與積分",ic:"ti-user",n:0,h:B("#/admin?tab=accounts",AIC.acct,"帳號",`${Object.keys(ACCOUNTS).length} 個`)+B("#/admin?tab=ptadd",AIC.plus,"加積分")+B("#/admin?tab=spend",I.shop,"消費紀錄","誰花了多少積分")},
+    pc:{t:"小卡",ic:"ti-cards",n:0,h:B("#/admin?tab=pcup",I.star,"各藝人放的小卡","張數和卡面")+B("#/admin?tab=rwpc",I.star,"小卡抽卡紀錄","每個帳號的運氣")+B("#/admin?tab=rwgive",I.star,"自訂發券","選人、選張數")},
+    shop:{t:"商店與外觀",ic:"ti-shopping-bag",n:th,h:B("#/admin?tab=albums",I.shop,"專輯與店家",`${getStores().length} 家店`)+B("#/admin/themes",I.star,`主題（${TH_STORE}）`,th?`<em class="t-cnt">${th}</em>`:"")+B("#/admin?tab=npcph",I.star,"虛擬歌手照片",`${GROUPS.filter(g=>g.npc).length} 組`)},
+    data:{t:"數據",ic:"ti-chart-bar",n:0,h:B("#/admin?tab=tiestat",AIC.chat,"藝人 TIE 訊息統計","誰常出現")},
+    mod:{t:"內容審核",ic:"ti-shield",n:sq+tu,h:B("#/admin?tab=snsub",AIC.chat,"SNS 投稿紀錄",sq?`${sq} 則排隊中`:"")+B("#/admin?tab=sndel",AIC.shield,"SNS 刪除紀錄",(S.get("daisuki_sn_posts",[])||[]).filter(x=>x&&x.del).length||"")+B("#/admin?tab=banned",AIC.shield,"禁用字詞",`${bannedList().length} 個`)+B("#/admin?tab=try",AIC.chat,"試玩訊息",tu?`<em class="t-cnt">${tu}</em>`:"")},
+    sys:{t:"系統",ic:"ti-settings",n:0,h:B("#/admin?tab=translate",AIC.globe,"翻譯服務",trEngine())+B("#/admin?tab=cloud",AIC.cloud,"雲端用量",HB.kvSz?fmtB(HB.kvSz):"")+`<button class="list-btn" data-a="maintToggle">${AIC.wrench}維修模式<span class="r">${maintOn()?"維修中":"關閉"}</span></button>`}}; }
+const OPS_SUB={acct:"帳號、加積分、消費紀錄",pc:"各藝人放的卡、抽卡紀錄、發券",shop:"專輯與店家、主題、虛擬歌手照片",data:"藝人 TIE 訊息統計",mod:"SNS 投稿、刪除、禁用字、試玩",sys:"翻譯、雲端用量、維修模式"};
+const OPS_IC={acct:AIC.acct,pc:I.star,shop:I.shop,data:AIC.chat,mod:AIC.shield,sys:AIC.wrench};
+function viewUniOps(){ const O=opsItems();
+  return uniMainHead("營運")+`<main class="page"><div class="ops-g">${Object.keys(O).map(k=>`<button class="ops-t" data-a="uniGo" data-v="#/admin?tab=ops_${k}"><i class="ops-ic">${OPS_IC[k]}</i><b>${O[k].t}</b><small>${OPS_SUB[k]}</small>${O[k].n?`<em class="ops-n">${O[k].n}</em>`:""}</button>`).join("")}</div>
     <section class="card uni-out"><button class="list-btn danger" data-a="logout">${I.out}登出</button></section>
   </main>`; }
+function viewOpsCat(k){ const O=opsItems()[k]; if(!O) return viewUniOps(); return uniHead(O.t)+`<main class="page"><section class="card">${O.h}</section></main>`; }
 
 /* ---------- 斷掉訂閱的 TIE（照 Lysn） ---------- */
 const tieLeft=()=>S.get(K.tieLeft,{});

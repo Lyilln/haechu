@@ -406,6 +406,8 @@ function viewAdmin(tab){
     if(tab==="home"||!tab) return viewUniTodo();
     if(tab==="people"||tab==="artist") return viewUniArtist();
     if(tab==="ops"||tab==="shopadm") return viewUniOps();
+    if(/^ops_/.test(tab||"")) return viewOpsCat(tab.slice(4));
+    if(tab==="tiestat") return uniHead("藝人 TIE 訊息統計")+viewTieStat();
     if(tab==="try"){ tryFetch(true); return uniHead("試玩訊息")+viewTryInbox(); }
     if(tab==="accounts") return uniHead("帳號")+viewAccounts();
     if(tab==="sndel") return uniHead("SNS 刪除紀錄")+viewSnDelAdm();
