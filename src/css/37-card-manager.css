@@ -63,3 +63,19 @@
 .km-q>div:first-child{min-width:0;-webkit-box-flex:1;-ms-flex:1;flex:1}
 .km-q b,.km-q small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
 .km-left{-ms-flex-negative:0;flex-shrink:0}
+/* 12/19 每頁的說明（右上角 i） */
+.km-i{font:italic 800 17px/1 Georgia,"Times New Roman",serif;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);color:var(--ink);background:transparent;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;margin-left:auto}
+.km-hp{position:fixed;inset:0;z-index:2147481100}
+.km-hp.out .km-hps{-webkit-transform:translateY(100%);transform:translateY(100%);-webkit-transition:-webkit-transform .2s;transition:transform .2s}
+.km-hps{position:absolute;left:0;right:0;bottom:0;max-height:90vh;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;padding:10px 0 calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 30px rgba(0,0,0,.35);-webkit-animation:cmUp .26s cubic-bezier(.2,.8,.2,1);animation:cmUp .26s cubic-bezier(.2,.8,.2,1)}
+.km-hps header{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:0 18px 10px;border-bottom:1px solid var(--line)}
+.km-hps header b{-webkit-box-flex:1;-ms-flex:1;flex:1;font-size:19px;font-weight:800}
+.km-hpx{width:34px;height:34px;border:0;border-radius:50%;background:var(--s2,rgba(127,127,127,.12));color:var(--ink);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center}
+.km-hpx svg{width:18px;height:18px}
+.km-hpb{-webkit-box-flex:1;-ms-flex:1;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 10px}
+.km-hpb section{padding:14px 0;border-bottom:1px solid var(--line)}
+.km-hpb section:last-child{border-bottom:0}
+.km-hpb h3{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--ink)}
+.km-hpb p{margin:0;font-size:14px;line-height:1.75;color:var(--sub)}
+.km-hpb section.all{margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:16px}
+.km-hpok{margin:8px 18px 0;padding:14px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:800}

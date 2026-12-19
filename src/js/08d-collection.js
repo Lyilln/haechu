@@ -56,7 +56,7 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.m
     body=`<div class="km-q"><div><b>專輯</b><small>有出實體專輯才需要</small></div></div>
       <section class="card studio">${L.map(a=>`<div class="leak-row"><span>《${esc(a.title)}》<small>${esc(a.ord)}・${a.vers.length} 個版本</small></span><span style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-a="albDel" data-v="${a.id}">刪除</button><button class="btn btn-main btn-sm" data-a="aeOpen" data-v="${a.id}">編輯</button></span></div>`).join("")||`<p class="me-none">還沒有專輯</p>`}
       <button class="btn btn-soft btn-block" data-a="aeNew" style="margin-top:8px">＋ 新增專輯</button></section>`; }
-  const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="cmBack" aria-label="返回我的 SHOP">${I.back}</button><b>我的小卡</b><span class="sh-sp"></span></header>
+  const html=`<div class="tiei art-alb" data-tab="${tab}"><header class="tiei-top"><button class="icon-btn" data-a="cmBack" aria-label="返回我的 SHOP">${I.back}</button><b>我的小卡</b><button class="icon-btn km-i" data-a="cmHelp" data-v="${tab}" aria-label="這一頁是什麼">i</button></header>
     <div class="km-tabs" role="tablist">${CM_TABS.map(([k,n])=>`<button role="tab" class="${k===tab?"on":""}" aria-selected="${k===tab}" data-a="cmTab" data-v="${k}">${n}</button>`).join("")}</div>
     ${tab!=="al"&&ms.length>1?`<div class="km-ms" data-noswipe="1"><button class="${fm?"":"on"}" data-a="cmM" data-v="">全部</button>${ms.map(m=>`<button class="${fm===m?"on":""}" data-a="cmM" data-v="${m}">${esc(artName(m,"feed"))}</button>`).join("")}</div>`:""}
     <div class="tiei-body">${body}</div></div>`;
