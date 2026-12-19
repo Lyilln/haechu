@@ -641,16 +641,23 @@ function aeItemHtml(a,it,ex){ const ms=groupArtists(a.gid);
 /* 11/17 藝人（要出道／回歸的人）也能編自己團的專輯、上傳小卡卡面；價格、預購天數只有管理員能改（藝人不能動自己商品的價格） */
 const aeArt=()=>{ const s=session()||{}; return s.role==="artist"&&!isAdminAcct(); };
 /* 11/30 藝人的「我的 SHOP」：專輯・小卡、官方應援棒、Membership 會員卡放在一起（從藝人首頁「編輯個人檔案」旁邊進來） */
-function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; const st=(getSticks()||{})[gid]||{}, mk=PCI["msc|"+gid];
+/* 12/19 她：官方應援棒、Membership 會員卡是整個團一張，同團每個人都能換會互相蓋掉 → 只有一個人能換：有隊長給隊長（維基「隊長」那格），沒有隊長給年紀最大的（維基出生日期）；都沒寫就團裡第一位 */
+function grpKeeper(gid){ const ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]&&!/_o$/.test(m)))]; if(ms.length<=1) return ms[0]||"";
+  try{ const ld=String(((wkPage("g:"+gid).f)||{}).leader||"").replace(/[\[\]{}|]/g," "); if(ld.trim()){ const hit=ms.find(m=>{ const M=MEMBERS[m], nm=[M.name,typeof stageNm==="function"?stageNm(m):""].filter(Boolean); return nm.some(n=>n&&ld.includes(n)); }); if(hit) return hit; } }catch(e){}
+  try{ const B=ms.map(m=>{ const F=(wkPage("m:"+m).f)||{}, d=String(F.birth||F.bday||""); return {m,d:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:""}; }).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); if(B.length) return B[0].m; }catch(e){}
+  return ms[0]; }
+const grpCanEdit=gid=>{ const s=session()||{}, g=groupOf(gid); if(!g||g.solo||isAdminAcct()) return true; const k=grpKeeper(gid); return !k||k===s.member; };
+function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; const st=(getSticks()||{})[gid]||{}, mk=PCI["msc|"+gid], can=grpCanEdit(gid), kp=grpKeeper(gid), kn=kp&&MEMBERS[kp]?artName(kp,"feed"):"";
   const row=(a,ic,t,d,r,miss)=>`<button class="ash-r" data-a="${a}"><i class="ash-ic">${ic}</i><span><b>${t}</b><small>${d}</small></span><em class="${miss?"miss":""}">${r}</em></button>`;
   setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="ash-tip">放設計圖就好，價格由管理員設定</p>
     ${row("artAlb","💿","我的小卡","COLLECTION、CHAPTER、SEASON、LUCKY、公放卡、專輯",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
     ${(()=>{ if(typeof lnyOn!=="function"||!(lnyOn()||lnyEnded()&&Date.now()<LNY_B+7*864e5)||!lnyArtMine().length) return ""; const n=lnyArtTodo(); return row("lnyArt","年","新年年糕湯",`粉絲煮給你的年糕湯・收到 ${lnyArtMine().length} 碗`,n?"挑一碗 ›":"›",!!n); })()}
     ${(()=>{ const n=typeof sgrMine==="function"?sgrMine().length:0; return row("sgrSheet","✍️","簽名照請求","粉絲用簽名照兌換券請你簽名",n?`${n} 張待簽 ›`:"›",!!n); })()}
-    ${row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false)}
-    <div class="ash-r ash-ms"><i class="ash-ic">💳</i><span><b>Membership 會員卡</b><small>橫式卡片，跟信用卡同比例；上傳後 SHOP 和會員卡都換成這張</small></span><em>${mk?"已上傳":""}</em></div>
-    <div class="ash-up">${upCell("msc|"+gid,"",'85.6/54')}</div></div></div>`); }
+    ${can?row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false):row("ashKeep","🪄","官方應援棒",`全團一支，由 ${esc(kn)} 負責`,st.cut||st.front||st.photo?"已上傳":"還沒上傳",false)}
+    <div class="ash-r ash-ms"><i class="ash-ic">💳</i><span><b>Membership 會員卡</b><small>${can?"橫式卡片，跟信用卡同比例；上傳後 SHOP 和會員卡都換成這張":`全團一張，由 ${esc(kn)} 負責；要換請找 ${esc(kn)}`}</small></span><em>${mk?"已上傳":can?"":"還沒上傳"}</em></div>
+    ${can?`<div class="ash-up">${upCell("msc|"+gid,"",'85.6/54')}</div>`:mk?`<div class="ash-up"><div class="ap-cell has" style="aspect-ratio:85.6/54"><img src="${mk}" alt=""></div></div>`:""}</div></div>`); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="ashKeep"]'); if(!t) return; e.stopImmediatePropagation(); const s=session()||{}, gid=(MEMBERS[s.member]||{}).group, kp=grpKeeper(gid); toast(`官方應援棒全團一支，由 ${kp&&MEMBERS[kp]?artName(kp,"feed"):"隊長"} 負責；要換請找他`); },true);
 /* 12/18 小卡管理頁搬到 08d-collection.js（分頁＋格子＋單張設定） */
 function openAlbumEditor(aid){ const a=albumOf(aid); if(!a) return; if(aeArt()&&a.gid!==(MEMBERS[(session()||{}).member]||{}).group) return; const g=groupOf(a.gid), sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0;
   setLayer(`<div class="tiei ae"><header class="tiei-top"><button class="icon-btn" data-a="aeClose" aria-label="返回">${I.back}</button><b>${esc(g.name)} 專輯${a.draft?"・草稿":""}</b><span class="sh-sp"></span>${a.draft?`<button class="btn btn-main btn-sm" data-a="aePub">正式上架</button>`:""}</header>
