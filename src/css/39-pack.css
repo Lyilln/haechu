@@ -29,13 +29,13 @@
 .pkn-art .pk-pack{width:auto;height:88%;aspect-ratio:58/90;-webkit-transform:rotate(-6deg);transform:rotate(-6deg)}
 @supports not (aspect-ratio:1){.pkn-art .pk-pack{width:22%}}
 .pkn-art .pk-lb b{font-size:13px}
-.pkn-cs{position:relative;height:74%;width:46%}
+.pkn-cs{position:relative;height:70%;width:44%;margin-right:4%}
 .pkn-c{position:absolute;top:0;height:100%;width:auto;aspect-ratio:5.5/8.5;border-radius:6px;background:#d8cfc8 center/cover no-repeat;box-shadow:0 6px 14px rgba(40,25,30,.22),0 0 0 2px #fff}
 @supports not (aspect-ratio:1){.pkn-c{width:44%}}
 .pkn-cs .pkn-c:nth-child(1){left:0;-webkit-transform:rotate(-8deg);transform:rotate(-8deg)}
-.pkn-cs .pkn-c:nth-child(2){left:14%;-webkit-transform:rotate(-2deg);transform:rotate(-2deg);z-index:1}
-.pkn-cs .pkn-c:nth-child(3){left:28%;-webkit-transform:rotate(4deg);transform:rotate(4deg);z-index:2}
-.pkn-cs .pkn-c:nth-child(4){left:42%;-webkit-transform:rotate(10deg);transform:rotate(10deg);z-index:3}
+.pkn-cs .pkn-c:nth-child(2){left:12%;-webkit-transform:rotate(-2deg);transform:rotate(-2deg);z-index:1}
+.pkn-cs .pkn-c:nth-child(3){left:24%;-webkit-transform:rotate(4deg);transform:rotate(4deg);z-index:2}
+.pkn-cs .pkn-c:nth-child(4){left:36%;-webkit-transform:rotate(10deg);transform:rotate(10deg);z-index:3}
 .pkn-cs.n1 .pkn-c{left:22%!important}
 .pkn-c.hd{background:#211b1d;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center}
 .pkn-c.hd b{color:#f5f1ec;font-size:8px;letter-spacing:.24em;-webkit-transform:rotate(-90deg);transform:rotate(-90deg)}
@@ -44,8 +44,8 @@
 .pkn-t dt{-webkit-box-flex:0;-ms-flex:0 0 52px;flex:0 0 52px;font-weight:700;letter-spacing:.06em}
 .pkn-t dd{margin:0;-webkit-box-flex:1;-ms-flex:1;flex:1;min-width:0}
 .pkn-f{margin:6px 0 0;font-size:8.5px;line-height:1.45;color:#6d6264}
-.pk-nv{position:fixed;inset:0;z-index:2147483000;background:rgba(10,6,14,.72);display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;padding:20px}
-.pk-nvi{width:100%;max-width:400px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;gap:14px;-webkit-box-align:center;-ms-flex-align:center;align-items:center}
+.pk-nv{position:fixed;inset:0;z-index:2147483000;background:rgba(10,6,14,.78);overscroll-behavior:contain;-webkit-animation:pkNvIn .2s ease-out;animation:pkNvIn .2s ease-out;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;padding:20px}
+.pk-nvi{position:relative;width:100%;max-width:400px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;gap:14px;-webkit-box-align:center;-ms-flex-align:center;align-items:center}
 .pk-nvp{position:relative;width:100%;aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 @supports not (aspect-ratio:1){.pk-nvp{height:0;padding-bottom:125%}.pk-nvp>.pkn{position:absolute;inset:0}}
 /* 撕卡包 */
@@ -70,3 +70,8 @@
 .pk-sc em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.75)}
 .pk-sc small{font-size:13px;font-weight:700;color:#fff}
 .pk-done{margin-top:6px;padding:13px 34px;border:0;border-radius:999px;background:#fff;color:#1a1420;font:inherit;font-size:15px;font-weight:800}
+.pk-nv.out{opacity:0;-webkit-transition:opacity .18s;transition:opacity .18s}
+@-webkit-keyframes pkNvIn{from{opacity:0}to{opacity:1}}
+@keyframes pkNvIn{from{opacity:0}to{opacity:1}}
+.pk-nvx{position:absolute;right:-6px;top:-54px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#1a1420;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:20px;z-index:1}
+.pk-nvx svg{width:20px;height:20px;stroke:#1a1420}
