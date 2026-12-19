@@ -42,14 +42,15 @@ function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), P=pkPool(gi
     <p class="pkn-f">＊隨機出貨，不能挑成員、款式　＊HIDDEN 卡面不公開　＊在 ${esc(g.name||"")} 的 SHOP 購買</p></div>`; }
 
 /* ---------- SHOP ---------- */
-function pkShopHtml(gids){ const L=(gids||[]).map(gid=>({gid,s:pkSale(gid)})).filter(x=>x.s&&!isSelfGid(x.gid)); if(!L.length) return "";
+function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&isHussey()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
+  const L=G.map(gid=>({gid,s:pkSale(gid)})).filter(x=>x.s&&(!isSelfGid(x.gid)||x.s.pre)); if(!L.length) return "";
   return `<section class="pk-shop"><h2>PHOTOCARD COLLECTION</h2>${L.map(({gid,s})=>{ const g=groupOf(gid);
     return `<div class="pk-it">${pkPackArt(gid,s.v,1)}<span class="pk-b"><b>${esc(g.name)}・Vol.${s.v} 卡包</b><small>隨機 ${PK_N} 張・${clVolMonth(s.v)}/${new Date(clVolEnd(s.v)-1).getDate()} 停賣${s.pre?"・預覽（只有 HUSSEY 看得到）":""}</small><button class="pk-nb" data-a="pkNote" data-v="${gid}">看公告</button></span><button class="btn btn-main btn-sm" data-a="pkBuy" data-v="${gid}">${fmt(PK_P)} 積分</button></div>`; }).join("")}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="pkBuy"],[data-a="pkNote"],[data-a="pkSee"],[data-a="pkDone"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault(); const a=t.dataset.a;
   if(a==="pkNote"){ const gid=t.dataset.v, s=pkSale(gid); if(!s) return; const o=document.createElement("div"); o.className="pk-nv"; o.innerHTML=`<div class="pk-nvi"><div class="pk-nvp">${pkPoster(gid,s.v)}</div><button class="btn btn-soft" data-x>關閉</button></div>`; o.addEventListener("click",ev=>{ if(ev.target===o||ev.target.closest("[data-x]")) o.remove(); }); document.body.appendChild(o); return; }
   if(a==="pkSee"){ const c=t.dataset.v, ids=serIds(c), P=new Set(PKO.prev[c]||[]), sid=ids.filter(x=>!P.has(x)).pop()||ids[ids.length-1]; if(sid) ui.cvSid=sid; openItemView(c); return; }
   if(a==="pkDone"){ pkClose(); return; }
-  const gid=t.dataset.v, s=pkSale(gid); if(!s){ toast("這期卡包已經停賣了"); return; } if(isSelfGid(gid)){ toast(selfBuyMsg()); return; } if(points()<PK_P){ toast("積分不夠"); return; }
+  const gid=t.dataset.v, s=pkSale(gid); if(!s){ toast("這期卡包已經停賣了"); return; } if(isSelfGid(gid)&&!s.pre){ toast(selfBuyMsg()); return; } if(points()<PK_P){ toast("積分不夠"); return; }
   const g=groupOf(gid); ask(`用 ${fmt(PK_P)} 積分買 ${g.name} PHOTOCARD COLLECTION Vol.${s.v} 卡包？\n一包隨機 ${PK_N} 張，買了馬上拆。`,()=>{ if(points()<PK_P){ toast("積分不夠"); return; } const C=pkDraw(gid); if(!C.length){ toast("卡包賣完了"); return; }
     const prev={}; C.forEach(c=>prev[c]=serIds(c)); S.set(K.points,points()-PK_P); giveItem(C); try{ recordSale("pack",{gid,pts:PK_P,label:`${g.name} PHOTOCARD COLLECTION Vol.${s.v} 卡包`}); }catch(e){} try{ C.forEach(c=>rwPcLog(c,"卡包")); }catch(e){}
     pkOpen(gid,s.v,C,prev); },{title:"買卡包",ok:"買"}); },true);
