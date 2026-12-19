@@ -270,7 +270,8 @@ function viewShop(){
       ${f.length||(typeof npcShopMy==="function"&&npcShopMy())?`<div class="ws-my-row">${f.map(gid=>{const g=groupOf(gid);return g?`<button class="ws-lg" data-a="shopG" data-v="${gid}"><i style="background:${grad(g.g)}">${gPhoto(gid)?`<span class="ws-lgp" role="img" aria-label="${esc(g.name)}" style="background-image:url('${esc(gPhoto(gid))}')"></span>`:`<span>${esc(g.name)}</span>`}</i><small>${esc(g.name)}</small></button>`:""}).join("")}${typeof npcShopMy==="function"?npcShopMy():""}</div>`:`<p class="me-none">先到 LOVE 的「探索」加入社群吧</p>`}
       <button class="ws-find" data-a="shOpen" data-k="shop">${I.search||"🔍"}<b>藝人</b></button></section>
     ${hc==="all"?thShopCard():""}
-    ${hc==="all"||hc==="slv"?(typeof rwShopHtml==="function"?rwShopHtml():"")+slvShopHtml():""}
+    ${hc==="all"&&typeof pkShopHtml==="function"?pkShopHtml(f):""}
+    ${hc==="all"||hc==="slv"?slvShopHtml():""}
     ${hc==="slv"?"":f.map(gid=>{const g=groupOf(gid); if(!g) return ""; const PL=shopProducts(gid).filter(p=>hc==="all"||(hc==="album"?p.cat==="album":p.cat!=="album")); if(!PL.length) return ""; return `<section class="wsp-sec"><button class="wsp-now" data-a="shopG" data-v="${gid}" style="background:${grad(g.g)}"><span class="wsp-shade"></span><small>Now</small><b>${esc(g.name)} ›</b></button>
       <div class="wsp-row">${PL.map(prodCard).join("")}</div></section>`}).join("")}${hc==="all"&&typeof npcShopSecs==="function"?npcShopSecs():""}
     ${mine.length?`<h2 class="mf-h">我的 ${WHISPER_NAME} 券</h2>${passGroups(mine).map(P=>{ const id=P.ids[0], g=groupOf(P.gid), m=MEMBERS[id], st=passStatus(id), solo=P.ids.length===1&&(!g||(g.members||[]).length<=1);
@@ -285,7 +286,7 @@ function viewShop(){
 function viewShopGroup(gid){ const g=groupOf(gid), cat=ui.shopCat||"all", L=shopProducts(gid).filter(p=>cat==="all"||p.cat===cat);
   return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="shopBack" aria-label="返回">${I.back}</button><div class="top-title">${esc(g.name)}</div><span class="sh-sp"></span></div>
     <nav class="wsp-cats">${[["all","全部"],["album","專輯"],["ms","Membership"],["merch","周邊"],["tie",WHISPER_NAME+" 券"]].map(([k,l])=>`<button class="${cat===k?"on":""}" data-a="shopCat" data-v="${k}">${l}</button>`).join("")}</nav></header>
-    <main class="page"><div class="wsp-grid">${L.map(prodCard).join("")}</div></main>`; }
+    <main class="page">${cat==="all"&&typeof pkShopHtml==="function"?pkShopHtml([gid]):""}<div class="wsp-grid">${L.map(prodCard).join("")}</div></main>`; }
 function storePick(p){ const a=albumOf(p.aid), v=a&&verOf(a,p.vid); if(!v) return ""; const L=getStores(); if(!L.length) return ""; if(!storeOf(ui.pStore)) ui.pStore=L[0].id; const pre=vPre(v);
   return `<div class="stp"><span class="stp-l">選擇店家<small>${pre?"每家店附送的東西不一樣":"預購期已結束，各店都沒有附送"}</small></span>${L.map(st=>{ const ex=storeEx(a,st.id), pob=ex.filter(e=>e.rule==="pob"), ld=ex.filter(e=>e.rule==="ld"), left=ld.reduce((n,e)=>n+ldLeft(e),0), od=ld.length?Math.max(...ld.map(e=>e.odds||10)):0;
     return `<button class="stp-o ${ui.pStore===st.id?"on":""}" data-a="pStore" data-v="${st.id}"><b>${esc(st.name)}</b><small>${pre&&pob.length?(pob.some(e=>e.cap)&&!pob.some(e=>!e.cap||ldLeft(e)>0)?"特典已送完":`每次購買附送 1 張${esc(pob[0].name)}・${pob.reduce((n,e)=>n+(e.pool||[]).length,0)} 種隨機${pob.some(e=>e.cap)?`・限量，剩 ${pob.reduce((n,e)=>n+(e.cap?ldLeft(e):0),0)} 張`:""}`):"沒有預購特典"}</small>${ld.length?`<small>${pre&&left?`Lucky Draw 抽獎：每次購買 ${od}% 機會・剩 ${left} 張`:"Lucky Draw：已抽完"}</small>`:""}</button>`; }).join("")}</div>`; }

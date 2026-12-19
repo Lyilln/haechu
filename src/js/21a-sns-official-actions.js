@@ -32,6 +32,7 @@ function snOfFill(p){ if(p._ofT===OFM.t&&OFM.m) return; const o=p.of, M=snOfMap(
     else if(o.t==="cn"){ const x=M["cn:"+o.id]; if(!x) gone=true; else { const n=x.note; cap=ofCap({t:n.title,b:n.body}); media=[{type:"html",h:ofCard("NOTICE",n.title||"",coInfo(x.co).n,6),t:"NOTICE"}]; } }
     else if(o.t==="win"){ const so=songOf(o.sid), g=so&&groupOf(so.gid), sh=SHOWS.find(z=>z.id===o.sh); if(!so||!g||!sh) gone=true; else { cap=`🏆 ${g.name}《${so.title}》${sh.name} 1位\n\n謝謝大家的愛與支持，這個一位是大家一起拿下的 💜\n\n${ofTag(g.name)} ${ofTag(so.title)} ${ofTag(sh.name)}`; media=[{type:"html",h:ofCard(`${sh.name} 1位`,g.name,`《${so.title}》`,g.g,gPhoto(g.id)),t:"1位"}]; } }
     else if(o.t==="tour"){ const t=getTours().find(z=>z.id===o.id), g=t&&groupOf(t.gid); if(!t||!g) gone=true; else { const Ls=tourStops(t).filter(st=>stopState(st)!=="off"); cap=`${g.name} WORLD TOUR〈${t.title}〉\n\n${Ls.map(x=>x.city).join(" · ")}\n\n購票請到 FEST →「世巡」\n${ofTag(g.name)} ${ofTag(t.title)}`; media=[{type:"html",h:ofCard("WORLD TOUR",t.title,Ls.map(x=>x.city).join(" · "),g.g,gPhoto(g.id)),t:"WORLD TOUR"}]; } }
+    else if(o.t==="pk"){ const g=groupOf(o.gid); if(!g||typeof pkPoster!=="function") gone=true; else { cap=`[NOTICE] ${g.name} PHOTOCARD COLLECTION Vol.${o.v} RANDOM PACK 販售公告\n\n・開賣：${pkD(pkStart(o.v))} 20:00\n・價錢：1 包 ${fmt(PK_P)} 積分（隨機 ${PK_N} 張）\n・販售到：${pkD(clVolEnd(o.v)-1)}\n・購買：SHOP → ${g.name}\n\n隨機出貨，不能挑選成員、款式。HIDDEN 卡面不公開。\n\n${ofTag(g.name)} #PHOTOCARD_COLLECTION`; media=[{type:"html",h:pkPoster(o.gid,o.v),t:"NOTICE"}]; } }
   }catch(e){ gone=true; }
   set("media",media); set("cap",cap); set("_gone",gone); set("_ofT",OFM.t); }
 /* 該有哪些官方貼文（每一則都有固定的編號：每支手機算出來都一樣，存到雲端會自動合併、不會重複） */
@@ -40,6 +41,7 @@ function snOfWant(d){ const W=[], now=Date.now(), D=864e5, add=(id,uid,ts,of)=>{
   try{ const ms=getMShow(); Object.entries(ms.wins||{}).forEach(([wk,o])=>Object.entries(o||{}).forEach(([sh,sid])=>{ const S0=SHOWS.find(z=>z.id===sh), so=songOf(sid), g=so&&groupOf(so.gid); if(!S0||!g) return; const ts=wkDate(wk).getTime()+((S0.day+6)%7)*D+20*36e5, of={t:"win",wk,sh,sid};
     add(`of_cw_${wk}_${sh}`,ofCoId(coOfGid(g.id)),ts,of); if(!g.solo) add(`of_gw_${wk}_${sh}`,"o:g_"+g.id,ts,of); })); }catch(e){}
   try{ getTours().filter(t=>t.status==="approved").forEach(t=>{ const g=groupOf(t.gid); if(!g) return; const ts=t.okTs||t.ts, of={t:"tour",id:t.id}; add(`of_ct_${t.id}`,ofCoId(coOfGid(g.id)),ts,of); if(!g.solo) add(`of_gt_${t.id}`,"o:g_"+g.id,ts,of); }); }catch(e){}
+  try{ if(typeof pkNotes==="function") pkNotes().forEach(x=>{ const g=groupOf(x.gid); if(!g) return; add(`of_gp_${x.gid}_${x.v}`,g.solo?ofCoId(coOfGid(g.id)):"o:g_"+g.id,x.ts,{t:"pk",gid:x.gid,v:x.v}); }); }catch(e){}   /* 12/19 卡包公告 */
   (d.sub||[]).forEach(x=>{ if(x.st==="ok"&&x.at<=now&&x.to) W.push({id:"of_s_"+x.id,uid:x.to,ts:x.at,media:x.media,cap:x.cap,by:"m:"+x.mid}); });
   return W; }
 let OFS=0;

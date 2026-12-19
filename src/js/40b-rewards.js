@@ -171,16 +171,3 @@ function rwLuck(){ const em=String(myEmail()||"").toLowerCase(), d=new Date(), d
 /* 抽之前的模糊暗示：大致準，但每天有一點機會講錯（所以猜不透） */
 function rwLuckHint(){ const L=rwLuck(), em=String(myEmail()||""), d=new Date(), wr=strHash("hint|"+em+"|"+d.getDate()+"|"+d.getMonth())%5===0; let v=L.day>1.22?2:L.day<.82?0:1; if(wr) v=(v+1+(strHash(em+d.getDate())%2))%3;
   return ["今天的手氣：小心一點","今天的手氣：普普通通","今天的手氣：好像不錯"][v]; }
-/* 12/19 她：SHOP 用積分買小卡單抽券（1 張 300、5 張 1,350）；一定要等單抽券活動結束（券 1/31 到期）才出現 → 2027/2/1 起。HUSSEY 帳號先看得到（預覽） */
-const RW_BUY_ON=+new Date(2027,1,1), RW_BUY=[[1,300],[5,1350]];
-const rwBuyOn=()=>Date.now()>=RW_BUY_ON||isHussey();
-function rwShopHtml(){ if(!rwBuyOn()) return ""; const left=rwAll().filter(x=>x.type==="gacha"&&!x.used).length;
-  return `<section class="rwb" id="rwShop"><h2>小卡單抽券</h2><p>抽 COLLECTION、季節限定、公放卡、會動的卡${Date.now()<RW_BUY_ON?"（2/1 開賣，現在只有 HUSSEY 看得到）":""}</p>
-    ${RW_BUY.map(([n,p])=>`<div class="rwb-it"><span class="rwb-pic">×${n}</span><span class="rwb-b"><b>單抽券 ${n} 張</b><small>${n===1?"買了放進「我的獎品」":"九折"}</small></span><button class="btn btn-main btn-sm" data-a="rwBuy" data-v="${n}">${fmt(p)} 積分</button></div>`).join("")}
-    ${left?`<button class="rwb-go" data-a="rwGoGift">我的獎品裡有 ${left} 張　去抽 ›</button>`:""}</section>`; }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="rwBuy"],[data-a="rwGoGift"]'); if(!t) return; e.stopImmediatePropagation();
-  if(t.dataset.a==="rwGoGift"){ ui.shopG=null; ui.prod=null; ui.meSec="gift"; go("fan",null,"me"); window.scrollTo(0,0); return; }
-  if(!rwBuyOn()) return; const R=RW_BUY.find(x=>x[0]===+t.dataset.v); if(!R) return; const [n,p]=R;
-  if(points()<p){ toast("積分不夠"); return; }
-  ask(`用 ${fmt(p)} 積分買小卡單抽券 ${n} 張？`,()=>{ if(points()<p){ toast("積分不夠"); return; } S.set(K.points,points()-p); for(let i=0;i<n;i++) rwGive("gacha",{why:"SHOP 購買"});
-    try{ recordSale("rwtk",{pts:p,label:`小卡單抽券 ×${n}`}); }catch(e){} toast(`買了 ${n} 張單抽券，放在「我的獎品」`); const y=window.scrollY; render(); window.scrollTo(0,y); },{title:"買單抽券",ok:"買"}); },true);
