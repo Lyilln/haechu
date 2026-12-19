@@ -52,3 +52,14 @@ function cmHelp(tab){ const h=CM_HELP[tab]||CM_HELP.cl, o=document.createElement
     <button class="km-hpok" data-x="1">我看懂了</button></div>`;
   o.addEventListener("click",e=>{ if(e.target.closest("[data-x]")){ o.classList.add("out"); setTimeout(()=>o.remove(),220); } }); document.body.appendChild(o); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cmHelp"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault(); cmHelp(t.dataset.v); },true);
+/* 12/19 她：說明、單張設定這兩個從下面滑上來的，要能按住往下拖關掉（拖上面那條線或標題一定可以；拖內容時，內容捲到最上面才算） */
+(function kmDrag(){ let d=null; const SH=".km-hps,.km-sh";
+  const scOf=sh=>sh.querySelector(".km-hpb")||sh;
+  document.addEventListener("touchstart",e=>{ const sh=e.target.closest&&e.target.closest(SH); if(!sh) return; const hd=e.target.closest(".km-gr,header,.km-top"), sc=scOf(sh);
+    if(!hd&&sc.scrollTop>0) return; if(e.target.closest("input,textarea,select,.km-cards")) return; const t=e.touches[0]; d={sh,y0:t.clientY,t:performance.now(),dy:0,on:false}; },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!d) return; const dy=e.touches[0].clientY-d.y0; if(dy<0&&!d.on){ d=null; return; } if(!d.on&&dy<6) return; d.on=true; d.dy=Math.max(0,dy);
+    d.sh.style.transition="none"; d.sh.style.webkitTransform=d.sh.style.transform=`translateY(${d.dy}px)`; const dim=d.sh.parentNode&&d.sh.parentNode.querySelector(".km-dim"); if(dim) dim.style.opacity=String(Math.max(.2,1-d.dy/600)); if(e.cancelable) e.preventDefault(); },{passive:false});
+  document.addEventListener("touchend",()=>{ if(!d) return; const x=d; d=null; if(!x.on) return; const v=x.dy/Math.max(1,performance.now()-x.t), close=x.dy>x.sh.offsetHeight*.25||v>.55&&x.dy>40, w=x.sh.parentNode, dim=w&&w.querySelector(".km-dim");
+    x.sh.style.transition="transform .24s cubic-bezier(.2,.8,.3,1)"; x.sh.style.webkitTransform=x.sh.style.transform=close?"translateY(110%)":""; if(dim){ dim.style.transition="opacity .24s"; dim.style.opacity=close?"0":""; }
+    if(close) setTimeout(()=>{ if(w&&w.id==="cmEd"){ w.remove(); ui.cmEd=null; } else if(w) w.remove(); },230); },{passive:true});
+})();
