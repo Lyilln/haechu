@@ -79,3 +79,5 @@ html:not([data-theme="dark"]) .bnd-ic,html:not([data-theme="dark"]) .bnd-ic smal
 html:not([data-theme="dark"]) .bnd-mgt{border-color:rgba(59,47,56,.3)}
 html:not([data-theme="dark"]) .bdc-bar .bdc-nm{color:#2a2027;opacity:.8}.bdc-bar .bdc-nm{color:#f3ead8}
 .ph-view .ph-x{position:absolute;z-index:60}
+/* 12/21 修改清單：淺色卡冊的小字不要再淡（opacity 會把字壓到 4.5:1 以下） */
+html:not([data-theme="dark"]) .bnd-o .bnd-tip,html:not([data-theme="dark"]) .bnd-o .bnd-top span{opacity:.85!important}

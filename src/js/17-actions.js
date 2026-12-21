@@ -301,7 +301,10 @@ function clickCm(a,t,e,r){ switch(a){
     case "hide": { const p=S.get(K.posts,[]).find(x=>x.id===t.dataset.id); setHidden(t.dataset.id,!p.hidden); render(); toast(p.hidden?"已恢復貼文":"已隱藏，粉絲看不到這則貼文了"); break; }
     case "admDel": ask("確定要永久刪除這則貼文嗎？留言也會一起刪除。",()=>{ deletePost(t.dataset.id); render(); toast("已刪除貼文"); }); break;
     case "admEndLive": ask("確定要強制關閉這場直播嗎？",()=>{ endLive(t.dataset.id); render(); toast("已將直播間切換為休息狀態"); }); break;
-    case "announce": { const text=document.getElementById("atext").value.trim(); if(!text){ toast("請輸入公告內容"); break; } publishAnnounce(text); ui.aDraft=""; render(); toast("已發布，粉絲收到通知了"); break; }
+    case "announce": { const text=document.getElementById("atext").value.trim(); if(!text){ toast("請輸入公告內容"); break; } ui.aDraft=text;   /* 12/21 修改清單：發公告前先看對象、時間、內容 */
+      const n=Object.keys(ACCOUNTS).filter(e=>e!==DEMO_FAN).length, d=new Date();
+      tieModal("確定發布公告？",`<span class="pt-cfl"><span class="pt-cf"><b>對象</b><span>全部帳號（${n} 個）</span></span><span class="pt-cf"><b>時間</b><span>現在（${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}）</span></span></span><span class="pt-cfw" style="white-space:pre-wrap">${esc(text)}</span>`,`<button class="t-mbtn" data-a="tCloseLayer">再改改</button><button class="t-mbtn main" data-a="announceOk">確定發布</button>`,"mrow"); break; }
+    case "announceOk": { layer.innerHTML=""; const text=String(ui.aDraft||"").trim(); if(!text) break; publishAnnounce(text); ui.aDraft=""; render(); toast("已發布，粉絲收到通知了"); break; }
     case "pinDel": { const P={...(S.get(PIN_HIDE,{})||{})}; P[t.dataset.id]=Date.now(); S.set(PIN_HIDE,P); render(); toast("已撤下置頂"); break; }
     case "annDel": { const a=getAnns().find(x=>x.id===t.dataset.id); { const G={...annGone()}; G[t.dataset.id]=Date.now(); S.set(ANN_GONE,G); } S.set(K.anns,S.get(K.anns,[]).filter(x=>x.id!==t.dataset.id)); if(a) S.set(K.notifs,getNotifications().filter(n=>!(n.kind==="system"&&n.text===a.text.slice(0,120)))); render(); toast("已撤下公告"); break; }
     case "dmNext": ui.dmIdx=(ui.dmIdx||0)+1; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;

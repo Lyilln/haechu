@@ -49,3 +49,5 @@ button.rw-tag.on{background:linear-gradient(180deg,#ee9a7f,#d36f56);color:#fff;f
 /* 12/19 修：提示文字太長會超出畫面右邊（以前整句不換行）→ 太長就換行 */
 .toast span,html[data-th] .toast span,html[data-theme] body .toast span{white-space:normal!important;min-width:0;overflow-wrap:break-word;word-break:break-word}
 .toast{max-width:calc(100% - 32px)!important;box-sizing:border-box}
+/* 12/21 修改清單：深色 TIE 的紫色翻譯字太暗（約 2.95:1）→ 提亮到 4.5:1 以上；有主題（data-th）的照原本的提亮 */
+html[data-theme="dark"]:not([data-th]) :is(.t-msgs,.t-page) .t-tr{color:#C4B5FD!important;border-top-color:rgba(255,255,255,.2)!important}
