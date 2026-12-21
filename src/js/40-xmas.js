@@ -72,7 +72,7 @@ function viewXmas(id){ if(id==="draw") return coreHead("聖誕樹抽獎")+xmDraw
 function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
   const res=d?`<div class="xm-pop"><span class="xm-k">You Got</span><h2>${d.pz==="none"?"空的吊飾":d.pz==="tie"?"TIE 一個月":d.pz==="pts"?"500 積分":d.pz==="xcard"||d.pz==="card"?"限定聖誕小卡":(RW_T[d.pz]||[""])[0]}</h2><p>${d.pz==="none"?"這顆裡面什麼都沒有，明年再來":d.pz==="tie"?"全站只有 3 張，恭喜！券在 TIE 裡":d.pz==="pts"?"已經加進你的積分":"已收進 ME 的「獎品」"}</p>${d.pz==="xcard"||d.pz==="card"?xmCardHtml(d.mid):`<div class="xm-big">${d.pz==="tie"?"💌":"✦"}</div>`}</div>`:"";
   return `<main class="page xm xm-dr"><div class="xm-tree">${XM_ORN.map(([x,y],i)=>`<button class="xm-o ${d&&d.orn===i?"got":""} ${d&&d.orn!==i?"dim":""}" style="left:${(x/1450*100).toFixed(2)}%;top:${(y/2576*100).toFixed(2)}%" ${!d&&o.ticket>0&&xmToday()>=25?`data-a="xmDraw" data-v="${i}"`:"disabled"} aria-label="吊飾 ${i+1}"></button>`).join("")}${res}</div>
-    <div class="xm-dh">${d?"":o.ticket>0&&xmToday()<25?"12/25 才能摘吊飾，再等一下":o.ticket>0?`選一顆吊飾摘下來・<b>TIE 一個月</b> 剩 ${left} / 3`:"金券藏在戳戳樂的格子裡，全站共 3 張；聖誕樹的 TIE 大獎另外算"}</div>
+    <div class="xm-dh">${d?"":o.ticket>0&&xmToday()<25?"12/25 才能摘吊飾，再等一下":o.ticket>0?(left<=0?"選一顆吊飾摘下來・<b>TIE 一個月</b> 已經被抽完了":"選一顆吊飾摘下來・<b>TIE 一個月</b> 全站只有 3 張"):"金券藏在戳戳樂的格子裡，全站共 3 張；聖誕樹的 TIE 大獎另外算"}</div>
     <i class="xm-tk fl"><span>GOLDEN</span><b>Ticket</b><span>× ${o.ticket||0}</span></i></main>`; }
 
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();
@@ -80,7 +80,7 @@ document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="
     const g=xmOpen(ds); if(!g.length){ render(); return; }
     if(g.includes("gold")){ const B=xmBoard(), d=ds.find(x=>B[x]==="gold"); const w=await xmGoldTry(d); if(!w){ g[g.indexOf("gold")]="goldx"; } }
     setTimeout(()=>{ xmPatch(); const sum=g.reduce((s,k)=>s+(+k||0),0), tv=g.filter(k=>k==="tv").length, gold=g.includes("gold"), em=g.filter(k=>k==="x").length;
-      const got=g.filter(k=>k!=="x"); toast(one?(g[0]==="x"?"這格是空的，明天再來":g[0]==="gold"?"金色抽獎券！全站只有 3 張，12/25 到聖誕樹抽大獎":g[0]==="goldx"?`金色格・這次沒抽中（全站剩 ${xmGoldLeft()} 張）・+50 積分`:`${xmPrize(g[0]).join(" ")}・收進 ME 的「獎品」`):`戳開 ${g.length} 格・拿到 ${got.length} 樣${gold?"・含金色抽獎券！":""}・在 ME 的「獎品」`);
+      const got=g.filter(k=>k!=="x"); toast(one?(g[0]==="x"?"這格是空的，明天再來":g[0]==="gold"?"金色抽獎券！全站只有 3 張，12/25 到聖誕樹抽大獎":g[0]==="goldx"?(xmGoldLeft()<=0?"金色格・金券已經發完了・+50 積分":"金色格・這次沒抽中・+50 積分"):`${xmPrize(g[0]).join(" ")}・收進 ME 的「獎品」`):`戳開 ${g.length} 格・拿到 ${got.length} 樣${gold?"・含金色抽獎券！":""}・在 ME 的「獎品」`);
       try{ const r=t.getBoundingClientRect(); if(!(one&&g[0]==="x")) confetti(one?r.left+r.width/2:innerWidth/2,one?r.top+r.height/2:innerHeight*.4,gold?{cols:["#e2bd73","#fff3c8","#b8283f"]}:{}); }catch(x){} },420); return; }
   const i=+t.dataset.v; t.classList.add("pick"); document.querySelectorAll(".xm-o").forEach(b=>b.disabled=true);
   const [r]=await Promise.all([xmDraw(i),new Promise(r=>setTimeout(r,1100))]); render(); if(r&&r.pz!=="none") try{ confetti(innerWidth/2,innerHeight*.45,{cols:["#e2bd73","#fff3c8","#b8283f"]}); }catch(x){} },true);

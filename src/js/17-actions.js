@@ -1101,7 +1101,7 @@ function clickTie(a,t,e,r){ switch(a){
         /* 12/15 每一則都要確認真的寫進聊天室；寫不進去的那則也留在待傳區，成功的不會重送 */
         const has=(q,t0)=>{ try{ return getWhispers().some(x=>x.member===mid&&x.from==="artist"&&x.ts>=t0&&(q.kind?x.mid===q.mid:x.text===q.text)); }catch(_){ return false; } };
         for(const q of Q){ if(q.kind&&!up[q.mid]) continue; const t0=Date.now(); try{ if(q.kind) sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); else sendWhisper(mid,q.text,q.rid); }catch(_){} if(!has(q,t0)) fail.push(q); await new Promise(r=>setTimeout(r,8)); }
-        tieQSet(mid,Q.filter(q=>fail.includes(q)));
+        tieQSet(mid,Q.filter(q=>fail.includes(q)).map(q=>({...q,fail:1})));   /* 12/21 沒傳出去的標記起來，聊天室裡寫「有 N 則未送出・重試」 */
         ui.scrollChat=true; render(); if(fail.length) toast(`${fail.length} 則沒傳出去，留在待傳區，再按傳送重試（傳成功的不會重送）`); else tieToast("已傳送"); })(); break; }
     case "tkNew": { const ms=tkTargets(); ui.tkD={mid:ms[0]||null,shares:1,deco:{...TRUCK_DECO0(),from:tkNm()||""}}; render(); window.scrollTo(0,0); break; }
     case "tkMid": tkKeep(); ui.tkD.mid=t.dataset.v; render(); break;
