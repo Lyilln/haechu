@@ -175,7 +175,7 @@ const snN=n=>n?fmtW(n).replace(" 萬","萬"):"";   /* IG 的數字：0 不顯示
 function snCapHtml(p,u){ const by=p.by&&(p.uid==="o:pd"||p.uid==="o:pdg")?snUser(p.by):null; let bn=by?(by.name||by.u):""; if(by){ try{ const em=String(p.by).replace(/^u:/,"").toLowerCase(), e=svEntries().find(x=>String(x.email||"").toLowerCase()===em); if(e&&e.name) bn=e.name; }catch(e){} } const byH=by?`<p class="sn-by">✍️ ${esc(bn)}</p>`:"";   /* 11/30 官方帳號的署名用選秀報名時填的名字，不是帳號暱稱 */ if(!p.cap) return byH; return snCapHtml0(p,u)+byH; }
 function snCapHtml0(p,u){ const k="sn:"+p.id; let z="";
   try{ z=p.npc?(p.capZ&&p.capZ!==p.cap?p.capZ:""):(anyLang(p.cap)?(cmTrGet(k)||(trNeedT(k,p.cap),"")):""); }catch(e){}
-  const on=!!z&&!!(ui.nlCapTr&&ui.nlCapTr[p.id]);
+  const on=!!z&&!(ui.nlCapTr&&ui.nlCapTr[p.id]);   /* 12/21 修改清單：外語／多語貼文預設先給好讀的中文，按「查看原文」才看英、韓、日、丹麥語原文（原文不刪） */
   return `<p><b>${esc(u.u)}</b> ${on?esc(z):snRich(p.cap)}</p>${z?`<button class="sn-more" data-a="nlCapTr" data-v="${p.id}">${on?"查看原文":"查看翻譯"}</button>`:""}`; }
 function snTagsHtml(p){ if(!(p.tags||[]).length) return ""; const T=(p.tags||[]).filter(id=>!(p.tagPos||{})[id]).map(snUser).filter(Boolean);   /* 有位置的名牌畫在那張照片上（snSlTags）；舊貼文沒有位置的才自動排 */ 
   return `<button class="sn-tagi" data-a="snTagTg" data-id="${p.id}" aria-label="標註的人">${si("user","sm")}</button>${!T.length?"":`<div class="sn-tagl">${T.map((x,i)=>{ const h=strHash(p.id+x.id), l=26+h%48, t=Math.round(22+(i+.5)*(58/T.length)-3+((h>>>8)%7)); return `<button class="sn-tagb" style="left:${l}%;top:${t}%" data-a="snsGo" data-v="profile" data-id="${x.id}">${esc(x.u)}</button>`; }).join("")}</div>`}`; }
