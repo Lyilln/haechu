@@ -41,3 +41,38 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .prh-adm .prh-as b{display:block;font-size:14px}.prh-adm .prh-as small{font-size:12px;color:var(--ink-3)}
 .prh-adm>b{display:block;font-size:15px;margin-bottom:4px}
 .prh-adm label.dis{opacity:.5;pointer-events:none}
+.prh-pzb{pointer-events:auto;-webkit-box-flex:0;flex:none;width:44px;height:44px;margin-right:-8px;border:0;background:none;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;gap:5px}
+.prh-pzb[hidden]{visibility:hidden;display:flex}
+.prh-pzb i{display:block;width:4px;height:16px;border-radius:2px;background:rgba(255,255,255,.75)}
+.prh-cb{position:absolute;left:0;right:0;top:24%;text-align:center;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s}
+.prh-cb.on{opacity:1}
+.prh-cb b{display:block;font-size:54px;font-weight:900;line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;-webkit-animation:prhPop .18s ease-out;animation:prhPop .18s ease-out;background:-webkit-linear-gradient(top,#fff,#FFC6EE);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.prh-cb.t1 b{background:-webkit-linear-gradient(top,#fff,#9FD8FF);-webkit-background-clip:text;background-clip:text}
+.prh-cb.t2 b{background:-webkit-linear-gradient(top,#FFF6D6,#FFC94D);-webkit-background-clip:text;background-clip:text}
+.prh-cb small{display:block;margin-top:2px;font-size:11px;font-weight:800;letter-spacing:.3em;color:rgba(255,255,255,.7)}
+@-webkit-keyframes prhPop{from{-webkit-transform:scale(1.18)}to{-webkit-transform:scale(1)}}
+@keyframes prhPop{from{transform:scale(1.18)}to{transform:scale(1)}}
+.prh-j{top:52%}
+.prh-j span{font-size:12px;letter-spacing:.2em}
+.prh-ms{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:22px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#FFE3F6;opacity:0}
+.prh-ms.on{-webkit-animation:prhMs 1.2s ease-out forwards;animation:prhMs 1.2s ease-out forwards}
+@-webkit-keyframes prhMs{0%{opacity:0;-webkit-transform:translateX(-40px)}15%{opacity:1;-webkit-transform:none}80%{opacity:1}100%{opacity:0;-webkit-transform:translateX(40px)}}
+@keyframes prhMs{0%{opacity:0;transform:translateX(-40px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(40px)}}
+.prh-card{max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.prh-meta{display:-webkit-box;display:flex;gap:8px;margin:0 0 12px}
+.prh-meta span{-webkit-box-flex:1;flex:1;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.06);font-size:10.5px;color:#BDB2D6}
+.prh-meta b{display:block;font-size:16px;color:#fff}
+.prh-opt{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13.5px;color:#E4DDF2;text-align:left}
+.prh-opt b{color:#FFC6EE;margin-left:4px}
+.prh-seg{display:-webkit-box;display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.08)}
+.prh-seg button{min-width:52px;height:36px;padding:0 10px;border:0;border-radius:999px;background:none;color:#C9BFE0;font:inherit;font-size:13px;font-weight:700}
+.prh-seg button.on{background:#fff;color:#2A0F33}
+.prh-cal{height:36px;padding:0 14px;border:1px solid rgba(255,190,240,.5);border-radius:999px;background:none;color:#FFC6EE;font:inherit;font-size:13px;font-weight:700}
+.prh-card .prh-warn,.prh-card .prh-tip{margin-top:10px}
+.prh-rk{font-size:64px;font-weight:900;font-style:italic;line-height:1;margin:6px 0 2px;background:-webkit-linear-gradient(top,#fff,#FF8AD8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-animation:prhRk .6s cubic-bezier(.2,1.6,.4,1);animation:prhRk .6s cubic-bezier(.2,1.6,.4,1)}
+.prh-rk.rS{background:-webkit-linear-gradient(top,#FFF6D6,#FFC94D);-webkit-background-clip:text;background-clip:text}
+@-webkit-keyframes prhRk{from{opacity:0;-webkit-transform:scale(2.2)}to{opacity:1;-webkit-transform:scale(1)}}
+@keyframes prhRk{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
+.prh-st{display:-webkit-box;display:flex;gap:6px;margin-bottom:10px}
+.prh-st span{-webkit-box-flex:1;flex:1;font-size:10.5px;color:#BDB2D6}
+.prh-st b{display:block;font-size:15px;color:#fff;margin-top:2px}
