@@ -448,23 +448,33 @@ function fsFanBody(ev){ let body=""; const mine=fsMySlots(ev);
       else if(ev.status==="live"&&nx>=0) body=`<div class="fs-win">前面還有 <b>${fsAhead(ev)}</b> 位</div><div class="fs-mine">${lines}</div><button class="btn btn-soft btn-block" data-a="fsRoom" data-v="${ev.id}">進入等候室</button>`;
       else { fsSignSync(); body=mine.some(x=>fsGotAlb(ev,x))?`<div class="fs-win">已收到 ✔ 簽名專輯在 ME 的「簽名專輯」</div>`:ev.status==="done"?`<div class="fs-win">簽售已結束・藝人還沒簽到你的專輯</div>`:`<div class="fs-win">輪到的部分已結束・簽名專輯等藝人簽好就會送到 ME</div>`; } }
     return body; }
-const FS_ST={open:["報名中",""],drawn:["抽籤完成","on"],live:["● 進行中","ok"],done:["已結束",""]};
+const FS_ST={open:["報名中",""],drawn:["已抽籤・等公司開場","on"],live:["● 簽售中","ok"],done:["已結束",""]};   /* 12/21 修改清單：等公司開場不算進行中 */
+/* 12/21 修改清單：粉絲自己的狀態講清楚（已報名・等待抽籤 → 已中籤・等待開場 → 進入等候室 → 已簽名・等候入庫 → 已入庫・查看收藏；候補、未中籤、缺席各自一句） */
+function fsMyState(ev){ try{ const mine=fsMySlots(ev), my=ev.type==="solo"?(ev.members||[]).reduce((n,m)=>n+(fsEntries(ev,m)[FS_ME]||0),0):(ev.entries||{})[FS_ME]||0;
+  const w=Object.entries(ev.wait||{}).map(([k,l])=>({k,i:(l||[]).findIndex(x=>x.fk===FS_ME)})).find(x=>x.i>=0);
+  if(ev.status==="open") return my?[`已報名・等待抽籤（${fsWhen(ev.closeTs)} 抽籤）`,"on"]:[`還沒報名・${fsWhen(ev.closeTs)} 截止`,""];
+  if(!mine.length){ if(w&&ev.status!=="done") return [`候補第 ${w.i+1} 位・有人缺席就遞補你`,"on"]; return my?["未中籤","" ]:[FS_ST[ev.status][0],""]; }
+  if(mine.every(x=>x.s.absent)) return ["缺席・輪到時沒有進簽售室",""];
+  if(ev.status==="drawn") return [`已中籤・等待開場（${fsWhen(ev.startTs)}）`,"on"];
+  if(fsMyCall(ev)) return ["輪到你了・進入簽售室","ok"];
+  if(ev.status==="live"&&fsMyNext(ev)>=0) return ["進入等候室","ok"];
+  return mine.some(x=>fsGotAlb(ev,x))?["已入庫・查看收藏","ok"]:["已簽名・等候入庫","on"]; }catch(e){ return FS_ST[ev.status]||["",""]; } }
 function fsFanCards(){
   const f=followed(), inE=e=>{ try{ return e.type==="solo"?Object.values(e.entries||{}).some(x=>x&&x[FS_ME]):!!(e.entries||{})[FS_ME]; }catch(_){ return false; } }, list=fsAll().filter(e=>(f.includes(e.group)||inE(e))&&groupOf(e.group)&&e.id!=="fsshow"&&(e.status!=="done"||(fsMySlots(e).length&&Date.now()-e.startTs<3*864e5))).sort((a,b)=>a.startTs-b.startTs);
   const demo=demoOn()||isAdminAcct()?`<button class="btn btn-soft btn-block fs-demo" data-a="fsDemoFan">示範：線上簽售（視訊・粉絲）</button>`:"";   /* 12/7 線上、現場是兩種不同的簽售，各自一顆 */
   const how=xvSh("要怎麼參加","買專輯每張多 1 次")+xvHow([["✍️","免費報名"],["💿","買專輯<br>加機會"],["🎲","開始前 5 天<br>抽籤"],["📹","時間到<br>進簽售室"]]);
-  if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"目前沒有簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;
+  if(!list.length) return `<div class="xv fs2">${xvHero({small:"FANSIGN",title:"現在沒有開放報名的簽售",meta:"打歌期間公司會開簽售，抽中就能跟成員一對一聊天、拿簽名專輯"})}${how}${demo}</div>`;
   const pri=ev=>{ return fsMyCall(ev)?0:ev.status==="live"&&fsMySlots(ev).length?1:ev.status==="open"?2:ev.status==="drawn"&&fsMySlots(ev).length?3:ev.status==="done"?6:4; };
   const ev=list.find(e=>e.id===ui.fsFeat)||list.slice().sort((a,b)=>pri(a)-pri(b)||a.startTs-b.startTs)[0], rest=list.filter(e=>e!==ev);
   const my=ev.type==="solo"?ev.members.reduce((n,m)=>n+(fsEntries(ev,m)[FS_ME]||0),0):(ev.entries||{})[FS_ME]||0, mine=fsMySlots(ev), nx=fsMyNext(ev);
   const ppl=ev.type==="solo"?new Set(ev.members.flatMap(m=>Object.keys(fsEntries(ev,m)))).size:Object.keys(ev.entries||{}).length;
   const cd=ev.status==="open"?[...xvCd(ev.closeTs),[`${my} 次`,"我的抽籤機會",2]]:ev.status==="drawn"?[...xvCd(ev.startTs),[mine.length?`第 ${mine[0].i+1} 位`:"沒抽中",mine.length?"我的順序":"下次再試",2]]:ev.status==="live"&&mine.length&&nx>=0?[[fsMyCall(ev)?"輪到你":`${fsAhead(ev)} 位`,fsMyCall(ev)?"快進簽售室":"前面還有",3]]:[];
-  const st=FS_ST[ev.status]||["",""];
+  const st=fsMyState(ev);
   const hero=xvHero({tag:st[0],small:`${esc(fsName(ev))}・${fsTypeName(ev)}`,title:esc(ev.title),meta:`${fsWhen(ev.startTs)}・${ev.type==="solo"?`每位成員抽 ${ev.quota} 名・一人 90 秒`:`抽 ${ev.quota} 名・每位成員 60 秒`}・${ev.toSign?"To 簽":"盲簽"}`,cd});
   return `<div class="xv fs2">${hero}${xvStats([[ppl,"已報名"],[ev.type==="solo"?`${ev.quota}×${ev.members.length}`:ev.quota,"名額"],["+100","參加積分"]])}
     <section class="card fs-card xv-fsb">${fsFanBody(ev)}</section>
     ${ev.status==="open"?how:""}
-    ${rest.length?xvSh("其他簽售",`${rest.length} 場`)+rest.map(e=>{ const s2=FS_ST[e.status]||["",""]; return xvRow({...xvGAv(e.group),title:`${esc(fsName(e))}・${esc(e.title)}`,sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}${fsMySlots(e).length?"・你有抽中":""}`,right:xvChip(s2[0],s2[1]),attrs:`data-a="fsFeat" data-v="${e.id}"`}); }).join(""):""}
+    ${rest.length?xvSh("其他簽售",`${rest.length} 場`)+rest.map(e=>{ const s2=fsMyState(e); return xvRow({...xvGAv(e.group),title:`${esc(fsName(e))}・${esc(e.title)}`,sub:`${fsTypeName(e)}・${fsWhen(e.startTs)}${fsMySlots(e).length?"・你有抽中":""}`,right:xvChip(s2[0],s2[1]),attrs:`data-a="fsFeat" data-v="${e.id}"`}); }).join(""):""}
     ${demo}</div>`;
 }
 /* ---------- 粉絲端：簽售室（像視訊通話） ---------- */
