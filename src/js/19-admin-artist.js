@@ -549,9 +549,10 @@ function openLeaveRoom(member){ iosAlert("","離開後聊天室將從聊天目�
 /* ===== 整個 App 不能縮放：雙指縮放、點兩下放大、點輸入框自動放大都關掉 ===== */
 (function noZoom(){
   document.querySelectorAll('meta[name="viewport"]').forEach(m=>{ m.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"; });
-  ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-  document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
-  document.addEventListener("touchstart",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
+  const zOk=()=>{ try{ return !session()&&!!document.querySelector("#login,#reg"); }catch(e){ return false; } };   /* 12/21 登入頁可以雙指放大（小字看不清楚時自己放大），其他頁照舊 */
+  ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>{ if(!zOk()) e.preventDefault(); },{passive:false}));
+  document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&!zOk()) e.preventDefault(); },{passive:false});
+  document.addEventListener("touchstart",e=>{ if(e.touches&&e.touches.length>1&&!zOk()) e.preventDefault(); },{passive:false});
 })();
 seedStores(); seedStores2(); seedMascots(); setTimeout(()=>PIMG.loadAll(),0);
 (function addFanTr(){ const T={"露娜要多穿一點！":"루나 옷 좀 더 껴입어!","是什麼驚喜！！好想知道":"무슨 서프라이즈야!! 너무 궁금해","我猜是新髮色？":"새 머리색 아닐까?","今天也好喜歡你 💜":"오늘도 너무 좋아 💜","辛苦了！要好好休息喔":"수고했어! 푹 쉬어야 해","哇這個好可愛":"와 이거 너무 귀여워","一直在等你發文！":"계속 글 올라오길 기다렸어!","好期待下次見面":"다음에 만날 날이 너무 기대돼","看到這則心情都變好了":"이거 보고 기분이 좋아졌어","記得多喝水～":"물 많이 마시는 거 잊지 마~","我也想去！！":"나도 가고 싶어!!"};

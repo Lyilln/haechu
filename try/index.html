@@ -49,7 +49,33 @@ html[data-theme="dark"] .tz-win{background:linear-gradient(135deg,rgba(255,200,8
 /* 應援棒 */
 .tz-ls{display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 16px 20px!important;background:radial-gradient(120% 90% at 50% 0%,#2A1F4A 0%,#120E1F 70%)!important;color:#fff;overflow:hidden}
 .tz-lsb{height:340px;width:100%}
-.tz-cols{display:flex;gap:12px}.tz-cols button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.tz-cols button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.tz-cols{display:flex;gap:4px;justify-content:center}
+.tz-cols button{position:relative;background-clip:content-box!important;padding:9px!important;width:52px!important;height:52px!important;border-width:0!important;box-sizing:border-box}
+.tz-cols button::after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.tz-cols button.on::after{border-color:#fff;inset:7px}
+.tz-wave{display:block;margin:6px auto 0;min-height:52px;padding:0 18px;border:0;background:none;color:#E9D5FF;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tz-lsb{position:relative}
+.tz-drag{position:absolute;left:50%;top:58%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none;z-index:3;animation:tzDrag 2.4s ease-in-out 3 forwards;opacity:0}
+.tz-drag::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+@keyframes tzDrag{0%{opacity:0;transform:translateX(0)}12%{opacity:1}35%{transform:translateX(-70px)}65%{transform:translateX(70px)}88%{opacity:1;transform:translateX(0)}100%{opacity:0}}
+/* SNS：第一篇照片不要高到把愛心、留言擋在導覽列後面；按鈕點擊區約 44px（圖示不變大） */
+.sn-feed{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 130px)!important}
+.sn-feed .sn-post:first-of-type .sn-car{aspect-ratio:auto;height:calc(100vh / var(--zm,1) - 345px);min-height:220px;max-height:125vw}.sn-feed .sn-post:first-of-type .tz-pic{aspect-ratio:auto;height:100%}
+.sn-acts{gap:0!important;padding:2px 4px 0!important}
+.sn-acts button{min-width:52px;height:52px!important;justify-content:center;padding:0 6px!important}
+/* FEST：首屏就看到名次＋大投票鈕；各節目外框、圓角、箭頭統一 */
+.tz-fv{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#F3E8FF,#FFE4F1);border:1px solid #E9D5FF}
+.tz-fv-t{flex:1;min-width:0}.tz-fv-t small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#9333EA}
+.tz-fv-t b{display:block;margin-top:3px;font-size:17px;font-weight:800;color:#2A1F3D}.tz-fv-t b span{color:#C4B5FD;margin:0 4px}
+.tz-fv-t p{margin:4px 0 0;font-size:12.5px;color:#6B5F7E}
+.tz-fv-go{flex:none;min-width:88px;height:52px;border:0;border-radius:999px;background:linear-gradient(90deg,#B794FF,#FF8FC2);color:#fff;font:inherit;font-size:16px;font-weight:800}
+.tz-fv-ok{flex:none;padding:8px 14px;border-radius:999px;background:#fff;color:#9333EA;font-size:13px;font-weight:800}
+html[data-theme=dark] .tz-fv{background:linear-gradient(135deg,#2A1F45,#3A1E33);border-color:#3F3360}html[data-theme=dark] .tz-fv-t b{color:#F5F0FF}html[data-theme=dark] .tz-fv-t p{color:#C9BFE0}html[data-theme=dark] .tz-fv-t small{color:#D8B4FE}
+.mu3-list .mu3-sh{border-radius:18px!important;border:1px solid rgba(0,0,0,.08)!important;box-shadow:none!important}
+.mu3-list .mu3-sh::before{border-radius:17px}
+.mu3-list .mu3-hd{min-height:64px}
+.mu3-list .mu3-chev{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);flex:none}
+.mu3-vote{height:44px!important;padding:0 16px!important;font-size:14px!important}.tz-cols button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.tz-cols button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .tz-ls p{margin:0;font-size:13px;color:rgba(255,255,255,.8)}
 html[data-theme="dark"] .tz-room .t-inp{background:#2A2733!important;border-color:rgba(255,255,255,.08)!important}html[data-theme="dark"] .tz-room .t-inp input{color:#F1EEF7}
 /* 結尾 */
@@ -129,7 +155,7 @@ let NAVP=null;
 const TRY_WIN=864e5, fanN=()=>CH.msgs.filter(m=>m.from==="fan").length, tryT0=()=>{ const F=CH.msgs.filter(m=>m.from==="fan").map(m=>m.ts).sort((a,b)=>a-b); return F[0]||0; }, tryLeft=()=>!tryT0()||Date.now()<tryT0()+TRY_WIN,
   tryEndTxt=()=>{ const d=new Date(tryT0()+TRY_WIN); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
 /* 解鎖順序（一關接一關）：TIE 傳一則 → SNS；SNS 按一個讚 → FEST；FEST 投一票 → LIGHT；應援棒晃一下 → JOIN */
-const UNL_REQ={sns:()=>`在 TIE 傳一則訊息給 ${IDOL.name}`,show:()=>"在 SNS 幫一則貼文按讚",ls:()=>"在 FEST 投一票",end:()=>"在 LIGHT 晃一下應援棒"};
+const UNL_REQ={sns:()=>`在 TIE 傳一則訊息給 ${IDOL.name}`,show:()=>"在 SNS 幫一則貼文按讚",ls:()=>"在 FEST 投一票",end:()=>"在 LIGHT 左右拖動應援棒"};
 const unlSet=()=>{ const s=new Set(["tie"]); if(fanN()>=1) s.add("sns"); if(s.has("sns")&&ST.done.sns) s.add("show"); if(s.has("show")&&ST.done.show) s.add("ls"); if(s.has("ls")&&ST.done.ls) s.add("end"); return s; };
 const isUnl=k=>!TABS.some(x=>x[0]===k)||unlSet().has(k);
 let UNL_NEW=null;
@@ -190,12 +216,13 @@ function like(id,fromDbl){ if(fromDbl&&ST.liked[id]) return; const u0=unlSet(); 
 const MU_SHN=[["ts","THE","SHOW"],["sc","SHOW","CHAMPION"],["mcd","M","COUNTDOWN"],["mb","SHOW!","MUSIC CORE"],["ink","INKI","GAYO"]];   /* 11/17 跟 App 一樣（MUSIC BANK 換成 SHOW! MUSIC CORE） */
 const MU_END={ts:"星期二 18:00 結束",sc:"星期三 18:00 結束",mcd:"星期四 18:00 結束",mb:"星期六 16:30 結束",ink:"星期日 15:20 結束"};
 function showRows(){ const base=[{t:"Starlight",a:"LUMI",sc:2380,me:1},{t:"Glass Garden",a:"AURAVEIL",sc:2512},{t:"Last Train",a:"ROSÉVA",sc:2104}]; if(ST.voted) base[0].sc+=420; return base.sort((a,b)=>b.sc-a.sc); }
-function showHtml(){ const R=showRows(), lead=R[0], open=ST.showOpen||"ts";
+function showHtml(){ const R=showRows(), lead=R[0], open=ST.showOpen||"";
   const cv=x=>`<span class="mu2-cv npc" style="background:${x.me?"linear-gradient(135deg,#B794FF,#FF8FC2)":""}">${esc(x.a[0])}</span>`;
   const rows=R.map((x,i)=>`<div class="mu3-r"><span class="mu3-n">${i+1}</span><span class="mu3-song">${cv(x)}<span class="mu3-t"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></span></span><span class="mu3-sc">${fmtN(x.sc)}</span>${x.me?(ST.voted?`<span class="mu3-stamp pop">已投</span>`:`<button class="mu3-vote" data-vote="1">${MU_IC.tk}<span>投票</span></button>`):""}</div>`).join("");
-  return head("FEST")+`<main class="page mu3">${hint(`每個節目每天可以投 1 票，粉絲一起投，偶像就能<b>拿下音樂節目一位</b>。現在 ${IDOL.name} 是第 2 名，幫她一把。`)}${!isUnl("ls")?unl("投一票，就解鎖 LIGHT"):""}
-    <section class="mu2-wk mu3-wk t-f"><span class="mu2-chip">打歌週</span><span class="mu2-wt"><b>每個節目每天可以投 1 票</b></span></section>
-    <div class="mu2-h"><h3>音樂節目</h3><small class="tz-only">試玩只能投 THE SHOW</small></div>
+  const myRk=R.findIndex(x=>x.me)+1;
+  return head("FEST")+`<main class="page mu3">${!isUnl("ls")?unl("投一票，就解鎖 LIGHT"):""}
+    <section class="tz-fv ${ST.voted?"on":""}"><div class="tz-fv-t"><small>THE SHOW・打歌週</small><b>${IDOL.name} 第 ${myRk} 名<span>｜</span>${ST.voted?"今天投過了":"今天還能投 1 票"}</b><p>粉絲一起投，偶像就能拿下音樂節目一位。</p></div>${ST.voted?`<span class="tz-fv-ok">已投</span>`:`<button class="tz-fv-go" data-vote="1">投票</button>`}</section>
+    <div class="mu2-h"><h3>各節目排名</h3><small class="tz-only">試玩只能投 THE SHOW</small></div>
     <div class="mu3-list">${MU_SHN.map(([id,n1,n2],k)=>{ const on=open===id, me=k===0;
       return `<section class="mu3-sh s-${id} ${on?"open":""}"><button class="mu3-hd" data-show="${id}" aria-expanded="${on}"><span class="mu3-nm"><b>${n1}</b><b>${n2}</b></span><span class="mu3-hr">${me?`<span class="mu3-lb">目前第一名</span><span class="mu3-st">${esc(lead.a)}</span>`:``}<em class="mu3-end">${MU_END[id]}</em></span><span class="mu3-chev">${MU_IC.chev}</span></button>
         <div class="mu3-bd">${me?(ST.voted?`<p class="mu3-vt">今天投給了《Starlight》</p>`:"")+rows:`<p class="me-none">試玩只開放 THE SHOW 投票</p>`}</div></section>`; }).join("")}</div>
@@ -204,11 +231,15 @@ function showHtml(){ const R=showRows(), lead=R[0], open=ST.showOpen||"ts";
 /* ---------- 應援棒：用 App 的 3D 應援棒（同一份程式、同一套彈簧手感） ---------- */
 const COLS=["#C7AEFF","#FF8FC2","#7FE0FF","#FFE08A","#9CF5B5"];
 let LSD=null; const lsDesign=()=>LSD||(LSD=LS3D.analyze(LS3D.sample("round","#B794FF","#FF8FC2","L")));
-function lsHtml(){ return head("LIGHT")+`<main class="page">${hint("<b>左右拖動</b>揮舞、<b>上下拖動</b>前後搖擺，揮得越用力越亮。演唱會時，全場的應援棒會跟著音樂一起亮。")}
-  ${!isUnl("end")?`<p class="tz-unl" id="lsLock">${TZ_I.lock}晃一下應援棒，就解鎖 JOIN</p>`:""}<section class="card tz-ls"><div class="ls-box tz-lsb" id="lsBox"></div>
+function lsHtml(){ return head("LIGHT")+`<main class="page">${hint("<b>用手指在應援棒上左右拖動</b>就能揮舞（不用晃手機），拖得越快越亮。演唱會時，全場的應援棒會跟著音樂一起亮。")}
+  ${!isUnl("end")?`<p class="tz-unl" id="lsLock">${TZ_I.lock}在畫面上左右拖動應援棒，就解鎖 JOIN</p>`:""}<section class="card tz-ls"><div class="ls-box tz-lsb" id="lsBox"><i class="tz-drag" aria-hidden="true"></i></div>
   <div class="tz-cols">${COLS.map(c=>`<button class="${c===ST.col?"on":""}" data-col="${c}" style="background:${c}" aria-label="換顏色"></button>`).join("")}</div>
-  <p id="lsCnt">${ST.waves?`已經揮了 ${ST.waves} 下`:"拖動應援棒揮揮看"}</p></section></main>`; }
+  <p id="lsCnt">${ST.waves?`已經揮了 ${ST.waves} 下`:"用手指左右拖動應援棒"}</p><button class="tz-wave" data-wave="1">拖不動？按這裡試揮一下</button></section></main>`; }
 let lsAcc=0;
+/* 12/21 拖不動的人：按一下就幫你揮幾下（同一套彈簧，跟手拖的一樣算） */
+function lsTry(){ const el=document.getElementById("lsBox"); if(!el) return; const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height*.45; const tg=el.querySelector("canvas")||el; try{ tg.setPointerCapture=()=>{}; }catch(e){}
+  const ev=(type,x)=>{ try{ tg.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:x,clientY:cy,pointerId:7,pointerType:"touch",isPrimary:true})); }catch(e){} };
+  ev("pointerdown",cx); let k=0; const it=setInterval(()=>{ k++; ev("pointermove",cx+Math.sin(k/2.2)*r.width*.32); if(k>26){ clearInterval(it); ev("pointerup",cx); } },16); }
 function lsMount(){ const el=document.getElementById("lsBox"); if(!el||el._ls) return; try{ el._ls=LS3D.mount(el,{...lsDesign(),glow:ST.col},{swing:true,auto:false,glow:ST.col,onSwing:v=>{ if(!ST.done.ls&&v>1){ const u0=unlSet(); done("ls"); unlCheck(u0); const nv=document.querySelector("nav.nav"); if(nv) nv.outerHTML=navBar(ST.tab); const k=document.getElementById("lsLock"); if(k) k.remove(); }   /* 晃一下就解鎖 JOIN（不重畫整頁，應援棒不會斷） */ lsAcc+=v; if(lsAcc>90){ lsAcc=0; ST.waves++; done("ls"); const c=document.getElementById("lsCnt"); if(c) c.textContent=`已經揮了 ${ST.waves} 下`; } }}); }catch(e){ el.innerHTML=""; } }
 
 /* ---------- 結尾 ---------- */
@@ -244,7 +275,8 @@ function go(k){ if(k==="room"){ ST.room=true; CH.unread=0; LS.set("chat",CH); re
   if(UNL_NEW===k) UNL_NEW=null;
   ST.tab=k; ST.room=false; LS.set("tab",k); if(k==="end") done("end"); render(); window.scrollTo(0,0); }
 
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-go],[data-like],[data-vote],[data-col],[data-show],#nickOk,[data-close]"); if(!t) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-go],[data-like],[data-vote],[data-col],[data-show],[data-wave],#nickOk,[data-close]"); if(!t) return;
+  if(t.dataset.wave){ lsTry(); return; }
   if(t.dataset.go) return go(t.dataset.go);
   if(t.dataset.like) return like(t.dataset.like);
   if(t.dataset.show){ ST.showOpen=ST.showOpen===t.dataset.show?"_":t.dataset.show; render(); return; }

@@ -840,6 +840,7 @@ function viewAuth(){
       ${ui.loginErr?`<div class="err">${ui.loginErr}</div>`:""}
       <button class="btn btn-main btn-block" type="submit" ${ui.authBusy?"disabled":""}>${ui.authBusy?"登入中…":"登入"}</button>
       <button class="auth-sw" type="button" data-a="forgotPw">忘記密碼？</button>
+      <a class="auth-try" href="./try/">還沒有帳號？先試玩，看怎麼加入</a>
     </form>`}
 
   </main>`;
