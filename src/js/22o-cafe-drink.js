@@ -193,7 +193,7 @@ function cfdOrder(mid,mId,sId){ const c=cfCur(mid), em=cfMe(); if(!c||!em) retur
   const m=(c.menu||[]).find(x=>x.id===mId); if(!m){ toast("這款特調已經下架了"); return; }
   const o={id:"o"+Date.now().toString(36)+(Math.random()*1296|0).toString(36),by:em,name:ME.name||"",m:mId,mn:m.name,t:cfdType(m),s:sId,ts:Date.now(),d:cfdDay()};
   /* 12/16 順序：做好 → 在做飲料的畫面上蓋章 → 關掉回到吧台，才看到杯子滑進來（以前三件事疊在一起，還被積分提示蓋住） */
-  cfdMake(c,o,close=>{ const c2=cfCur(mid); if(!c2){ close(); return; } if(cfdToday(c2,em)){ toast("今天已經點過了"); close(); return; } (c2.orders=c2.orders||[]).push(o); c2.orders=c2.orders.slice(-300); cfPut(c2);
+  cfdMake(c,o,close=>{ const c2=cfCur(mid); if(!c2){ close(); return; } if(cfdToday(c2,em)){ toast("今天已經點過了"); close(); return; } (c2.orders=c2.orders||[]).push(o); cfPut(c2);   /* 12/21 不再只留最後 300 筆：舊訂單被丟掉會讓別人的集點變少（5 點掉成 4 點） */
     cfdStampFx(mid,()=>{ close(); ui.cfdNew=o.id; setTimeout(()=>{ if(ui.cfdNew===o.id) ui.cfdNew=null; },2500); render(); setTimeout(()=>{ try{ fanEarn("cfdrink",10,{cap:10,why:"生日咖啡廳點一杯"}); }catch(e){} },1300); }); }); }
 /* 蓋章：印章「啪」一聲蓋下去、墨水暈開；集滿時卡片翻過來 */
 function cfdStampFx(mid,onClose){ const c=cfCur(mid), em=cfMe(); if(!c||!em){ onClose&&onClose(); return; } const n=Math.min(CFD_N,cfdMine(c,em).length), w=cfWindow(mid), bd=w&&w.open&&w.diff===0||cfPv()===mid, full=n>=CFD_N, got=(c.bdGot||{})[em];

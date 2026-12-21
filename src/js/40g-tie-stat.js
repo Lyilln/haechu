@@ -2,7 +2,7 @@
    ・只算藝人自己傳的（文字、照片、語音、貼圖都算一則）；粉絲傳的、自動歡迎訊息、教學示範不算；虛擬歌手、官方帳號不算
    ・最近兩週／最近一個月；則數、平均每天幾則、幾天有出現
    ・只有後台看得到（她：粉絲那邊不要）；「做成宣傳圖」產生一張排行榜圖可以存下來 */
-function tieStat(days){ const now=Date.now(), from=now-days*864e5, R={};
+function tieStat(days){ const now=Date.now(), d0=new Date(now); d0.setHours(0,0,0,0); d0.setDate(d0.getDate()-(days-1)); const from=+d0, R={};   /* 12/21 照日曆天算：最近 14 天就是今天往前共 14 個日期 */
   (tieAllGet()||[]).forEach(w=>{ if(!w||w.from!=="artist"||w.welcome||!(w.ts>=from&&w.ts<=now)) return; const mid=w.member, m=MEMBERS[mid]; if(!m||m.npc||/_o$/.test(mid)||/^tdm_/.test(String(w.id||""))) return; const g=groupOf(m.group); if(g&&g.npc) return;
     const r=R[mid]||(R[mid]={mid,n:0,d:new Set()}); r.n++; r.d.add(new Date(w.ts).toDateString()); });
   return Object.values(R).map(r=>({mid:r.mid,n:r.n,days:r.d.size,avg:r.n/days})).sort((a,b)=>b.n-a.n||b.days-a.days); }

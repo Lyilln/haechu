@@ -9,7 +9,7 @@ const PK_P=600, PK_N=3, PK_V0=3;
    第一次有人看到「滿 3 張」就記下那個時間（存在共用資料 daisuki_pk_rdy，只補不蓋）；公告＝那天 12:00（已經過 12:00 就隔天 12:00），但不會早於 1 號 12:00；開賣＝公告當天 20:00 */
 const PK_MIN=3, PKR="daisuki_pk_rdy", PKR_ING={};
 const pkNote0=v=>+new Date(2026,10+v,1,12);
-function pkRdy(gid,v){ const k=gid+"_"+v, R=(S.get(PKR,{})||{})[k]; if(R) return R; if(v<PK_V0||v!==clVolNow()||PKR_ING[k]) return 0; if(pkPool(gid,v).length<PK_MIN) return 0;
+function pkRdy(gid,v){ const k=gid+"_"+v, R=(S.get(PKR,{})||{})[k]; if(R) return R; if(v<PK_V0||v!==clVolNow()||PKR_ING[k]) return 0; if(new Set(pkPool(gid,v)).size<PK_MIN) return 0;
   PKR_ING[k]=1; const now=Date.now(); try{ mkEdit(PKR,o=>{ o={...(o||{})}; if(o[k]) return false; o[k]=now; return {v:o,out:1}; }); }catch(e){} return now; }
 function pkNote(gid,v){ const r=pkRdy(gid,v); if(!r) return 0; const d=new Date(r), noon=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),12); return Math.max(pkNote0(v),r<=noon?noon:noon+864e5); }
 const pkStart=(gid,v)=>{ const n=pkNote(gid,v); return n?n+8*36e5:0; };
@@ -17,10 +17,10 @@ function pkPool(gid,v){ const L=[]; try{ const n=v||clVolNow(), ca=clAlb(gid), i
   const ha=n===clVolNow()&&chAlb(gid); if(ha) ha.ex.filter(e=>e.open).forEach(e=>e.pool.forEach(p=>{ if(pcImg(ha,p,"f")) L.push(`it|${ha.id}|${e.id}|${p.id}`); })); }catch(e){} return L; }
 /* 這團現在有沒有在賣：{v,pre} */
 function pkSale(gid){ const g=groupOf(gid); if(!g) return null; const v=clVolNow(), now=Date.now(); if(now>=clVolEnd(v)) return null;
-  const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=isHussey(); }catch(e){} } if(!real&&!pre) return null; if(!pkPool(gid).length) return null; return {v,pre:!real}; }
+  const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=isHussey(); }catch(e){} } if(!real&&!pre) return null; if(new Set(pkPool(gid)).size<PK_MIN) return null; return {v,pre:!real}; }   /* 12/21 卡池不到 3 款就鎖住（試拆也一樣），一包不會出現同款 */
 const pkRar=c=>{ const o=parseIt(c); return o&&o.p.rar==="hd"?"hd":o&&o.p.rar==="sp"?"sp":"n"; };
-function pkDraw(gid){ const P=pkPool(gid), out=[]; if(!P.length) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c));
-  for(let i=0;i<PK_N;i++){ const left=k=>T[k].filter(c=>!out.includes(c)), R=[["n",80],["sp",17],["hd",3]].filter(([k])=>left(k).length); if(!R.length){ out.push(P[Math.random()*P.length|0]); continue; }
+function pkDraw(gid){ const P=[...new Set(pkPool(gid))], out=[]; if(P.length<PK_MIN) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c));
+  for(let i=0;i<PK_N;i++){ const left=k=>T[k].filter(c=>!out.includes(c)), R=[["n",80],["sp",17],["hd",3]].filter(([k])=>left(k).length); if(!R.length) break;
     let q=Math.random()*R.reduce((a,b)=>a+b[1],0); for(const [k,w] of R){ if((q-=w)<0){ const L=left(k); out.push(L[Math.random()*L.length|0]); break; } } }
   return out; }
 const PK_MON=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
