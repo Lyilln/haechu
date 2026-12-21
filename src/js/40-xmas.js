@@ -72,7 +72,7 @@ function viewXmas(id){ if(id==="draw") return coreHead("聖誕樹抽獎")+xmDraw
 function xmDrawHtml(){ const o=xmData(), d=o.draw, left=xmTieLeft();
   const res=d?`<div class="xm-pop"><span class="xm-k">You Got</span><h2>${d.pz==="none"?"空的吊飾":d.pz==="tie"?"TIE 一個月":d.pz==="pts"?"500 積分":d.pz==="xcard"||d.pz==="card"?"限定聖誕小卡":(RW_T[d.pz]||[""])[0]}</h2><p>${d.pz==="none"?"這顆裡面什麼都沒有，明年再來":d.pz==="tie"?"全站只有 3 張，恭喜！券在 TIE 裡":d.pz==="pts"?"已經加進你的積分":"已收進 ME 的「獎品」"}</p>${d.pz==="xcard"||d.pz==="card"?xmCardHtml(d.mid):`<div class="xm-big">${d.pz==="tie"?"💌":"✦"}</div>`}</div>`:"";
   return `<main class="page xm xm-dr"><div class="xm-tree">${XM_ORN.map(([x,y],i)=>`<button class="xm-o ${d&&d.orn===i?"got":""} ${d&&d.orn!==i?"dim":""}" style="left:${(x/1450*100).toFixed(2)}%;top:${(y/2576*100).toFixed(2)}%" ${!d&&o.ticket>0&&xmToday()>=25?`data-a="xmDraw" data-v="${i}"`:"disabled"} aria-label="吊飾 ${i+1}"></button>`).join("")}${res}</div>
-    <div class="xm-dh">${d?"":o.ticket>0&&xmToday()<25?"12/25 才能摘吊飾，再等一下":o.ticket>0?`選一顆吊飾摘下來・<b>TIE 一個月</b> 剩 ${left} / 3`:"12/25 開降臨曆最後一格拿金色抽獎券"}</div>
+    <div class="xm-dh">${d?"":o.ticket>0&&xmToday()<25?"12/25 才能摘吊飾，再等一下":o.ticket>0?`選一顆吊飾摘下來・<b>TIE 一個月</b> 剩 ${left} / 3`:"金券藏在戳戳樂的格子裡，全站共 3 張；聖誕樹的 TIE 大獎另外算"}</div>
     <i class="xm-tk fl"><span>GOLDEN</span><b>Ticket</b><span>× ${o.ticket||0}</span></i></main>`; }
 
 document.addEventListener("click",async e=>{ const t=e.target.closest('[data-a="xmOpen"],[data-a="xmDraw"]'); if(!t) return; e.stopPropagation();

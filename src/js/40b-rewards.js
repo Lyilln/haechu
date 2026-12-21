@@ -156,7 +156,7 @@ function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(R
       <button class="rp-go" data-a="rwDropGo">全部帳號各發 15 張</button></section>
     <div class="rp-h"><b>全部的人加起來</b><span>${N} 抽・${rows.length} 人</span></div>
     <div class="rp-tls">${K4.map(tile).join("")}</div>
-    <p class="rp-note">長條是實際抽到的比例，細線是設定的機率。抽得越多越接近；某一種還沒有卡面時，它的機率會分給其他種。</p>
+    <p class="rp-note">長條：實際抽出比例。細線：基礎權重。缺卡類別（還沒有卡面的那一種）的機率會重新分配給其他種。</p>
     <div class="rp-h"><b>每個帳號的運氣</b><span>會動的卡比例高的排前面</span></div>
     <div class="rp-us">${rows.map(card).join("")||`<p class="rp-empty">還沒有人抽</p>`}</div></main>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
