@@ -223,3 +223,12 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .bme canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 .bme-tip{margin:0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 10px);font-size:12px;opacity:.7;text-align:center}
 .prh-seg.sm button{min-width:0;padding:0 8px;font-size:11.5px}
+/* 12/21 晚：Position 新玩法 */
+.pox-body.cv{padding:0;position:relative}
+.pox-body.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.po-j{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:30px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#fff;opacity:0;pointer-events:none}
+.po-j.on{animation:prhJ .6s ease-out forwards}.po-j.p{color:#FFE3F6;text-shadow:0 0 14px #FF6FD0}.po-j.g{color:#D9CCFF}.po-j.s{color:#FDE68A;font-size:22px}.po-j.m{color:#9C95B0}
+.vo-cal{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 24px}
+.vo-cal i{width:96px;height:96px;border-radius:50%;border:3px solid rgba(255,198,238,.5)}.vo-cal i.on{animation:voPulse 1s ease-in-out infinite;background:rgba(255,138,216,.25)}
+.vo-cal b{font-size:20px}.vo-cal span{font-size:13.5px;opacity:.8;line-height:1.6}
+@keyframes voPulse{50%{transform:scale(1.15)}}
