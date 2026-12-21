@@ -571,7 +571,7 @@ function clickAdm(a,t,e,r){ switch(a){
     case "trSayOk": { const txt=((document.getElementById("trSayIn")||{}).value||"").trim(); if(!txt){ toast("請輸入文字"); break; } const all=S.get(K.wtours,[])||[], tr=all.find(x=>x.id===t.dataset.v), st=tr&&tr.stops.find(x=>x.id===t.dataset.s); layer.innerHTML=""; if(!st) break;
       const mid=session().member||uniMe(); st.msg=txt; st.msgBy=mid; st.msgTs=Date.now(); S.set(K.wtours,all); feedPush({kind:"tour",member:mid,group:tr.gid,text:`${st.city}站・${txt}`,tourId:tr.id,direct:true},"tix:"+st.id); lsRerender(); toast("已送出"); break; }
     case "abLink": { const k=t.dataset.k, gid=t.dataset.g, mm=t.dataset.m; layer.innerHTML="";
-      if(k==="sns"){ ui.snsFrom=location.hash; navTo(mm?"#/fan/sns?p=profile&id="+encodeURIComponent("m:"+mm):"#/fan/sns"); }
+      if(k==="sns"){ ui.snsFrom=location.hash; const gg=groupOf(gid); navTo(mm?"#/fan/sns?p=profile&id="+encodeURIComponent("m:"+mm):gg&&!gg.solo?"#/fan/sns?p=profile&id="+encodeURIComponent("o:g_"+gid):"#/fan/sns"); }   /* 12/21 修改清單：團體 About 的 SNS 直達團的官方帳號（例如 TWIN_OFFICIAL） */
       else if(k==="tie"){ if(mm&&tieGate(mm)){} else if(mm){ ui.srch=null; ui.tieEmoji=false; ui.scrollChat=true; navTo("#/fan/chat?m="+mm); } else go("fan",null,"whisper"); }
       else { ui.shopG=gid; ui.shopCat="all"; go("fan",null,"shop"); }
       window.scrollTo(0,0); break; }
