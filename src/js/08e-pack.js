@@ -186,3 +186,12 @@ function pkNews(){ const L=[]; try{ pkNotes().forEach(({gid,v,ts})=>{ const g=gr
     const title=nwP(id,"t",[`${g.name}，${mo} 月號 PHOTOCARD COLLECTION 卡包今晚開賣…隨機 ${PK_N} 張`,`【周邊】${g.name} PHOTOCARD COLLECTION Vol.${v} 公開…${hd?"這期也有 HIDDEN 卡":"一包隨機 "+PK_N+" 張"}`,`${g.name} ${mo} 月號小卡卡包今晚 8 點開賣`]);
     const body=`【${NW_BY}】${co?co+"今天":"今天"}透過 ${g.name} 的官方 SNS 公開了 PHOTOCARD COLLECTION Vol.${v}（${M} ${pkYear(v)}）卡包的販售消息。\n\n卡包將在 ${pkD(st)} 晚上 8 點在 ${g.name} 的 SHOP 開賣，一包 ${fmt(PK_P)} 積分，隨機放入 ${PK_N} 張小卡，販售到 ${pkD(clVolEnd(v)-1)}。這一期目前共有 ${P.length} 款${sp?`，其中 ${sp} 款是比較難抽到的 SPECIAL EDITION`:""}${hd?"，另外還藏了卡面不公開的 HIDDEN CARD":""}。\n\n隨機出貨，不能挑選成員和款式。`;
     L.push({id,tag:"md",ts,gids:[gid],...(img?{img}:{}),title,body}); }); }catch(e){} return L; }
+/* 12/21 退積分：試拆改好以前（12/19～12/21 早上），預覽期的卡包（Vol.1、Vol.2，正式從 Vol.3 才開賣）有真的扣 600 積分
+   ・每一筆用購買紀錄的 id 做一張「退回」積分（pkrf_<紀錄 id>），同一筆只會退一次（只補不蓋），拿到的卡不收回
+   ・到 2027/1/31 為止 */
+function pkRefund(){ try{ if(Date.now()>new Date(2027,0,31,23,59).getTime()) return; if(typeof HB_ON!=="undefined"&&HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return;
+    const bad=(S.get(K.sales,[])||[]).filter(x=>x&&x.type==="pack"&&x.buyer&&x.buyer!=="me"&&x.pts>0&&/Vol\.(\d+) 卡包$/.test(x.label||"")&&+RegExp.$1<PK_V0);
+    if(!bad.length) return; const have=new Set((S.get(K.ptGrants,[])||[]).map(g=>g&&g.id)); const todo=bad.filter(x=>!have.has("pkrf_"+x.id)); if(!todo.length) return;
+    mkEdit(K.ptGrants,v=>{ const G=[...(Array.isArray(v)?v:[])], h=new Set(G.map(g=>g&&g.id)); let n=0; todo.forEach(x=>{ const id="pkrf_"+x.id; if(h.has(id)) return; G.push({id,to:x.buyer,n:x.pts,why:"卡包預覽期誤扣，退回",by:"auto",ts:Date.now()}); n++; }); return n?{v:G.slice(-2000)}:false; }).catch(()=>{}); }catch(e){} }
+setTimeout(pkRefund,7000); setInterval(pkRefund,60000);
+const pkRfd=x=>x&&x.type==="pack"&&(S.get(K.ptGrants,[])||[]).some(g=>g&&g.id==="pkrf_"+x.id);
