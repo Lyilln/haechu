@@ -128,7 +128,7 @@ function dbPage(title,okAct,f,secs){ const old=layer.querySelector(".dbx-b"), sk
 
 const dbReform=()=>{ if(!ui.dbF||!layer.querySelector(".dbx")) return; dbKeep(); if(ui.dbF.cb) cbrForm(); else debutForm(); };
 const dbMedia=x=>x.teaser||x.mv?`<span class="db-media">${x.teaser?`<button class="db-th" data-a="dbTsr" data-v="${x.id}" aria-label="Teaser 照片"><img src="${esc(x.teaser)}" alt=""></button>`:""}${(x.teasers||[]).map(u=>`<span class="db-th"><img src="${esc(u)}" alt=""></span>`).join("")}${x.mvt?`<button class="db-th v" data-a="dbMvPlay" data-v="${esc(x.mvt.mid)}" aria-label="播放 MV Teaser">${x.mvt.thumb?`<img data-mid="${esc(x.mvt.thumb)}" alt="">`:""}<i>▶</i></button>`:""}${x.mv?`<button class="db-th v" data-a="dbMvPlay" data-v="${esc(x.mv.mid)}" aria-label="播放 MV">${x.mv.thumb?`<img data-mid="${esc(x.mv.thumb)}" alt="">`:""}<i>▶</i></button>`:""}</span>`:"";
-function selfGroup(){ const s=session(); if(!s) return null; const a=ACCOUNTS[s.email], mid=isUni()?uniMe():(a&&a.member||s.home||null); return mid&&MEMBERS[mid]?MEMBERS[mid].group:null; }
+function selfGroup(){ const s=session(); if(!s) return null; const a=ACCOUNTS[s.email], mid=isUni()?uniMe():(a&&a.member||s.home||null); return mid&&MEMBERS[mid]?(typeof artGid==="function"?artGid(mid):MEMBERS[mid].group):null; }
 const isSelfGid=gid=>!!gid&&gid===selfGroup();
 const selfBuyMsg=()=>{ const g=groupOf(selfGroup()); return g&&g.solo?"不能購買自己的商品":"不能購買自己團的商品"; };
 const cardPool=()=>Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official&&followed().includes(MEMBERS[id].group)&&!isSelfGid(MEMBERS[id].group));
@@ -647,7 +647,7 @@ function grpKeeper(gid){ const ms=[...new Set((grpMembers(gid)||[]).filter(m=>ME
   try{ const B=ms.map(m=>{ const F=(wkPage("m:"+m).f)||{}, d=String(F.birth||F.bday||""); return {m,d:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:""}; }).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0); if(B.length) return B[0].m; }catch(e){}
   return ms[0]; }
 const grpCanEdit=gid=>{ const s=session()||{}, g=groupOf(gid); if(!g||g.solo||isAdminAcct()) return true; const k=grpKeeper(gid); return !k||k===s.member; };
-function artShopSheet(){ const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; const st=(getSticks()||{})[gid]||{}, mk=PCI["msc|"+gid], can=grpCanEdit(gid), kp=grpKeeper(gid), kn=kp&&MEMBERS[kp]?artName(kp,"feed"):"";
+function artShopSheet(){ const s=session()||{}, gid=MEMBERS[s.member]?artGid(s.member):null; if(!gid) return; const st=(getSticks()||{})[gid]||{}, mk=PCI["msc|"+gid], can=grpCanEdit(gid), kp=grpKeeper(gid), kn=kp&&MEMBERS[kp]?artName(kp,"feed"):"";
   const row=(a,ic,t,d,r,miss)=>`<button class="ash-r" data-a="${a}"><i class="ash-ic">${ic}</i><span><b>${t}</b><small>${d}</small></span><em class="${miss?"miss":""}">${r}</em></button>`;
   setLayer(`<div class="tiei ash"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>我的 SHOP</b><span class="sh-sp"></span></header><div class="tiei-body">
     <p class="ash-tip">放設計圖就好，價格由管理員設定</p>

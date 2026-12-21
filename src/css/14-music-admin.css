@@ -1061,3 +1061,17 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .tms-empty{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
 .tms-img{width:100%;border-radius:12px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.45);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 .tms-sv{margin:0;color:rgba(255,255,255,.85);font-size:13px;text-align:center}
+/* 12/21 小分隊／SOLO */
+.ugs{display:-webkit-box;display:-ms-flexbox;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px;scrollbar-width:none}
+.ugs::-webkit-scrollbar{display:none}
+.ugs-b{-webkit-box-flex:0;-ms-flex:0 0 auto;flex:0 0 auto;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:start;-ms-flex-align:start;align-items:flex-start;padding:9px 16px;border-radius:16px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px;font-weight:800;text-align:left}
+.ugs-b small{font-size:11px;font-weight:600;color:var(--sub);margin-top:1px}
+.ugs-b.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ugs-b.on small{color:var(--bg);opacity:.75}
+.ugs-t{margin:4px 2px 12px;font-size:12px;color:var(--sub)}
+.ugr{display:-webkit-box;display:-ms-flexbox;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 0 12px;scrollbar-width:none;-webkit-box-align:center;-ms-flex-align:center;align-items:center}
+.ugr::-webkit-scrollbar{display:none}
+.ugr-h{-webkit-box-flex:0;-ms-flex:0 0 auto;flex:0 0 auto;font-size:12px;font-weight:800;color:var(--sub);margin-right:2px}
+.ugr-b{-webkit-box-flex:0;-ms-flex:0 0 auto;flex:0 0 auto;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:start;-ms-flex-align:start;align-items:flex-start;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px;font-weight:800}
+.ugr-b small{font-size:11px;font-weight:600;color:var(--sub);margin-top:1px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ugp{display:inline-block;margin:0 0 12px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:13px;font-weight:700}

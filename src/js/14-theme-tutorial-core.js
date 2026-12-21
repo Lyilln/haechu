@@ -95,7 +95,7 @@ window.addEventListener("resize",()=>{ if(ui.coach&&ui.coach.i>=0) coachShow(); 
 const FOC_PAGES={survival:"選秀",awards:"年末大賞",cafe:"生日咖啡廳",show:"綜藝",biz:"代言・雜誌",tour:"世巡",truck:"應援餐車",news:"新聞",concert:"演唱會",sign:"簽售",honor:"打歌戰況",stick:"官方應援棒",wiki:"SKpedia"};
 function focHead(t,info){ return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title${/[\u3400-\u9FFF\uAC00-\uD7AF]/.test(t)?" cjk":""}">${t}</div>${info?`<button class="icon-btn" data-a="pgInfo" data-v="${info}" aria-label="玩法說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg></button>`:`<span class="sh-sp"></span>`}</div></header>`; }
 function viewArtistFoc(mid,p){
-  const sc=getSched(), ls=lightsea(), gid=MEMBERS[mid].group, mine=ls&&ls.gid===gid, nc=nextConcert(gid), g=groupOf(gid);
+  const sc=getSched(), ls=lightsea(), gid=artGid(mid), mine=ls&&ls.gid===gid, nc=nextConcert(gid), g=groupOf(gid);
   const wk=curWeek(), wt=weekType(wk), ws=getMShow().wins[wk]||{}, wonShows=SHOWS.filter(x=>{ const sg=songOf(ws[x.id]); return sg&&sg.gid===gid; }), mcs=mcShows(mid);
   const sts=[...getMShow().songs,...(getMShow().ended||[])].filter(x=>x.gid===gid).map(x=>songStats(x.id)), wins=sts.reduce((n,x)=>n+x.wins.length,0), hasAK=sts.some(x=>x.aks.length), hasPAK=sts.some(x=>x.pak), hasFive=sts.some(x=>x.five), hasCrown=sts.some(x=>x.crowns.length);
   const now=new Date(), left=(7-now.getDay())%7, yearPts=groupMusicPts(gid,{year:String(now.getFullYear())})+tourPts(gid,{year:String(now.getFullYear())});
@@ -127,7 +127,7 @@ function viewArtistFoc(mid,p){
   const fsOn=fsAll().filter(e=>e.group===gid&&e.id!=="fsshow"&&e.status!=="done"), fsLive=fsOn.find(e=>e.status==="live");
   const tile=(a,v,ic,n,sub,cls="")=>`<button class="tile ${cls}" data-a="${a}" data-v="${v}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`;
   if(!focListMode()) return focMapHtml(mid,{gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK});   /* 12/7 首爾地圖 */
-  return `<main class="page foc">
+  return `<main class="page foc">${artSwitch(mid)}
     <button class="fm-back" data-a="fmMap">切回地圖</button>
     ${artPromoCard(mid)}
     ${secH("pen","工作・邀約")}<div class="tiles">${tile("focGo","sign","pen","簽售",fsLive?"● 簽售中":fsSubArt(fsOn))}${tile("focGo","show","star","綜藝",vsArtSub(mid),vsArtTodo(mid)?"on":"")}${tile("focGo","biz","cam","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)?"on":"")}</div>

@@ -97,7 +97,7 @@ const ntChips=(nt,act)=>`<div class="cm-chips sm cm-ntc">${[["c","Community"],["
 const ntRow=n=>`<button class="cm-nl ${n.pin?"pin":""}" ${ntAttr(n)}><em></em><span>${esc(n.title)}</span>${Date.now()-n.ts<3*864e5?"<i></i>":""}</button>`;
 function grpHome(gid){ const g=groupOf(gid), nt=ui.cmNt||"c", ns=cmNoticesOf(gid,nt).slice(0,5), ms=grpMembers(gid), prods=shopProducts(gid).filter(p=>p.kind!=="tie").slice(0,6), up=grpSched(gid)[0], lvN=meetOf(l=>MEMBERS[l.member].group===gid&&!l.endTs);
   const nowH=lvN.length?`${cmSec("Now LIVE")}<div class="nl-r${lvN.length>1?" many":""}">${lvN.map(l=>`<button class="nl-c" data-a="openLive" data-id="${l.id}" data-lv="${l.id}"><span class="nl-t cv-fit" style="${lvCoverFit(l.member,l)}"></span><span class="nl-i"><i class="nl-av" style="background:${grad(MEMBERS[l.member].g)}">${mAvIn(l.member,"live")}<em>LIVE</em></i><span class="nl-tx"><b>${esc(l.title)}</b><small>${esc(artName(l.member,"live"))}</small></span></span></button>`).join("")}</div>`:"";
-  return `${nowH}${cmSec("公告")}${ntChips(nt,"cmNt")}<section class="card cm-card">${ns.length?ns.map(ntRow).join(""):`<p class="me-none">還沒有${nt==="s"?" Shop ":""}公告</p>`}
+  return `${typeof grpSubsHtml==="function"?grpSubsHtml(gid):""}${nowH}${cmSec("公告")}${ntChips(nt,"cmNt")}<section class="card cm-card">${ns.length?ns.map(ntRow).join(""):`<p class="me-none">還沒有${nt==="s"?" Shop ":""}公告</p>`}
       <button class="cm-go" data-a="cmNotices">確認 ${esc(g.name)} 的公告 <span>→</span></button></section>
     ${grpSnsSec(gid,ms)}
     ${cmSec("Calendar")}<section class="card cm-card">${up?`<div class="cm-up"><small>${evWhen(up.ts)}</small><b>${up.ic} ${esc(up.t)}</b></div>`:""}<button class="cm-go" data-a="cmCal">確認 ${esc(g.name)} 的行程 <span>→</span></button></section>

@@ -1077,7 +1077,7 @@ function openSched(){ ui.schedOpen=true; const it=schedItems();
   </div></div>`,"sched"); }
 
 /* ===== 探索：我的社群 → 新團橫幅 → 全部社群 → 你可能也會喜歡 ===== */
-const grpMembers=gid=>Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===gid&&!MEMBERS[id].official);
+const grpMembers=gid=>{ try{ const g=groupOf(gid); if(g&&g.mems) return g.mems.filter(m=>MEMBERS[m]); }catch(e){} return Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===gid&&!MEMBERS[id].official); };   /* 12/21 小分隊／成員 SOLO：成員記在團的 mems */
 const grpLastPost=gid=>getPosts().filter(p=>p.group===gid&&!p.hidden).reduce((m,p)=>Math.max(m,p.ts),0);
 const grpUnseen=gid=>grpLastPost(gid)>((S.get(K.grpSeen,{}))[gid]||0);
 function exploreTop(){

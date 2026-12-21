@@ -23,7 +23,7 @@ function cmTile(aid,iid,p,sub){ const f=PCI[`ph|${aid}|${p.id}|f`]||(p.base?PCI[
   if(motOf(aid,p.id)) tg.push("動態"); if(sigOf(aid,p.id)) tg.push("簽名"); if(p.xmas) tg.push("聖誕"); if(p.rar==="sp") tg.push("SPECIAL"); if(p.rar==="hd") tg.push("HIDDEN");
   return `<button class="km-t${own?"":" empty"}" data-id="${aid}|${p.id}" data-a="cmEd" data-k="${aid}|${iid}|${p.id}" aria-label="${esc((MEMBERS[p.mid]||{}).name||"")} ${esc(sub||"")}">${f?`<img src="${f}" alt="" loading="lazy">`:`<span class="km-ph">＋<small>放照片</small></span>`}
     ${tg.length?`<span class="km-tg">${tg.map(x=>`<em>${x}</em>`).join("")}</span>`:""}${sub?`<i class="km-sub">${esc(sub)}</i>`:""}<b class="km-nm">${esc(p.mid&&MEMBERS[p.mid]?artName(p.mid,"feed"):"")}</b></button>`; }
-function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=(MEMBERS[s.member]||{}).group; if(!gid) return; ui.albG=gid;
+function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=MEMBERS[s.member]?artGid(s.member):null; if(!gid) return; ui.albG=gid;
   const tab=CM_TABS.some(t=>t[0]===ui.cmTab)?ui.cmTab:"cl", ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))], fm=ms.includes(ui.cmM)?ui.cmM:"", me=ms.includes(s.member)?s.member:ms[0]||"", who=fm||me, okM=p=>!fm||p.mid===fm;
   const sc=layer.querySelector(".art-alb .tiei-body"), y=sc?sc.scrollTop:0, same=!!layer.querySelector(`.art-alb[data-tab="${tab}"]`);
   let body="";
