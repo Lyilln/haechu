@@ -1,7 +1,7 @@
 /* ===== 12/19 PHOTOCARD COLLECTION 卡包（RANDOM PACK） =====
    她：現實裡小卡是公司做好、發公告、在官方商店賣卡包，買了自己撕，裡面是什麼都不知道。
    ・每個月 1 號：那團的官方 SNS（＋公司帳號）12:00 發公告（公告圖照實體公司的 RANDOM TRADING CARD 公告做），20:00 在那團的 SHOP 開賣，月底停賣
-   ・1 包 600 積分、隨機 3 張：這一期 COLLECTION ＋回歸中的 CHAPTER；每張一般 80%、SPECIAL 17%、HIDDEN 3%；同一包不重複
+   ・1 包 600 積分、隨機 3 張：這一期 COLLECTION ＋回歸中的 CHAPTER＋這一季的 SEASON（12/21 加）；每張一般 80%、SPECIAL 17%、HIDDEN 3%；同一包不重複
    ・單抽券活動（1/31）結束後才開始：Vol.3（2027 年 2 月號）是第一期；HUSSEY 帳號先看得到（預覽，買是真的買）
    ・撕卡包是 3D：鋁箔卡包（枕頭形＋上下壓紋）、手指往旁邊劃撕開（撕的聲音、撕下來那條照重力飛走）、卡滑出來、點一下翻一張 */
 const PK_P=600, PK_N=3, PK_V0=3;
@@ -14,10 +14,13 @@ function pkRdy(gid,v){ const k=gid+"_"+v, R=(S.get(PKR,{})||{})[k]; if(R) return
 function pkNote(gid,v){ const r=pkRdy(gid,v); if(!r) return 0; const d=new Date(r), noon=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),12); return Math.max(pkNote0(v),r<=noon?noon:noon+864e5); }
 const pkStart=(gid,v)=>{ const n=pkNote(gid,v); return n?n+8*36e5:0; };
 function pkPool(gid,v){ const L=[]; try{ const n=v||clVolNow(), ca=clAlb(gid), it=ca&&ca.ex.find(e=>e.vol===n); if(it) it.pool.forEach(p=>{ if(pcImg(ca,p,"f")) L.push(`it|${ca.id}|${it.id}|${p.id}`); });
-  const ha=n===clVolNow()&&chAlb(gid); if(ha) ha.ex.filter(e=>e.open).forEach(e=>e.pool.forEach(p=>{ if(pcImg(ha,p,"f")) L.push(`it|${ha.id}|${e.id}|${p.id}`); })); }catch(e){} return L; }
+  const ha=n===clVolNow()&&chAlb(gid); if(ha) ha.ex.filter(e=>e.open).forEach(e=>e.pool.forEach(p=>{ if(pcImg(ha,p,"f")) L.push(`it|${ha.id}|${e.id}|${p.id}`); }));
+  /* 12/21 她：SEASON（現在這一季的季節限定）也放進卡包 */
+  if(n===clVolNow()){ const k=ssNow(), sa=k==="2026wi"?xmAlb(gid):ssAlb(gid), se=sa&&sa.ex.find(e=>k==="2026wi"||e.ss===k); if(se) se.pool.forEach(p=>{ if(pcImg(sa,p,"f")) L.push(`it|${sa.id}|${se.id}|${p.id}`); }); } }catch(e){} return L; }
 /* 這團現在有沒有在賣：{v,pre} */
 function pkSale(gid){ const g=groupOf(gid); if(!g) return null; const v=clVolNow(), now=Date.now(); if(now>=clVolEnd(v)) return null;
   const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=isHussey(); }catch(e){} } if(!real&&!pre) return null; if(new Set(pkPool(gid)).size<PK_MIN) return null; return {v,pre:!real}; }   /* 12/21 卡池不到 3 款就鎖住（試拆也一樣），一包不會出現同款 */
+const pkSer=c=>/^it\|(xm_|ss_)/.test(c||"")?"SEASON":/^it\|ch_/.test(c||"")?"CHAPTER":"COLLECTION";
 const pkRar=c=>{ const o=parseIt(c); return o&&o.p.rar==="hd"?"hd":o&&o.p.rar==="sp"?"sp":"n"; };
 function pkDraw(gid){ const P=[...new Set(pkPool(gid))], out=[]; if(P.length<PK_MIN) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c));
   for(let i=0;i<PK_N;i++){ const left=k=>T[k].filter(c=>!out.includes(c)), R=[["n",80],["sp",17],["hd",3]].filter(([k])=>left(k).length); if(!R.length) break;
@@ -63,7 +66,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const PKO={prev:{}};
 function pkClose(){ const o=document.getElementById("pkO"); if(o) o.remove(); try{ PKO.stop&&PKO.stop(); }catch(e){} PKO.stop=null; try{ const y=window.scrollY; render(); window.scrollTo(0,y); }catch(e){} }
 function pkSum(gid,C){ const box=document.getElementById("pkO"); if(!box) return; const s=box.querySelector(".pk-sum"); if(!s) return;
-  s.innerHTML=`<b>${PKO.trial?"試拆結果（不扣點、不會放進卡冊）":"這包抽到"}</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" ${PKO.trial?"":`data-a="pkSee"`} data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||"COLLECTION"}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">${PKO.trial?"關閉":"收進卡冊"}</button>`;
+  s.innerHTML=`<b>${PKO.trial?"試拆結果（不扣點、不會放進卡冊）":"這包抽到"}</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" ${PKO.trial?"":`data-a="pkSee"`} data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(c)}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">${PKO.trial?"關閉":"收進卡冊"}</button>`;
   s.classList.add("on"); }
 function pkOpen(gid,v,C,prev,trial){ PKO.prev=prev||{}; PKO.trial=!!trial; const old=document.getElementById("pkO"); if(old) old.remove();
   const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.innerHTML=`<canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">手指往旁邊劃，撕開卡包</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
@@ -167,7 +170,7 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
     if(st==="drop"){ /* 卡收成一疊放中間，背面朝前 */ const t=ease(el2/.8); cards.forEach((k,i)=>{ const j=i, to=new T.Vector3(j*.05,-j*.05+.3,-j*.12);   /* 12/19 修：第一張要翻的那張放最上面（以前放最下面，點了是下面的卡翻出來，上面那張卡背一直換） */ k.g.position.lerpVectors(k.from,to,t); k.g.quaternion.slerpQuaternions(k.fq,new T.Quaternion(),t); });
       if(el2>.85){ st="flip"; cards.forEach(k=>k.ph="stack"); hint.textContent="點一下翻開"; hint.style.opacity=1; } }
     cards.forEach((k,i)=>{ if(k.ph==="flip"){ const t=(now-k.ft)/1000, p=Math.min(1,t/.55), sp=p<1?(1-Math.cos(p*Math.PI))/2:1; k.g.rotation.y=sp*Math.PI+Math.sin(Math.min(1,t/.9)*Math.PI*3)*.06*(1-Math.min(1,t/.9)); k.g.position.z=Math.sin(p*Math.PI)*2.2+(i===idx?.4:0); k.g.position.y=.3+Math.sin(p*Math.PI)*.6;
-        if(t>.32&&!k.fx){ k.fx=1; if(k.r!=="n"){ burst(k.g.position.clone().add(new T.Vector3(0,0,1)),k.r==="hd"?"#ffd27a":"#c9a7ff",k.r==="hd"?80:42); au&&au.tick(k.r==="hd"?1760:1480,.12); } const o=parseIt(k.c), m=o&&MEMBERS[o.p.mid]; lab.innerHTML=`<em class="r-${k.r}">${k.r==="hd"?"HIDDEN CARD":k.r==="sp"?"SPECIAL EDITION":(o&&o.p.ty&&CL_TY[o.p.ty])||"COLLECTION"}</em><b>${esc(m?m.name:"")}</b>`; lab.classList.add("on"); }
+        if(t>.32&&!k.fx){ k.fx=1; if(k.r!=="n"){ burst(k.g.position.clone().add(new T.Vector3(0,0,1)),k.r==="hd"?"#ffd27a":"#c9a7ff",k.r==="hd"?80:42); au&&au.tick(k.r==="hd"?1760:1480,.12); } const o=parseIt(k.c), m=o&&MEMBERS[o.p.mid]; lab.innerHTML=`<em class="r-${k.r}">${k.r==="hd"?"HIDDEN CARD":k.r==="sp"?"SPECIAL EDITION":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(k.c)}</em><b>${esc(m?m.name:"")}</b>`; lab.classList.add("on"); }
         if(t>.9){ k.ph="shown"; hint.textContent=idx<cards.length-1?"點一下看下一張":"點一下看全部"; } }
       if(k.ph==="shown"){ k.g.rotation.y=Math.PI+Math.sin(now/1100)*.08+tilt.x*.6; k.g.rotation.x=Math.sin(now/1500)*.05; }
       if(k.ph==="fly"){ k.vel.y-=26*dt; k.g.position.addScaledVector(k.vel,dt); k.g.rotation.x+=k.av.x*dt; k.g.rotation.y+=k.av.y*dt; k.g.rotation.z+=k.av.z*dt; if(k.g.position.y<-40){ scene.remove(k.g); k.ph="gone"; } } });
