@@ -1075,3 +1075,11 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .ugr-b{-webkit-box-flex:0;-ms-flex:0 0 auto;flex:0 0 auto;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:start;-ms-flex-align:start;align-items:flex-start;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px;font-weight:800}
 .ugr-b small{font-size:11px;font-weight:600;color:var(--sub);margin-top:1px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ugp{display:inline-block;margin:0 0 12px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
+/* 12/21 選秀：下一季報名 */
+.sv-next{margin:0 0 14px;padding:14px 16px;border-radius:18px;border:1px dashed var(--line);background:var(--s1);color:var(--ink)}
+.sv-next b{display:block;font-size:15px;font-weight:800}
+.sv-next span{display:block;font-size:12.5px;line-height:1.55;color:var(--sub);margin-top:3px}
+.sv-next em{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:8px}
+.sv-next.on{border-style:solid}
+.sv-next .sv2-cta{margin-top:10px;width:100%}
+.sv-next-q{display:block;margin:8px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:12px;color:var(--sub);text-decoration:underline}
