@@ -242,7 +242,7 @@ const rgLv=()=>S.get(K.rgLv,"normal");
 const DEMO_TRACK={name:"Starlight Beat",bpm:120,offset:.5,dur:64,demo:true};
 function trackOf(sid){
   if(sid==="demo"){ const lc=liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null); const g=groupOf((lc||{}).gid)||groupOf(ui.rgDemoG)||GROUPS[0];
-    const ms=Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===g.id&&!MEMBERS[id].official).map(id=>MEMBERS[id].name);
+    const ms=grpMembers(g.id).map(id=>MEMBERS[id].name);
     const words=[g.name+"！",...ms.map(n=>n+"！"),"사랑해！","♡ "+g.name+" ♡"], chant=[]; for(let b=8,i=0;b<116;b+=8,i++) chant.push({t:DEMO_TRACK.offset+b*.5,text:words[i%words.length]});
     return {...DEMO_TRACK,chant}; }
   return getTracks()[sid]||null;

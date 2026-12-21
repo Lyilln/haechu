@@ -7,7 +7,7 @@
 const CAMG="daisuki_camg", CAM_N=5, CAM_SEC=20;
 const camAll=()=>S.get(CAMG,{})||{};
 const camScores=(sid,show,wk)=>((((camAll()[wk||curWeek()]||{})[show])||{})[sid])||{};
-function camBonus(sid,show,wk){ if(CAM_OFF) return 0; try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=Object.keys(MEMBERS).filter(m=>MEMBERS[m].group===so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }
+function camBonus(sid,show,wk){ if(CAM_OFF) return 0; try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=grpMembers(so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }
 const camMine=(sid,show,mid,wk)=>{ const v=camScores(sid,show,wk)[mid]; return v==null?null:+v; };
 /* 打歌戰況那一列右邊的小按鈕 */
 const CAM_OFF=1;   /* 12/9 先收起來：入口、票數加成都關掉，代碼留著 */

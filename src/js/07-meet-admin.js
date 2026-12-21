@@ -177,7 +177,7 @@ function blobDU(blob){ return new Promise(res=>{ const r=new FileReader(); r.onl
    ・藝人分潤比例由管理員設定
    ========================================================= */
 const revShare=()=>S.get(K.revShare,3);   /* 11/23 她改成 3% */   // 藝人分潤：粉絲花在藝人身上的積分 10%（她 11/12 從 15% 改）
-const groupArtists=gid=>Object.entries(MEMBERS).filter(([id,m])=>m.group===gid&&!m.official).map(([id])=>id);
+const groupArtists=gid=>grpMembers(gid);
 function revenueOf(sinceTs=0){
   const sales=S.get(K.sales,[]).filter(x=>x.ts>=sinceTs), byType={tie:0,membership:0,merch:0,gacha:0}, byMember={}, byGroup={};
   sales.forEach(x=>{ byType[x.type]=(byType[x.type]||0)+x.pts; if(x.type==="theme") return;   /* 主題的錢已經全額直接給藝人，不再算分潤 */ if(x.gid) byGroup[x.gid]=(byGroup[x.gid]||0)+x.pts;
