@@ -16,8 +16,13 @@ const prhLs=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem("hc_prh_
 const prhOff=()=>{ const v=parseFloat(prhLs("off")); return isFinite(v)?Math.max(-.3,Math.min(.4,v)):0; };
 const prhRank=sc=>sc>=990000?"S+":sc>=950000?"S":sc>=900000?"A+":sc>=850000?"A":sc>=750000?"B":sc>=600000?"C":"D";
 
-/* ---- 譜：抓節拍 → 抓重音 → 對齊格子 → 分軌 ---- */
-async function prhChart(buf){
+/* ---- 譜（12/21 Beatmap Studio）：先分析一次歌（prhAnalyze），再照難度排譜（prhGen）----
+   ・分析：低／中／高三段音量的變化抓重音 → 自相關抓 BPM → 最小平方法對齊第一拍 → 音量曲線分主歌／副歌（強度 0～1）
+   ・排譜照難度：能用的格子（EASY 四分、NORMAL 八分、HARD 十六分、SUPER HARD 十六分＋不在格子上的）、最短間隔、每秒最多幾顆、雙押、長按
+   ・兩隻拇指：左手管 1、2 軌，右手管 3、4 軌；同一隻手兩顆之間一定留夠時間（EASY 0.45 秒 → SUPER HARD 0.11 秒），長按期間那隻手算忙，按不到的就不放
+   ・副歌（強度高）音符比較多，主歌比較少 */
+const PRH_DF={e:{n:"EASY",grid:4,gap:.36,per:2,th:.45,dbl:0,hold:.5},n:{n:"NORMAL",grid:2,gap:.2,per:3,th:.26,dbl:.05,hold:.34},h:{n:"HARD",grid:1,gap:.12,per:5,th:.17,dbl:.1,hold:.3},x:{n:"SUPER HARD",grid:0,gap:.09,per:7,th:.115,dbl:.18,hold:.28}};
+async function prhAnalyze(buf){
   const AC=window.AudioContext||window.webkitAudioContext, ctx=new AC();
   const ab=await new Promise((ok,no)=>{ try{ const p=ctx.decodeAudioData(buf,ok,no); if(p&&p.then) p.then(ok,no); }catch(e){ no(e); } });
   try{ ctx.close(); }catch(e){}
@@ -28,59 +33,61 @@ async function prhChart(buf){
     eL[f]=Math.log(1+sl*50); eM[f]=Math.log(1+sm*50); eH[f]=Math.log(1+sh*80); rms[f]=Math.sqrt(sa/H); }
   const on=new Float32Array(F), bd=new Uint8Array(F);
   for(let f=1;f<F;f++){ const a=Math.max(0,eL[f]-eL[f-1]), b=Math.max(0,eM[f]-eM[f-1])*.85, c=Math.max(0,eH[f]-eH[f-1])*.7; on[f]=a+b+c; bd[f]=a>=b&&a>=c?0:b>=c?1:2; }
-  /* BPM：重音曲線的自相關（70～180 BPM，偏好 88～145） */
+  let sum=0, sq=0; for(let f=0;f<F;f++){ sum+=on[f]; sq+=on[f]*on[f]; } const mean=sum/F, sd=Math.sqrt(Math.max(0,sq/F-mean*mean));
+  /* BPM：自相關（70～180，偏好 88～145） */
   let best=0, bl=0; const l0=Math.round(60/180/dt), l1=Math.round(60/70/dt);
   for(let L=l0;L<=l1;L++){ let s=0; for(let f=L;f<F;f++) s+=on[f]*on[f-L]; const bpm=60/(L*dt), w=bpm>=88&&bpm<=145?1.12:1; s*=w/Math.sqrt(F-L); if(s>best){ best=s; bl=L; } }
-  /* 細調：小數點的拍長，長歌也不會越跑越偏 */
   let per=bl*dt, bs=-1; for(let k=-20;k<=20;k++){ const p=bl*dt*(1+k*.0015); let s=0; for(let t=p;t<n/sr;t+=p){ const f=Math.round(t/dt); s+=Math.max(on[f]||0,on[f+1]||0,on[f-1]||0); } if(s>bs){ bs=s; per=p; } }
   let ph=0, ps=-1; for(let k=0;k<48;k++){ const p0=per*k/48; let s=0; for(let t=p0;t<n/sr;t+=per){ const f=Math.round(t/dt); s+=Math.max(on[f]||0,on[f+1]||0); } if(s>ps){ ps=s; ph=p0; } }
-  /* 精修：每個重音算到小於一格的時間（拋物線內插），再用最小平方法對齊拍子，長歌也不會越跑越偏 */
   const tOf=f=>{ const a=on[f-1]||0, b=on[f], c=on[f+1]||0, den=a-2*b+c, o=den<0?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0; return (f+o-.07)*dt; };
-  { const pk=[]; for(let f=2;f<F-2;f++) if(on[f]>mean0()*2&&on[f]>=on[f-1]&&on[f]>on[f+1]) pk.push(f);
+  { const pk=[]; for(let f=2;f<F-2;f++) if(on[f]>mean*2&&on[f]>=on[f-1]&&on[f]>on[f+1]) pk.push(f);
     for(let it=0;it<3;it++){ let n0=0,sx=0,sy=0,sxx=0,sxy=0; pk.forEach(f=>{ const t=tOf(f), k=Math.round((t-ph)/per); if(Math.abs(t-(ph+k*per))<per*.12){ n0++; sx+=k; sy+=t; sxx+=k*k; sxy+=k*t; } });
       if(n0<8) break; const dn=n0*sxx-sx*sx; if(!dn) break; const p2=(n0*sxy-sx*sy)/dn, q2=(sy-p2*sx)/n0; if(p2>per*.97&&p2<per*1.03){ per=p2; ph=q2; } }
     while(ph<0) ph+=per; while(ph>=per) ph-=per; }
-  function mean0(){ let s0=0; for(let f=0;f<F;f++) s0+=on[f]; return s0/F; }
-  const bpm=Math.round(60/per*1e4)/1e4, step=per/4;
-  /* 候選：局部最大、超過附近平均；靠近格子的就吸到格子上 */
-  const W=Math.round(.5/dt), cand=[]; let sum=0, sq=0; for(let f=0;f<F;f++){ sum+=on[f]; sq+=on[f]*on[f]; } const mean=sum/F, sd=Math.sqrt(Math.max(0,sq/F-mean*mean));
-  for(let f=3;f<F-3;f++){ const lo=Math.max(0,f-W), hi=Math.min(F,f+W); let s0=0; for(let k=lo;k<hi;k++) s0+=on[k]; const th=s0/(hi-lo)*1.3+sd*.3;
+  const step=per/4, W=Math.round(.5/dt), cand=[];
+  for(let f=3;f<F-3;f++){ const lo=Math.max(0,f-W), hi=Math.min(F,f+W); let s0=0; for(let k=lo;k<hi;k++) s0+=on[k]; const th=s0/(hi-lo)*1.15+sd*.2;
     if(on[f]>th&&on[f]>=on[f-1]&&on[f]>=on[f+1]&&on[f]>=on[f-2]&&on[f]>=on[f+2]){ const tf=tOf(f), q=Math.round((tf-ph)/step), gt=ph+q*step, snap=Math.abs(gt-tf)<step*.42;
-      cand.push({t:snap?gt:tf,s:on[f]*(snap?(q%4===0?1.25:q%2===0?1.08:1):.75),b:bd[f],f}); } }
-  const end=Math.min(n/sr,240)-1.2, pick=[];
-  cand.filter(x=>x.t>1.5&&x.t<end).sort((a,b)=>b.s-a.s).forEach(x=>{ if(pick.some(y=>Math.abs(y.t-x.t)<Math.min(.13,step*.9))) return; if(pick.filter(y=>Math.abs(y.t-x.t)<.5).length>=2) return; pick.push(x); });   /* 最多每秒 4 顆 */
-  pick.sort((a,b)=>a.t-b.t);
+      cand.push({t:snap?gt:tf,q:snap?((q%4)+4)%4:-1,s:on[f]/(sd||1),b:bd[f],f}); } }
   const tot=new Float32Array(F); for(let f=0;f<F;f++) tot[f]=eL[f]+eM[f]+eH[f];
-  const str=pick.map(x=>x.s).sort((a,b)=>a-b), big=str[Math.floor(str.length*.9)]||1e9;
-  let hs=(pick.length*7+F)%97, prev=-1, prevT=-9; const out=[];
-  pick.forEach((x,i)=>{ hs=(hs*1103515245+12345)&0x7fffffff;
-    const pref=x.b===0?[1,2]:x.b===1?[0,1,2,3]:[0,3]; let lane=pref[hs%pref.length];
-    if(lane===prev&&x.t-prevT<.4) lane=(lane+1+(hs>>5)%3)%4;
-    if(x.t-prevT<.2&&Math.abs(lane-prev)===3) lane=prev<2?prev+1:prev-1;   /* 很快的兩顆不要左右兩邊跳 */
-    const nx=pick[i+1]?pick[i+1].t:end; let dur=0;
-    if(nx-x.t>.7){ const p0=tot[x.f]; let k=x.f; while(k<F&&tot[k]>p0*.82&&(k-x.f)*dt<nx-x.t-.25) k++; let d=(k-x.f)*dt; d=Math.round(d/step)*step; if(d>=.5&&hs%3===0) dur=Math.min(d,3); }
-    out.push([Math.round(x.t*1000),lane,Math.round(dur*1000)]);
-    if(x.s>=big&&!dur&&nx-x.t>.3&&(i===0||x.t-pick[i-1].t>.3)){ const l2=lane<2?lane+2:lane-2; out.push([Math.round(x.t*1000),l2,0]); }   /* 特別重的拍：雙押 */
-    prev=lane; prevT=x.t; });
-  /* 歌的音量曲線（每 0.05 秒一格），給觀眾席燈海用 */
+  /* 音量曲線（每 0.05 秒一格）＋強度（4 小節平滑，0～1：主歌低、副歌高） */
   const E=[], seg=Math.max(1,Math.round(.05/dt)); let mx=1e-6; for(let f=0;f<F;f+=seg){ let s=0; for(let k=f;k<Math.min(F,f+seg);k++) s+=rms[k]; E.push(s/seg); mx=Math.max(mx,s/seg); }
-  const env=E.map(v=>String.fromCharCode(48+Math.round(Math.pow(v/mx,.7)*74))).join("");
-  return {chart:out,dur:Math.round(n/sr*1000),bpm,ph:Math.round(ph*1000),env}; }   /* chart 的時間是毫秒整數，BPM 留小數 */
+  const win=Math.max(4,Math.round(per*8/.05)), I=E.map((_,i)=>{ let s=0,c=0; for(let k=Math.max(0,i-win);k<Math.min(E.length,i+win);k++){ s+=E[k]; c++; } return s/c; });
+  const iS=I.slice().sort((a,b)=>a-b), lo=iS[Math.floor(iS.length*.1)]||0, hi=iS[Math.floor(iS.length*.95)]||1, In=I.map(v=>Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1))));
+  const env=E.map(v=>String.fromCharCode(48+Math.round(Math.pow(v/mx,.7)*74))).join(""), int=In.map(v=>String.fromCharCode(48+Math.round(v*74))).join("");
+  return {F,dt,tot,cand,per,ph,step,dur:n/sr,end:Math.min(n/sr,300)-1.2,bpm:Math.round(60/per*1e4)/1e4,env,int,In}; }
+function prhGen(A,dk){ const D=PRH_DF[dk], {F,dt,tot,cand,step,end,In}=A, iAt=t=>In[Math.min(In.length-1,Math.max(0,Math.floor(t/.05)))]||0;
+  const C=cand.filter(x=>x.t>1.5&&x.t<end&&(D.grid===0||x.q>=0&&x.q%D.grid===0)).map(x=>({...x,w:x.s*(.55+.9*iAt(x.t))*(x.q===0?1.3:x.q===2?1.1:1)}));
+  const pick=[]; C.sort((a,b)=>b.w-a.w).forEach(x=>{ if(x.w<(dk==="e"?1.6:dk==="n"?1.15:dk==="h"?.8:.55)) return; if(pick.some(y=>Math.abs(y.t-x.t)<D.gap)) return; if(pick.filter(y=>Math.abs(y.t-x.t)<.5).length>=D.per) return; pick.push(x); });
+  pick.sort((a,b)=>a.t-b.t);
+  const ws=pick.map(x=>x.w).sort((a,b)=>a-b), big=ws[Math.floor(ws.length*(1-D.dbl))]||1e9;
+  let sd=(pick.length*7919+F*31+dk.charCodeAt(0))>>>0; const rnd=()=>{ sd=(sd+0x6D2B79F5)>>>0; let t=sd; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };   /* 同一首歌每次排出來都一樣 */
+  const busy=[-9,-9], lastL=[-1,-1], out=[];
+  pick.forEach((x,i)=>{ const t=x.t, nx=pick[i+1]?pick[i+1].t:end, r1=rnd(), r2=rnd(), r3=rnd();
+    const pref=x.b===0?[1,2]:x.b===1?[0,1,2,3]:[0,3]; let lane=r1<.35?Math.floor(r2*4):pref[Math.floor(r2*pref.length)], hand=lane<2?0:1;   /* 35% 隨機換軌，不要整段都在同一邊 */
+    if(t-busy[hand]<D.th){ hand=1-hand; lane=hand===0?(lane===3?0:1):(lane===0?3:2); if(t-busy[hand]<D.th) return; }   /* 兩隻手都來不及就不放 */
+    if(lane===lastL[hand]&&t-busy[hand]<D.th*1.6) lane=hand===0?1-lane:5-lane;   /* 同一軌連打太快就換旁邊那軌 */
+    let dur=0; if(nx-t>.7&&D.hold){ const f0=Math.round(t/dt), p0=tot[f0]; let k=f0; while(k<F&&tot[k]>p0*.82&&(k-f0)*dt<nx-t-.25) k++; let d=Math.round((k-f0)*dt/step)*step; if(d>=.5&&r3<D.hold) dur=Math.min(d,dk==="e"?2:3); }
+    out.push([Math.round(t*1000),lane,Math.round(dur*1000)]); busy[hand]=t+dur; lastL[hand]=lane;
+    if(D.dbl&&x.w>=big&&!dur&&nx-t>.25&&t-busy[1-hand]>=D.th){ const l2=hand===0?(r1<.5?2:3):(r1<.5?0:1); out.push([Math.round(t*1000),l2,0]); busy[1-hand]=t; lastL[1-hand]=l2; } });
+  return out; }
+async function prhChart(buf){ const A=await prhAnalyze(buf), charts={}; Object.keys(PRH_DF).forEach(k=>{ charts[k]=prhGen(A,k); });
+  return {charts,diff:"n",chart:charts.n,dur:Math.round(A.dur*1000),bpm:A.bpm,ph:Math.round(A.ph*1000),env:A.env,int:A.int}; }
+const prhChartOf=(sg,dk)=>sg?((sg.charts||{})[dk||sg.diff||"n"]||sg.chart||[]):[];
 
 /* ---- 後台：上傳歌 ---- */
 function svRgAdm(s){ if(!isAdminAcct()) return ""; const R=S.get(SVRG,{})||{}, key=s&&!s.demo&&svRgOn(s)&&(s.ph==="recruit"||s.ph==="r1")?s.id:"next", sg=R[key]||(key!=="next"?R.next:null), busy=ui.prhUpB;
   const lvDone=s&&key===s.id&&s.ph!=="recruit"&&!(s.reair1&&s.ph==="r1"&&!(s.grPub||{}).lv);
   return `<section class="card studio prh-adm"><b>等級評價・音遊歌曲</b><p class="ae-tip">${key==="next"?"下一季":"這一季"}的等級評價改成音遊：練習生只能玩一次，等級照分數排 A～F。上傳的歌會自動抓拍子、排好音符。</p>
-    ${sg?`<div class="prh-as"><i>♪</i><div><b>${esc(sg.name||"未命名")}</b><small>${Math.round((sg.dur||0)/1000)} 秒・${(sg.chart||[]).length} 個音符${sg.bpm?`・BPM ${Math.round(sg.bpm)}`:""}</small></div></div>`:`<p class="ae-tip"><b>還沒上傳歌。</b>沒上傳的話，練習生會看到「歌曲還沒公布」，不能玩。</p>`}
-    <div class="ls-btns">${lvDone?"":`<label class="btn btn-soft ${busy?"dis":""}">${busy?"分析中…":sg?"換一首歌":"上傳歌曲（mp3／m4a）"}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" data-prhup="${esc(key)}" hidden ${busy?"disabled":""}></label>`}${sg?`<button class="btn btn-soft" data-a="prhTry">試玩一次（不算分）</button>`:""}</div></section>`; }
+    ${sg?`<div class="prh-as"><i>♪</i><div><b>${esc(sg.name||"未命名")}</b><small>${Math.round((sg.dur||0)/1000)} 秒・${prhChartOf(sg).length} 個音符（${(PRH_DF[sg.diff||"n"]||PRH_DF.n).n}）${sg.bpm?`・BPM ${Math.round(sg.bpm)}`:""}</small></div></div>`:`<p class="ae-tip"><b>還沒上傳歌。</b>沒上傳的話，練習生會看到「歌曲還沒公布」，不能玩。</p>`}
+    <div class="ls-btns">${lvDone?"":`<label class="btn btn-soft ${busy?"dis":""}">${busy?"分析中…":sg?"換一首歌":"上傳歌曲（mp3／m4a）"}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" data-prhup="${esc(key)}" hidden ${busy?"disabled":""}></label>`}${sg?`<button class="btn btn-soft" data-a="prhStu" data-v="${esc(key)}">譜面工作室</button><button class="btn btn-soft" data-a="prhTry">試玩</button>`:""}</div></section>`; }
 document.addEventListener("change",async e=>{ const i=e.target; if(!i||!i.dataset||!i.dataset.prhup) return; const f=i.files&&i.files[0], key=i.dataset.prhup; i.value=""; if(!f||!isAdminAcct()) return;
   const nm=((await askText("這首歌的歌名",f.name.replace(/\.[^.]+$/,""),{ph:"練習生會看到"}))||"").trim(); if(!nm) return;
   ui.prhUpB=1; render();
-  try{ const buf=await f.arrayBuffer(), R=await prhChart(buf.slice(0)); if(R.chart.length<20){ toast("這首歌抓不到節奏，換一首試試"); return; }
+  try{ const buf=await f.arrayBuffer(), R=await prhChart(buf.slice(0)); if(prhChartOf(R).length<20){ toast("這首歌抓不到節奏，換一首試試"); return; }
     const blob=new Blob([buf],{type:f.type||"audio/mpeg"}), url=await hbImgUrl("svrg_"+Date.now().toString(36)+"."+((f.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp3"),blob);
     const u=url||URL.createObjectURL(blob); if(!url) toast("沒有傳到雲端（只有這支手機能試玩）");
     await mkEdit(SVRG,v=>({v:{...(v&&typeof v==="object"?v:{}),[key]:{url:u,name:nm,...R,ts:Date.now()}}}));
-    toast(`歌上傳好了：${R.chart.length} 個音符・BPM ${Math.round(R.bpm)}`); }
+    toast(`歌上傳好了：BPM ${Math.round(R.bpm)}・四種難度都排好了`); try{ prhStudio(key); }catch(e){} }
   catch(err){ toast("這個檔案讀不出來，換 mp3 或 m4a 試試"); }
   finally{ ui.prhUpB=0; render(); } });
 
@@ -110,7 +117,7 @@ function prhOpen(mode,ret){ const s=svSeason(); let sg=svRgSong(s);
   if(!sg) return; const me=s?(svRecMe(s)||svMe(s)):null;
   if(mode==="real"&&svRgMine(s,me)){ toast("你已經玩過了"); return; }
   prhClose();
-  Object.assign(PRH,{mode,ret:ret||null,sg,me,sid:s&&s.id,demo:!!(s&&s.demo),notes:sg.chart.map(([t,l,d],i)=>({i,t:t/1000,l,d:d/1000,h:0,hd:0,tl:0})).sort((a,b)=>a.t-b.t||a.l-b.l),
+  Object.assign(PRH,{mode,ret:ret||null,sg,me,sid:s&&s.id,demo:!!(s&&s.demo),notes:prhChartOf(sg,mode==="real"||mode==="demo"||mode==="cal"?null:(PRH_DF[ui.prhDk]?ui.prhDk:null)).map(([t,l,d],i)=>({i,t:t/1000+(sg.off||0)/1000,l,d:d/1000,h:0,hd:0,tl:0})).sort((a,b)=>a.t-b.t||a.l-b.l),
     sc:0,ss:0,cb:0,mc:0,c:{PERFECT:0,GREAT:0,GOOD:0,MISS:0},fs:{f:0,s:0},st:"intro",held:{},pr:{},fx:[],pt:[],ms:null,jt:null,errs:[],lt:null,rdy:0,brk:0,spd:PRH_SPD[prhLs("spd")]?prhLs("spd"):"std"});
   PRH.notes.forEach(n=>{ n.dbl=PRH.notes.some(o=>o!==n&&Math.abs(o.t-n.t)<.002); });
   PRH.unit=1e6/Math.max(1,PRH.notes.reduce((a,n)=>a+(n.d?2:1),0));
@@ -130,9 +137,10 @@ function prhOpen(mode,ret){ const s=svSeason(); let sg=svRgSong(s);
 function prhIntro(){ const ov=document.getElementById("prhOv"); if(!ov) return; const sg=PRH.sg, m=PRH.mode, off=Math.round(prhOff()*1000);
   ov.classList.remove("off");
   if(m==="cal"){ ov.innerHTML=`<div class="prh-card"><small>對拍練習・不算分</small><h2>跟著「嗒」的聲音點</h2><p>音符掉到線上、聽到聲音的那一下，點那一軌。<br>練完會自動校正延遲（戴藍牙耳機的人特別需要）。</p><button class="prh-go" id="prhStart" ${PRH.rdy?"":"disabled"}>${PRH.rdy?"開始練習":"準備中…"}</button><button class="prh-x" data-prh="back">返回</button></div>`; return; }
-  const n=sg.chart.length, sec=Math.round((sg.dur||0)/1000);
+  const n=PRH.notes.length, sec=Math.round((sg.dur||0)/1000);
   ov.innerHTML=`<div class="prh-card"><small>PRODUCE DAY・等級評價</small><h2>${esc(sg.name)}</h2><div class="prh-meta"><span><b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</b>長度</span><span><b>${n}</b>音符</span>${sg.bpm?`<span><b>${Math.round(sg.bpm)}</b>BPM</span>`:""}</div>
     <p>音符掉到下面那條線時，點那一軌（畫面分成左右 4 塊）。<br>長的音符要按住到結束，兩顆一起掉就兩指一起按。</p>
+    ${m==="try"&&sg.charts?`<div class="prh-opt"><span>難度</span><div class="prh-seg sm">${Object.keys(PRH_DF).map(k=>`<button class="${(PRH_DF[ui.prhDk]?ui.prhDk:(sg.diff||"n"))===k?"on":""}" data-prh="dk" data-v="${k}">${PRH_DF[k].n.replace("SUPER ","S.")}</button>`).join("")}</div></div>`:sg.charts?`<div class="prh-opt"><span>難度</span><b>${(PRH_DF[sg.diff||"n"]||PRH_DF.n).n}</b></div>`:""}
     <div class="prh-opt"><span>音符速度</span><div class="prh-seg">${Object.keys(PRH_SPD).map(k=>`<button class="${PRH.spd===k?"on":""}" data-prh="spd" data-v="${k}">${PRH_SPD[k][1]}</button>`).join("")}</div></div>
     <div class="prh-opt"><span>延遲校正 <b>${off>0?"+":""}${off} ms</b></span><button class="prh-cal" data-prh="cal">對拍練習</button></div>
     <div class="prh-opt"><span>打擊音</span><div class="prh-seg">${[["1","開"],["0","關"]].map(([v,l])=>`<button class="${(prhLs("sfx")||"1")===v?"on":""}" data-prh="sfx" data-v="${v}">${l}</button>`).join("")}</div></div>
@@ -286,8 +294,9 @@ document.addEventListener("keyup",e=>{ if(!document.getElementById("prh")) retur
 document.addEventListener("visibilitychange",()=>{ if(document.getElementById("prh")&&document.hidden&&PRH.st==="play") prhPause(); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#prh [data-prh],#prhStart,[data-a=\"prhGo\"],[data-a=\"prhTry\"]"); if(!b) return; e.stopPropagation(); const k=b.dataset.prh;
   if(b.id==="prhStart"){ prhBegin(); return; }
-  if(b.dataset.a==="prhTry"){ prhOpen("try"); return; }
+  if(b.dataset.a==="prhTry"){ ui.prhDk=null; prhOpen("try"); return; }
   if(b.dataset.a==="prhGo"){ const s=svSeason(); prhOpen(s&&s.demo?"demo":"real"); return; }
+  if(k==="dk"){ ui.prhDk=b.dataset.v; prhOpen("try"); return; }
   if(k==="spd"){ PRH.spd=b.dataset.v; prhLs("spd",PRH.spd); prhIntro(); return; }
   if(k==="sfx"){ prhLs("sfx",b.dataset.v); if(b.dataset.v==="1"){ prhAcOk(); setTimeout(()=>prhTick("PERFECT"),30); } prhIntro(); return; }
   if(k==="cal"){ prhOpen("cal",PRH.mode==="cal"?PRH.ret:PRH.mode); return; }
