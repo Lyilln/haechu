@@ -74,7 +74,7 @@ function svRgAdm(s){ if(!isAdminAcct()) return ""; const R=S.get(SVRG,{})||{}, k
     ${sg?`<div class="prh-as"><i>♪</i><div><b>${esc(sg.name||"未命名")}</b><small>${Math.round((sg.dur||0)/1000)} 秒・${(sg.chart||[]).length} 個音符${sg.bpm?`・BPM ${Math.round(sg.bpm)}`:""}</small></div></div>`:`<p class="ae-tip"><b>還沒上傳歌。</b>沒上傳的話，練習生會看到「歌曲還沒公布」，不能玩。</p>`}
     <div class="ls-btns">${lvDone?"":`<label class="btn btn-soft ${busy?"dis":""}">${busy?"分析中…":sg?"換一首歌":"上傳歌曲（mp3／m4a）"}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" data-prhup="${esc(key)}" hidden ${busy?"disabled":""}></label>`}${sg?`<button class="btn btn-soft" data-a="prhTry">試玩一次（不算分）</button>`:""}</div></section>`; }
 document.addEventListener("change",async e=>{ const i=e.target; if(!i||!i.dataset||!i.dataset.prhup) return; const f=i.files&&i.files[0], key=i.dataset.prhup; i.value=""; if(!f||!isAdminAcct()) return;
-  const nm=(prompt("這首歌的歌名（練習生會看到）",f.name.replace(/\.[^.]+$/,""))||"").trim(); if(!nm) return;
+  const nm=((await askText("這首歌的歌名",f.name.replace(/\.[^.]+$/,""),{ph:"練習生會看到"}))||"").trim(); if(!nm) return;
   ui.prhUpB=1; render();
   try{ const buf=await f.arrayBuffer(), R=await prhChart(buf.slice(0)); if(R.chart.length<20){ toast("這首歌抓不到節奏，換一首試試"); return; }
     const blob=new Blob([buf],{type:f.type||"audio/mpeg"}), url=await hbImgUrl("svrg_"+Date.now().toString(36)+"."+((f.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp3"),blob);

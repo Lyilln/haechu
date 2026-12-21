@@ -93,6 +93,13 @@ function ask(text,fn,{title="確認一下",ok="確定",danger=true}={}){
     <div class="t-mb"><button class="t-mbtn ${danger?"danger":"main"}" data-a="askOk">${esc(ok)}</button><button class="t-mbtn" data-a="askX">取消</button></div></div></div>`;
 }
 const askClose=()=>{ const b=document.getElementById("askLayer"); if(b) b.innerHTML=""; };
+/* 12/21 取代系統的 prompt() 框（iPhone 那個灰框很醜）：跟 ask 同一個樣子，多一格輸入；回傳 Promise，按取消是 null */
+function askText(title,def="",{ph="",max=60,ok="好"}={}){ return new Promise(res=>{ let box=document.getElementById("askTLayer"); if(!box){ box=document.createElement("div"); box.id="askTLayer"; document.body.appendChild(box); }
+  box.innerHTML=`<div class="t-modal-w" data-at="x"><div class="t-modal at-m" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><input class="at-in" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(def||"")}" enterkeyhint="done"><div class="t-mb"><button class="t-mbtn main" data-at="ok">${esc(ok)}</button><button class="t-mbtn" data-at="x">取消</button></div></div></div>`;
+  const inp=box.querySelector(".at-in"), done=v=>{ box.innerHTML=""; res(v); };
+  box.onclick=e=>{ const t=e.target.closest("[data-at]"); if(!t) return; if(t.dataset.at==="x"&&t!==e.target&&t.classList.contains("t-modal-w")) return; e.stopPropagation(); done(t.dataset.at==="ok"?inp.value:null); };
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); done(inp.value); } });
+  setTimeout(()=>{ try{ inp.focus(); inp.setSelectionRange(0,inp.value.length); }catch(e){} },60); }); }
 
 /* ===== TIE 未讀：紅色小月亮 ===== */
 const MOON='<svg viewBox="0 0 24 24"><path d="M15 3.4A8.8 8.8 0 1 0 20.6 15.6 6.4 6.4 0 0 1 15 3.4z" fill="#F43F5E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="18.6" cy="6.6" r="1.4" fill="#F9A8D4"/></svg>';

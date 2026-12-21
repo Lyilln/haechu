@@ -94,7 +94,7 @@ async function lnyPkOk(bowl){ const cv=document.getElementById("lnyCv"); if(!cv)
 /* 管理員審核 */
 function lnyAdmHtml(){ const PK=S.get(LNY_PK,{})||{}, L=Object.keys(PK).filter(m=>MEMBERS[m]&&PK[m]&&(lnyPv()||!PK[m].pv));
   return `<div class="ln-sh">管理員審核：藝人挑的年糕湯小卡</div>${L.length?L.map(m=>{ const p=PK[m]; return `<div class="ln-adm"><img src="${p.img}" alt=""><span><b>${esc(artName(m,"feed"))} → ${esc(p.fanName||p.fan)}</b><small>${p.st==="rev"?"待審核":p.st==="ok"?"已通過":"已退回"}</small>${p.st==="rev"?`<span class="ln-admb"><button class="t-pill" data-a="lnyAdmOk" data-v="${m}">通過</button><button class="t-pill off" data-a="lnyAdmNo" data-v="${m}">退回</button></span>`:""}</span></div>`; }).join(""):`<p class="me-none">還沒有藝人送審</p>`}`; }
-async function lnyAdm(m,ok){ const note=ok?"":(prompt("退回原因（藝人會看到，可以不寫）")||"").slice(0,40);
+async function lnyAdm(m,ok){ const note=ok?"":((await askText("退回原因","",{ph:"藝人會看到，可以不寫",max:40}))||"").slice(0,40);
   try{ await mkEdit(LNY_PK,v=>{ const o={...(v||{})}; if(!o[m]) return false; o[m]={...o[m],st:ok?"ok":"no",note,rts:Date.now()}; return {v:o}; }); }catch(e){ toast("沒有存到"); return; }
   const p=(S.get(LNY_PK,{})||{})[m]||{};
   try{ if(ok) feedPush({kind:"core",self:true,text:`${artName(m,"feed")} 把你煮的年糕湯選為今年最好吃的一碗！特別小卡在 ME 的獎品`},"u:"+p.fan); Object.keys(ACCOUNTS).filter(e=>(ACCOUNTS[e]||{}).member===m).forEach(e=>feedPush({kind:"core",self:true,text:ok?"年糕湯特別小卡審核通過，已送給粉絲":"年糕湯特別小卡被退回了，到「我的 SHOP → 新年年糕湯」重傳"},"u:"+e)); }catch(e){}
