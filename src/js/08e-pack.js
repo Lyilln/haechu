@@ -82,6 +82,7 @@ function pkAudio(){ try{ const A=window.AudioContext||window.webkitAudioContext;
     return { ac, set(v){ try{ g.gain.setTargetAtTime(Math.min(.55,v),ac.currentTime,.02); bp.frequency.setTargetAtTime(1800+v*2600,ac.currentTime,.03); }catch(e){} },
       pop(){ try{ const t=ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(.7,t); g.gain.exponentialRampToValueAtTime(.001,t+.35); }catch(e){} },
       tick(f=900,k=.25){ try{ const os=ac.createOscillator(), gg=ac.createGain(); os.frequency.value=f; os.type="triangle"; gg.gain.setValueAtTime(k,ac.currentTime); gg.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25); os.connect(gg); gg.connect(ac.destination); os.start(); os.stop(ac.currentTime+.3); }catch(e){} },
+      crk(v){ try{ const t=ac.currentTime, n=ac.createBufferSource(); n.buffer=b; const f=ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=3200+Math.random()*2500; const gg=ac.createGain(); gg.gain.setValueAtTime(Math.min(.22,v),t); gg.gain.exponentialRampToValueAtTime(.001,t+.05+Math.random()*.06); n.connect(f); f.connect(gg); gg.connect(ac.destination); n.start(t,Math.random()*1.5,.12); }catch(e){} },   /* 12/21 包裝袋翻動時一下一下的沙沙聲 */
       stop(){ try{ src.stop(); ac.close(); }catch(e){} } }; }catch(e){ return null; } }
 
 function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.querySelector(".pk-hint"), lab=box.querySelector(".pk-lab"), g=groupOf(gid)||{}, COL=pkCol(gid);
@@ -103,19 +104,44 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
   const back=X3.ctex(1024,1600,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#1d1726"); gr.addColorStop(1,COL[0]); x.fillStyle=gr; x.fillRect(0,0,w,h);
     C3.txt(x,`${String(g.name||"").toUpperCase()} PHOTOCARD COLLECTION Vol.${v}`,w/2,h*.3,`700 40px ${SANS}`,"#fff",w*.85); C3.txt(x,`內含隨機小卡 ${PK_N} 張・隨機出貨，不能挑選`,w/2,h*.36,`500 32px ${SANS}`,"rgba(255,255,255,.8)",w*.85);
     x.fillStyle="#fff"; x.fillRect(w/2-200,h*.72,400,150); x.fillStyle="#111"; let bx=w/2-180; for(let i=0;i<46;i++){ const bw=2+((i*7919)%5); x.fillRect(bx,h*.72+18,bw,100); bx+=bw+3; if(bx>w/2+180) break; }
-    C3.txt(x,`8 8${String(1000+gid.length*37).slice(0,4)} ${String(v).padStart(2,"0")}2027 1`,w/2,h*.72+136,`500 20px ${SANS}`,"#111",380); });
+    C3.txt(x,`8 8${String(1000+gid.length*37).slice(0,4)} ${String(v).padStart(2,"0")}2027 1`,w/2,h*.72+136,`500 20px ${SANS}`,"#111",380);
+    const fs=x.createLinearGradient(w/2-46,0,w/2+46,0); fs.addColorStop(0,"rgba(0,0,0,0)"); fs.addColorStop(.5,"rgba(255,255,255,.18)"); fs.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=fs; x.fillRect(w/2-46,0,92,h);   /* 12/21 背面中間的封口 */
+    x.fillStyle="rgba(255,255,255,.08)"; for(let yy=0;yy<h;yy+=10) x.fillRect(w/2-30,yy,60,3); });
   /* 皺紋（凹凸貼圖） */
-  const bump=X3.ctex(512,800,(x,w,h)=>{ x.fillStyle="#808080"; x.fillRect(0,0,w,h); for(let i=0;i<260;i++){ const X=Math.random()*w, Y=Math.random()*h, L=20+Math.random()*90, a=Math.random()*Math.PI; x.strokeStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.08)`; x.lineWidth=1+Math.random()*2; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); x.stroke(); } });
+  /* 12/21 凹凸：細碎皺褶＋從四個角往內的摺痕（封口拉扯出來的）＋壓印字（PHOTOCARD、團名會凸起來，轉動時看得到） */
+  const bump=X3.ctex(1024,1600,(x,w,h)=>{ x.fillStyle="#808080"; x.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){ const X=Math.random()*w, Y=Math.random()*h, L=8+Math.random()*60, a=Math.random()*Math.PI; x.strokeStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.06)`; x.lineWidth=.6+Math.random()*1.6; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); x.stroke(); }
+    [[0,0],[w,0],[0,h],[w,h]].forEach(([cx,cy])=>{ for(let i=0;i<16;i++){ const a=Math.atan2(h/2-cy,w/2-cx)+(Math.random()-.5)*1.3, L=60+Math.random()*240; x.strokeStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},.13)`; x.lineWidth=1.2+Math.random()*2.4; x.beginPath(); x.moveTo(cx+Math.cos(a)*30,cy+Math.sin(a)*90); x.quadraticCurveTo(cx+Math.cos(a+.2)*L*.5,cy+Math.sin(a+.2)*L*.6,cx+Math.cos(a)*L,cy+Math.sin(a)*L*1.4); x.stroke(); } });
+    x.globalAlpha=.55; C3.txt(x,"PHOTOCARD",w/2,h*.33,`500 64px ${SERIF}`,"#d8d8d8",w*.8); C3.txt(x,String(g.name||"").toUpperCase(),w/2,h*.45,`800 ${String(g.name||"").length>8?96:132}px ${SANS}`,"#e6e6e6",w*.86); x.globalAlpha=1; });
   front.encoding=back.encoding=T.sRGBEncoding;
-  const mat=(t)=>new T.MeshStandardMaterial({map:t,metalness:.72,roughness:.26,bumpMap:bump,bumpScale:.035,envMapIntensity:1.25});
+  const holo={value:0};
+  const mat=(t)=>{ const m=new T.MeshStandardMaterial({map:t,metalness:.72,roughness:.24,bumpMap:bump,bumpScale:.045,envMapIntensity:1.3});
+    /* 12/21 鐳射膜：照角度跟位置疊一層彩虹（three r128 沒有 iridescence，自己加在 shader 裡） */
+    m.onBeforeCompile=sh=>{ sh.uniforms.uHolo=holo; sh.fragmentShader="uniform float uHolo;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+      { vec3 vd=normalize(vViewPosition); float fr=pow(1.0-abs(dot(normal,vd)),1.35); float ph=fr*2.2+uHolo+dot(normal.xy,vec2(1.7,1.1));
+        #ifdef USE_MAP
+        ph+=vUv.x*1.6+vUv.y*.9;
+        #endif
+        vec3 rb=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+ph)); totalEmissiveRadiance+=rb*(.035+.2*fr); }`); };
+    return m; };
   /* 枕頭形＋上下壓紋；y 範圍 [y0,y1]（整包的座標） */
-  const pillow=(y0,y1,sgn)=>{ const sx=28, sy=Math.max(4,Math.round((y1-y0)/H*48)), G=new T.PlaneGeometry(W,y1-y0,sx,sy); G.translate(0,(y0+y1)/2,0); const P=G.attributes.position, UV=G.attributes.uv;
+  const pillow=(y0,y1,sgn)=>{ const sx=96, sy=Math.max(4,Math.round((y1-y0)/H*48)), G=new T.PlaneGeometry(W,y1-y0,sx,sy); G.translate(0,(y0+y1)/2,0); const P=G.attributes.position, UV=G.attributes.uv;
     for(let i=0;i<P.count;i++){ const X=P.getX(i), Y=P.getY(i), u=(X+W/2)/W, vv=(Y+H/2)/H; UV.setXY(i,sgn>0?u:1-u,vv);
       const cr=.55, inT=Y>H/2-cr, inB=Y<-H/2+cr, ey=Math.min(1,Math.max(0,(H/2-cr-Math.abs(Y))/1.4)), ex=Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,u)))),.55);
-      let z=.55*ex*Math.pow(ey,.8)*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(Y+H/2-cr)/(H-2*cr))))),.35); if(inT||inB) z=.025*Math.sin(Y*48)+.02;   /* 壓紋 */
-      z+=.018*Math.sin(X*7+Y*3)*ex;   /* 一點點不平 */ P.setZ(i,z*sgn); }
+      let z=.55*ex*Math.pow(ey,.8)*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(Y+H/2-cr)/(H-2*cr))))),.35); if(inT||inB) z=.03*Math.abs(Math.sin(X*42))+.015;   /* 12/21 封口的直條壓紋（熱封機壓出來的） */
+      z+=.018*Math.sin(X*7+Y*3)*ex;   /* 一點點不平 */
+      if(sgn<0&&Math.abs(X)<.28&&!inT&&!inB) z+=.07*(1-Math.abs(X)/.28)+.012*Math.abs(Math.sin(Y*40));   /* 背面中間那條直的封口 */
+      const tooth=k=>{ const ph=((X+W/2)/.22)%1; return .1*Math.abs(ph*2-1); };   /* 上下邊緣剪成鋸齒（像真的卡包） */
+      if(Math.abs(Y-H/2)<1e-4) P.setY(i,H/2-tooth()); if(Math.abs(Y+H/2)<1e-4) P.setY(i,-H/2+tooth());
+      P.setZ(i,z*sgn); }
     G.computeVertexNormals(); return G; };
   const pack=new T.Group(); scene.add(pack); const mF=mat(front), mB=mat(back);
+  /* 12/21 下面的影子（跟著卡包高度變淡變大） */
+  const shT=X3.ctex(256,256,(x,w,h)=>{ const r=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); r.addColorStop(0,"rgba(0,0,0,.55)"); r.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=r; x.fillRect(0,0,w,h); });
+  const shadow=new T.Mesh(new T.PlaneGeometry(W*1.3,2.2),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})); shadow.rotation.x=-Math.PI/2.4; shadow.position.set(0,-H/2-1.3,-1); scene.add(shadow);
+  let gyro=null; const onOri=e=>{ if(e.gamma==null) return; gyro={x:Math.max(-.45,Math.min(.45,e.gamma/60)),y:Math.max(-.3,Math.min(.3,((e.beta||45)-45)/90))}; };
+  const askGyro=()=>{ try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&!PKO.gyroAsked){ PKO.gyroAsked=1; DeviceOrientationEvent.requestPermission().then(r=>{ if(r==="granted") addEventListener("deviceorientation",onOri); }).catch(()=>{}); } else addEventListener("deviceorientation",onOri); }catch(e){} };
+  askGyro(); let lastRot=0;
   const body=new T.Mesh(pillow(-H/2,TOP,1),mF), bodyB=new T.Mesh(pillow(-H/2,TOP,-1),mB); bodyB.rotation.y=0; mB.side=T.BackSide; pack.add(body,bodyB);
   const strip=new T.Group(), sG=pillow(TOP,H/2,1), sGB=pillow(TOP,H/2,-1), sF=new T.Mesh(sG,mF), sB=new T.Mesh(sGB,mB); strip.add(sF,sB); pack.add(strip);
   const s0=sG.attributes.position.array.slice(), s0B=sGB.attributes.position.array.slice();
@@ -143,7 +169,7 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
     [[P,s0],[PB,s0B]].forEach(([A,O])=>{ for(let i=0;i<A.count;i++){ const X=O[i*3], Y=O[i*3+1], Z=O[i*3+2], xx=dir<0?-X:X, k=Math.max(0,Math.min(1,(tx-xx)/1.6)), a=k*1.15, dy=Y-TOP;
       A.setXYZ(i,X,TOP+dy*Math.cos(a)+k*.12,Z+dy*Math.sin(a)+k*k*.5); } A.needsUpdate=true; });
     sG.computeVertexNormals(); sGB.computeVertexNormals(); };
-  const down=e=>{ const p=e.touches?e.touches[0]:e; drag={x:p.clientX,y:p.clientY,lx:p.clientX,ly:p.clientY,t:performance.now(),sp:0,mv:0}; try{ au&&au.ac.resume(); }catch(er){} };
+  const down=e=>{ askGyro(); const p=e.touches?e.touches[0]:e; drag={x:p.clientX,y:p.clientY,lx:p.clientX,ly:p.clientY,t:performance.now(),sp:0,mv:0}; try{ au&&au.ac.resume(); }catch(er){} };
   const move=e=>{ if(!drag) return; const p=e.touches?e.touches[0]:e, now=performance.now(), dx=p.clientX-drag.lx, dt=Math.max(1,now-drag.t); drag.mv+=Math.abs(dx)+Math.abs(p.clientY-drag.ly);
     if(st==="tear"){ if(!dir&&Math.abs(p.clientX-drag.x)>8) dir=p.clientX>drag.x?1:-1; if(dir){ const adv=dir*dx/(W*pxPerUnit()); if(adv>0){ tear=Math.min(1,tear+adv*1.05); drag.sp=Math.min(1,Math.abs(dx)/dt*.6); au&&au.set(drag.sp); hint.style.opacity=0; } setStrip(); if(tear>=1) rip(dx/dt); } }
     else { tilt.tx=Math.max(-.5,Math.min(.5,tilt.tx+dx*.004)); }
@@ -161,8 +187,11 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
   const spring=(o,k,d,dt)=>{ o.vx+=((o.tx-o.x)*k-o.vx*d)*dt; o.x+=o.vx*dt; o.vy+=((o.ty-o.y)*k-o.vy*d)*dt; o.y+=o.vy*dt; };
   const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
   const loop=now=>{ if(!alive) return; raf=requestAnimationFrame(loop); const dt=Math.min(.05,(now-last)/1000); last=now; const el2=(now-t0)/1000;
-    if(st==="tear"){ tilt.ty=Math.sin(now/1300)*.1; tilt.tx=drag?tilt.tx:Math.sin(now/1700)*.16; pack.position.y=Math.sin(now/900)*.12; }
+    if(st==="tear"){ tilt.ty=gyro?gyro.y:Math.sin(now/1300)*.1; tilt.tx=drag?tilt.tx:gyro?gyro.x:Math.sin(now/1700)*.16; pack.position.y=Math.sin(now/900)*.12; }
     spring(tilt,40,9,dt); pack.rotation.y=tilt.x; pack.rotation.x=tilt.y;
+    holo.value=tilt.x*1.8+tilt.y*1.2+now/9000; key.position.x=4+tilt.x*14; key.position.y=8-tilt.y*10;   /* 鐳射跟反光跟著角度流動 */
+    { const rv=Math.abs(tilt.vx)+Math.abs(tilt.vy); if(st==="tear"&&rv>.35&&now-lastRot>45+Math.random()*60){ lastRot=now; au&&au.crk&&au.crk(Math.min(.2,rv*.12)); } }   /* 翻動時沙沙響 */
+    if(shadow.parent){ const hgt=pack.position.y+H/2; shadow.position.x=pack.position.x; shadow.material.opacity=Math.max(0,Math.min(1,1-(pack.position.y+.2)*.4))*(st==="tear"||st==="rise"?1:Math.max(0,1-(now-t0)/600)); shadow.scale.set(1+pack.position.y*.04,1,1); if(st!=="tear"&&st!=="rise"&&shadow.material.opacity<=0) scene.remove(shadow); }
     if(sPh){ sPh.v.y-=30*dt; strip.position.addScaledVector(sPh.v,dt); strip.rotation.x+=sPh.av.x*dt; strip.rotation.y+=sPh.av.y*dt; strip.rotation.z+=sPh.av.z*dt; if(strip.position.y<-40){ scene.remove(strip); sPh=null; } }
     if(st==="rise"){ /* 卡從開口滑出來 */ cards.forEach((k,i)=>{ const t=ease((el2-.15-i*.12)/.9); k.g.position.y=-.45-i*.1+t*(7.2+i*.25); k.g.position.x=(i-1)*.12+t*(i-1)*.5; k.g.rotation.z=t*(i-1)*-.08; });
       if(el2>1.5){ st="drop"; t0=now; packFall={v:new T.Vector3(0,-2,0)}; cards.forEach(k=>{ const wp=new T.Vector3(), q=new T.Quaternion(); k.g.getWorldPosition(wp); k.g.getWorldQuaternion(q); pack.remove(k.g); scene.add(k.g); k.g.position.copy(wp); k.g.quaternion.copy(q); k.from=wp.clone(); k.fq=q.clone(); }); } }
@@ -177,7 +206,7 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
     for(let i=spark.length-1;i>=0;i--){ const q=spark[i]; q.v.y-=9*dt; q.v.multiplyScalar(.985); q.s.position.addScaledVector(q.v,dt); q.life-=dt*.9; q.s.material.opacity=Math.max(0,q.life); if(q.life<=0){ scene.remove(q.s); spark.splice(i,1); } }
     R.render(scene,cam); };
   raf=requestAnimationFrame(loop);
-  PKO.stop=()=>{ alive=false; cancelAnimationFrame(raf); window.removeEventListener("resize",fit); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); au&&au.stop(); try{ R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} };
+  PKO.stop=()=>{ try{ removeEventListener("deviceorientation",onOri); }catch(e){} alive=false; cancelAnimationFrame(raf); window.removeEventListener("resize",fit); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); au&&au.stop(); try{ R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} };
   PKO.dbg={get st(){ return st; }, rip:()=>{ dir=1; tear=1; setStrip(); rip(1); }, tap:onTap};
 }
 
