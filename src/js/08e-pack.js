@@ -45,7 +45,7 @@ function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), P=pkPool(gi
 function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&isHussey()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
   const L=G.map(gid=>({gid,s:pkSale(gid)})).filter(x=>x.s&&(!isSelfGid(x.gid)||x.s.pre)); if(!L.length) return "";
   return `<section class="pk-shop"><h2>PHOTOCARD COLLECTION</h2>${L.map(({gid,s})=>{ const g=groupOf(gid);
-    return `<div class="pk-it">${pkPackArt(gid,s.v,1)}<span class="pk-b"><b>${esc(g.name)}・Vol.${s.v} 卡包</b><small>隨機 ${PK_N} 張・${clVolMonth(s.v)}/${new Date(clVolEnd(s.v)-1).getDate()} 停賣${s.pre?"・預覽（只有 HUSSEY 看得到）":""}</small><button class="pk-nb" data-a="pkNote" data-v="${gid}">看公告</button></span><button class="btn btn-main btn-sm" data-a="pkBuy" data-v="${gid}">${fmt(PK_P)} 積分</button></div>`; }).join("")}</section>`; }
+    return `<div class="pk-it">${pkPackArt(gid,s.v,1)}<span class="pk-b"><b>${esc(g.name)}・Vol.${s.v} 卡包</b><small>隨機 ${PK_N} 張・${clVolMonth(s.v)}/${new Date(clVolEnd(s.v)-1).getDate()} 停賣${s.pre?"・預覽：試拆不扣點、不入庫（只有 HUSSEY 看得到）":""}</small><button class="pk-nb" data-a="pkNote" data-v="${gid}">看公告</button></span><button class="btn btn-main btn-sm" data-a="pkBuy" data-v="${gid}">${s.pre?"試拆（不扣點）":`${fmt(PK_P)} 積分`}</button></div>`; }).join("")}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="pkBuy"],[data-a="pkNote"],[data-a="pkSee"],[data-a="pkDone"]'); if(!t) return; e.stopImmediatePropagation(); e.preventDefault(); const a=t.dataset.a;
   if(a==="pkNote"){ const gid=t.dataset.v, s=pkSale(gid); if(!s) return; const o=document.createElement("div"); o.className="pk-nv"; o.innerHTML=`<div class="pk-nvi"><button class="pk-nvx" data-x aria-label="關閉">${I.x||"×"}</button><div class="pk-nvp">${pkPoster(gid,s.v)}</div></div>`;
     /* 12/19 她：背景會被滑動、關閉鍵醜又看不到 → 開著時背景鎖住；右上角一顆白色圓形叉叉，點旁邊暗的地方也會關 */
@@ -53,7 +53,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     o.addEventListener("click",ev=>{ if(ev.target===o||ev.target.closest("[data-x]")||ev.target.classList.contains("pk-nvi")){ html.style.overflow=ov; o.classList.add("out"); setTimeout(()=>o.remove(),180); } }); document.body.appendChild(o); return; }
   if(a==="pkSee"){ const c=t.dataset.v, ids=serIds(c), P=new Set(PKO.prev[c]||[]), sid=ids.filter(x=>!P.has(x)).pop()||ids[ids.length-1]; if(sid) ui.cvSid=sid; openItemView(c); return; }
   if(a==="pkDone"){ pkClose(); return; }
-  const gid=t.dataset.v, s=pkSale(gid); if(!s){ toast("這期卡包已經停賣了"); return; } if(isSelfGid(gid)&&!s.pre){ toast(selfBuyMsg()); return; } if(points()<PK_P){ toast("積分不夠"); return; }
+  const gid=t.dataset.v, s=pkSale(gid); if(!s){ toast("這期卡包已經停賣了"); return; }
+  if(s.pre){ const C=pkDraw(gid); if(!C.length){ toast("還沒有卡可以抽"); return; } pkOpen(gid,s.v,C,{},true); return; }   /* 12/21 修改清單：預覽改成真的「試拆」：不扣點、不入庫 */ if(isSelfGid(gid)&&!s.pre){ toast(selfBuyMsg()); return; } if(points()<PK_P){ toast("積分不夠"); return; }
   const g=groupOf(gid); ask(`用 ${fmt(PK_P)} 積分買 ${g.name} PHOTOCARD COLLECTION Vol.${s.v} 卡包？\n一包隨機 ${PK_N} 張，買了馬上拆。`,()=>{ if(points()<PK_P){ toast("積分不夠"); return; } const C=pkDraw(gid); if(!C.length){ toast("卡包賣完了"); return; }
     const prev={}; C.forEach(c=>prev[c]=serIds(c)); S.set(K.points,points()-PK_P); giveItem(C); try{ recordSale("pack",{gid,pts:PK_P,label:`${g.name} PHOTOCARD COLLECTION Vol.${s.v} 卡包`}); }catch(e){} try{ C.forEach(c=>rwPcLog(c,"卡包")); }catch(e){}
     pkOpen(gid,s.v,C,prev); },{title:"買卡包",ok:"買"}); },true);
@@ -62,9 +63,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const PKO={prev:{}};
 function pkClose(){ const o=document.getElementById("pkO"); if(o) o.remove(); try{ PKO.stop&&PKO.stop(); }catch(e){} PKO.stop=null; try{ const y=window.scrollY; render(); window.scrollTo(0,y); }catch(e){} }
 function pkSum(gid,C){ const box=document.getElementById("pkO"); if(!box) return; const s=box.querySelector(".pk-sum"); if(!s) return;
-  s.innerHTML=`<b>這包抽到</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" data-a="pkSee" data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||"COLLECTION"}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">收進卡冊</button>`;
+  s.innerHTML=`<b>${PKO.trial?"試拆結果（不扣點、不會放進卡冊）":"這包抽到"}</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" ${PKO.trial?"":`data-a="pkSee"`} data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||"COLLECTION"}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">${PKO.trial?"關閉":"收進卡冊"}</button>`;
   s.classList.add("on"); }
-function pkOpen(gid,v,C,prev){ PKO.prev=prev||{}; const old=document.getElementById("pkO"); if(old) old.remove();
+function pkOpen(gid,v,C,prev,trial){ PKO.prev=prev||{}; PKO.trial=!!trial; const old=document.getElementById("pkO"); if(old) old.remove();
   const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.innerHTML=`<canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">手指往旁邊劃，撕開卡包</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
   document.body.appendChild(o); o.addEventListener("touchmove",ev=>{ if(ev.cancelable) ev.preventDefault(); },{passive:false}); const hint=o.querySelector(".pk-hint");
   if(!(typeof C3!=="undefined"&&C3.gl())){ hint.textContent=""; pkSum(gid,C); return; }
