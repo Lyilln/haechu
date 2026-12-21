@@ -51,3 +51,10 @@ button.rw-tag.on{background:linear-gradient(180deg,#ee9a7f,#d36f56);color:#fff;f
 .toast{max-width:calc(100% - 32px)!important;box-sizing:border-box}
 /* 12/21 修改清單：深色 TIE 的紫色翻譯字太暗（約 2.95:1）→ 提亮到 4.5:1 以上；有主題（data-th）的照原本的提亮 */
 html[data-theme="dark"]:not([data-th]) :is(.t-msgs,.t-page) .t-tr{color:#C4B5FD!important;border-top-color:rgba(255,255,255,.2)!important}
+/* 12/21 收藏用品：卡套差別的展開項 */
+.slv-more{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.slv-more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);list-style:none;padding:6px 0}
+.slv-more summary::-webkit-details-marker{display:none}
+.slv-more summary::after{content:" ›";color:var(--sub)}
+.slv-more[open] summary::after{content:" ⌄"}
+.slv-more p{margin:6px 0 0;font-size:12.5px;line-height:1.65;color:var(--sub)}
