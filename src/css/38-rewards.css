@@ -58,9 +58,6 @@ html[data-theme="dark"]:not([data-th]) :is(.t-msgs,.t-page) .t-tr{color:#C4B5FD!
 .slv-more summary::after{content:" ›";color:var(--sub)}
 .slv-more[open] summary::after{content:" ⌄"}
 .slv-more p{margin:6px 0 0;font-size:12.5px;line-height:1.65;color:var(--sub)}
-/* 12/21 TIE 的時間、日期壓在背景圖上看不清楚 → 不加底框，只在字的周圍加一圈柔光（跟背景分開，樣子不變） */
-:is(.t-msgs,.t-page) :is(.t-time,.t-tm,.t-day){text-shadow:0 0 1px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg),0 0 16px var(--bg);color:var(--ink-2);font-weight:500}
-html[data-theme] body :is(.t-msgs,.t-page) :is(.t-time,.t-tm,.t-day){text-shadow:0 0 1px var(--bg),0 0 3px var(--bg),0 0 5px var(--bg),0 0 9px var(--bg),0 0 16px var(--bg);color:var(--ink-2);font-weight:500}
 .t-q.fail .t-mecol{position:relative}.t-q.fail .t-mecol::after{content:"未送出";display:block;text-align:right;font-size:11px;font-weight:600;color:#DC2626;margin-top:3px}
 html[data-theme=dark] .t-q.fail .t-mecol::after{color:#F87171}
 /* 12/21 登入頁：小按鈕加大點擊區（字不變大） */

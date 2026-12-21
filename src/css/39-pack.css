@@ -75,3 +75,5 @@
 @keyframes pkNvIn{from{opacity:0}to{opacity:1}}
 .pk-nvx{position:absolute;right:-6px;top:-54px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#1a1420;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:20px;z-index:1}
 .pk-nvx svg{width:20px;height:20px;stroke:#1a1420}
+/* 12/21 公告上的卡面要模糊（不能先看到抽什麼） */
+.pkn-c:not(.hd){overflow:hidden}.pkn-c:not(.hd)::after{content:"";position:absolute;inset:0;border-radius:inherit;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);background:rgba(255,255,255,.14)}

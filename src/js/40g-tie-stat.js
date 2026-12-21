@@ -23,7 +23,7 @@ async function tieStatImg(){ const D=ui.tsD||14, L=tieStat(D).slice(0,5); if(!L.
   const d1=new Date(Date.now()-(D-1)*864e5), d2=new Date(), md=d=>`${d.getMonth()+1}.${d.getDate()}`;
   T("HAECHU  TIE",90,120,F(700,34),"#8B5CF6"); T("最常出現的藝人",90,200,F(800,76),"#2A1F3D"); T(`${md(d1)} – ${md(d2)}・${D===14?"最近兩週":"最近一個月"}`,90,275,F(600,34),"#6B5F7E");
   const load=u=>new Promise(r=>{ if(!u) return r(null); const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>r(im); im.onerror=()=>r(null); im.src=u; setTimeout(()=>r(null),6000); });
-  const rh=200, avail=H-340-150, top=340+Math.max(0,(avail-L.length*rh)/2);
+  const avail=H-340-150, rh=Math.min(200,Math.floor(avail/Math.max(1,L.length))), top=340+Math.max(0,(avail-L.length*rh)/2);   /* 12/21 五個人時不能壓到最下面那行字 */
   for(let i=0;i<L.length;i++){ const it=L[i], m=MEMBERS[it.mid]||{}, y=top+i*rh, gg=groupOf(m.group);
     x.fillStyle="rgba(255,255,255,.78)"; X3rr(x,70,y,W-140,rh-26,36); x.fill();
     T(String(i+1),130,y+(rh-26)/2,F(800,i===0?80:64),i===0?"#8B5CF6":"#B9A8D9","center");
