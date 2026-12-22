@@ -501,6 +501,16 @@ function svPrepHtml(s){ const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.
     <div class="sv3-pc"><b>出道要準備的東西</b>${P.draft?`<p>${done}／${ck.length} 項完成・${P.savedBy?`${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${P.sent?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>`:`<p>出道曲、MV、宣傳排程、結尾妖精、一位感言…都在團體出道申請頁裡填。</p>`}
       <button class="sv2-cta sm" data-a="svDebutApply">${lead?"打開團體出道申請":"看團體出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改團體的內容</p>`}</div>
     <div class="sv3-pc"><b>匿名投票</b><div class="ls-btns"><button class="btn btn-soft btn-sm" data-a="svPvNew" data-v="lead">隊長選舉</button><button class="btn btn-soft btn-sm" data-a="svPvNew">開新投票</button></div>${polls||`<p>出道曲、隊內定位、團名…大家意見不一樣就開投票，不會知道誰投誰。</p>`}</div></section>`; }
+/* 12/22 管理員看出道組的工作區（只能看）：成員、出道申請填了什麼、投票結果 */
+function svPrepAdmHtml(s){ const P=svPrep(), D=s.debut||[], all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, f=P.draft||{}, ck=P.draft?dbCheck(f):[], pr=P.draft?prOf(f):{}, ld=P.leader;
+  const row=(l,v)=>v?`<div class="sva-kv"><small>${l}</small><p>${esc(String(v)).replace(/\n/g,"<br>")}</p></div>`:"";
+  const polls=(P.polls||[]).slice().reverse().map(p=>{ const V=svPv(p.id), tot=Object.values(V).reduce((a,b)=>a+b,0), mx=Math.max(0,...p.opts.map((o,i)=>V[i]||0));
+    return `<div class="sv3-pl"><b>${esc(p.q)}${p.lead?"<i>隊長選舉</i>":""}${p.closed?"<i>已結束</i>":""}</b>${p.opts.map((o,i)=>{ const n=V[i]||0, pc=tot?Math.round(n/tot*100):0; return `<div class="sv3-po ${n===mx&&n?"win":""}"><span style="width:${pc}%"></span><em>${esc(o)}</em><small>${n} 票</small></div>`; }).join("")}<small class="sv3-pf">匿名・${tot} 人投了</small></div>`; }).join("");
+  return `<section class="sv3-prep"><div class="sv2-sh"><b>出道組工作區</b><i>管理員只能看</i></div>
+    <div class="sv3-pc"><b>成員</b><div class="sv3-mm">${D.map(id=>{ const x=svMemOf(id,T); return `<div class="sv3-m"><span class="sv2-p">${svPh(x)}</span><b>${esc(x.name)}${id===ld?"<i>隊長</i>":""}</b><small>${esc(x.pos||"定位未定")}</small></div>`; }).join("")}</div></div>
+    <div class="sv3-pc"><b>團體出道申請</b>${P.draft?`<p>${ck.filter(x=>x[1]).length}／${ck.length} 項完成${P.savedBy?`・${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${P.sent?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>
+      ${f.teaser?`<img class="sva-tz" src="${esc(f.teaser)}" alt="">`:""}${row("團名",f.gname)}${row("專輯名稱",pr.album)}${row("曲目表",pr.trk)}${row("專輯介紹",pr.desc)}${row("製作人員",pr.credit)}${row("粉絲名",pr.fan)}`:`<p>隊長還沒打開出道申請。</p>`}</div>
+    <div class="sv3-pc"><b>匿名投票</b>${polls||`<p>還沒有人開投票。</p>`}</div></section>`; }
 /* 結束投票；隊長選舉票最多（不同票）的人當隊長 */
 function svPvClose(id){ const s=svSeason(), V=svPv(id); svPrepSet(P=>{ const p=(P.polls||[]).find(x=>x.id===id); if(!p) return; p.closed=Date.now(); if(p.lead){ const n=p.opts.map((o,i)=>V[i]||0), mx=Math.max(...n); if(mx&&n.filter(x=>x===mx).length===1) P.leader=(p.ids||s.debut||[])[n.indexOf(mx)]||P.leader; } }); }
 /* 存出道申請：去掉上傳中的暫存網址 */
@@ -850,7 +860,7 @@ function svAfterHtml(s){ const D=s.debut||[], me=svMyEntry(), win=s.demo||me&&D.
   if(!svIsPrepMember(s)&&!adm) return svEndHtml(s);   /* 粉絲、落選的人、已經送出出道申請的出道組：節目結束了 */
   const P=svPrep(), all=svAll(), ck=P.draft?dbCheck(P.draft):[], ld=P.leader&&svMemOf(P.leader,id=>all.find(x=>x.id===id)||{id,name:"?"});
   if(adm) return svEndHtml(s)+`<div class="sv-admh">管理員看得到・出道組的準備</div>`+svTrio([[`${svDaysL(s)} 天`,"出道倒數"],[ld?esc(ld.name):"未定","隊長"],[ck.length?`${ck.filter(x=>x[1]).length}／${ck.length}`:"未開始","出道申請"]])
-    +svChatHtml(s,true)+(P.draft?svPrepHtml(s):`<p class="sv2-note">隊長還沒打開出道申請</p>`);
+    +svChatHtml(s,true)+svPrepAdmHtml(s);
   return svSt5("出道準備・只有出道組看得到",`出道 <b>還有 ${svCd(s)}</b>`)
     +svTrio([[`${svDaysL(s)} 天`,"出道倒數"],[ld?esc(ld.name):"未定","隊長"],[ck.length?`${ck.filter(x=>x[1]).length}／${ck.length}`:"未開始","出道申請"]])
     +(db&&db.status==="no"?`<p class="sv2-note">出道申請沒有通過，可以修改後重新送出</p>`:"")
