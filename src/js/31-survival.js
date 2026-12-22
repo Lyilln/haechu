@@ -501,6 +501,8 @@ function svPrepHtml(s){ const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.
       <button class="sv2-cta sm" data-a="svDebutApply">${lead?(P.draft?"繼續填出道申請":"打開出道申請"):"看出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改內容</p>`}</div>
     <div class="sv3-pc"><b>匿名投票</b><div class="ls-btns"><button class="btn btn-soft btn-sm" data-a="svPvNew" data-v="lead">隊長選舉</button><button class="btn btn-soft btn-sm" data-a="svPvNew">開新投票</button></div>${polls||`<p>出道曲、隊內定位、團名…大家意見不一樣就開投票，不會知道誰投誰。</p>`}</div></section>`; }
 /* 12/22 管理員看出道組的工作區（只能看）：成員、出道申請填了什麼、投票結果 */
+/* 聊天室輸入框跟著字變高（可以換行） */
+document.addEventListener("input",e=>{ const t=e.target; if(t&&t.id==="svChIn"){ t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,160)+"px"; } },true);
 /* 聊天室：自己往上捲去看舊訊息時，重畫不要把你拉回最下面 */
 document.addEventListener("scroll",e=>{ const l=e.target; if(l&&l.id==="svChL") ui.svChUp=l.scrollHeight-l.scrollTop-l.clientHeight>40; },true);
 /* 重新畫面時記得哪一塊是打開的 */
@@ -616,7 +618,9 @@ function svFestShow(art){ try{ if(!art&&route().role!=="artist"&&svArtAcct()) re
 /* 出道組聊天室（只有出道組看得到；管理員用主持人的身分回答） */
 const SVCH="daisuki_sv_chat";
 const svChat=s=>s.demo?(ui.svDCh||[]):(((S.get(SVCH,{})||{})[s.id])||[]);
-function svChatSend(s,txt,host){ txt=String(txt||"").trim(); if(!txt) return; const me=svMe(s), m={id:uid("sc"),by:host?"host":(me&&me.id)||"",n:host?svHostN(s):(me&&me.name)||"",t:txt.slice(0,500),ts:Date.now()};
+function svChatSend(s,txt,host,all){ txt=String(txt||"").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim(); if(!txt) return; const me=svMe(s), m={id:uid("sc"),by:host?"host":(me&&me.id)||"",n:host?svHostN(s):(me&&me.name)||"",t:txt.slice(0,1000),ts:Date.now(),...(all?{all:1}:{})};
+  /* 12/22 隊長（和主持人）可以 @All：出道組每個人都收到通知 */
+  if(all&&!s.demo){ try{ const E=S.get(SVE,[])||[]; (s.debut||[]).filter(id=>id!==m.by).forEach(id=>{ const e=E.find(x=>x.id===id); if(e&&e.email) feedPush({kind:"system",text:`📢 ${m.n}：${txt.replace(/\s+/g," ").slice(0,60)}`},"u:"+e.email); }); }catch(e){} }
   if(s.demo){ ui.svDCh=[...(ui.svDCh||[]),m]; return Promise.resolve(); }
   ui.svChP=[...(ui.svChP||[]),m];   /* 12/22 先顯示「傳送中」，存好再換成正式的（之前要等下次重整才看得到自己傳的） */
   return mkEdit(SVCH,v=>{ const A={...(v||{})}; A[s.id]=[...(A[s.id]||[]),m].slice(-300); return {v:A}; }).then(r=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); if(r===false) toast("沒傳出去，再按一次傳送"); },()=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); toast("沒傳出去，網路不穩，再按一次傳送"); }); }
@@ -624,8 +628,8 @@ function svChatHtml(s,host){ const L0=svChat(s), me=svMe(s), all=svAll(), L=[...
   /* 12/22 打開或有新訊息時捲到最下面（最新的）；重畫時保留原本捲到的位置 */
   { const k=s.id+":"+L.length, old=document.getElementById("svChL"), keep=old&&ui.svChK===k&&ui.svChUp?old.scrollTop:null; ui.svChK=k; if(keep==null) ui.svChUp=0; setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=keep!=null?keep:l.scrollHeight; },0); }
   return `<section class="sv4-ch big ${host?"bg2":""}"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?"你用主持人的身分回答":"只有出道組看得到・有問題問主持人"}</small></div>
-    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":me&&m.by===me.id, t=all.find(x=>x.id===m.by); return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${m.by==="host"?SV_MIC:t?svPh(t):""}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}<p>${esc(m.t)}</p>${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、定位…都可以在這裡討論。</p>`}</div>
-    <div class="sv4-chi"><input id="svChIn" maxlength="500" placeholder="${host?"以主持人身分回覆…":"說點什麼…"}"><button data-a="svChSend" data-v="${host?"host":""}">傳送</button></div></section>`; }
+    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":me&&m.by===me.id, t=all.find(x=>x.id===m.by); return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${m.by==="host"?SV_MIC:t?svPh(t):""}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}<p>${m.all?`<em class="sv4-all">@All</em>`:""}${esc(m.t)}</p>${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、定位…都可以在這裡討論。</p>`}</div>
+    ${host||svPrep().leader===(me&&me.id)?`<label class="sv4-allb"><input type="checkbox" id="svChAll"><span>@All 通知全部成員</span></label>`:""}<div class="sv4-chi"><textarea id="svChIn" rows="1" maxlength="1000" placeholder="${host?"以主持人身分回覆…":"說點什麼…"}"></textarea><button data-a="svChSend" data-v="${host?"host":""}">傳送</button></div></section>`; }
 /* ===== 11/18 版面簡化：每個階段＝狀態一行＋「現在要做的事」一大塊＋主持人一句＋金字塔＋兩個入口；細節點進去（ui.svV）才看 ===== */
 const SV_ANN={r1:"第一次排名發表",r2:"第二次排名發表",final:"出道組發表"};
 const svDayN=s=>Math.max(1,Math.floor((Date.now()-svPhT0(s))/864e5)+1);
@@ -982,7 +986,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     case "svApply": { if(s&&s.demo){ ui.svF=null; svApplyForm(); return; } if((session()||{}).role!=="fan"||svIsArtist(myEmail())){ toast("藝人的帳號不能報名選秀"); return; } if(isWealth(myEmail())){ toast("財富榜的帳號不參加選秀"); return; } ui.svF=null; svApplyForm(); return; }
     case "svPhoto": { svKeep(); const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=async()=>{ const f0=inp.files&&inp.files[0]; if(!f0) return; const c=await cropImg(f0,{ratio:4/5,max:1080}); if(!c) return;
         try{ const b=await shrinkImg(c,1080); ui.svF.photo=URL.createObjectURL(b); svApplyForm(); if((svSeason()||{}).demo) return; const url=(HB_ON&&await hbImgUrl("sv_"+Date.now().toString(36)+".jpg",b))||await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.readAsDataURL(b); }); ui.svF.photo=url; svApplyForm(); }catch(er){ toast("這張圖讀不出來"); } }; pickClick(inp); return; }
-    case "svChSend": { const inp=document.getElementById("svChIn"), v=inp&&inp.value; if(!v||!v.trim()) return; const pr=svChatSend(s,v,t.dataset.v==="host"); rr(); if(pr&&pr.then) pr.then(()=>{ rr(); setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=l.scrollHeight; },60); }); setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=l.scrollHeight; },60); return; }
+    case "svChSend": { const inp=document.getElementById("svChIn"), v=inp&&inp.value; if(!v||!v.trim()) return; const ab=document.getElementById("svChAll"), pr=svChatSend(s,v,t.dataset.v==="host",ab&&ab.checked); rr(); if(pr&&pr.then) pr.then(()=>{ rr(); setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=l.scrollHeight; },60); }); setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=l.scrollHeight; },60); return; }
     case "svCh1": { svKeep(); ui.svF.ch1=ui.svF.ch1?0:1; if(ui.svF.seat===1) ui.svF.seat=0; svfSeatUp(); if(ui.svF.ch1) toast("再選一個備用座位，沒搶到就坐那裡"); return; }
     case "svC1": { svC1Vote(t.dataset.v); return; }
     case "svSeat": { svKeep(); ui.svF.seat=+t.dataset.v; svfSeatUp(); return; }

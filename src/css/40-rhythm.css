@@ -259,3 +259,8 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .sv4-ch.big .sv4-chl{height:46vh;min-height:300px}
 .sv4-ch.big.bg2 .sv4-chl{height:58vh;min-height:360px}
 .sv3-po.self{opacity:.55}.sv3-po.self small{font-size:11px}.sv3-redo{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#B45309;font-size:12.5px;font-weight:700}
+.sv4-chi{align-items:flex-end}.sv4-chi textarea{flex:1;min-width:0;padding:10px 14px;border:1px solid var(--line,#eee);border-radius:20px;font:inherit;font-size:16px;line-height:1.45;background:#fff;color:#2A2230;resize:none;max-height:160px;overflow-y:auto;-webkit-appearance:none}
+.sv4-chi button{min-height:44px}
+.sv4-cm p{white-space:pre-wrap}
+.sv4-all{font-style:normal;font-weight:900;color:var(--a,#F0408F);margin-right:6px}.sv4-cm.me .sv4-all{color:#fff}
+.sv4-allb{display:-webkit-inline-flex;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 12px;border-radius:99px;background:var(--l,#FFF0F6);font-size:12.5px;font-weight:800;color:var(--a,#F0408F)}.sv4-allb input{width:16px;height:16px;margin:0;accent-color:var(--a,#F0408F)}
