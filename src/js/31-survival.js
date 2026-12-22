@@ -623,8 +623,9 @@ function svChatSend(s,txt,host,all){ txt=String(txt||"").replace(/\r/g,"").repla
   if(!s.demo){ try{ const E=S.get(SVE,[])||[], mem=svChMem(s), canAll=host||svPrep().leader===(me&&me.id), isAll=canAll&&(all||/@all\b/i.test(txt)); if(isAll) m.all=1;
     const tag=mem.filter(x=>x.id!==m.by&&txt.includes("@"+x.name)).map(x=>x.id), em=id=>{ const e=E.find(x=>x.id===id); return e&&e.email; }, sn=txt.replace(/\s+/g," ").slice(0,60);
     const rest=(s.debut||[]).filter(id=>id!==m.by), hit=isAll?rest:tag, other=rest.filter(id=>!hit.includes(id));
-    const send=(ids,text)=>{ const L=ids.map(em).filter(Boolean); if(L.length) feedPush({kind:"system",text},"us:"+L.join(",")); };
-    send(hit,isAll?`📢 ${m.n} @All：${sn}`:`📣 ${m.n} 在出道組聊天室提到你：${sn}`); send(other,`💬 出道組聊天室・${m.n}：${sn}`); }catch(e){} }
+    const send=(L,text)=>{ L=[...new Set(L.filter(Boolean))]; if(L.length) feedPush({kind:"system",text,ptitle:"出道組聊天室",path:"#/fan/core?p=survival"},"us:"+L.join(",")); };
+    const adm=host?[]:Object.keys(ACCOUNTS).filter(k=>(ACCOUNTS[k]||{}).role==="admin").map(k=>String(k).toLowerCase());   /* 12/22 管理員也收（手機推播） */
+    send(hit.map(em),isAll?`📢 ${m.n} @All：${sn}`:`📣 ${m.n} 在出道組聊天室提到你：${sn}`); send([...other.map(em),...adm],`💬 出道組聊天室・${m.n}：${sn}`); }catch(e){} }
   if(s.demo){ ui.svDCh=[...(ui.svDCh||[]),m]; return Promise.resolve(); }
   ui.svChP=[...(ui.svChP||[]),m];   /* 12/22 先顯示「傳送中」，存好再換成正式的（之前要等下次重整才看得到自己傳的） */
   return mkEdit(SVCH,v=>{ const A={...(v||{})}; A[s.id]=[...(A[s.id]||[]),m].slice(-300); return {v:A}; }).then(r=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); if(r===false) toast("沒傳出去，再按一次傳送"); },()=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); toast("沒傳出去，網路不穩，再按一次傳送"); }); }

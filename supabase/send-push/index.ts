@@ -4,7 +4,7 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-type Ev = { id: string; kind: string; aud?: string; member?: string; group?: string; text?: string; liveId?: string; postId?: string; vis?: string; ts?: number; pt?: string; pb?: string; pbMs?: string };
+type Ev = { id: string; kind: string; aud?: string; member?: string; group?: string; text?: string; liveId?: string; postId?: string; vis?: string; ts?: number; pt?: string; pb?: string; pbMs?: string; ptitle?: string; path?: string };
 const ok = (o: unknown = { ok: true }) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
       return !!pass && (pass.expires || 0) + 86400000 > Date.now() && !(set && set.muted);   // 12/11 到期後 24 小時緩衝照樣推播
     }
     if (a.startsWith("u:")) return a.slice(2) === u;
+    if (a.startsWith("us:")) return a.slice(3).split(",").includes(String(u).toLowerCase());   // 12/22 好幾個人（出道組聊天室）
     return false;
   };
   const clean = (t?: string) => String(t || "").split("@@@").join("").split("{愛稱}").join("").trim().slice(0, 140);
@@ -61,6 +62,7 @@ Deno.serve(async (req) => {
       const path = e.kind === "live" ? (e.liveId ? "#/fan/live?id=" + e.liveId : "#/fan") : e.kind === "news" ? "#/fan/core?p=news" : e.kind === "tour" ? "#/fan/core?p=tour" : e.kind === "bday" ? (e.group ? "#/fan/grp?id=" + e.group : "#/fan") : e.postId ? "#/fan?op=" + e.postId : "#/fan";
       return { title: e.pt || "HAECHU", body: String(e.pb).slice(0, 160), path };
     }
+    if (e.ptitle) return { title: e.ptitle, body: clean(e.text), path: e.path || "#/fan/notifications" };   // 12/22 App 自己給標題和要打開的頁面（出道組聊天室）
     const pn = e.member ? prof[e.member] || {} : {};
     const who = (e.member && ((e.kind === "whisper" ? pn.n_tie : pn.n_feed) || members[e.member]?.name)) || "HAECHU";
     if (e.kind === "news") return { title: "HAECHU 新聞", body: clean(e.text), path: "#/fan/core?p=news" + ((e as { newsId?: string }).newsId ? "&id=" + (e as { newsId?: string }).newsId : "") };
