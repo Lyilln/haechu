@@ -281,7 +281,7 @@ function feedDeliver(){ ptCollect(); try{ const s=session(); if(!s||s.role!=="fa
   if(seen===null){ S.set(K.feedSeen,F.map(e=>e.id).slice(0,500)); return false; }   // 新帳號：之前的通知不補送
   const have=new Set(seen), me=myEmail(), fol=followed(), st=getSettings(), add=[];
   F.forEach(e=>{ if(have.has(e.id)) return; have.add(e.id); seen.unshift(e.id); const a=String(e.aud||"");
-    const ok=a==="all"?true:a.startsWith("g:")?fol.includes(a.slice(2)):a.startsWith("gs:")?a.slice(3).split(",").some(x=>fol.includes(x)):a.startsWith("tix:")?!!myTix()[a.slice(4)]:a.startsWith("tie:")?(isActive(a.slice(4))&&!tieSet(a.slice(4)).muted):a.startsWith("u:")?a.slice(2)===me:false;
+    const ok=a==="all"?true:a.startsWith("g:")?fol.includes(a.slice(2)):a.startsWith("gs:")?a.slice(3).split(",").some(x=>fol.includes(x)):a.startsWith("tix:")?!!myTix()[a.slice(4)]:a.startsWith("tie:")?(isActive(a.slice(4))&&!tieSet(a.slice(4)).muted):a.startsWith("u:")?a.slice(2)===me:a.startsWith("us:")?a.slice(3).split(",").includes(me):false;   /* 12/22 us:＝好幾個人（一則就好，不洗掉大家的通知） */
     if(ok&&st[e.kind]!==false){ const {aud,...n}=e; if(n.vis==="ms"&&!isMember(n.group)) n.text="查看Membership貼文"; add.push(n); } });
   if(seen.length!==S.get(K.feedSeen,[]).length) S.set(K.feedSeen,seen.slice(0,500));
   if(add.length){ S.set(K.notifs,[...add,...S.get(K.notifs,[])].slice(0,100)); S.set(K.unread,"1"); setTimeout(()=>iaBanner(add[0]),60); return true; } return false; }catch(e){ return false; } }
