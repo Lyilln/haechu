@@ -258,7 +258,15 @@ setInterval(sbxPill,1500); setTimeout(sbxPill,800);
    ========================================================= */
 const SC_KEY="daisuki_scout";
 const SC_DEF={days:14,posts:3,fol:5,likes:3,msg:"您好！我們是 {公司} 星探 ✨\n一直有在關注你的 SNS，覺得你很有魅力。\n有興趣聊聊出道的可能嗎？期待你的回覆！"};
-const scGet=()=>{ const v=S.get(SC_KEY,null)||{}; return {list:v.list||[],cfg:{...SC_DEF,...(v.cfg||{})},coCfg:v.coCfg||{},picked:v.picked||{},by:v.by||{},accs:v.accs||[]}; };
+const scGet=()=>{ const v=S.get(SC_KEY,null)||{}; return {list:v.list||[],cfg:{...SC_DEF,...(v.cfg||{})},coCfg:v.coCfg||{},picked:v.picked||{},by:v.by||{},accs:v.accs||[],resp:v.resp||{},decl:v.decl||{}}; };
+/* 12/22 粉絲回覆星探：yes（我有興趣）／no（不了）。答應：那家公司設定「自動簽約」就直接簽，不然等管理員按「同意簽約」；婉拒：30 天後別家（或同一家）可以再挖 */
+const SC_REDO=30*864e5;
+const scDeclOld=(sc,uid)=>!!(sc.decl[uid]&&Date.now()-sc.decl[uid]>SC_REDO);
+function scSign(uid,co,who){ const em=String(uid).slice(2).toLowerCase();
+  return mkEdit("daisuki_acc_co",v=>{ const M={...(v||{})}; if(M[em]) return false; M[em]=co; return {v:M}; }).catch(()=>{}).then(()=>{
+    mkEdit(SC_KEY,v=>{ const o={...(v||{})}, L=(o.list||[]).slice(), x=L.find(y=>y.uid===uid); if(x) x.signed=true; else L.unshift({uid,ts:Date.now(),signed:true}); o.list=L; return {v:o}; }).catch(()=>{});
+    dmAppend(who,uid,{text:`🎉 歡迎加入 ${co}！\n從今天起你就是 ${co} 的練習生了，之後的消息會在這裡通知你，請多多指教 ✨`,ts:Date.now(),scout:2});
+    try{ feedPush({kind:"system",text:`🎉 你已經和 ${co} 簽約了！`},"u:"+em); }catch(e){} }); }
 /* 11/18：挖掘條件分公司設定；有星探帳號的公司才會去挖人 */
 const scCos=sc=>[...new Set(sc.accs.map(a=>a.co).filter(Boolean))];
 const scCfgOf=(sc,co)=>({...sc.cfg,...((sc.coCfg||{})[co]||{})});
@@ -274,7 +282,7 @@ const scByCo=(sc,uid)=>{ const a=sc.by[uid]&&scAcc(sc.by[uid]); return a&&a.co||
 const scArtist=uid=>{ const e=uid.slice(2), a=ACCOUNTS[e]; return !!(a&&a.member&&MEMBERS[a.member]); };
 function scStat(d,uid,cfg){ const lim=Date.now()-cfg.days*864e5, P=d.posts.filter(p=>p.uid===uid), recent=P.filter(p=>p.ts>=lim), lk=P.length?P.reduce((s,p)=>s+snLikes(d,p),0)/P.length:0;
   const st={posts:recent.length,fol:snFollowers(d,uid),likes:Math.round(lk*10)/10}; st.ok=st.posts>=cfg.posts&&st.fol>=cfg.fol&&st.likes>=cfg.likes; return st; }
-function scPick(uid,sc,d,co0){ const me=scNext(sc,co0); sc.by[uid]=me; const co=(scAcc(me)||sc.accs.find(a=>a.id===me)||{}).co||"HAECHU"; dmAppend(me,uid,{text:String(sc.cfg.msg).split("{公司}").join(co).split("HAECHU 星探").join(co+" 星探"),ts:Date.now(),scout:1});
+function scPick(uid,sc,d,co0){ const me=scNext(sc,co0); sc.by[uid]=me; delete sc.resp[uid]; delete sc.decl[uid]; const co=(scAcc(me)||sc.accs.find(a=>a.id===me)||{}).co||"HAECHU"; dmAppend(me,uid,{text:String(sc.cfg.msg).split("{公司}").join(co).split("HAECHU 星探").join(co+" 星探"),ts:Date.now(),scout:1});
   const last=d.posts.filter(p=>p.uid===uid).sort((a,b)=>b.ts-a.ts)[0]; if(last){ (d.cms[last.id]=d.cms[last.id]||[]).push({id:"sc"+Date.now(),uid:me,text:"您好，我們注意到你了 ✨ 請查看私訊",ts:Date.now()}); snSave(d); }
   sc.picked[uid]=Date.now(); }
 /* 12/22 收回挖掘：刪掉星探那則私訊、留在他貼文的留言；這個人留在名單（觀察中），之後不會自動再挖 */
@@ -286,7 +294,7 @@ function scUndo(uid){ const sc=scGet(), who=sc.by[uid]||"o:scout", k=dmKey(who,u
 /* 不能挖的人：已出道、已簽公司（帳號有公司或名單勾了）、已經挖過、正在參加選秀 */
 /* 11/18 選秀節目進行中（招募～決賽）：星探全部暫停，誰都不私訊；節目結束後再恢復 */
 const scPause=()=>{ try{ const s=typeof svReal==="function"&&svReal(); return !!(s&&["recruit","r1","r2","pr","final"].includes(s.ph)); }catch(e){ return false; } };
-const scBlock=(sc,uid)=>{ const x=sc.list.find(y=>y.uid===uid); return isWealth(String(uid).slice(2))||scArtist(uid)||!!scCoOf(uid)||!!(x&&x.signed)||!!sc.picked[uid]||(typeof svInShow==="function"&&svInShow(String(uid).slice(2))); };
+const scBlock=(sc,uid)=>{ const x=sc.list.find(y=>y.uid===uid); return isWealth(String(uid).slice(2))||scArtist(uid)||!!scCoOf(uid)||!!(x&&x.signed)||(!!sc.picked[uid]&&!scDeclOld(sc,uid))||(typeof svInShow==="function"&&svInShow(String(uid).slice(2))); };
 /* 自動挖掘：只在管理員的手機跑。每位粉絲都看（不用先加名單）→ 哪幾家公司的條件達到了 → 派出最少挖過人的那家，私訊後自動放進名單 */
 function scAuto(){ try{ if(!isAdminAcct()||ui.svDemo||scPause()) return; if(HB_ON&&HB.ver[SC_KEY]==null&&!Object.keys(HB.ver||{}).length) return; const sc=scGet(), C=scCos(sc); if(!C.length) return; const d=snDB(); let n=0;
   const cnt={}; Object.values(sc.by).forEach(id=>{ const a=scAcc(id); if(a) cnt[a.co]=(cnt[a.co]||0)+1; });
@@ -296,9 +304,9 @@ function scAuto(){ try{ if(!isAdminAcct()||ui.svDemo||scPause()) return; if(HB_O
   if(n){ scSet(sc); if(route().p==="scout") render(); } }catch(e){} }
 setInterval(scAuto,10*60e3); setTimeout(scAuto,15e3);
 function snScoutPage(d){ if(!isAdminAcct()) return snProfile(d,"o:scout"); const sc=scGet(), CO=scCos(sc), co=CO.includes(ui.scCo)?ui.scCo:CO[0]||"", c=scCfgOf(sc,co), f=ui.scF||"all";
-  const rows=sc.list.map(x=>{ const u=snUser(x.uid); if(!u) return null; const s=scStat(d,x.uid,c), pk=sc.picked[x.uid], art=scArtist(x.uid), st=art?"debut":x.signed||scCoOf(x.uid)?"signed":pk?"picked":typeof svInShow==="function"&&svInShow(String(x.uid).slice(2))?"show":s.ok?"ok":"watch"; return {x,u,s,pk,st}; }).filter(Boolean);
+  const rows=sc.list.map(x=>{ const u=snUser(x.uid); if(!u) return null; const s=scStat(d,x.uid,c), pk=sc.picked[x.uid], art=scArtist(x.uid), st=art?"debut":x.signed||scCoOf(x.uid)?"signed":pk&&sc.decl[x.uid]?"no":pk&&(sc.resp[x.uid]||{}).r==="yes"?"yes":pk?"picked":typeof svInShow==="function"&&svInShow(String(x.uid).slice(2))?"show":s.ok?"ok":"watch"; return {x,u,s,pk,st}; }).filter(Boolean);
   const N=k=>rows.filter(r=>r.st===k).length, show=rows.filter(r=>f==="all"||r.st===f);
-  const SL={watch:"觀察中",ok:"符合條件",picked:"已挖掘",signed:"已簽公司",debut:"已出道",show:"選秀中"};
+  const SL={watch:"觀察中",ok:"符合條件",picked:"已挖掘",yes:"答應了・等確認",no:"婉拒",signed:"已簽公司",debut:"已出道",show:"選秀中"};
   const bar=(l,v,n)=>`<div class="scx-bar ${v>=n?"ok":""}"><span>${l}</span><i><u style="width:${n?Math.min(100,v/n*100):100}%"></u></i><b>${v}<small>/${n}</small></b></div>`;
   const step=(k,l,v,u)=>`<div class="scx-step"><span>${l}</span><div><button data-a="scStep" data-k="${k}" data-d="-1" aria-label="減少">－</button><b id="scV_${k}">${v}</b><em>${u}</em><button data-a="scStep" data-k="${k}" data-d="1" aria-label="增加">＋</button></div></div>`;
   return `<header class="sn-top"><button class="sn-ib" data-a="back" aria-label="返回">${si("back")}</button><b>星探</b><span class="sn-sp"></span><button class="sn-ib" data-a="snsGo" data-v="profile" data-id="o:scout" aria-label="星探帳號">${si("dots")}</button></header>
@@ -306,20 +314,20 @@ function snScoutPage(d){ if(!isAdminAcct()) return snProfile(d,"o:scout"); const
     ${(()=>{ const tb=ui.scTab==="set"?"set":"list"; ui.scTabNow=tb; return `<nav class="scx-tabs"><button class="${tb==="list"?"on":""}" data-a="scTab" data-v="list">名單 <em>${rows.length}</em></button><button class="${tb==="set"?"on":""}" data-a="scTab" data-v="set">設定</button></nav>
     ${scPause()?`<p class="scx-pause">選秀節目進行中，星探暫停：條件達到也不會私訊，節目結束後自動恢復。</p>`:""}`; })()}
     ${ui.scTabNow==="set"?`<p class="scx-how">怎麼運作：App 每 10 分鐘自動檢查所有粉絲，達到某家公司的條件，就由那家的星探帳號私訊他、在他最新貼文留言，並自動放進「名單」。</p>
-    <section class="scx-card"><h3>星探帳號<button data-a="scAccEd" data-v="">＋ 新增</button></h3>${sc.accs.length?`<div class="scx-acl">${sc.accs.map(a=>`<button data-a="scAccEd" data-v="${a.id}">${snAv(snUser(a.id),44)}<div class="scx-at"><b>${esc(a.name||a.u)}</b><small>@${esc(a.u)}</small></div><em>${esc(a.co||"未選公司")}</em><i>›</i></button>`).join("")}</div>`:`<p class="scx-empty">還沒有星探帳號，挖人時會用 haechu.scout</p>`}</section>
-    <section class="scx-card"><h3>挖掘條件</h3>${CO.length?`<p class="scx-empty">每家公司各自設定。已出道、已簽公司、正在參加選秀的人不會被挖。</p><nav class="scx-f">${CO.map(k=>`<button class="${k===co?"on":""}" data-a="scCoTab" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</nav>${step("days","最近",c.days,"天")}${step("posts","發文至少",c.posts,"則")}${step("fol","粉絲至少",c.fol,"人")}${step("likes","平均讚數至少",c.likes,"個")}`:`<p class="scx-empty">先新增星探帳號（選好公司），才能設定那家公司的挖掘條件。</p>`}</section>
+    <section class="scx-card"><h3>星探帳號<button data-a="scAccEd" data-v="">＋ 新增</button></h3>${sc.accs.length?`<div class="scx-acl">${sc.accs.map(a=>{ const nU=Object.keys(sc.by).filter(u=>sc.by[u]===a.id).length; return `<div class="scx-ar"><button data-a="scInbox" data-v="${a.id}">${snAv(snUser(a.id),44)}<div class="scx-at"><b>${esc(a.name||a.u)}</b><small>@${esc(a.u)}・私訊 ${nU} 人</small></div><em>${esc(a.co||"未選公司")}</em><i>›</i></button><button class="scx-ed" data-a="scAccEd" data-v="${a.id}">編輯</button></div>`; }).join("")}</div><p class="scx-empty">點帳號可以打開它的私訊，用這個帳號回覆。</p>`:`<p class="scx-empty">還沒有星探帳號，挖人時會用 haechu.scout</p>`}</section>
+    <section class="scx-card"><h3>挖掘條件</h3>${CO.length?`<p class="scx-empty">每家公司各自設定。已出道、已簽公司、正在參加選秀的人不會被挖。</p><nav class="scx-f">${CO.map(k=>`<button class="${k===co?"on":""}" data-a="scCoTab" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</nav>${step("days","最近",c.days,"天")}${step("posts","發文至少",c.posts,"則")}${step("fol","粉絲至少",c.fol,"人")}${step("likes","平均讚數至少",c.likes,"個")}<button class="scx-sw" data-a="scAutoSign" role="switch" aria-checked="${!!c.autoSign}"><span>粉絲答應後自動簽約<small>${c.autoSign?`開著：粉絲按「我有興趣」就直接簽進 ${esc(co)}`:"關著：粉絲答應後，你按「同意簽約」才簽"}</small></span><b class="tg-sw ${c.autoSign?"on":""}"><i></i></b></button>`:`<p class="scx-empty">先新增星探帳號（選好公司），才能設定那家公司的挖掘條件。</p>`}</section>
     <section class="scx-card"><h3>星探私訊<button data-a="scMsgEd">${ui.scMsgEd?"完成":"編輯"}</button></h3>
       <div class="scx-dm"><span class="scx-av sm">✦</span>${ui.scMsgEd?`<textarea id="scMsg" rows="5" placeholder="輸入文字">${esc(c.msg)}</textarea>`:`<p>${esc(c.msg).replace(/\n/g,"<br>")}</p>`}</div><p class="scx-empty">{公司} 會自動換成那家公司的名字。</p></section>`:`
     <div class="scx-lh"><b>名單</b><button class="scx-add" data-a="scAddOpen">＋ 手動加入</button></div>
     <p class="scx-empty">符合條件的人會自動挖、自動加進來；想先觀察某個人，也可以手動加入。</p>
-    <nav class="scx-f">${[["all","全部",rows.length],["watch","觀察中",N("watch")],["ok","符合・還沒挖",N("ok")],["picked","已挖掘・等回覆",N("picked")],["signed","已簽公司",N("signed")]].map(([k,l,n])=>`<button class="${f===k?"on":""}" data-a="scF" data-v="${k}">${l}<em>${n}</em></button>`).join("")}</nav>
+    <nav class="scx-f">${[["all","全部",rows.length],["watch","觀察中",N("watch")],["ok","符合・還沒挖",N("ok")],["picked","已挖掘・等回覆",N("picked")],["yes","答應了",N("yes")],["no","婉拒",N("no")],["signed","已簽公司",N("signed")]].map(([k,l,n])=>`<button class="${f===k?"on":""}" data-a="scF" data-v="${k}">${l}<em>${n}</em></button>`).join("")}</nav>
     ${show.length?show.map(({x,u,s,pk,st})=>{ const art=st==="debut"; const who=scWho(sc,x.uid), dm=pk?(S.get(dmKey(who,x.uid),[])||[]):[], open=ui.scOpen===x.uid;
       return `<article class="scx-i ${st}"><div class="scx-ih"><button class="sn-hu" data-a="snsGo" data-v="profile" data-id="${x.uid}">${snAv(u,46)}</button><div class="scx-who2"><b>${esc(u.u)}</b>${u.name?`<small>${esc(u.name)}</small>`:""}</div><em class="scx-pill ${st}">${SL[st]}</em></div>
         ${st==="debut"?"":`<div class="scx-bars">${bar("發文",s.posts,c.posts)}${bar("粉絲",s.fol,c.fol)}${bar("平均讚",s.likes,c.likes)}</div>`}
-        ${pk?(()=>{ const ac=scAcc(who), su=snUser(who), dd=new Date(pk); return `<div class="scx-src"><span>由 ${ac&&ac.co?`<u>${esc(ac.co)}</u>`:""}${su?` @${esc(su.u)}`:""} 在 ${dd.getMonth()+1}/${dd.getDate()} 挖掘</span>${st==="picked"?`<button data-a="scUndo" data-v="${x.uid}">收回</button>`:""}</div>`; })():""}
+        ${pk?(()=>{ const ac=scAcc(who), su=snUser(who), dd=new Date(pk); return `<div class="scx-src"><span>由 ${ac&&ac.co?`<u>${esc(ac.co)}</u>`:""}${su?` @${esc(su.u)}`:""} 在 ${dd.getMonth()+1}/${dd.getDate()} 挖掘</span>${st==="picked"?`<button data-a="scUndo" data-v="${x.uid}">收回</button>`:""}</div>${st==="yes"?`<button class="scx-ok" data-a="scAgree" data-v="${x.uid}">同意簽約（${esc(ac&&ac.co||"")}）</button>`:""}${st==="no"?`<p class="scx-hold">${scDeclOld(sc,x.uid)?"婉拒超過 30 天了，可以再挖":`婉拒・${(d0=>`${d0.getMonth()+1}/${d0.getDate()}`)(new Date(sc.decl[x.uid]+SC_REDO))} 之後可以再挖`}</p>`:""}`; })():""}
         ${x.note?`<p class="scx-note">${esc(x.note)}</p>`:""}${x.hold&&!pk?`<p class="scx-hold">收回過・不會自動挖，要挖請按「挖掘」選公司</p>`:""}
-        <div class="scx-act"><button class="${x.signed||scCoOf(x.uid)?"on":""}" data-a="scSigned" data-v="${x.uid}">${x.signed||scCoOf(x.uid)?`✓ 已簽${scCoOf(x.uid)?" "+esc(scCoOf(x.uid)):"公司"}`:"已簽公司"}</button><button data-a="scNote" data-v="${x.uid}">備註</button>${pk?`<button data-a="scOpen" data-v="${x.uid}">對話${dm.length?` ${dm.length}`:""}</button>`:!scBlock(sc,x.uid)&&!scPause()?`<button class="pri" data-a="scNow" data-v="${x.uid}">挖掘</button>`:""}<button class="x" data-a="scDel" data-v="${x.uid}" aria-label="移除">×</button></div>
-        ${pk&&open?`<div class="scx-chat">${dm.slice(-12).map(m=>`<p class="${m.from===who?"me":""}">${m.mid?"📷":esc(m.text||"").replace(/\n/g,"<br>")}</p>`).join("")}<form class="sc-rf" data-v="${x.uid}"><textarea rows="1" class="ag" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">傳送</button></form></div>`:""}</article>`; }).join(""):`<div class="scx-none"><span class="scx-av">✦</span><b>${rows.length?"這裡沒有人":"名單是空的"}</b>${rows.length?"":`<button class="scx-add" data-a="scAddOpen">＋ 加入第一位</button>`}</div>`}`}
+        <div class="scx-act"><button class="${x.signed||scCoOf(x.uid)?"on":""}" data-a="scSigned" data-v="${x.uid}">${x.signed||scCoOf(x.uid)?`✓ 已簽${scCoOf(x.uid)?" "+esc(scCoOf(x.uid)):"公司"}`:"已簽公司"}</button><button data-a="scNote" data-v="${x.uid}">備註</button>${pk?`<button data-a="scThr" data-v="${x.uid}" data-as="${esc(who)}">對話${dm.length?` ${dm.length}`:""}</button>`:!scBlock(sc,x.uid)&&!scPause()?`<button class="pri" data-a="scNow" data-v="${x.uid}">挖掘</button>`:""}<button class="x" data-a="scDel" data-v="${x.uid}" aria-label="移除">×</button></div>
+        ${false&&pk&&open?`<div class="scx-chat">${dm.slice(-12).map(m=>`<p class="${m.from===who?"me":""}">${m.mid?"📷":esc(m.text||"").replace(/\n/g,"<br>")}</p>`).join("")}<form class="sc-rf" data-v="${x.uid}"><textarea rows="1" class="ag" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">傳送</button></form></div>`:""}</article>`; }).join(""):`<div class="scx-none"><span class="scx-av">✦</span><b>${rows.length?"這裡沒有人":"名單是空的"}</b>${rows.length?"":`<button class="scx-add" data-a="scAddOpen">＋ 加入第一位</button>`}</div>`}`}
   </main>`; }
 function scAddSheet(){ const sc=scGet(), q=nz((ui.scQ||"").trim()), U=snAllUsers().filter(u=>u.id.startsWith("u:")&&!scArtist(u.id)&&!sc.list.some(x=>x.uid===u.id)&&(!q||nz(u.u).includes(q)||nz(u.name).includes(q))).slice(0,40);
   return `<div class="sn-shw open" data-a="tCloseLayer"><div class="sn-sh" role="dialog" aria-label="加入名單"><i class="sn-grab"></i><b class="sn-sht">加入名單</b><label class="sn-q scx-q">${si("search")}<input id="scQ" placeholder="搜尋" autocomplete="off" value="${esc(ui.scQ||"")}"></label>
@@ -459,6 +467,20 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       if(CO.length>1){ tieModal("用哪家公司挖他？","選好就會由那家的星探帳號私訊他、在他最新貼文留言。",CO.map(c=>`<button class="t-mbtn" data-a="scNowCo" data-v="${esc(v)}" data-co="${esc(c)}">${esc(c)}</button>`).join("")+`<button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }
       ask(`現在就用${CO[0]?` ${CO[0]} 的`:""}星探帳號私訊他？`,()=>{ const sc=scGet(), d=snDB(); if(sc.picked[v]) return; scPick(v,sc,d,CO[0]||""); const x=sc.list.find(y=>y.uid===v); if(x) delete x.hold; scSet(sc); rr(); toast("已私訊"); },{danger:false}); break; }
     case "scNowCo": { const v=t.dataset.v, co=t.dataset.co, sc=scGet(), d=snDB(); layer.innerHTML=""; if(sc.picked[v]) break; scPick(v,sc,d,co); const x=sc.list.find(y=>y.uid===v); if(x) delete x.hold; scSet(sc); rr(); toast(`已用 ${co} 的星探私訊`); break; }
+    case "scAutoSign": { const sc=scGet(), CO=scCos(sc), co=CO.includes(ui.scCo)?ui.scCo:CO[0]; if(!co) break; const on=!scCfgOf(sc,co).autoSign; sc.coCfg={...sc.coCfg,[co]:{...(sc.coCfg[co]||{}),autoSign:on?1:0}}; scSet(sc); rr(); break; }
+    case "scAgree": { const v=t.dataset.v, sc=scGet(), who=sc.by[v], ac=scAcc(who); if(!ac||!ac.co){ toast("找不到是哪家公司挖的"); break; } ask(`讓他簽進 ${ac.co}？`,()=>{ scSign(v,ac.co,who).then(()=>{ toast(`簽好了，已經私訊恭喜他`); rr(); }); },{danger:false}); break; }
+    case "scThr": { ui.scAs=t.dataset.as; navTo("#/admin/sns?p=thread&id="+encodeURIComponent(t.dataset.v)); break; }
+    case "scInbox": { ui.scAs=t.dataset.v; navTo("#/admin/sns?p=dm"); break; }
+    case "scAsOff": { ui.scAs=null; navTo("#/admin/sns?p=scout"); break; }
+    case "scResp": { const r=t.dataset.v, by=t.dataset.by, me=snMeId(); if(!me.startsWith("u:")) break; const sc0=scGet(); if(sc0.resp[me]||sc0.by[me]!==by) break; const ac=scAcc(by), co=ac&&ac.co||"";
+      const go=()=>{ dmAppend(me,by,{text:r==="yes"?"我有興趣！":"不了，謝謝",ts:Date.now()});
+        mkEdit(SC_KEY,v=>{ const o={...(v||{})}; if((o.resp||{})[me]) return false; o.resp={...(o.resp||{}),[me]:{r,ts:Date.now()}}; if(r==="no") o.decl={...(o.decl||{}),[me]:Date.now()}; return {v:o}; }).then(()=>{
+          const auto=co&&r==="yes"&&scCfgOf(scGet(),co).autoSign;
+          if(r==="no") dmAppend(by,me,{text:"謝謝你的回覆！尊重你的決定，祝你一切順利 ✨",ts:Date.now(),scout:2});
+          else if(auto) scSign(me,co,by);
+          else { dmAppend(by,me,{text:"謝謝你的回覆！我們確認後會再通知你 ✨",ts:Date.now(),scout:2}); try{ const adm=Object.keys(ACCOUNTS).filter(k=>(ACCOUNTS[k]||{}).role==="admin").map(k=>String(k).toLowerCase()); if(adm.length) feedPush({kind:"system",text:`📩 ${(snUser(me)||{}).u||""} 答應了 ${co} 的星探邀請，去星探名單按「同意簽約」`,ptitle:"星探",path:"#/admin/sns?p=scout"},"us:"+adm.join(",")); }catch(e){} }
+          rr(); },()=>toast("沒送出去，網路不穩，再按一次")); };
+      if(r==="no") ask("確定不了嗎？",go,{danger:false}); else go(); break; }
     case "scUndo": { const v=t.dataset.v, sc=scGet(), ac=scAcc(sc.by[v]); ask(`收回${ac&&ac.co?` ${ac.co} 的`:""}挖掘？\n會刪掉星探傳給他的私訊和貼文留言（他回覆的話會留著）。他會留在名單，之後不會自動再挖。`,()=>{ scUndo(v); rr(); toast("收回了"); }); break; }
     case "bzAT": bzAKeep(); ui.bzA.type=t.dataset.v; rr(); break;
     case "bzAM": { bzAKeep(); const L=ui.bzA.mids, i=L.indexOf(t.dataset.v); if(i>=0) L.splice(i,1); else L.push(t.dataset.v); rr(); break; }
