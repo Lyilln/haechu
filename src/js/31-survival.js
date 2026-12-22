@@ -502,6 +502,8 @@ function svPrepHtml(s){ const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.
       <button class="sv2-cta sm" data-a="svDebutApply">${lead?"打開團體出道申請":"看團體出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改團體的內容</p>`}</div>
     <div class="sv3-pc"><b>匿名投票</b><div class="ls-btns"><button class="btn btn-soft btn-sm" data-a="svPvNew" data-v="lead">隊長選舉</button><button class="btn btn-soft btn-sm" data-a="svPvNew">開新投票</button></div>${polls||`<p>出道曲、隊內定位、團名…大家意見不一樣就開投票，不會知道誰投誰。</p>`}</div></section>`; }
 /* 12/22 管理員看出道組的工作區（只能看）：成員、出道申請填了什麼、投票結果 */
+/* 聊天室：自己往上捲去看舊訊息時，重畫不要把你拉回最下面 */
+document.addEventListener("scroll",e=>{ const l=e.target; if(l&&l.id==="svChL") ui.svChUp=l.scrollHeight-l.scrollTop-l.clientHeight>40; },true);
 /* 重新畫面時記得哪一塊是打開的 */
 document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.classList&&d.classList.contains("sv-admd")) (ui.svAdmO=ui.svAdmO||{})[d.dataset.k]=d.open; },true);
 function svPrepAdmHtml(s){ const P=svPrep(), D=s.debut||[], all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, f=P.draft||{}, ck=P.draft?dbCheck(f):[], pr=P.draft?prOf(f):{}, ld=P.leader;
@@ -620,8 +622,10 @@ function svChatSend(s,txt,host){ txt=String(txt||"").trim(); if(!txt) return; co
   ui.svChP=[...(ui.svChP||[]),m];   /* 12/22 先顯示「傳送中」，存好再換成正式的（之前要等下次重整才看得到自己傳的） */
   return mkEdit(SVCH,v=>{ const A={...(v||{})}; A[s.id]=[...(A[s.id]||[]),m].slice(-300); return {v:A}; }).then(r=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); if(r===false) toast("沒傳出去，再按一次傳送"); },()=>{ ui.svChP=(ui.svChP||[]).filter(x=>x.id!==m.id); toast("沒傳出去，網路不穩，再按一次傳送"); }); }
 function svChatHtml(s,host){ const L0=svChat(s), me=svMe(s), all=svAll(), L=[...L0,...(ui.svChP||[]).filter(p=>!L0.some(x=>x.id===p.id)).map(p=>({...p,pend:1}))];
-  return `<section class="sv4-ch"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?"你用主持人的身分回答":"只有出道組看得到・有問題問主持人"}</small></div>
-    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":me&&m.by===me.id, t=all.find(x=>x.id===m.by); return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"host":""}">${mine?"":`<span class="sv4-cav">${m.by==="host"?SV_MIC:t?svPh(t):""}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}<p>${esc(m.t)}</p>${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、定位…都可以在這裡討論。</p>`}</div>
+  /* 12/22 打開或有新訊息時捲到最下面（最新的）；重畫時保留原本捲到的位置 */
+  { const k=s.id+":"+L.length, old=document.getElementById("svChL"), keep=old&&ui.svChK===k&&ui.svChUp?old.scrollTop:null; ui.svChK=k; if(keep==null) ui.svChUp=0; setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=keep!=null?keep:l.scrollHeight; },0); }
+  return `<section class="sv4-ch ${host?"big":""}"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?"你用主持人的身分回答":"只有出道組看得到・有問題問主持人"}</small></div>
+    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":me&&m.by===me.id, t=all.find(x=>x.id===m.by); return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${m.by==="host"?SV_MIC:t?svPh(t):""}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}<p>${esc(m.t)}</p>${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、定位…都可以在這裡討論。</p>`}</div>
     <div class="sv4-chi"><input id="svChIn" maxlength="500" placeholder="${host?"以主持人身分回覆…":"說點什麼…"}"><button data-a="svChSend" data-v="${host?"host":""}">傳送</button></div></section>`; }
 /* ===== 11/18 版面簡化：每個階段＝狀態一行＋「現在要做的事」一大塊＋主持人一句＋金字塔＋兩個入口；細節點進去（ui.svV）才看 ===== */
 const SV_ANN={r1:"第一次排名發表",r2:"第二次排名發表",final:"出道組發表"};

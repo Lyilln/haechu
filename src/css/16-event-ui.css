@@ -475,7 +475,7 @@ html[data-theme="dark"] .fv2-ti,html[data-theme="dark"] .fv2-ti b,html[data-them
 .sv4-cm small{display:block;font-size:11px;color:var(--ink-3);margin:0 0 2px 2px}
 .sv4-cm p{margin:0;padding:8px 12px;border-radius:16px;background:#F6F2F8;font-size:14px;line-height:1.5;word-break:break-word}
 .sv4-cm.me p{background:var(--a,#F0408F);color:#fff}
-.sv4-cm.host p{background:#FFF2F7;box-shadow:inset 0 0 0 1px #FFC9DE}
+.sv4-cm.hst p{background:#FFF2F7;box-shadow:inset 0 0 0 1px #FFC9DE}
 .sv4-chn{margin:6px 0;font-size:13px;color:var(--ink-3)}
 .sv4-chi{display:flex;gap:8px}.sv4-chi input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:999px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
 .sv4-chi button{flex:none;padding:0 16px;border:0;border-radius:999px;background:var(--a,#F0408F);color:#fff;font:inherit;font-weight:700}
