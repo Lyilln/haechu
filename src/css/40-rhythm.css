@@ -267,3 +267,4 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .sv4-at{font-style:normal;font-weight:900;color:var(--a,#F0408F)}.sv4-cm.me .sv4-at{color:#fff;text-decoration:underline}
 .sv4-ats{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px;scrollbar-width:none}.sv4-ats::-webkit-scrollbar{display:none}
 .sv4-ats button{flex:none;padding:6px 11px;border:0;border-radius:99px;background:var(--l,#FFF0F6);color:var(--a,#F0408F);font:inherit;font-size:12.5px;font-weight:800}.sv4-ats button.all{background:var(--a,#F0408F);color:#fff}
+.sv4-cm p[data-a]{cursor:pointer;-webkit-user-select:text;user-select:text}.sv4-cm .sv4-del{background:none!important;box-shadow:inset 0 0 0 1px #E8E2E8!important;color:#A59AA8!important;font-size:13px;font-style:italic}
