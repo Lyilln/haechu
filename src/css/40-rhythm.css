@@ -240,3 +240,4 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .sv4-ch.big{padding:16px 14px 14px;margin-left:-6px;margin-right:-6px}.sv4-ch.big .sv4-chl{height:58vh;min-height:360px;max-height:none;padding:6px 2px 12px}.sv4-ch.big .sv4-cm p{font-size:15px;padding:9px 13px}
 .ad-tg span small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:#9CA3AF}
 .tg-sw{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:#D9D6E2;-webkit-transition:background .2s;transition:background .2s}.tg-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);-webkit-transition:-webkit-transform .2s;transition:transform .2s}.tg-sw.on{background:#34C759}.tg-sw.on i{-webkit-transform:translateX(18px);transform:translateX(18px)}
+.sv-admd>summary{color:#2A2230}.sv-adms span{color:#8A8094}.sv-adms b{color:#2A2230}
