@@ -213,9 +213,13 @@ const tiePlChips=()=>`<div class="tst-pl" role="tablist" aria-label="訂閱長�
 const tieTk=(gid,n)=>groupArtists(gid).length>1?`${n} Ticket${n>1?"s":""}`:"Ticket";
 const tieHero=gid=>{ const A=groupArtists(gid), g=groupOf(gid); return gPhoto(gid)||(A.length===1&&((typeof mPhoto==="function"&&mPhoto(A[0]))||artProf(A[0]).avatar))||""; };
 const tieTop=(t)=>`<header class="tst-h"><button class="tst-ib" data-a="${t==="buy"?"tstBack":"tCloseLayer"}" aria-label="返回">${TI.back}</button><b>${t==="buy"?"購買使用券":esc(WHISPER_NAME)}</b><button class="tst-ib" data-a="tCloseLayer" aria-label="關閉">${XI}</button></header>`;
+/* 12/22 藝人自己決定要不要開 TIE：關掉＝粉絲不能新訂閱；已經訂閱的人到期前照常（不動大家的資料） */
+const tieOff=mid=>!!(artProf(mid)||{}).tieOff;
+const tieArts=gid=>groupArtists(gid).filter(id=>!tieOff(id)||isActive(id));
+const tieOffMsg=nm=>`${nm} 還沒開 ${WHISPER_NAME}`;
 const tiePend=gid=>(S.get(TIE_PEND,{})||{})[gid]||null;
 function tieStore(gid,more){ const g=groupOf(gid); if(!g) return; if(isSelfGid(gid)){ toast(selfBuyMsg()); return; }
-  const A=groupArtists(gid), solo=A.length===1;
+  const A=tieArts(gid), solo=A.length===1; if(!A.length){ toast(tieOffMsg(groupArtists(gid).length===1?MEMBERS[groupArtists(gid)[0]].name:g.name)); return; }
   if(!solo&&(tiePend(gid)||{}).n){ layer.innerHTML=""; ui.pickSet=null; navTo("#/fan/tiepick?id="+encodeURIComponent(gid)); return; }
   const hero=tieHero(gid), nm=solo?MEMBERS[A[0]].name:g.name, N=solo?1:(more?A.length:1);
   ui.tst={gid,more:!!more};
@@ -269,7 +273,7 @@ const fanNmIt=gid=>mathIt(((S.get(K.fandom,{}))[gid]||"").trim()||"fan");
 const tpkRenew=gid=>!!(S.get(TIE_PEND,{})[gid]||{}).renew;
 const tpkK=gid=>tpkRenew(gid)?((S.get(TIE_PEND,{})[gid]||{}).n||0):groupArtists(gid).filter(isActive).length+((S.get(TIE_PEND,{})[gid]||{}).n||0);
 function viewTiePick(member){ return tpkView(MEMBERS[member].group,"swap",member); }
-function tpkView(gid,mode,from){ const g=groupOf(gid), ms=groupArtists(gid), own=ms.filter(id=>isActive(id)), k=mode==="new"?tpkK(gid):own.length;
+function tpkView(gid,mode,from){ const g=groupOf(gid), ms=tieArts(gid), own=ms.filter(id=>isActive(id)), k=mode==="new"?tpkK(gid):own.length;
   if(!Array.isArray(ui.pickSet)||ui.pickG!==gid){ ui.pickSet=[...own]; ui.pickG=gid; } const sel=ui.pickSet;
   const heart='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
   return `<div class="tpk"><header class="tpk-h"><button class="t-ib" data-a="back" aria-label="返回">${TI.back}</button><b>選擇 ARTIST <span>${sel.length}/${k}</span></b><button class="tpk-ok" data-a="tPickSave" data-g="${gid}" data-mode="${mode}" data-m="${from||""}">儲存</button></header>

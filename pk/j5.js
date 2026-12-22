@@ -150,6 +150,7 @@ ${(()=>{if(1.05/(wcagLum(s.ac)+.05)>=3)return"";const v=(k,H)=>{const G=wcagLum(
       <button class="ad-av" data-a="artAvEd" data-v="tie" style="background:${grad(n.g)}" aria-label="更換頭貼">${mAvIn(t,"tie")}<i>${I.camera}</i></button>
       <div class="ad-name">${artBadge(t)}<b>${esc(artName(t,"tie"))}</b></div>
       <div class="ad-list">
+        <button class="ad-row ad-tg" data-a="artTieOn" role="switch" aria-checked="${!tieOff(t)}">${TI.bell}<span>開放粉絲訂閱 ${WHISPER_NAME}<small>${tieOff(t)?"關著：粉絲沒辦法訂閱你":"開著：粉絲可以訂閱、收到你的訊息"}</small></span><b class="tg-sw ${tieOff(t)?"":"on"}"><i></i></b></button>
         <button class="ad-row" data-a="artNameEd" data-v="tie">${TI.tag}<span>TIE 聊天室名稱</span><em>${esc(artName(t,"tie"))}</em><i>›</i></button>
         <button class="ad-row" data-a="artBioEd" data-v="tie">${TI.star}<span>個人簡介</span><em>${esc(a.bio||"還沒寫")}</em><i>›</i></button>
         <button class="ad-row" data-a="aTieBg">${TI.star}<span>聊天室背景</span><i>›</i></button>

@@ -675,7 +675,7 @@ setInterval(muAudioJob,5*60e3); setTimeout(muAudioJob,40e3);
    ・先選幾人券（1 人～全團人數，不會出現比成員還多的人數）和天數
    ・再選是哪幾位成員（剛好選滿人數）→ 一次買好
    ========================================================= */
-function tgSheet(){ const T=ui.tg; if(!T) return; const g=groupOf(T.gid), A=groupArtists(T.gid), pl=PLANS.find(x=>x.id===T.plan)||PLANS[1]; T.n=Math.min(Math.max(1,T.n),A.length);
+function tgSheet(){ const T=ui.tg; if(!T) return; const g=groupOf(T.gid), A=tieArts(T.gid), pl=PLANS.find(x=>x.id===T.plan)||PLANS[1]; T.n=Math.min(Math.max(1,T.n),A.length);
   if(T.step!==2){
     setLayer(`<div class="scrim" data-a="tCloseLayer"><div class="sheet tg-sh" role="dialog" aria-label="購買團體 TIE 券"><div class="grab"></div>
       <div class="buy-h"><div class="av g-ico" style="background:${grad(g.g)}">${gIcoIn(g)}</div><div><h3>${WHISPER_NAME} 券・${esc(g.name)}</h3><p>${A.length} 位成員</p></div></div>

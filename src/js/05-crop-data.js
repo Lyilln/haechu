@@ -184,7 +184,7 @@ const subs=()=>S.get(K.tieSubs,{});
 const isActive=id=>{const r=subs()[id];return !!r&&Date.now()<=r.expires+GRACE};
 /* 還沒買（或已經過了續訂寬限）就不能進 TIE 聊天室：直接跳商店的 TIE 券 */
 const tieNeedBuy=mid=>!passStatus(mid);   /* 12/11 照 Bubble：買過（就算過期）點聊天室照樣打開看以前的對話，不會直接跳購買；從沒買過才去商店 */
-function tieGate(mid){ if(!MEMBERS[mid]||!tieNeedBuy(mid)) return false; tieStore(MEMBERS[mid].group); return true; }
+function tieGate(mid){ if(!MEMBERS[mid]||!tieNeedBuy(mid)) return false; if(tieOff(mid)){ toast(tieOffMsg(MEMBERS[mid].name)); return true; } tieStore(MEMBERS[mid].group); return true; }
 // seenUntil：示範用「模擬到期」時，已經收到的訊息不會因此消失
 function inPeriod(rec,ts){ return rec.periods.some(p=>ts>=p.start&&ts<=(p.end!=null?p.end:Math.max(rec.expires+GRACE,rec.seenUntil||0))); }
 const welcomeOf=mid=>S.get(K.tieWelcome,{})[mid]||"歡迎來到我的 TIE 💜 以後我會常常在這裡跟你說悄悄話，有空也要回我喔！";

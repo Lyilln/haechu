@@ -242,6 +242,7 @@ function openTieArtDrawer(mid,still){ const m=MEMBERS[mid], p=tieProf(mid); ui.t
       <button class="ad-av" data-a="artAvEd" data-v="tie" style="background:${grad(m.g)}" aria-label="更換頭貼">${mAvIn(mid,"tie")}<i>${I.camera}</i></button>
       <div class="ad-name">${artBadge(mid)}<b>${esc(artName(mid,"tie"))}</b></div>
       <div class="ad-list">
+        <button class="ad-row ad-tg" data-a="artTieOn" role="switch" aria-checked="${!tieOff(mid)}">${TI.bell}<span>開放粉絲訂閱 ${WHISPER_NAME}<small>${tieOff(mid)?"關著：粉絲沒辦法訂閱你":"開著：粉絲可以訂閱、收到你的訊息"}</small></span><b class="tg-sw ${tieOff(mid)?"":"on"}"><i></i></b></button>
         <button class="ad-row" data-a="artNameEd" data-v="tie">${TI.tag}<span>TIE 聊天室名稱</span><em>${esc(artName(mid,"tie"))}</em><i>›</i></button>
         <button class="ad-row" data-a="artBioEd" data-v="tie">${TI.star}<span>個人簡介</span><em>${esc(p.bio||"還沒寫")}</em><i>›</i></button>
         <button class="ad-row" data-a="aTieBg">${TI.star}<span>聊天室背景</span><i>›</i></button>

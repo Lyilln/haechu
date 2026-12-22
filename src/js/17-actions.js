@@ -742,6 +742,10 @@ function clickTheme(a,t,e,r){ switch(a){
     case "thModes": { const d=thDraft(r.id); d.modes=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break; }
     case "thImgX": { const d=thDraft(r.id); thSetF(d,t.dataset.f,""); if(d.meta) delete d.meta[t.dataset.f]; if(t.dataset.f.startsWith("icons.")) delete d.icons[t.dataset.f.slice(6)]; { const y=window.scrollY; render(); window.scrollTo(0,y); } break; }
     case "thSave": thSave(t.dataset.v||null); break;
+    case "artTieOn": { const mid=ui.tieDrw||session().member; if(!MEMBERS[mid]) break; const go=v=>{ setArtProf(mid,{tieOff:v?1:0}); toast(v?`${WHISPER_NAME} 關起來了`:`${WHISPER_NAME} 開了，粉絲可以訂閱你`); openTieArtDrawer(mid,true); };
+      if(tieOff(mid)){ go(false); break; }
+      tieModal(`關掉 ${WHISPER_NAME}？`,`關掉之後，粉絲沒辦法再訂閱你。<br>已經訂閱的粉絲不受影響，到期前還是收得到你的訊息、也能回覆。<br>之後隨時可以再打開。`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="artTieOff">關掉</button>`); break; }
+    case "artTieOff": { const mid=ui.tieDrw||session().member; if(!MEMBERS[mid]) break; setArtProf(mid,{tieOff:1}); toast(`${WHISPER_NAME} 關起來了`); openTieArtDrawer(mid,true); break; }
     case "tArtDrawer": openTieArtDrawer(t.dataset.m||session().member); break;
     case "artBioEd": { const mid=session().member||uniMe(); ui.artPl=t.dataset.v==="tie"?"tie":""; ui.artFromDrawer=!!t.closest(".t-drawer-w"); tieModal("個人簡介",ui.artPl?"粉絲在 TIE 點你的頭貼時會看到。":"",`<textarea id="artBioIn" class="t-wel-ta" placeholder="輸入文字">${esc(ui.artPl?tieProf(mid).bio:(artProf(mid).bio||""))}</textarea><button class="t-mbtn main" data-a="artBioOk">儲存</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }
     case "artColorEd": { const mid=session().member||uniMe(), cur=artColor(mid); tieModal("我的顏色",`<span class="ac-pick">${ART_COLORS.map(([c,n])=>`<button class="${c===cur?"on":""}" data-a="artColorSet" data-v="${c}"><i style="background:${c}"></i><span class="t-badge" style="background:${c}">ARTIST</span><small>${n}</small></button>`).join("")}</span>`,`<button class="t-mbtn" data-a="tCloseLayer">完成</button>`); break; }

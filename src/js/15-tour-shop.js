@@ -225,9 +225,9 @@ function shopProducts(gid){ const g=groupOf(gid); if(!g) return []; const L=[], 
     note:["裡面的東西是隨機的，不能指定成員。","不同版本放的東西不一樣。","預購特典、Lucky Draw 是店家另外附送的，不在專輯裡；一次購買只附 1 張特典或抽 1 次 Lucky Draw，買再多張專輯也一樣；Lucky Draw 是抽獎，不一定抽得到，抽完就沒了。","購買使用的是 App 內的積分，不會另外收費。"]})));
   MERCH.filter(it=>it.k!=="album"&&(adm||(it.k==="stick"?hasStick:it.k!=="limited"))).forEach(it=>L.push({id:"m:"+gid+":"+it.k,kind:"merch",gid,k:it.k,cat:"merch",ic:it.ic,name:`${g.name} ${it.name}`,pts:it.pts,own:owns(gid,it.k)||(it.k==="stick"&&isMember(gid)),ownTxt:it.k==="stick"&&isMember(gid)&&!owns(gid,it.k)?"會員已擁有":"已擁有",
     det:[it.d],note:["買過的周邊會收在 ME 的「我的周邊」。","購買使用的是 App 內的積分，不會另外收費。"]}));
-  { const A=groupArtists(gid); if(A.length>1){ const on=A.filter(isActive).length; L.push({id:"tg:"+gid,kind:"tie",grp:true,gid,mid:A[0],cat:"tie",ic:ini(g.name),g2:g.g,name:`${WHISPER_NAME} 券・${g.name}`,pts:Math.min(...PLANS.map(p=>p.pts)),from:true,own:on>0,ownTxt:on?`已訂閱 ${on} 位`:"",
+  { const A=tieArts(gid); if(A.length>1){ const on=A.filter(isActive).length; L.push({id:"tg:"+gid,kind:"tie",grp:true,gid,mid:A[0],cat:"tie",ic:ini(g.name),g2:g.g,name:`${WHISPER_NAME} 券・${g.name}`,pts:Math.min(...PLANS.map(p=>p.pts)),from:true,own:on>0,ownTxt:on?`已訂閱 ${on} 位`:"",
       det:[`選幾位成員、選哪幾位，收他們傳給你的訊息，你也可以回覆。`,`最多 ${A.length} 人券（這團有 ${A.length} 位成員）。`,"訂閱越久，能傳的字數越多。"],note:["券有效期間內才能收到訊息、也才能回覆。","請不要截圖或外流聊天室內容，外流會被停權。"]}); return L; } }   /* 團體：只賣一種團體券，買的時候選人數、再選成員 */
-  groupArtists(gid).forEach(mid=>{ const m=MEMBERS[mid], st=passStatus(mid); L.push({id:"t:"+mid,kind:"tie",gid,mid,cat:"tie",ic:ini(m.name),g2:m.g,name:`${WHISPER_NAME} 券・${m.name}`,pts:tieFree(mid)?0:Math.min(...PLANS.map(p=>p.pts)),from:true,own:isActive(mid),ownTxt:st?st.txt:"",
+  tieArts(gid).forEach(mid=>{ const m=MEMBERS[mid], st=passStatus(mid); L.push({id:"t:"+mid,kind:"tie",gid,mid,cat:"tie",ic:ini(m.name),g2:m.g,name:`${WHISPER_NAME} 券・${m.name}`,pts:tieFree(mid)?0:Math.min(...PLANS.map(p=>p.pts)),from:true,own:isActive(mid),ownTxt:st?st.txt:"",
     det:[`收 ${artName(mid,"tie")} 傳給你的訊息，你也可以回覆。`,"訂閱越久，能傳的字數越多。"],note:["券有效期間內才能收到訊息、也才能回覆。","請不要截圖或外流聊天室內容，外流會被停權。"]}); });
   return L; }
 const prodBy=id=>{ const [k,x]=id.split(":"); const gid=k==="t"?(MEMBERS[x]||{}).group:k==="v"?(albumOf(x)||{}).gid:x; return gid?shopProducts(gid).find(p=>p.id===id):null; };
