@@ -496,10 +496,9 @@ function svPrepHtml(s){ const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.
   const polls=(P.polls||[]).slice().reverse().map(p=>{ const V=svPv(p.id), tot=Object.values(V).reduce((a,b)=>a+b,0), mine=svPvMine()[p.id], show=mine||p.closed, mx=Math.max(0,...p.opts.map((o,i)=>V[i]||0));
     return `<div class="sv3-pl"><b>${esc(p.q)}${p.lead?"<i>隊長選舉</i>":""}${p.closed?"<i>已結束</i>":""}</b>${p.opts.map((o,i)=>{ const n=V[i]||0, pc=tot?Math.round(n/tot*100):0; return show?`<div class="sv3-po ${p.closed&&n===mx&&n?"win":""} ${mine===String(i+1)?"me":""}"><span style="width:${pc}%"></span><em>${esc(o)}</em><small>${n} 票</small></div>`:`<button class="sv3-po" data-a="svPvo" data-v="${p.id}|${i}"><em>${esc(o)}</em></button>`; }).join("")}
       <small class="sv3-pf">匿名・${tot} 人投了${!p.closed&&(p.by===me.id||lead)?`<button data-a="svPvEnd" data-v="${p.id}">結束投票</button>`:""}</small></div>`; }).join("");
-  return `<section class="sv3-prep"><div class="sv2-sh"><b>出道組工作區</b><i>只有出道組看得到</i></div>
-    <div class="sv3-pc"><b>成員資料</b><div class="sv3-mm">${D.map(id=>{ const x=svMemOf(id,T); return `<div class="sv3-m ${id===me.id?"me":""}"><span class="sv2-p">${svPh(x)}</span><b>${esc(x.name)}${id===ld?"<i>隊長</i>":""}</b><small>${esc(x.pos||"定位未定")}</small>${id===me.id||lead?`<button data-a="svMemEd" data-v="${id}">編輯</button>`:""}</div>`; }).join("")}</div></div>
-    <div class="sv3-pc"><b>出道要準備的東西</b>${P.draft?`<p>${done}／${ck.length} 項完成・${P.savedBy?`${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${P.sent?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>`:`<p>出道曲、MV、宣傳排程、結尾妖精、一位感言…都在團體出道申請頁裡填。</p>`}
-      <button class="sv2-cta sm" data-a="svDebutApply">${lead?"打開團體出道申請":"看團體出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改團體的內容</p>`}</div>
+  return `<section class="sv3-prep">
+    <div class="sv3-pc"><b>出道申請${P.draft?` <i class="sv7-n">${done}／${ck.length}</i>`:""}</b>${P.draft?`<p>${P.savedBy?`${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${P.sent?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>`:`<p>出道曲、MV、宣傳排程、結尾妖精、一位感言…都在團體出道申請頁裡填。</p>`}
+      <button class="sv2-cta sm" data-a="svDebutApply">${lead?(P.draft?"繼續填出道申請":"打開出道申請"):"看出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改內容</p>`}</div>
     <div class="sv3-pc"><b>匿名投票</b><div class="ls-btns"><button class="btn btn-soft btn-sm" data-a="svPvNew" data-v="lead">隊長選舉</button><button class="btn btn-soft btn-sm" data-a="svPvNew">開新投票</button></div>${polls||`<p>出道曲、隊內定位、團名…大家意見不一樣就開投票，不會知道誰投誰。</p>`}</div></section>`; }
 /* 12/22 管理員看出道組的工作區（只能看）：成員、出道申請填了什麼、投票結果 */
 /* 聊天室：自己往上捲去看舊訊息時，重畫不要把你拉回最下面 */
@@ -624,7 +623,7 @@ function svChatSend(s,txt,host){ txt=String(txt||"").trim(); if(!txt) return; co
 function svChatHtml(s,host){ const L0=svChat(s), me=svMe(s), all=svAll(), L=[...L0,...(ui.svChP||[]).filter(p=>!L0.some(x=>x.id===p.id)).map(p=>({...p,pend:1}))];
   /* 12/22 打開或有新訊息時捲到最下面（最新的）；重畫時保留原本捲到的位置 */
   { const k=s.id+":"+L.length, old=document.getElementById("svChL"), keep=old&&ui.svChK===k&&ui.svChUp?old.scrollTop:null; ui.svChK=k; if(keep==null) ui.svChUp=0; setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=keep!=null?keep:l.scrollHeight; },0); }
-  return `<section class="sv4-ch ${host?"big":""}"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?"你用主持人的身分回答":"只有出道組看得到・有問題問主持人"}</small></div>
+  return `<section class="sv4-ch big ${host?"bg2":""}"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?"你用主持人的身分回答":"只有出道組看得到・有問題問主持人"}</small></div>
     <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":me&&m.by===me.id, t=all.find(x=>x.id===m.by); return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${m.by==="host"?SV_MIC:t?svPh(t):""}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}<p>${esc(m.t)}</p>${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、定位…都可以在這裡討論。</p>`}</div>
     <div class="sv4-chi"><input id="svChIn" maxlength="500" placeholder="${host?"以主持人身分回覆…":"說點什麼…"}"><button data-a="svChSend" data-v="${host?"host":""}">傳送</button></div></section>`; }
 /* ===== 11/18 版面簡化：每個階段＝狀態一行＋「現在要做的事」一大塊＋主持人一句＋金字塔＋兩個入口；細節點進去（ui.svV）才看 ===== */
@@ -872,10 +871,15 @@ function svAfterHtml(s){ const D=s.debut||[], me=svMyEntry(), win=s.demo||me&&D.
     +svChatHtml(s,true)
     +`<details class="sv-admd" data-k="ws"${(ui.svAdmO||{}).ws?" open":""}><summary>出道組工作區（成員・申請內容・投票）</summary>${svPrepAdmHtml(s)}</details>`
     +`<details class="sv-admd" data-k="end"${(ui.svAdmO||{}).end?" open":""}><summary>粉絲看到的「節目結束」畫面</summary>${svEndHtml(s)}</details>`;
+  /* 12/22 版面整理：倒數一行＋三步驟＋現在要做的事＋成員一排＋大聊天室＋申請進度／投票 */
+  const stp=!P.leader?0:!P.draft||ck.some(x=>!x[1])?1:2, nOk=ck.filter(x=>x[1]).length;
   return svSt5("出道準備・只有出道組看得到",`出道 <b>還有 ${svCd(s)}</b>`)
-    +svTrio([[`${svDaysL(s)} 天`,"出道倒數"],[ld?esc(ld.name):"未定","隊長"],[ck.length?`${ck.filter(x=>x[1]).length}／${ck.length}`:"未開始","出道申請"]])
+    +`<ol class="sv7-stp">${[["選隊長",ld?esc(ld.name):""],["填出道申請",ck.length?`${nOk}／${ck.length}`:""],["正式送出",P.sent?"已送出":""]].map(([t,v],i)=>`<li class="${i<stp?"s-ok":i===stp?"s-cur":""}"><i>${i<stp?"✓":i+1}</i><b>${t}</b>${v?`<small>${v}</small>`:""}</li>`).join("")}</ol>`
     +(db&&db.status==="no"?`<p class="sv2-note">出道申請沒有通過，可以修改後重新送出</p>`:"")
-    +svPrepTodo(s)+svChatHtml(s)+(win?svPrepHtml(s):""); }
+    +svPrepTodo(s)+(win?svMemRow(s):"")+svChatHtml(s)+(win?svPrepHtml(s):""); }
+/* 出道組成員：一排頭像，隊長有皇冠，自己的可以編輯（隊長可以編輯大家） */
+function svMemRow(s){ const me=svMe(s), D=s.debut||[], P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, lead=me&&P.leader===me.id;
+  return `<section class="sv7-mr"><div class="sv7-mh"><b>出道組 ${D.length} 位</b><small>點自己可以改定位</small></div><div class="sv7-ml">${D.map(id=>{ const x=svMemOf(id,T), mine=me&&id===me.id, ed=mine||lead; return `<${ed?`button data-a="svMemEd" data-v="${id}"`:"div"} class="sv7-m ${mine?"me":""}"><span class="sv2-p">${svPh(x)}${id===P.leader?`<em>隊長</em>`:""}</span><b>${esc(x.name)}</b><small>${esc(x.pos||"定位未定")}</small>${ed?`<u>編輯</u>`:""}</${ed?"button":"div"}>`; }).join("")}</div></section>`; }
 function svProfile(id){ const s=svSeason(), x=svById(id); if(!x) return `<main class="page"><p class="me-none">找不到這位練習生</p></main>`;
   const sc=svScores(), rk=svRank(), r=rk.indexOf(id)+1, my=svMine()[id]||0, alive=svAlive().has(id), c=(ui.svB||{})[id]||0;
   return `<main class="page sv2 ${svTheme()}"><section class="sv2-prof"><div class="sv2-pp">${svPh(x)}</div>${r&&svVoting()&&!svHid(s)?`<span class="sv2-no">${pad(r)}</span>`:""}<div class="sv2-pn">${svGrade(x)?`<i class="sv3-gr big g${svGrade(x)}">${svGrade(x)}</i>`:""}<small>${esc(x.co||"個人練習生")}</small><b>${esc(x.name)}</b></div></section>
