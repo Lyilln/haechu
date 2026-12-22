@@ -277,3 +277,6 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .scx-by2 u{text-decoration:none;display:inline-block;margin-right:6px;padding:1px 7px;border-radius:6px;background:rgba(124,92,255,.2);color:#9F8BFF;font-weight:800;font-size:11px}
 .scx-undo{align-self:flex-start;border:0;background:none;color:#FF6B6B;font:inherit;font-size:13px;font-weight:700;padding:2px 0}
 .scx-hold{margin:0;font-size:12px;color:#FF9F0A}
+.scx-src{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(124,92,255,.12);font-size:13px}.scx-src span{flex:1;min-width:0;line-height:1.5}.scx-src u{text-decoration:none;font-weight:900;color:#B5A6FF}.scx-src button{flex:none;border:0;border-radius:99px;padding:5px 12px;background:rgba(255,107,107,.16);color:#FF7A7A;font:inherit;font-size:12.5px;font-weight:800}
+.scx-chat .sc-rf{align-items:flex-end;gap:8px;margin-top:6px}.scx-chat .sc-rf textarea.ag{border:0;background:rgba(127,127,127,.16);border-radius:18px;padding:10px 14px;font-size:16px;line-height:1.4}.scx-chat .sc-rf button{flex:none;border:0;border-radius:99px;background:#3897F0;color:#fff;font:inherit;font-size:14px;font-weight:800;padding:0 16px;min-height:40px}
+.scx-chat p.me{background:#3897F0;color:#fff}
