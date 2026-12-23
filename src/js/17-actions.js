@@ -1101,11 +1101,14 @@ function clickTie(a,t,e,r){ switch(a){
     case "tqSend": iosAlert(`要傳送 ${WHISPER_NAME} 嗎？`,"確認後，訊息會一起傳送。",`<button data-a="tCloseLayer">取消</button><button data-a="tqSendOk">確認</button>`); break;
     case "tqSendOk": { const mid=session().member, Q=tieQ(mid); layer.innerHTML=""; if(!Q.length||ui.tqBusy) break; ui.tqBusy=mid; ui.scrollChat=true; render();
       (async()=>{ const up={}; await Promise.all(Q.filter(q=>q.kind).map(async q=>{ try{ const b=await MDB.get(q.mid); up[q.mid]=!!b&&await hbUpload(q.mid,b); }catch(_){} }));   /* 照片、語音先一起上傳完，訊息再照順序一次送出 */
-        const fail=Q.filter(q=>q.kind&&!up[q.mid]); ui.tqBusy=null;   /* 12/14 上傳失敗的照片、語音留在待傳區，按傳送只重試它們（文字已經送出，不會再發一遍） */
+        const fail=Q.filter(q=>q.kind&&!up[q.mid]);   /* 12/23 送完整批才解鎖（之前上傳完就解鎖，中途再按一次會整批重送） */   /* 12/14 上傳失敗的照片、語音留在待傳區，按傳送只重試它們（文字已經送出，不會再發一遍） */
         /* 12/15 每一則都要確認真的寫進聊天室；寫不進去的那則也留在待傳區，成功的不會重送 */
-        const has=(q,t0)=>{ try{ return getWhispers().some(x=>x.member===mid&&x.from==="artist"&&x.ts>=t0&&(q.kind?x.mid===q.mid:x.text===q.text)); }catch(_){ return false; } };
-        for(const q of Q){ if(q.kind&&!up[q.mid]) continue; const t0=Date.now(); try{ if(q.kind) sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); else sendWhisper(mid,q.text,q.rid); }catch(_){} if(!has(q,t0)) fail.push(q); await new Promise(r=>setTimeout(r,8)); }
-        tieQSet(mid,Q.filter(q=>fail.includes(q)).map(q=>({...q,fail:1})));   /* 12/21 沒傳出去的標記起來，聊天室裡寫「有 N 則未送出・重試」 */
+        const same=(x,q)=>x.member===mid&&x.from==="artist"&&!x.recalled&&(q.kind?x.mid===q.mid:(x.text===q.text||x.ko===q.text));
+        const has=(q,t0)=>{ try{ return getWhispers().some(x=>same(x,q)&&x.ts>=t0); }catch(_){ return false; } };
+        /* 12/23 重試時：聊天室裡 30 分鐘內已經有一樣的那則（其實上次有送出去）就不再送，不會變成兩則 */
+        const sentBefore=q=>{ try{ return !!q.fail&&getWhispers().some(x=>same(x,q)&&x.ts>Date.now()-30*60e3); }catch(_){ return false; } };
+        for(const q of Q){ if(q.kind&&!up[q.mid]) continue; if(sentBefore(q)) continue; const t0=Date.now(); try{ if(q.kind) sendWhisperMedia(mid,q.kind,q.mid,q.kind==="photo"?{w:q.w,h:q.h}:{dur:q.dur}); else sendWhisper(mid,q.text,q.rid); }catch(_){} if(!has(q,t0)) fail.push(q); await new Promise(r=>setTimeout(r,8)); }
+        ui.tqBusy=null; tieQSet(mid,Q.filter(q=>fail.includes(q)).map(q=>({...q,fail:1})));   /* 12/21 沒傳出去的標記起來，聊天室裡寫「有 N 則未送出・重試」 */
         ui.scrollChat=true; render(); if(fail.length) toast(`${fail.length} 則沒傳出去，留在待傳區，再按傳送重試（傳成功的不會重送）`); else tieToast("已傳送"); })(); break; }
     case "tkNew": { const ms=tkTargets(); ui.tkD={mid:ms[0]||null,shares:1,deco:{...TRUCK_DECO0(),from:tkNm()||""}}; render(); window.scrollTo(0,0); break; }
     case "tkMid": tkKeep(); ui.tkD.mid=t.dataset.v; render(); break;
