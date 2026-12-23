@@ -77,24 +77,30 @@ Deno.serve(async (req) => {
 
   let sent = 0;
   const dead: string[] = [];
+  const log: Record<string, unknown>[] = [];   // 12/23 推播紀錄：每則通知送給誰、沒送的原因（App「推播檢查」看得到）
   for (const e of fresh) {
+    const L = { eid: e.id, t: Date.now(), kind: e.kind, ti: e.ptitle || e.pt || "", aud: String(e.aud || "").slice(0, 300), ok: [] as string[], off: [] as string[], on: [] as string[], fail: [] as string[] };
     const pn = e.member ? prof[e.member] || {} : {};
     const icon = (e.kind === "whisper" ? pn.av_tie || pn.avatar : pn.avatar) || "";   // Android、電腦會顯示藝人頭貼；iPhone 一律是 App 圖示
     for (const s of subs) {
       const u = uname.get(s.user_id);
-      if (!u || s.user_id === by || !wants(u, e) || online(u) || seenU.has(s.user_id)) continue;
+      if (!u || s.user_id === by) continue;
+      if (!wants(u, e)) { if (String(e.aud || "").startsWith("us:")) L.off.push(u); continue; }
+      if (online(u) || seenU.has(s.user_id)) { L.on.push(u); continue; }
       const nk = e.kind === "whisper" && e.member ? String((((kv.get("daisuki_tie_settings@" + u) || {}) as Record<string, { nickname?: string }>)[e.member] || {}).nickname || "") : "";
       const ev = nk ? { ...e, text: String(e.text || "").split("@@@").join(nk).split("{愛稱}").join(nk) } : e;   // TIE 的 @@@ 換成這位粉絲自己取的暱稱
       const m = msg(ev.vis === "ms" && !isMem(u, ev.group) ? { ...ev, text: "查看Membership貼文", pb: ev.pbMs || ev.pb } : ev);
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ ...m, tag: e.id, icon: icon.startsWith("http") ? icon : "" }), { TTL: 60 * 60 * 24 });
-        sent++;
+        sent++; L.ok.push(u);
       } catch (err) {
-        const code = (err as { statusCode?: number }).statusCode;
+        const code = (err as { statusCode?: number }).statusCode; L.fail.push(u + ":" + (code || "?"));
         if (code === 404 || code === 410) dead.push(s.endpoint);
       }
     }
+    if (String(e.aud || "").startsWith("us:") || e.ptitle) log.push(L);
   }
+  if (log.length) { try { const { data: cur } = await db.from("kv").select("v,ver").eq("k", "daisuki_push_log").maybeSingle(); const v = [...log, ...((cur?.v as unknown[]) || [])].slice(0, 60); await db.from("kv").upsert({ k: "daisuki_push_log", v, ver: Number(cur?.ver || 0) + 1, updated_at: new Date().toISOString() }); } catch (_) { /* 紀錄寫不進去不影響推播 */ } }
   if (dead.length) await db.from("push_subs").delete().in("endpoint", dead);
   return ok({ sent });
 });
