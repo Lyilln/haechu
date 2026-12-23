@@ -673,7 +673,7 @@ function openAlbumEditor(aid){ const a=albumOf(aid); if(!a) return; if(aeArt()&&
           ${aeArt()?"":`<label>價格（點）<input class="ae-in" inputmode="numeric" data-o="v|${v.id}|pts" value="${v.pts}"></label><label class="w2">預購還剩幾天（0＝沒有預購）<input class="ae-in" inputmode="numeric" data-o="v|${v.id}|pre" value="${Math.max(0,Math.ceil(((v.preEnd||0)-Date.now())/864e5))}"></label>`}</div>
         <span class="ae-lab">封面、封底、書背（丟進去會自動照圖片比例調整寬度，書背顏色也會從圖片取）</span>
         <p class="ae-tip">粉絲的「我的專輯櫃」和團體頁的專輯列表，會把專輯排成一排書背。有放書背圖就用書背圖；沒放就從封面左邊取一條當書背；封面也沒放，就只能用團的顏色，看起來會比較陽春。</p>
-        <div class="ae-cv">${upCell(`vc|${a.id}|${v.id}`,"封面",`${v.w}/${v.h}`)}${upCell(`vb|${a.id}|${v.id}`,"封底",`${v.w}/${v.h}`)}${upCell(`vs|${a.id}|${v.id}`,"書背",`${Math.max(.6,+v.t||1)}/${v.h}`)}<div class="ae-prev" data-v="${v.id}"><div class="s3 ae-s3">${albumBox(a,v,{maxPx:110})}</div><small>拖動預覽</small></div></div>
+        <div class="ae-cv"><div class="ae-cv3">${upCell(`vc|${a.id}|${v.id}`,"封面",`${v.w}/${v.h}`)}${upCell(`vb|${a.id}|${v.id}`,"封底",`${v.w}/${v.h}`)}${upCell(`vs|${a.id}|${v.id}`,"書背","auto").replace('class="ap-cell','class="ap-cell sp')}</div><div class="ae-prev" data-v="${v.id}"><div class="s3 ae-s3">${albumBox(a,v,{maxPx:110})}</div><small>拖動預覽</small></div></div>
         <span class="ae-lab">裡面放的東西</span>${v.inc.map(it=>aeItemHtml(a,it,false)).join("")}
         <button class="btn btn-soft btn-block" data-a="aeIAdd" data-v="${v.id}">＋ 加一樣內容物</button></section>`; }).join("")}
       <button class="btn btn-main btn-block" data-a="aeVAdd">＋ 加一個版本</button>

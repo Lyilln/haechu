@@ -300,3 +300,6 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbg .db-mem{padding:12px;border-radius:14px;background:var(--s2,#F6F3F8);margin-bottom:8px}
 .dbg .dbx-fold{margin:0 0 8px}
 .dbg .db-mem .a-nick-in{background:var(--s1,#fff)!important}
+/* 12/23 書背格子：跟封面一樣高、窄窄一條（原本照真實比例會變超長） */
+.ae-cv{grid-template-columns:1fr 110px!important;align-items:center!important}
+.ae-cv3{display:flex;gap:8px;align-items:stretch;min-width:0}.ae-cv3>.ap-cell{flex:1;min-width:0}.ae-cv3>.ap-cell.sp{flex:none;width:40px;aspect-ratio:auto!important}.ae-cv3 .ap-cell.sp img{width:100%;height:100%;object-fit:cover}.ae-cv3 .ap-cell.sp small{-webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;letter-spacing:.2em}

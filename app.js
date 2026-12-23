@@ -324,7 +324,7 @@ App 外流、情節嚴重者的處理方式請看 #NTK
           ${aeArt()?"":`<label>價格（點）<input class="ae-in" inputmode="numeric" data-o="v|${i.id}|pts" value="${i.pts}"></label><label class="w2">預購還剩幾天（0＝沒有預購）<input class="ae-in" inputmode="numeric" data-o="v|${i.id}|pre" value="${Math.max(0,Math.ceil(((i.preEnd||0)-Date.now())/864e5))}"></label>`}</div>
         <span class="ae-lab">封面、封底、書背（丟進去會自動照圖片比例調整寬度，書背顏色也會從圖片取）</span>
         <p class="ae-tip">粉絲的「我的專輯櫃」和團體頁的專輯列表，會把專輯排成一排書背。有放書背圖就用書背圖；沒放就從封面左邊取一條當書背；封面也沒放，就只能用團的顏色，看起來會比較陽春。</p>
-        <div class="ae-cv">${upCell(`vc|${e.id}|${i.id}`,"封面",`${i.w}/${i.h}`)}${upCell(`vb|${e.id}|${i.id}`,"封底",`${i.w}/${i.h}`)}${upCell(`vs|${e.id}|${i.id}`,"書背",`${Math.max(.6,+i.t||1)}/${i.h}`)}<div class="ae-prev" data-v="${i.id}"><div class="s3 ae-s3">${albumBox(e,i,{maxPx:110})}</div><small>拖動預覽</small></div></div>
+        <div class="ae-cv"><div class="ae-cv3">${upCell(`vc|${e.id}|${i.id}`,"封面",`${i.w}/${i.h}`)}${upCell(`vb|${e.id}|${i.id}`,"封底",`${i.w}/${i.h}`)}${upCell(`vs|${e.id}|${i.id}`,"書背","auto").replace('class="ap-cell','class="ap-cell sp')}</div><div class="ae-prev" data-v="${i.id}"><div class="s3 ae-s3">${albumBox(e,i,{maxPx:110})}</div><small>拖動預覽</small></div></div>
         <span class="ae-lab">裡面放的東西</span>${i.inc.map(c=>aeItemHtml(e,c,!1)).join("")}
         <button class="btn btn-soft btn-block" data-a="aeIAdd" data-v="${i.id}">＋ 加一樣內容物</button></section>`}).join("")}
       <button class="btn btn-main btn-block" data-a="aeVAdd">＋ 加一個版本</button>
