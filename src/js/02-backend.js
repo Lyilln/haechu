@@ -307,7 +307,8 @@ const isStandalone=()=>{ try{ return matchMedia("(display-mode: standalone)").ma
 const pushSupported=()=>HB_ON&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 try{ if(HB_ON&&"serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){}
 const b64u=s=>{ const p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); };
-async function pushSub(){ try{ const r=await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); }catch(e){ return null; } }
+let pushEp="";   /* 12/23 記住這支手機的推播位址：離開 App 時不用再等，馬上告訴伺服器「我不在 App 了」 */
+async function pushSub(){ try{ const r=await navigator.serviceWorker.ready, x=await r.pushManager.getSubscription(); if(x) pushEp=x.endpoint; return x; }catch(e){ return null; } }
 /* 登入後：這支手機已經開過推播，就改成通知現在登入的這個帳號 */
 async function pushResync(){ ui.pushOn=false; try{ if(!pushSupported()||Notification.permission!=="granted") return; const s=await pushSub(); if(!s) return;
   try{ await hbFetch("/rest/v1/rpc/save_push",{method:"POST",body:{p_sub:s.toJSON()}}); ui.pushOn=true; }catch(e){} } finally{ ui.pushChk=true; } }
@@ -328,8 +329,11 @@ function pushRefreshUI(){ const sw=document.querySelector('[data-a="pushToggle"]
    伺服器那邊要先跑 supabase/push_seen.sql；還沒跑之前這裡呼叫失敗也沒關係 */
 let pushSeenT=0;
 async function pushSeen(on){ try{ if(!ui.pushOn||!HB.tok) return; const s=await pushSub(); if(!s) return; await hbFetch("/rest/v1/rpc/push_seen",{method:"POST",body:{p_endpoint:s.endpoint,p_on:!!on},keepalive:!on}); }catch(e){} }
-function pushSeenLoop(){ clearInterval(pushSeenT); if(document.hidden){ pushSeen(false); return; } pushSeen(true); pushSeenT=setInterval(()=>{ if(!document.hidden) pushSeen(true); },25e3); }
-document.addEventListener("visibilitychange",pushSeenLoop); window.addEventListener("pagehide",()=>pushSeen(false)); setTimeout(pushSeenLoop,4000);
+/* 12/23 她：出道組聊天室連傳好幾則，對方剛切出 App 的那一分鐘內的都沒跳通知，只有最後一則有。
+   原因：離開 App 時「我不在了」要先等手機查推播位址才送，iPhone 一切出去就把它卡住，伺服器以為她還在 App 裡（60 秒）就不推。現在直接送、用 keepalive 讓切出去後也送得完 */
+function pushSeenOff(){ try{ if(ui.pushOn&&HB.tok&&pushEp&&Date.now()<HB.exp-30e3){ hbFetch("/rest/v1/rpc/push_seen",{method:"POST",body:{p_endpoint:pushEp,p_on:false},keepalive:true}).catch(()=>{}); return; } }catch(e){} pushSeen(false); }
+function pushSeenLoop(){ clearInterval(pushSeenT); if(document.hidden){ pushSeenOff(); return; } pushSeen(true); pushSeenT=setInterval(()=>{ if(!document.hidden) pushSeen(true); },25e3); }
+document.addEventListener("visibilitychange",pushSeenLoop); window.addEventListener("pagehide",pushSeenOff); setTimeout(pushSeenLoop,4000);
 /* 新版本：網站更新後，打開中的 App 會跳「有新版本」，按一下就換成新版（加到主畫面的不用刪掉重加） */
 const BUILD=window.HC_BUILD||"dev";   /* 版本號寫在 index.html（build.py 每次發布自動填） */
 /* 有新版本：先在背後把新版的檔案下載好（存進手機），按「更新」時就不用再等下載 */

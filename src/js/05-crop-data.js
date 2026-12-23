@@ -56,7 +56,9 @@ function pickClick(inp){ try{ inp.style.cssText="position:fixed;left:-9999px;top
 function opFromHash(){ const m=/[?&]op=([^&]+)/.exec(location.hash); if(!m) return; const id=decodeURIComponent(m[1]); history.replaceState(null,"",location.pathname+location.search+"#/fan"); if(!session()) return; ui.feedTab="feed"; ui.focusPost=id; ui.expanded.add(id); ui._opId=id; render(); }
 addEventListener("hashchange",opFromHash); setTimeout(opFromHash,300);
 /* App 開著的時候：手機推播改成 App 內的通知條（後台看到「在線上」就不送手機推播） */
-function onlinePing(){ try{ const s=session(); if(!s||s.role!=="fan"||!HB_ON) return; S.set(K.online,document.hidden?0:Date.now()); }catch(e){} }
+function onlinePing(){ try{ const s=session(); if(!s||s.role!=="fan"||!HB_ON) return; S.set(K.online,document.hidden?0:Date.now());
+  /* 12/23 切出 App：直接把「不在線上」送到雲端（keepalive），不等一般同步，不然 iPhone 切出去就卡住，伺服器 45 秒內都以為還在 App 裡、不推播 */
+  if(document.hidden&&HB.tok&&s.email&&Date.now()<HB.exp-30e3) hbFetch("/rest/v1/kv?k=eq."+encodeURIComponent(K.online+"@"+String(s.email).toLowerCase()),{method:"PATCH",body:{v:0},keepalive:true}).catch(()=>{}); }catch(e){} }
 setInterval(()=>{ if(!document.hidden) onlinePing(); },60e3);   /* 在線狀態：一分鐘報一次就夠（每次都會寫一筆雲端） */ document.addEventListener("visibilitychange",onlinePing); setTimeout(onlinePing,1500);
 let iaT=0;
 let visSince=Date.now(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) visSince=Date.now(); });
