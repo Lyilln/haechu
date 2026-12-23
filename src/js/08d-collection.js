@@ -84,6 +84,7 @@ function cmEdOpen(k){ const [aid,iid,pid]=String(k).split("|"), a=albumOf(aid), 
   d.onclick=e=>{ if(e.target.closest("[data-x]")){ d.remove(); ui.cmEd=null; } }; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="cm"],[data-a^="cl"],[data-a^="ch"],[data-a^="ss"]'); if(!t) return; const a=t.dataset.a;
   if(a==="cmBack"){ e.stopImmediatePropagation(); e.preventDefault(); const d=document.getElementById("cmEd"); if(d) d.remove(); ui.cmEd=null; artShopSheet(); return; }   /* 12/18 她：返回要回到「我的 SHOP」，不是整個關掉 */
+  if(a==="cmTab"&&!t.closest(".km-tabs")) return;   /* 12/23 社群的 Home／Feed／Shop 分頁也叫 cmTab：只管小卡管理裡的分頁（12/18 起社群分頁按了沒反應） */
   if(!["cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel","chAdd","chTy","chRar","chDel","ssAdd","ssDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
   if(a==="cmTab"){ ui.cmTab=t.dataset.v; ui.cmEd=null; artAlbumsSheet(); return; }
   if(a==="cmM"){ ui.cmM=t.dataset.v; artAlbumsSheet(); return; }
