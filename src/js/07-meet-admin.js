@@ -379,7 +379,15 @@ function bdayPush(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.feed]==null)) retu
   Object.keys(MEMBERS).forEach(mid=>{ const m=MEMBERS[mid]; if(!m||m.official||!groupOf(m.group)) return; const b=String(B[mid]||m.bday||"").replace(/^0/,"").replace(/-0/,"-"); if(b!==md||P[mid]===y) return;
     P[mid]=y; ch=true; feedPush({kind:"bday",member:mid,group:m.group,text:"",color:null},"g:"+m.group); });
   if(ch) S.set(K.bdPush,P); }catch(e){} }
-setTimeout(()=>{ revBSettle(); tieQ0Mark(); tieQuietFine(); bdayPush(); },6000); setInterval(()=>{ revBSettle(); tieQ0Mark(); tieQuietFine(); bdayPush(); },30*60e3);
+/* 12/23 一次性修正：ANNA 12/23 18:30～18:40 因為 TIE 重試被送了兩份的訊息，刪掉後來多出來的那份（只動這段時間、只動 ANNA、每則留最早的一份）。做過的記號存在雲端，12/31 之後不再跑 */
+function tieDupFix1223(){ try{ if(!isAdminAcct()||Date.now()>new Date(2026,11,31,23,59).getTime()) return; if(HB_ON&&!HB.pulled) return; const FK="daisuki_fix_tiedup1223"; if((S.get(FK,null)||{}).done) return;
+  const mid=Object.keys(MEMBERS).find(m=>String(MEMBERS[m].name||"").trim().toUpperCase()==="ANNA"); if(!mid) return;
+  const t0=new Date(2026,11,23,18,30).getTime(), t1=new Date(2026,11,23,18,40).getTime(), all=S.get(K.whispers,[])||[];
+  const room=all.filter(w=>w&&w.member===mid&&w.from==="artist"&&w.ts>=t0&&w.ts<t1).sort((a,b)=>a.ts-b.ts); if(!room.length) return;
+  const seen=new Set(), drop=new Set(); room.forEach(w=>{ const k=w.kind?"m:"+w.mid:"t:"+(w.ko||w.text); if(seen.has(k)) drop.add(w.id); else seen.add(k); });
+  if(drop.size) S.set(K.whispers,all.filter(w=>!(w&&drop.has(w.id))));
+  S.set(FK,{done:Date.now(),n:drop.size}); }catch(e){} }
+setTimeout(()=>{ revBSettle(); tieQ0Mark(); tieDupFix1223(); tieQuietFine(); bdayPush(); },6000); setInterval(()=>{ revBSettle(); tieQ0Mark(); tieDupFix1223(); tieQuietFine(); bdayPush(); },30*60e3);
 
 
 /* 12/1 消費紀錄：每個帳號只要積分變少，就記一筆（誰、花多少、在哪裡、買了什麼），管理員在「營運 → 消費紀錄」看全部的人 */
