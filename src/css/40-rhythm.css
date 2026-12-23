@@ -358,6 +358,8 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbx-s2>h4{font-size:26px}
 .dbx .dbg input[type=time].a-nick-in,.dbx .dbg input[type=date].a-nick-in,.dbx .dbg input[type=datetime-local].a-nick-in{text-align:left;-webkit-appearance:none;display:block;width:100%}
 .dbx .dbg input::-webkit-date-and-time-value{text-align:left}
-.dbx .dbg .db-up4{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch}.dbx .dbg .db-up4>.db-slot{aspect-ratio:4/5;width:auto;height:auto;flex:none}
-.dbx .dbg .db-up4.one{grid-template-columns:72px}
+.dbx .dbg .db-up4{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch}.dbx .dbg .db-up4>.db-slot{aspect-ratio:4/5;width:100%!important;height:auto;min-width:0;flex:none}
+.dbx .dbg .db-up4.one{grid-template-columns:84px}
 .dbx .dbg .db-up4.db-pcs{grid-template-columns:repeat(4,1fr)}
+.dbx .dbg .pr-cv{border:0;background:var(--s2,#F4F1F7);border-radius:16px;padding:6px 14px 14px;margin-top:8px}.dbx .dbg .pr-cv .db-slot{background:var(--s1,#fff)}.dbx .dbg .pr-cv input.a-nick-in{border-bottom-color:rgba(127,127,127,.18)!important}
+.dbx .dbg .db-up4>.db-slot>b{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
