@@ -100,7 +100,16 @@ Deno.serve(async (req) => {
     }
     if (String(e.aud || "").startsWith("us:") || e.ptitle) log.push(L);
   }
-  if (log.length) { try { const { data: cur } = await db.from("kv").select("v,ver").eq("k", "daisuki_push_log").maybeSingle(); const v = [...log, ...((cur?.v as unknown[]) || [])].slice(0, 60); await db.from("kv").upsert({ k: "daisuki_push_log", v, ver: Number(cur?.ver || 0) + 1, updated_at: new Date().toISOString() }); } catch (_) { /* 紀錄寫不進去不影響推播 */ } }
+  if (log.length) {
+    console.log("push_log " + JSON.stringify(log));   // 12/23 Supabase 的 Logs 也看得到
+    try {
+      const { data: cur } = await db.from("kv").select("v").eq("k", "daisuki_push_log").maybeSingle();
+      const v = [...log, ...((cur?.v as unknown[]) || [])].slice(0, 60);
+      // 跟 App 一樣只送 k、v（版本號和時間由資料庫自己算）
+      const r = cur ? await db.from("kv").update({ v }).eq("k", "daisuki_push_log") : await db.from("kv").insert({ k: "daisuki_push_log", v });
+      if (r.error) console.error("push_log 寫不進去：" + r.error.message);
+    } catch (err) { console.error("push_log 寫不進去：" + String(err)); }
+  }
   if (dead.length) await db.from("push_subs").delete().in("endpoint", dead);
   return ok({ sent });
 });
