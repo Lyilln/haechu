@@ -337,3 +337,27 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbp-rs{align-self:flex-start;border:0;background:none;padding:0;color:var(--violet,#7C5CFF);font:inherit;font-size:13px;font-weight:800}
 .dbp-bt{display:flex;gap:10px;margin-top:4px}.dbp-bt button{flex:1;padding:14px;border:0;border-radius:14px;background:var(--s2,#F3F0F6);color:inherit;font:inherit;font-size:15px;font-weight:800}.dbp-bt .main{background:var(--violet,#7C5CFF);color:#fff}
 .db-slot i~small{position:absolute;bottom:8px;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.45);color:#fff;padding:2px 8px;border-radius:999px;opacity:1}
+/* 12/23 申請表裡面（每一區點進去）：iOS 表單風格——欄位底線、不再一顆顆灰膠囊；按鈕、上傳格統一 */
+.dbx .dbg{padding:18px 16px 16px}
+.dbx .dbg .fs-f-lab{margin:18px 0 2px;font-size:12.5px;font-weight:700;color:var(--ink-3,#8b8494);letter-spacing:.01em}
+.dbx .dbg>h5+.fs-f-lab,.dbx .dbg>.dbg-d+.fs-f-lab{margin-top:4px}
+.dbx .dbg input.a-nick-in,.dbx .dbg select.a-nick-in{background:transparent!important;border:0!important;border-bottom:1px solid var(--line,rgba(0,0,0,.1))!important;border-radius:0!important;padding:8px 0 10px!important;min-height:44px;font-size:17px!important;box-shadow:none!important}
+.dbx .dbg input.a-nick-in:focus{border-bottom-color:var(--violet,#7C5CFF)!important;outline:none}
+.dbx .dbg textarea.a-nick-in{background:var(--s2,#F4F1F7)!important;border:0!important;border-radius:14px!important;font-size:15.5px!important;margin-top:4px}
+.dbx .dbg .dbx-d{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--ink-3,#8b8494)}
+.dbx .dbg .chips{gap:8px;margin-top:6px}
+.dbx .dbg .chip{border:1px solid var(--line,rgba(0,0,0,.1));background:transparent;border-radius:12px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink-2,#4a4452)}
+.dbx .dbg .chip.on{background:var(--violet,#7C5CFF);border-color:var(--violet,#7C5CFF);color:#fff}
+.dbx .dbg .db-kind{display:flex;gap:0;padding:3px;border-radius:13px;background:var(--s2,#F1EEF4)}.dbx .dbg .db-kind .chip{border:0;border-radius:10px;padding:10px 0;background:transparent}.dbx .dbg .db-kind .chip.on{background:var(--s1,#fff);color:var(--ink,#1d1a22);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.dbx .dbg .db-slot{border:0;background:var(--s2,#F4F1F7);border-radius:14px;color:var(--ink-3,#8b8494)}.dbx .dbg .db-slot b{font-size:22px;color:var(--violet,#7C5CFF)}.dbx .dbg .db-slot small{font-size:11.5px;color:var(--ink-3,#8b8494);opacity:1}
+.dbx .dbg .db-up,.dbx .dbg .db-up4{margin-top:8px;gap:8px}
+.dbx .dbg .dbx-fold{border:0;background:var(--s2,#F4F1F7);border-radius:14px;padding:14px}
+.dbx .dbg .db-mem{background:var(--s2,#F4F1F7);border-radius:16px;padding:6px 14px 12px}.dbx .dbg .db-mem input.a-nick-in{border-bottom-color:rgba(127,127,127,.18)!important}
+.dbx .dbg .t-pill,.dbx .dbg .db-add,.dbx .dbg .db-memadd{border-radius:12px}
+.dbx .dbg>h5{font-size:17px;margin-bottom:6px}
+.dbx-s2>h4{font-size:26px}
+.dbx .dbg input[type=time].a-nick-in,.dbx .dbg input[type=date].a-nick-in,.dbx .dbg input[type=datetime-local].a-nick-in{text-align:left;-webkit-appearance:none;display:block;width:100%}
+.dbx .dbg input::-webkit-date-and-time-value{text-align:left}
+.dbx .dbg .db-up4{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch}.dbx .dbg .db-up4>.db-slot{aspect-ratio:4/5;width:auto;height:auto;flex:none}
+.dbx .dbg .db-up4.one{grid-template-columns:72px}
+.dbx .dbg .db-up4.db-pcs{grid-template-columns:repeat(4,1fr)}
