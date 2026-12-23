@@ -52,7 +52,7 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
   const whoPre=f.pre?`<p class="dbx-d">已經核准，${grp?"團名、成員":"藝名"}不能改；其他都可以改。</p><span class="fs-f-lab">${grp?"團名":"藝名"}</span><p class="dbx-ro">${esc(grp?f.gname:f.name)}</p>
     <span class="fs-f-lab">${grp?`${esc(f.name)} 的生日`:"生日"}</span><input id="dbBd" class="a-nick-in" type="date" max="${ymdIn(Date.now())}" value="${esc(f.bd||"")}">
     ${grp?f.mems.map((x,i)=>`<span class="fs-f-lab">${esc(x.name)} 的生日</span><input id="dbMb${i}" class="a-nick-in" type="date" max="${ymdIn(Date.now())}" value="${esc(x.bd||"")}">`).join(""):""}`:"";
-  const dOrig=f.pre?(getDebut().find(y=>y.id===f.editId)||{}).day||0:0, dMin=f.pre&&dOrig?Math.min(Date.now()+PRE_MIN,dOrig):Date.now()+PRE_MIN;   /* 跟申請一樣最快 7 天後（粉絲要有時間訂應援餐車）；已經在 7 天內的只能往後延 */
+  const dOrig=f.pre?(getDebut().find(y=>y.id===f.editId)||{}).day||0:0, dMin=f.pre&&dOrig?Math.min(Date.now()+PRE_MIN,dOrig):Date.now()+PRE_MIN; if(!f.date) f.date=ymdIn(dMin);   /* 跟申請一樣最快 7 天後（粉絲要有時間訂應援餐車）；已經在 7 天內的只能往後延 */
   dbPage(f.pre?"修改出道資料":f.editId?"修改出道申請":"出道申請","debutOk",f,[
     ["基本資料","",`${f.pre?whoPre:kind+who}${dbG("公司")}${coChips(f.co||"","dbCo")}
       ${dbG(`粉絲名・${grp?"團名":"藝名"}由來`,"",1)}<span class="fs-f-lab">粉絲名</span><input id="prX_fan" class="a-nick-in" maxlength="16" placeholder="例：MY、CARAT" value="${X("fan")}">
@@ -116,14 +116,34 @@ document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.classList||!
 document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains("dbx-nm")) return; const f=ui.dbPlanF; if(!f) return; const pr=prOf(f), v=String(t.value||"").trim(); pr.nm={...(pr.nm||{})}; if(v) pr.nm[t.dataset.nm]=v; else delete pr.nm[t.dataset.nm]; document.querySelectorAll(`[data-nml="${t.dataset.nm}"]`).forEach(el=>{ el.textContent=v||el.dataset.def||""; }); });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="dbAtX"]'); if(!t) return; const f=ui.dbPlanF; if(!f) return; const pr=prOf(f); pr.at={...(pr.at||{})}; delete pr.at[t.dataset.v]; const box=t.closest(".dbx-pv"); if(box) box.innerHTML=`<b>自動發文時間表</b>${dbPlanPv(f)}`; });
 /* 11/17 申請表改成一頁一步：上面是步驟列（點了可以跳），一次只看一區；完整度收成一行，點開才看細項；最後一步才是送出 */
-function dbPage(title,okAct,f,secs){ const old=layer.querySelector(".dbx-b"), sk=title+"|"+(f.editId||""); if(ui.dbStepK!==sk){ ui.dbStepK=sk; ui.dbStep=0; ui.dbCkOpen=false; }
+/* 12/23 申請表首頁（總覽）：上面一個進度圈＋還缺什麼，下面一行一個區塊（像 iPhone 設定），點進去填 */
+const DB_SEC={"藝人":["🎤","要回歸的藝人"],"基本資料":["👥","名字、公司、成員、粉絲名"],"作品":["🎵","主打歌、專輯、小卡、公放卡"],"宣傳排程":["📅","日期、Teaser、概念照、MV"],"結尾妖精":["🧚","每人一段結尾妖精"],"一位感言":["🏆","拿到一位時想說的話"],"出道當天":["🎉","當天自動發生的事、Showcase"],"回歸當天":["🎉","當天自動發生的事、Showcase"]};
+function dbSecSt(f,h){ const pr=prOf(f), grp=f.kind==="group", ck=dbCheck(f), C=l=>(ck.find(x=>x[0].indexOf(l)===0)||[0,true])[1];
+  let req=[], opt=[];
+  if(h==="藝人") req=[["藝人",!!f.gid]];
+  if(h==="基本資料"){ if(!f.pre){ req=[[grp?"團名":"藝名",!!String(grp?f.gname:f.name||"").trim()],...(grp?[["你的藝名",!!String(f.name||"").trim()],["其他成員",(f.mems||[]).every(m=>String(m.name||"").trim())]]:[])]; } req.push(["公司",!!f.co]); opt=[["粉絲名",!!String(pr.fan||"").trim()]]; }
+  if(h==="作品"){ req=[["主打歌",!!String(f.cb?f.title:f.song||"").trim()],["發行型態",!!f.rtype]]; opt=ck.filter(x=>/^(曲目表|專輯名稱|專輯介紹|製作人員)/.test(x[0])); }
+  if(h==="宣傳排程"){ req=[["出道日",!!f.date],["Teaser 照片",!!(f.teaser||(f.tx||[]).some(Boolean))],["MV Teaser",!!f.mvt],["MV",!!f.mv]]; if(f.cb) req[0][0]="回歸日"; opt=ck.filter(x=>/^(概念照|Highlight)/.test(x[0])); }
+  if(h==="結尾妖精") opt=[["結尾妖精",C("結尾妖精")]];
+  if(h==="一位感言") opt=[["一位感言",!!String(pr.spk||"").trim()]];
+  const mr=req.filter(x=>!x[1]), mo=opt.filter(x=>!x[1]);
+  return {req,opt,mr,mo,done:!mr.length&&!mo.length,onlyOpt:!req.length}; }
+function dbHome(title,okAct,f,secs){ const S=secs.map(([h])=>dbSecSt(f,h)), all=S.flatMap(x=>[...x.req,...x.opt]), ok=all.filter(x=>x[1]).length, mr=S.flatMap(x=>x.mr), miss=S.flatMap(x=>[...x.mr,...x.mo]), pc=all.length?ok/all.length:1, nm=f.cb?((groupOf(f.gid)||{}).name||""):(f.kind==="group"?f.gname:f.name)||"";
+  setLayer(`<div class="dbx dbh" role="dialog" aria-label="${esc(title)}"><header class="dbx-h"><button class="dbx-x" data-a="tCloseLayer">取消</button><b>${esc(title)}</b>${f.sv&&f.svRo?`<span class="dbx-ok"></span>`:`<button class="dbx-ok" data-a="${f.sv?"svDbSave":okAct}" ${f.busy?"disabled":""}>${f.sv?"儲存":f.editId||f.adm?"儲存":"送出"}</button>`}</header>
+    <div class="dbx-b">${f.busy?`<p class="db-busy">${f.busy}</p>`:""}<h1 class="dbh-t">${esc(nm?`${nm} ${title}`:title)}</h1><p class="dbh-s">點一個區塊進去填，順序不限；填好的會打勾</p>
+    <div class="dbh-hero"><span class="dbh-ring" style="background:conic-gradient(#fff 0 ${Math.round(pc*360)}deg,rgba(255,255,255,.28) 0)"><b>${ok}/${all.length}</b></span><div><b>${miss.length?`還差 ${miss.length} 項`:"全部填好了 🎉"}</b>${miss.length?`<small>${miss.slice(0,6).map(x=>esc(x[0])).join("、")}${miss.length>6?"…":""}</small>`:`<small>可以送出了</small>`}${mr.length?`<em>其中 ${mr.length} 項必填</em>`:""}</div></span></div>
+    <div class="dbh-list">${secs.map(([h],i)=>{ const st=S[i], ic=DB_SEC[h]||["📝",""], tag=st.mr.length?`<span class="no">必填缺 ${st.mr.length}</span>`:!st.req.length&&!st.opt.length?`<span class="op">選填</span>`:st.done?`<span class="ok">✓ 完成</span>`:st.onlyOpt?`<span class="op">選填</span>`:`<span class="half">缺 ${st.mo.length} 項</span>`;
+      return `<button class="dbh-r" data-a="dbStep" data-v="${i}"><i>${ic[0]}</i><span><b>${esc(h)}</b><small>${ic[1]}</small></span>${tag}<em>›</em></button>`; }).join("")}</div>
+    ${f.sv&&!f.svRo?`<div class="dbx-nav"><button class="btn btn-soft" data-a="svDbDraft">存草稿</button><button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button></div>`:f.svRo?"":`<button class="btn btn-main dbh-go" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出申請"}</button>`}
+    </div></div>`,"dbx"); }
+function dbPage(title,okAct,f,secs){ const old=layer.querySelector(".dbx-b"), sk=title+"|"+(f.editId||""); if(ui.dbStepK!==sk){ ui.dbStepK=sk; ui.dbStep=-1; ui.dbCkOpen=false; }
+  if(ui.dbStep==null||ui.dbStep<0) return dbHome(title,okAct,f,secs);
   const st=Math.max(0,Math.min(secs.length-1,ui.dbStep||0)), same=old&&old.dataset.st===String(st), y=same?old.scrollTop:0, ck=dbCheck(f), miss=ck.filter(x=>!x[1]).length, last=st===secs.length-1, [h,d,body]=secs[st];
   setLayer(`<div class="dbx" role="dialog" aria-label="${esc(title)}"><header class="dbx-h"><button class="dbx-x" data-a="tCloseLayer">取消</button><b>${esc(title)}</b>${f.sv?(f.svRo?`<span class="dbx-ok"></span>`:`<button class="dbx-ok" data-a="svDbSave" ${f.busy?"disabled":""}>儲存</button>`):`<button class="dbx-ok" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出"}</button>`}</header>
-    <nav class="dbx-steps">${secs.map(([n],i)=>`<button class="${i===st?"on":i<st?"done":""}" data-a="dbStep" data-v="${i}"><i>${i+1}</i>${esc(n)}</button>`).join("")}</nav>
+    <button class="dbh-back" data-a="dbStep" data-v="-1">‹ 回總覽</button>
     <div class="dbx-b" data-st="${st}">${f.busy?`<p class="db-busy">${f.busy}</p>`:""}
       <section class="dbx-s dbx-s2"><h4><small>STEP ${st+1}／${secs.length}</small>${h}</h4>${d?`<p class="dbx-d">${d}</p>`:""}<div class="dbg">${body}</div>${h==="宣傳排程"?`<div class="dbg"><h5>自動發文時間表</h5>${dbPlanPv(f)||`<p class="dbg-d">選好日期就會出現</p>`}</div>`:""}</section>
-      <button class="dbx-ck1" data-a="dbCk"><b>${miss?`宣傳資料還缺 ${miss} 項`:"宣傳資料都填好了"}</b><em>${ck.length-miss}／${ck.length}</em><span>${ui.dbCkOpen?"收起":miss?"看缺什麼":"看清單"}</span></button>${ui.dbCkOpen?`<p class="dbx-ckn">出道當天會自動發的宣傳（預告照、概念照、MV…），沒填的那幾項就不會發。這裡只是幫你看還缺什麼，必填的欄位送出時會另外提醒。</p><div class="dbx-ckl">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>`:""}
-      <div class="dbx-nav">${st>0?`<button class="btn btn-soft" data-a="dbStep" data-v="${st-1}">上一步</button>`:"<span></span>"}${last&&f.sv?(f.svRo?"<span></span>":`<button class="btn btn-soft" data-a="svDbDraft">存草稿</button><button class="btn btn-soft" data-a="svDbSave">儲存</button><button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`):last?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出"}</button>`:`<button class="btn btn-main" data-a="dbStep" data-v="${st+1}">下一步</button>`}</div>
+<div class="dbx-nav"><button class="btn btn-soft" data-a="dbStep" data-v="-1">回總覽</button>${last&&f.sv?(f.svRo?"<span></span>":`<button class="btn btn-soft" data-a="svDbDraft">存草稿</button><button class="btn btn-soft" data-a="svDbSave">儲存</button><button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`):last?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出"}</button>`:`<button class="btn btn-main" data-a="dbStep" data-v="${st+1}">下一步</button>`}</div>
 </div></div>`,"dbx");
   const b=layer.querySelector(".dbx-b"); if(b&&y) b.scrollTop=y;
   { const nv=layer.querySelector(".dbx-steps"), on=nv&&nv.querySelector(".on"); if(on) nv.scrollLeft=Math.max(0,on.offsetLeft-(nv.clientWidth-on.offsetWidth)/2); } }
