@@ -144,6 +144,7 @@ const tourRest=t=>{ const tx=myTix(); return (t&&t.stops||[]).filter(s=>!tx[s.id
 function viewCoreSub(page,id){
   if(page==="dr"&&id==="watch"){ page="news"; id=null; }
   if(page==="dr") return viewFestDr(id);
+  if(page==="dbteam") return viewDbTeam();
   if(page==="tour") return viewTourFan(id);
   if(page==="truck") return viewTruckFan();
   if(page==="biz") return (id?coreHead("代言・雜誌"):watchHead("biz"))+viewBizFan(id);

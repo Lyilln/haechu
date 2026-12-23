@@ -364,3 +364,15 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbx .dbg .pr-cv{border:0;background:var(--s2,#F4F1F7);border-radius:16px;padding:6px 14px 14px;margin-top:8px}.dbx .dbg .pr-cv .db-slot{background:var(--s1,#fff)}.dbx .dbg .pr-cv input.a-nick-in{border-bottom-color:rgba(127,127,127,.18)!important}
 .dbx .dbg .db-up4>.db-slot>b{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
 .sv3-vw{margin:-2px 0 8px 14px;font-size:12px;font-weight:700;color:var(--a,#F0408F)}
+/* 12/23 組團出道（團隊頁） */
+.page.dbt{--a:#E5487F;--a2:#FF9CC6;--l:#FFF0F6;--l2:#FFD6E8}
+.dbt-av{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;font-style:normal;font-weight:900;font-size:13px;color:#fff;background:#E9DDE5}
+.dbt-av.big{font-size:17px}
+.sv4-cav .dbt-av{width:30px;height:30px}
+.sv7-m.dbt-off{opacity:.55}
+.dbt-add .dbt-av{background:var(--l,#FFF0F6);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a)}
+.dbt-sv{margin:-4px 0 10px;font-size:12px;color:#9A8FA0;text-align:center}.dbt-sv b{color:#5A4A56}
+.dbt-ft{display:flex;justify-content:center;margin:18px 0 8px}.dbt-ft button{border:0;background:none;font:inherit;font-size:13px;color:#B0A4AC;text-decoration:underline;padding:8px}
+.dbh-r .dbt-by{display:block;margin-top:2px;color:var(--a,#E5487F);font-weight:700}
+.db-macc{font-size:13px;color:#7A6D78;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbt-ai{margin-bottom:6px}
