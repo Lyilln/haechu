@@ -408,10 +408,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "cmMed": ui.cmMed=t.dataset.v; render(); break;
     case "cmVc": ui.cmVc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "cmCat": ui.shopCat=t.dataset.v; render(); break;
-    case "cmMs": { ui.prodTab="det"; ui.prodPlan=null; ui.pQty=1; const id="ms:"+t.dataset.v;   /* 12/23 按了沒反應：打不開就說原因，不要靜靜的 */
-      if(!prodBy(id)){ toast(groupOf(t.dataset.v)?"這個社群還沒有 Membership":"找不到這個社群"); break; }
-      try{ openProd(id); }catch(e){ console.error(e); toast("Membership 頁打不開："+String(e&&e.message||e).slice(0,60)); }
-      if(!layer.innerHTML&&!isSelfGid(t.dataset.v)) toast("Membership 頁打不開，請截圖給管理員"); break; }
+    case "cmMs": ui.prodTab="det"; ui.prodPlan=null; ui.pQty=1; openProd("ms:"+t.dataset.v); break;
 
     case "gClose": layer.innerHTML=""; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "gJoin": { const id=t.dataset.v; if(!followed().includes(id)) S.set(K.fanArtists,[...followed(),id]); ui.feedTab="feed";   /* 加入後回到 LOVE 就是「動態」，看得到剛加入的團 */ toast(`已加入 ${groupOf(id).name}`); if(layer.querySelector(".tiei.grp-old")) openGroup(id); else { const y=window.scrollY; render(); window.scrollTo(0,y); } break; }
