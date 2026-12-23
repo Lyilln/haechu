@@ -376,3 +376,10 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbh-r .dbt-by{display:block;margin-top:2px;color:var(--a,#E5487F);font-weight:700}
 .db-macc{font-size:13px;color:#7A6D78;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbt-ai{margin-bottom:6px}
+/* 12/23 深色模式：選秀後台的分頁列、按鈕跟著變深（原本用淺色主題色，白底粉字） */
+html[data-theme="dark"] .sva-tabs{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .sva-tabs button{color:rgba(255,255,255,.55)}
+html[data-theme="dark"] .sva-tabs button.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+html[data-theme="dark"] .sva-b{background:rgba(255,255,255,.1);color:#F3D9E6}
+html[data-theme="dark"] .sva-b.dg{background:rgba(248,113,113,.14);color:#FCA5A5}
+.sva-pre .sva-r small{word-break:break-all}
