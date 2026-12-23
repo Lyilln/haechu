@@ -77,38 +77,23 @@ Deno.serve(async (req) => {
 
   let sent = 0;
   const dead: string[] = [];
-  const log: Record<string, unknown>[] = [];   // 12/23 推播紀錄：每則通知送給誰、沒送的原因（App「推播檢查」看得到）
   for (const e of fresh) {
-    const L = { eid: e.id, t: Date.now(), kind: e.kind, ti: e.ptitle || e.pt || "", aud: String(e.aud || "").slice(0, 300), ok: [] as string[], off: [] as string[], on: [] as string[], fail: [] as string[] };
     const pn = e.member ? prof[e.member] || {} : {};
     const icon = (e.kind === "whisper" ? pn.av_tie || pn.avatar : pn.avatar) || "";   // Android、電腦會顯示藝人頭貼；iPhone 一律是 App 圖示
     for (const s of subs) {
       const u = uname.get(s.user_id);
-      if (!u || s.user_id === by) continue;
-      if (!wants(u, e)) { if (String(e.aud || "").startsWith("us:")) L.off.push(u); continue; }
-      if (online(u) || seenU.has(s.user_id)) { L.on.push(u); continue; }
+      if (!u || s.user_id === by || !wants(u, e) || online(u) || seenU.has(s.user_id)) continue;
       const nk = e.kind === "whisper" && e.member ? String((((kv.get("daisuki_tie_settings@" + u) || {}) as Record<string, { nickname?: string }>)[e.member] || {}).nickname || "") : "";
       const ev = nk ? { ...e, text: String(e.text || "").split("@@@").join(nk).split("{愛稱}").join(nk) } : e;   // TIE 的 @@@ 換成這位粉絲自己取的暱稱
       const m = msg(ev.vis === "ms" && !isMem(u, ev.group) ? { ...ev, text: "查看Membership貼文", pb: ev.pbMs || ev.pb } : ev);
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ ...m, tag: e.id, icon: icon.startsWith("http") ? icon : "" }), { TTL: 60 * 60 * 24 });
-        sent++; L.ok.push(u);
+        sent++;
       } catch (err) {
-        const code = (err as { statusCode?: number }).statusCode; L.fail.push(u + ":" + (code || "?"));
+        const code = (err as { statusCode?: number }).statusCode;
         if (code === 404 || code === 410) dead.push(s.endpoint);
       }
     }
-    if (String(e.aud || "").startsWith("us:") || e.ptitle) log.push(L);
-  }
-  if (log.length) {
-    console.log("push_log " + JSON.stringify(log));   // 12/23 Supabase 的 Logs 也看得到
-    try {
-      const { data: cur } = await db.from("kv").select("v").eq("k", "daisuki_push_log").maybeSingle();
-      const v = [...log, ...((cur?.v as unknown[]) || [])].slice(0, 60);
-      // 跟 App 一樣只送 k、v（版本號和時間由資料庫自己算）
-      const r = cur ? await db.from("kv").update({ v }).eq("k", "daisuki_push_log") : await db.from("kv").insert({ k: "daisuki_push_log", v });
-      if (r.error) console.error("push_log 寫不進去：" + r.error.message);
-    } catch (err) { console.error("push_log 寫不進去：" + String(err)); }
   }
   if (dead.length) await db.from("push_subs").delete().in("endpoint", dead);
   return ok({ sent });
