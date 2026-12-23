@@ -302,3 +302,6 @@
 .cfm-cup.pop canvas{-webkit-animation:cfmPop .28s ease;animation:cfmPop .28s ease}
 @-webkit-keyframes cfmPop{0%{-webkit-transform:scale(.9);opacity:.4}100%{-webkit-transform:none;opacity:1}}
 @keyframes cfmPop{0%{transform:scale(.9);opacity:.4}100%{transform:none;opacity:1}}
+/* 12/23 應援小卡：自己拿了沒、沒拿可以再叫出翻卡 */
+.cf2-fcme{margin:6px 0 8px;font-size:12px;font-weight:700;color:#FFE3EF}
+.cf2-fcgo{display:block;width:100%;margin:6px 0 8px;min-height:40px;border:0;border-radius:999px;background:#fff;color:#C2185B;font:inherit;font-size:13.5px;font-weight:800}

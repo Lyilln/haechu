@@ -29,6 +29,7 @@ function cfFreebie(c){ try{ if(!CF2()||c.demo) return; const em=cfMe(), F=(c.fc|
 const cfFcBk=(c,x)=>PCI[`ph|fc_${c.id}|${x.id}|b`]||"";
 const cfFcBkHtml=(c,x)=>{ const u=x&&cfFcBk(c,x); return u?`<img src="${u}" alt="">`:`<em>FAN<br>MADE</em>`; };
 /* 12/15 她：來店特典要「洗牌、自己翻一張」——卡背在畫面上洗一洗，攤開後點一張翻開，翻到哪張就拿哪張 */
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cfFbOpen"]'); if(!t) return; e.stopImmediatePropagation(); const c=cfCur(t.dataset.v); if(!c) return; if((c.fcGot||{})[cfMe()]){ toast("你已經拿過了"); return; } if(ui.cfFbSkip) delete ui.cfFbSkip[c.mid]; const F=(c.fc||[]).filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]); if(F.length) cfFbGame(c.mid,F.length); },true);
 function cfFbGame(mid,nF){ if(document.getElementById("cfFb")) return; const n=Math.min(5,Math.max(3,nF)), w=document.createElement("div"), c0=cfCur(mid), F0=((c0&&c0.fc)||[]).filter(x=>PCI[`ph|fc_${c0.id}|${x.id}|f`]), sh=F0.slice().sort(()=>Math.random()-.5), CAND=Array.from({length:n},(_,i)=>sh[i%Math.max(1,sh.length)]).sort(()=>Math.random()-.5); w.id="cfFb"; w.className="cf2-fb";
   w.innerHTML=`<i class="cf2-fb-dim"></i><div class="cf2-fb-p"><small>BIRTHDAY CAFÉ</small><b>來店特典・應援小卡</b><p class="cf2-fb-t">洗牌中…</p>
     <div class="cf2-fb-st">${Array.from({length:n},(_,i)=>`<button class="cf2-fb-c" data-i="${i}" disabled aria-label="第 ${i+1} 張"><span class="in"><i class="bk${c0&&CAND[i]&&cfFcBk(c0,CAND[i])?" im":""}">${c0?cfFcBkHtml(c0,CAND[i]):"<em>FAN<br>MADE</em>"}</i><i class="fr"></i></span></button>`).join("")}</div>
@@ -87,7 +88,9 @@ function cfPzHtml(c,w,fan){ const mid=c.mid, dk=w.open||w.prep, S2=c.stands||[],
   const scene=`<div class="cfx-bg blur" style="background-image:url(${CFX_IMG("wall")}),url(${CFX_TINY["wall"]||""})"></div>`;
   const over=`<div class="cf2-pz">
     <div class="cf2-st">${(c.pz?[c.pz]:[]).concat(S2).map(x=>`<button class="cf2-sd ac" data-a="cfPh" data-v="${x.img}" aria-label="${esc(x.name||"")} 放的立牌"><span class="cf2-acp">${cfImg(x.img)}<i class="cf2-acg"></i></span><span class="cf2-acb"><em>${esc(x.name||"")}</em></span></button>`).join("")}${fan&&dk?`<label class="cf2-sd add">＋ 立牌<input type="file" accept="image/*" id="cfStand" data-v="${mid}"></label>`:""}</div>
-    <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>${w.open?"營業期間來店打卡：洗牌後自己翻一張，翻到哪張拿哪張（收進卡冊「應援小卡」）":`已經有 ${F.length} 款・開幕後才看得到卡背，來店打卡翻一張`}</small>
+    <div class="cf2-fc"><b>來店特典・應援小卡 ${F.length} 款</b><small>${w.open?"營業期間來店打卡：洗牌後自己翻一張，翻到哪張拿哪張（收進卡冊「應援小卡」）":`已經有 ${F.length} 款・開幕後才看得到卡背，來店打卡翻一張`}</small>${(()=>{ if(!fan||!w.open||c.demo) return ""; const em=cfMe(), gid=(c.fcGot||{})[em], OK=F.filter(x=>PCI[`ph|fc_${c.id}|${x.id}|f`]);   /* 12/23 有人說用另一個帳號進來沒出現翻卡：直接寫出自己拿了沒，沒拿的有按鈕可以再叫出翻卡 */
+        if(gid){ const x=F.find(f=>f.id===gid); return `<p class="cf2-fcme">✓ 你已經拿到${x?` ${esc(x.name||"粉絲")} 做的`:""}應援小卡（一個帳號一張）</p>`; }
+        return OK.length?`<button class="cf2-fcgo" data-a="cfFbOpen" data-v="${mid}">翻一張應援小卡</button>`:(F.length?`<p class="cf2-fcme">應援小卡的卡面還在載入，等一下再回來</p>`:""); })()}
       <div class="cf2-fcl">${F.filter(x=>w.open||(x.by&&x.by===cfMe())).map(x=>{ const own=x.by&&x.by===cfMe(), u=own?PCI[`ph|fc_${c.id}|${x.id}|f`]:"", bk=cfFcBk(c,x);
         return own?`<button class="cf2-fci own" data-a="cfFcMine" data-v="${mid}" data-k="${x.id}" aria-label="你做的應援小卡，換卡背">${u?`<img src="${u}" alt="">`:""}<em>你做的・${bk?"換卡背":"設卡背"}</em></button>`:`<span class="cf2-fci bk${bk?" im":""}">${bk?`<img src="${bk}" alt="">`:`<i>FAN<br>MADE</i>`}</span>`; }).join("")}${fan&&dk?`<label class="cf2-fci add">＋ 做一張<input type="file" accept="image/*" id="cfFc" data-v="${mid}"></label>`:""}</div></div></div>`;
   /* 12/15 她：這麼早就公布卡面？→ 別人做的只看得到卡背（拿到才知道是哪張），自己做的自己看得到 */
