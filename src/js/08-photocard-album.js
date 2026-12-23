@@ -108,7 +108,7 @@ function dbCheck(f){ const pr=prOf(f), cv=(pr.cv||[]).filter(v=>(v.ph||[]).some(
 function dbPlanTh(f,x){ const pr=prOf(f), v=x.vid, im=(x.imgs||[])[0]||(x.k==="sched"?(pr.schedP||pr.sched):x.k==="trk"?pr.trkImg:x.k==="mvt"?f.mtPrev:(x.k==="medley"||x.k==="film")?pr.vidP:"")||(v&&v.thumb)||"";
   const vd=!!(v&&v.mid&&x.k!=="rel"), tag=vd?"影片":x.k==="trk"&&!im?"曲目":x.k==="sched"&&!im?"自動":"照片";
   return `<i class="dbx-th">${im?`<img src="${esc(im)}" alt="">`:""}${vd?"<u>▶</u>":""}<em>${tag}</em></i>`; }
-function dbPlanPv(f){ const day=ymdTs(f.date); if(!day) return ""; const sv={k:f.cb?"cb":"db",id:"pv",name:f.cb?((groupOf(f.gid)||{}).name||""):(f.kind==="group"?f.gname:f.name)||"",title:f.cb?f.title:f.song,day,appr:Date.now(),teaser:f.teaser||f.tPrev||"",teasers:(f.tx||[]).filter(Boolean),mvt:f.mvt,pr:{...prOf(f),vid:prOf(f).vid},rtype:f.rtype||""};
+function dbPlanPv(f){ const day=ymdTs(f.date); if(!day) return ""; const sv={k:f.cb?"cb":"db",id:"pv",name:f.cb?((groupOf(f.gid)||{}).name||""):(f.kind==="group"?f.gname:f.name)||"",title:f.cb?f.title:f.song,day,appr:f.editId||f.pre?Math.min(Date.now(),day-PRE_MIN):Date.now(),teaser:f.teaser||f.tPrev||"",teasers:(f.tx||[]).filter(Boolean),mvt:f.mvt,pr:{...prOf(f),vid:prOf(f).vid},rtype:f.rtype||""};
   ui.dbPlanF=f; let L=[]; try{ L=promoPlan(sv); }catch(e){ return ""; } const loc=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
   /* 12/23 時間表改成：照日期分組、一行一則（小圖＋名稱＋時間），要改就點那一行，從下面跳出來改 */
   ui.dbpL=L; const W="日一二三四五六", L2=L.slice().sort((a,b)=>(a.k==="sched"?-1:b.k==="sched"?1:a.ts-b.ts)); let lastD="";
