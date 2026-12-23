@@ -363,3 +363,4 @@ html.prh-lock,html.prh-lock body{overflow:hidden;overscroll-behavior:none}
 .dbx .dbg .db-up4.db-pcs{grid-template-columns:repeat(4,1fr)}
 .dbx .dbg .pr-cv{border:0;background:var(--s2,#F4F1F7);border-radius:16px;padding:6px 14px 14px;margin-top:8px}.dbx .dbg .pr-cv .db-slot{background:var(--s1,#fff)}.dbx .dbg .pr-cv input.a-nick-in{border-bottom-color:rgba(127,127,127,.18)!important}
 .dbx .dbg .db-up4>.db-slot>b{position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+.sv3-vw{margin:-2px 0 8px 14px;font-size:12px;font-weight:700;color:var(--a,#F0408F)}
