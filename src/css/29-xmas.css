@@ -28,8 +28,8 @@ html:not(.fm-sub) main.page.xm::before{content:"";position:fixed;left:-8%;top:-8
 .xm-pc b{position:absolute;left:10px;bottom:20px;font:500 12px var(--sf);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}.xm-pc small{position:absolute;left:10px;bottom:9px;font:600 6.5px var(--mono);letter-spacing:.2em;color:var(--gold)}
 /* 抽獎：聖誕樹圖 */
 .xm-dr{padding-left:0!important;padding-right:0!important}
-.xm-tree{position:relative;width:100%;aspect-ratio:1450/2576;background:url(co/xmas/tree.webp?v=1) center/100% 100% no-repeat;border-radius:0;overflow:hidden}
-@supports not (aspect-ratio:1){.xm-tree{height:0;padding-top:177.6%}}
+.xm-tree{position:relative;width:100%!important;height:0!important;padding-top:177.66%;-webkit-box-sizing:content-box;box-sizing:content-box;background:url(co/xmas/tree.webp?v=1) center/100% 100% no-repeat;border-radius:0;overflow:hidden}
+/* 12/24 iPhone 上用 aspect-ratio 會被壓成 0 高，整棵樹不見 → 改用 padding 撐高（吊飾本來就是絕對定位） */
 .xm-o{position:absolute;width:10.5%;aspect-ratio:1;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);border-radius:50%;border:0;background:radial-gradient(circle,rgba(255,240,200,0) 55%,rgba(255,240,200,.0) 70%);padding:0;-webkit-animation:xmPulse 2.6s ease-in-out infinite;animation:xmPulse 2.6s ease-in-out infinite}
 @supports not (aspect-ratio:1){.xm-o{height:5.9%}}
 .xm-o:nth-child(odd){-webkit-animation-delay:1.3s;animation-delay:1.3s}
