@@ -387,3 +387,5 @@ html[data-theme="dark"] .sva-b.dg{background:rgba(248,113,113,.14);color:#FCA5A5
 .sn-bub[data-snlp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .sn-bub.sn-bdel{background:none!important;border:1px solid rgba(0,0,0,.12);color:#9A8FA0;font-size:13px;font-style:italic}
 html[data-theme="dark"] .sn-bub.sn-bdel{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.5)}
+.sv3-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.sv3-pick span{font-size:12.5px;color:#9A8F9D;width:100%}.sv3-pick button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:700;background:#FFE3EE;color:#E0408A}.sv3-pick button.dr{background:#fff;box-shadow:inset 0 0 0 1px #F5C3D7}
+html[data-theme="dark"] .sv3-pick button{background:rgba(224,64,138,.18);color:#FF8DBE}html[data-theme="dark"] .sv3-pick button.dr{background:none;box-shadow:inset 0 0 0 1px rgba(255,141,190,.4)}
