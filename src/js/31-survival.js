@@ -492,10 +492,17 @@ const SVP="daisuki_sv_prep", SVPV="daisuki_sv_pv";
 function svPrep(){ const s=svSeason(); if(!s) return {}; if(s.demo) return ui.svDP||(ui.svDP={leader:"",mem:{},polls:[]}); return ((S.get(SVP,{})||{})[s.id])||{leader:"",mem:{},polls:[]}; }
 /* 12/24 事故：原本是「拿這支手機的整份資料蓋回去」，手機還沒同步到最新就會把別人剛改的（隊長、定位、出道申請）蓋掉。
    改成：畫面先照本機改（馬上看得到），真正存檔時去伺服器拿最新那份、只套用這一次的改動再存（mkEdit），不會再蓋掉別人的東西 */
-function svPrepSet(fn){ const s=svSeason(); if(!s) return; if(s.demo){ fn(svPrep()); return; } const sid=s.id, D0={leader:"",mem:{},polls:[]};
-  const ap=v=>{ const A={...(v||{})}, P=JSON.parse(JSON.stringify(A[sid]||D0)); fn(P); A[sid]=P; return A; };
-  try{ hbWriteLocal(SVP,ap(S.get(SVP,{}))); }catch(e){}
-  mkEdit(SVP,v=>({v:ap(v)})).catch(()=>{ toast("沒存到，網路好一點再試一次"); }); }
+function svPrepSet(fn){ const s=svSeason(); if(!s) return; if(s.demo){ fn(svPrep()); return; } const sid=s.id, D0={leader:"",mem:{},polls:[]}, J=x=>JSON.stringify(x===undefined?null:x);
+  /* 12/24 第二版：fn 只跑一次（之前跑兩次，第二次視窗已經關了，讀到空白→生日、定位被清掉）。
+     先在本機算出「改了哪些」，存檔時只把這些改動套到伺服器最新那份上 */
+  const A0=S.get(SVP,{})||{}, old=JSON.parse(JSON.stringify(A0[sid]||D0)), P=JSON.parse(JSON.stringify(old)); fn(P);
+  const patch=[]; new Set([...Object.keys(old),...Object.keys(P)]).forEach(k=>{ if(J(old[k])===J(P[k])) return;
+    if(k==="mem"){ const o=old.mem||{}, n=P.mem||{}; Object.keys(n).forEach(id=>{ if(J(o[id])!==J(n[id])) patch.push(Q=>{ Q.mem=Q.mem||{}; Q.mem[id]={...(Q.mem[id]||{}),...n[id]}; }); }); }
+    else if(k==="polls"){ const o={}; (old.polls||[]).forEach(p=>o[p.id]=J(p)); (P.polls||[]).forEach(p=>{ if(o[p.id]===J(p)) return; const c=JSON.parse(J(p)); patch.push(Q=>{ Q.polls=Q.polls||[]; const x=Q.polls.findIndex(y=>y.id===c.id); if(x>=0) Q.polls[x]=c; else Q.polls.push(c); }); }); }
+    else { const v=P[k]===undefined?undefined:JSON.parse(J(P[k])); patch.push(Q=>{ if(v===undefined) delete Q[k]; else Q[k]=v; }); } });
+  if(!patch.length) return;
+  try{ hbWriteLocal(SVP,{...A0,[sid]:P}); }catch(e){}
+  mkEdit(SVP,v=>{ const A={...(v||{})}, Q=JSON.parse(JSON.stringify(A[sid]||D0)); patch.forEach(f=>f(Q)); A[sid]=Q; return {v:A}; }).catch(()=>{ toast("沒存到，網路好一點再試一次"); }); }
 const svPv=id=>{ const s=svSeason(); return s&&s.demo?((ui.svDPV||{})[id]||{}):(((S.get(SVPV,{})||{})[id])||{}); };
 /* 12/23 誰投了哪個（只有管理員看）：存在大家共用的地方。之前投的票只記在自己手機帳號裡，成員打開 App 時自動補上（只補不蓋） */
 const SVPVW="daisuki_sv_pvw";
@@ -1117,7 +1124,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     case "svDbDraft": { dbKeep(); S.set(acK("daisuki_sv_dbdraft"),{sid:s.id,at:Date.now(),f:svDbClean(ui.dbF)}); toast("草稿存在這支手機了"); return; }
     case "svDbSave": { dbKeep(); if(!svIsLeader(s)) return; const f=svDbClean(ui.dbF); svPrepSet(P=>{ P.draft=f; P.savedAt=Date.now(); P.savedBy=svMemOf(svMe(s).id,id=>svById(id)||{}).name; }); try{ S.set(acK("daisuki_sv_dbdraft"),null); }catch(e){} toast("已儲存，團員都看得到"); return; }
     case "svMemEd": { const id=t.dataset.v, x=svMemOf(id,i=>svById(i)||{}), lead=svIsLeader(s); ui.svME={id,photo:x.photo||""}; tieModal(`編輯 ${esc(x.name)}`,`<span class="fs-f-lab">藝名</span><input id="svMeN" class="a-nick-in" maxlength="16" value="${esc(x.name||"")}"><span class="fs-f-lab">生日</span><input id="svMeB" class="a-nick-in" type="date" value="${esc(x.bd||"")}">${lead?`<span class="fs-f-lab">隊內定位 <em>隊長決定</em></span><input id="svMeP" class="a-nick-in" maxlength="30" placeholder="例：主唱、領舞、門面" value="${esc(x.pos||"")}">`:""}<span class="fs-f-lab">想對粉絲說的話</span><textarea id="svMeI" class="a-nick-in dbx-ta" rows="3" maxlength="200">${esc(x.say||"")}</textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="svMemOk">儲存</button>`,"sv3-tm"); return; }
-    case "svMemOk": { const e=ui.svME, g=k=>((document.getElementById(k)||{}).value||"").trim(), n=g("svMeN"); if(!e) return; if(!n){ toast("請輸入藝名"); return; } svPrepSet(P=>{ P.mem=P.mem||{}; P.mem[e.id]={...(P.mem[e.id]||{}),name:n,bd:g("svMeB"),say:g("svMeI"),...(document.getElementById("svMeP")?{pos:g("svMeP")}:{})}; }); layer.innerHTML=""; rr(); toast("已儲存"); return; }
+    case "svMemOk": { const e=ui.svME, g=k=>((document.getElementById(k)||{}).value||"").trim(), n=g("svMeN"); if(!e) return; if(!n){ toast("請輸入藝名"); return; } const nv={name:n,bd:g("svMeB"),say:g("svMeI"),...(document.getElementById("svMeP")?{pos:g("svMeP")}:{})}; svPrepSet(P=>{ P.mem=P.mem||{}; P.mem[e.id]={...(P.mem[e.id]||{}),...nv}; }); layer.innerHTML=""; rr(); toast("已儲存"); return; }
     case "svPvNew": { const lead=t.dataset.v==="lead", T=id=>svMemOf(id,i=>svById(i)||{}); tieModal(lead?"隊長選舉":"開新投票",`<span class="fs-f-lab">要投什麼</span><input id="svPq" class="a-nick-in" maxlength="40" value="${lead?"誰當隊長？":""}" placeholder="例：出道曲選哪一首？"><span class="fs-f-lab">選項（一行一個，2～8 個）</span><textarea id="svPo" class="a-nick-in dbx-ta" rows="5">${lead?(s.debut||[]).map(id=>T(id).name).join("\n"):""}</textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="svPvOk" data-v="${lead?"lead":""}">開始投票</button>`,"sv3-tm"); return; }
     case "svPvOk": { const q=((document.getElementById("svPq")||{}).value||"").trim(), o=((document.getElementById("svPo")||{}).value||"").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8); if(!q||o.length<2){ toast("要有題目和至少 2 個選項"); return; } const lead=t.dataset.v==="lead", id=uid("svp");
       svPrepSet(P=>{ P.polls=[...(P.polls||[]),{id,q,opts:o,by:svMe(s).id,ts:Date.now(),...(lead?{lead:1,ids:[...(s.debut||[])]}:{})}]; });
