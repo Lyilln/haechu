@@ -37,9 +37,13 @@ const dbKeep=()=>{ const f=ui.dbF; if(!f) return; if(typeof promoKeep==="functio
   (f.mems||[]).forEach((m,i)=>{ const a=v("dbMn"+i), b=v("dbMa"+i), c=v("dbMb"+i); if(a!=null) m.name=a; if(b!=null) m.acc=b; if(c!=null) m.bd=c; const p=v("dbMp"+i), q=v("dbMi"+i); if(p!=null) m.pos=p; if(q!=null) m.intro=q; }); };
 /* 12/23 申請表分小區塊：每一步裡面再分成一張一張的卡（標題清楚、必填／選填分明） */
 const dbG=(t,sub,opt)=>`</div><div class="dbg"><h5>${t}${opt?`<em>選填</em>`:""}</h5>${sub?`<p class="dbg-d">${sub}</p>`:""}`;
+/* 12/24 她：照片格子要看人數。真實 K-pop：團體每個版本＝每人個人照＋團體照（常見 2～3 個版本）；SOLO 每版好幾張 */
+const dbPpl=f=>f&&f.kind==="group"?Math.max(2,1+(f.mems||[]).length):1;
+const dbTxN=f=>{ const n=dbPpl(f); return n>1?Math.min(14,n+2):4; };   /* Teaser：SOLO 4 張；團體＝每人 1 張＋團體 2 張 */
+const dbCvN=f=>{ const n=dbPpl(f); return n>1?Math.min(13,n+1):4; };   /* 每個概念照版本：SOLO 4 張；團體＝每人 1 張＋團體 1 張 */
 function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"",mems:[{name:"",acc:""}],teaser:"",tPrev:"",mv:null,mPrev:"",busy:""}); if(!f.co&&!f.adm&&!f.editId){ try{ f.co=svCoOf((session()||{}).email)||""; }catch(e){} }   /* 12/24 她：公司照管理員建帳號時設定的，申請的人不能自己選 */ f.tx=f.tx||[]; f.txP=f.txP||[]; f.mems=f.mems||[{name:"",acc:""}]; const grp=f.kind==="group";
   const tp=f.tPrev||f.teaser, t=tp?`<img src="${esc(tp)}" alt="">`:`<b>＋</b>`, vid=(v,pv)=>v?(pv?`<img src="${esc(pv)}" alt=""><i>▶</i>`:`<i>▶</i>`):`<b>＋</b>`, m=vid(f.mv,f.mPrev), mt=vid(f.mvt,f.mtPrev);
-  const tx=[1,2,3].map(i=>{ const u=f.txP[i-1]||f.tx[i-1]; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}</button>`; }).join("");
+  const tx=Array.from({length:dbTxN(f)-1},(_,k)=>k+1).map(i=>{ const u=f.txP[i-1]||f.tx[i-1]; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}</button>`; }).join("");
   const kind=f.tm||f.sv||!(f.editId||f.adm||grp)?"":dbG("出道型態")+`<div class="chips db-kind"><button class="chip ${grp?"":"on"}" data-a="dbKind" data-v="solo">SOLO 出道</button><button class="chip ${grp?"on":""}" data-a="dbKind" data-v="group">團體出道</button></div>`;
   const PI=(a,b,p,q)=>`<div class="db-pi"><input id="${a}" class="a-nick-in" maxlength="20" placeholder="Position（例：主唱、主舞）" value="${esc(p||"")}"><input id="${b}" class="a-nick-in" maxlength="60" placeholder="一句話介紹（選填）" value="${esc(q||"")}"></div>`;   /* 11/25 團體出道才有：Logo、問候語、成員 Position＋介紹 */
   const who=grp?dbG("團體")+`<span class="fs-f-lab">團名</span><input id="dbGName" class="a-nick-in" maxlength="16" placeholder="輸入文字" value="${esc(f.gname||"")}">
@@ -85,11 +89,11 @@ function dbWorkF(f,songId,songLab){ const pr=prOf(f), X=k=>esc(pr[k]||""), sv=so
 /* 12/2 排程裡改的名稱也顯示在上傳格子上（同一則＝同一個 key） */
 const dbNmL=(f,key,def)=>`<small data-nml="${key}" data-def="${esc(def)}">${esc(String((prOf(f).nm||{})[key]||"").trim()||def)}</small>`;
 function dbPromoF(f,dateF){ const tp=f.tPrev||f.teaser, vid=(v,pv)=>v?(pv?`<img src="${esc(pv)}" alt=""><i>▶</i>`:`<i>▶</i>`):`<b>＋</b>`;
-  let tn=tp?1:0; const tx=[1,2,3].map(i=>{ const u=(f.txP||[])[i-1]||(f.tx||[])[i-1], has=!!(f.tx||[])[i-1]; if(has) tn++; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}${has?dbNmL(f,"teaser"+tn,"Teaser Image"):""}</button>`; }).join("");
+  let tn=tp?1:0; const tx=Array.from({length:dbTxN(f)-1},(_,k)=>k+1).map(i=>{ const u=(f.txP||[])[i-1]||(f.tx||[])[i-1], has=!!(f.tx||[])[i-1]; if(has) tn++; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}${has?dbNmL(f,"teaser"+tn,"Teaser Image"):""}</button>`; }).join("");
   return `${dbG("日期")}${dateF}<span class="fs-f-lab">每天發布時間</span>${prTimeF(f)}
     <span class="fs-f-lab">排程表 <em>沒放會自動做一張</em></span>${prSchedF(f)}
-    ${dbG("照片")}<span class="fs-f-lab">Teaser 照片</span><div class="db-up4"><button class="db-slot t" data-a="dbTeaser" data-i="0" aria-label="Teaser 照片">${tp?`<img src="${esc(tp)}" alt="">`:`<b>＋</b>`}${tp?dbNmL(f,"teaser1","Teaser Image"):"<small>主圖</small>"}</button>${tx}</div>
-    <span class="fs-f-lab">概念照 <em>${relCfg(f.rtype).cv>1?`至少 ${relCfg(f.rtype).cv} 個版本`:"可以有好幾個版本"}</em></span>${prCvF(f)}
+    ${dbG("照片")}<span class="fs-f-lab">Teaser 照片${dbPpl(f)>1?` <em>每人 1 張＋團體 2 張</em>`:""}</span><div class="db-up4${dbTxN(f)>4?" many":""}"><button class="db-slot t" data-a="dbTeaser" data-i="0" aria-label="Teaser 照片">${tp?`<img src="${esc(tp)}" alt="">`:`<b>＋</b>`}${tp?dbNmL(f,"teaser1","Teaser Image"):"<small>主圖</small>"}</button>${tx}</div>
+    <span class="fs-f-lab">概念照 <em>${relCfg(f.rtype).cv>1?`至少 ${relCfg(f.rtype).cv} 個版本`:"可以有好幾個版本"}${dbPpl(f)>1?"・每版每人 1 張＋團體 1 張":""}</em></span>${prCvF(f)}
     ${dbG("影片")}<span class="fs-f-lab">${relCfg(f.rtype).hl?"Highlight Medley／預告影片":"預告影片 <em>選填</em>"}</span>${prVidF(f)}
     <span class="fs-f-lab">MV</span><div class="db-up"><button class="db-slot v" data-a="dbMvt" aria-label="MV Teaser">${vid(f.mvt,f.mtPrev)}${dbNmL(f,"mvt1","MV Teaser")}</button><button class="db-slot v" data-a="dbMv" aria-label="MV">${vid(f.mv,f.mPrev)}<small>MV</small></button></div><div class="db-up"><button class="db-slot v" data-a="dbMv2" aria-label="第二首主打 MV">${vid(prOf(f).mv2,prOf(f).mv2P)}<small>${String(prOf(f).t2||"").trim()?`《${esc(prOf(f).t2)}》MV`:"第二首主打 MV（雙主打才要）"}</small></button><span class="db-slot ghost" aria-hidden="true"></span></div>`; }
 /* 申請表的小卡：成員幾位就幾格（回歸用真的成員，出道用表單上填的名字） */
