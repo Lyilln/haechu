@@ -24,13 +24,13 @@ document.addEventListener("error",e=>{ const v=e.target; if(!(v instanceof HTMLV
    ① 滑出畫面的影片把影片放掉（只留封面），滑回來再接上（網址有存，很快）
    ② 畫面重畫後被拿掉的影片馬上放掉，不要等系統回收（舊的會一直佔著解碼器）
    ③ 動態一次只畫 15 則，滑到底再接下一批 */
-function snVidOff(v){ try{ if(v.currentTime) ui.snVT[v.dataset.vmid]=v.currentTime; v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} }
+function snVidOff(v){ try{ if(v.currentTime) ui.snVT[v.dataset.vmid]=v.currentTime; v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} clearTimeout(snVidOff._t); snVidOff._t=setTimeout(()=>vurlTrim(4),300); }
 const snGoneV=new Set();
 function snMoreScan(){ document.querySelectorAll(".sn-fmore:not([data-ob])").forEach(el=>{ el.dataset.ob="1"; if(!("IntersectionObserver" in window)){ snMore(el); return; } const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io.disconnect(); snMore(el); } },{rootMargin:"900px 0px"}); io.observe(el); }); }
 function snMore(el){ if(!el.isConnected) return; const L=ui.snFeedIt||[], n=+el.dataset.n||0, d=snDB(), N=n+15; ui.snFN=Math.max(ui.snFN||15,N);
   el.insertAdjacentHTML("beforebegin",L.slice(n,N).map(x=>{ try{ return snPostCard(d,x.p,x.by); }catch(e){ return ""; } }).join("")); if(N<L.length){ el.dataset.n=N; delete el.dataset.ob; snMoreScan(); } else el.remove(); }
 new MutationObserver(R=>{ R.forEach(r=>r.removedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.tagName==="VIDEO") snGoneV.add(n); else if(n.getElementsByTagName) for(const v of n.getElementsByTagName("video")) snGoneV.add(v); }));
-  cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(()=>{ snVidScan(); snMoreScan(); snGoneV.forEach(v=>{ if(!v.isConnected&&v.getAttribute("src")){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }); snGoneV.clear(); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  cancelAnimationFrame(snVidScan._r); snVidScan._r=requestAnimationFrame(()=>{ snVidScan(); snMoreScan(); snGoneV.forEach(v=>{ if(!v.isConnected&&v.getAttribute("src")){ try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){} } }); if(snGoneV.size){ clearTimeout(snVidOff._t); snVidOff._t=setTimeout(()=>vurlTrim(4),300); } snGoneV.clear(); }); }).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) document.querySelectorAll("video.sn-vid").forEach(v=>v.pause()); });
 /* 11/25 影片之後自己播起來了（讀好、重試成功）：把先前秀的 ▶ 拿掉 */
 document.addEventListener("playing",e=>{ const v=e.target; if(!(v instanceof HTMLVideoElement)) return; const w=v.closest(".sn-sl,.sn-rbg,.sn-simg"); const b=w&&w.querySelector(".sn-vtap"); if(b) b.remove(); },true);

@@ -155,6 +155,14 @@ function openA2H(){
 
 /* ===== TIE BOX：照片、語音（存在這支手機的 IndexedDB） ===== */
 const memBlobs={};
+/* 12/24 她：SNS 會突然白屏、跳回 SNS 首頁（iPhone 記憶體爆掉、整個重開）。
+   影片解出來的檔案以前一直留在記憶體裡、滑過幾十支就爆 → 只留最近用到的幾支，其餘沒在畫面上的放掉（要再看會從手機重讀，很快） */
+const VURL_L=[];
+function vurlUse(kind,k,u){ if(!u||String(u).indexOf("blob:")!==0) return; const i=VURL_L.findIndex(x=>x.u===u); if(i>=0) VURL_L.splice(i,1); VURL_L.push({kind,k,u}); }
+function vurlTrim(max){ max=max||4; try{ if(VURL_L.length<=max) return; const used=new Set([...document.querySelectorAll("video")].map(v=>String(v.getAttribute("src")||v.currentSrc||"").split("#")[0]));
+  for(let i=0;i<VURL_L.length&&VURL_L.length>max;){ const x=VURL_L[i]; if(used.has(x.u)){ i++; continue; } VURL_L.splice(i,1);
+    if(x.kind==="m"){ if(mediaURL[x.k]===x.u) delete mediaURL[x.k]; delete memBlobs[x.k]; } else if(typeof SV_VB!=="undefined") delete SV_VB[x.k];
+    try{ URL.revokeObjectURL(x.u); }catch(e){} } }catch(e){} }
 /* 上傳追蹤：照片／影片放進手機後馬上傳雲端；發文前會等它傳完；傳失敗的記下來，之後自動重傳（不然別人看到的是沒有照片的貼文） */
 const UPQ={}, UPQ_K="daisuki_m_upq";
 const upqGet=()=>{ try{ return JSON.parse(localStorage.getItem(UPQ_K)||"[]"); }catch(e){ return []; } }, upqSet=L=>{ try{ localStorage.setItem(UPQ_K,JSON.stringify([...new Set(L)].slice(-200))); }catch(e){} };
@@ -182,13 +190,13 @@ const MDB={
 };
 async function idbHas(id){ try{ const d=await MDB.open(); return await new Promise(res=>{ const q=d.transaction("m").objectStore("m").get(id); q.onsuccess=()=>res(!!q.result); q.onerror=()=>res(false); }); }catch(e){ return false; } }
 const mediaURL={};
-async function mediaSrc(id){ if(mediaURL[id]) return mediaURL[id]; let b=null;
+async function mediaSrc(id){ if(mediaURL[id]){ if(VURL_L.some(x=>x.u===mediaURL[id])) vurlUse("m",id,mediaURL[id]); return mediaURL[id]; } let b=null;
   if(String(id).startsWith("U|")){ const u=id.slice(2); b=memBlobs[id]||null; if(!b) try{ const d=await MDB.open(); const r=await new Promise(res=>{ const q=d.transaction("m").objectStore("m").get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); if(r&&r.ab) b=new Blob([r.ab],{type:r.type||"video/mp4"}); }catch(e){}
-    if(!b){ try{ const r=await fetch(u); if(r.ok){ const t=await r.blob(); b=new Blob([t],{type:/\.mov$/i.test(u)?"video/quicktime":"video/mp4"}); if(b.size<45*1024*1024) MDB.put(id,b,true); else memBlobs[id]=b; } }catch(e){} } }   /* 舞台影片（網址）：抓一次存在手機 */
+    if(!b){ try{ const r=await fetch(u); if(r.ok){ const t=await r.blob(); b=new Blob([t],{type:/\.mov$/i.test(u)?"video/quicktime":"video/mp4"}); if(b.size<45*1024*1024) MDB.put(id,b,true); } }catch(e){} } }   /* 舞台影片（網址）：抓一次存在手機 */
   else b=await MDB.get(id); if(!b) return null;
   try{ if(/^video/.test(b.type||"")&&typeof svVBad==="function"){ const sl=async(a,z)=>new Uint8Array(await b.slice(a,z).arrayBuffer()), h=await sl(0,524288);   /* 12/3 只讀開頭／結尾檢查（以前整支影片讀進記憶體，iPhone 會爆） */
       const bad=svVFind(h,"stsd")>=0?svVBad(h):b.size>524288?svVBad(await sl(Math.max(0,b.size-8388608),b.size)):false; if(bad){ const t=new Uint8Array(await b.arrayBuffer()); b=new Blob([svVPatch(t)],{type:b.type}); } } }catch(e){}   /* 影片標籤 iPhone 不收：改好再播 */
-  return mediaURL[id]=URL.createObjectURL(b); }
+  const ou=mediaURL[id]=URL.createObjectURL(b); if(/^video/.test(b.type||"")||String(id).indexOf("U|")===0) vurlUse("m",id,ou); return ou; }
 /* 圖片：記下每張圖的長寬比，畫面重畫時先把高度留好，圖還沒解碼也不會塌下去再彈回來（公司公告一閃一閃） */
 const IMR=new Map(); document.addEventListener("load",e=>{ const im=e.target; if(im&&im.tagName==="IMG"&&im.naturalWidth){ const k=im.getAttribute("src"); if(k&&!IMR.has(k)) IMR.set(k,im.naturalWidth+" / "+im.naturalHeight); } },true);
 function imgKeep(scope){ try{ scope.querySelectorAll("img[src]").forEach(im=>{ const r=IMR.get(im.getAttribute("src")); if(r&&!im.style.aspectRatio) im.style.aspectRatio=r; }); }catch(e){} }
