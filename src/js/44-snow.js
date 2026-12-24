@@ -30,6 +30,7 @@
   function step(t){ raf=requestAnimationFrame(step); if(t-last<33) return; const dt=Math.min(3,(t-last)/16.7||1); last=t;
     if(W!==innerWidth||H!==innerHeight) size(); navR=null; pile=null;   /* 12/25 她：不要積雪，只要飄雪 */
     cx.clearRect(0,0,W,H); cx2.clearRect(0,0,W,H); const dk=document.documentElement.dataset.theme==="dark", FC=dk?"255,255,255":"196,186,222";   /* 淺色模式：雪是淡淡的灰紫，不加陰影（加陰影像泡泡） */
+    if(document.querySelector(".xm-tree")){ return; }   /* 聖誕樹抽獎頁本身就有雪景，不再疊一層（會蓋到結果卡） */
     for(const f of flakes){ f.ph+=.02*dt; f.y+=f.vy*dt; f.x+=Math.sin(f.ph)*f.sw*.6*dt;
       if(navR&&pile&&f.x>navR.left+2&&f.x<navR.right-2){ const i=Math.round((f.x-navR.left)/COL), h=pile[Math.max(0,Math.min(pile.length-1,i))]||0; if(f.y>=base(f.x)-h){ land(f.x); Object.assign(f,flake()); continue; } }
       if(f.y>H+10) Object.assign(f,flake());
