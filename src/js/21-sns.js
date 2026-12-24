@@ -165,7 +165,7 @@ function snCoFol(d){ try{ let ch=false; Object.keys(MEMBERS).forEach(mid=>{ cons
   if(ch) snSave(d); }catch(e){} }
 function viewSns(p,id){ snSeed(); snOfSync(); const d=snDB(); snCoFol(d);
   const body=p==="explore"?snExplore(d):p==="reels"?snReels(d,id):p==="profile"?snProfile(d,id):p==="new"?snNew(d):p==="dm"?snDmList(d):p==="thread"?snThread(d,id):p==="notif"?snNotif(d):p==="post"?snPostPage(d,id):p==="edit"?snEdit(d):p==="tag"?snTagPage(d,id):p==="cf"?snCfPage(d):p==="sug"?snSugPage(d):p==="scout"?snScoutPage(d):p==="fl"?snFlPage(d,id):snHome(d);
-  setTimeout(()=>{ const c=document.querySelector(".sn-thread-b"); if(c) c.scrollTop=c.scrollHeight; },0);
+  if(p==="thread") snThBottom(id);
   return `<div class="sn ${p==="reels"?"dark":""}">${body}${["new","thread","notif","edit","scout","cf","sug","post"].includes(p)||(p==="reels"&&ui.snReelOne&&ui.snReelOne===id)?"":snTabs(p)}</div>`; }
 const snRp=(d,uid)=>d.rp&&d.rp[uid]||[];
 const snN=n=>n?fmtW(n).replace(" 萬","萬"):"";   /* IG 的數字：0 不顯示、1,059、2.5萬 */
@@ -455,3 +455,22 @@ function snActTxt(ts){ if(!ts) return ""; const m=(Date.now()-ts)/60000; if(m<5)
 const snAgoS=ts=>{ const m=Math.floor((Date.now()-ts)/60000); return m<60?`${Math.max(1,m)} 分鐘`:m<1440?`${Math.floor(m/60)} 小時`:m<10080?`${Math.floor(m/1440)} 天`:`${Math.floor(m/10080)} 週`; };
 const snMutual=(d,id)=>{ const me=snMeId(); return snFol(d,me).filter(x=>(d.fol[x]||[]).includes(id)).length; };
 /* 推薦卡：跟 IG 一樣大頭貼、共同朋友的小頭像 */
+
+/* 12/24 她：一點開私訊卡在最上面 → 整頁是跟著視窗捲的，要捲視窗到最底（照片載入後高度會變，多捲幾次）。
+   同一個聊天室重畫時：原本就在最底附近才跟到最底，正在往上看舊訊息就不動 */
+const snThSc=()=>{ const t=document.querySelector(".sn-thread-b"); for(let e=t&&t.parentElement; e&&e!==document.body; e=e.parentElement){ const oy=getComputedStyle(e).overflowY; if((oy==="auto"||oy==="scroll")&&e.scrollHeight>e.clientHeight+2) return e; } return document.scrollingElement||document.documentElement; };
+function snThEnd(){ const e=snThSc(); e.scrollTop=e.scrollHeight; if(e===document.scrollingElement||e===document.documentElement) window.scrollTo(0,e.scrollHeight); }
+function snThBottom(id){ const first=ui.snThId!==id; ui.snThId=id; const e=snThSc(), near=e.scrollHeight-(e.scrollTop+e.clientHeight)<160;
+  if(!first&&!near) return; [0,60,200,500,900].forEach(t=>setTimeout(()=>{ if(route().sub==="sns"&&document.querySelector(".sn-thread-b")) snThEnd(); },t)); }
+window.addEventListener("hashchange",()=>{ if(!/[?&]p=thread/.test(location.hash)) ui.snThId=null; });
+/* 12/24 她：打字時輸入框沒有貼在鍵盤上（浮在中間）→ 用 visualViewport 把輸入框對齊到鍵盤上緣 */
+(function(){ const vv=window.visualViewport; if(!vv) return; let raf=0;
+  const fit=()=>{ raf=0; const f=document.getElementById("snDmForm"); if(!f) return; const inp=document.getElementById("snDmIn"), on=inp&&document.activeElement===inp;
+    f.classList.toggle("kb",!!on); if(!on){ f.style.transform=""; return; }
+    const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1; let ty=parseFloat((f.style.transform.match(/-?[\d.]+/)||[0])[0])||0;
+    for(let i=0;i<3;i++){ const d=(vv.offsetTop+vv.height)-f.getBoundingClientRect().bottom; if(Math.abs(d)<1) break; ty+=d/z; f.style.transform=`translateY(${ty}px)`; } };
+  const q=()=>{ if(!raf) raf=requestAnimationFrame(fit); };
+  vv.addEventListener("resize",q); vv.addEventListener("scroll",q); addEventListener("scroll",q,{passive:true});
+  document.addEventListener("focusin",e=>{ if(e.target.id!=="snDmIn") return; [0,120,350,700].forEach(t=>setTimeout(()=>{ snThEnd(); q(); },t)); });
+  document.addEventListener("focusout",e=>{ if(e.target.id==="snDmIn") setTimeout(q,80); });
+})();
