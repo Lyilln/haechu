@@ -139,7 +139,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 
 /* 12/24 出道組／組團聊天室：長按訊息才跳出「收回訊息」（點一下不會收回） */
 let svLpT=0;
-function svLpSheet(el){ iosSheet([["收回訊息",el.dataset.svlp,`class="dg" data-v="${el.dataset.v}"`]]); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
-document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; clearTimeout(svLpT); svLpT=setTimeout(()=>svLpSheet(el),500); },{passive:true});
+function svLpSheet(el){ ui.snLpAt=Date.now(); iosSheet([["收回訊息",el.dataset.svlp,`class="dg" data-v="${el.dataset.v}"`]]); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; clearTimeout(svLpT); svLpT=setTimeout(()=>svLpSheet(el),550); },{passive:true});
 ["touchend","touchmove","touchcancel"].forEach(k=>document.addEventListener(k,()=>clearTimeout(svLpT),{passive:true}));
 document.addEventListener("contextmenu",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; e.preventDefault(); svLpSheet(el); });
+/* 長按跳出選單後，手指放開那一下不能被當成「點空白處」把選單關掉、也不能點到下面的東西 */
+document.addEventListener("click",e=>{ if(!ui.snLpAt||Date.now()-ui.snLpAt>650) return; const b=e.target.closest&&e.target.closest(".ios-sh button"); if(b) return; e.stopImmediatePropagation(); e.preventDefault(); },true);

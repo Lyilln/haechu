@@ -246,7 +246,7 @@ function snDmSheet(el){ const me=snMeId(), oid=el.dataset.v, i=+el.dataset.i, L=
   items.push([liked?"收回愛心":"傳愛心","snDmLk"]);
   if(x.from===me) items.push(["收回訊息","snDmUn",'class="dg"']);
   iosSheet(items); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
-document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-snlp]"); if(!el) return; clearTimeout(snLpT); snLpT=setTimeout(()=>{ ui.snLpAt=Date.now(); snDmSheet(el); },500); },{passive:true});
+document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-snlp]"); if(!el) return; clearTimeout(snLpT); snLpT=setTimeout(()=>{ ui.snLpAt=Date.now(); snDmSheet(el); },550); },{passive:true});
 ["touchend","touchmove","touchcancel"].forEach(k=>document.addEventListener(k,()=>clearTimeout(snLpT),{passive:true}));
 document.addEventListener("contextmenu",e=>{ const el=e.target.closest&&e.target.closest("[data-snlp]"); if(!el) return; e.preventDefault(); snDmSheet(el); });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
