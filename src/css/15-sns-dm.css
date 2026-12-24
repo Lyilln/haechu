@@ -233,8 +233,5 @@ html .sn,html[data-th] .sn,html[data-th] .sn-shw,html[data-th] .sn-sh{--ink:var(
 
 .sn-sh.cm .sn-cl>*{flex:none}.sn-sh.cm .sn-cl .sn-capb{margin:0 -16px;padding-left:16px;padding-right:16px}.sn-sh.cm .sn-cl .sn-sort{align-self:flex-start;margin:0}.sn-sh.cm>.sn-grab{margin-bottom:8px}
 
-/* 12/24 她：相機圓鈕沒有置中（上面空比較多）→ 輸入框單行高度＝按鈕高度 34，外框四邊都留 6px，相機、右邊圖示都跟輸入框同一條中線 */
-.sn-dmf.ig .sn-dmp{align-items:flex-end;min-height:0!important;padding:6px!important;gap:8px}
-.sn-dmf.ig .sn-dmp textarea,.sn-dmf.ig .sn-dmp textarea.ag{box-sizing:border-box!important;min-height:34px!important;padding:6px 4px!important;line-height:22px!important;margin:0!important}
-.sn-dmf.ig .sn-dmp .sn-dmpic{margin:0!important;align-self:flex-end}
-.sn-dmf.ig .sn-dmp .sn-dmic{display:flex;align-items:center;height:34px;align-self:flex-end;margin:0!important}
+/* 12/24 她：相機圓鈕沒有置中 → 只動相機鈕本身（輸入框、行高都不動） */
+.sn-dmf.ig .sn-dmp .sn-dmpic{align-self:center}
