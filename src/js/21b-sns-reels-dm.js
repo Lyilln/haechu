@@ -236,3 +236,24 @@ function snDmNkOpen(id){ const me=snMeId(), P=[snUser(id),snUser(me)].filter(Boo
   document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="snCmIn") y0=window.scrollY; },true);
   document.addEventListener("focusout",e=>{ if(!e.target||e.target.id!=="snCmIn"||y0==null) return; const y=y0;
     setTimeout(()=>{ const a=document.activeElement; if(a&&a.id==="snCmIn") return; const vv=window.visualViewport; if(window.scrollY!==y||(vv&&vv.offsetTop>0)) window.scrollTo(0,y); y0=null; },80); },true); }
+
+/* 12/24 她：SNS 私訊的操作要跟 TIE 一樣 → 長按訊息跳出底部選單（複製／愛心／收回）。
+   App 裡其他地方一律不能複製（11/19 防外流），只有 SNS 私訊（跟 TIE）可以用選單複製 */
+let snLpT=null;
+function snDmSheet(el){ const me=snMeId(), oid=el.dataset.v, i=+el.dataset.i, L=S.get(dmKey(me,oid),[])||[], x=L[i]; if(!x||x.del) return;
+  ui.copyText=x.text||""; ui.snDmLp={oid,i,ts:x.ts,from:x.from}; const liked=(x.lk||[]).includes(me), items=[];
+  if(x.text&&!x.mid&&!x.post) items.push(["複製","tCopy"]);
+  items.push([liked?"收回愛心":"傳愛心","snDmLk"]);
+  if(x.from===me) items.push(["收回訊息","snDmUn",'class="dg"']);
+  iosSheet(items); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-snlp]"); if(!el) return; clearTimeout(snLpT); snLpT=setTimeout(()=>{ ui.snLpAt=Date.now(); snDmSheet(el); },500); },{passive:true});
+["touchend","touchmove","touchcancel"].forEach(k=>document.addEventListener(k,()=>clearTimeout(snLpT),{passive:true}));
+document.addEventListener("contextmenu",e=>{ const el=e.target.closest&&e.target.closest("[data-snlp]"); if(!el) return; e.preventDefault(); snDmSheet(el); });
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
+  if(a==="snDmTap"&&ui.snLpAt&&Date.now()-ui.snLpAt<700){ e.stopImmediatePropagation(); return; }   /* 長按放開時不要算成點一下 */
+  if(a!=="snDmLk"&&a!=="snDmUn") return; e.stopImmediatePropagation(); const P=ui.snDmLp; layer.innerHTML=""; if(!P) return; const me=snMeId(), key=dmKey(me,P.oid);
+  const go=()=>mkEdit(key,v=>{ const L=(v||[]).slice(), j=L[P.i]&&L[P.i].ts===P.ts&&L[P.i].from===P.from?P.i:L.findIndex(y=>y.ts===P.ts&&y.from===P.from); if(j<0) return false; const x={...L[j]};
+      if(a==="snDmLk"){ const lk=(x.lk||[]).slice(), k=lk.indexOf(me); if(k>=0) lk.splice(k,1); else lk.push(me); x.lk=lk; }
+      else { if(x.from!==me) return false; x.del=1; x.text=""; delete x.mid; delete x.post; delete x.lk; }
+      L[j]=x; return {v:L}; }).then(r=>{ if(r===false) toast("找不到這則訊息"); else if(a==="snDmUn") toast("已收回"); render(); },()=>toast("網路不穩，再試一次"));
+  if(a==="snDmUn") ask("收回這則訊息？對方會看到「收回了一則訊息」。",go,{ok:"收回",title:"收回訊息"}); else go(); },true);

@@ -383,3 +383,7 @@ html[data-theme="dark"] .sva-tabs button.on{background:rgba(255,255,255,.16);col
 html[data-theme="dark"] .sva-b{background:rgba(255,255,255,.1);color:#F3D9E6}
 html[data-theme="dark"] .sva-b.dg{background:rgba(248,113,113,.14);color:#FCA5A5}
 .sva-pre .sva-r small{word-break:break-all}
+/* 12/24 SNS 私訊：長按選單（跟 TIE 一樣），長按時不要跳 iPhone 的放大鏡／系統選單 */
+.sn-bub[data-snlp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sn-bub.sn-bdel{background:none!important;border:1px solid rgba(0,0,0,.12);color:#9A8FA0;font-size:13px;font-style:italic}
+html[data-theme="dark"] .sn-bub.sn-bdel{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.5)}
