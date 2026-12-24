@@ -5,7 +5,7 @@
   const END=Date.UTC(2027,0,5,16,0,0);   // 2027-01-06 00:00 台灣
   if(Date.now()>=END) return;
   try{ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
-  let rad=0, cv=null, cx=null, W=0, H=0, dpr=1, raf=0, last=0, flakes=[], pile=null, pileKey="", navEl=null, navR=null;
+  let rad=0, bits=[], sw=null, cv=null, cx=null, W=0, H=0, dpr=1, raf=0, last=0, flakes=[], pile=null, pileKey="", navEl=null, navR=null;
   const COL=3, MAXH=13, N=46;
   function mk(){ cv=document.createElement("canvas"); cv.className="snowfx"; cv.setAttribute("aria-hidden","true");
     cv.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:31";
@@ -33,8 +33,18 @@
       if(navR&&pile&&f.x>navR.left+2&&f.x<navR.right-2){ const i=Math.round((f.x-navR.left)/COL), h=pile[Math.max(0,Math.min(pile.length-1,i))]||0; if(f.y>=base(f.x)-h){ land(f.x); Object.assign(f,flake()); continue; } }
       if(f.y>H+10) Object.assign(f,flake());
       cx.globalAlpha=f.a; cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fillStyle="#fff"; cx.fill(); }
+    cx.globalAlpha=1;
+    for(let k=bits.length-1;k>=0;k--){ const b=bits[k]; b.vy+=.35*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.a-=.018*dt; if(b.a<=0||b.y>H+10){ bits.splice(k,1); continue; } cx.globalAlpha=Math.max(0,b.a); cx.beginPath(); cx.arc(b.x,b.y,b.r,0,6.283); cx.fillStyle="#fff"; cx.fill(); }
     cx.globalAlpha=1; cx.shadowBlur=0; drawPile();
     if(Date.now()>=END) stop(true); }
+  /* 12/25 她：要跟影片一樣可以把雪清掉 → 手指在底部選單上左右滑，滑過的地方雪會被撥掉、往旁邊飛 */
+  function brush(x,dir){ if(!pile||!navR) return; const i0=Math.round((x-navR.left)/COL); for(let d=-7;d<=7;d++){ const j=i0+d; if(j<0||j>=pile.length) continue; const h=pile[j]; if(h<.5) continue; pile[j]=0;
+      const px=navR.left+j*COL; for(let q=0;q<Math.min(4,1+h/3);q++) if(bits.length<160) bits.push({x:px,y:base(px)-Math.random()*h,r:.8+Math.random()*1.4,vx:dir*(1+Math.random()*2.2)+(Math.random()-.5),vy:-1.5-Math.random()*2.2,a:1}); } if(!raf) start(); }
+  /* 不能在選單上滑（選單本身左右拖是切換分頁），所以是在「積雪那一條」：選單正上方一小段，左右滑就撥掉 */
+  const onSnow=(x,y)=>!!(navR&&pile&&x>24&&x>navR.left&&x<navR.right&&y<navR.top+2&&y>navR.top-MAXH-26);
+  document.addEventListener("touchstart",e=>{ const p=e.touches[0]; sw=e.touches.length===1&&onSnow(p.clientX,p.clientY)?{x:p.clientX,y:p.clientY,ok:0}:null; },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!sw) return; const p=e.touches[0], dx=p.clientX-sw.x, dy=p.clientY-sw.y; if(!sw.ok){ if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>6){ sw=null; return; } if(Math.abs(dx)<5) return; sw.ok=1; } brush(p.clientX,dx>0?1:-1); sw.x=p.clientX; sw.y=p.clientY; },{passive:true});
+  document.addEventListener("touchend",()=>{ sw=null; },{passive:true});
   function start(){ if(raf||document.hidden) return; if(!cv) mk(); if(!flakes.length) for(let i=0;i<N;i++) flakes.push(flake(Math.random()*H)); last=0; raf=requestAnimationFrame(step); }
   function stop(gone){ cancelAnimationFrame(raf); raf=0; if(gone&&cv){ cv.remove(); cv=null; } }
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else start(); });
