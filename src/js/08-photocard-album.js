@@ -40,7 +40,7 @@ const dbG=(t,sub,opt)=>`</div><div class="dbg"><h5>${t}${opt?`<em>選填</em>`:"
 function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"",mems:[{name:"",acc:""}],teaser:"",tPrev:"",mv:null,mPrev:"",busy:""}); f.tx=f.tx||[]; f.txP=f.txP||[]; f.mems=f.mems||[{name:"",acc:""}]; const grp=f.kind==="group";
   const tp=f.tPrev||f.teaser, t=tp?`<img src="${esc(tp)}" alt="">`:`<b>＋</b>`, vid=(v,pv)=>v?(pv?`<img src="${esc(pv)}" alt=""><i>▶</i>`:`<i>▶</i>`):`<b>＋</b>`, m=vid(f.mv,f.mPrev), mt=vid(f.mvt,f.mtPrev);
   const tx=[1,2,3].map(i=>{ const u=f.txP[i-1]||f.tx[i-1]; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}</button>`; }).join("");
-  const kind=f.tm||!(f.editId||f.adm||grp)?"":dbG("出道型態")+`<div class="chips db-kind"><button class="chip ${grp?"":"on"}" data-a="dbKind" data-v="solo">SOLO 出道</button><button class="chip ${grp?"on":""}" data-a="dbKind" data-v="group">團體出道</button></div>`;
+  const kind=f.tm||f.sv||!(f.editId||f.adm||grp)?"":dbG("出道型態")+`<div class="chips db-kind"><button class="chip ${grp?"":"on"}" data-a="dbKind" data-v="solo">SOLO 出道</button><button class="chip ${grp?"on":""}" data-a="dbKind" data-v="group">團體出道</button></div>`;
   const PI=(a,b,p,q)=>`<div class="db-pi"><input id="${a}" class="a-nick-in" maxlength="20" placeholder="Position（例：主唱、主舞）" value="${esc(p||"")}"><input id="${b}" class="a-nick-in" maxlength="60" placeholder="一句話介紹（選填）" value="${esc(q||"")}"></div>`;   /* 11/25 團體出道才有：Logo、問候語、成員 Position＋介紹 */
   const who=grp?dbG("團體")+`<span class="fs-f-lab">團名</span><input id="dbGName" class="a-nick-in" maxlength="16" placeholder="輸入文字" value="${esc(f.gname||"")}">
     <span class="fs-f-lab">團體 Logo（正方形）</span><button class="db-slot sm db-logo" data-a="dbLogo" aria-label="團體 Logo">${f.logoP||f.logo?`<img src="${esc(f.logoP||f.logo)}" alt="">`:`<b>＋</b>`}</button>
@@ -55,7 +55,7 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
     ${grp?f.mems.map((x,i)=>`<span class="fs-f-lab">${esc(x.name)} 的生日</span><input id="dbMb${i}" class="a-nick-in" type="date" max="${ymdIn(Date.now())}" value="${esc(x.bd||"")}">`).join(""):""}`:"";
   const dOrig=f.pre?(getDebut().find(y=>y.id===f.editId)||{}).day||0:0, dMin=f.pre&&dOrig?Math.min(Date.now()+PRE_MIN,dOrig):Date.now()+PRE_MIN; if(!f.date) f.date=ymdIn(dMin);   /* 跟申請一樣最快 7 天後（粉絲要有時間訂應援餐車）；已經在 7 天內的只能往後延 */
   dbPage(f.pre?"修改出道資料":f.editId?"修改出道申請":"出道申請","debutOk",f,[
-    ["基本資料","",`${f.pre?whoPre:kind+who}${dbG("公司")}${coChips(f.co||"","dbCo")}
+    ["基本資料","",`${f.pre?whoPre:kind+who}${f.sv?"":dbG("公司")+coChips(f.co||"","dbCo")}
       ${dbG(`粉絲名・${grp?"團名":"藝名"}由來`,"",1)}<span class="fs-f-lab">粉絲名</span><input id="prX_fan" class="a-nick-in" maxlength="16" placeholder="例：MY、CARAT" value="${X("fan")}">
       <span class="fs-f-lab">${grp?"團名":"藝名"}的由來</span><textarea id="prX_intro" class="a-nick-in dbx-ta" rows="3" placeholder="輸入文字">${X("intro")}</textarea>`],
     ["作品","出道專輯和主打歌。核准後記得到 ME → 專輯・小卡 放公放卡（必放）",dbWorkF(f,"dbSong","出道曲（主打歌）")],
@@ -140,7 +140,7 @@ const DB_SEC={"藝人":["🎤","要回歸的藝人"],"基本資料":["👥","名
 function dbSecSt(f,h){ const pr=prOf(f), grp=f.kind==="group", ck=dbCheck(f), C=l=>(ck.find(x=>x[0].indexOf(l)===0)||[0,true])[1];
   let req=[], opt=[];
   if(h==="藝人") req=[["藝人",!!f.gid]];
-  if(h==="基本資料"){ if(!f.pre){ req=[[grp?"團名":"藝名",!!String(grp?f.gname:f.name||"").trim()],...(grp?[["你的藝名",!!String(f.name||"").trim()],["其他成員",(f.mems||[]).every(m=>String(m.name||"").trim())]]:[])]; } req.push(["公司",!!f.co]); opt=[["粉絲名",!!String(pr.fan||"").trim()]]; }
+  if(h==="基本資料"){ if(!f.pre){ req=[[grp?"團名":"藝名",!!String(grp?f.gname:f.name||"").trim()],...(grp?[["你的藝名",!!String(f.name||"").trim()],["其他成員",(f.mems||[]).every(m=>String(m.name||"").trim())]]:[])]; } if(!f.sv) req.push(["公司",!!f.co]); opt=[["粉絲名",!!String(pr.fan||"").trim()]]; }
   if(h==="作品"){ req=[["主打歌",!!String(f.cb?f.title:f.song||"").trim()],["發行型態",!!f.rtype]]; opt=ck.filter(x=>/^(曲目表|專輯名稱|專輯介紹|製作人員)/.test(x[0])); }
   if(h==="宣傳排程"){ req=[["出道日",!!f.date],["Teaser 照片",!!(f.teaser||(f.tx||[]).some(Boolean))],["MV Teaser",!!f.mvt],["MV",!!f.mv]]; if(f.cb) req[0][0]="回歸日"; opt=ck.filter(x=>/^(概念照|Highlight)/.test(x[0])); }
   if(h==="結尾妖精") opt=[["結尾妖精",C("結尾妖精")]];
@@ -163,7 +163,7 @@ function dbPage(title,okAct,f,secs){ f._secs=secs.map(x=>x[0]); const old=layer.
     <button class="dbh-back" data-a="dbStep" data-v="-1">‹ 回總覽</button>
     <div class="dbx-b" data-st="${st}">${f.busy?`<p class="db-busy">${f.busy}</p>`:""}
       <section class="dbx-s dbx-s2"><h4><small>STEP ${st+1}／${secs.length}</small>${h}</h4>${d?`<p class="dbx-d">${d}</p>`:""}<div class="dbg">${body}</div>${h==="宣傳排程"?`<div class="dbg" id="dbpBox"><h5>自動發文時間表</h5>${dbPlanPv(f)||`<p class="dbg-d">選好日期就會出現</p>`}</div>`:""}</section>
-<div class="dbx-nav"><button class="btn btn-soft" data-a="dbStep" data-v="-1">回總覽</button>${last&&f.svRo?"<span></span>":last&&f.tm?`<button class="btn btn-soft" data-a="dbtSave">儲存</button>${f.tmLead?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`:""}`:last&&f.sv?(f.svRo?"<span></span>":`<button class="btn btn-soft" data-a="svDbDraft">存草稿</button><button class="btn btn-soft" data-a="svDbSave">儲存</button><button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`):last?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出"}</button>`:`<button class="btn btn-main" data-a="dbStep" data-v="${st+1}">下一步</button>`}</div>
+<div class="dbx-nav">${st>0?`<button class="btn btn-soft" data-a="dbStep" data-v="${st-1}">上一步</button>`:`<button class="btn btn-soft" data-a="dbStep" data-v="-1">回總覽</button>`}${last&&f.svRo?"<span></span>":last&&f.tm?`<button class="btn btn-soft" data-a="dbtSave">儲存</button>${f.tmLead?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`:""}`:last&&f.sv?(f.svRo?"<span></span>":`<button class="btn btn-soft" data-a="svDbDraft">存草稿</button><button class="btn btn-soft" data-a="svDbSave">儲存</button><button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>正式送出</button>`):last?`<button class="btn btn-main" data-a="${okAct}" ${f.busy?"disabled":""}>${f.editId||f.adm?"儲存":"送出"}</button>`:`<button class="btn btn-main" data-a="dbStep" data-v="${st+1}">下一步</button>`}</div>
 </div></div>`,"dbx");
   const b=layer.querySelector(".dbx-b"); if(b&&y) b.scrollTop=y;
   { const nv=layer.querySelector(".dbx-steps"), on=nv&&nv.querySelector(".on"); if(on) nv.scrollLeft=Math.max(0,on.offsetLeft-(nv.clientWidth-on.offsetWidth)/2); } }
