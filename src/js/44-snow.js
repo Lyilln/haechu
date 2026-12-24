@@ -1,5 +1,5 @@
 /* 12/25 她：像 Claude App 的聖誕彩蛋一樣，雪花飄下來、積在底部選單上面（全站）。
-   放到 2027/1/6 00:00（台灣時間）自動關掉。只是畫面效果：不擋任何按鈕、不存任何資料。
+   12/25 改成只飄雪、不積雪。放到 2027/1/6 00:00（台灣時間）自動關掉。只是畫面效果：不擋任何按鈕、不存任何資料。
    手機切到背景就停，系統有開「減少動態效果」就不下雪。 */
 (function(){
   const END=Date.UTC(2027,0,5,16,0,0);   // 2027-01-06 00:00 台灣
@@ -9,7 +9,7 @@
   const COL=3, MAXH=13, N=46;
   /* 12/25 她：雪像浮在最上層、很假 → 分兩層：雪花和被撥掉的雪在選單「後面」（會被選單的毛玻璃糊掉、穿過去），積雪才在選單上面 */
   function mk(){ const c=(z,k)=>{ const e=document.createElement("canvas"); e.className="snowfx "+k; e.setAttribute("aria-hidden","true"); e.style.cssText=`position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:${z}`; document.body.appendChild(e); return e; };
-    cv=c(29,"fall"); cx=cv.getContext("2d"); cv2=c(31,"pile"); cx2=cv2.getContext("2d"); size(); }
+    cv=c(29,"fall"); cx=cv.getContext("2d"); cv2=document.createElement("canvas"); cx2=cv2.getContext("2d"); size(); }
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; [cv,cv2].forEach(e=>{ e.width=Math.round(W*dpr); e.height=Math.round(H*dpr); }); cx.setTransform(dpr,0,0,dpr,0,0); cx2.setTransform(dpr,0,0,dpr,0,0); }
   const flake=y=>({x:Math.random()*W,y:y==null?-10:y,r:.7+Math.random()*1.6,vy:.35+Math.random()*.55,ph:Math.random()*6.28,sw:.25+Math.random()*.45,a:.55+Math.random()*.4});
   function nav(){ const L=document.querySelectorAll(".nav .nav-in"); for(const e of L){ const r=e.getBoundingClientRect(); if(r.width>40&&r.height>20&&r.bottom>0&&r.top<H&&getComputedStyle(e).visibility!=="hidden") return [e,r]; } return [null,null]; }
@@ -28,7 +28,7 @@
     const top=navR.top-MAXH, g=cx2.createLinearGradient(0,top,0,navR.top+2); g.addColorStop(0,"#ffffff"); g.addColorStop(.55,dk?"#f3f1fa":"#f6f3fd"); g.addColorStop(1,dk?"#d9d4ea":"#ddd6f0");   /* 上亮下暗一點點，像真的雪堆，不用外陰影 */
     cx2.fillStyle=g; cx2.fill(); cx2.lineWidth=.6; cx2.strokeStyle=dk?"rgba(255,255,255,.5)":"rgba(170,160,200,.35)"; cx2.stroke(); }
   function step(t){ raf=requestAnimationFrame(step); if(t-last<33) return; const dt=Math.min(3,(t-last)/16.7||1); last=t;
-    if(W!==innerWidth||H!==innerHeight) size(); syncPile();
+    if(W!==innerWidth||H!==innerHeight) size(); navR=null; pile=null;   /* 12/25 她：不要積雪，只要飄雪 */
     cx.clearRect(0,0,W,H); cx2.clearRect(0,0,W,H); const dk=document.documentElement.dataset.theme==="dark", FC=dk?"255,255,255":"196,186,222";   /* 淺色模式：雪是淡淡的灰紫，不加陰影（加陰影像泡泡） */
     for(const f of flakes){ f.ph+=.02*dt; f.y+=f.vy*dt; f.x+=Math.sin(f.ph)*f.sw*.6*dt;
       if(navR&&pile&&f.x>navR.left+2&&f.x<navR.right-2){ const i=Math.round((f.x-navR.left)/COL), h=pile[Math.max(0,Math.min(pile.length-1,i))]||0; if(f.y>=base(f.x)-h){ land(f.x); Object.assign(f,flake()); continue; } }
@@ -43,11 +43,8 @@
       const px=navR.left+j*COL; for(let q=0;q<Math.min(3,h/4);q++) if(bits.length<120) bits.push({x:px,y:base(px)-Math.random()*h,r:.6+Math.random()*1.1,vx:dir*(.8+Math.random()*1.6),vy:-.6-Math.random()*1.2,a:1}); } if(!raf) start(); }
   /* 不能在選單上滑（選單本身左右拖是切換分頁），所以是在「積雪那一條」：選單正上方一小段，左右滑就撥掉 */
   const onSnow=(x,y)=>!!(navR&&pile&&x>24&&x>navR.left&&x<navR.right&&y<navR.top+2&&y>navR.top-MAXH-26);
-  document.addEventListener("touchstart",e=>{ const p=e.touches[0]; sw=e.touches.length===1&&onSnow(p.clientX,p.clientY)?{x:p.clientX,y:p.clientY,ok:0}:null; },{passive:true});
-  document.addEventListener("touchmove",e=>{ if(!sw) return; const p=e.touches[0], dx=p.clientX-sw.x, dy=p.clientY-sw.y; if(!sw.ok){ if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>6){ sw=null; return; } if(Math.abs(dx)<5) return; sw.ok=1; } brush(p.clientX,dx>0?1:-1); sw.x=p.clientX; sw.y=p.clientY; },{passive:true});
-  document.addEventListener("touchend",()=>{ sw=null; },{passive:true});
   function start(){ if(raf||document.hidden) return; if(!cv) mk(); if(!flakes.length) for(let i=0;i<N;i++) flakes.push(flake(Math.random()*H)); last=0; raf=requestAnimationFrame(step); }
-  function stop(gone){ cancelAnimationFrame(raf); raf=0; if(gone&&cv){ cv.remove(); cv2.remove(); cv=null; } }
+  function stop(gone){ cancelAnimationFrame(raf); raf=0; if(gone&&cv){ cv.remove(); cv=null; } }
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else start(); });
   addEventListener("resize",()=>{ if(cv) size(); });
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,300);
