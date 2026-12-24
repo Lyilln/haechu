@@ -501,11 +501,11 @@ const svPvMine=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDPVm||{}):(S.get
 const svMe=s=>s.demo?svEntries()[0]:svMyEntry();
 const svIsLeader=s=>{ const me=svMe(s), P=svPrep(); return !!me&&P.leader===me.id; };
 const svMemOf=(id,T)=>({...T(id),...((svPrep().mem||{})[id]||{})});
-function svPrepHtml(s){ svPvBackfill(s); const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.id)) return ""; const P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, ld=P.leader, lead=ld===me.id;
+function svPrepHtml(s){ svPvBackfill(s); setTimeout(()=>svPvAuto(s),0); const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.id)) return ""; const P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, ld=P.leader, lead=ld===me.id;
   const f=P.draft||{}, ck=P.draft?dbCheck(f):[], done=ck.filter(x=>x[1]).length;
   const polls=(P.polls||[]).slice().reverse().map(p=>{ const V=svPv(p.id), tot=Object.values(V).reduce((a,b)=>a+b,0), selfI=p.lead?(p.ids||D).indexOf(me.id):-1, mine0=svPvMine()[p.id], redo=!p.closed&&selfI>=0&&mine0===String(selfI+1), mine=redo?"":mine0, show=mine||p.closed, mx=Math.max(0,...p.opts.map((o,i)=>V[i]||0));   /* 12/22 隊長選舉不能投自己；之前投到自己的人可以重投（只有她自己這一票會改） */
     return `<div class="sv3-pl"><b>${esc(p.q)}${p.lead?"<i>隊長選舉</i>":""}${p.closed?"<i>已結束</i>":""}</b>${p.opts.map((o,i)=>{ const n=V[i]||0, pc=tot?Math.round(n/tot*100):0; return show?`<div class="sv3-po ${p.closed&&n===mx&&n?"win":""} ${mine===String(i+1)?"me":""}"><span style="width:${pc}%"></span><em>${esc(o)}</em><small>${n} 票</small></div>`:i===selfI?`<div class="sv3-po self"><em>${esc(o)}</em><small>你自己</small></div>`:`<button class="sv3-po" data-a="svPvo" data-v="${p.id}|${i}${redo?`|${selfI}`:""}"><em>${esc(o)}</em></button>`; }).join("")}${redo?`<p class="sv3-redo">你剛剛投到自己了，隊長選舉不能投自己，請重新選一位</p>`:""}
-      <small class="sv3-pf">匿名・${tot} 人投了${!p.closed&&(p.by===me.id||lead)?`<button data-a="svPvEnd" data-v="${p.id}">結束投票</button>`:""}</small></div>`; }).join("");
+      <small class="sv3-pf">匿名・${tot} 人投了${p.closed?"":(()=>{ const h=svPvHalf(s,p); return h.tot*2>h.N&&h.tie?"・平手，等下一票":`・${h.need} 人投了就決定`; })()}${!p.closed&&(p.by===me.id||lead)?`<button data-a="svPvEnd" data-v="${p.id}">結束投票</button>`:""}</small></div>`; }).join("");
   return `<section class="sv3-prep">
     <div class="sv3-pc"><b>出道申請${P.draft?` <i class="sv7-n">${done}／${ck.length}</i>`:""}</b>${P.draft?`<p>${P.savedBy?`${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${P.sent?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}</div>`:`<p>出道曲、MV、宣傳排程、結尾妖精、一位感言…都在團體出道申請頁裡填。</p>`}
       <button class="sv2-cta sm" data-a="svDebutApply">${lead?(P.draft?"繼續填出道申請":"打開出道申請"):"看出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改內容</p>`}</div>
@@ -530,6 +530,9 @@ function svPrepAdmHtml(s){ const P=svPrep(), D=s.debut||[], all=svAll(), T=id=>a
     <div class="sv3-pc"><b>匿名投票</b>${polls||`<p>還沒有人開投票。</p>`}</div></section>`; }
 /* 結束投票；隊長選舉票最多（不同票）的人當隊長 */
 function svPvClose(id){ const s=svSeason(), V=svPv(id); svPrepSet(P=>{ const p=(P.polls||[]).find(x=>x.id===id); if(!p) return; p.closed=Date.now(); if(p.lead){ const n=p.opts.map((o,i)=>V[i]||0), mx=Math.max(...n); if(mx&&n.filter(x=>x===mx).length===1) P.leader=(p.ids||s.debut||[])[n.indexOf(mx)]||P.leader; } }); }
+/* 12/24 她：一直沒上線的成員不能讓大家乾等 → 投票人數過半（7 人投到 4 票）而且第一名只有一個，就自動結束、照第一名決定；平手就等下一票或發起人按「結束投票」 */
+function svPvHalf(s,p){ const N=(p.ids||s.debut||[]).length||(s.debut||[]).length, V=svPv(p.id), n=p.opts.map((o,i)=>V[i]||0), tot=n.reduce((a,b)=>a+b,0), mx=Math.max(0,...n); return {N,tot,need:Math.floor(N/2)+1,tie:n.filter(x=>x===mx).length>1,ok:N>0&&tot*2>N&&mx>0&&n.filter(x=>x===mx).length===1}; }
+function svPvAuto(s){ try{ if(!s||s.demo) return; (svPrep().polls||[]).forEach(p=>{ if(p.closed||(ui.svPvAc||{})[p.id]) return; if(svPvHalf(s,p).ok){ ui.svPvAc={...(ui.svPvAc||{}),[p.id]:1}; svPvClose(p.id); setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); },60); } }); }catch(e){} }
 /* 存出道申請：去掉上傳中的暫存網址 */
 const svDbClean=f=>{ const o=JSON.parse(JSON.stringify(f||{})); delete o.busy; Object.keys(o).forEach(k=>{ if(typeof o[k]==="string"&&o[k].startsWith("blob:")) o[k]=""; }); return o; };
 
@@ -1107,7 +1110,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
         const M=S.get(acK("daisuki_sv_pvd"),{})||{}; M[id]=String(+i+1); S.set(acK("daisuki_sv_pvd"),M); if(me0) svPvWho(id,me0.id,+i+1); mkEdit(SVPV,v=>{ const A={...(v||{})}; A[id]={...(A[id]||{})}; A[id][old]=Math.max(0,(A[id][old]||0)-1); A[id][i]=(A[id][i]||0)+1; return {v:A}; }).then(()=>rr(),()=>{}); rr(); toast("改好了"); return; }
       if(svPvMine()[id]) return; if(s.demo){ ui.svDPVm={...(ui.svDPVm||{}),[id]:String(+i+1)}; const V={...((ui.svDPV||{})[id]||{})}; V[i]=(V[i]||0)+1; ui.svDPV={...(ui.svDPV||{}),[id]:V}; }
       else { const M=S.get(acK("daisuki_sv_pvd"),{})||{}; M[id]=String(+i+1); S.set(acK("daisuki_sv_pvd"),M); if(me0) svPvWho(id,me0.id,+i+1); mkEdit(SVPV,v=>{ const A={...(v||{})}; A[id]={...(A[id]||{})}; A[id][i]=(A[id][i]||0)+1; return {v:A}; }).catch(()=>{}); }
-      const p=(svPrep().polls||[]).find(x=>x.id===id), tot=Object.values(svPv(id)).reduce((a,b)=>a+b,0); if(p&&p.lead&&tot>=(s.debut||[]).length) svPvClose(id); rr(); toast("投好了（匿名）"); return; }
+      const p=(svPrep().polls||[]).find(x=>x.id===id), tot=Object.values(svPv(id)).reduce((a,b)=>a+b,0); if(p&&p.lead&&tot>=(s.debut||[]).length) svPvClose(id); else setTimeout(()=>{ svPvAuto(s); rr(); },400); rr(); toast("投好了（匿名）"); return; }
     case "svPvEnd": { ask("要結束這個投票嗎？",()=>{ svPvClose(t.dataset.v); rr(); }); return; }
   } },true);
 /* ===== 11/24 選秀「本週節目」：像年末大賞的典禮一樣，全螢幕一段一段點下去（觀眾、練習生都有主持人帶）
