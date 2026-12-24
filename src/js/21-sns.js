@@ -463,14 +463,3 @@ function snThEnd(){ const e=snThSc(); e.scrollTop=e.scrollHeight; if(e===documen
 function snThBottom(id){ const first=ui.snThId!==id; ui.snThId=id; const e=snThSc(), near=e.scrollHeight-(e.scrollTop+e.clientHeight)<160;
   if(!first&&!near) return; [0,60,200,500,900].forEach(t=>setTimeout(()=>{ if(route().sub==="sns"&&document.querySelector(".sn-thread-b")) snThEnd(); },t)); }
 window.addEventListener("hashchange",()=>{ if(!/[?&]p=thread/.test(location.hash)) ui.snThId=null; });
-/* 12/24 她：打字時輸入框沒有貼在鍵盤上（浮在中間）→ 用 visualViewport 把輸入框對齊到鍵盤上緣 */
-(function(){ const vv=window.visualViewport; if(!vv) return; let raf=0;
-  const fit=()=>{ raf=0; const f=document.getElementById("snDmForm"); if(!f) return; const inp=document.getElementById("snDmIn"), on=inp&&document.activeElement===inp;
-    f.classList.toggle("kb",!!on); if(!on){ f.style.transform=""; return; }
-    const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1; let ty=parseFloat((f.style.transform.match(/-?[\d.]+/)||[0])[0])||0;
-    for(let i=0;i<3;i++){ const d=(vv.offsetTop+vv.height)-f.getBoundingClientRect().bottom; if(Math.abs(d)<1) break; ty+=d/z; f.style.transform=`translateY(${ty}px)`; } };
-  const q=()=>{ if(!raf) raf=requestAnimationFrame(fit); };
-  vv.addEventListener("resize",q); vv.addEventListener("scroll",q); addEventListener("scroll",q,{passive:true});
-  document.addEventListener("focusin",e=>{ if(e.target.id!=="snDmIn") return; [0,120,350,700].forEach(t=>setTimeout(()=>{ snThEnd(); q(); },t)); });
-  document.addEventListener("focusout",e=>{ if(e.target.id==="snDmIn") setTimeout(q,80); });
-})();
