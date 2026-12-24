@@ -191,3 +191,11 @@ html[data-theme="dark"] .t-bgl.ph~main .t-art-n b:not(.a-nick){text-shadow:0 1px
 .xm-pop h2{font:500 25px var(--cj)!important;letter-spacing:.04em;margin:14px 0 8px!important;background:linear-gradient(180deg,#fff6df,#e9c987 70%,#c79a4a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .xm-pop p{font:12px var(--cj)!important;color:rgba(255,255,255,.62)!important;opacity:1!important;letter-spacing:.04em;margin:0}
 .xm-pop .xm-big{font-size:13px!important;margin-top:16px!important;color:rgba(233,201,135,.75)!important;letter-spacing:.6em}
+/* 12/25 她：吊飾外面還是看得到一個圈（按鈕是圓的、光是貼著圓邊發的）→ 拿掉所有外圈光，改成從中心往外淡掉的柔光，沒有邊 */
+.xm-o,.xm-o.got,.xm-o.pick{box-shadow:none!important}
+.xm-o::after{content:"";position:absolute;left:-15%;top:-15%;width:130%;height:130%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,232,170,.42) 0,rgba(255,232,170,.16) 38%,rgba(255,232,170,0) 68%);opacity:0;-webkit-animation:xmSoft2 4.2s ease-in-out infinite;animation:xmSoft2 4.2s ease-in-out infinite;-webkit-animation-delay:inherit;animation-delay:inherit}
+.xm-o{-webkit-animation-name:none!important;animation-name:none!important}
+.xm-o.pick{-webkit-animation-name:xmPick!important;animation-name:xmPick!important}
+.xm-o.pick::after{opacity:1;-webkit-animation:none;animation:none}
+.xm-o:disabled::after,.xm-o.got::after{-webkit-animation:none;animation:none;opacity:0}
+@-webkit-keyframes xmSoft2{0%,100%{opacity:0}50%{opacity:1}}@keyframes xmSoft2{0%,100%{opacity:0}50%{opacity:1}}
