@@ -56,8 +56,8 @@ function dbtChSend(T,txt,host){ txt=String(txt||"").replace(/\r/g,"").replace(/\
 function dbtChatHtml(T,host){ const L0=dbtChat(T.id), me=myEmail(), L=[...L0,...(ui.dbtChP||[]).filter(p=>!L0.some(x=>x.id===p.id)).map(p=>({...p,pend:1}))], lead=T.by===me;
   { const k=T.id+":"+L.length, old=document.getElementById("svChL"), keep=old&&ui.svChK===k&&ui.svChUp?old.scrollTop:null; ui.svChK=k; if(keep==null) ui.svChUp=0; setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=keep!=null?keep:l.scrollHeight; },0); }
   const av=e=>`<i class="dbt-av" style="background:${grad(e==="host"?7:(String(e).length*3)%8)}">${e==="host"?"管":esc((dbtName(T,e)||"?")[0])}</i>`;
-  return `<section class="sv4-ch big ${host?"bg2":""}"><div class="sv4-h"><b>${host?"團隊聊天室":"我們的聊天室"}</b><small>${host?"用管理員身分回・點訊息可以收回":"只有團員看得到・點自己的訊息可以收回"}</small></div>
-    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":m.by===me; return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${av(m.by)}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}${m.del?`<p class="sv4-del">${mine?"你":esc(m.n)}收回了一則訊息${m.delBy==="host"&&m.by!=="host"?"（管理員收回）":""}</p>`:`<p ${(mine||host)&&!m.pend?`data-a="dbtChDel" data-v="${m.id}"`:""}>${m.all&&!/@all\b/i.test(m.t)?`<em class="sv4-at">@All</em> `:""}${dbtChTxt(T,m.t)}</p>`}${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、誰當 Center…都可以在這裡討論。</p>`}</div>
+  return `<section class="sv4-ch big ${host?"bg2":""}"><div class="sv4-h"><b>${host?"團隊聊天室":"我們的聊天室"}</b><small>${host?"用管理員身分回・長按訊息可以收回":"只有團員看得到・長按自己的訊息可以收回"}</small></div>
+    <div class="sv4-chl" id="svChL">${L.length?L.map(m=>{ const mine=host?m.by==="host":m.by===me; return `<div class="sv4-cm ${mine?"me":""} ${m.by==="host"?"hst":""}">${mine?"":`<span class="sv4-cav">${av(m.by)}</span>`}<div>${mine?"":`<small>${esc(m.n)}</small>`}${m.del?`<p class="sv4-del">${mine?"你":esc(m.n)}收回了一則訊息${m.delBy==="host"&&m.by!=="host"?"（管理員收回）":""}</p>`:`<p ${(mine||host)&&!m.pend?`data-svlp="dbtChDel" data-v="${m.id}"`:""}>${m.all&&!/@all\b/i.test(m.t)?`<em class="sv4-at">@All</em> `:""}${dbtChTxt(T,m.t)}</p>`}${m.pend?`<small class="sv4-pd">傳送中…</small>`:""}</div></div>`; }).join(""):`<p class="sv4-chn">還沒有人說話。出道曲、MV、誰當 Center…都可以在這裡討論。</p>`}</div>
     <div class="sv4-ats">${host||lead?`<button data-a="dbtChAt" data-v="All" class="all">@All</button>`:""}${dbtChMem(T).filter(x=>host||x.id!==me).map(x=>`<button data-a="dbtChAt" data-v="${esc(x.name)}">@${esc(x.name)}</button>`).join("")}</div><div class="sv4-chi"><textarea id="svChIn" rows="1" maxlength="1000" placeholder="${host?"以管理員身分回覆…":"說點什麼…"}"></textarea><button data-a="dbtChSend" data-v="${host?"host":""}">傳送</button></div></section>`; }
 
 /* ===== 團隊頁 ===== */
@@ -136,3 +136,10 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
       ask("收回這則訊息？大家都會看到「收回了一則訊息」。",()=>mkEdit(DBTC,v=>{ const A={...(v||{})}, L=A[T.id]||[]; if(!L.some(x=>x.id===id)) return false; A[T.id]=L.map(x=>x.id===id?{...x,t:"",del:1,delBy:by}:x); return {v:A}; }).then(r=>{ if(r===false) toast("找不到這則訊息"); else toast("收回了"); rr(); }),{ok:"收回",title:"收回訊息"}); return; }
   }
 },true);
+
+/* 12/24 出道組／組團聊天室：長按訊息才跳出「收回訊息」（點一下不會收回） */
+let svLpT=0;
+function svLpSheet(el){ iosSheet([["收回訊息",el.dataset.svlp,`class="dg" data-v="${el.dataset.v}"`]]); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; clearTimeout(svLpT); svLpT=setTimeout(()=>svLpSheet(el),500); },{passive:true});
+["touchend","touchmove","touchcancel"].forEach(k=>document.addEventListener(k,()=>clearTimeout(svLpT),{passive:true}));
+document.addEventListener("contextmenu",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; e.preventDefault(); svLpSheet(el); });
