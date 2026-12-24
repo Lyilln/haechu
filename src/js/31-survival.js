@@ -490,7 +490,12 @@ const svUKeep=()=>{ const f=ui.svU; if(!f) return; const g=id=>(document.getElem
    ・存草稿＝只存在這支手機；儲存＝團員都看得到；正式送出＝交給管理員審核 ---------- */
 const SVP="daisuki_sv_prep", SVPV="daisuki_sv_pv";
 function svPrep(){ const s=svSeason(); if(!s) return {}; if(s.demo) return ui.svDP||(ui.svDP={leader:"",mem:{},polls:[]}); return ((S.get(SVP,{})||{})[s.id])||{leader:"",mem:{},polls:[]}; }
-function svPrepSet(fn){ const s=svSeason(); if(!s) return; if(s.demo){ fn(svPrep()); return; } const A={...(S.get(SVP,{})||{})}, P=JSON.parse(JSON.stringify(A[s.id]||{leader:"",mem:{},polls:[]})); fn(P); A[s.id]=P; S.set(SVP,A); }
+/* 12/24 事故：原本是「拿這支手機的整份資料蓋回去」，手機還沒同步到最新就會把別人剛改的（隊長、定位、出道申請）蓋掉。
+   改成：畫面先照本機改（馬上看得到），真正存檔時去伺服器拿最新那份、只套用這一次的改動再存（mkEdit），不會再蓋掉別人的東西 */
+function svPrepSet(fn){ const s=svSeason(); if(!s) return; if(s.demo){ fn(svPrep()); return; } const sid=s.id, D0={leader:"",mem:{},polls:[]};
+  const ap=v=>{ const A={...(v||{})}, P=JSON.parse(JSON.stringify(A[sid]||D0)); fn(P); A[sid]=P; return A; };
+  try{ hbWriteLocal(SVP,ap(S.get(SVP,{}))); }catch(e){}
+  mkEdit(SVP,v=>({v:ap(v)})).catch(()=>{ toast("沒存到，網路好一點再試一次"); }); }
 const svPv=id=>{ const s=svSeason(); return s&&s.demo?((ui.svDPV||{})[id]||{}):(((S.get(SVPV,{})||{})[id])||{}); };
 /* 12/23 誰投了哪個（只有管理員看）：存在大家共用的地方。之前投的票只記在自己手機帳號裡，成員打開 App 時自動補上（只補不蓋） */
 const SVPVW="daisuki_sv_pvw";
@@ -536,7 +541,7 @@ const svPvHow=p=>p.win==null?"":p.how==="draw"?`・平手，抽籤決定：${esc
 function svPvPick(id,i,how){ const s=svSeason(); svPrepSet(P=>{ const p=(P.polls||[]).find(x=>x.id===id); if(!p||p.closed) return; p.closed=Date.now(); p.win=i; p.how=how; if(p.lead) P.leader=(p.ids||s.debut||[])[i]||P.leader; }); }
 /* 12/24 她：一直沒上線的成員不能讓大家乾等 → 投票人數過半（7 人投到 4 票）而且第一名只有一個，就自動結束、照第一名決定；平手就等下一票或發起人按「結束投票」 */
 function svPvHalf(s,p){ const N=(p.ids||s.debut||[]).length||(s.debut||[]).length, V=svPv(p.id), n=p.opts.map((o,i)=>V[i]||0), tot=n.reduce((a,b)=>a+b,0), mx=Math.max(0,...n); return {N,tot,need:Math.floor(N/2)+1,tie:n.filter(x=>x===mx).length>1,ok:N>0&&tot*2>N&&mx>0&&n.filter(x=>x===mx).length===1}; }
-function svPvAuto(s){ try{ if(!s||s.demo) return; (svPrep().polls||[]).forEach(p=>{ if(p.closed||(ui.svPvAc||{})[p.id]) return; if(svPvHalf(s,p).ok){ ui.svPvAc={...(ui.svPvAc||{}),[p.id]:1}; svPvClose(p.id); setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); },60); } }); }catch(e){} }
+function svPvAuto(s){ try{ if(!s||s.demo) return; if(typeof HB!=="undefined"&&HB_ON&&!HB.pulled) return;   /* 還沒跟伺服器同步完不要動任何東西 */ (svPrep().polls||[]).forEach(p=>{ if(p.closed||(ui.svPvAc||{})[p.id]) return; if(svPvHalf(s,p).ok){ ui.svPvAc={...(ui.svPvAc||{}),[p.id]:1}; svPvClose(p.id); setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); },60); } }); }catch(e){} }
 /* 存出道申請：去掉上傳中的暫存網址 */
 const svDbClean=f=>{ const o=JSON.parse(JSON.stringify(f||{})); delete o.busy; Object.keys(o).forEach(k=>{ if(typeof o[k]==="string"&&o[k].startsWith("blob:")) o[k]=""; }); return o; };
 
