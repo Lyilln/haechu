@@ -142,7 +142,7 @@ function clickGen(a,t,e,r){ switch(a){
       const f=ui.dbF||{}, ed=f.editId?getDebut().find(y=>y.id===f.editId):null, em=ed?ed.email:myEmail(), grp=f.kind==="group"; if(!em) break; if(f.busy){ toast(f.busy); break; }
       if(f.pre){ const L=getDebut(), x=L.find(y=>y.id===f.editId); if(!x||x.status!=="pre"){ toast("這筆已經不是預告中了"); break; }
         { const x0=getDebut().find(y=>y.id===f.editId)||{}, mn=dayStart(Math.min(Date.now()+PRE_MIN,x0.day||Infinity)), d0=ymdTs(f.date); if(!d0||d0<mn) f.date=ymdIn(mn); }
-        const sg=(f.song||"").trim(), day=ymdTs(f.date); if(!sg){ toast("請輸入出道曲"); break; } if(!f.rtype){ toast("請選擇發行型態"); break; } if(!f.co&&!f.sv){ toast("請選擇公司"); break; } 
+        const sg=(f.song||"").trim(), day=ymdTs(f.date); if(!sg){ toast("請輸入出道曲"); break; } if(!f.rtype){ toast("請選擇發行型態"); break; }  
         if(!f.teaser&&(f.tx||[]).some(Boolean)){ const k=f.tx.findIndex(Boolean); f.teaser=f.tx[k]; f.tx[k]=null; } if(!f.teaser){ toast("請至少放一張 Teaser 照片"); break; } if(!f.mv){ toast("請放上 MV"); break; } if(!f.mvt){ toast("請放上 MV Teaser"); break; } { const pe=promoCheck(f); if(pe){ toast(pe); break; } }
         const oldMv=x.mv&&x.mv.mid, oldMvt=x.mvt&&x.mvt.mid, oldT=x.teaser, moved=day!==x.day;
         Object.assign(x,{song:sg,rtype:f.rtype,co:f.co,bd:f.bd||x.bd||"",teaser:f.teaser,teasers:(f.tx||[]).filter(Boolean),mv:f.mv,mvt:f.mvt,day,pr:promoClean(f.pr),edited:Date.now()}); if(grp) (x.mems||[]).forEach((m,k)=>{ const b=((f.mems||[])[k]||{}).bd; if(b) m.bd=b; });
@@ -155,7 +155,7 @@ function clickGen(a,t,e,r){ switch(a){
         if(moved&&x.annId) feedPush({kind:"core",text:`📢 「${x.name}」出道日改到 ${mdTxt(day)}`},"all");
         ui.dbF=null; applyRoster(); layer.innerHTML=""; render(); toast("已儲存"); break; }
       const n=(f.name||"").trim(), gn=(f.gname||"").trim(), nm=grp?gn:n; if(grp&&!gn){ toast("請輸入團名"); break; } if(!n){ toast(grp?"請輸入你的藝名":"請輸入藝名"); break; } if(nameBlock(nm)||(grp&&nameBlock(n))) break;
-      if(!f.bd){ toast("請填生日"); break; } const song=(f.song||"").trim(); if(!song){ toast("請輸入出道曲"); break; } if(!f.rtype){ toast("請選擇發行型態"); break; } if(!f.co&&!f.sv){ toast("請選擇公司"); break; }
+      if(!f.bd){ toast("請填生日"); break; } const song=(f.song||"").trim(); if(!song){ toast("請輸入出道曲"); break; } if(!f.rtype){ toast("請選擇發行型態"); break; } 
       let mems=[]; if(grp){ const rows=(f.mems||[]).map(x=>({name:(x.name||"").trim(),acc:normAcct(x.acc),bd:x.bd||"",pos:(x.pos||"").trim(),intro:(x.intro||"").trim()})).filter(x=>x.name||x.acc); if(!rows.length){ toast("團體至少要再加一位成員"); break; }
         const bad=rows.find(x=>!x.name||!x.acc); if(bad){ toast(bad.name?`請填「${bad.name}」的帳號`:"請填成員的藝名"); break; }
         const nb=rows.find(x=>!x.bd); if(nb){ toast(`請填「${nb.name}」的生日`); break; }

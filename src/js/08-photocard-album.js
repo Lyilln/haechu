@@ -37,7 +37,7 @@ const dbKeep=()=>{ const f=ui.dbF; if(!f) return; if(typeof promoKeep==="functio
   (f.mems||[]).forEach((m,i)=>{ const a=v("dbMn"+i), b=v("dbMa"+i), c=v("dbMb"+i); if(a!=null) m.name=a; if(b!=null) m.acc=b; if(c!=null) m.bd=c; const p=v("dbMp"+i), q=v("dbMi"+i); if(p!=null) m.pos=p; if(q!=null) m.intro=q; }); };
 /* 12/23 申請表分小區塊：每一步裡面再分成一張一張的卡（標題清楚、必填／選填分明） */
 const dbG=(t,sub,opt)=>`</div><div class="dbg"><h5>${t}${opt?`<em>選填</em>`:""}</h5>${sub?`<p class="dbg-d">${sub}</p>`:""}`;
-function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"",mems:[{name:"",acc:""}],teaser:"",tPrev:"",mv:null,mPrev:"",busy:""}); f.tx=f.tx||[]; f.txP=f.txP||[]; f.mems=f.mems||[{name:"",acc:""}]; const grp=f.kind==="group";
+function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"",mems:[{name:"",acc:""}],teaser:"",tPrev:"",mv:null,mPrev:"",busy:""}); if(!f.co&&!f.adm&&!f.editId){ try{ f.co=svCoOf((session()||{}).email)||""; }catch(e){} }   /* 12/24 她：公司照管理員建帳號時設定的，申請的人不能自己選 */ f.tx=f.tx||[]; f.txP=f.txP||[]; f.mems=f.mems||[{name:"",acc:""}]; const grp=f.kind==="group";
   const tp=f.tPrev||f.teaser, t=tp?`<img src="${esc(tp)}" alt="">`:`<b>＋</b>`, vid=(v,pv)=>v?(pv?`<img src="${esc(pv)}" alt=""><i>▶</i>`:`<i>▶</i>`):`<b>＋</b>`, m=vid(f.mv,f.mPrev), mt=vid(f.mvt,f.mtPrev);
   const tx=[1,2,3].map(i=>{ const u=f.txP[i-1]||f.tx[i-1]; return `<button class="db-slot t sm" data-a="dbTeaser" data-i="${i}" aria-label="Teaser 照片 ${i+1}">${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}</button>`; }).join("");
   const kind=f.tm||f.sv||!(f.editId||f.adm||grp)?"":dbG("出道型態")+`<div class="chips db-kind"><button class="chip ${grp?"":"on"}" data-a="dbKind" data-v="solo">SOLO 出道</button><button class="chip ${grp?"on":""}" data-a="dbKind" data-v="group">團體出道</button></div>`;
@@ -55,7 +55,7 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
     ${grp?f.mems.map((x,i)=>`<span class="fs-f-lab">${esc(x.name)} 的生日</span><input id="dbMb${i}" class="a-nick-in" type="date" max="${ymdIn(Date.now())}" value="${esc(x.bd||"")}">`).join(""):""}`:"";
   const dOrig=f.pre?(getDebut().find(y=>y.id===f.editId)||{}).day||0:0, dMin=f.pre&&dOrig?Math.min(Date.now()+PRE_MIN,dOrig):Date.now()+PRE_MIN; if(!f.date) f.date=ymdIn(dMin);   /* 跟申請一樣最快 7 天後（粉絲要有時間訂應援餐車）；已經在 7 天內的只能往後延 */
   dbPage(f.pre?"修改出道資料":f.editId?"修改出道申請":"出道申請","debutOk",f,[
-    ["基本資料","",`${f.pre?whoPre:kind+who}${f.sv?"":dbG("公司")+coChips(f.co||"","dbCo")}
+    ["基本資料","",`${f.pre?whoPre:kind+who}${f.sv?"":f.adm?dbG("公司")+coChips(f.co||"","dbCo"):dbG("公司")+`<p class="dbg-d db-co">${f.co?`${esc(f.co)}<small>（帳號建立時設定）</small>`:"還沒有經紀公司<small>（星探會來挖掘）</small>"}</p>`}
       ${dbG(`粉絲名・${grp?"團名":"藝名"}由來`,"",1)}<span class="fs-f-lab">粉絲名</span><input id="prX_fan" class="a-nick-in" maxlength="16" placeholder="例：MY、CARAT" value="${X("fan")}">
       <span class="fs-f-lab">${grp?"團名":"藝名"}的由來</span><textarea id="prX_intro" class="a-nick-in dbx-ta" rows="3" placeholder="輸入文字">${X("intro")}</textarea>`],
     ["作品","出道專輯和主打歌。核准後記得到 ME → 專輯・小卡 放公放卡（必放）",dbWorkF(f,"dbSong","出道曲（主打歌）")],
@@ -140,7 +140,7 @@ const DB_SEC={"藝人":["🎤","要回歸的藝人"],"基本資料":["👥","名
 function dbSecSt(f,h){ const pr=prOf(f), grp=f.kind==="group", ck=dbCheck(f), C=l=>(ck.find(x=>x[0].indexOf(l)===0)||[0,true])[1];
   let req=[], opt=[];
   if(h==="藝人") req=[["藝人",!!f.gid]];
-  if(h==="基本資料"){ if(!f.pre){ req=[[grp?"團名":"藝名",!!String(grp?f.gname:f.name||"").trim()],...(grp?[["你的藝名",!!String(f.name||"").trim()],["其他成員",(f.mems||[]).every(m=>String(m.name||"").trim())]]:[])]; } if(!f.sv) req.push(["公司",!!f.co]); opt=[["粉絲名",!!String(pr.fan||"").trim()]]; }
+  if(h==="基本資料"){ if(!f.pre){ req=[[grp?"團名":"藝名",!!String(grp?f.gname:f.name||"").trim()],...(grp?[["你的藝名",!!String(f.name||"").trim()],["其他成員",(f.mems||[]).every(m=>String(m.name||"").trim())]]:[])]; }  opt=[["粉絲名",!!String(pr.fan||"").trim()]]; }
   if(h==="作品"){ req=[["主打歌",!!String(f.cb?f.title:f.song||"").trim()],["發行型態",!!f.rtype]]; opt=ck.filter(x=>/^(曲目表|專輯名稱|專輯介紹|製作人員)/.test(x[0])); }
   if(h==="宣傳排程"){ req=[["出道日",!!f.date],["Teaser 照片",!!(f.teaser||(f.tx||[]).some(Boolean))],["MV Teaser",!!f.mvt],["MV",!!f.mv]]; if(f.cb) req[0][0]="回歸日"; opt=ck.filter(x=>/^(概念照|Highlight)/.test(x[0])); }
   if(h==="結尾妖精") opt=[["結尾妖精",C("結尾妖精")]];
