@@ -165,7 +165,6 @@ function snCoFol(d){ try{ let ch=false; Object.keys(MEMBERS).forEach(mid=>{ cons
   if(ch) snSave(d); }catch(e){} }
 function viewSns(p,id){ snSeed(); snOfSync(); const d=snDB(); snCoFol(d);
   const body=p==="explore"?snExplore(d):p==="reels"?snReels(d,id):p==="profile"?snProfile(d,id):p==="new"?snNew(d):p==="dm"?snDmList(d):p==="thread"?snThread(d,id):p==="notif"?snNotif(d):p==="post"?snPostPage(d,id):p==="edit"?snEdit(d):p==="tag"?snTagPage(d,id):p==="cf"?snCfPage(d):p==="sug"?snSugPage(d):p==="scout"?snScoutPage(d):p==="fl"?snFlPage(d,id):snHome(d);
-  if(p==="thread") snThBottom(id);
   return `<div class="sn ${p==="reels"?"dark":""}">${body}${["new","thread","notif","edit","scout","cf","sug","post"].includes(p)||(p==="reels"&&ui.snReelOne&&ui.snReelOne===id)?"":snTabs(p)}</div>`; }
 const snRp=(d,uid)=>d.rp&&d.rp[uid]||[];
 const snN=n=>n?fmtW(n).replace(" 萬","萬"):"";   /* IG 的數字：0 不顯示、1,059、2.5萬 */
@@ -391,7 +390,7 @@ let SN_FINGER=0; ["touchstart","touchmove","wheel"].forEach(ev=>document.addEven
   document.addEventListener("scroll",e=>{ if(Date.now()-navAt<400||!isSn(location.hash)) return; const t=e.target; if(t===document||(t.classList&&t.classList.contains("sn"))) SNPOS[location.hash]=(t===document?document.scrollingElement:t).scrollTop; },{passive:true,capture:true});
   /* 貼文頁第一次進來：停在點的那一則（上面還有他比較新的貼文，往上滑就看得到，跟 IG 一樣） */
   const postY=()=>{ const m=/[?&]p=post&id=([^&]+)/.exec(location.hash), el=sc(); if(!m||!el) return 0; const a=document.getElementById("snp-"+decodeURIComponent(m[1])), hd=document.querySelector(".sn-pvh"); if(!a) return 0; return Math.max(0,Math.round(el.scrollTop+a.getBoundingClientRect().top-(hd?hd.getBoundingClientRect().bottom:0))); };
-  addEventListener("hashchange",()=>{ if(!isSn(location.hash)) return; navAt=Date.now(); const fwd=performance.now()-(ui.navFwd||0)<300; if(fwd) delete SNPOS[location.hash]; const t0=navAt, saved=fwd?null:SNPOS[location.hash], go=()=>{ if(SN_FINGER>t0) return; const el=sc(), y=saved!=null?saved:postY(); if(el&&Math.abs(el.scrollTop-y)>2) el.scrollTop=y; }; window.SN_PEND={h:location.hash,t:Date.now(),apply:go}; go(); requestAnimationFrame(go); setTimeout(go,60); setTimeout(go,200); setTimeout(go,380); }); }
+  addEventListener("hashchange",()=>{ if(!isSn(location.hash)) return; navAt=Date.now(); const fwd=performance.now()-(ui.navFwd||0)<300; if(fwd) delete SNPOS[location.hash]; const t0=navAt, saved=fwd?null:SNPOS[location.hash], go=()=>{ if(SN_FINGER>t0) return; const el=sc(), th=/[?&]p=thread/.test(location.hash), y=th&&el?el.scrollHeight-el.clientHeight:saved!=null?saved:postY(); if(el&&Math.abs(el.scrollTop-y)>2) el.scrollTop=y; };   /* 12/24 私訊聊天室：進來一律停在最新一則（原本會被拉回最上面） */ window.SN_PEND={h:location.hash,t:Date.now(),apply:go}; go(); requestAnimationFrame(go); setTimeout(go,60); setTimeout(go,200); setTimeout(go,380); }); }
 function snHeartPop(id){ ui.snPop={id,ts:Date.now()}; const el=document.querySelector(`#snp-${CSS.escape(id)} .sn-heart`)||[...document.querySelectorAll(".sn-reel1")].find(r=>r.querySelector(`[data-id="${id}"]`))?.querySelector(".sn-heart"); if(!el) return; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
 /* 按讚後只改畫面上需要改的地方（愛心、數字、誰說讚那行），不重畫整頁（重畫會閃、會跳） */
 function snLikeUI(id){ const d=snDB(), me=snMeId(), p=(d.posts||[]).find(x=>x.id===id); if(!p) return false; const on=(d.likes[id]||[]).includes(me), n=snN(snLikes(d,p));
@@ -456,10 +455,3 @@ const snAgoS=ts=>{ const m=Math.floor((Date.now()-ts)/60000); return m<60?`${Mat
 const snMutual=(d,id)=>{ const me=snMeId(); return snFol(d,me).filter(x=>(d.fol[x]||[]).includes(id)).length; };
 /* 推薦卡：跟 IG 一樣大頭貼、共同朋友的小頭像 */
 
-/* 12/24 她：一點開私訊卡在最上面 → 整頁是跟著視窗捲的，要捲視窗到最底（照片載入後高度會變，多捲幾次）。
-   同一個聊天室重畫時：原本就在最底附近才跟到最底，正在往上看舊訊息就不動 */
-const snThSc=()=>{ const t=document.querySelector(".sn-thread-b"); for(let e=t&&t.parentElement; e&&e!==document.body; e=e.parentElement){ const oy=getComputedStyle(e).overflowY; if((oy==="auto"||oy==="scroll")&&e.scrollHeight>e.clientHeight+2) return e; } return document.scrollingElement||document.documentElement; };
-function snThEnd(){ const e=snThSc(); e.scrollTop=e.scrollHeight; if(e===document.scrollingElement||e===document.documentElement) window.scrollTo(0,e.scrollHeight); }
-function snThBottom(id){ const first=ui.snThId!==id; ui.snThId=id; const e=snThSc(), near=e.scrollHeight-(e.scrollTop+e.clientHeight)<160;
-  if(!first&&!near) return; [0,60,200,500,900].forEach(t=>setTimeout(()=>{ if(route().sub==="sns"&&document.querySelector(".sn-thread-b")) snThEnd(); },t)); }
-window.addEventListener("hashchange",()=>{ if(!/[?&]p=thread/.test(location.hash)) ui.snThId=null; });
