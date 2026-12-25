@@ -56,6 +56,9 @@ function snMeId(){ const s=session()||{}; try{ if(ui.scAs&&s.role==="admin"&&isA
 /* 12/25 她：團名決定了，官方帳號卻只顯示「.official」→ 團名有 Ø 這種字被整個拿掉了。改成先把特殊字母轉成一般字母（Ø→O、é→e），
    申請表還沒填團名就用投票決定的團名 */
 const svHandle=n=>String(n||"").replace(/[ØøΦ]/g,"o").replace(/[Ææ]/g,"ae").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+/* 12/25 她：帳號變成「o_official」→ 申請表裡的團名大概是中文／韓文＋Ø，英文字母只剩一個 o。
+   帳號名要用英文：申請表的團名、投票決定的團名，哪個轉出來至少 3 個英文字母就用哪個 */
+function svPdgHandle(){ const P=svPrep()||{}, L=[String((P.draft||{}).gname||"")]; try{ (P.polls||[]).filter(x=>x.closed&&/團名/.test(x.q)).forEach(p=>{ const r=svPvRes(p); if(r) L.push(String(r)); }); }catch(e){} for(const n of L){ const h=svHandle(n); if(h.length>=3) return h; } return ""; }
 function svPdgName(){ const P=svPrep()||{}; let gn=String((P.draft||{}).gname||"").trim(); if(!gn&&typeof svPvRes==="function"){ const p=(P.polls||[]).find(x=>x.closed&&/團名/.test(x.q)); const r=p&&svPvRes(p); if(r) gn=String(r).trim(); } return gn; }
 const svPdgOf=uid=>{ try{ const g=svPdgG(svSeason()); return !!g&&uid==="o:g_"+g.id; }catch(e){ return false; } };   /* 出道前用團體帳號發的文，出道後併到團體官方帳號的頁面 */
 function svSnLock(){ try{ const s=svSeason(); if(!s||s.demo) return null; const me=svMyEntry(); if(!me) return null;
@@ -67,7 +70,7 @@ function svSnGrp(){ try{ const s=svSeason(); if(!s||s.demo||svVoting()) return n
 const svPdgG=s=>{ try{ const r=typeof svDbRec==="function"&&svDbRec(s); return r&&r.gid?groupOf(r.gid):null; }catch(e){ return null; } };
 const svPdOn=()=>{ try{ const s=svSeason(); return !!s&&!s.demo&&s.ph!=="recruit"; }catch(e){ return false; } };
 function snUser(id){ if(id==="o:pd") return {id,u:"produceday.official",name:"PRODUCE DAY",g:6,ver:true,bio:"📺 PRODUCE DAY 官方帳號",av:"co/produceday.jpg",of:1};
-  if(id==="o:pdg"){ try{ const g=svPdgG(svSeason()); if(g){ const gu=snUser("o:g_"+g.id); if(gu) return {...gu,id}; } }catch(e){} let gn=""; try{ gn=svPdgName(); }catch(e){} if(!gn) return null; const h=svHandle(gn); return {id,u:(h||"produceday")+"_official",name:gn,g:6,ver:true,bio:"PRODUCE DAY 出道組",av:"",of:1}; }   /* 帳號名跟出道後的團體官方帳號一樣（novix_official），出道後直接顯示成同一個帳號 */
+  if(id==="o:pdg"){ try{ const g=svPdgG(svSeason()); if(g){ const gu=snUser("o:g_"+g.id); if(gu) return {...gu,id}; } }catch(e){} let gn=""; try{ gn=svPdgName(); }catch(e){} if(!gn) return null; const h=svPdgHandle(); return {id,u:(h||"produceday_debut")+(h?"_official":""),name:gn,g:6,ver:true,bio:"PRODUCE DAY 出道組",av:"",of:1}; }   /* 帳號名跟出道後的團體官方帳號一樣（novix_official），出道後直接顯示成同一個帳號 */
   if(id==="o:scout") return {id,u:"haechu.scout",name:"HAECHU 星探",g:6,ver:true,bio:"✨ 尋找下一顆星",av:"",off:1};
   if(String(id).startsWith("o:co_")){ const co=ofCoOf(id.slice(5)); if(!co) return null; const c=coInfo(co), pf=CO_PROF[co]||{}; return {id,u:OF_CO[co],name:pf.n||c.n,g:6,ver:true,bio:pf.bio||"",cat:pf.cat,av:c.l||"",co,of:1}; }
   if(String(id).startsWith("o:g_")){ const gid=id.slice(4), g=groupOf(gid); if(!g||g.solo) return null; return {id,u:ofGH(g),name:g.name,g:g.g||0,ver:true,bio:coInfo(coOfGid(gid)).n,av:gPhoto(gid)||"",gid,of:1}; }
