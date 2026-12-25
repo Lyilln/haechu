@@ -9,6 +9,8 @@
    ・管理員打開 App 時，時間到了就自動公布（大家看到的結果才會一樣）
    ========================================================= */
 const SVS="daisuki_sv_season", SVE="daisuki_sv_entries", SVV="daisuki_sv_v2";
+/* 12/25 她：帳號要能設男女，免得男生報名女團選秀。性別存在 daisuki_acc_sex（會同步），管理員在帳號管理設定 */
+const ACSX="daisuki_acc_sex", acSex=k=>((S.get(ACSX,{})||{})[String(k||"").toLowerCase()]||"");
 const SV_PH={recruit:"招募中",r1:"第一輪",r2:"第二輪",final:"決賽",prep:"出道準備中",done:"已出道"};
 const SV_DUR={recruit:7,r1:14,r2:7,final:7};   /* 12/9 第二輪只剩 Position 評價（概念評價拿掉），一週 */   /* 12/8 PR 週拿掉：第二輪完直接決賽 */
 const SV_KEEP={r1:15,r2:10}, SV_MIN=10, SV_N=24, SV_LTD=548;   /* 一年半 ≒ 548 天 */
@@ -62,11 +64,11 @@ const svNextSid=s=>s.id+"_n";
 const svMyPre=()=>{ const s=svReal(), me=myEmail(); if(!svPreOn(s)) return null; return (S.get(SVE,[])||[]).find(e=>e&&e.sid===svNextSid(s)&&e.email===me&&!e.out)||null; };
 /* 12/23 後台：下一季已經報名的人 */
 function svPreAdm(s){ const L=(S.get(SVE,[])||[]).filter(e=>e&&e.sid===svNextSid(s)&&!e.out).sort((a,b)=>(a.ts||0)-(b.ts||0)), md=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()}`; };
-  return `<div class="sva-h">第 ${(s.no||1)+1} 季報名・${L.length} 位</div><section class="card studio sva-card sva-list sva-pre">${L.length?L.map((e,i)=>`<div class="sva-r"><span class="sva-n">${i+1}</span><div class="sva-nm"><b>${esc(e.name||"")}</b><small>@${esc(acctUser(e.email))}・${esc(svCoOf(e.email)||e.co||"個人練習生")}${e.ts?`・${md(e.ts)} 報名`:""}</small></div></div>`).join(""):`<p class="ae-tip">還沒有人報名。</p>`}</section>`; }
+  return `<div class="sva-h">第 ${(s.no||1)+1} 季報名・${L.length} 位</div><section class="card studio sva-card sva-list sva-pre">${L.length?L.map((e,i)=>`<div class="sva-r"><span class="sva-n">${i+1}</span><div class="sva-nm"><b>${esc(e.name||"")}</b><small>@${esc(acctUser(e.email))}・${esc(svCoOf(e.email)||e.co||"個人練習生")}${e.ts?`・${md(e.ts)} 報名`:""}・${(()=>{ const x=acSex(e.email), bad=x&&((s.g==="b")?x!=="m":x!=="f"); return x?(bad?`<b style="color:#E0408A">${x==="m"?"男":"女"}・性別不符</b>`:(x==="m"?"男":"女")):`<span style="color:#E0408A">性別未設定</span>`; })()}</small></div></div>`).join(""):`<p class="ae-tip">還沒有人報名。</p>`}</section>`; }
 function svNextHtml(s){ if(!s||s.demo) return ""; const md=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()}`; };
   if(s.ph==="final") return `<div class="sv-next"><b>第 ${(s.no||1)+1} 季練習生招募</b><span>${s.end?md(s.end):"出道組發表那天"} 開放報名（出道組發表那天）</span></div>`;
   if(!svPreOn(s)) return ""; const me=svMyPre(), n=(S.get(SVE,[])||[]).filter(e=>e&&e.sid===svNextSid(s)&&!e.out).length, op=s.ph==="prep"&&s.end?md(s.end):"";
-  return `<div class="sv-next on"><b>第 ${(s.no||1)+1} 季練習生招募中</b><span>${op?`${op} 開始招募週，招募 ${SV_DUR.recruit} 天後開播`:`招募 ${SV_DUR.recruit} 天後開播`}・已經有 ${n} 位報名</span>${me?`<em>你已經報名了（${esc(me.name)}）</em>`:""}<button class="sv2-cta" data-a="svApply">${me?"修改報名資料":"我要報名"}</button>${me?`<button class="sv-next-q" data-a="svQuit">取消報名</button>`:""}</div>`; }
+  return `<div class="sv-next on"><b>第 ${(s.no||1)+1} 季練習生招募中</b><span>${op?`${op} 開始招募週，招募 ${SV_DUR.recruit} 天後開播`:`招募 ${SV_DUR.recruit} 天後開播`}・滿 ${SV_MIN} 人才開播・已經有 ${n} 位報名</span>${me?`<em>你已經報名了（${esc(me.name)}）</em>`:""}<button class="sv2-cta" data-a="svApply">${me?"修改報名資料":"我要報名"}</button>${me?`<button class="sv-next-q" data-a="svQuit">取消報名</button>`:""}</div>`; }
 /* 全部參賽者：真人＋虛擬（虛擬從第一輪開始出現，補到 24 位） */
 const SVNP="daisuki_sv_npcph";   /* 虛擬練習生的照片（管理員一次上傳一批） */
 const SV_BIG=["HYBE","SM","JYP","YG"];
@@ -1028,7 +1030,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
       mkEdit(SVST,v=>({v:(Array.isArray(v)?v:[]).map(x=>x.id===st.id?{...x,cap,iv,fix:Date.now()}:x)})).then(()=>{ layer.innerHTML=""; rr(); toast("存好了"); }).catch(()=>toast("沒有存到，再按一次")); return; }
     case "svGrRe": { if(!isAdminAcct()||!s||s.demo) return; ask("用最新的舞台說明和後採訪，重新計算第一次的等級評價？\n（主題曲重新評價還沒公布前才能用）",()=>{ const r=svReal(); if(!r||(r.grPub||{}).th){ toast("主題曲重新評價已經公布，不能重算"); return; } const g=svRealDo(()=>svGrPub(r,"lv")); S.set(SVS,{...g,grPub:{...(r.grPub||{})}}); render(); toast("等級評價重算好了"); },{ok:"重新計算",danger:false}); return; }
     case "svxSkip": { ui.svxT=0; ui.svxDone&&ui.svxDone(); return; }
-    case "svApply": { if(s&&s.demo){ ui.svF=null; svApplyForm(); return; } if((session()||{}).role!=="fan"||svIsArtist(myEmail())){ toast("藝人的帳號不能報名選秀"); return; } if(isWealth(myEmail())){ toast("財富榜的帳號不參加選秀"); return; } ui.svF=null; svApplyForm(); return; }
+    case "svApply": { if(s&&s.demo){ ui.svF=null; svApplyForm(); return; } { const PRE0=svPreOn(s), g0=s?s.g:"g", sx=acSex(myEmail()); if(sx&&((g0==="g"&&sx!=="f")||(g0==="b"&&sx!=="m"))){ toast(g0==="g"?"這一季是女團選秀，只有女生可以報名":"這一季是男團選秀，只有男生可以報名"); return; } } if((session()||{}).role!=="fan"||svIsArtist(myEmail())){ toast("藝人的帳號不能報名選秀"); return; } if(isWealth(myEmail())){ toast("財富榜的帳號不參加選秀"); return; } ui.svF=null; svApplyForm(); return; }
     case "svPhoto": { svKeep(); const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=async()=>{ const f0=inp.files&&inp.files[0]; if(!f0) return; const c=await cropImg(f0,{ratio:4/5,max:1080}); if(!c) return;
         try{ const b=await shrinkImg(c,1080); ui.svF.photo=URL.createObjectURL(b); svApplyForm(); if((svSeason()||{}).demo) return; const url=(HB_ON&&await hbImgUrl("sv_"+Date.now().toString(36)+".jpg",b))||await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.readAsDataURL(b); }); ui.svF.photo=url; svApplyForm(); }catch(er){ toast("這張圖讀不出來"); } }; pickClick(inp); return; }
     case "svChDel": { const id=t.dataset.v, host=!svIsPrepMember(s)&&isAdminAcct(), me0=svMe(s), m=svChat(s).find(x=>x.id===id); if(!m||m.del) return; if(!host&&!(me0&&m.by===me0.id)) return;   /* 12/22 收回：自己的訊息；主持人（管理員）可以收回任何一則 */
