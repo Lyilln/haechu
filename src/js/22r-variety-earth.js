@@ -116,7 +116,8 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
   return `<main class="page ea">${eaHero(ep,!!me||on,me)}${!on?eaResult(ep,me):""}${next}${fan}${tiles}${board}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 function eaBet(ep){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.values(ep.bets||{}), d=ui.vsBet||{}, n=d.n||VS_BETS[0];
   const pc=m=>B.length?Math.round(B.filter(b=>b.mid===m).length/B.length*100):0;
-  return `<div class="ea-sec">誰會是最後一名？</div><div class="ea-bet">${ep.mids.map(m=>`<button class="${(my?my.mid:d.mid)===m?"sel":""}" ${my?"disabled":`data-a="vsBetM" data-v="${m}"`}>${eaAvS(m,54)}<b>${esc(vsName(m))}</b><span class="bar"><i style="width:${pc(m)}%"></i></span><small>${pc(m)}%</small></button>`).join("")}</div>
+  const N=ep.mids.length, col=N<=4?N:N<=6?3:4;   /* 12/25 她：7 個人擠成一排會切到 → 超過 4 人分兩排 */
+  return `<div class="ea-sec">誰會是最後一名？</div><div class="ea-bet" style="grid-template-columns:repeat(${col},minmax(0,1fr))">${ep.mids.map(m=>`<button class="${(my?my.mid:d.mid)===m?"sel":""}" ${my?"disabled":`data-a="vsBetM" data-v="${m}"`}>${eaAvS(m,N>4?48:54)}<b>${esc(vsName(m))}</b><span class="bar"><i style="width:${pc(m)}%"></i></span><small>${pc(m)}%</small></button>`).join("")}</div>
     ${my?`<p class="ea-bnote">你押了 ${fmt(my.n)} 在 ${esc(vsName(my.mid))}</p>`:`<div class="ea-amt">${VS_BETS.map(x=>`<button class="${x===n?"on":""}" data-a="vsBetN" data-v="${x}">${fmt(x)}</button>`).join("")}</div><button class="ea-cta" data-a="eaBetGo" data-id="${ep.id}" ${d.mid?"":"disabled"}>${d.mid?`押 ${fmt(n)} 給 ${esc(vsName(d.mid))}`:"選一個人"}</button>`}`; }
 /* 一關的畫面：整個畫面只有遊戲 */
 function eaGS(ep,G,me){ const g=G.g, T=EA_G[g], on=ep.st==="on", em=myEmail(), fan=!!G.fan&&!T.turn;
