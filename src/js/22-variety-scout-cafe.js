@@ -236,7 +236,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       if(d.show==="shout") ep.rd=shNew(id,ep.mids);
       if(d.show==="rm") ep.rm2=rm2New(id,ep.mids);   /* 12/25 撕名牌大逃殺 */
       if(d.show==="onetwo") ep.ob2=ob2New(id,d.mids,(d.pd||"").trim());
-      if(d.show==="earth") ep.ea=eaNew(id,ep.mids);
+      if(d.show==="earth"){ ep.ea=eaNew(id,ep.mids); ep.ea.tm=eaTmOf(ep.mids.length,ep.end-ep.ts); }
       { const SP=vsSvPrep(), N={}; ep.mids.forEach(m=>{ const x=SP.find(y=>y.mid===m); if(x) N[m]={n:x.n,p:x.p}; }); if(Object.keys(N).length) ep.svn=N; }   /* 12/25 出道準備中的來賓：先存名字照片 */
       vsPut(ep);
       try{ ep.mids.filter(m=>/^sv:/.test(m)).forEach(m=>vsPushMid(ep,m,`你被邀請上「${VSHOW[ep.show].name}」了！點進來開始錄影`)); }catch(e){}

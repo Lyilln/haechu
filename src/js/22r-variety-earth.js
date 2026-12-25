@@ -6,6 +6,8 @@
 const EA_G={jenga:{n:"疊疊樂",t:"抽到倒的人輸",turn:1},tower:{n:"動物疊疊塔",t:"疊到掉的人輸",turn:1},
   claw:{n:"夾娃娃機",t:"三次機會",tries:3},plinko:{n:"彈珠台",t:"三顆珠子",tries:3},coin:{n:"推硬幣機",t:"五枚硬幣",tries:5}};
 const EA_FX={water:"水彈",flour:"麵粉",panda:"熊貓眼塗鴉",band:"꼴찌 頭帶",cloud:"頭上下雨"};
+/* 12/25 她：7 個人每人 8 小時太久，3 天輪不完 → 開新的一集時照人數、天數算「一輪最多幾小時」（存在 ep.ea.tm），整集至少能輪 3 圈；1～8 小時。舊的集數照 8 小時 */
+const eaTmOf=(n,ms)=>Math.max(36e5,Math.min(8*36e5,Math.floor(ms/(Math.max(2,n)*3)/36e5)*36e5));
 const EA_TURN=8*36e5, EA_JL=12, EA_JMAX=24, EA_TMAX=16;
 const EA_PL=[10,30,60,100,60,30,10];
 function eaNew(id,mids){ const r=obRng(id+"ea"), K=Object.keys(EA_G).sort(()=>r()-.5).slice(0,3); return {g:K,ord:mids.slice().sort((a,b)=>strHash(id+"o"+a)-strHash(id+"o"+b)),mv:{},pv:{},v:2}; }
@@ -30,7 +32,7 @@ function eaTState(ep){ const M=eaMv(ep,"tower"), P=[{x:0,w:1.3,h:.3,s:"base"}]; 
   return {P,out,done:!!out||M.length>=EA_TMAX}; }
 /* ---------- 輪到誰 ---------- */
 function eaTurn(ep,g){ const st=g==="jenga"?eaJState(ep):eaTState(ep); if(st.done||ep.st!=="on") return null; const M=eaMv(ep,g), O=ep.ea.ord, last=M.length?M[M.length-1].ts:ep.ts;
-  return {mid:O[M.length%O.length],dl:last+EA_TURN}; }
+  return {mid:O[M.length%O.length],dl:last+(ep.ea.tm||EA_TURN)}; }
 /* 輪到的人 8 小時沒動：系統幫他隨便做一步（誰的手機先看到誰補） */
 function eaAuto(ep){ let ch=false; ["jenga","tower"].filter(g=>ep.ea.g.includes(g)).forEach(g=>{ for(let n=0;n<6;n++){ const t=eaTurn(ep,g); if(!t||Date.now()<t.dl) break; const r=obRng(ep.id+g+"auto"+eaMv(ep,g).length);
     let m; if(g==="jenga"){ const st=eaJState(ep), C=[]; for(let l=0;l<EA_JL-2;l++) [0,1,2].forEach(p=>{ if(st.B[l][p]) C.push([l,p]); }); if(!C.length) break; m={b:C[Math.floor(r()*C.length)],q:.3+r()*.4}; } else m={x:(r()-.5)*.9};
@@ -103,11 +105,11 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
   const ng=ep.ea.g.find(need), allMine=me&&on&&!ng;
   const next=!me||!on?"":ng?`<button class="ea-next" data-a="eaOpen" data-id="${ep.id}" data-v="${ng}">${eaIc(ng)}<span><b>輪到你：${EA_G[ng].n}</b><small>${EA_INTRO[ng][1][1]}</small></span><i>›</i></button>`
     :`<div class="ea-next off"><span><b>你這輪都玩完了</b><small>${ep.ea.g.filter(g=>EA_G[g].turn&&!eaGDone(ep,g)).map(g=>{ const t=eaTurn(ep,g); return t?`${EA_G[g].n}：等 ${vsName(t.mid)}`:""; }).filter(Boolean).join("・")||"等大家玩完就揭曉"}</small></span></div>`;
-  const tiles=`<div class="ea-sec">今天的 3 關</div><div class="ea-tiles">${ep.ea.g.map(g=>`<button class="${need(g)?"on":eaGDone(ep,g)?"ok":""}" data-a="eaOpen" data-id="${ep.id}" data-v="${g}">${eaIc(g)}<b>${EA_G[g].n}</b><small>${esc(stx(g))}</small></button>`).join("")}</div>`;
+  const tiles=`<div class="ea-sec">這集的 3 關</div><div class="ea-tiles">${ep.ea.g.map(g=>`<button class="${need(g)?"on":eaGDone(ep,g)?"ok":""}" data-a="eaOpen" data-id="${ep.id}" data-v="${g}">${eaIc(g)}<b>${EA_G[g].n}</b><small>${esc(stx(g))}</small></button>`).join("")}</div>`;
   const EA_SN={claw:"夾娃娃",jenga:"疊疊樂",tower:"疊疊塔",plinko:"彈珠台",coin:"推硬幣"}, brk=m=>ep.ea.g.map(g=>{ const v=GP[g][m], n=EA_SN[g]; return v==null?`${n} 還沒${EA_G[g].turn?"結束":"玩"}`:`${n} ${v}${EA_G[g].turn&&v===0?"（弄倒了）":""}`; }).join("・");
   const anyPts=rk.some(m=>pts[m]>0)||ep.ea.g.some(g=>Object.values(GP[g]).some(v=>v!=null));
   const board=`<div class="ea-sec">總分<em>3 關加起來</em></div><div class="ea-board">${rk.map((m,i)=>{ const top=anyPts&&rk.every(x=>x===m||pts[x]<pts[m]), bot=anyPts&&rk.every(x=>x===m||pts[x]>pts[m]); return `<div class="${top?"w":bot?"l":""}">${eaAvS(m,38)}<span class="nm"><b>${m===me?"你":esc(vsName(m))}${on&&top?`<em class="w">目前第一</em>`:on&&bot?`<em class="l">目前最後</em>`:""}</b><small>${esc(brk(m))}</small></span><span class="pt">${pts[m]}</span></div>`; }).join("")}</div>
-    <p class="ea-rule">疊疊樂、疊疊塔：弄倒的人 0 分，其他人 2 分。<br>夾娃娃機、彈珠台、推硬幣機：分數贏過幾個人就得幾分。<br>最高分是冠軍，最低分接受懲罰。</p>`;
+    <p class="ea-rule">疊疊樂、疊疊塔：弄倒的人 0 分，其他人 2 分。<br>夾娃娃機、彈珠台、推硬幣機：分數贏過幾個人就得幾分。<br>最高分是冠軍，最低分接受懲罰。<br>分數收工時一起算。輪到的人太久沒動，系統會幫他隨便做一步；收工時還沒倒，大家各 1 分。</p>`;
   let fan="";
   if(!me){ const L=eaLast(ep), em=myEmail(), fg=eaFanG(ep,em), F=eaFanEp(ep,em), fn=eaTries(F,fg,eaFid(em)).length, fd=fn>=EA_G[fg].tries;
     fan=(L?`<button class="ea-now" data-a="eaOpen" data-id="${ep.id}" data-v="${L.g}" data-m="${L.m.mid}" data-rp="1"><span class="ea-th">${eaAvS(L.m.mid,46)}<i>▶</i></span><span><b>${esc(L.cap)}</b><small>${EA_G[L.g].n} · ${eaAgo(L.m.ts)}</small></span></button>`:"")
@@ -258,7 +260,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="eaIntroOk"){ try{ const o=JSON.parse(localStorage.getItem("hc_ea_intro")||"{}"); o[t.dataset.v]=1; localStorage.setItem("hc_ea_intro",JSON.stringify(o)); }catch(x){} render(); return; }
   if(a==="eaClose"){ ui.eaG=null; ui.eaBusy=0; render(); return; }
   if(a==="eaWho"){ if(ui.eaG) ui.eaG={...ui.eaG,who:t.dataset.v}; render(); return; }
-  if(a==="eaInfo"){ ask("每集 3 個小遊戲。\n疊疊樂、疊疊塔大家輪流，弄倒的人 0 分，其他人 2 分。\n夾娃娃機、彈珠台、推硬幣機自己玩，分數贏過幾個人就得幾分。\n3 關加起來最高分是冠軍，最低分接受懲罰。",()=>{},{ok:"知道了",title:"地球娛樂室"}); return; }
+  if(a==="eaInfo"){ ask("每集 3 個小遊戲。\n疊疊樂、疊疊塔大家輪流，弄倒的人 0 分，其他人 2 分。\n夾娃娃機、彈珠台、推硬幣機自己玩，分數贏過幾個人就得幾分。\n3 關加起來最高分是冠軍，最低分接受懲罰。\n\n分數收工時一起算，不是每天算。\n輪到的人太久沒動，系統會幫他隨便做一步。\n收工時疊疊樂還沒倒，大家各 1 分。\n自己玩的關沒玩＝0 分。",()=>{},{ok:"知道了",title:"地球娛樂室"}); return; }
   if(a==="eaReplay"){ const cv=document.getElementById("eaCv"); if(!cv||cv._an) return; const e2=eaCvEp(cv); eaAnim(cv,e2,cv.dataset.g,eaList(e2,cv.dataset.g,cv.dataset.m)); return; }
   if(a==="eaFanRp"&&ui.eaG){ ui.eaBusy=1; ui.eaPlay={id,g:ui.eaG.g,all:1}; render(); return; }
   if(a==="eaBetGo"){ const d=ui.vsBet||{}; if(d.mid) vsBet(id,d.mid,d.n||VS_BETS[0]); ui.vsBet=null; render(); return; }
