@@ -238,7 +238,7 @@ function eaMount(){ const cv=document.getElementById("eaCv"); if(!cv||cv._on) re
 setInterval(eaMount,250);
 window.addEventListener("hashchange",()=>{ ui.eaG=null; ui.eaBusy=0; });
 /* 12/25 輪到誰就推播給她（用現成的 send-push：aud "us:帳號" + ptitle/path，伺服器不用改） */
-function vsPushMid(ep,mid,text){ try{ if(!ep||String(ep.id).startsWith("demo_")||!mid) return; const sv=/^sv:/.test(mid)&&!vsSvMem(mid), k=/^sv:/.test(mid)?(ACCOUNTS[mid.slice(3)]?mid.slice(3):""):Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(!k||k===myEmail()) return;
+function vsPushMid(ep,mid,text){ try{ if(!ep||String(ep.id).startsWith("demo_")||!mid) return; const sv=/^sv:/.test(mid)&&!vsSvMem(mid), k=/^sv:/.test(mid)?mid.slice(3):Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(!k||k===myEmail()) return;
   feedPush({kind:"system",text,ptitle:VSHOW[ep.show].name,path:(sv?"#/fan/core?p=show&id=":"#/artist?tab=foc&p=show&id=")+ep.id},"us:"+String(k).toLowerCase()); }catch(e){} }
 function eaPush(id,g,mv){ const ep=vsGet(id), s=session()||{}, m=(ep&&vsMe(ep))||(String(id).startsWith("demo_")&&ep&&ep.mids[0]); if(!ep||ep.st!=="on"||!m||!ep.mids.includes(m)) return;
   if(EA_G[g].turn){ const tt=eaTurn(ep,g); if(!tt||tt.mid!==m) return; } else if(eaTries(ep,g,m).length>=EA_G[g].tries) return;

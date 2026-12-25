@@ -911,6 +911,10 @@ function svEndHtml(s){ const all=svAll(), D=s.debut||[], T=id=>all.find(x=>x.id=
     +svPyr5(`出道組 ${D.length} 位`,D,(id,i)=>svTile(T(id),i?`${i+1}位`:"C位",null,0,"div"))
     +svHost(s,"謝謝國民製作人一路陪伴！這一季的節目到這裡結束了，出道那天，我們舞台上見！"); }
 /* 出道組：一次只說一件事 */
+/* 12/25 她：出道組被邀請上綜藝 → 出道準備頁最上面直接有入口（他們還是粉絲帳號、沒有 FOC，不放這裡會找不到） */
+function svVsInvite(){ try{ if(typeof vsSvId!=="function") return ""; const m=vsSvId(myEmail()), L=vsAll().map(vsCheck).filter(e=>e&&e.st==="on"&&e.mids.includes(m)); if(!L.length) return "";
+  const e=L.find(x=>vsNeed(x,m))||L[0], need=vsNeed(e,m), more=L.length>1?`（還有 ${L.length-1} 集）`:"";
+  return svCard5("綜藝邀請",`${esc(VSHOW[e.show].name)}・${need?"輪到你":"錄影中"}${more}`,need?"你被邀請上綜藝了！輪到你了，點進去開始錄影。":"你被邀請上綜藝了！現在輪到別人，輪到你會通知你。",`<button data-a="uniGo" data-v="#/fan/core?p=show&id=${e.id}">${need?"進入錄影":"去看看"}</button>`); }catch(er){ return ""; } }
 function svPrepTodo(s){ const me=svMe(s), P=svPrep(), ld=P.leader, lead=ld===me.id, f=P.draft||{}, ck=P.draft?dbCheck(f):[], miss=ck.find(x=>!x[1]), openLead=(P.polls||[]).some(p=>p.lead&&!p.closed);
   if(!ld) return svCard5("你們現在要做的事","選隊長",openLead?"隊長選舉投票中。大家都投完，由開投票的人按「結束投票」，票最多的人當隊長。":"開一個「隊長選舉」匿名投票，票最多的人當隊長。隊長負責填出道申請。",openLead?"":`<button data-a="svPvNew" data-v="lead">開隊長選舉</button>`);
   if(!P.draft) return svCard5("你們現在要做的事","打開出道申請",lead?"你是隊長！打開出道申請開始填：出道曲、MV、宣傳排程…都在裡面。":"等隊長打開出道申請。有想法就在下面聊天室說，或開匿名投票。",`<button data-a="svDebutApply">${lead?"打開出道申請":"看出道申請"}</button>`);
@@ -930,7 +934,7 @@ function svAfterHtml(s){ const D=s.debut||[], me=svMyEntry(), win=s.demo||me&&D.
   return svSt5("出道準備・只有出道組看得到",`出道 <b>還有 ${svCd(s)}</b>`)
     +`<ol class="sv7-stp">${[["選隊長",ld?esc(ld.name):""],["填出道申請",ck.length?`${nOk}／${ck.length}`:""],["正式送出",P.sent?"已送出":""]].map(([t,v],i)=>`<li class="${i<stp?"s-ok":i===stp?"s-cur":""}"><i>${i<stp?"✓":i+1}</i><b>${t}</b>${v?`<small>${v}</small>`:""}</li>`).join("")}</ol>`
     +(db&&db.status==="no"?`<p class="sv2-note">出道申請沒有通過，可以修改後重新送出</p>`:"")
-    +svPrepTodo(s)+(win?svMemRow(s):"")+svChatHtml(s)+(win?svPrepHtml(s):""); }
+    +(win?svVsInvite():"")+svPrepTodo(s)+(win?svMemRow(s):"")+svChatHtml(s)+(win?svPrepHtml(s):""); }
 /* 出道組成員：一排頭像，隊長有皇冠，自己的可以編輯（隊長可以編輯大家） */
 function svMemRow(s){ const me=svMe(s), D=s.debut||[], P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, lead=me&&P.leader===me.id;
   return `<section class="sv7-mr"><div class="sv7-mh"><b>出道組 ${D.length} 位</b><small>點自己可以改定位</small></div><div class="sv7-ml">${D.map(id=>{ const x=svMemOf(id,T), mine=me&&id===me.id, ed=mine||lead; return `<${ed?`button data-a="svMemEd" data-v="${id}"`:"div"} class="sv7-m ${mine?"me":""}"><span class="sv2-p">${svPh(x)}${id===P.leader?`<em>隊長</em>`:""}</span><b>${esc(x.name)}</b><small>${esc(x.pos||"定位未定")}</small>${ed?`<u>編輯</u>`:""}</${ed?"button":"div"}>`; }).join("")}</div></section>`; }
