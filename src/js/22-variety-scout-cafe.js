@@ -180,9 +180,11 @@ function vsBetHtml(ep){ const me=myEmail(), my=(ep.bets||{})[me], B=Object.value
 function vsCmHtml(ep){ const L=ep.cm||[], me=myEmail(), mm=(session()||{}).role==="artist"?(session()||{}).member:"";
   return `<section class="card vs-sec"><h3>留言<small>${fmt(L.length)}</small></h3><form class="vs-cf" id="vsCmForm" data-id="${ep.id}"><textarea rows="1" class="ag" id="vsCmIn" maxlength="200" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">發佈</button></form>
     ${L.slice().reverse().slice(0,80).map(c=>`<div class="vs-cm">${c.mid?vsAv(c.mid,28):`<span class="vs-av" style="--s:28px;background:${grad(strHash(c.by)%6)}">${esc((c.name||"?")[0])}</span>`}<p><b>${esc(c.mid?vsName(c.mid):c.name)}</b>${c.by===me||c.mid&&c.mid===mm?esc(c.text):trT("vs:"+c.id,c.text,"","span")}<small>${snsAgo(c.ts)}</small></p>${c.by===me||isAdminAcct()?`<button data-a="vsCmDel" data-id="${ep.id}" data-v="${c.id}" aria-label="刪除">×</button>`:""}</div>`).join("")}</section>`; }
-function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsMarkSeen(ep.id); const sm=vsMe(ep), sv=/^sv:/.test(sm||"")&&ep.mids.includes(sm)?sm:null;   /* 12/25 出道準備中的來賓（還是粉絲帳號）從粉絲端錄 */
+/* 12/25 她：出道組（還沒出道、被邀請上綜藝）注定是藝人 → 綜藝首頁、節目頁照藝人端看（錄影中／輪到你／沒有邀請你），不要寫播出中 */
+function vsSvViewer(){ try{ const em=myEmail(); if(!em) return null; const m=vsSvId(em); return vsSvPrep().some(x=>x.mid===m)||vsAll().some(e=>e.st==="on"&&e.mids.includes(m))?m:null; }catch(e){ return null; } }
+function viewShowFan(id){ const svv=vsSvViewer(); if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",svv); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; vsMarkSeen(ep.id); const sm=vsMe(ep), sv=/^sv:/.test(sm||"")&&ep.mids.includes(sm)?sm:null;   /* 12/25 出道準備中的來賓（還是粉絲帳號）從粉絲端錄 */
     if(ep.ea) return eaPage(ep,sv); if(ep.maf) return mafPage(ep,sv); if(ep.rd&&ep.rd.w!=null) return shPage(ep,sv); if(ep.rm2) return rm2Page(ep,sv); vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
-  const f=followed(); return vsListHtml("#/fan/core?p=show",null,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
+  const f=followed(); return vsListHtml("#/fan/core?p=show",svv,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
 function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; mid=vsMidIn(ep,mid); if(ep.ea) return eaPage(ep,mid); if(ep.maf) return mafPage(ep,mid); if(ep.rd&&ep.rd.w!=null) return shPage(ep,mid); if(ep.rm2) return rm2Page(ep,mid); vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
 function vsCastNote(){ return `<p class="maf-note">你是這集的來賓：錄影結束後才看得到粉絲的猜測和留言</p>`; }
   const E=vsAll().map(vsCheck), mine=E.filter(e=>e.mids.includes(mid)), other=E.filter(e=>!e.mids.includes(mid));
@@ -191,9 +193,9 @@ const vsArtTodo=mid=>vsAll().some(e=>vsNeed(vsCheck(e),mid));
 const vsArtSub=mid=>{ if(vsArtTodo(mid)) return "● 輪到你了"; const n=vsAll().filter(e=>e.st==="on"&&e.mids.includes(vsMidIn(e,mid))).length; return n?`${n} 集錄影中`:"等節目邀請"; };
 /* 12/25 她：開播了地圖要有紅點。粉絲端：有「播出中、這支手機還沒點進去看過」的集數 → 紅點；點進去就消掉 */
 const vsSeenK="hc_vs_open", vsSeen=()=>{ try{ return JSON.parse(localStorage.getItem(vsSeenK)||"{}")||{}; }catch(e){ return {}; } };
-const vsFanNew=()=>{ const o=vsSeen(); return vsAll().some(e=>e.st==="on"&&!String(e.id).startsWith("demo_")&&!o[e.id]); };
+const vsFanNew=()=>{ const sv=vsSvViewer(); if(sv&&vsArtTodo(sv)) return true; const o=vsSeen(); return vsAll().some(e=>e.st==="on"&&!String(e.id).startsWith("demo_")&&!o[e.id]); };
 function vsMarkSeen(id){ try{ const o=vsSeen(); if(o[id]) return; o[id]=1; localStorage.setItem(vsSeenK,JSON.stringify(o)); }catch(e){} }
-const vsFanSub=()=>{ const n=vsAll().filter(e=>e.st==="on").length; return n?(vsFanNew()?`● ${n} 集播出中`:`${n} 集播出中`):"看藝人上綜藝"; };
+const vsFanSub=()=>{ const sv=vsSvViewer(); if(sv) return vsArtSub(sv); const n=vsAll().filter(e=>e.st==="on").length; return n?(vsFanNew()?`● ${n} 集播出中`:`${n} 集播出中`):"看藝人上綜藝"; };
 
 /* ===== 管理員：開一集 ===== */
 function vsAdminHtml(){ const d=ui.vsD||(ui.vsD={show:"nolto",mids:[],days:3,plays:3}), S0=VSHOW[d.show], AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&!MEMBERS[m].npc&&groupOf(MEMBERS[m].group)), SP=vsSvPrep();   /* 12/25 她：來賓不列虛擬藝人 */
