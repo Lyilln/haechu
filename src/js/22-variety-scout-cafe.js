@@ -192,7 +192,7 @@ const vsArtSub=mid=>{ if(vsArtTodo(mid)) return "● 輪到你了"; const n=vsAl
 const vsFanSub=()=>{ const n=vsAll().filter(e=>e.st==="on").length; return n?`${n} 集錄影中`:"看藝人上綜藝"; };
 
 /* ===== 管理員：開一集 ===== */
-function vsAdminHtml(){ const d=ui.vsD||(ui.vsD={show:"nolto",mids:[],days:3,plays:3}), S0=VSHOW[d.show], AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group)), SP=vsSvPrep();
+function vsAdminHtml(){ const d=ui.vsD||(ui.vsD={show:"nolto",mids:[],days:3,plays:3}), S0=VSHOW[d.show], AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&!MEMBERS[m].npc&&groupOf(MEMBERS[m].group)), SP=vsSvPrep();   /* 12/25 她：來賓不列虛擬藝人 */
   const n=vsAll().filter(e=>e.show===d.show).length+1, E=vsAll();
   const O=E.filter(e=>e.st==="on"), D=E.filter(e=>e.st!=="on"), cur=xvSegCur("vs","on"), L=cur==="on"?O:D;
   const rows=L.map(e=>`<section class="tr2-c">${xvRow({av:VS_IC[e.show]||"🎬",sq:1,avStyle:`background:${grad(VSHOW[e.show].g)}`,title:`${esc(VSHOW[e.show].name)}・${esc(e.title)}`,sub:`${e.mids.map(vsName).map(esc).join("・")}${e.st==="on"&&e.show==="rm"?`・第 ${e.rm.round} 回合`:""}`,right:e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出")})}
