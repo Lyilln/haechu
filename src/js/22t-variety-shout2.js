@@ -48,8 +48,8 @@ document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.
 ["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,()=>{ if(SHR.on) shRecStop(); },true));
 document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest("#shMic")) e.preventDefault(); },true);
 /* ---------- 畫面 ---------- */
-function shHero(ep,big){ const on=ep.st==="on"; return `<div class="ea-hero sh2-h${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="shInfo" aria-label="玩法">ⓘ</button>
-  <div class="ea-ttl"><div class="ea-ep">${on?"<i></i>LIVE":"重播"} · ${esc(ep.title)}</div><h1>沈默中的吶喊</h1></div></div>`; }
+function shHero(ep,big,me){ const on=ep.st==="on"; return `<div class="ea-hero sh2-h${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="shInfo" aria-label="玩法">ⓘ</button>
+  <div class="ea-ttl"><div class="ea-ep">${on?`<i></i>${me?"錄影中":"播出中"}`:"已播出"} · ${esc(ep.title)}</div><h1>沈默中的吶喊</h1></div></div>`; }
 function shRow(ep,me){ const O=ep.rd.ord, cur=ep.st==="on"?shTurn(ep):-1;
   return `<div class="sh2-ch">${O.map((m,i)=>{ const h=ep.rd.h[m], st=h?"done":i===cur?"cur":(ep.st!=="on"||shSkip(ep,i))?"sk":""; return `${i?`<span class="ln${h||st==="sk"?" ok":""}"></span>`:""}<div class="n ${st}">${st==="cur"?`<span class="hp"></span>`:""}${eaAvS(m,40)}<small>${m===me?"你":esc(vsName(m))}</small></div>`; }).join("")}</div>`; }
 const shWave=`<span class="sh2-wv">${[10,22,30,16,26,12,28,18,8,24,14].map((h,i)=>`<i style="height:${h}px;-webkit-animation-delay:${i*.07}s;animation-delay:${i*.07}s"></i>`).join("")}</span>`;
@@ -98,7 +98,7 @@ function shPage(ep,mid){ const me=mid&&ep.rd.ord.includes(mid)?mid:null, R=ep.rd
     body=`<div class="ea-sec">現在傳到</div>${cur===0?`<div class="sh2-card"><small>${esc(vsName(O[0]))} 正在看題目</small><b class="q sm">……</b></div>`:cur>0?`<div class="sh2-live"><b>${hd?`${esc(vsName(hd.by))} 喊給 ${esc(vsName(O[cur]))}`:`${esc(vsName(O[cur]))} 正在聽`}</b>${shHearCard(ep,hd,"fan",false)}</div>`:""}
       ${em&&!cast?(myG?`<p class="maf2-wait">你猜「${esc(myG.g)}」・收工公布</p>`:`<div class="sh2-lb">你覺得題目是？（一人一次）</div><input id="shF2" class="maf2-in" maxlength="20" autocomplete="off" placeholder="輸入你猜的"><button class="ea-cta sh2-cta" data-a="shFan2" data-id="${ep.id}">送出</button>`):""}
       <p class="maf2-wait">收工後播出整條傳話，聽大家怎麼聽錯</p>`; }
-  return `<main class="page ea sh2">${shHero(ep,!me||!on)}${shRow(ep,me)}${body}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
+  return `<main class="page ea sh2">${shHero(ep,!me||!on,me)}${shRow(ep,me)}${body}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='sh']"); if(!t||!/^sh(Info|Hear|Mine|Raw|Re|Send2|Fan2|Step)$/.test(t.dataset.a)) return; e.stopImmediatePropagation();
   const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id), s=session()||{};
   if(a==="shInfo"){ ask("大家排成一排、戴著耳機傳話。\n第一棒看題目，按住「喊」把題目喊給下一棒。\n下一棒隔著耳機只能聽 2 次，猜題目、再喊給下一棒。\n最後一棒猜對就傳話成功。",()=>{},{ok:"知道了",title:"沈默中的吶喊"}); return; }

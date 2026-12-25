@@ -92,8 +92,8 @@ const eaAgo=ts=>{ const d=Math.max(0,Date.now()-ts)/6e4; return d<1?"剛剛":d<6
 function eaLast(ep){ let best=null; ep.ea.g.forEach(g=>eaMv(ep,g).forEach((m,i)=>{ if(!best||m.ts>best.m.ts) best={g,m,i}; })); if(!best) return null; const {g,m}=best;
   let cap=""; if(EA_G[g].turn){ const L=eaList(ep,g); cap=(L[best.i]||{}).cap||""; } else { const k=eaTries(ep,g,m.mid).indexOf(m), L=eaList(ep,g,m.mid); cap=`${vsName(m.mid)} ${((L[k]||{}).cap||"").replace(/！$/,"")}！`.replace("沒中！","沒中").replace("啊，掉了！","夾起來又掉了"); }
   return {g,m,cap}; }
-function eaHero(ep,big){ const on=ep.st==="on"; return `<div class="ea-hero${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="eaInfo" aria-label="玩法">ⓘ</button>
-  <div class="ea-ttl"><div class="ea-ep">${on?"<i></i>LIVE":"重播"} · ${esc(ep.title)}</div><h1>地球娛樂室</h1></div></div>`; }
+function eaHero(ep,big,me){ const on=ep.st==="on"; return `<div class="ea-hero${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="eaInfo" aria-label="玩法">ⓘ</button>
+  <div class="ea-ttl"><div class="ea-ep">${on?`<i></i>${me?"錄影中":"播出中"}`:"已播出"} · ${esc(ep.title)}</div><h1>地球娛樂室</h1></div></div>`; }
 function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st==="on"; if(on&&eaAuto(ep)) eaSave(ep.id,e=>{ eaAuto(e); });
   const G=ui.eaG&&ui.eaG.id===ep.id?ui.eaG:null; if(G&&ep.ea.g.includes(G.g)) return eaGS(ep,G,me);
   const {rk,pts}=eaRank(ep), GP={}; ep.ea.g.forEach(g=>GP[g]=eaGPts(ep,g));
@@ -113,7 +113,7 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
     fan=(L?`<button class="ea-now" data-a="eaOpen" data-id="${ep.id}" data-v="${L.g}" data-m="${L.m.mid}" data-rp="1"><span class="ea-th">${eaAvS(L.m.mid,46)}<i>▶</i></span><span><b>${esc(L.cap)}</b><small>${EA_G[L.g].n} · ${eaAgo(L.m.ts)}</small></span></button>`:"")
       +(on?eaBet(ep):"")
       +`<button class="ea-ply" data-a="eaOpen" data-id="${ep.id}" data-v="${fg}" data-fan="1"><span class="t"><b>${fd?`你的${EA_G[fg].n}：${fmt(eaScore(F,fg,eaFid(em)))} 分`:"你也來玩"}</b><small>${fd?"看你贏過誰":`${EA_G[fg].n}・看能不能贏過她們`}</small></span><span class="go2">${fd?"看":"玩"}</span></button>`; }
-  return `<main class="page ea">${eaHero(ep,!!me||on)}${!on?eaResult(ep,me):""}${next}${fan}${tiles}${board}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
+  return `<main class="page ea">${eaHero(ep,!!me||on,me)}${!on?eaResult(ep,me):""}${next}${fan}${tiles}${board}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 function eaBet(ep){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.values(ep.bets||{}), d=ui.vsBet||{}, n=d.n||VS_BETS[0];
   const pc=m=>B.length?Math.round(B.filter(b=>b.mid===m).length/B.length*100):0;
   return `<div class="ea-sec">誰會是最後一名？</div><div class="ea-bet">${ep.mids.map(m=>`<button class="${(my?my.mid:d.mid)===m?"sel":""}" ${my?"disabled":`data-a="vsBetM" data-v="${m}"`}>${eaAvS(m,54)}<b>${esc(vsName(m))}</b><span class="bar"><i style="width:${pc(m)}%"></i></span><small>${pc(m)}%</small></button>`).join("")}</div>

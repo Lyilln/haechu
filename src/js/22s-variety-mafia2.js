@@ -12,8 +12,8 @@ const mafGuessOk=ep=>ep.maf.guess!=null&&vsNorm(ep.maf.guess)===vsNorm(ep.maf.pa
 function mafSave(id,fn){ if(String(id).startsWith("demo_")){ const ep=vsGet(id); if(ep){ fn(ep); vsPut(ep); vsCheck(ep); } return; }
   const ep0=vsGet(id); if(ep0){ fn(ep0); try{ hbWriteLocal(VS_KEY,(S.get(VS_KEY,[])||[]).map(e=>e&&e.id===id?ep0:e)); }catch(e){} }
   mkEdit(VS_KEY,v=>{ const L=(v||[]).slice(), i=L.findIndex(e=>e&&e.id===id); if(i<0) return false; const e=JSON.parse(JSON.stringify(L[i])); if(!e.maf||e.st!=="on") return false; if(fn(e)===false) return false; L[i]=e; return {v:L}; }).then(()=>{ const e=vsGet(id); if(e) vsCheck(e); }).catch(()=>toast("沒送出，再試一次")); }
-function mafHero(ep,big){ const on=ep.st==="on"; return `<div class="ea-hero maf-h${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="mafInfo" aria-label="玩法">ⓘ</button>
-  <div class="ea-ttl"><div class="ea-ep">${on?"<i></i>LIVE":"重播"} · ${esc(ep.title)}</div><h1>驚人的星期六</h1></div></div>`; }
+function mafHero(ep,big,me){ const on=ep.st==="on"; return `<div class="ea-hero maf-h${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="mafInfo" aria-label="玩法">ⓘ</button>
+  <div class="ea-ttl"><div class="ea-ep">${on?`<i></i>${me?"錄影中":"播出中"}`:"已播出"} · ${esc(ep.title)}</div><h1>驚人的星期六</h1></div></div>`; }
 const mafStep=n=>`<div class="maf2-st">${[1,2,3].map(i=>`<span class="${i<=n?"on":""}"></span>`).join("")}</div>`;
 const mafPlate=(ep,m,o={})=>`<${o.act?"button":"div"} class="maf2-pl${o.sel?" sel":""}${o.spy?" spy":""}" ${o.act||""}>${o.sel?`<span class="maf2-stamp">臥底？</span>`:""}${o.spy?`<span class="maf2-stamp red">臥底</span>`:""}<span class="h">${eaAvS(m,34)}<b>${esc(vsName(m))}</b></span>${o.me?`<span class="me">我</span>`:""}
   <span class="scr">${o.word?`<em>${esc(o.word)}</em>`:""}${ep.maf.hint[m]?esc(ep.maf.hint[m]):`<small>沒交提示</small>`}</span>${o.votes!=null?`<span class="vt">${o.votes} 票</span>`:""}</${o.act?"button":"div"}>`;
@@ -41,7 +41,7 @@ function mafPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, M=ep.maf
     if(st==="hint") body=`<div class="ea-sec">來賓正在寫提示</div><p class="maf2-wait l">${n}/${ep.mids.length} 人交了，交完就看得到提示</p>${ring}`;
     else if(st==="last") body=`<div class="ea-sec">大家的提示</div><div class="maf2-desk">${ep.mids.map(m=>mafPlate(ep,m)).join("")}</div><p class="maf2-wait l">投票結束了，收工後播出結果</p>${mafMyBet(ep)}`;
     else body=`<div class="ea-sec">大家的提示</div><div class="maf2-desk">${ep.mids.map(m=>mafPlate(ep,m)).join("")}</div>${mafBet(ep)}`; }
-  return `<main class="page ea maf2">${mafHero(ep,st==="hint"||st==="done")}${body}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
+  return `<main class="page ea maf2">${mafHero(ep,st==="hint"||st==="done",me)}${body}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 function mafMyBet(ep){ const my=(ep.bets||{})[myEmail()]; if(!my) return ""; const r=ep.res; return `<p class="ea-bnote">你押了 ${fmt(my.n)} 在 ${esc(vsName(my.mid))}${r?`・${my.mid===ep.maf.spy?"猜中了！":"沒猜中"}`:""}</p>`; }
 function mafBet(ep){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.values(ep.bets||{}), d=ui.vsBet||{}, n=d.n||VS_BETS[0], pc=m=>B.length?Math.round(B.filter(b=>b.mid===m).length/B.length*100):0;
   return `<div class="ea-sec">你覺得誰是臥底？</div><div class="ea-bet">${ep.mids.map(m=>`<button class="${(my?my.mid:d.mid)===m?"sel":""}" ${my?"disabled":`data-a="vsBetM" data-v="${m}"`}>${eaAvS(m,54)}<b>${esc(vsName(m))}</b><span class="bar"><i style="width:${pc(m)}%"></i></span><small>${pc(m)}%</small></button>`).join("")}</div>

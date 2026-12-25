@@ -150,7 +150,7 @@ function viewCoreSub(page,id){
   if(page==="biz") return (id?coreHead("代言・雜誌"):watchHead("biz"))+viewBizFan(id);
   if(page==="cafe") return viewCafe(id);
   if(page==="wiki") return (id?coreHead("SKpedia"):watchHead("wiki"))+viewWiki(id);
-  if(page==="show") return (id?((vsGet(id)&&(vsGet(id).ea||vsGet(id).maf||(vsGet(id).rd&&vsGet(id).rd.w!=null)||vsGet(id).rm2))?"":coreHead(vsTitle(id))):vsRS()?"":(typeof fmFromMap==="function"&&fmFromMap()?"":watchHead("show")))+viewShowFan(id);   /* 12/25 從地圖點進來不放「看」的分頁 */
+  if(page==="show") return (id?((vsGet(id)&&(vsGet(id).ea||vsGet(id).maf||(vsGet(id).rd&&vsGet(id).rd.w!=null)||vsGet(id).rm2))?"":coreHead(vsTitle(id))):"")+viewShowFan(id);   /* 12/25 綜藝首頁粉絲端也跟藝人端一樣整張海報到頂 */   /* 12/25 從地圖點進來不放「看」的分頁 */
   if(page==="news") return (id?coreHead("新聞"):watchHead("news"))+(id?newsDetailHtml(id):newsListHtml("#/fan/core?p=news",followed(),"我追蹤的"));
   if(page==="vod") return go("fan",null,"core");
   if(page==="gallery") return go("fan",null,"core");
