@@ -53,12 +53,16 @@ function snRetireCheck(){ try{ const s=session(); if(!s||s.role!=="artist"||!MEM
 function snMeId(){ const s=session()||{}; try{ if(ui.scAs&&s.role==="admin"&&isAdminAcct()){ const r=route(); if(r.p==="thread"||r.p==="dm") return ui.scAs; } }catch(e){}   /* 12/22 管理員從星探頁進來：用那個星探帳號看私訊、回覆 */ if(s.role==="artist"&&MEMBERS[s.member]) return "m:"+s.member; return "u:"+String(s.email||"me").toLowerCase(); }
 /* 11/24 PRODUCE DAY：播出期間有節目官方帳號，參賽中的練習生只能用它發文（個人帳號鎖住，落選就解開）；
    出道組送出團名後開團體帳號，成員改用團體帳號發文 */
+/* 12/25 她：團名決定了，官方帳號卻只顯示「.official」→ 團名有 Ø 這種字被整個拿掉了。改成先把特殊字母轉成一般字母（Ø→O、é→e），
+   申請表還沒填團名就用投票決定的團名 */
+const svHandle=n=>String(n||"").replace(/[ØøΦ]/g,"o").replace(/[Ææ]/g,"ae").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+function svPdgName(){ const P=svPrep()||{}; let gn=String((P.draft||{}).gname||"").trim(); if(!gn&&typeof svPvRes==="function"){ const p=(P.polls||[]).find(x=>x.closed&&/團名/.test(x.q)); const r=p&&svPvRes(p); if(r) gn=String(r).trim(); } return gn; }
 function svSnLock(){ try{ const s=svSeason(); if(!s||s.demo) return null; const me=svMyEntry(); if(!me) return null;
-    const P=svPrep(), gn=P&&P.draft&&String(P.draft.gname||"").trim(); if(gn&&(s.debut||[]).includes(me.id)) return {as:"o:pdg",name:gn};
+    const gn=svPdgName(); if(gn&&(s.debut||[]).includes(me.id)) return {as:"o:pdg",name:gn};
     if(svVoting()&&svAlive().has(me.id)) return {as:"o:pd",name:"PRODUCE DAY"}; }catch(e){} return null; }
 const svPdOn=()=>{ try{ const s=svSeason(); return !!s&&!s.demo&&s.ph!=="recruit"; }catch(e){ return false; } };
 function snUser(id){ if(id==="o:pd") return {id,u:"produceday.official",name:"PRODUCE DAY",g:6,ver:true,bio:"📺 PRODUCE DAY 官方帳號",av:"co/produceday.jpg",of:1};
-  if(id==="o:pdg"){ let gn=""; try{ gn=String((svPrep().draft||{}).gname||"").trim(); }catch(e){} if(!gn) return null; return {id,u:gn.toLowerCase().replace(/[^a-z0-9]+/g,"")+".official"||"produceday.debut",name:gn,g:6,ver:true,bio:"OVERTONE Entertainment",av:"",of:1}; }
+  if(id==="o:pdg"){ let gn=""; try{ gn=svPdgName(); }catch(e){} if(!gn) return null; const h=svHandle(gn); return {id,u:(h||"produceday.debut")+(h?".official":""),name:gn,g:6,ver:true,bio:"OVERTONE Entertainment",av:"",of:1}; }
   if(id==="o:scout") return {id,u:"haechu.scout",name:"HAECHU 星探",g:6,ver:true,bio:"✨ 尋找下一顆星",av:"",off:1};
   if(String(id).startsWith("o:co_")){ const co=ofCoOf(id.slice(5)); if(!co) return null; const c=coInfo(co), pf=CO_PROF[co]||{}; return {id,u:OF_CO[co],name:pf.n||c.n,g:6,ver:true,bio:pf.bio||"",cat:pf.cat,av:c.l||"",co,of:1}; }
   if(String(id).startsWith("o:g_")){ const gid=id.slice(4), g=groupOf(gid); if(!g||g.solo) return null; return {id,u:ofGH(g),name:g.name,g:g.g||0,ver:true,bio:coInfo(coOfGid(gid)).n,av:gPhoto(gid)||"",gid,of:1}; }

@@ -122,11 +122,22 @@ function tstBotSetup(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdm
   const id="gtst"+Date.now(), mid="mtst"+Date.now(), g={id,name:"0030",g:5,solo:true,tst:[em]}, off={name:"0030 官方",group:id,g:5,official:true}, m={name:"0030",group:id,g:5};
   saveRoster(x=>{ x.groups=x.groups||[]; x.members=x.members||{}; x.groups.push(g); x.members[id+"_o"]=off; x.members[mid]=m; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; MEMBERS[mid]=m;
   if(bindArtist(em,mid)) toast("已幫 mochicotton 開好測試藝人「0030」（只有你和它看得到）"); }catch(e){} }
-setTimeout(tstBotSetup,4000); setTimeout(tstBotSetup,15000);
+/* 12/25 她：0030（mochicotton）改回一般粉絲帳號 → 不再自動開測試藝人、管理員 */
 /* 12/14 BOT 帳號 mochicotton 也開管理員（幫忙抓後台的問題）；藝人身分「0030」保留。只在 HUSSEY 的管理員手機上做 */
 function tstBotAdmin(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; const em=acctKey("mochicotton"), a=em&&ACCOUNTS[em]; if(!a||a.role==="admin") return;
   const n={...a,role:"admin"}; ACCOUNTS[em]=n; if(HB_ON) hbSetProfile(em,{role:"admin",member:a.member||a._hid||""}); else saveRoster(r=>{ r.accounts=r.accounts||{}; r.accounts[em]=n; }); toast("已幫 mochicotton 開管理員"); }catch(e){} }
-setTimeout(tstBotAdmin,9000); setTimeout(tstBotAdmin,25000);
+/* 12/25 一次性：把 mochicotton 改回一般粉絲（拿掉測試藝人「0030」、拿掉管理員）。
+   只在 HUSSEY 的管理員手機、同步完成後跑；做過的記號存在會同步的 roster（tstOff），12/31 以後不再跑 */
+function tstBotOff(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; if(Date.now()>Date.UTC(2026,11,31,16)) return;
+  const r0=S.get(K.roster,{})||{}; if(r0.tstOff) return; const em=acctKey("mochicotton"), a=em&&ACCOUNTS[em]; if(!a) return;
+  const gids=(r0.groups||[]).filter(g=>g&&g.tst&&g.tst.includes(em)).map(g=>g.id);
+  const dropM=id=>{ const m=(r0.members||{})[id]; return !!m&&gids.includes(m.group); };
+  saveRoster(x=>{ x.groups=(x.groups||[]).filter(g=>!(g&&gids.includes(g.id))); x.members=x.members||{}; Object.keys(x.members).forEach(id=>{ const m=x.members[id]; if(m&&gids.includes(m.group)) delete x.members[id]; });
+    if(x.accounts&&x.accounts[em]){ const n={...x.accounts[em],role:"fan"}; delete n.member; delete n._hid; x.accounts[em]=n; } x.tstOff=Date.now(); });
+  for(let i=GROUPS.length-1;i>=0;i--) if(gids.includes(GROUPS[i].id)) GROUPS.splice(i,1); Object.keys(MEMBERS).forEach(id=>{ if(MEMBERS[id]&&gids.includes(MEMBERS[id].group)) delete MEMBERS[id]; });
+  const n={...a,role:"fan"}; delete n.member; delete n._hid; ACCOUNTS[em]=n; if(HB_ON) hbSetProfile(em,{role:"fan",member:null});
+  toast("0030（mochicotton）已改回一般粉絲帳號"); try{ render(); }catch(e){} }catch(e){} }
+setTimeout(tstBotOff,9000); setTimeout(tstBotOff,25000);
 
 /* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
    發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
