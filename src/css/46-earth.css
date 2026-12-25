@@ -25,4 +25,41 @@
 .ea-pv{margin-top:14px;padding-top:12px;border-top:1px dashed #ffffff22}.ea-pv b{font-size:13.5px}.ea-pv small{display:block;font-size:12px;opacity:.65;margin-top:2px}
 .ea-fx{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px;margin-top:10px}.ea-fx button{border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;background:#ffffff1c;color:#fff}.ea-fx button.on{background:#FF8DB0;color:#2a0a18}.ea-fx small{margin-left:5px;opacity:.7}
 .page.ea .vs-sec{background:#ffffff0f!important;color:#fff;border:1px solid #ffffff14;margin:12px 14px 0}
-.vfx-ea{position:absolute;inset:-12%;width:124%;height:124%;object-fit:contain;pointer-events:none;z-index:2}
+/* 頭像懲罰特效（會動） */
+.fxe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.fxe u{position:absolute;display:block;text-decoration:none;margin:0;padding:0;box-shadow:none;background:none;border:0}
+/* 烏雲下雨 */
+.fxe-cl{position:absolute;left:8%;width:84%;top:-38%;height:auto;-webkit-animation:fxeBob 2.6s ease-in-out infinite;animation:fxeBob 2.6s ease-in-out infinite;-webkit-filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.fxe .fxe-rain{left:var(--x);top:-4%;width:3px;height:22%;min-height:6px;border-radius:3px;background:linear-gradient(rgba(77,166,255,0),#3D9BFF);opacity:0;-webkit-animation:fxeRain .9s linear infinite;animation:fxeRain .9s linear infinite;-webkit-animation-delay:calc(var(--i)*-.37s);animation-delay:calc(var(--i)*-.37s)}
+@-webkit-keyframes fxeBob{50%{-webkit-transform:translate(3%,-4%);transform:translate(3%,-4%)}}
+@keyframes fxeBob{50%{-webkit-transform:translate(3%,-4%);transform:translate(3%,-4%)}}
+@-webkit-keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1));transform:translateY(calc(var(--s,40px)*1))}}
+@keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1));transform:translateY(calc(var(--s,40px)*1))}}
+/* 水彈：水球飛來砸中、水花噴開、水往下滴 */
+.fxe-bal{position:absolute;left:50%;top:20%;width:32%;height:auto;margin-left:-16%;-webkit-animation:fxeBal 3s ease-in infinite;animation:fxeBal 3s ease-in infinite}
+.fxe .fxe-sp{left:50%;top:38%;width:9%;height:9%;margin:-4.5% 0 0 -4.5%;border-radius:50% 50% 50% 0;background:#7CC8FF;opacity:0;-webkit-animation:fxeSp 3s ease-out infinite;animation:fxeSp 3s ease-out infinite}
+.fxe .fxe-drip{left:var(--x);top:20%;width:8%;height:12%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(111,184,255,.85);opacity:0;-webkit-animation:fxeDrip 3s ease-in infinite;animation:fxeDrip 3s ease-in infinite;-webkit-animation-delay:calc(var(--i)*.12s);animation-delay:calc(var(--i)*.12s)}
+@-webkit-keyframes fxeBal{0%{opacity:1;-webkit-transform:translate(160%,-180%) rotate(30deg);transform:translate(160%,-180%) rotate(30deg)}22%{opacity:1;-webkit-transform:translate(0,0) rotate(0);transform:translate(0,0) rotate(0)}26%,100%{opacity:0;-webkit-transform:scale(1.6);transform:scale(1.6)}}
+@keyframes fxeBal{0%{opacity:1;-webkit-transform:translate(160%,-180%) rotate(30deg);transform:translate(160%,-180%) rotate(30deg)}22%{opacity:1;-webkit-transform:translate(0,0) rotate(0);transform:translate(0,0) rotate(0)}26%,100%{opacity:0;-webkit-transform:scale(1.6);transform:scale(1.6)}}
+@-webkit-keyframes fxeSp{0%,21%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(0);transform:rotate(var(--a)) translateY(0)}24%{opacity:1}50%,100%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7));transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7))}}
+@keyframes fxeSp{0%,21%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(0);transform:rotate(var(--a)) translateY(0)}24%{opacity:1}50%,100%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7));transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7))}}
+@-webkit-keyframes fxeDrip{0%,24%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}30%{opacity:1}95%{opacity:.8}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75));transform:translateY(calc(var(--s,40px)*.75))}}
+@keyframes fxeDrip{0%,24%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}30%{opacity:1}95%{opacity:.8}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75));transform:translateY(calc(var(--s,40px)*.75))}}
+/* 麵粉：臉上一層白、粉一直飄起來 */
+.fxe .fxe-coat{left:0;top:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),rgba(255,255,255,.75) 50%,rgba(255,255,255,.3) 75%,rgba(255,255,255,0) 90%);-webkit-animation:fxeCoat 3.2s ease-in-out infinite;animation:fxeCoat 3.2s ease-in-out infinite}
+.fxe .fxe-pf{left:var(--x);top:30%;width:14%;height:14%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(150,140,130,.25),0 0 6px rgba(255,255,255,.9);opacity:0;-webkit-animation:fxePf 2.4s ease-out infinite;animation:fxePf 2.4s ease-out infinite;-webkit-animation-delay:calc(var(--i)*-.27s);animation-delay:calc(var(--i)*-.27s)}
+@-webkit-keyframes fxeCoat{50%{opacity:.75}}@keyframes fxeCoat{50%{opacity:.75}}
+@-webkit-keyframes fxePf{0%{opacity:0;-webkit-transform:translateY(0) scale(.4);transform:translateY(0) scale(.4)}20%{opacity:.95}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5);transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5)}}
+@keyframes fxePf{0%{opacity:0;-webkit-transform:translateY(0) scale(.4);transform:translateY(0) scale(.4)}20%{opacity:.95}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5);transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5)}}
+/* 熊貓眼：麥克筆一筆一筆畫上去 */
+.fxe-panda svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.fxe-ey,.fxe-wh{fill:none;stroke:#111;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;-webkit-animation:fxeDraw 4s ease-in-out infinite;animation:fxeDraw 4s ease-in-out infinite}
+.fxe-ey{stroke-width:7;opacity:.85}.fxe-ey.r{-webkit-animation-delay:.35s;animation-delay:.35s}.fxe-wh{stroke-width:2.6;-webkit-animation-delay:.7s;animation-delay:.7s}
+@-webkit-keyframes fxeDraw{0%{stroke-dashoffset:160}30%,88%{stroke-dashoffset:0;opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fxeDraw{0%{stroke-dashoffset:160}30%,88%{stroke-dashoffset:0;opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
+/* 꼴찌 頭帶：綁在額頭，帶子在旁邊飄 */
+.fxe-bd{position:absolute;left:-6%;top:4%;width:112%;height:auto;-webkit-filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.fxe-tail{position:absolute;right:-28%;top:14%;width:34%;height:auto;-webkit-transform-origin:0 30%;transform-origin:0 30%;-webkit-animation:fxeFlap .5s ease-in-out infinite alternate;animation:fxeFlap .5s ease-in-out infinite alternate}
+@-webkit-keyframes fxeFlap{from{-webkit-transform:rotate(-14deg);transform:rotate(-14deg)}to{-webkit-transform:rotate(12deg) scaleY(.85);transform:rotate(12deg) scaleY(.85)}}
+@keyframes fxeFlap{from{-webkit-transform:rotate(-14deg);transform:rotate(-14deg)}to{-webkit-transform:rotate(12deg) scaleY(.85);transform:rotate(12deg) scaleY(.85)}}
+@media (prefers-reduced-motion:reduce){.fxe *{-webkit-animation:none!important;animation:none!important}.fxe-rain,.fxe-drip,.fxe-pf{opacity:.8}.fxe-ey,.fxe-wh{stroke-dashoffset:0}.fxe-bal,.fxe-sp{display:none}}
