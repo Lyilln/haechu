@@ -25,7 +25,7 @@ const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; retur
 function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
   ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",maf:mafNew("demo_nolto",mids),a:{},bets:{},cm:[]},
     {id:"demo_shout",show:"shout",title:"示範",mids,ts:now-1,end,st:"on",a:{},bets:{},cm:[],rd:shNew("demo_shout",mids)},
-    {id:"demo_rm",show:"rm",title:"示範",mids,ts:now-2,end,st:"on",a:{},bets:{},cm:[],rm:{round:1,alive:mids.slice(),mv:{},log:[],out:[]}},
+    {id:"demo_rm",show:"rm",title:"示範",mids,ts:now-2,end,st:"on",a:{},bets:{},cm:[],rm2:rm2New("demo_rm",mids)},
     {id:"demo_earth",show:"earth",title:"示範",mids,ts:now-3,end,st:"on",a:{},bets:{},cm:[],ea:eaNew("demo_earth",mids)}]; return ui.vsDemo; }
 const vsGet=id=>vsAll().find(e=>e.id===id);
 function vsPut(ep){ if(String(ep.id).startsWith("demo_")){ const D=vsDemo(), i=D.findIndex(x=>x.id===ep.id); if(i>=0) D[i]=ep; return; } const L=S.get(VS_KEY,[])||[], i=L.findIndex(x=>x.id===ep.id); if(i>=0) L[i]=ep; else L.unshift(ep); S.set(VS_KEY,L.slice(0,200)); }
@@ -38,7 +38,7 @@ function vsSim(a,b){ a=vsNorm(a); b=vsNorm(b); if(!a||!b) return 0; if(a===b) re
 const vsOk=(g,ans)=>{ const a=vsNorm(g), b=vsNorm(ans); return !!a&&!!b&&(a===b||(b.length>=2&&a.includes(b))||vsSim(a,b)>=.8); };
 
 /* ===== 進度、結果 ===== */
-function vsNeed(ep,mid){ if(ep.st!=="on"||!ep.mids.includes(mid)) return false; if(ep.ea) return eaNeed(ep,mid); if(ep.ob2) return ob2Need(ep,mid); if(ep.show==="onetwo") return obNeed(ep,mid); if(ep.maf) return mafNeed(ep,mid); if(ep.rd) return rdNeed(ep,mid); const a=(ep.a||{})[mid]||{};
+function vsNeed(ep,mid){ if(ep.st!=="on"||!ep.mids.includes(mid)) return false; if(ep.ea) return eaNeed(ep,mid); if(ep.rm2) return rm2Need(ep,mid); if(ep.ob2) return ob2Need(ep,mid); if(ep.show==="onetwo") return obNeed(ep,mid); if(ep.maf) return mafNeed(ep,mid); if(ep.rd) return rdNeed(ep,mid); const a=(ep.a||{})[mid]||{};
   if(ep.show==="nolto") return !a.txt;
   if(ep.show==="knowing") return !a.q||ep.mids.some(o=>o!==mid&&((ep.a||{})[o]||{}).q&&!((a.g||{})[o]));
   if(ep.show==="rm") return (ep.rm.alive||[]).includes(mid)&&!((ep.rm.mv||{})[ep.rm.round]||{})[mid];
@@ -46,11 +46,11 @@ function vsNeed(ep,mid){ if(ep.st!=="on"||!ep.mids.includes(mid)) return false; 
 function vsScores(ep){ const S2={}, A=ep.a||{}; ep.mids.forEach(m=>S2[m]=0);
   if(ep.show==="nolto") ep.mids.forEach(m=>{ S2[m]=A[m]&&A[m].txt?Math.round(vsSim(A[m].txt,ep.nolto.lyric)*100):0; });
   if(ep.show==="knowing") ep.mids.forEach(o=>{ const q=A[o]; if(!q||!q.q) return; ep.mids.forEach(g=>{ if(g===o) return; const gs=((A[g]||{}).g||{})[o]; if(gs==null) return; const mk=(q.mark||{})[g]; if(mk!=null?mk:vsOk(gs,q.ans)) S2[g]++; }); });
-  if(ep.show==="rm"){ const out=ep.rm.out||[]; ep.mids.forEach(m=>{ const o=out.find(x=>x.mid===m); S2[m]=o?o.r:999; }); }
+  if(ep.show==="rm"&&ep.rm){ const out=ep.rm.out||[]; ep.mids.forEach(m=>{ const o=out.find(x=>x.mid===m); S2[m]=o?o.r:999; }); }
   return S2; }
 function vsRank(ep){ const sc=vsScores(ep); return ep.mids.slice().sort((a,b)=>sc[b]-sc[a]); }
-function vsFinish(ep){ if(ep.st!=="on") return ep; if(ep.ea) return eaFinish(ep); if(ep.maf) return mafFinish(ep); if(ep.rd) return rdFinish(ep); if(ep.ob2) return ob2Finish(ep); if(ep.show==="onetwo"){ obAdvance(ep,true); return obFinish(ep); } const sc=vsScores(ep), rk=vsRank(ep), top=sc[rk[0]];
-  let win=rk.filter(m=>sc[m]===top); if(ep.show==="rm"&&(ep.rm.alive||[]).length) win=ep.rm.alive.slice();
+function vsFinish(ep){ if(ep.st!=="on") return ep; if(ep.ea) return eaFinish(ep); if(ep.maf) return mafFinish(ep); if(ep.rm2) return rm2Finish(ep); if(ep.rd) return rdFinish(ep); if(ep.ob2) return ob2Finish(ep); if(ep.show==="onetwo"){ obAdvance(ep,true); return obFinish(ep); } const sc=vsScores(ep), rk=vsRank(ep), top=sc[rk[0]];
+  let win=rk.filter(m=>sc[m]===top); if(ep.show==="rm"&&ep.rm&&(ep.rm.alive||[]).length) win=ep.rm.alive.slice();
   if(ep.show!=="rm"&&!top) win=[];
   const last=rk[rk.length-1], pun=VS_PUN[strHash(ep.id+last)%VS_PUN.length];
   ep.st="done"; ep.res={rank:rk,win,sc,pun:{mid:last,t:pun},at:Date.now()}; return ep; }
@@ -62,7 +62,8 @@ function vsCheck(ep){ if(!ep||ep.st!=="on") return ep; let fin=Date.now()>=ep.en
   if(ep.show==="knowing") fin=fin||ep.mids.every(m=>!vsNeed(ep,m));
   if(ep.ob2){ if(!fin&&ob2Tick(ep)) vsPut(ep); fin=fin||ob2Over(ep); }
   else if(ep.show==="onetwo"){ if(!fin&&(obAdvance(ep,false)|obTimeUp(ep))) vsPut(ep); fin=fin||ep.ob.r>3; }
-  if(ep.show==="rm"){ if(!ep.rm.rt){ ep.rm.rt=ep.ts>1e12?ep.ts:Date.now(); } if(!String(ep.id).startsWith("demo_")&&(ep.rm.alive||[]).length>1&&Date.now()>=ep.rm.rt+RM_ROUND){ vsRmResolve(ep,true); vsPut(ep); }
+  if(ep.rm2) fin=fin||rm2Over(ep);
+  if(ep.show==="rm"&&ep.rm){ if(!ep.rm.rt){ ep.rm.rt=ep.ts>1e12?ep.ts:Date.now(); } if(!String(ep.id).startsWith("demo_")&&(ep.rm.alive||[]).length>1&&Date.now()>=ep.rm.rt+RM_ROUND){ vsRmResolve(ep,true); vsPut(ep); }
     if(Date.now()>=ep.end&&(ep.rm.alive||[]).length>1){ /* 時間到還沒分出勝負：活著的一起贏 */ } else fin=fin||(ep.rm.alive||[]).length<=1||!!ep.rm.tie; }
   if(fin){ vsFinish(ep); vsPut(ep); } return ep; }
 /* Running Man：大家都選好了就結算這一回合 */
@@ -93,7 +94,7 @@ function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==n
       L.push({id,to:em,n,why,by:"auto",ts:Date.now()}); have.add(id); add++; });
     /* 押注池抽 5%，管理員們平分當薪水 */
     { const cut=Math.floor(pool*VS_CUT), ads=Object.keys(ACCOUNTS).filter(e=>ACCOUNTS[e]&&ACCOUNTS[e].role==="admin"); if(cut>0&&ads.length){ const each=Math.floor(cut/ads.length); ads.forEach(e=>{ const id=`vsh_${ep.id}_${e}`; if(!have.has(id)&&each>0){ L.push({id,to:e,n:each,why:`${VSHOW[ep.show].name}・押注抽成（管理員薪水）`,by:"auto",ts:Date.now()}); have.add(id); add++; } }); } }
-    ep.mids.forEach(m=>{ const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return; const id=`vsa_${ep.id}_${m}`; if(have.has(id)) return; const w=win.includes(m);
+    ep.mids.forEach(m=>{ const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return; const id=`vsa_${ep.id}_${m}`; if(have.has(id)) return; const w=(res.win||[]).includes(m);   /* 12/25 藝人出演費看 res.win（押注才看 betWin） */
       L.push({id,to:em,n:w?(ep.maf&&!res.caught?1600:600):100,why:`${VSHOW[ep.show].name}・${w?(ep.ob2?"睡室內（含出演費）":ep.rd?(ep.rd.w!=null?"傳話 MVP（含出演費）":"最暖回覆 MVP（含出演費）"):ep.maf?(res.caught?"抓到臥底（含出演費）":"臥底獨吞（含出演費）"):"冠軍（含出演費）"):"出演費"}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📺 ${artName(m,"feed")} 出演《${VSHOW[ep.show].name}》${w?"，拿下冠軍！":""}`,"","vs:"+id); });
     ep.paid=Date.now(); vsPut(ep); dirty=true; });
   if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
@@ -165,9 +166,9 @@ function vsBetHtml(ep){ const me=myEmail(), my=(ep.bets||{})[me], B=Object.value
 function vsCmHtml(ep){ const L=ep.cm||[], me=myEmail(), mm=(session()||{}).role==="artist"?(session()||{}).member:"";
   return `<section class="card vs-sec"><h3>留言<small>${fmt(L.length)}</small></h3><form class="vs-cf" id="vsCmForm" data-id="${ep.id}"><textarea rows="1" class="ag" id="vsCmIn" maxlength="200" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">發佈</button></form>
     ${L.slice().reverse().slice(0,80).map(c=>`<div class="vs-cm">${c.mid?vsAv(c.mid,28):`<span class="vs-av" style="--s:28px;background:${grad(strHash(c.by)%6)}">${esc((c.name||"?")[0])}</span>`}<p><b>${esc(c.mid?vsName(c.mid):c.name)}</b>${c.by===me||c.mid&&c.mid===mm?esc(c.text):trT("vs:"+c.id,c.text,"","span")}<small>${snsAgo(c.ts)}</small></p>${c.by===me||isAdminAcct()?`<button data-a="vsCmDel" data-id="${ep.id}" data-v="${c.id}" aria-label="刪除">×</button>`:""}</div>`).join("")}</section>`; }
-function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,null); if(ep.maf) return mafPage(ep,null); if(ep.rd&&ep.rd.w!=null) return shPage(ep,null); vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
+function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,null); if(ep.maf) return mafPage(ep,null); if(ep.rd&&ep.rd.w!=null) return shPage(ep,null); if(ep.rm2) return rm2Page(ep,null); vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
   const f=followed(); return vsListHtml("#/fan/core?p=show",null,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
-function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,mid); if(ep.maf) return mafPage(ep,mid); if(ep.rd&&ep.rd.w!=null) return shPage(ep,mid); vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
+function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,mid); if(ep.maf) return mafPage(ep,mid); if(ep.rd&&ep.rd.w!=null) return shPage(ep,mid); if(ep.rm2) return rm2Page(ep,mid); vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
 function vsCastNote(){ return `<p class="maf-note">你是這集的來賓：錄影結束後才看得到粉絲的猜測和留言</p>`; }
   const E=vsAll().map(vsCheck), mine=E.filter(e=>e.mids.includes(mid)), other=E.filter(e=>!e.mids.includes(mid));
   return vsListHtml("#/artist?tab=foc&p=show",mid,[...mine,...other].sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts)); }
@@ -211,12 +212,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       if(d.show==="nolto"){ const w1=((document.getElementById("vsW1")||{}).value||"").trim(), w2=((document.getElementById("vsW2")||{}).value||"").trim(); if(!!w1!==!!w2){ toast("兩個詞都要寫，或都留空"); break; } ep.maf=mafNew(id,ep.mids,w1&&w2?[w1,w2]:null); if(w1&&w2) ep.maf.pair=[w1,w2]; }
       if(d.show==="radio") ep.rd=rdNew();
       if(d.show==="shout") ep.rd=shNew(id,ep.mids);
-      if(d.show==="rm") ep.rm={round:1,alive:d.mids.slice(),mv:{},log:[],out:[]};
+      if(d.show==="rm") ep.rm2=rm2New(id,ep.mids);   /* 12/25 撕名牌大逃殺 */
       if(d.show==="onetwo") ep.ob2=ob2New(id,d.mids,(d.pd||"").trim());
       if(d.show==="earth") ep.ea=eaNew(id,ep.mids);
       vsPut(ep);
       ui.vsD={show:d.show,mids:[],days:d.days,plays:d.plays}; render(); toast("開錄了！來賓的 FOC 會出現「輪到你了」"); break; }
-    case "vsEnd": { const id=t.dataset.id; ask("現在收工，直接公布結果？",()=>{ const ep=vsGet(id); if(!ep) return; if(ep.show==="rm"&&ep.rm.alive.length>1){ /* 活著的一起贏 */ } vsFinish(ep); vsPut(ep); vsPayAll(); render(); }); break; }
+    case "vsEnd": { const id=t.dataset.id; ask("現在收工，直接公布結果？",()=>{ const ep=vsGet(id); if(!ep) return; if(ep.show==="rm"&&ep.rm&&ep.rm.alive.length>1){ /* 活著的一起贏 */ } vsFinish(ep); vsPut(ep); vsPayAll(); render(); }); break; }
     case "vsDel": { const id=t.dataset.id; ask("刪除這集？押的積分會退回。",()=>{ const ep=vsGet(id); if(ep&&ep.st==="on"&&isAdminAcct()){ const L=S.get(K.ptGrants,[])||[]; Object.entries(ep.bets||{}).forEach(([em,b])=>L.push({id:`vsr_${ep.id}_${em}`,to:em,n:b.n,why:"節目取消，退回積分",by:"auto",ts:Date.now()})); S.set(K.ptGrants,ptGrKeep(L)); }
       S.set(VS_KEY,(S.get(VS_KEY,[])||[]).filter(x=>x.id!==id)); render(); }); break; }
     case "vsRmForce": { const ep=vsGet(t.dataset.id); if(!ep) break; vsRmResolve(ep,true); vsPut(ep); vsCheck(ep); rr(); break; }

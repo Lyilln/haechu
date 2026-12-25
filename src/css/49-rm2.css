@@ -1,0 +1,26 @@
+/* 12/25 Running Man 撕名牌大逃殺：整張地圖就是畫面 */
+.rm2-map{position:relative;width:100%;height:150vw;max-height:72vh;background:url(co/vs/rmmap.webp?v=1208) center/cover}
+.rm2-map:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,10,20,.55) 0%,rgba(13,10,20,0) 16%,rgba(13,10,20,0) 78%,#0D0A14 100%)}
+.rm2-top{position:absolute;z-index:4;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 8px}
+.rm2-top .ea-bk,.rm2-top .ea-i{position:static}
+.rm2-pill{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(13,10,20,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;font-weight:800}
+.rm2-keys{display:-webkit-flex;display:flex;gap:3px}.rm2-keys i{display:block;width:17px;height:17px;color:rgba(255,201,77,.3)}.rm2-keys i.on{color:#FFC94D}.rm2-keys svg{width:100%;height:100%}
+.rm2-z{position:absolute;z-index:2;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:4px;border:0;background:none;padding:6px;margin-top:22px}
+.rm2-z .lb{padding:7px 12px;border-radius:999px;background:rgba(13,10,20,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12.5px;font-weight:800;border:1.5px solid rgba(255,255,255,.2);white-space:nowrap}
+.rm2-z.key .lb{border-color:#FFC94D}.rm2-z .k{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:#FFC94D;color:#2B1A00;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;box-shadow:0 0 12px rgba(255,201,77,.7)}.rm2-z .k svg{width:15px;height:15px}
+.rm2-z.sel .lb{background:#FF7A3D;border-color:#fff}.rm2-z.hunt .lb{background:#E8394E;border-color:#fff}
+.rm2-z.cl .lb{background:rgba(40,36,48,.85);color:rgba(255,255,255,.4);text-decoration:line-through;border-color:rgba(255,255,255,.1)}
+.rm2-z.cl:before{content:"封鎖";position:absolute;top:-10px;font-size:10px;font-weight:900;color:#fff;background:#555;padding:1px 6px;border-radius:6px}
+.rm2-z .pp{display:-webkit-flex;display:flex}.rm2-z .pp i{display:block;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px #0D0A14}.rm2-z .pp i:first-child{margin-left:0}.rm2-z .pp i.x{opacity:.45;-webkit-filter:grayscale(1);filter:grayscale(1)}
+.rm2-ring{position:absolute;z-index:1;width:96px;height:96px;margin:-26px 0 0 -48px;border-radius:50%;border:2px dashed rgba(255,122,61,.9);background:rgba(255,122,61,.15);-webkit-animation:rmSpin 8s linear infinite;animation:rmSpin 8s linear infinite}.rm2-ring.r{border-color:rgba(232,57,78,.95);background:rgba(232,57,78,.18)}
+@-webkit-keyframes rmSpin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}@keyframes rmSpin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
+.rm2-sheet{position:relative;z-index:3;margin-top:-28px;padding:18px 20px 0;background:#0D0A14;border-radius:28px 28px 0 0}
+.rm2-role{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px}.rm2-role>span:nth-child(2){-webkit-flex:1;flex:1;min-width:0}.rm2-role b{font-size:17px}.rm2-role small{display:block;font-size:12.5px;color:rgba(255,255,255,.55);margin-top:3px}
+.rm2-tag{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(255,122,61,.18);color:#FF9F6B;white-space:nowrap}.rm2-tag.h{background:rgba(232,57,78,.2);color:#FF8A99}
+.rm2 .rm2-cta{width:100%;margin:18px 0 0;background:#FF7A3D;color:#2B0F00!important}.rm2 .rm2-cta.r{background:#E8394E;color:#fff!important}
+.rm2-feed{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin:2px 0 0}.rm2-feed b,.rm2-log b{color:#FF9F6B}
+.rm2-bet{display:-webkit-flex;display:flex;gap:10px;margin-top:14px}.rm2-bet button{-webkit-flex:1;flex:1;padding:16px 10px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.rm2-bet button.sel{border-color:#FF7A3D;background:rgba(255,122,61,.12)}.rm2-bet b{display:block;font-size:15px}.rm2-bet small{display:block;font-size:11.5px;color:rgba(255,255,255,.5);margin-top:4px}
+.rm2 .ea-amt{padding:12px 0 0}.rm2 .ea-bnote{margin:12px 0 0}
+.rm2-big{font-size:28px;font-weight:900;text-align:center;margin-top:6px}.rm2-big.y{color:#FFC94D}.rm2-big.n{color:#FF8A99}.rm2-sub{text-align:center;font-size:13px;color:rgba(255,255,255,.6);margin:6px 0 0}
+.rm2-log{margin-top:16px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.05)}.rm2-log p{font-size:13px;line-height:1.6;color:rgba(255,255,255,.75);margin:0}.rm2-log p+p{margin-top:8px}
