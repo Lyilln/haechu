@@ -235,3 +235,7 @@ html .sn,html[data-th] .sn,html[data-th] .sn-shw,html[data-th] .sn-sh{--ink:var(
 
 /* 12/24 她：相機圓鈕沒有置中 → 只動相機鈕本身（輸入框、行高都不動） */
 .sn-dmf.ig .sn-dmp .sn-dmpic{align-self:center}
+.sn-asg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px}.sn-asg>span{font-size:12.5px;opacity:.6;margin-right:2px}
+.sn-asg button{border:1px solid rgba(128,120,140,.3);background:none;color:inherit;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600}
+.sn-asg button.on{background:#262626;color:#fff;border-color:#262626}html[data-theme="dark"] .sn-asg button.on{background:#f2f2f2;color:#111;border-color:#f2f2f2}
+.sn-asg small{width:100%;font-size:11.5px;opacity:.55}
