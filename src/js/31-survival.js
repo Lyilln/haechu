@@ -514,7 +514,10 @@ function svPvBackfill(s){ try{ if(!s||s.demo||ui.svPvBf===s.id) return; const me
 const svPvMine=()=>{ const s=svSeason(); return s&&s.demo?(ui.svDPVm||{}):(S.get(acK("daisuki_sv_pvd"),{})||{}); };
 const svMe=s=>s.demo?svEntries()[0]:svMyEntry();
 const svIsLeader=s=>{ const me=svMe(s), P=svPrep(); return !!me&&P.leader===me.id; };
-const svMemOf=(id,T)=>({...T(id),...((svPrep().mem||{})[id]||{})});
+/* 12/25 她：第 1 名出道的人一定是 C 位（官 C），定位裡永遠帶著「C位」，拿不掉 */
+const svIsC=id=>{ try{ const s=svSeason(); return !!s&&(s.debut||[])[0]===id; }catch(e){ return false; } };
+const svWithC=(id,pos)=>{ pos=String(pos||"").trim(); if(!svIsC(id)) return pos; if(/(^|[\s\/／、,，・·])(C\s*位|center|센터)/i.test(pos)||/^C\s*位/i.test(pos)) return pos; return pos?`C位 / ${pos}`:"C位"; };
+const svMemOf=(id,T)=>{ const o={...T(id),...((svPrep().mem||{})[id]||{})}; o.pos=svWithC(id,o.pos); return o; };
 function svPrepHtml(s){ svPvBackfill(s); setTimeout(()=>svPvAuto(s),0); const me=svMe(s), D=s.debut||[]; if(!me||!D.includes(me.id)) return ""; const P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}, ld=P.leader, lead=ld===me.id;
   const f=P.draft||{}, ck=P.draft?dbCheck(f):[], done=ck.filter(x=>x[1]).length;
   const polls=(P.polls||[]).filter(p=>!p.closed).slice().reverse().map(p=>{ const V=svPv(p.id), tot=Object.values(V).reduce((a,b)=>a+b,0), selfI=p.lead?(p.ids||D).indexOf(me.id):-1, mine0=svPvMine()[p.id], redo=!p.closed&&selfI>=0&&mine0===String(selfI+1), mine=redo?"":mine0, show=mine||p.closed, mx=Math.max(0,...p.opts.map((o,i)=>V[i]||0));   /* 12/22 隊長選舉不能投自己；之前投到自己的人可以重投（只有她自己這一票會改） */
@@ -1119,7 +1122,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     case "svDebutApply": { const me=svMe(s); if(!s||!me||!(s.debut||[]).includes(me.id)) return; const P=svPrep(), all=svAll(), T=id=>all.find(x=>x.id===id)||{id}, lead=svIsLeader(s)||svPrepAll(s), loc=s.demo?null:S.get(acK("daisuki_sv_dbdraft"),null);
       if(!lead&&!P.draft){ toast("隊長還沒開始填，選出隊長後由隊長填"); return; }
       const others=(s.debut||[]).filter(id=>id!==me.id).map(id=>svMemOf(id,T)), base={kind:"group",name:svMemOf(me.id,T).name,gname:"",bd:svMemOf(me.id,T).bd,co:svCoOf(me.email),mems:others.map(x=>({name:x.name,acc:acctUser(x.email||""),bd:x.bd})),teaser:"",tPrev:"",mv:null,mPrev:"",busy:"",sv:s.id,ltd:SV_LTD};
-      const src=lead&&loc&&loc.sid===s.id&&(loc.at||0)>(P.savedAt||0)?loc.f:P.draft; ui.dbF={...base,...(src||{}),sv:s.id,ltd:SV_LTD,svRo:!lead,busy:""}; if(lead) svPvFill(ui.dbF,P); debutForm(); return; }
+      const src=lead&&loc&&loc.sid===s.id&&(loc.at||0)>(P.savedAt||0)?loc.f:P.draft; ui.dbF={...base,...(src||{}),sv:s.id,ltd:SV_LTD,svRo:!lead,busy:""}; if(lead) svPvFill(ui.dbF,P); try{ (ui.dbF.mems||[]).forEach(m=>{ const id=(s.debut||[]).find(i=>{ const x=svById(i)||{}; return (x.email&&acctUser(x.email)===m.acc)||(!m.acc&&svMemOf(i,T).name===m.name); }); if(id) m.pos=m.pos?svWithC(id,m.pos):svMemOf(id,T).pos; }); ui.dbF.pos=ui.dbF.pos?svWithC(me.id,ui.dbF.pos):svMemOf(me.id,T).pos; }catch(e){} debutForm(); return; }   /* 12/25 定位照工作區帶進來；第 1 名一定有 C位 */
     case "svAdmMem": { if(!isAdminAcct()||!s) return; const id=t.dataset.v, x=svMemOf(id,i=>svById(i)||{}), ld=svPrep().leader===id; iosSheet([...(ld?[]:[["設為隊長","svSetLd",`data-v="${id}"`]]),["改定位","svAdmPos",`data-v="${id}"`]]); return; }
     case "svSetLd": { if(!isAdminAcct()||!s) return; const id=t.dataset.v, x=svMemOf(id,i=>svById(i)||{}); layer.innerHTML=""; ask(`讓 ${esc(x.name)} 當隊長？\n隊長可以填出道申請、@All。`,()=>{ svPrepSet(P=>{ P.leader=id; (P.polls||[]).forEach(p=>{ if(p.lead&&!p.closed){ p.closed=Date.now(); p.how="host"; const k=(p.ids||s.debut||[]).indexOf(id); if(k>=0) p.win=k; } }); }); rr(); toast(`${x.name} 是隊長了`); },{ok:"設為隊長"}); return; }
     case "svAdmPos": { if(!isAdminAcct()||!s) return; const id=t.dataset.v, x=svMemOf(id,i=>svById(i)||{}); layer.innerHTML=""; askText(`${x.name} 的定位`,x.pos||"",{max:30}).then(v=>{ if(v==null) return; const pos=String(v).trim(); svPrepSet(P=>{ P.mem=P.mem||{}; P.mem[id]={...(P.mem[id]||{}),pos}; }); rr(); toast("定位改好了"); }); return; }
