@@ -129,12 +129,12 @@ function fcxAll(root){ try{ (root||document).querySelectorAll("img.fcx").forEach
 
 /* 12/15 100% 達標：生日當天官方 SNS 發感謝文＋一篇新聞（全站只發一次：誰的手機先跑到就由誰發，用 mkEdit 搶記號） */
 const CF_FX="daisuki_cf_fx";
-function cfBd100(){ try{ cfMids().forEach(m=>{ const w=cfWindow(m); if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y); if(c.demo||cfRatio(c)<1) return; if(((S.get(CF_FX,{})||{})[c.id])) return;
+function cfBd100(){ try{ if(HB_ON&&!(HB.pulled&&HB.tok)) return;   /* 12/25 她：同一篇生日感謝文發了兩次 → 手機還沒跟雲端同步好就不准發（不然看不到「已經發過」的記號） */ cfMids().forEach(m=>{ const w=cfWindow(m); if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y); if(c.demo||cfRatio(c)<1) return; if(((S.get(CF_FX,{})||{})[c.id])) return;
     mkEdit(CF_FX,v=>{ const o={...(v||{})}; if(o[c.id]) return false; o[c.id]=Date.now(); return {v:o,out:1}; }).then(r=>{ if(!r) return;
       const mm=MEMBERS[m], g=groupOf(mm.group)||{}, nm=artName(m,"feed")||mm.name, tot=cfTot(c), n=Object.keys(c.pts||{}).length, top=cfTopPoster(c);
-      try{ const d=snDB(), uid=snSubTo(m); if(uid){ d.posts.push({id:"spbd"+Date.now(),uid,media:top?[{mid:top.img,w:1080,h:1350}]:[],cap:`🎂 HAPPY ${String(nm).toUpperCase()} DAY\n\n${nm} 的生日應援廣告今天在全城點亮了。\n謝謝 ${n} 位粉絲一起送上的 ${fmt(tot)} 積分應援 💜\n\n#${nm} #HAPPY${String(nm).toUpperCase().replace(/\s+/g,"")}DAY`,ts:Date.now()}); snSave(d); } }catch(e){}
+      try{ const d=snDB(), uid=snSubTo(m); if(uid){ if(!(d.posts||[]).some(p=>p.id==="spbd_"+c.id||(p.uid===uid&&/^spbd/.test(String(p.id))&&Date.now()-(p.ts||0)<3*864e5))) d.posts.push({id:"spbd_"+c.id,uid,media:top?[{mid:top.img,w:1080,h:1350}]:[],cap:`🎂 HAPPY ${String(nm).toUpperCase()} DAY\n\n${nm} 的生日應援廣告今天在全城點亮了。\n謝謝 ${n} 位粉絲一起送上的 ${fmt(tot)} 積分應援 💜\n\n#${nm} #HAPPY${String(nm).toUpperCase().replace(/\s+/g,"")}DAY`,ts:Date.now()}); snSave(d); } }catch(e){}
       try{ const title=`粉絲集資 ${fmt(tot)} 積分！${nm} 生日應援廣告點亮全城`, body=`${new Date().getMonth()+1} 月 ${new Date().getDate()} 日是${g.name&&g.name!==nm?` ${g.name} 成員`:""} ${nm} 的生日。粉絲們從生日前一週就開始在生日咖啡廳籌備，一起佈置海報牆、做杯套、放立牌，還自己設計了來店特典的應援小卡。\n\n這次生日應援廣告由 ${n} 位粉絲一起集資，總共 ${fmt(tot)} 積分，順利達成全部目標。生日當天，城市裡的大樓 LED、路邊看板、地鐵站和公車站燈箱全部換上了 ${nm} 的照片，打開 App 的那一刻，迎接大家的也是掛在半空中的那張拍立得。\n\n生日咖啡廳會營業到生日後第三天，還沒去打卡的粉絲，可以去拿一張應援小卡，也在留言卡上寫下想對 ${nm} 說的話。`;
-        const nw={id:"nwbd"+Date.now(),title,body,img:"",gids:[mm.group],ts:Date.now()}; S.set(K.news,[nw,...getNewsM()].slice(0,200)); try{ feedPush({kind:"news",group:mm.group,text:title.slice(0,80),newsId:nw.id,direct:true},"all"); }catch(_){} }catch(e){} }).catch(()=>{}); }); }catch(e){} }
+        const nw={id:"nwbd_"+c.id,title,body,img:"",gids:[mm.group],ts:Date.now()}; if(getNewsM().some(x=>x.id===nw.id||(x.title===title&&Date.now()-(x.ts||0)<3*864e5))) return; S.set(K.news,[nw,...getNewsM()].slice(0,200)); try{ feedPush({kind:"news",group:mm.group,text:title.slice(0,80),newsId:nw.id,direct:true},"all"); }catch(_){} }catch(e){} }).catch(()=>{}); }); }catch(e){} }
 setInterval(cfBd100,90e3); setTimeout(cfBd100,20e3);
 
 /* 12/18 應援小卡的卡背：做卡的人自己設（之後點自己的卡可以換）；沒設就是預設的 FAN MADE */
