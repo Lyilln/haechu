@@ -10,7 +10,8 @@ const OF_CO={YG:"yg_ent_official",SM:"smtown",JYP:"jypentertainment",HYBE:"hybe_
 const ofCoKey=co=>String(co).toLowerCase().replace(/[^a-z]/g,"");
 const ofCoOf=k=>Object.keys(OF_CO).find(co=>ofCoKey(co)===k)||"";
 const ofCoId=co=>OF_CO[co]?"o:co_"+ofCoKey(co):"";
-const ofGH=g=>((typeof svHandle==="function"?svHandle(g.name):String(g.name||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,""))||"group"+(strHash(String(g.id))%10000))+"_official";   /* 12/25 Ø 這種字轉成 o，不再整個消失 */
+const ofGH=g=>{ try{ const r=getDebut().filter(x=>x.gid===g.id&&x.snsH).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]; if(r&&r.snsH&&r.snsH.length>=3) return r.snsH; }catch(e){} return ofGH0(g); };   /* 12/25 出道申請有填官方 SNS 帳號就用它 */
+const ofGH0=g=>((typeof svHandle==="function"?svHandle(g.name):String(g.name||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,""))||"group"+(strHash(String(g.id))%10000))+"_official";   /* 12/25 Ø 這種字轉成 o，不再整個消失 */
 const snOfAccs=()=>[...Object.keys(OF_CO).map(ofCoId),...GROUPS.filter(g=>!g.solo).map(g=>"o:g_"+g.id)];
 /* 還沒開通的藝人投稿到哪：有團＝團體官方帳號；SOLOIST＝公司官方帳號 */
 function snSubTo(mid){ const m=MEMBERS[mid], g=m&&groupOf(m.group); if(g&&!g.solo) return "o:g_"+g.id; return ofCoId(coOfGid(m&&m.group))||""; }
