@@ -24,7 +24,7 @@ const vsHusMid=()=>{ const K0=Object.keys(MEMBERS), up=x=>String(x||"").toUpperC
 const vsDemoOn=()=>{ try{ if(demoOn()) return true; const s=session()||{}; return String(s.email||"").toLowerCase()==="test"&&route().role==="fan"&&!!vsHusMid(); }catch(e){ return false; } };
 function vsDemo(){ if(!vsDemoOn()) return []; if(ui.vsDemo) return ui.vsDemo; const me=demoOn()?demoMid():vsHusMid(), o=Object.keys(MEMBERS).filter(m=>m!==me&&!MEMBERS[m].official&&groupOf(MEMBERS[m].group)).slice(0,2), mids=[me,...o], now=Date.now(), end=now+3*864e5;
   ui.vsDemo=[{id:"demo_nolto",show:"nolto",title:"示範",mids,ts:now,end,st:"on",maf:mafNew("demo_nolto",mids),a:{},bets:{},cm:[]},
-    {id:"demo_shout",show:"shout",title:"示範",mids,ts:now-1,end,st:"on",a:{},bets:{},cm:[],rd:shNew("demo_shout",mids)},
+    {id:"demo_shout",show:"shout",title:"示範",mids,ts:now-1,end,st:"on",a:{},bets:{},cm:[],rd:{...shNew("demo_shout",mids),ord:mids.slice()}},
     {id:"demo_rm",show:"rm",title:"示範",mids,ts:now-2,end,st:"on",a:{},bets:{},cm:[],rm2:rm2New("demo_rm",mids)},
     {id:"demo_earth",show:"earth",title:"示範",mids,ts:now-3,end,st:"on",a:{},bets:{},cm:[],ea:eaNew("demo_earth",mids)}]; return ui.vsDemo; }
 const vsGet=id=>vsAll().find(e=>e.id===id);
