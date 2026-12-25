@@ -153,3 +153,27 @@ canvas.ea-cv[data-g=claw]{height:min(calc((100vw - 16px) * 1.69),76vh)}
 .ea-wait~.eag-mach .ea-cv{height:min(40vh,330px)}
 .ea-also{text-align:center;margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.55)}
 body:has(main.page.vs) .nav,body:has(main.page.vs) #navDock{display:none!important}
+/* 12/25 綜藝首頁：電視台 App */
+.page.vsh{position:relative;min-height:100vh;background:#0B0911;color:#fff;padding:0 0 calc(env(safe-area-inset-bottom) + 30px)}
+.page.vsh:before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;background:#0B0911;z-index:-1}
+.page.vsh button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.vsh-top{position:absolute;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 10px}
+.vsh-top b{font-size:14px;letter-spacing:.26em;font-weight:900}.vsh-top span{width:40px}.vsh-bk{width:40px;height:40px;border:0;background:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}.vsh-bk svg{width:24px;height:24px;stroke:#fff}
+.vsh-car{display:-webkit-flex;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none}.vsh-car::-webkit-scrollbar{display:none}
+.vsh-s{position:relative;-webkit-flex:none;flex:none;width:100%;height:min(128vw,560px);scroll-snap-align:center;background-size:cover;background-position:center 30%}
+.vsh-s:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(11,9,17,.55) 0%,rgba(11,9,17,0) 22%,rgba(11,9,17,0) 42%,rgba(11,9,17,.88) 80%,#0B0911 100%)}
+.vsh-in{position:absolute;z-index:2;left:0;right:0;bottom:22px;padding:0 24px;text-align:center}
+.vsh-lv{display:inline-block;padding:5px 10px;border-radius:6px;background:#FF2D55;font-size:11px;font-weight:900;letter-spacing:.08em}.vsh-lv.off{background:rgba(255,255,255,.18)}
+.vsh-in h1{font-size:36px;font-weight:900;margin:10px 0 0;letter-spacing:.02em;line-height:1.2}.vsh-in p{font-size:13px;color:rgba(255,255,255,.72);margin:8px 0 0;line-height:1.6}
+.vsh-go{display:block;margin:16px auto 0;min-width:220px;padding:15px 22px;border:0;border-radius:14px;background:#fff;color:#0B0911!important;-webkit-text-fill-color:#0B0911;font-weight:900;font-size:15px}
+.vsh-dots{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;gap:6px;margin-top:4px}.vsh-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);-webkit-transition:width .2s;transition:width .2s}.vsh-dots i.on{width:18px;background:#fff}
+.vsh-row{padding:24px 0 0}.vsh-row h3{font-size:16px;font-weight:800;margin:0;padding:0 20px 12px}
+.vsh-sc{display:-webkit-flex;display:flex;gap:10px;padding:0 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.vsh-sc::-webkit-scrollbar{display:none}
+.vsh-p{position:relative;-webkit-flex:none;flex:none;width:112px;height:168px;border:0;border-radius:12px;background-size:cover;background-position:center;overflow:hidden;padding:0;text-align:left}
+.vsh-p:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.78))}
+.vsh-p b{position:absolute;z-index:2;left:8px;right:8px;bottom:8px;font-size:13px;font-weight:900;line-height:1.25}
+.vsh-p .lv{position:absolute;z-index:2;left:8px;top:8px;right:auto;width:auto;display:inline-block;line-height:1.3;padding:3px 6px;border-radius:4px;background:#FF2D55;font-size:9.5px;font-weight:900;letter-spacing:.06em}
+.vsh-e{-webkit-flex:none;flex:none;width:220px;border:0;background:none;padding:0;text-align:left}
+.vsh-e .th{position:relative;display:block;height:124px;border-radius:12px;background-size:cover;background-position:center}
+.vsh-e .th i{position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.65);font-size:11px;font-style:normal;font-weight:700}
+.vsh-e b{display:block;font-size:13.5px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsh-e small{display:block;font-size:11.5px;color:rgba(255,255,255,.5);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -116,18 +116,20 @@ function vsShelf(eps,base){ return `<div class="vsp-shelf">${Object.entries(VSHO
 function vsFeatHero(feat,base,mid){ const S0=VSHOW[feat.show], me=myEmail(), my=!mid&&(feat.bets||{})[me], pool=Object.values(feat.bets||{}).reduce((a,b)=>a+b.n,0), need=mid&&vsNeed(feat,mid), bet=!feat.rd;
   return xvHero({tone:"p",cls:"vsx-hero",style:`--vsimg:url(co/vs/${feat.show}.webp?v=1208)`,tag:need?"輪到你":mid&&feat.mids.includes(mid)?"你是來賓":"● 錄影中",small:`${esc(S0.name)}・${esc(feat.title)}`,title:esc(S0.tip),meta:`${feat.mids.map(vsName).map(esc).join(feat.rd&&feat.rd.ord?" → ":" vs ")}${mid&&feat.mids.includes(mid)?"・冠軍 +500":""}`,
     cd:[...xvCd(feat.end),...(!mid&&bet?[[my?fmt(my.n):"—",my?`我押了 ${esc(vsName(my.mid))}`:`獎金池 ${fmt(pool)}`,2]]:[])],btns:[[mid&&feat.mids.includes(mid)?(need?"輪到你・進入錄影":"進入錄影"):"去看看",`data-a="uniGo" data-v="${base}&id=${feat.id}"`]]}); }
-function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps.filter(e=>e.st!=="on"), me=myEmail();
-  const feat=(mid&&eps.find(e=>vsNeed(e,mid)))||(mid&&on.find(e=>e.mids.includes(mid)))||on[0]||null;
-  let top;
-  if(feat){ top=vsFeatHero(feat,base,mid); const my=!mid&&(feat.bets||{})[me], B=Object.values(feat.bets||{}), pool=B.reduce((a,b)=>a+b.n,0);
-    if(!mid&&feat.mids.length&&!feat.rd){ top+=xvSh("這集誰會贏",`押注總額 ${fmt(pool)}`)+feat.mids.map(m=>{ const n=B.filter(b=>b.mid===m).reduce((a,b)=>a+b.n,0), pc=pool?Math.round(n/pool*100):0; return xvRow({av:vsAv(m,40),avStyle:"background:none",title:`${esc(vsName(m))}<span class="xv-bar"><i style="width:${pc}%"></i></span>`,right:xvChip(`${pc}%`,my&&my.mid===m?"on":""),attrs:`data-a="uniGo" data-v="${base}&id=${feat.id}"`}); }).join(""); } }
-  else top=xvHero({tone:"p",small:"VARIETY",title:mid?"還沒有節目邀請":"目前沒有錄影中的節目",meta:mid?"公司開節目時會邀請你上，出演 +100、冠軍 +500":"藝人上綜藝時，可以押積分猜誰贏、留言應援"});
-  const stats=mid?(()=>{ const my=eps.filter(e=>e.mids.includes(mid)), w=my.filter(e=>e.st!=="on"&&e.res&&(e.res.win||[]).includes(mid)).length, fan=feat&&feat.mids.includes(mid)?Object.values(feat.bets||{}).filter(b=>b.mid===mid).length:0; return xvStats([[my.length,"出演"],[w,"冠軍"],[fan,"粉絲押你"]]); })():"";
-  const rest=on.filter(e=>e!==feat);
-  return `<main class="page vs xv vs2">${top}${stats}
-    ${xvSh("節目")}${vsShelf(eps,base)}
-    ${rest.length?xvSh("錄影中",`${rest.length} 集`)+rest.map(e=>vsEpRow(e,base,mid)).join(""):""}
-    ${vsRpList(done,base,mid)}</main>`; }
+/* 12/25 綜藝首頁改成電視台 App：上面一集一張大海報（左右滑），下面節目海報一排、重播一排；倒數、統計框、錄影中清單拿掉 */
+function vsResTxt(e){ const r=e.res||{}; if(e.maf) return r.flip?"臥底翻盤":r.caught?"抓到臥底":"臥底贏"; if(e.rm2) return r.esc?"逃脫成功":"全被抓"; if(e.rd&&e.rd.w!=null) return r.ok?"傳話成功":"傳話失敗"; const w=r.win||[]; return w.length?`${w.slice(0,2).map(vsName).join("、")} 贏`:"已播出"; }
+function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps.filter(e=>e.st!=="on").sort((a,b)=>((b.res||{}).at||b.ts)-((a.res||{}).at||a.ts));
+  const F=on.slice().sort((a,b)=>(mid?(vsNeed(b,mid)-vsNeed(a,mid))*4+(b.mids.includes(mid)-a.mids.includes(mid))*2:0)||b.ts-a.ts);
+  const slide=e=>{ const S0=VSHOW[e.show], need=mid&&vsNeed(e,mid), cast=mid&&e.mids.includes(mid);
+    return `<div class="vsh-s" style="background-image:url(co/vs/${e.show}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv">${need?"輪到你":"● 錄影中"}</span><h1>${esc(S0.name)}</h1><p>${esc(e.title)}・${esc(S0.tip)}<br>${e.mids.map(vsName).map(esc).join("・")}</p>
+      <button class="vsh-go" data-a="uniGo" data-v="${base}&id=${e.id}">▶ ${need?"輪到你・進入錄影":cast?"進入錄影":"收看"}</button></div></div>`; };
+  const hero=F.length?`<div class="vsh-car" id="vshCar">${F.map(slide).join("")}</div>${F.length>1?`<div class="vsh-dots">${F.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`
+    :`<div class="vsh-s one" style="background-image:url(co/vs/${Object.keys(VSHOW).find(k=>!VSHOW[k].old)}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv off">休息中</span><h1>${mid?"還沒有節目邀請":"目前沒有錄影中的節目"}</h1><p>${mid?"公司開節目時會邀請你上":"有節目錄影時會在這裡播出"}</p></div></div>`;
+  const shows=Object.entries(VSHOW).filter(([k,v])=>!v.old||eps.some(e=>e.show===k)).sort((a,b)=>on.some(e=>e.show===b[0])-on.some(e=>e.show===a[0]));
+  const posters=`<div class="vsh-row"><h3>節目</h3><div class="vsh-sc">${shows.map(([k,v])=>`<button class="vsh-p" style="background-image:url(co/vs/${k}.webp?v=1208)" data-a="uniGo" data-v="${base}&s=${k}">${on.some(e=>e.show===k)?`<span class="lv">LIVE</span>`:""}<b>${esc(v.name)}</b></button>`).join("")}</div></div>`;
+  const reps=done.length?`<div class="vsh-row"><h3>重播</h3><div class="vsh-sc">${done.slice(0,12).map(e=>`<button class="vsh-e" data-a="uniGo" data-v="${base}&id=${e.id}"><span class="th" style="background-image:url(co/vs/${e.show}.webp?v=1208)"><i>${esc(vsResTxt(e))}</i></span><b>${esc(VSHOW[e.show].name)}・${esc(e.title)}</b><small>${new Date((e.res||{}).at||e.ts).getMonth()+1}月${new Date((e.res||{}).at||e.ts).getDate()}日・${e.mids.map(vsName).map(esc).join("・")}</small></button>`).join("")}</div></div>`:"";
+  return `<main class="page vs vsh${mid?" art":""}">${mid?`<div class="vsh-top"><button class="vsh-bk" data-a="back" aria-label="返回">${I.back}</button><b>VARIETY</b><span></span></div>`:""}${hero}${posters}${reps}<div style="height:30px"></div></main>`; }
+document.addEventListener("scroll",e=>{ const c=e.target; if(!c||c.id!=="vshCar") return; const i=Math.round(c.scrollLeft/c.clientWidth); document.querySelectorAll(".vsh-dots i").forEach((d,k)=>d.classList.toggle("on",k===i)); },true);
 function vsHero(ep){ const S0=VSHOW[ep.show]; return `<section class="xv-hero p vs2-hero vsx-hero vsx-ep" style="--vsimg:url(co/vs/${ep.show}.webp?v=1208)"><span class="xv-tag">${ep.st==="on"?`● 錄影中・${vsLeft(ep.end)}`:"已播出"}</span><small>${esc(S0.name)}・${esc(S0.ko)}</small><h2>${esc(ep.title)}</h2><p>${esc(S0.seg)}・${esc(S0.tip)}</p>
   <span class="vs2-cap vsx-cap">${esc(String(VS_CAP[ep.show]||"").replace(/^\S+\s/,""))}</span><div class="vs-cast">${ep.mids.map(m=>`<span>${vsAv(m,46)}<small>${esc(vsName(m))}</small></span>`).join("")}</div></section>`; }
 /* 押注結果：看已播出的集數時跳一次結算卡（每台手機每集一次） */
