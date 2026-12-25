@@ -71,7 +71,7 @@ function shPage(ep,mid){ const me=mid&&ep.rd.ord.includes(mid)?mid:null, R=ep.rd
     else if(shSkip(ep,i)) body=`<p class="maf2-wait">這一棒時間到了，下一棒會聽到你前面那句</p>`;
     else if(i!==cur) body=`<div class="sh2-card"><small>戴上耳機等一下</small><b class="q sm">你是第 ${i+1} 棒</b></div><p class="maf2-wait">輪到你會通知你</p>`;
     else body=`${i===0?`<div class="ea-sec">題目</div><div class="sh2-card top"><small>只有你看得到</small><b class="q big">${esc(R.w)}</b></div>`:`<div class="ea-sec">你聽到</div>${shHearCard(ep,hd,me,true)}<div class="sh2-lb">你覺得題目是？</div><input id="shG2" class="maf2-in" maxlength="20" autocomplete="off" placeholder="輸入你猜的" value="${esc((ui.shG||{})[ep.id]||"")}">`}
-      ${last?"":`<div class="sh2-lb">${i===0?`喊給 ${esc(vsName(O[i+1]))}，不能說到題目`:`再喊給 ${esc(vsName(O[i+1]))}`}</div>${shMicHtml(ep)}`}
+      ${last?"":`<div class="sh2-lb">${i===0?`把題目喊給 ${esc(vsName(O[i+1]))}`:`再喊給 ${esc(vsName(O[i+1]))}`}</div>${shMicHtml(ep)}`}
       <button class="ea-cta sh2-cta" data-a="shSend2" data-id="${ep.id}">${last?"送出答案":"喊出去"}</button><p class="sh2-dl">這一棒${vsLeft(shDl(ep,i))}</p>`; }
   else { const myG=(R.fg||{})[em], cast=vsIsCast(ep), hd=cur>0?shHeard2(ep,cur):null;
     body=`<div class="ea-sec">現在傳到</div>${cur===0?`<div class="sh2-card"><small>${esc(vsName(O[0]))} 正在看題目</small><b class="q sm">……</b></div>`:cur>0?`<div class="sh2-live"><b>${hd?`${esc(vsName(hd.by))} 喊給 ${esc(vsName(O[cur]))}`:`${esc(vsName(O[cur]))} 正在聽`}</b>${shHearCard(ep,hd,"fan",false)}</div>`:""}
@@ -80,7 +80,7 @@ function shPage(ep,mid){ const me=mid&&ep.rd.ord.includes(mid)?mid:null, R=ep.rd
   return `<main class="page ea sh2">${shHero(ep,!me||!on)}${shRow(ep,me)}${body}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='sh']"); if(!t||!/^sh(Info|Hear|Mine|Raw|Re|Send2|Fan2)$/.test(t.dataset.a)) return; e.stopImmediatePropagation();
   const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id), s=session()||{};
-  if(a==="shInfo"){ ask("大家排成一排、戴著耳機傳話。\n第一棒看題目，按住「喊」說給下一棒聽，不能說到題目。\n下一棒隔著耳機只能聽 2 次，猜題目、再喊給下一棒。\n最後一棒猜對就傳話成功。",()=>{},{ok:"知道了",title:"沈默中的吶喊"}); return; }
+  if(a==="shInfo"){ ask("大家排成一排、戴著耳機傳話。\n第一棒看題目，按住「喊」把題目喊給下一棒。\n下一棒隔著耳機只能聽 2 次，猜題目、再喊給下一棒。\n最後一棒猜對就傳話成功。",()=>{},{ok:"知道了",title:"沈默中的吶喊"}); return; }
   if(a==="shHear"){ if(t.classList.contains("on")){ shStop(); return; } const k=t.dataset.k; if(t.dataset.lim&&shHearN(k)>=SH_HEAR) return; if(t.dataset.lim) shHearAdd(k); shMuffle(t.dataset.u,t); setTimeout(()=>{ if(t.dataset.lim){ const n=Math.max(0,SH_HEAR-shHearN(k)); t.textContent=n?`▶ 聽（剩 ${n} 次）`:"聽完了"; if(!n) t.disabled=true; } t.classList.add("on"); },10); return; }
   if(a==="shMine"||a==="shRaw"){ if(t.classList.contains("on")){ shStop(); return; } shMuffle(t.dataset.u,t,true); return; }
   if(a==="shRe"){ ui.shRec=null; render(); return; }
