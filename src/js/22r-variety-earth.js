@@ -152,12 +152,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="eaP"){ push("plinko",{x:ui.eaX||.5}); return; }
   if(a==="eaN"){ push("coin",{x:ui.eaX||.5}); return; }
 },true);
-/* 頭像懲罰特效：會動的（12/25 她要「真的看到烏雲、真的有雨往下掉」） */
-const eaDrops=(n,cls)=>Array.from({length:n},(_,i)=>`<u class="${cls}" style="--i:${i};--x:${(18+i*64/Math.max(1,n-1)).toFixed(0)}%"></u>`).join("");
+/* 頭像懲罰特效：她生的圖（co/vs/fx）＋動畫 */
+const EA_FXV="?v=1225b", eaIm=(f,c,st)=>`<img class="${c}" src="co/vs/fx/${f}.webp${EA_FXV}" alt=""${st?` style="${st}"`:""}>`;
 const EA_FXH={
-  cloud:()=>`<span class="fxe fxe-cloud"><svg class="fxe-cl" viewBox="0 0 64 34" aria-hidden="true"><path d="M14 32 C4 32 2 20 11 18 C10 8 22 4 28 11 C32 2 48 3 49 14 C60 13 62 30 52 32 Z" fill="#6E6A80" stroke="#46425A" stroke-width="2" stroke-linejoin="round"/><path d="M16 20 C18 15 24 14 27 17" stroke="#9A96AC" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>${eaDrops(9,"fxe-rain")}</span>`,
-  water:()=>`<span class="fxe fxe-water">${eaDrops(5,"fxe-drip")}${Array.from({length:8},(_,i)=>`<u class="fxe-sp" style="--a:${i*45}deg"></u>`).join("")}<svg class="fxe-bal" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1 C17 1 19 9 17 14 C15 19 12 21 10 21 C8 21 5 19 3 14 C1 9 3 1 10 1 Z" fill="#6FC3FF" stroke="#2C8BD6" stroke-width="1.6"/><path d="M6 6 C7 4 9 3 10 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span>`,
-  flour:()=>`<span class="fxe fxe-flour"><u class="fxe-coat"></u>${Array.from({length:9},(_,i)=>`<u class="fxe-pf" style="--i:${i};--x:${(10+i*10)}%"></u>`).join("")}</span>`,
+  cloud:()=>`<span class="fxe fxe-cloud">${[14,30,46,62,78,22,54,70].map((x,i)=>eaIm("drop","fxe-rd",`--i:${i};left:${x}%`)).join("")}${eaIm("cloud","fxe-cl")}</span>`,
+  water:()=>`<span class="fxe fxe-water"><u class="fxe-wet"></u>${[22,40,58,74].map((x,i)=>eaIm("drop","fxe-dp",`--i:${i};left:${x}%`)).join("")}${eaIm("splash","fxe-sp")}${eaIm("balloon","fxe-bl")}</span>`,
+  flour:()=>`<span class="fxe fxe-flour">${eaIm("flour","fxe-fl")}${[0,1,2].map(i=>eaIm("flour","fxe-fp",`--i:${i};left:${18+i*26}%`)).join("")}</span>`,
   panda:()=>`<span class="fxe fxe-panda"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="fxe-ey" d="M22 40 C20 30 36 28 40 36 C44 46 32 52 25 48 C19 45 22 36 30 35 C36 35 38 42 33 45"/><path class="fxe-ey r" d="M60 36 C64 28 80 30 78 40 C77 50 64 51 61 45 C58 39 64 34 70 36 C75 38 74 44 69 45"/><path class="fxe-wh" d="M16 62 L30 60 M16 68 L30 66 M84 62 L70 60 M84 68 L70 66"/></svg></span>`,
-  band:()=>`<span class="fxe fxe-band"><svg class="fxe-bd" viewBox="0 0 100 40" aria-hidden="true"><path d="M4 22 C30 8 70 8 96 22 L96 32 C70 18 30 18 4 32 Z" fill="#fff" stroke="#C9C3D6" stroke-width="1.5"/><circle cx="50" cy="19" r="5" fill="#E8394E"/><text x="50" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#1a1a1a" dx="16">꼴찌</text></svg><svg class="fxe-tail" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 4 C12 6 20 2 28 8 L26 14 C18 9 10 13 2 10 Z M2 12 C10 16 18 14 26 22 L22 26 C16 20 8 20 2 18 Z" fill="#fff" stroke="#C9C3D6" stroke-width="1.3"/></svg></span>`};
+  band:()=>`<span class="fxe fxe-band">${eaIm("band","fxe-bd")}</span>`};
 const eaFxImg=k=>EA_FXH[k]?EA_FXH[k]():"";

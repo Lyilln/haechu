@@ -28,38 +28,42 @@
 /* 頭像懲罰特效（會動） */
 .fxe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
 .fxe u{position:absolute;display:block;text-decoration:none;margin:0;padding:0;box-shadow:none;background:none;border:0}
+.fxe img{position:absolute;display:block;max-width:none;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none}
 /* 烏雲下雨 */
-.fxe-cl{position:absolute;left:8%;width:84%;top:-38%;height:auto;-webkit-animation:fxeBob 2.6s ease-in-out infinite;animation:fxeBob 2.6s ease-in-out infinite;-webkit-filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.fxe .fxe-rain{left:var(--x);top:-4%;width:3px;height:22%;min-height:6px;border-radius:3px;background:linear-gradient(rgba(77,166,255,0),#3D9BFF);opacity:0;-webkit-animation:fxeRain .9s linear infinite;animation:fxeRain .9s linear infinite;-webkit-animation-delay:calc(var(--i)*-.37s);animation-delay:calc(var(--i)*-.37s)}
-@-webkit-keyframes fxeBob{50%{-webkit-transform:translate(3%,-4%);transform:translate(3%,-4%)}}
-@keyframes fxeBob{50%{-webkit-transform:translate(3%,-4%);transform:translate(3%,-4%)}}
-@-webkit-keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1));transform:translateY(calc(var(--s,40px)*1))}}
-@keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1));transform:translateY(calc(var(--s,40px)*1))}}
-/* 水彈：水球飛來砸中、水花噴開、水往下滴 */
-.fxe-bal{position:absolute;left:50%;top:20%;width:32%;height:auto;margin-left:-16%;-webkit-animation:fxeBal 3s ease-in infinite;animation:fxeBal 3s ease-in infinite}
-.fxe .fxe-sp{left:50%;top:38%;width:9%;height:9%;margin:-4.5% 0 0 -4.5%;border-radius:50% 50% 50% 0;background:#7CC8FF;opacity:0;-webkit-animation:fxeSp 3s ease-out infinite;animation:fxeSp 3s ease-out infinite}
-.fxe .fxe-drip{left:var(--x);top:20%;width:8%;height:12%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:rgba(111,184,255,.85);opacity:0;-webkit-animation:fxeDrip 3s ease-in infinite;animation:fxeDrip 3s ease-in infinite;-webkit-animation-delay:calc(var(--i)*.12s);animation-delay:calc(var(--i)*.12s)}
-@-webkit-keyframes fxeBal{0%{opacity:1;-webkit-transform:translate(160%,-180%) rotate(30deg);transform:translate(160%,-180%) rotate(30deg)}22%{opacity:1;-webkit-transform:translate(0,0) rotate(0);transform:translate(0,0) rotate(0)}26%,100%{opacity:0;-webkit-transform:scale(1.6);transform:scale(1.6)}}
-@keyframes fxeBal{0%{opacity:1;-webkit-transform:translate(160%,-180%) rotate(30deg);transform:translate(160%,-180%) rotate(30deg)}22%{opacity:1;-webkit-transform:translate(0,0) rotate(0);transform:translate(0,0) rotate(0)}26%,100%{opacity:0;-webkit-transform:scale(1.6);transform:scale(1.6)}}
-@-webkit-keyframes fxeSp{0%,21%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(0);transform:rotate(var(--a)) translateY(0)}24%{opacity:1}50%,100%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7));transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7))}}
-@keyframes fxeSp{0%,21%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(0);transform:rotate(var(--a)) translateY(0)}24%{opacity:1}50%,100%{opacity:0;-webkit-transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7));transform:rotate(var(--a)) translateY(calc(var(--s,40px)*-.7))}}
-@-webkit-keyframes fxeDrip{0%,24%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}30%{opacity:1}95%{opacity:.8}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75));transform:translateY(calc(var(--s,40px)*.75))}}
-@keyframes fxeDrip{0%,24%{opacity:0;-webkit-transform:translateY(0);transform:translateY(0)}30%{opacity:1}95%{opacity:.8}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75));transform:translateY(calc(var(--s,40px)*.75))}}
-/* 麵粉：臉上一層白、粉一直飄起來 */
-.fxe .fxe-coat{left:0;top:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.95),rgba(255,255,255,.75) 50%,rgba(255,255,255,.3) 75%,rgba(255,255,255,0) 90%);-webkit-animation:fxeCoat 3.2s ease-in-out infinite;animation:fxeCoat 3.2s ease-in-out infinite}
-.fxe .fxe-pf{left:var(--x);top:30%;width:14%;height:14%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(150,140,130,.25),0 0 6px rgba(255,255,255,.9);opacity:0;-webkit-animation:fxePf 2.4s ease-out infinite;animation:fxePf 2.4s ease-out infinite;-webkit-animation-delay:calc(var(--i)*-.27s);animation-delay:calc(var(--i)*-.27s)}
-@-webkit-keyframes fxeCoat{50%{opacity:.75}}@keyframes fxeCoat{50%{opacity:.75}}
-@-webkit-keyframes fxePf{0%{opacity:0;-webkit-transform:translateY(0) scale(.4);transform:translateY(0) scale(.4)}20%{opacity:.95}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5);transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5)}}
-@keyframes fxePf{0%{opacity:0;-webkit-transform:translateY(0) scale(.4);transform:translateY(0) scale(.4)}20%{opacity:.95}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5);transform:translateY(calc(var(--s,40px)*-.8)) scale(1.5)}}
+.fxe-cl{left:2%;width:96%;top:-52%;-webkit-filter:drop-shadow(0 3px 4px rgba(40,20,70,.35));filter:drop-shadow(0 3px 4px rgba(40,20,70,.35));-webkit-animation:fxeBob 3s ease-in-out infinite;animation:fxeBob 3s ease-in-out infinite}
+.fxe-rd{top:-8%;width:7%;margin-left:-3.5%;opacity:0;-webkit-animation:fxeRain 1.05s cubic-bezier(.5,0,1,1) infinite;animation:fxeRain 1.05s cubic-bezier(.5,0,1,1) infinite;-webkit-animation-delay:calc(var(--i)*-.27s);animation-delay:calc(var(--i)*-.27s)}
+@-webkit-keyframes fxeBob{50%{-webkit-transform:translate(2%,-5%);transform:translate(2%,-5%)}}
+@keyframes fxeBob{50%{-webkit-transform:translate(2%,-5%);transform:translate(2%,-5%)}}
+@-webkit-keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0) scale(.7);transform:translateY(0) scale(.7)}12%{opacity:1}80%{opacity:1}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1.05)) scale(1);transform:translateY(calc(var(--s,40px)*1.05)) scale(1)}}
+@keyframes fxeRain{0%{opacity:0;-webkit-transform:translateY(0) scale(.7);transform:translateY(0) scale(.7)}12%{opacity:1}80%{opacity:1}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*1.05)) scale(1);transform:translateY(calc(var(--s,40px)*1.05)) scale(1)}}
+/* 水彈：水球飛進來砸中→水花炸開→水滴往下流 */
+.fxe-bl{left:30%;top:22%;width:44%;opacity:0;-webkit-animation:fxeBl 3.6s ease-in infinite;animation:fxeBl 3.6s ease-in infinite}
+.fxe-sp{left:-20%;top:-18%;width:140%;opacity:0;-webkit-animation:fxeSp 3.6s ease-out infinite;animation:fxeSp 3.6s ease-out infinite}
+.fxe-dp{top:22%;width:10%;margin-left:-5%;opacity:0;-webkit-animation:fxeDp 3.6s ease-in infinite;animation:fxeDp 3.6s ease-in infinite;-webkit-animation-delay:calc(var(--i)*.15s);animation-delay:calc(var(--i)*.15s)}
+.fxe .fxe-wet{left:0;top:0;width:100%;height:100%;border-radius:50%;background:linear-gradient(160deg,rgba(150,205,255,.45),rgba(110,180,255,.12) 60%,rgba(110,180,255,0));opacity:0;-webkit-animation:fxeWet 3.6s ease-out infinite;animation:fxeWet 3.6s ease-out infinite}
+@-webkit-keyframes fxeBl{0%{opacity:1;-webkit-transform:translate(150%,-160%) rotate(35deg) scale(.8);transform:translate(150%,-160%) rotate(35deg) scale(.8)}20%{opacity:1;-webkit-transform:translate(0,0) rotate(0) scale(1);transform:translate(0,0) rotate(0) scale(1)}23%,100%{opacity:0;-webkit-transform:scale(1.3,.7);transform:scale(1.3,.7)}}
+@keyframes fxeBl{0%{opacity:1;-webkit-transform:translate(150%,-160%) rotate(35deg) scale(.8);transform:translate(150%,-160%) rotate(35deg) scale(.8)}20%{opacity:1;-webkit-transform:translate(0,0) rotate(0) scale(1);transform:translate(0,0) rotate(0) scale(1)}23%,100%{opacity:0;-webkit-transform:scale(1.3,.7);transform:scale(1.3,.7)}}
+@-webkit-keyframes fxeSp{0%,20%{opacity:0;-webkit-transform:scale(.2);transform:scale(.2)}24%{opacity:1}48%,100%{opacity:0;-webkit-transform:scale(1.15);transform:scale(1.15)}}
+@keyframes fxeSp{0%,20%{opacity:0;-webkit-transform:scale(.2);transform:scale(.2)}24%{opacity:1}48%,100%{opacity:0;-webkit-transform:scale(1.15);transform:scale(1.15)}}
+@-webkit-keyframes fxeDp{0%,26%{opacity:0;-webkit-transform:translateY(0) scale(.6);transform:translateY(0) scale(.6)}32%{opacity:1}88%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75)) scale(1);transform:translateY(calc(var(--s,40px)*.75)) scale(1)}}
+@keyframes fxeDp{0%,26%{opacity:0;-webkit-transform:translateY(0) scale(.6);transform:translateY(0) scale(.6)}32%{opacity:1}88%{opacity:.9}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*.75)) scale(1);transform:translateY(calc(var(--s,40px)*.75)) scale(1)}}
+@-webkit-keyframes fxeWet{0%,21%{opacity:0}28%{opacity:1}100%{opacity:.35}}
+@keyframes fxeWet{0%,21%{opacity:0}28%{opacity:1}100%{opacity:.35}}
+/* 麵粉：砸在臉上散開，粉一直往上飄 */
+.fxe-fl{left:-12%;top:-4%;width:124%;opacity:0;-webkit-animation:fxeFl 4s ease-out infinite;animation:fxeFl 4s ease-out infinite}
+.fxe-fp{top:0;width:30%;opacity:0;-webkit-animation:fxeFp 2.8s ease-out infinite;animation:fxeFp 2.8s ease-out infinite;-webkit-animation-delay:calc(var(--i)*.9s);animation-delay:calc(var(--i)*.9s)}
+@-webkit-keyframes fxeFl{0%{opacity:0;-webkit-transform:scale(.3);transform:scale(.3)}10%{opacity:1;-webkit-transform:scale(1.08);transform:scale(1.08)}22%{opacity:.95;-webkit-transform:scale(1);transform:scale(1)}100%{opacity:.8;-webkit-transform:scale(1);transform:scale(1)}}
+@keyframes fxeFl{0%{opacity:0;-webkit-transform:scale(.3);transform:scale(.3)}10%{opacity:1;-webkit-transform:scale(1.08);transform:scale(1.08)}22%{opacity:.95;-webkit-transform:scale(1);transform:scale(1)}100%{opacity:.8;-webkit-transform:scale(1);transform:scale(1)}}
+@-webkit-keyframes fxeFp{0%{opacity:0;-webkit-transform:translateY(10%) scale(.5);transform:translateY(10%) scale(.5)}25%{opacity:.85}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.7)) scale(1.2);transform:translateY(calc(var(--s,40px)*-.7)) scale(1.2)}}
+@keyframes fxeFp{0%{opacity:0;-webkit-transform:translateY(10%) scale(.5);transform:translateY(10%) scale(.5)}25%{opacity:.85}100%{opacity:0;-webkit-transform:translateY(calc(var(--s,40px)*-.7)) scale(1.2);transform:translateY(calc(var(--s,40px)*-.7)) scale(1.2)}}
+/* 꼴찌 頭帶：綁在額頭，輕輕晃 */
+.fxe-bd{left:-4%;top:4%;width:108%;-webkit-transform-origin:50% 60%;transform-origin:50% 60%;-webkit-filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));-webkit-animation:fxeSw 2.2s ease-in-out infinite;animation:fxeSw 2.2s ease-in-out infinite}
+@-webkit-keyframes fxeSw{0%,100%{-webkit-transform:rotate(-4deg);transform:rotate(-4deg)}50%{-webkit-transform:rotate(3deg) translateY(-2%);transform:rotate(3deg) translateY(-2%)}}
+@keyframes fxeSw{0%,100%{-webkit-transform:rotate(-4deg);transform:rotate(-4deg)}50%{-webkit-transform:rotate(3deg) translateY(-2%);transform:rotate(3deg) translateY(-2%)}}
 /* 熊貓眼：麥克筆一筆一筆畫上去 */
 .fxe-panda svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .fxe-ey,.fxe-wh{fill:none;stroke:#111;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;-webkit-animation:fxeDraw 4s ease-in-out infinite;animation:fxeDraw 4s ease-in-out infinite}
 .fxe-ey{stroke-width:7;opacity:.85}.fxe-ey.r{-webkit-animation-delay:.35s;animation-delay:.35s}.fxe-wh{stroke-width:2.6;-webkit-animation-delay:.7s;animation-delay:.7s}
 @-webkit-keyframes fxeDraw{0%{stroke-dashoffset:160}30%,88%{stroke-dashoffset:0;opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes fxeDraw{0%{stroke-dashoffset:160}30%,88%{stroke-dashoffset:0;opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
-/* 꼴찌 頭帶：綁在額頭，帶子在旁邊飄 */
-.fxe-bd{position:absolute;left:-6%;top:4%;width:112%;height:auto;-webkit-filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-.fxe-tail{position:absolute;right:-28%;top:14%;width:34%;height:auto;-webkit-transform-origin:0 30%;transform-origin:0 30%;-webkit-animation:fxeFlap .5s ease-in-out infinite alternate;animation:fxeFlap .5s ease-in-out infinite alternate}
-@-webkit-keyframes fxeFlap{from{-webkit-transform:rotate(-14deg);transform:rotate(-14deg)}to{-webkit-transform:rotate(12deg) scaleY(.85);transform:rotate(12deg) scaleY(.85)}}
-@keyframes fxeFlap{from{-webkit-transform:rotate(-14deg);transform:rotate(-14deg)}to{-webkit-transform:rotate(12deg) scaleY(.85);transform:rotate(12deg) scaleY(.85)}}
-@media (prefers-reduced-motion:reduce){.fxe *{-webkit-animation:none!important;animation:none!important}.fxe-rain,.fxe-drip,.fxe-pf{opacity:.8}.fxe-ey,.fxe-wh{stroke-dashoffset:0}.fxe-bal,.fxe-sp{display:none}}
+@media (prefers-reduced-motion:reduce){.fxe *{-webkit-animation:none!important;animation:none!important}.fxe-rd,.fxe-dp{opacity:.9}.fxe-fl{opacity:.85}.fxe-ey,.fxe-wh{stroke-dashoffset:0}.fxe-bl,.fxe-sp,.fxe-fp{display:none}}
