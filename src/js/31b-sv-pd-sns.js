@@ -43,8 +43,8 @@ function svSnPrep(){ const lk=svSnLock(), d=snDB(), me=snUser(snMeId()), to=snUs
   </main>`; }
 /* 11/24 新聞聯動（照 PD 播出時的新聞爆點）：首播、大公司登場、等級評價、C 位、排名發表、惡剪爭議、退出節目、出道組誕生。
    在管理員的手機上算，同一件事只發一則 */
-function svNews(s,key,title,body,img){ const done=s.newsDone||{}; if(done[key]) return false; const n={id:"nw"+Date.now()+key.length,title,body,img:img||"",gids:[],ts:Date.now(),pd:1};
-  S.set(K.news,[n,...getNewsM()].slice(0,200)); try{ feedPush({kind:"news",group:"",text:title.slice(0,80),newsId:n.id,direct:true},"all"); }catch(e){} S.set(SVS,{...svReal(),newsDone:{...done,[key]:Date.now()}}); return true; }
+function svNews(s,key,title,body,img){ const done=s.newsDone||{}; if(done[key]) return false; if(typeof svCloudOk==="function"&&!svCloudOk()) return false; const n={id:"nwpd_"+s.id+"_"+key,title,body,img:img||"",gids:[],ts:Date.now(),pd:1};
+  if(getNewsM().some(x=>x&&(x.id===n.id||x.title===title))){ S.set(SVS,{...svReal(),newsDone:{...done,[key]:Date.now()}}); return false; } S.set(K.news,[n,...getNewsM()].slice(0,200)); try{ feedPush({kind:"news",group:"",text:title.slice(0,80),newsId:n.id,direct:true},"all"); }catch(e){} S.set(SVS,{...svReal(),newsDone:{...done,[key]:Date.now()}}); return true; }
 const svAirTx=s=>{ const d=new Date(s.airAt&&s.ph==="r1"?s.airAt:svPhT0(s)), h=d.getHours()%12||12, m=d.getMinutes(); return ["一","二","三","四","五","六","七","八","九","十","十一","十二"][h-1]+"點"+(m===30?"半":m?m+"分":""); };
 function svNewsTick(){ const s=svReal(); if(!s||s.demo||!svAdmOk()) return; const all=svAll(), N=id=>(all.find(t=>t.id===id)||{}).name||"", ph=s.ph, he=t=>s.g==="b"?t.replace(/她/g,"他"):t;
   if(ph!=="recruit"&&svVoting()){ if(svNews(s,"air","《PRODUCE DAY》今晚"+svAirTx(s)+"首播！"+all.length+" 位練習生正式登場",he(`備受期待的選秀節目《PRODUCE DAY》將在今晚${svAirTx(s)}播出第一集。本季共有 ${all.length} 位練習生參賽，來自各大經紀公司與個人練習生，將在接下來的幾週裡爭奪最後的出道席位。

@@ -110,7 +110,7 @@ function fsCutNews(ev,mid){ const nm=artName(mid,"feed"), gn=fsName(ev), d=new D
     `對此，網友的看法相當分歧。有人認為「花了那麼多錢只換到一分多鐘，至少要好好看著粉絲」，也有人替 ${nm} 緩頰，指出把自己切成大畫面可能只是想確認自己的樣子，「靠臉吃飯的偶像在意自己的形象很正常」；另外也有粉絲提醒，影片可能被剪輯過，不應該只憑片段下定論。`,
     `事實上，「切小屏」爭議近年在 K-POP 圈並不少見，每當有偶像被指出有類似行為，總會引發一波討論。不少粉絲因此呼籲經紀公司在簽售前對藝人做好說明，甚至有人建議把「不切小屏」列為視訊簽售的基本禮儀。`,
     `截至 ${d.getMonth()+1} 月 ${d.getDate()} 日為止，${gn} 所屬經紀公司尚未對此事做出正式回應。這次的視訊簽售仍在進行中，粉絲們也在關注後續的通話中，是否會出現不一樣的狀況。`].join("\n\n");
-  const n={id:"nw"+Date.now()+"cut",title,body,img:fsArtPh(mid)||"",gids:[ev.group],ts:Date.now()}; S.set(K.news,[n,...getNewsM()].slice(0,200));
+  const n={id:"nwcut_"+ev.id+"_"+mid,title,body,img:fsArtPh(mid)||"",gids:[ev.group],ts:Date.now()}; if(getNewsM().some(x=>x&&(x.id===n.id||x.title===title))) return; S.set(K.news,[n,...getNewsM()].slice(0,200));
   try{ feedPush({kind:"news",group:ev.group,text:title.slice(0,80),newsId:n.id,direct:true},"all"); }catch(e){} }
 /* 藝人：簽售照、動作照 */
 function fsPhotoSheet(){ const me=(session()||{}).member; if(!me) return;

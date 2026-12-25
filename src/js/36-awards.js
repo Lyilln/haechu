@@ -311,8 +311,8 @@ function awVoteChkHtml(){ const V=awVotes(), f=V.f||{}, j=V.j||{}, cats=Object.k
 window.addEventListener("hashchange",()=>{ if(ui.awS){ clearTimeout(ui.awT); ui.awS=null; layer.innerHTML=""; } document.body.classList.remove("aws-on"); });   /* 典禮中途用手機返回就離開 */
 
 /* ===== 11/30 年末大賞新聞：每個動向和結果都發新聞（寫長，像真的娛樂新聞）；管理員的手機發，只發一次（記在雲端 nd） ===== */
-function awNews(key,title,body,img){ const y=awYear(); let o=S.get(AWK,{})||{}; if(o.y!==y) o={y,sp:{},st:{},res:{}}; const nd=o.nd||{}; if(nd[key]) return false;
-  const n={id:"nw"+Date.now()+key.length,title,body,img:img||"",gids:[],ts:Date.now(),aw:1}; S.set(K.news,[n,...getNewsM()].slice(0,200));
+function awNews(key,title,body,img){ if(typeof HB_ON!=="undefined"&&HB_ON&&!HB.pulled) return false; const y=awYear(); let o=S.get(AWK,{})||{}; if(o.y!==y) o={y,sp:{},st:{},res:{}}; const nd=o.nd||{}; if(nd[key]) return false;
+  const n={id:"nwaw_"+y+"_"+key,title,body,img:img||"",gids:[],ts:Date.now(),aw:1}; if(getNewsM().some(x=>x&&(x.id===n.id||x.title===title))){ S.set(AWK,{...o,nd:{...nd,[key]:Date.now()}}); return false; } S.set(K.news,[n,...getNewsM()].slice(0,200));
   try{ feedPush({kind:"news",group:"",text:title.slice(0,80),newsId:n.id,direct:true},"all"); }catch(e){} S.set(AWK,{...o,nd:{...nd,[key]:Date.now()}}); return true; }
 const awNmOf=x=>x?(x.art?`${x.art}《${x.name}》`:x.name):"";
 const awDt=t=>{ const d=new Date(t); return `${d.getMonth()+1} 月 ${d.getDate()} 日（${"日一二三四五六"[d.getDay()]}）`; };
