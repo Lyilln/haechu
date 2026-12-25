@@ -24,114 +24,98 @@ gl_FragColor=vec4(col,1.0);}`,h={mul($,y){const w=new Float32Array(16);for(let k
 
 ʕっ•ᴥ•ʔっ 積分寶貝 ʕっ•ᴥ•ʔっ
 
-✦ 每日可做 •͈ᴗ⁃͈★
+✦ 每天
 ➞打卡 +50｜一天一次
-➞sns發文（粉絲）+50｜一則，一天最多 150 分
-➞sns發文（藝人）+50｜一則，一天最多 150 分
-➞sns投稿（還沒開通 sns 的藝人，投給團體／公司帳號）+50｜一則，跟 sns 發文（藝人）共用一天 150 分上限
-➞宣群（附截圖）+100｜一個群，一天最多 1,000 分
+➞sns發文（粉絲）+50｜一天最多 150 分
+➞sns發文（藝人）+50｜一天最多 150 分
+➞sns投稿（藝人）+50｜還沒開 sns 的藝人投給團體／公司帳號，跟 sns 發文共用上限
+➞宣群 +100｜一個群，附截圖，一天最多 1,000 分
 ➞給予回饋 +100｜一個 Bug
-➞帶領新人 +100｜只要有做出這個舉動都可加，一天最多 300 分
+➞帶領新人 +100｜一天最多 300 分
 ➞活躍氣氛 +100｜5 句以上，一天最多 300 分
-➞幫忙管理員做事 +？？｜看那位管理員要給多少
+➞幫忙管理員做事 +？？｜管理員決定
 
 ✦ HAECHU
-➞TIE 發訊息（藝人）+10｜一則，一天最多 100 分
-➞TIE 發訊息（粉絲）+5｜一則，一天最多 50 分
+➞TIE 發訊息（藝人）+10｜一天最多 100 分
+➞TIE 發訊息（粉絲）+5｜一天最多 50 分
 ➞TIE 被翻牌 +50｜一天一次
-➞直播留言（粉絲）+20｜一則，一天最多 100 分
+➞直播留言（粉絲）+20｜一天最多 100 分
 ➞開直播（藝人）+5｜一分鐘，一天最多 600 分
-➞LOVE 發文（藝人）+200｜一篇，一天最多 600 分
+➞LOVE 發文（藝人）+200｜一天最多 600 分
 ➞貼文留言互動（藝人）+10｜一天最多 100 分
 ➞貼文留言互動（粉絲）+10｜一天最多 100 分
 ➞推出主題（藝人）+500
-➞sns 被藝人轉發 Story +300｜一篇，一天最多 300 分
-➞社群發文（粉絲）+200｜一篇，一天最多 600 分
-➞演唱會節奏挑戰 S 級 +300｜每場演唱會一次
+➞sns 被藝人轉發 Story +300｜一天最多 300 分
+➞社群發文（粉絲）+200｜一天最多 600 分
+➞演唱會節奏挑戰 S 級 +300｜每場一次
 ➞線上簽售參與（粉絲）+100｜一場
 
 ✦ 創作
-➞自戲 +500｜一篇 300 字以上，一天最多 1,000 分
-➞對戲 +300｜一場雙方各 5 句以上，一天最多 900 分
-➞採訪自戲 +500｜一篇
+➞自戲 +500｜300 字以上，一天最多 1,000 分
+➞對戲 +300｜雙方各 5 句以上，一天最多 900 分
+➞採訪自戲 +500
 ➞挑戰自戲 +500｜兩人合寫一篇
-➞粉絲信 +300｜一封，一個月最多 3 封
+➞粉絲信 +300｜一個月最多 3 封
 ➞填詞 +500｜至少到副歌一半
-➞自選曲翻唱 +500｜每首一次，30 秒以上，翻唱合計一天最多 20 首
-➞指定曲翻唱 +800｜每首一次，1 分鐘以上，翻唱合計一天最多 20 首
+➞自選曲翻唱 +500｜30 秒以上，翻唱合計一天最多 20 首
+➞指定曲翻唱 +800｜1 分鐘以上，翻唱合計一天最多 20 首
 
-✦ 舞台與里程碑
+✦ 舞台
 ➞出道 showcase +3,000
 ➞回歸 +2,000
 ➞打歌一位 +2,000｜一個節目一次
-➞5 台冠軍 +5,000｜同一首歌拿過五個節目的一位
+➞5 台冠軍 +5,000｜同一首歌拿五個節目一位
 ➞AK +10,000｜同一週五個節目全拿
-➞PAK +15,000｜4 個打歌週都有一位
-➞MC +500｜主持一個節目，一週一次
+➞PAK +15,000｜4 個打歌週都一位
+➞MC +500｜一週一次
 ➞見面會、簽售 +500｜一場
-➞演唱會 +3,000｜一個月一場（世巡的站另外算）
-➞世巡 +3,000｜一站，一年一次世巡、最多 5 站
+➞演唱會 +3,000｜一個月一場
+➞世巡 +3,000｜一站，一年最多 5 站
 ➞年末大賞 +7,000
-➞被選為結尾妖精（團體藝人）+200｜一個舞台一次（自動）
+➞星探 +？？｜管理員決定
 
-✦ 綜藝與活動
+✦ App 自動加（照樣登記，不會重複加）
+➞結尾妖精（團體藝人）+200｜一個舞台一次（自動）
 ➞綜藝出演（藝人）+100｜一集（自動）
-➞綜藝冠軍（藝人）+500｜一集，加上出演費共 600（自動）
-➞綜藝臥底獨吞（藝人）+1,500｜驚人的星期六臥底沒被抓、或被抓後猜中翻盤，加上出演費共 1,600（自動）
+➞綜藝冠軍（藝人）+500｜含出演費共 600（自動）
+➞綜藝臥底獨吞（藝人）+1,500｜含出演費共 1,600（自動）
 ➞綜藝押注猜中（粉絲）｜平分押注（自動）
-➞綜藝「你也來玩」（粉絲）+10｜地球娛樂室玩完一關，一集一次（自動）
+➞綜藝你也來玩（粉絲）+10｜一集一次（自動）
 ➞代言・雜誌（藝人）+？？｜看邀約（自動）
-➞代言按讚（粉絲）+10｜一張一次，一天最多 50 分（自動）
-➞演唱會應援板被藝人回應（粉絲）+30｜一塊（自動）
-➞演唱會現場任務達成（粉絲）+20｜一場一次（自動）
+➞代言按讚（粉絲）+10｜一天最多 50 分（自動）
+➞演唱會應援板被回應（粉絲）+30｜一塊（自動）
+➞演唱會現場任務（粉絲）+20｜一場一次（自動）
 ➞生日咖啡廳到店（藝人）+300｜一年一次（自動）
 ➞生日咖啡廳留言卡（粉絲）+30｜一家店一次（自動）
-➞幫忙佈置咖啡廳（粉絲）+50｜一家店最多 150 分（自動）
+➞佈置咖啡廳（粉絲）+50｜一家店最多 150 分（自動）
 ➞藝人回你的卡片（粉絲）+100｜一張（自動）
 ➞應援餐車送到（出錢的粉絲）+200｜一台一次（自動）
 ➞收到應援餐車（藝人）+100｜送到前每天，最多 30 天（自動）
-
-✦ 營收
-➞粉絲花在你身上的積分，每月結算 10% 回到藝人（自動）
-
-✦ 其他（加？減？）
-➞星探
-➞抽小卡
-➞連號開獎：同一批、同一位成員的卡湊到 5 張連號換 1 張扭蛋券，每月 1 號 21:00～24:00 開獎；獎品積分 +35～+1,000、TIE 一個月體驗券、8.5 折折價券（自動）
+➞分潤（藝人）｜粉絲花在你身上的積分，每月 3% 回到你（自動）
+➞連號開獎｜5 張連號換 1 張扭蛋券，每月 1 號 21:00 開（自動）
 
 怎麼扣⌫
-➞買專輯（寫真書版）−4,500｜最低價，每張專輯不一樣；拆開有隨機小卡
-➞買專輯（平台版）−1,500｜最低價；沒有 CD，只有小卡，數位單曲出這種
-➞小卡單抽 −1,200｜十連 −9,600（8 折）
-➞官方應援棒 −3,000｜永久擁有；Membership 會員期間也能用
-➞TIE 券（一張＝一位藝人）−500｜7 天
-➞TIE 券（一張＝一位藝人）−1,500｜30 天
-➞TIE 券（一張＝一位藝人）−12,000｜365 天（原價 15,000，優惠中）
-　✧ 全團 30 天＝成員人數 × 1,500
-　✧ 管理員藝人（HS、Yonni、Kirin、Ion）的 TIE 12/25 00:00 起也照這個價格收費
-　✧ 續訂：重新選要買幾人券、選哪幾位，選到的人延長天數，沒選到的就不續
-　✧ 券使用期間可以換 1 次藝人，續訂後重新算
+➞專輯（寫真書版）−4,500｜最低價
+➞專輯（平台版）−1,500｜最低價
+➞小卡單抽 −1,200｜十連 −9,600
+➞官方應援棒 −3,000｜永久
+➞TIE 券（一位藝人）−500｜7 天
+➞TIE 券（一位藝人）−1,500｜30 天
+➞TIE 券（一位藝人）−12,000｜365 天（優惠中）
+　✧ 全團＝人數 × 單人價・期間可以換 1 次藝人
 ➞Membership −1,500｜30 天
-➞Membership −12,000｜365 天（原價 15,000，優惠中）
-➞生日咖啡廳應援（粉絲）−100／−300／−500／−1,000｜自己選，送給壽星；每家店第一次應援送 TIE 7 天體驗券
-➞世巡門票（粉絲）−2,000｜一站，一次買剩下全部站打 9 折
-➞訂應援餐車（粉絲）−30,000｜可以多人分攤，3 天內沒湊滿全部退回
-➞送應援餐車（藝人）−30,000｜只能送給出道／回歸中的藝人
-➞TIE 連續 3 天沒發訊息（藝人）｜第 4 天起，每天扣目前積分的 30%（自動）
-➞檢舉成立第一次：管理員私下提醒，並刪除內容
-➞檢舉成立第二次：App 禁言 24 小時
-➞檢舉成立第三次起：每次 −1,000
-➞違規第二次：−10,000，App 禁言 7 天
+➞Membership −12,000｜365 天（優惠中）
+➞生日咖啡廳應援（粉絲）｜−100 到 −1,000 自己選
+➞世巡門票（粉絲）−2,000｜一站，全部買打 9 折
+➞應援餐車 −30,000｜可以多人分攤
+➞TIE 連續 3 天沒發訊息（藝人）｜第 4 天起每天扣 30%（自動）
+➞檢舉成立｜第一次提醒、第二次禁言 24 小時、之後每次 −1,000
+➞違規第二次 −10,000｜禁言 7 天
 
-App 外流、情節嚴重者的處理方式請看 #NTK
+App 外流、情節嚴重的請看 #NTK
 
-≈ 標（自動）的也請照樣登記，App 會自己加，管理員只拿來對照，不會重複加分 ≈
-≈ 分潤不用登記，App 會自己算 ≈
-≈ 不用再寫「共」和「總」 ≈
-≈ 積分花掉低於門檻會降級 ≈
-
-≈ 每日請在留言區登記積分 ≈
-≈ 管理員看心情更新積分與等級 ≈`,PT_DEF_TS=Date.UTC(2026,11,8,6,0,0),ptRulesText=()=>(((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500"),ptNz=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/[\s·•・,、:;!?~\-—_|'"「」『』【】\[\]➞→➜*＊]/g,""),ptNum=t=>+String(t||"").replace(/[,，\s]/g,"");function ptRulesParse(t){const e=[];let a="";return String(t||"").split(/\n/).forEach(n=>{const s=n.trim();if(!s)return;if(/^✦/.test(s)){a=s.replace(/^✦\s*/,"").replace(/[^\p{L}\p{N}（）()？?]+/gu," ").trim();return}if(/^怎麼扣/.test(s)){a="扣";return}if(!/^[➞→➜]/.test(s))return;const o=s.replace(/^[➞→➜]\s*/,""),i=o.search(/[｜|]/),r=(i<0?o:o.slice(0,i)).trim(),l=i<0?"":o.slice(i+1).trim(),c=r.match(/^(.*?)\s*([+＋−-])\s*([\d,，]+|[？?]+)?\s*$/);let d=r,u=null,m=a==="扣";c&&(d=c[1].trim(),c[3]&&/\d/.test(c[3])&&(u=ptNum(c[3])),(c[2]==="−"||c[2]==="-")&&(m=!0));const p=/自動/.test(l+r),f=l.replace(/[^\s，,、。]{1,6}合計一天最多\s*[\d,，]+\s*分/,"").match(/一天最多\s*([\d,，]+)\s*分/),h=/一天一次/.test(l),b=/[（(]粉絲[）)]/.test(d)?"fan":/[（(]藝人[）)]/.test(d)?"artist":"",g=d.replace(/[（(][^）)]*[）)]/g,"").trim();e.push({name:d,base:g,key:ptNz(g),pts:u,ask:u==null&&!p,neg:m,auto:p,cap:f?ptNum(f[1]):h&&u?u:null,once:h,role:b,desc:l,per:/一分鐘/.test(l)?"分鐘":"",...(()=>{const v=l.match(/([^\s，,、。]{1,6})合計一天最多\s*([\d,，]+)\s*首/),$=l.match(/([^\s，,、。]{1,6})合計一天最多\s*([\d,，]+)\s*分/);return v?{grp:v[1],capN:ptNum(v[2])}:$?{grp:$[1],capP:ptNum($[2])}:{}})()})}),e}function ptMatch(t,e,a){const n=ptNz(t),s=/粉絲/.test(t)?"fan":/藝人/.test(t)?"artist":"",o=l=>{if(l.neg||!l.key)return 0;let c=0;if(n.includes(l.key))c=10+l.key.length;else if((l.alias||[]).some(u=>u&&n.includes(u)))c=9+Math.max(...l.alias.filter(u=>n.includes(u)).map(u=>u.length))*.5;else{const u=[...new Set([...l.key])],m=u.filter(p=>n.includes(p)).length;u.length>=2&&m/u.length>=.8&&(c=m/u.length*5)}if(!c)return 0;const d=s||a;return l.role&&(c+=l.role===d?2:-1.5),c};let i=null,r=0;return e.forEach(l=>{const c=o(l);c>r&&(r=c,i=l)}),i}function ptAct(t,e,a){const n=new Date(a+"T00:00:00").getTime(),s=n+864e5,o=l=>l>=n&&l<s,i=(ACCOUNTS[t]||{}).member,r=e.key;try{if(/tie/.test(r)&&/訊息/.test(r)){const l=new Set,c=[];return[...tieAllGet(),...S.get(K.whispers,[])||[]].forEach(d=>{d&&!l.has(d.id)&&(l.add(d.id),c.push(d))}),e.role==="artist"?i?c.filter(d=>d.from==="artist"&&d.member===i&&o(d.ts)).length:0:c.filter(d=>d.from==="me"&&d.by===t&&o(d.ts)).length}if(/被翻牌/.test(r)){const l=new Set,c=[];[...tieAllGet(),...S.get(K.whispers,[])||[]].forEach(u=>{u&&!l.has(u.id)&&(l.add(u.id),c.push(u))});const d=new Set(c.filter(u=>u.from==="me"&&u.by===t).map(u=>u.text));return c.some(u=>u.from==="artist"&&u.reply&&o(u.ts)&&d.has(u.reply.text))?1:0}if(/直播留言/.test(r))return getLives().reduce((l,c)=>l+(c.msgs||[]).filter(d=>d.from==="me"&&d.by===t&&o(d.ts)).length,0);if(/開直播/.test(r))return i?Math.floor(getLives().filter(l=>l.member===i).reduce((l,c)=>{const d=Math.max(c.startTs||c.ts||0,n),u=Math.min(c.endTs||Date.now(),s);return l+Math.max(0,u-d)},0)/6e4):0;if(/love發文/.test(r))return i?getPosts().filter(l=>l.member===i&&o(l.ts)).length:0;if(/貼文留言互動/.test(r)){let l=0;return(S.get(K.comments,[])||[]).forEach(c=>{if(c.by===t&&o(c.ts)&&l++,(c.reps||[]).forEach(d=>{d.by===t&&o(d.ts)&&l++}),e.role==="artist"&&i&&c.reply&&o(c.reply.ts||0)){const d=getPosts().find(u=>u.id===c.postId);d&&d.member===i&&l++}}),l}if(/社群發文/.test(r))return(S.get(K.fanPosts,[])||[]).filter(l=>l.by===t&&o(l.ts)).length}catch{}return null}const ptRegGot=(t,e,a)=>{const n=new Set(Array.isArray(e)?e:[e]);return(S.get(K.ptGrants,[])||[]).filter(s=>s.reg&&s.to===t&&s.reg.k===a&&(s.reg.ds||[s.reg.d]).some(o=>n.has(o))).reduce((s,o)=>s+(o.n||0),0)},ymdK=t=>{const e=new Date(t);return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`},PT_ALIAS=[[/sns發文/,["發文","發限動","限動","發ig","ig發文","貼文","sns"]],[/給予回饋/,["回饋","回報bug","bug"]],[/帶領新人/,["帶新人","新人"]],[/活躍氣氛/,["活躍","炒氣氛"]],[/宣群/,["宣傳"]],[/打卡/,["簽到"]],[/粉絲信/,["寫信"]],[/tie發訊息/,["tie","tie訊息","發tie","tie發訊息","tie留言","回tie"]],[/被翻牌/,["被翻牌","翻牌","被翻"]],[/指定曲翻唱/,["指定曲"]],[/自選曲翻唱/,["自選曲"]],[/幫忙管理員做事/,["幫管做事","幫管理員","幫管","幫忙做事","幫管理"]]];function ptDateLine(t,e,a){const n=t.normalize("NFKC").replace(/[(（]\s*(?:週|星期|禮拜)?\s*[一二三四五六日天]\s*[)）]|(?:週|星期|禮拜)[一二三四五六日天]|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?/gi,"").replace(/[^\d\/.\-~到至月日年()（）\s]/g,"").replace(/[:：]\s*$/,"").trim();if(/[+]\s*\d/.test(n)||!/^[\s\d\/.\-~到至月日年()（）]+$/.test(n)||!/\d/.test(n))return null;const s=n.split(/\s*(?:[-~]|到|至)\s*/).filter(Boolean);if(!s.length||s.length>2)return null;let o=a;const i=[];for(const d of s){let u=d.match(/^(?:(\d{4}|\d{2})[\/.年])?(\d{1,2})[\/.月](\d{1,2})日?$/),m=null,p;if(u)m=u[1]?+u[1]<100?2e3+ +u[1]:+u[1]:null,o=+u[2],p=+u[3];else if(u=d.match(/^(\d{2})(\d{2})$/))o=+u[1],p=+u[2];else if((u=d.match(/^(\d{1,2})日?$/))&&i.length)p=+u[1];else return null;if(!(o>=1&&o<=12&&p>=1&&p<=31))return null;const f=new Date;let h=m||e;!m&&o>f.getMonth()+2&&h--,i.push(`${h}-${String(o).padStart(2,"0")}-${String(p).padStart(2,"0")}`)}let[r,l]=[i[0],i[1]||i[0]];l<r&&([r,l]=[l,r]);const c=[];for(let d=new Date(r+"T00:00:00").getTime(),u=new Date(l+"T00:00:00").getTime(),m=d;m<=u&&c.length<31;m+=864e5)c.push(ymdK(m));return c}const ptDs=t=>t.length>1?`${t[0].slice(5).replace("-","/")}–${t[t.length-1].slice(5).replace("-","/")}`:t[0].slice(5).replace("-","/"),PT_CAPP_FROM="2026-11-14",PT_OLD=[{name:"粉絲信",before:"2026-11-15",pts:100,cap:300}],ptOldRule=(t,e)=>{if(!t)return t;const a=PT_OLD.find(n=>n.name===t.name&&e.length&&e.every(s=>s<n.before));return a?{...t,pts:a.pts,cap:a.cap}:t},PT_EXTRA=()=>Date.now()<new Date(2027,0,1).getTime()?`✦ 期間限定
+≈ 每天在留言區登記，不用寫「共」和「總」 ≈
+≈ 積分花掉低於門檻會降級 ≈`,PT_DEF_TS=Date.UTC(2026,11,25,14,0,0),ptRulesText=()=>(((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500"),ptNz=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/[\s·•・,、:;!?~\-—_|'"「」『』【】\[\]➞→➜*＊]/g,""),ptNum=t=>+String(t||"").replace(/[,，\s]/g,"");function ptRulesParse(t){const e=[];let a="";return String(t||"").split(/\n/).forEach(n=>{const s=n.trim();if(!s)return;if(/^✦/.test(s)){a=s.replace(/^✦\s*/,"").replace(/[^\p{L}\p{N}（）()？?]+/gu," ").trim();return}if(/^怎麼扣/.test(s)){a="扣";return}if(!/^[➞→➜]/.test(s))return;const o=s.replace(/^[➞→➜]\s*/,""),i=o.search(/[｜|]/),r=(i<0?o:o.slice(0,i)).trim(),l=i<0?"":o.slice(i+1).trim(),c=r.match(/^(.*?)\s*([+＋−-])\s*([\d,，]+|[？?]+)?\s*$/);let d=r,u=null,m=a==="扣";c&&(d=c[1].trim(),c[3]&&/\d/.test(c[3])&&(u=ptNum(c[3])),(c[2]==="−"||c[2]==="-")&&(m=!0));const p=/自動/.test(l+r),f=l.replace(/[^\s，,、。]{1,6}合計一天最多\s*[\d,，]+\s*分/,"").match(/一天最多\s*([\d,，]+)\s*分/),h=/一天一次/.test(l),b=/[（(]粉絲[）)]/.test(d)?"fan":/[（(]藝人[）)]/.test(d)?"artist":"",g=d.replace(/[（(][^）)]*[）)]/g,"").trim();e.push({name:d,base:g,key:ptNz(g),pts:u,ask:u==null&&!p,neg:m,auto:p,cap:f?ptNum(f[1]):h&&u?u:null,once:h,role:b,desc:l,per:/一分鐘/.test(l)?"分鐘":"",...(()=>{const v=l.match(/([^\s，,、。]{1,6})合計一天最多\s*([\d,，]+)\s*首/),$=l.match(/([^\s，,、。]{1,6})合計一天最多\s*([\d,，]+)\s*分/);return v?{grp:v[1],capN:ptNum(v[2])}:$?{grp:$[1],capP:ptNum($[2])}:{}})()})}),e}function ptMatch(t,e,a){const n=ptNz(t),s=/粉絲/.test(t)?"fan":/藝人/.test(t)?"artist":"",o=l=>{if(l.neg||!l.key)return 0;let c=0;if(n.includes(l.key))c=10+l.key.length;else if((l.alias||[]).some(u=>u&&n.includes(u)))c=9+Math.max(...l.alias.filter(u=>n.includes(u)).map(u=>u.length))*.5;else{const u=[...new Set([...l.key])],m=u.filter(p=>n.includes(p)).length;u.length>=2&&m/u.length>=.8&&(c=m/u.length*5)}if(!c)return 0;const d=s||a;return l.role&&(c+=l.role===d?2:-1.5),c};let i=null,r=0;return e.forEach(l=>{const c=o(l);c>r&&(r=c,i=l)}),i}function ptAct(t,e,a){const n=new Date(a+"T00:00:00").getTime(),s=n+864e5,o=l=>l>=n&&l<s,i=(ACCOUNTS[t]||{}).member,r=e.key;try{if(/tie/.test(r)&&/訊息/.test(r)){const l=new Set,c=[];return[...tieAllGet(),...S.get(K.whispers,[])||[]].forEach(d=>{d&&!l.has(d.id)&&(l.add(d.id),c.push(d))}),e.role==="artist"?i?c.filter(d=>d.from==="artist"&&d.member===i&&o(d.ts)).length:0:c.filter(d=>d.from==="me"&&d.by===t&&o(d.ts)).length}if(/被翻牌/.test(r)){const l=new Set,c=[];[...tieAllGet(),...S.get(K.whispers,[])||[]].forEach(u=>{u&&!l.has(u.id)&&(l.add(u.id),c.push(u))});const d=new Set(c.filter(u=>u.from==="me"&&u.by===t).map(u=>u.text));return c.some(u=>u.from==="artist"&&u.reply&&o(u.ts)&&d.has(u.reply.text))?1:0}if(/直播留言/.test(r))return getLives().reduce((l,c)=>l+(c.msgs||[]).filter(d=>d.from==="me"&&d.by===t&&o(d.ts)).length,0);if(/開直播/.test(r))return i?Math.floor(getLives().filter(l=>l.member===i).reduce((l,c)=>{const d=Math.max(c.startTs||c.ts||0,n),u=Math.min(c.endTs||Date.now(),s);return l+Math.max(0,u-d)},0)/6e4):0;if(/love發文/.test(r))return i?getPosts().filter(l=>l.member===i&&o(l.ts)).length:0;if(/貼文留言互動/.test(r)){let l=0;return(S.get(K.comments,[])||[]).forEach(c=>{if(c.by===t&&o(c.ts)&&l++,(c.reps||[]).forEach(d=>{d.by===t&&o(d.ts)&&l++}),e.role==="artist"&&i&&c.reply&&o(c.reply.ts||0)){const d=getPosts().find(u=>u.id===c.postId);d&&d.member===i&&l++}}),l}if(/社群發文/.test(r))return(S.get(K.fanPosts,[])||[]).filter(l=>l.by===t&&o(l.ts)).length}catch{}return null}const ptRegGot=(t,e,a)=>{const n=new Set(Array.isArray(e)?e:[e]);return(S.get(K.ptGrants,[])||[]).filter(s=>s.reg&&s.to===t&&s.reg.k===a&&(s.reg.ds||[s.reg.d]).some(o=>n.has(o))).reduce((s,o)=>s+(o.n||0),0)},ymdK=t=>{const e=new Date(t);return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`},PT_ALIAS=[[/sns發文/,["發文","發限動","限動","發ig","ig發文","貼文","sns"]],[/給予回饋/,["回饋","回報bug","bug"]],[/帶領新人/,["帶新人","新人"]],[/活躍氣氛/,["活躍","炒氣氛"]],[/宣群/,["宣傳"]],[/打卡/,["簽到"]],[/粉絲信/,["寫信"]],[/tie發訊息/,["tie","tie訊息","發tie","tie發訊息","tie留言","回tie"]],[/被翻牌/,["被翻牌","翻牌","被翻"]],[/指定曲翻唱/,["指定曲"]],[/自選曲翻唱/,["自選曲"]],[/幫忙管理員做事/,["幫管做事","幫管理員","幫管","幫忙做事","幫管理"]]];function ptDateLine(t,e,a){const n=t.normalize("NFKC").replace(/[(（]\s*(?:週|星期|禮拜)?\s*[一二三四五六日天]\s*[)）]|(?:週|星期|禮拜)[一二三四五六日天]|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?/gi,"").replace(/[^\d\/.\-~到至月日年()（）\s]/g,"").replace(/[:：]\s*$/,"").trim();if(/[+]\s*\d/.test(n)||!/^[\s\d\/.\-~到至月日年()（）]+$/.test(n)||!/\d/.test(n))return null;const s=n.split(/\s*(?:[-~]|到|至)\s*/).filter(Boolean);if(!s.length||s.length>2)return null;let o=a;const i=[];for(const d of s){let u=d.match(/^(?:(\d{4}|\d{2})[\/.年])?(\d{1,2})[\/.月](\d{1,2})日?$/),m=null,p;if(u)m=u[1]?+u[1]<100?2e3+ +u[1]:+u[1]:null,o=+u[2],p=+u[3];else if(u=d.match(/^(\d{2})(\d{2})$/))o=+u[1],p=+u[2];else if((u=d.match(/^(\d{1,2})日?$/))&&i.length)p=+u[1];else return null;if(!(o>=1&&o<=12&&p>=1&&p<=31))return null;const f=new Date;let h=m||e;!m&&o>f.getMonth()+2&&h--,i.push(`${h}-${String(o).padStart(2,"0")}-${String(p).padStart(2,"0")}`)}let[r,l]=[i[0],i[1]||i[0]];l<r&&([r,l]=[l,r]);const c=[];for(let d=new Date(r+"T00:00:00").getTime(),u=new Date(l+"T00:00:00").getTime(),m=d;m<=u&&c.length<31;m+=864e5)c.push(ymdK(m));return c}const ptDs=t=>t.length>1?`${t[0].slice(5).replace("-","/")}–${t[t.length-1].slice(5).replace("-","/")}`:t[0].slice(5).replace("-","/"),PT_CAPP_FROM="2026-11-14",PT_OLD=[{name:"粉絲信",before:"2026-11-15",pts:100,cap:300}],ptOldRule=(t,e)=>{if(!t)return t;const a=PT_OLD.find(n=>n.name===t.name&&e.length&&e.every(s=>s<n.before));return a?{...t,pts:a.pts,cap:a.cap}:t},PT_EXTRA=()=>Date.now()<new Date(2027,0,1).getTime()?`✦ 期間限定
 ➞聖誕小遊戲 +？？｜群裡的聖誕節小遊戲，管理員看結果填分數`:"";function ptRegCheck(t,e,a){const n=ptRulesParse(ptRulesText()+`
 `+PT_EXTRA()),s=(ACCOUNTS[t]||{}).member?"artist":"fan",o=[],i={},r=[];let l=[a],c=null;n.forEach(f=>{f.alias=[],PT_ALIAS.forEach(([b,g])=>{b.test(f.key)&&(f.alias=g.map(ptNz))});const h=f.key.replace(/^[a-z]+/,"");h!==f.key&&h.length>=3&&!f.alias.includes(h)&&f.alias.push(h)});const d=new Date,u=d.getFullYear();String(e||"").replace(/\r/g,"").split(`
 `).flatMap(f=>f.replace(/([+＋]\s*[\d,，]+)\s*(?=[^\d\s,，分x×*＊Xｘ])/g,`$1
