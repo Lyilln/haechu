@@ -152,3 +152,4 @@ canvas.ea-cv[data-g=claw]{height:min(calc((100vw - 16px) * 1.69),76vh)}
 .ea-wait .ln{width:20px;height:2px;background:rgba(255,255,255,.2);margin-bottom:16px}
 .ea-wait~.eag-mach .ea-cv{height:min(40vh,330px)}
 .ea-also{text-align:center;margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.55)}
+body:has(main.page.vs) .nav,body:has(main.page.vs) #navDock{display:none!important}
