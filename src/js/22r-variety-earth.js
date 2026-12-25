@@ -112,7 +112,7 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
   if(!me){ const L=eaLast(ep), em=myEmail(), fg=eaFanG(ep,em), F=eaFanEp(ep,em), fn=eaTries(F,fg,eaFid(em)).length, fd=fn>=EA_G[fg].tries;
     fan=(L?`<button class="ea-now" data-a="eaOpen" data-id="${ep.id}" data-v="${L.g}" data-m="${L.m.mid}" data-rp="1"><span class="ea-th">${eaAvS(L.m.mid,46)}<i>▶</i></span><span><b>${esc(L.cap)}</b><small>${EA_G[L.g].n} · ${eaAgo(L.m.ts)}</small></span></button>`:"")
       +(on?eaBet(ep):"")
-      +`<button class="ea-ply" data-a="eaOpen" data-id="${ep.id}" data-v="${fg}" data-fan="1"><span class="t"><b>${fd?`你的${EA_G[fg].n}：${fmt(eaScore(F,fg,eaFid(em)))} 分`:"你也來玩"}</b><small>${fd?"看你贏過誰":`${EA_G[fg].n}・看能不能贏過她們`}</small></span><span class="go2">${fd?"看":"玩"}</span></button>`; }
+      +`<button class="ea-ply" data-a="eaOpen" data-id="${ep.id}" data-v="${fg}" data-fan="1"><span class="t"><b>${fd?`你的${EA_G[fg].n}：${fmt(eaScore(F,fg,eaFid(em)))} 分`:"你也來玩"}</b><small>${fd?"看你贏過誰":`${EA_G[fg].n}・玩完 +10 積分`}</small></span><span class="go2">${fd?"看":"玩"}</span></button>`; }
   return `<main class="page ea">${eaHero(ep,!!me||on,me)}${!on?eaResult(ep,me):""}${next}${fan}${tiles}${board}${vsDemoBar(ep)}<div style="height:40px"></div></main>`; }
 function eaBet(ep){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.values(ep.bets||{}), d=ui.vsBet||{}, n=d.n||VS_BETS[0];
   const pc=m=>B.length?Math.round(B.filter(b=>b.mid===m).length/B.length*100):0;
@@ -248,7 +248,9 @@ function eaPush(id,g,mv){ const ep=vsGet(id), s=session()||{}, m=s.member||(Stri
   setTimeout(()=>render(),30); }
 function eaGo(cv,g){ const id=cv.dataset.id, x=Math.round((g==="claw"?(ui.eaCx==null?.5:ui.eaCx):(ui.eaX||.5))*1000)/1000;
   if(cv.dataset.fan){ const ep=vsGet(id), em=myEmail(); if(!ep||!em) return; const F=eaFanEp(ep,em), fm=eaFid(em), k=eaTries(F,g,fm).length; if(k>=EA_G[g].tries) return;
-    const mv={x,mid:fm,ts:Date.now()}; if(g==="claw") Object.assign(mv,eaClawRes(F,fm,k,x)); ui.eaPlay={id,g}; ui.eaBusy=1; setTimeout(()=>{ ui.eaBusy=0; },6000); eaFanSave(id,g,mv); setTimeout(()=>render(),30); return; }
+    const mv={x,mid:fm,ts:Date.now()}; if(g==="claw") Object.assign(mv,eaClawRes(F,fm,k,x)); ui.eaPlay={id,g}; ui.eaBusy=1; setTimeout(()=>{ ui.eaBusy=0; },6000); eaFanSave(id,g,mv);
+    if(k+1>=EA_G[g].tries&&!String(id).startsWith("demo_")&&typeof fanEarn==="function") setTimeout(()=>fanEarn("vsplay",10,{once:"vsp_"+id,why:"綜藝・你也來玩"}),2600);   /* 12/25 玩完一關 +10，一集一次 */
+    setTimeout(()=>render(),30); return; }
   eaPush(id,g,g==="tower"?{x:Math.round((cv._sx||0)*1000)/1000}:{x}); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='ea']"); if(!t) return; const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id); e.stopImmediatePropagation();
   if(a==="eaOpen"){ ui.eaG={id,g:t.dataset.v,who:t.dataset.m||"",fan:t.dataset.fan?1:0,rp:t.dataset.rp?1:0}; ui.eaSel=null; render(); try{ window.scrollTo(0,0); }catch(x){} return; }
