@@ -56,7 +56,7 @@ addEventListener("hashchange",()=>setTimeout(()=>fmLock(!!document.querySelector
 setInterval(()=>{ const on=!!document.querySelector("main.fm"); if(on!==document.documentElement.classList.contains("fm-on")) fmLock(on); },800);
 
 /* 粉絲端 FOC 地圖：底下 ‹ › 切換關注的藝人（＝原本上面那排篩選） */
-function fanMapHtml(f){ const g=festSel(f), gids=g?[g]:f, T=ui.festT||[], tl=k=>T.find(x=>x[0]===k), today=festToday(gids,!!g).sort((a,b)=>a.o-b.o), hot=new Set(today.map(x=>x.k));
+function fanMapHtml(f){ const g=festSel(f), gids=g?[g]:f, T=ui.festT||[], tl=k=>T.find(x=>x[0]===k), today=festToday(gids,!!g).sort((a,b)=>a.o-b.o), hot=new Set(today.map(x=>x.k)); try{ if(vsFanNew()) hot.add("show"); }catch(e){}   /* 12/25 綜藝開播（還沒點進去看）→ 電視台紅點 */
   /* 切到某一組時：跟「這組」有關的地點小字也只看這組 */
   const GS={fsl:"這組目前沒有簽售",concert:"這組還沒排演唱會",tour:"這組沒有世巡",truck:"這組沒有餐車在集資",cafe:"這組沒有咖啡廳營業",promo:"這組這週沒有打歌"};
   /* 12/15 這組沒有咖啡廳、但別人今天生日（看板都在慶生）→ 寫出是誰的店在營業，不要只寫「這組沒有」 */
