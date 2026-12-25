@@ -32,7 +32,7 @@ function eaTState(ep){ const M=eaMv(ep,"tower"), P=[{x:0,w:1.3,h:.3,s:"base"}]; 
   return {P,out,done:!!out||M.length>=EA_TMAX}; }
 /* ---------- 輪到誰 ---------- */
 function eaTurn(ep,g){ const st=g==="jenga"?eaJState(ep):eaTState(ep); if(st.done||ep.st!=="on") return null; const M=eaMv(ep,g), O=ep.ea.ord, last=M.length?M[M.length-1].ts:ep.ts;
-  return {mid:O[M.length%O.length],dl:last+(ep.ea.tm||EA_TURN)}; }
+  return {mid:O[M.length%O.length],dl:Math.max(last,ep.ea.tmAt||0)+(ep.ea.tm||EA_TURN)}; }   /* tmAt：中途改時間那一刻，正在等的人從那時候重新算，不會一改就被跳過 */
 /* 輪到的人 8 小時沒動：系統幫他隨便做一步（誰的手機先看到誰補） */
 function eaAuto(ep){ let ch=false; ["jenga","tower"].filter(g=>ep.ea.g.includes(g)).forEach(g=>{ for(let n=0;n<6;n++){ const t=eaTurn(ep,g); if(!t||Date.now()<t.dl) break; const r=obRng(ep.id+g+"auto"+eaMv(ep,g).length);
     let m; if(g==="jenga"){ const st=eaJState(ep), C=[]; for(let l=0;l<EA_JL-2;l++) [0,1,2].forEach(p=>{ if(st.B[l][p]) C.push([l,p]); }); if(!C.length) break; m={b:C[Math.floor(r()*C.length)],q:.3+r()*.4}; } else m={x:(r()-.5)*.9};
@@ -280,6 +280,6 @@ const eaFxImg=k=>EA_FXH[k]?EA_FXH[k]():"";
 /* 12/25 她：正在錄的那集（7 人、每輪 8 小時）也改成新算法（3 小時）。
    只處理 12/25 23:10 以前開的、還在錄、沒有 ea.tm 的集數；寫進 ea.tm 本身就是「做過了」的記號（會同步）；12/29 以後不再跑。管理員的手機同步完才做 */
 function eaTmFix(){ try{ if(!isAdminAcct()||Date.now()>Date.UTC(2026,11,29)) return; if(HB_ON&&(!HB.pulled||HB.ver[VS_KEY]==null)) return; const CUT=Date.UTC(2026,11,25,15,10);
-  (S.get(VS_KEY,[])||[]).forEach(e=>{ if(!e||!e.ea||e.ea.tm||e.st!=="on"||e.ts>CUT||String(e.id).startsWith("demo_")||Date.now()>e.end) return;
-    eaSave(e.id,x=>{ if(x.ea.tm||x.st!=="on") return false; x.ea.tm=eaTmOf(x.mids.length,x.end-x.ts); }); }); }catch(er){} }
+  (S.get(VS_KEY,[])||[]).forEach(e=>{ if(!e||!e.ea||(e.ea.tm&&e.ea.tmAt)||e.st!=="on"||e.ts>CUT||String(e.id).startsWith("demo_")||Date.now()>e.end) return;
+    eaSave(e.id,x=>{ if((x.ea.tm&&x.ea.tmAt)||x.st!=="on") return false; if(!x.ea.tm) x.ea.tm=eaTmOf(x.mids.length,x.end-x.ts); x.ea.tmAt=Date.now(); }); }); }catch(er){} }
 setTimeout(eaTmFix,15e3); setInterval(eaTmFix,5*60e3);
