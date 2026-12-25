@@ -100,7 +100,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "vsMafVote": { const d=ui.mafV||{}, ep=vsGet(t.dataset.id); if(!ep||ep.st!=="on"||!ep.mids.includes(mid)||d.id!==ep.id||!d.t) break;
       ask(`投 ${vsName(d.t)} 是臥底？投了就不能改。`,()=>{ const e2=vsGet(ep.id); e2.maf.vote[mid]=d.t; vsPut(e2); ui.mafV=null; vsCheck(e2); rr(); },{danger:false}); break; }
     case "vsAir": vsAir(vsGet(t.dataset.id)); break;
-    case "vsAirX": { const W=layer.querySelector(".vsa"); if(W&&W._T) W._T.forEach(clearTimeout); if(W&&W._P) W._P.stop(); layer.innerHTML=""; break; }
+    case "vsAirX": { try{ shStop(); }catch(x){} const W=layer.querySelector(".vsa"); if(W&&W._T) W._T.forEach(clearTimeout); if(W&&W._P) W._P.stop(); layer.innerHTML=""; break; }
     case "vspPP": { const W=layer.querySelector(".vsa"); if(W&&W._P) W._P.toggle(); break; }
   } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="mafHint"){ const s=document.querySelector('[data-a="vsMafHint"]'); if(s) (ui.mafH=ui.mafH||{})[s.dataset.id]=e.target.value; } });

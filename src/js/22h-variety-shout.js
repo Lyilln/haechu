@@ -13,13 +13,13 @@ const shDl=(ep,i)=>ep.ts+(ep.end-ep.ts)*(i+1)/ep.rd.ord.length;
 const shSkip=(ep,i)=>!ep.rd.h[ep.rd.ord[i]]&&Date.now()>shDl(ep,i);
 function shTurn(ep){ const O=ep.rd.ord; for(let i=0;i<O.length;i++){ if(ep.rd.h[O[i]]||shSkip(ep,i)) continue; return i; } return -1; }
 /* 第 i 棒聽到的：前面最近一句有喊出來的 */
-function shHeard(ep,i){ for(let j=i-1;j>=0;j--){ const h=ep.rd.h[ep.rd.ord[j]]; if(h&&h.t) return {by:ep.rd.ord[j],t:h.t}; } return null; }
+function shHeard(ep,i){ for(let j=i-1;j>=0;j--){ const h=ep.rd.h[ep.rd.ord[j]]; if(h&&(h.t||h.a)) return {by:ep.rd.ord[j],t:h.t||"",a:h.a}; } return null; }
 const shStage=ep=>ep.st!=="on"?"done":"relay";
 const shNeed=(ep,mid)=>ep.st==="on"&&ep.rd.ord[shTurn(ep)]===mid;
 const shOver=ep=>shTurn(ep)<0;
 /* 計分：自己猜對 +1、自己喊的被下一個人猜對 +1（第一棒喊得好、最後一棒猜得準都有分） */
 function shScore(ep){ const O=ep.rd.ord, H=ep.rd.h, c={}; O.forEach(m=>c[m]=0);
-  O.forEach((m,i)=>{ const h=H[m]; if(!h) return; if(i>0&&shOk(ep,h.g)) c[m]++; if(h.t){ for(let j=i+1;j<O.length;j++){ const n=H[O[j]]; if(!n) continue; if(shOk(ep,n.g)) c[m]++; break; } } }); return c; }
+  O.forEach((m,i)=>{ const h=H[m]; if(!h) return; if(i>0&&shOk(ep,h.g)) c[m]++; if(h.t||h.a){ for(let j=i+1;j<O.length;j++){ const n=H[O[j]]; if(!n) continue; if(shOk(ep,n.g)) c[m]++; break; } } }); return c; }
 function shFinish(ep){ const O=ep.rd.ord, last=[...O].reverse().find(m=>ep.rd.h[m]&&ep.rd.h[m].g!=null), ok=!!last&&shOk(ep,ep.rd.h[last].g), c=shScore(ep), mx=Math.max(0,...Object.values(c)), win=mx?O.filter(m=>c[m]===mx):[];
   ep.st="done"; ep.res={ok,last:last||null,win,mvp:win,sc:c,rank:O.slice().sort((a,b)=>c[b]-c[a]),at:Date.now()}; return ep; }
 const SH_RULE=`<p class="maf-rule">來賓排成一排、戴著耳機傳話。第一棒看得到題目，用 ${SH_MAX} 個字以內喊給下一棒，不能喊到題目裡的字；下一棒只聽得到上一棒喊的，先猜、再喊給下一棒。最後一棒猜對就是傳話成功。每一棒有自己的時間，時間到就換下一棒。</p>`;
@@ -66,7 +66,7 @@ function shAir(ep){ const R=ep.rd, r=ep.res||{}, O=R.ord, em=myEmail(), myG=(R.f
     at(t,()=>{ st.classList.remove("g","t","in"); st.querySelector(".sha-av").innerHTML=vsAv(m,72); st.querySelector(".sha-who b").textContent=vsName(m); st.querySelector(".sha-who small").textContent=i===0?"第一棒":i===O.length-1?"最後一棒":`第 ${i+1} 棒`; g.className="sha-g"; g.textContent=""; tt.textContent=""; void st.offsetWidth; st.classList.add("in"); });
     if(!h){ at(t+900,()=>{ tt.textContent="（沒聽清楚……）"; st.classList.add("t"); }); t+=2600; return; }
     let k=t+900; if(i>0){ at(k,()=>{ g.textContent=`「${h.g||""}」？`; g.classList.add(shOk(ep,h.g)?"y":"n"); st.classList.add("g"); }); k+=1800; }
-    if(h.t){ at(k,()=>{ tt.textContent=h.t; st.classList.add("t"); }); k+=2200; } t=k+400; });
+    if(h.a){ at(k,()=>{ tt.textContent="（原音）"; st.classList.add("t"); try{ shMuffle(h.a,null,true); }catch(x){} }); k+=Math.max(2200,(h.d||3)*1000+900); } else if(h.t){ at(k,()=>{ tt.textContent=h.t; st.classList.add("t"); }); k+=2200; } t=k+400; });
   at(t,()=>{ show(3); if(r.ok){ const b=W.getBoundingClientRect(); try{ confetti(b.width/2,b.height*.3); }catch(e){} } });
   W.querySelector(".vsa-pg i").style.transitionDuration=t/1000+"s"; requestAnimationFrame(()=>W.querySelector(".vsa-pg i").style.width="100%"); }
 
