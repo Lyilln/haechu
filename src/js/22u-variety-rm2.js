@@ -75,5 +75,5 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="rm2Go"){ const r0=R.round, open=rm2Open(ep); if(isH&&d.z.length!==Math.min(2,open.length)) return; if(!isH&&!d.z[0]) return; const mv=isH?{zs:d.z.slice(),ts:Date.now()}:{z:d.z[0],ts:Date.now()};
     rm2Save(id,x=>{ if(x.rm2.round!==r0||!rm2Need(x,me)) return false; (x.rm2.mv[r0]=x.rm2.mv[r0]||{})[me]=mv;
       if(String(id).startsWith("demo_")){ const o=rm2Open(x); rm2Who(x).forEach((m,i)=>{ if(x.rm2.mv[r0][m]) return; x.rm2.mv[r0][m]=m===x.rm2.hunter?{zs:[o[i%o.length],o[(i+1)%o.length]]}:{z:o[strHash(m+r0)%o.length]}; }); } });
-    ui.rm2=null; toast(isH?"出發了！":"躲好了！"); setTimeout(()=>render(),30); return; }
+    ui.rm2=null; toast(isH?"出發了！":"躲好了！"); setTimeout(()=>{ const e=vsGet(id); if(e&&e.rm2&&e.rm2.round!==r0&&!rm2Over(e)) rm2Who(e).filter(m=>m!==me).forEach(m=>vsPushMid(e,m,`第 ${e.rm2.round} 回合開始了`)); render(); },60); return; }
 },true);

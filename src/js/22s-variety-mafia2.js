@@ -54,7 +54,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(!me||!ep.mids.includes(me)) return;
   if(a==="mafHint2"){ const v=((document.getElementById("mafHint")||{}).value||"").trim(); if(!v){ toast("先寫一句提示"); return; } if(!isAdminAcct()&&typeof banBlock==="function"&&banBlock(v)) return;
     if(vsNorm(v).includes(vsNorm(mafWord(ep,me)))){ toast("不能說到你的詞"); return; }
-    ask("送出就不能改了",()=>{ mafSave(id,x=>{ if(x.maf.hint[me]) return false; x.maf.hint[me]=v; }); setTimeout(()=>render(),30); },{danger:false,ok:"送出"}); return; }
+    ask("送出就不能改了",()=>{ mafSave(id,x=>{ if(x.maf.hint[me]) return false; x.maf.hint[me]=v; }); setTimeout(()=>{ const e=vsGet(id); if(e&&mafHintsDone(e)) e.mids.filter(m=>m!==me).forEach(m=>vsPushMid(e,m,"大家的提示都交了，來投臥底")); render(); },60); },{danger:false,ok:"送出"}); return; }
   if(a==="mafPick2"){ ui.mafV={id,t:t.dataset.v}; render(); return; }
   if(a==="mafVote2"){ const d=ui.mafV||{}; if(d.id!==id||!d.t) return; ask(`投 ${vsName(d.t)}？投了就不能改`,()=>{ const ts=Date.now(); mafSave(id,x=>{ if(x.maf.vote[me]) return false; x.maf.vote[me]=d.t; x.maf.vt={...(x.maf.vt||{}),[me]:ts}; }); ui.mafV=null; setTimeout(()=>render(),30); },{danger:false,ok:"投"}); return; }
   if(a==="mafGuess"){ const v=((document.getElementById("mafGuess")||{}).value||"").trim(); if(!v){ toast("寫下你猜的詞"); return; } if(me!==ep.maf.spy) return;

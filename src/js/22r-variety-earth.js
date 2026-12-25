@@ -130,7 +130,7 @@ function eaGS(ep,G,me){ const g=G.g, T=EA_G[g], on=ep.st==="on", em=myEmail(), f
     <div class="steps">${EA_INTRO[g].map(([a,b],i)=>`<div class="st"><i>${i+1}</i><span>${a}<small>${b}</small></span></div>`).join("")}</div></div>
     <button class="ea-cta ea-go2" data-a="eaIntroOk" data-v="${g}">開始玩</button></main>`;
   const waitC=T.turn&&on&&t&&t.mid!==me&&me&&ep.mids.includes(me)&&!st.out?(()=>{ const O=ep.ea.ord, ci=O.indexOf(t.mid), mi=O.indexOf(me), k=(mi-ci+O.length)%O.length, hrs=Math.max(1,Math.ceil((t.dl-Date.now())/36e5));
-    return `<div class="ea-wait">${eaAvS(t.mid,74)}<b>${esc(vsName(t.mid))} 正在${g==="jenga"?"抽":"疊"}</b><small>${k===1?"她做完就輪到你":`再 ${k} 個人就輪到你`}<br>最晚 ${hrs} 小時後換下一個人</small>
+    return `<div class="ea-wait">${eaAvS(t.mid,74)}<b>${esc(vsName(t.mid))} 正在${g==="jenga"?"抽":"疊"}</b><small>${k===1?"她做完就輪到你":`再 ${k} 個人就輪到你`}<br>最晚 ${hrs} 小時後換下一個人<br>輪到你會通知你</small>
       <div class="ord">${O.map((m,i)=>`${i?`<span class="ln"></span>`:""}<span class="o${m===t.mid?" cur":""}${m===me?" me":""}">${eaAvS(m,36)}${m===me?"你":esc(vsName(m))}</span>`).join("")}</div></div>`; })():"";
   const pill=T.turn?(st.out?"結束":myTurn?"輪到你":t?`${esc(vsName(t.mid))} 的回合`:"結束"):canSolo?`剩 ${left} 次`:`${fmt(eaScore(E,g,who))} 分`;
   const cap=T.turn?(st.out?`${vsName(st.out)} 出局！`:st.done?"全員過關！":""):"";
@@ -236,11 +236,15 @@ function eaMount(){ const cv=document.getElementById("eaCv"); if(!cv||cv._on) re
   else if(ui.eaG&&ui.eaG.rp){ ui.eaG.rp=0; const L=eaList(ep0,g,cv.dataset.m); if(L.length) eaAnim(cv,ep0,g,L.slice(-1)); } }
 setInterval(eaMount,250);
 window.addEventListener("hashchange",()=>{ ui.eaG=null; ui.eaBusy=0; });
+/* 12/25 輪到誰就推播給她（用現成的 send-push：aud "us:帳號" + ptitle/path，伺服器不用改） */
+function vsPushMid(ep,mid,text){ try{ if(!ep||String(ep.id).startsWith("demo_")||!mid) return; const k=Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(!k||k===myEmail()) return;
+  feedPush({kind:"system",text,ptitle:VSHOW[ep.show].name,path:"#/artist?tab=foc&p=show&id="+ep.id},"us:"+String(k).toLowerCase()); }catch(e){} }
 function eaPush(id,g,mv){ const ep=vsGet(id), s=session()||{}, m=s.member||(String(id).startsWith("demo_")&&ep&&ep.mids[0]); if(!ep||ep.st!=="on"||!m||!ep.mids.includes(m)) return;
   if(EA_G[g].turn){ const tt=eaTurn(ep,g); if(!tt||tt.mid!==m) return; } else if(eaTries(ep,g,m).length>=EA_G[g].tries) return;
   if(g==="claw"){ const k=eaTries(ep,g,m).length; Object.assign(mv,eaClawRes(ep,m,k,mv.x)); }
   ui.eaPlay={id,g}; ui.eaBusy=1; setTimeout(()=>{ ui.eaBusy=0; },6000); const ts=Date.now();
   eaSave(id,x=>{ if(x.st!=="on"||(x.ea.mv[g]||[]).some(q=>q.ts===ts&&q.mid===m)) return false; if(EA_G[g].turn){ const tt=eaTurn(x,g); if(!tt||tt.mid!==m) return false; } else if(eaTries(x,g,m).length>=EA_G[g].tries) return false; (x.ea.mv[g]=x.ea.mv[g]||[]).push({...mv,mid:m,ts}); });
+  if(EA_G[g].turn) setTimeout(()=>{ const e=vsGet(id); if(!e) return; const nt=eaTurn(e,g); if(nt&&nt.mid!==m) vsPushMid(e,nt.mid,`輪到你了：${EA_G[g].n}（${vsName(m)} ${g==="jenga"?"抽完了":"疊好了"}）`); },80);
   setTimeout(()=>render(),30); }
 function eaGo(cv,g){ const id=cv.dataset.id, x=Math.round((g==="claw"?(ui.eaCx==null?.5:ui.eaCx):(ui.eaX||.5))*1000)/1000;
   if(cv.dataset.fan){ const ep=vsGet(id), em=myEmail(); if(!ep||!em) return; const F=eaFanEp(ep,em), fm=eaFid(em), k=eaTries(F,g,fm).length; if(k>=EA_G[g].tries) return;

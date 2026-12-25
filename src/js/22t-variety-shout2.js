@@ -115,7 +115,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     const go=async()=>{ let url=null;
       if(R){ toast("傳送中…"); try{ url=await hbImgUrl(`sh_${id}_${me}_${Date.now()}.${/webm/.test(R.blob.type)?"webm":"m4a"}`,R.blob); }catch(x){} if(!url){ if(HB_ON&&HB.tok&&!String(id).startsWith("demo_")){ toast("錄音沒有傳上去，再試一次"); return; } url=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=()=>ok(null); fr.readAsDataURL(R.blob); }); } if(!url) return; }
       const h={...(i>0?{g}:{}),...(url?{a:url,d:R.d}:{}),ts:Date.now()};
-      shSave(id,x=>{ if(x.rd.h[me]||shTurn(x)!==i) return false; x.rd.h[me]=h; }); ui.shRec=null; ui.shSt=null; if(ui.shG) delete ui.shG[id]; setTimeout(()=>render(),30); };
+      shSave(id,x=>{ if(x.rd.h[me]||shTurn(x)!==i) return false; x.rd.h[me]=h; });
+      if(!last) vsPushMid(ep,O[i+1],`輪到你了：${vsName(me)} 隔著耳機喊給你`); ui.shRec=null; ui.shSt=null; if(ui.shG) delete ui.shG[id]; setTimeout(()=>render(),30); };
     if(last) ask("送出就不能改了",go,{danger:false,ok:"送出"}); else go(); return; }
 },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="shG2"&&e.target.dataset.id) (ui.shG=ui.shG||{})[e.target.dataset.id]=e.target.value; });
