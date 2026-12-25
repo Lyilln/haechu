@@ -177,3 +177,5 @@ body:has(main.page.vs) .nav,body:has(main.page.vs) #navDock{display:none!importa
 .vsh-e .th{position:relative;display:block;height:124px;border-radius:12px;background-size:cover;background-position:center}
 .vsh-e .th i{position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.65);font-size:11px;font-style:normal;font-weight:700}
 .vsh-e b{display:block;font-size:13.5px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsh-e small{display:block;font-size:11.5px;color:rgba(255,255,255,.5);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fm-sub main.page.vsh{background:#0B0911!important}html.fm-sub main.page.ea{background:#0D0A14!important}
+html.fm-sub main.page.eag.ea-intro{background:radial-gradient(100% 60% at 50% 25%,#3B1F63,#0D0A14 70%)!important}html.fm-sub main.page.sh2g{background:radial-gradient(120% 60% at 50% 0%,#2A1F45 0%,#0D0A14 60%)!important}
