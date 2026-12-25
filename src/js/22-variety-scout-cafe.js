@@ -57,7 +57,7 @@ function vsFinish(ep){ if(ep.st!=="on") return ep; if(ep.ea) return eaFinish(ep)
 /* 時間到、或大家都做完了 → 收工（誰的手機先看到誰收，結果每台算出來都一樣） */
 function vsCheck(ep){ if(!ep||ep.st!=="on") return ep; let fin=Date.now()>=ep.end;
   if(ep.ea) fin=fin||eaOver(ep);
-  if(ep.maf) fin=fin||mafAllVoted(ep);
+  if(ep.maf) fin=fin||(mafAllVoted(ep)&&!mafLcOpen(ep));
   if(ep.rd&&ep.rd.w!=null) fin=fin||shOver(ep); else if(ep.show==="nolto") fin=fin||ep.mids.every(m=>((ep.a||{})[m]||{}).txt);
   if(ep.show==="knowing") fin=fin||ep.mids.every(m=>!vsNeed(ep,m));
   if(ep.ob2){ if(!fin&&ob2Tick(ep)) vsPut(ep); fin=fin||ob2Over(ep); }
@@ -165,9 +165,9 @@ function vsBetHtml(ep){ const me=myEmail(), my=(ep.bets||{})[me], B=Object.value
 function vsCmHtml(ep){ const L=ep.cm||[], me=myEmail(), mm=(session()||{}).role==="artist"?(session()||{}).member:"";
   return `<section class="card vs-sec"><h3>留言<small>${fmt(L.length)}</small></h3><form class="vs-cf" id="vsCmForm" data-id="${ep.id}"><textarea rows="1" class="ag" id="vsCmIn" maxlength="200" placeholder="輸入文字" autocomplete="off"></textarea><button type="submit">發佈</button></form>
     ${L.slice().reverse().slice(0,80).map(c=>`<div class="vs-cm">${c.mid?vsAv(c.mid,28):`<span class="vs-av" style="--s:28px;background:${grad(strHash(c.by)%6)}">${esc((c.name||"?")[0])}</span>`}<p><b>${esc(c.mid?vsName(c.mid):c.name)}</b>${c.by===me||c.mid&&c.mid===mm?esc(c.text):trT("vs:"+c.id,c.text,"","span")}<small>${snsAgo(c.ts)}</small></p>${c.by===me||isAdminAcct()?`<button data-a="vsCmDel" data-id="${ep.id}" data-v="${c.id}" aria-label="刪除">×</button>`:""}</div>`).join("")}</section>`; }
-function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,null); vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
+function viewShowFan(id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/fan/core?p=show",null); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,null); if(ep.maf) return mafPage(ep,null); vsBetPop(ep); vsAirOnce(ep); const cast=ep.st==="on"&&vsIsCast(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${cast?vsCastNote():vsBetHtml(ep)}${vsBody(ep,null)}${vsDemoBar(ep)}${cast?"":vsCmHtml(ep)}</main>`; }
   const f=followed(); return vsListHtml("#/fan/core?p=show",null,vsAll().map(vsCheck).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))))); }
-function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,mid); vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
+function viewShowArtist(mid,id){ if(!id&&vsRS()) return vsShowPage(vsRS(),"#/artist?tab=foc&p=show",mid); if(id){ const ep=vsCheck(vsGet(id)); if(!ep) return `<main class="page vs"><div class="vs-none"><b>這集已下架</b></div></main>`; if(ep.ea) return eaPage(ep,mid); if(ep.maf) return mafPage(ep,mid); vsAirOnce(ep); return `<main class="page vs">${vsHero(ep)}${vsResult(ep)}${vsBody(ep,mid)}${vsDemoBar(ep)}${ep.st==="on"&&vsIsCast(ep)?vsCastNote():vsCmHtml(ep)}</main>`; }
 function vsCastNote(){ return `<p class="maf-note">你是這集的來賓：錄影結束後才看得到粉絲的猜測和留言</p>`; }
   const E=vsAll().map(vsCheck), mine=E.filter(e=>e.mids.includes(mid)), other=E.filter(e=>!e.mids.includes(mid));
   return vsListHtml("#/artist?tab=foc&p=show",mid,[...mine,...other].sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts)); }

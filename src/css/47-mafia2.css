@@ -1,0 +1,44 @@
+/* 12/25 驚人的星期六（臥底）重做：沿用地球娛樂室的版型，金色＋紅色 */
+.maf-h{background-image:url(co/vs/nolto.webp?v=1208);background-position:center 35%}.maf2 .ea-hero.s{height:210px}
+.maf2-st{display:-webkit-flex;display:flex;gap:6px;padding:6px 24px 0}.maf2-st span{-webkit-flex:1;flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}.maf2-st span.on{background:#F2C46B}
+.maf2 .ea-sec{padding-top:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.maf2-mw{letter-spacing:0;font-size:12px;color:#F2C46B;font-weight:700}
+.maf2-word{margin:0 24px;padding:34px 20px;border-radius:28px;background:linear-gradient(150deg,#2A2140,#1A1426);border:1px solid rgba(242,196,107,.35);text-align:center}
+.maf2-word small{display:block;font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.14em}.maf2-word b{display:block;font-size:44px;font-weight:900;margin-top:8px;line-height:1.15}
+.maf2-word .mine{display:block;margin-top:14px;font-size:13px;color:rgba(255,255,255,.6)}
+.maf2-in{display:block;width:calc(100% - 48px);margin:18px 24px 0;padding:17px 18px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px;outline:none;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+.maf2-in::placeholder{color:rgba(255,255,255,.38)}
+.maf2-cnt{margin:8px 28px 0;font-size:11.5px;color:rgba(255,255,255,.35);text-align:right}
+.maf2 .maf2-go{background:#F2C46B;color:#2A1A00!important;width:calc(100% - 48px);margin:14px 24px 0}
+.maf2 .maf2-red,.maf2-lc .maf2-red{background:#FF5A6E;color:#2B0510!important}
+.maf2 .maf2-air{background:#F2C46B;color:#2A1A00!important}
+.maf2-who{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;gap:14px;margin-top:24px;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.maf2-who>span{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:5px;opacity:.4}.maf2-who>span.ok{opacity:1}
+.maf2-who>span.ok .ea-av{box-shadow:0 0 0 2px #0D0A14,0 0 0 3.5px #8CF0B4;border-radius:50%}.maf2-who small{font-size:11px;color:rgba(255,255,255,.6)}
+.maf2-wait{text-align:center;margin:18px 24px 0;font-size:13.5px;color:rgba(255,255,255,.55)}.maf2-wait.l{margin-top:4px}
+.maf2-desk{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.maf2-pl{position:relative;display:block;width:100%;padding:14px 14px 16px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);text-align:left;min-width:0}
+.maf2-pl .h{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:9px;min-width:0}.maf2-pl .h b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.maf2-pl .me{position:absolute;right:14px;top:16px;font-size:11px;color:rgba(255,255,255,.4)}
+.maf2-pl .scr{display:block;margin-top:12px;padding:12px;border-radius:14px;background:linear-gradient(160deg,#2B2346,#1C1730);font-size:14.5px;font-weight:700;line-height:1.4;min-height:64px;box-shadow:inset 0 0 0 1px rgba(170,150,255,.18);word-break:break-all}
+.maf2-pl .scr small{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.4)}.maf2-pl .scr em{display:block;font-style:normal;font-size:11.5px;color:#F2C46B;margin-bottom:4px}
+.maf2-pl.sel{border-color:#FF5A6E;background:rgba(255,90,110,.1)}.maf2-pl.spy{border-color:rgba(255,90,110,.6)}
+.maf2-pl .vt{display:block;margin-top:9px;font-size:12px;color:rgba(255,255,255,.55);font-weight:700}
+.maf2-stamp{position:absolute;right:10px;top:10px;padding:4px 9px;border:2px solid #FF5A6E;color:#FF5A6E;border-radius:8px;font-size:11px;font-weight:900;-webkit-transform:rotate(8deg);transform:rotate(8deg);-webkit-animation:mafStamp .25s ease-out;animation:mafStamp .25s ease-out}
+.maf2-stamp.red{background:#FF5A6E;color:#2B0510}
+@-webkit-keyframes mafStamp{from{-webkit-transform:rotate(8deg) scale(1.8);transform:rotate(8deg) scale(1.8);opacity:0}}@keyframes mafStamp{from{-webkit-transform:rotate(8deg) scale(1.8);transform:rotate(8deg) scale(1.8);opacity:0}}
+.maf2-lcb{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:6px;margin:20px 16px 18px;padding:20px;border-radius:24px;background:rgba(255,90,110,.1);border:1px solid rgba(255,90,110,.35)}
+.maf2-lcb b{font-size:17px;margin-top:6px}.maf2-lcb small{font-size:12.5px;color:rgba(255,255,255,.6)}
+.maf2-res{text-align:center}.maf2-big{font-size:22px;font-weight:900;color:#F2C46B}
+.maf2-ws{display:-webkit-flex;display:flex;gap:10px;margin-top:16px}.maf2-ws span{-webkit-flex:1;flex:1;padding:14px 8px;border-radius:18px;background:rgba(255,255,255,.05);font-size:11.5px;color:rgba(255,255,255,.5)}.maf2-ws b{display:block;font-size:20px;color:#fff;margin-top:4px}
+.maf2-ws span+span b{color:#FF8A99}
+.maf2-gs{margin-top:12px;font-size:13px;color:rgba(255,255,255,.6)}
+.maf2-res+.maf2-desk{margin-top:14px}
+/* 最後機會 */
+.page.ea.maf2-lc{min-height:100vh}.maf2-dark{position:fixed;left:0;right:0;top:0;bottom:0;background:radial-gradient(90% 60% at 50% 30%,#3A1020 0%,#14090F 70%)}
+.maf2-lcin{position:relative;padding:calc(env(safe-area-inset-top) + 90px) 28px 0;text-align:center}
+.maf2-lcin>.ea-av{display:block;margin:0 auto;border-radius:50%;box-shadow:0 0 0 3px #14090F,0 0 0 6px #FF5A6E}
+.maf2-lcin .tag{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:999px;background:rgba(255,90,110,.18);color:#FF8A99;font-weight:800;font-size:13px}
+.maf2-lcin h2{font-size:26px;font-weight:900;margin:16px 0 0;line-height:1.35}.maf2-lcin p{font-size:13.5px;color:rgba(255,255,255,.55);margin:10px 0 0}
+.maf2-tm{margin:24px auto 0;width:200px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.maf2-tm i{display:block;height:100%;background:#FF5A6E}
+.maf2-lcin .maf2-in{width:100%;margin:26px 0 0}.maf2-lcin .ea-cta{width:100%;margin:14px 0 0}

@@ -16,10 +16,10 @@ const mafAllVoted=ep=>ep.mids.every(m=>ep.maf.vote[m]);
 /* 這集的來賓（同一個帳號切到粉絲端也算） */
 function vsIsCast(ep){ try{ const s=session()||{}, a=ACCOUNTS[s.email]||{}; return [s.member,a.member,s.home].some(m=>m&&ep.mids.includes(m)); }catch(e){ return false; } }
 function mafFinish(ep){ const V=ep.maf.vote||{}, cnt={}; ep.mids.forEach(m=>cnt[m]=0); Object.values(V).forEach(t=>{ if(t in cnt) cnt[t]++; });
-  const mx=Math.max(0,...Object.values(cnt)), tops=ep.mids.filter(m=>cnt[m]===mx&&mx>0), spy=ep.maf.spy, caught=tops.length===1&&tops[0]===spy;
-  const cit=ep.mids.filter(m=>m!==spy), wrong=tops.filter(m=>m!==spy), pun=caught?spy:(wrong[0]||cit[strHash(ep.id)%cit.length]);
+  const mx=Math.max(0,...Object.values(cnt)), tops=ep.mids.filter(m=>cnt[m]===mx&&mx>0), spy=ep.maf.spy, caught0=tops.length===1&&tops[0]===spy, flip=caught0&&mafGuessOk(ep), caught=caught0&&!flip;
+  const cit=ep.mids.filter(m=>m!==spy), wrong=tops.filter(m=>m!==spy), pun=caught?spy:(wrong[0]||cit[strHash(ep.id)%cit.length]);   /* 翻盤：沒有抓錯人，懲罰隨機一位 */
   const win=caught?cit:[spy];
-  ep.st="done"; ep.res={rank:ep.mids.slice().sort((a,b)=>cnt[b]-cnt[a]),win,sc:cnt,spy,caught,mvp:win,betWin:[spy],pun:{mid:pun,t:"SNS 大頭貼頂雞冠 3 天",fx:"pun"},at:Date.now()}; return ep; }
+  ep.st="done"; ep.res={rank:ep.mids.slice().sort((a,b)=>cnt[b]-cnt[a]),win,sc:cnt,spy,caught,flip,mvp:win,betWin:[spy],pun:{mid:pun,t:"SNS 大頭貼頂雞冠 3 天",fx:"pun"},at:Date.now()}; return ep; }
 /* SNS 特效：3 天內最近一集的結果（懲罰優先） */
 function vsFx(mid){ try{ const now=Date.now(); let best=null; vsAll().forEach(e=>{ const r=e.res; if(!r||!r.at||now-r.at>MAF_FX||!(r.pun&&r.pun.fx||r.mvp)) return; const k=r.pun&&r.pun.fx&&(r.pun.mids||[r.pun.mid]).includes(mid)?(r.pun.fx==="ea"?"ea_"+eaPunK(e):r.pun.fx):(r.mvp||[]).includes(mid)?"mvp":""; if(!k) return; if(!best||r.at>best.at||(k!=="mvp"&&best.k==="mvp"&&r.at===best.at)) best={k,at:r.at,ep:e}; });
   return best?{k:best.k,left:Math.max(1,Math.ceil((best.at+MAF_FX-now)/864e5)),ep:best.ep}:null; }catch(e){ return null; } }
@@ -75,8 +75,8 @@ function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(ep&&ep.ob
   const cards=ep.mids.map((m,i)=>`<div class="vsa-pc" data-i="${i}"><span class="nm">${esc(vsName(m))}</span><div class="bk">? ? ?</div><div class="fr">${vsAv(m,36)}<b class="h">「${esc(M.hint[m]||"……")}」</b><b class="w">${esc(mafWord(ep,m))}</b><em>${(r.sc||{})[m]||0} 票</em></div><i class="stp">마피아!</i></div>`).join("");
   const html=`${P(`<span class="vsa-cap">마피아 특집！</span><div class="vsa-t"><small>${esc(VSHOW[ep.show].name)}・${esc(ep.title)}</small><h1>臥底就在我們之中？！</h1><p>${ep.mids.map(vsName).map(esc).join("・")}</p></div>`)}
     ${P(`<span class="vsa-cap c2" data-k="cap">提示說太白會被抓！</span><div class="vsa-rule">大家拿到同一個詞，只有一個人是臥底、拿到的詞不一樣。每人寫一句提示，再投票抓臥底。</div><div class="vsa-g n${ep.mids.length}">${cards}</div>${fan.length?`<div class="vsa-fan"><small>播出前粉絲猜的臥底</small>${fan.map(([m,v])=>`<div><b>${esc(vsName(m))}</b><i style="width:${Math.round(v/pool*100)}%"></i><span>${Math.round(v/pool*100)}%</span></div>`).join("")}</div>`:""}`)}
-    ${P(`<span class="vsa-cap c3">${r.caught?"臥底被抓到了！！":"臥底成功騙過大家！！"}</span><div class="vsa-win"><small>${r.caught?"抓到臥底":"臥底獲勝"}</small><div class="vsa-wav">${(r.win||[]).map(m=>vsAv(m,64)).join("")}</div><p>${(r.win||[]).map(vsName).map(esc).join("・")} ${r.caught?"每人 +500 積分":"獨吞 +1,500 積分"}</p></div>
-      ${r.pun&&MEMBERS[r.pun.mid]?`<div class="vsa-pun"><span class="vfx-av fx-pun">${vsAv(r.pun.mid,64)}${VS_COMB}</span><div><b>${esc(vsName(r.pun.mid))}</b><small>${r.caught?"被抓到的臥底":"抓錯人了"}・SNS 大頭貼懲罰</small><em>懲罰中・3 天</em></div></div>`:""}
+    ${P(`<span class="vsa-cap c3">${r.flip?"臥底猜中詞，翻盤了！！":r.caught?"臥底被抓到了！！":"臥底成功騙過大家！！"}</span><div class="vsa-win"><small>${r.caught?"抓到臥底":"臥底獲勝"}</small><div class="vsa-wav">${(r.win||[]).map(m=>vsAv(m,64)).join("")}</div><p>${(r.win||[]).map(vsName).map(esc).join("・")} ${r.caught?"每人 +500 積分":"獨吞 +1,500 積分"}</p></div>
+      ${r.pun&&MEMBERS[r.pun.mid]?`<div class="vsa-pun"><span class="vfx-av fx-pun">${vsAv(r.pun.mid,64)}${VS_COMB}</span><div><b>${esc(vsName(r.pun.mid))}</b><small>${r.flip?"被臥底翻盤":r.caught?"被抓到的臥底":"抓錯人了"}・SNS 大頭貼懲罰</small><em>懲罰中・3 天</em></div></div>`:""}
       ${my?`<div class="vsa-res"><small>你押 ${fmt(my.n)} 猜 ${esc(vsName(my.mid))}</small><b>${hit?"你猜對了！":"這次沒猜中"}</b><em class="${hit?"":"x"}">${hit?(back>my.n?`+${fmt(back-my.n)}`:`拿回 ${fmt(back)}`):`−${fmt(my.n)}`}</em></div>`:""}`)}`;
   const sc=W=>[...W.querySelectorAll(".vsa-sc")], show=(W,i)=>sc(W).forEach((s,j)=>s.classList.toggle("on",i===j)), cap=W=>sc(W)[1].querySelector("[data-k=cap]");
   const say=(W,t)=>{ const c=cap(W); c.textContent=t; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on"); };
