@@ -71,7 +71,7 @@ function shAir(ep){ const R=ep.rd, r=ep.res||{}, O=R.ord, em=myEmail(), myG=(R.f
   W.querySelector(".vsa-pg i").style.transitionDuration=t/1000+"s"; requestAnimationFrame(()=>W.querySelector(".vsa-pg i").style.width="100%"); }
 
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="shSend"],[data-a="shFan"]'); if(!t) return;
-  const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, mid=(session()||{}).member, em=myEmail(), ep=vsGet(t.dataset.id); if(!ep||!ep.rd||ep.rd.w==null||ep.st!=="on") return;
+  const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, em=myEmail(), ep=vsGet(t.dataset.id), mid=vsMe(ep); if(!ep||!ep.rd||ep.rd.w==null||ep.st!=="on") return;
   const v=id=>((document.getElementById(id)||{}).value||"").trim();
   if(t.dataset.a==="shFan"){ const g=v("shF"); if(!em||vsIsCast(ep)||(ep.rd.fg||{})[em]) return; if(!g){ toast("先輸入你猜的題目"); return; }
     const e2=vsGet(ep.id); (e2.rd.fg=e2.rd.fg||{})[em]={g,ts:Date.now()}; vsPut(e2); rr(); return; }

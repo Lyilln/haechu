@@ -66,7 +66,7 @@ function rm2Bet(id,k,n){ const ep=vsGet(id); if(!ep||ep.st!=="on"||!ep.rm2) retu
   ask(`押 ${fmt(n)} 積分猜「${k==="esc"?"逃脫成功":"全被抓"}」？猜中的人平分全部的積分。`,()=>{ S.set(K.points,points()-n); rm2Save(id,e=>{ e.bets=e.bets||{}; if(e.bets[me]) return false; e.bets[me]={mid:k,n,ts:Date.now(),name:ME.name}; }); ui.rm2b=null; setTimeout(()=>render(),30); toast("押好了，等結果吧！"); },{ok:"押下去",danger:false}); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='rm2']"); if(!t) return; e.stopImmediatePropagation(); const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id), s=session()||{};
   if(a==="rm2Info"){ ask("一個人當獵人，其他人逃跑，地圖有 6 區。\n每回合逃跑的人選 1 區躲，獵人選 2 區撕名牌。\n獵人去過的區會封鎖。\n鑰匙只有逃跑的人看得到，躲在有鑰匙的區又沒被撕就拿到。\n一起拿到 2 把鑰匙就全員逃脫，被撕光就獵人贏。",()=>{},{ok:"知道了",title:"Running Man"}); return; }
-  if(!ep||!ep.rm2||ep.st!=="on") return; const R=ep.rm2, me=s.member||(String(id).startsWith("demo_")&&R.hunter===ep.mids[0]?ep.mids[0]:String(id).startsWith("demo_")?ep.mids[0]:null);
+  if(!ep||!ep.rm2||ep.st!=="on") return; const R=ep.rm2, me=vsMe(ep)||(String(id).startsWith("demo_")&&R.hunter===ep.mids[0]?ep.mids[0]:String(id).startsWith("demo_")?ep.mids[0]:null);
   if(a==="rm2B"){ ui.rm2b={...(ui.rm2b&&ui.rm2b.id===id?ui.rm2b:{id}),k:t.dataset.v}; render(); return; }
   if(a==="rm2N"){ ui.rm2b={...(ui.rm2b&&ui.rm2b.id===id?ui.rm2b:{id}),n:+t.dataset.v}; render(); return; }
   if(a==="rm2BetGo"){ const d=ui.rm2b||{}; if(d.k) rm2Bet(id,d.k,d.n||VS_BETS[0]); return; }

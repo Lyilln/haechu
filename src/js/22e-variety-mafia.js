@@ -14,7 +14,7 @@ function mafStage(ep){ if(ep.st!=="on") return "done"; return mafHintsDone(ep)||
 function mafNeed(ep,mid){ const st=mafStage(ep); return st==="hint"?!ep.maf.hint[mid]:st==="vote"?!ep.maf.vote[mid]:false; }
 const mafAllVoted=ep=>ep.mids.every(m=>ep.maf.vote[m]);
 /* 這集的來賓（同一個帳號切到粉絲端也算） */
-function vsIsCast(ep){ try{ const s=session()||{}, a=ACCOUNTS[s.email]||{}; return [s.member,a.member,s.home].some(m=>m&&ep.mids.includes(m)); }catch(e){ return false; } }
+function vsIsCast(ep){ try{ const s=session()||{}, a=ACCOUNTS[s.email]||{}; return [s.member,a.member,s.home,s.email&&vsSvId(s.email)].some(m=>m&&ep.mids.includes(m)); }catch(e){ return false; } }
 function mafFinish(ep){ const V=ep.maf.vote||{}, cnt={}; ep.mids.forEach(m=>cnt[m]=0); Object.values(V).forEach(t=>{ if(t in cnt) cnt[t]++; });
   const mx=Math.max(0,...Object.values(cnt)), tops=ep.mids.filter(m=>cnt[m]===mx&&mx>0), spy=ep.maf.spy, caught0=tops.length===1&&tops[0]===spy, flip=caught0&&mafGuessOk(ep), caught=caught0&&!flip;
   const cit=ep.mids.filter(m=>m!==spy), wrong=tops.filter(m=>m!==spy), pun=caught?spy:(wrong[0]||cit[strHash(ep.id)%cit.length]);   /* 翻盤：沒有抓錯人，懲罰隨機一位 */
@@ -91,7 +91,7 @@ function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(ep&&ep.ob
 function vsAirOnce(ep){ try{ if(!ep||!(ep.maf||ep.rd||ep.ob2)||ep.st!=="done") return; const k="hc_vsair", S2=JSON.parse(localStorage.getItem(k)||"{}"); if(S2[ep.id]) return; S2[ep.id]=1; localStorage.setItem(k,JSON.stringify(S2)); setTimeout(()=>vsAir(vsGet(ep.id)),400); }catch(e){} }
 
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^vs(Maf|Air)|^vspPP$/.test(a)) return;
-  const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, mid=(session()||{}).member;
+  const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); }, mid=vsMe(t.dataset.id&&vsGet(t.dataset.id));
   switch(a){
     case "vsMafHint": { const v=((document.getElementById("mafHint")||{}).value||"").trim(), ep=vsGet(t.dataset.id); if(!v){ toast("先寫一句提示"); break; } if(!ep||ep.st!=="on"||!ep.mids.includes(mid)) break; if(!isAdminAcct()&&typeof banBlock==="function"&&banBlock(v)) break;
       if(vsNorm(v).includes(vsNorm(mafWord(ep,mid)))){ toast("提示裡不能直接寫出你的詞"); break; }

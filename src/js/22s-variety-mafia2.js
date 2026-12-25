@@ -47,7 +47,7 @@ function mafBet(ep){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.values(e
   return `<div class="ea-sec">你覺得誰是臥底？</div><div class="ea-bet">${ep.mids.map(m=>`<button class="${(my?my.mid:d.mid)===m?"sel":""}" ${my?"disabled":`data-a="vsBetM" data-v="${m}"`}>${eaAvS(m,54)}<b>${esc(vsName(m))}</b><span class="bar"><i style="width:${pc(m)}%"></i></span><small>${pc(m)}%</small></button>`).join("")}</div>
     ${my?mafMyBet(ep):`<div class="ea-amt">${VS_BETS.map(x=>`<button class="${x===n?"on":""}" data-a="vsBetN" data-v="${x}">${fmt(x)}</button>`).join("")}</div><button class="ea-cta" data-a="mafBetGo" data-id="${ep.id}" ${d.mid?"":"disabled"}>${d.mid?`押 ${fmt(n)} 給 ${esc(vsName(d.mid))}`:"選一個人"}</button>`}`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='maf']"); if(!t||!/^maf(Info|Hint2|Pick2|Vote2|Guess|BetGo)$/.test(t.dataset.a)) return; e.stopImmediatePropagation();
-  const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id), s=session()||{}, me=s.member||(String(id).startsWith("demo_")&&ep&&ep.mids[0]);
+  const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id), s=session()||{}, me=(ep&&vsMe(ep))||(String(id).startsWith("demo_")&&ep&&ep.mids[0]);
   if(a==="mafInfo"){ ask("大家拿到同一個詞，只有一個人是臥底，拿到的詞不一樣。\n每人寫一句提示，再投票抓臥底。\n臥底被抓到還能猜一次大家的詞，猜中就翻盤。",()=>{},{ok:"知道了",title:"驚人的星期六"}); return; }
   if(!ep||ep.st!=="on") return;
   if(a==="mafBetGo"){ const d=ui.vsBet||{}; if(mafLcOpen(ep)){ toast("投票結束了"); return; } if(d.mid) vsBet(id,d.mid,d.n||VS_BETS[0]); ui.vsBet=null; render(); return; }

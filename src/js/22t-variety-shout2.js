@@ -110,7 +110,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(!ep||!ep.rd||ep.st!=="on") return;
   if(a==="shFan2"){ const em=myEmail(), g=((document.getElementById("shF2")||{}).value||"").trim(); if(!em||vsIsCast(ep)||(ep.rd.fg||{})[em]) return; if(!g){ toast("先輸入你猜的題目"); return; }
     shSave(id,x=>{ x.rd.fg=x.rd.fg||{}; if(x.rd.fg[em]) return false; x.rd.fg[em]={g,ts:Date.now()}; }); setTimeout(()=>render(),30); return; }
-  if(a==="shSend2"){ const me=s.member||(String(id).startsWith("demo_")&&ep.rd.ord[0]), O=ep.rd.ord, i=O.indexOf(me); if(i<0||shTurn(ep)!==i) return; const last=i===O.length-1, g=i>0?(((document.getElementById("shG2")||{}).value||"").trim()||((ui.shG||{})[id]||"").trim()):null, R=ui.shRec&&ui.shRec.id===id?ui.shRec:null;
+  if(a==="shSend2"){ const me=vsMe(ep)||(String(id).startsWith("demo_")&&ep.rd.ord[0]), O=ep.rd.ord, i=O.indexOf(me); if(i<0||shTurn(ep)!==i) return; const last=i===O.length-1, g=i>0?(((document.getElementById("shG2")||{}).value||"").trim()||((ui.shG||{})[id]||"").trim()):null, R=ui.shRec&&ui.shRec.id===id?ui.shRec:null;
     if(i>0&&!g){ toast("先猜題目"); return; } if(!last&&!R){ toast("先按住「喊」錄一句"); return; } if(g&&!isAdminAcct()&&typeof banBlock==="function"&&banBlock(g)) return;
     const go=async()=>{ let url=null;
       if(R){ toast("傳送中…"); try{ url=await hbImgUrl(`sh_${id}_${me}_${Date.now()}.${/webm/.test(R.blob.type)?"webm":"m4a"}`,R.blob); }catch(x){} if(!url){ if(HB_ON&&HB.tok&&!String(id).startsWith("demo_")){ toast("錄音沒有傳上去，再試一次"); return; } url=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=()=>ok(null); fr.readAsDataURL(R.blob); }); } if(!url) return; }
