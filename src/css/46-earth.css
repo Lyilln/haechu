@@ -179,3 +179,6 @@ body:has(main.page.vs) .nav,body:has(main.page.vs) #navDock{display:none!importa
 .vsh-e b{display:block;font-size:13.5px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsh-e small{display:block;font-size:11.5px;color:rgba(255,255,255,.5);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fm-sub main.page.vsh{background:#0B0911!important}html.fm-sub main.page.ea{background:#0D0A14!important}
 html.fm-sub main.page.eag.ea-intro{background:radial-gradient(100% 60% at 50% 25%,#3B1F63,#0D0A14 70%)!important}html.fm-sub main.page.sh2g{background:radial-gradient(120% 60% at 50% 0%,#2A1F45 0%,#0D0A14 60%)!important}
+.vsh.show .vsh-s.one{height:min(118vw,520px)}
+.vsh-e .th i.on{background:#FF2D55}
+.vsh-none{margin:0;padding:0 20px;font-size:13px;color:rgba(255,255,255,.45)}

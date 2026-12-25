@@ -124,7 +124,7 @@ function vsListHtml(base,mid,eps){ const on=eps.filter(e=>e.st==="on"), done=eps
     return `<div class="vsh-s" style="background-image:url(co/vs/${e.show}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv">${need?"輪到你":"● 錄影中"}</span><h1>${esc(S0.name)}</h1><p>${esc(e.title)}・${esc(S0.tip)}<br>${e.mids.map(vsName).map(esc).join("・")}</p>
       <button class="vsh-go" data-a="uniGo" data-v="${base}&id=${e.id}">▶ ${need?"輪到你・進入錄影":cast?"進入錄影":"收看"}</button></div></div>`; };
   const hero=F.length?`<div class="vsh-car" id="vshCar">${F.map(slide).join("")}</div>${F.length>1?`<div class="vsh-dots">${F.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}`
-    :`<div class="vsh-s one" style="background-image:url(co/vs/${Object.keys(VSHOW).find(k=>!VSHOW[k].old)}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv off">休息中</span><h1>${mid?"還沒有節目邀請":"目前沒有錄影中的節目"}</h1><p>${mid?"公司開節目時會邀請你上":"有節目錄影時會在這裡播出"}</p></div></div>`;
+    :`<div class="vsh-s one" style="background-image:url(co/vs/offair.webp?v=1225),url(co/vs/${Object.keys(VSHOW).find(k=>!VSHOW[k].old)}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv off">休息中</span><h1>${mid?"還沒有節目邀請":"目前沒有錄影中的節目"}</h1><p>${mid?"公司開節目時會邀請你上":"有節目錄影時會在這裡播出"}</p></div></div>`;
   const shows=Object.entries(VSHOW).filter(([k,v])=>!v.old||eps.some(e=>e.show===k)).sort((a,b)=>on.some(e=>e.show===b[0])-on.some(e=>e.show===a[0]));
   const posters=`<div class="vsh-row"><h3>節目</h3><div class="vsh-sc">${shows.map(([k,v])=>`<button class="vsh-p" style="background-image:url(co/vs/${k}.webp?v=1208)" data-a="uniGo" data-v="${base}&s=${k}">${on.some(e=>e.show===k)?`<span class="lv">LIVE</span>`:""}<b>${esc(v.name)}</b></button>`).join("")}</div></div>`;
   const reps=done.length?`<div class="vsh-row"><h3>重播</h3><div class="vsh-sc">${done.slice(0,12).map(e=>`<button class="vsh-e" data-a="uniGo" data-v="${base}&id=${e.id}"><span class="th" style="background-image:url(co/vs/${e.show}.webp?v=1208)"><i>${esc(vsResTxt(e))}</i></span><b>${esc(VSHOW[e.show].name)}・${esc(e.title)}</b><small>${new Date((e.res||{}).at||e.ts).getMonth()+1}月${new Date((e.res||{}).at||e.ts).getDate()}日・${e.mids.map(vsName).map(esc).join("・")}</small></button>`).join("")}</div></div>`:"";
@@ -663,14 +663,16 @@ const VS_HOW={nolto:"大家拿到同一個詞，只有一個人是臥底、拿�
   onetwo:"晚餐選紙杯、寢室抽房卡，一半的人睡室內。有人會拿到命運交換券；睡帳篷的人可以靠起床任務逃出來。粉絲可以押積分猜誰睡帳篷。",
   knowing:"每人出一題關於自己的題目，其他人來猜。"};
 const vsWhen=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+/* 12/25 節目頁也改成電視台 App 版：整張海報到頂＋一句話玩法，下面錄影中一排、重播一排 */
+const VS_ONE={nolto:"只有一個人拿到不一樣的詞，寫提示、投票抓出臥底",shout:"戴著耳機傳話，聽不清楚只能猜，傳到最後還是同一個詞嗎",rm:"一個獵人、其他人逃跑，集滿鑰匙一起逃出去",earth:"每集 3 個小遊戲，總分最低的接受懲罰",onetwo:"晚餐、寢室、起床任務，誰會睡帳篷",radio:"粉絲來信、DJ 回覆",knowing:"猜猜我是誰"};
 function vsShowPage(k,base,mid){ const v=VSHOW[k], L=vsAll().map(vsCheck).filter(e=>e.show===k).sort((a,b)=>(b.st==="on")-(a.st==="on")||b.ts-a.ts);
-  const row=e=>{ const need=mid&&vsNeed(e,mid); return xvRow({av:"",sq:1,avStyle:`background:url(co/vs/${k}.webp?v=1208) center/cover`,title:esc(e.title),sub:`${e.st==="on"?`開錄 ${vsWhen(e.ts)}・收工 ${vsWhen(e.end)}`:`${vsWhen(e.ts)} 開錄・已播出`}<br>${e.mids.map(vsName).map(esc).join("・")}`,right:need?xvChip("輪到你","w"):e.st==="on"?xvChip(`錄影中・${vsLeft(e.end)}`,"ok"):xvChip("已播出"),attrs:`data-a="uniGo" data-v="${base}&id=${e.id}"`}); };
-  const on=L.filter(e=>e.st==="on"), done=L.filter(e=>e.st!=="on");
-  return `<main class="page vs xv"><section class="xv-hero p vs2-hero vsx-hero" style="--vsimg:url(co/vs/${k}.webp?v=1208)"><small>${esc(v.ko)}</small><h2>${esc(v.name)}</h2><p>${esc(v.seg)}・${esc(v.tip)}</p></section>
-    <p class="vs-how">${esc(VS_HOW[k]||"")}</p>
-    ${xvSh("錄影中")}${on.length?vsFeatHero(on[0],base,mid)+on.slice(1).map(row).join(""):xvEmpty("現在沒有錄影中的集數")}
-    ${done.length?vsRpList(done,base,mid,true):xvSh("重播")+xvEmpty("還沒有播出過")}</main>`; }
-
+  const on=L.filter(e=>e.st==="on"), done=L.filter(e=>e.st!=="on"), feat=(mid&&on.find(e=>vsNeed(e,mid)))||(mid&&on.find(e=>e.mids.includes(mid)))||on[0], need=feat&&mid&&vsNeed(feat,mid), cast=feat&&mid&&feat.mids.includes(mid);
+  const card=e=>{ const nd=mid&&vsNeed(e,mid); return `<button class="vsh-e" data-a="uniGo" data-v="${base}&id=${e.id}"><span class="th" style="background-image:url(co/vs/${k}.webp?v=1208)"><i class="${e.st==="on"?"on":""}">${e.st==="on"?(nd?"輪到你":`錄影中・${vsLeft(e.end).replace("剩 ","剩")}`):esc(vsResTxt(e))}</i></span><b>${esc(e.title)}</b><small>${e.st==="on"?"":`${new Date((e.res||{}).at||e.ts).getMonth()+1}月${new Date((e.res||{}).at||e.ts).getDate()}日・`}${e.mids.map(vsName).map(esc).join("・")}</small></button>`; };
+  return `<main class="page vs vsh show"><div class="vsh-top"><button class="vsh-bk" data-a="back" aria-label="返回">${I.back}</button><b>${esc(v.ko)}</b><span></span></div>
+    <div class="vsh-s one" style="background-image:url(co/vs/${k}.webp?v=1208)"><div class="vsh-in"><span class="vsh-lv${on.length?"":" off"}">${on.length?(need?"輪到你":"● 錄影中"):"休息中"}</span><h1>${esc(v.name)}</h1><p>${esc(VS_ONE[k]||v.tip)}</p>
+      ${feat?`<button class="vsh-go" data-a="uniGo" data-v="${base}&id=${feat.id}">▶ ${need?"輪到你・進入錄影":cast?"進入錄影":"收看"}</button>`:""}</div></div>
+    ${on.length>1||(on.length&&!feat)?`<div class="vsh-row"><h3>錄影中</h3><div class="vsh-sc">${on.map(card).join("")}</div></div>`:""}
+    <div class="vsh-row"><h3>重播</h3>${done.length?`<div class="vsh-sc">${done.slice(0,30).map(card).join("")}</div>`:`<p class="vsh-none">還沒有播出過</p>`}</div><div style="height:30px"></div></main>`; }
 /* 12/2 重播列表（跟直播重播一樣：縮圖＋片長、最新／最舊排序） */
 function vsRpRow(e,base,mid){ const v=VSHOW[e.show], d=new Date(e.ts), air=typeof vsAirOk==="function"&&vsAirOk(e), du=air?vsAirDur(e):0, w=e.res&&e.res.win||[];
   const act=air?`data-a="vsAir" data-id="${e.id}"`:`data-a="uniGo" data-v="${base}&id=${e.id}"`;
