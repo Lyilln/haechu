@@ -132,7 +132,7 @@ function eaResult(ep,me){ const r=ep.res||{}, k=eaPunK(ep), last=(r.pun||{}).mid
 const EA_COL=["#FFB3CF","#B9A7F2","#9FD8FF","#FFE07A","#A8E6C1","#FFC39E"];
 /* 12/25 遊戲畫面換成她生的插畫（co/vs/ea），圖還沒載好時先畫簡單的形狀 */
 const EAI={}, eaI=k=>{ let im=EAI[k]; if(!im){ im=new Image(); im.src=`co/vs/ea/${k}.webp?v=1225`; EAI[k]=im; } return im.complete&&im.naturalWidth?im:null; };
-["claw","p_bun","p_cat","p_chick","p_bear","p_seal","p_ham","coin","g_box","g_cap","g_card","g_key","t_cat","t_bun","t_pen","t_bear","t_sheep","t_fox","jenga","ball","peg"].forEach(eaI);
+["claw","p_bun","p_cat","p_chick","p_bear","p_seal","p_ham","coin","g_box","g_cap","g_card","g_key","t_cat","t_bun","t_pen","t_bear","t_sheep","t_fox","jenga","ball","peg","machine","j_long","j_end","j_base"].forEach(eaI);
 const EA_PL6=["p_bun","p_cat","p_chick","p_bear","p_seal","p_ham"], EA_PZ=["g_box","g_cap","g_card","g_key"];
 /* 畫一張圖：底部置中、等比縮放塞進 w×h */
 function eaSp(c,k,x,yb,w,h,o={}){ const im=eaI(k); if(!im) return false; const r=Math.min(w/im.naturalWidth,h/im.naturalHeight), dw=im.naturalWidth*r, dh=im.naturalHeight*r; c.save(); c.translate(x,yb-dh/2); if(o.rot) c.rotate(o.rot); if(o.sx) c.scale(o.sx,1); if(o.a!=null) c.globalAlpha=o.a; c.drawImage(im,-dw/2,-dh/2,dw,dh); c.restore(); return true; }
@@ -140,13 +140,13 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
   const t=performance.now()/1000, rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
   const floor=(y)=>{ const gr=c.createLinearGradient(0,y,0,H); gr.addColorStop(0,"rgba(201,184,232,.28)"); gr.addColorStop(1,"rgba(201,184,232,0)"); c.fillStyle=gr; c.fillRect(0,y,W,H-y); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(0,y,W,1.5); };
   if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(46,W/7.2), bh=bw*.4, x0=W/2-bw*1.5, y0=H-30; floor(y0);
-    c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(W/2,y0+3,bw*1.9,7,0,0,7); c.fill();
+    c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(W/2,y0+6,bw*2.2,8,0,0,7); c.fill(); const jb=eaI("j_base"); if(jb) c.drawImage(jb,W/2-bw*2.3,y0-2,bw*4.6,bw*4.6*jb.naturalHeight/jb.naturalWidth);
     c.save(); c.translate(W/2,y0); c.rotate((st.out&&!an?.32:0)+(an&&an.shake&&an.k<.6?Math.sin(t*40)*.012:0)); c.translate(-W/2,-y0);
     const im=eaI("jenga");
     for(let l=0;l<EA_JL;l++) for(let p=0;p<3;p++){ if(!st.B[l][p]) continue; const x=x0+p*bw, y=y0-(l+1)*bh, sel=ui.eaSel&&ui.eaSel[0]===l&&ui.eaSel[1]===p, slide=an&&an.b&&an.b[0]===l&&an.b[1]===p?an.k*bw*2.6:0;
-      c.save(); rr(x+1+slide,y+1,bw-2,bh-2,3); c.clip(); if(im){ const iw=im.naturalWidth, ih=im.naturalHeight, off=(l*37+p*53)%40/100; c.drawImage(im,iw*(.18+off*.4),ih*.52,iw*.42,ih*.28,x+slide,y,bw,bh); } else { c.fillStyle="#DDB47F"; c.fillRect(x+slide,y,bw,bh); }
-      const sh=c.createLinearGradient(0,y,0,y+bh); sh.addColorStop(0,"rgba(255,255,255,.28)"); sh.addColorStop(.5,"rgba(255,255,255,0)"); sh.addColorStop(1,"rgba(90,50,10,.28)"); c.fillStyle=sh; c.fillRect(x+slide,y,bw,bh); c.restore();
-      rr(x+1+slide,y+1,bw-2,bh-2,3); c.strokeStyle="rgba(110,70,30,.35)"; c.stroke();
+      const jl=eaI("j_long"), je=eaI("j_end");
+      if(jl&&je){ if(l%2===0) c.drawImage(jl,x+slide+.5,y+.5,bw-1,bh-1); else { const ew=bh*.98; c.drawImage(jl,x+slide+.5,y+.5,bw-1,bh-1); c.globalAlpha=.18; c.fillStyle="#5a3510"; c.fillRect(x+slide+.5,y+bh-2,bw-1,1.5); c.globalAlpha=1; } }
+      else { rr(x+1+slide,y+1,bw-2,bh-2,3); c.fillStyle=l%2?"#E9C79A":"#DDB47F"; c.fill(); }
       if(sel){ rr(x+1,y+1,bw-2,bh-2,4); c.strokeStyle="#FFE14D"; c.lineWidth=3; c.stroke(); c.fillStyle="rgba(255,225,77,.25)"; c.fill(); c.lineWidth=1; } }
     c.restore(); cv._hit=(px,py)=>{ const l=Math.floor((y0-py)/bh), p=Math.floor((px-x0)/bw); return l>=0&&l<EA_JL-2&&p>=0&&p<3&&st.B[l][p]?[l,p]:null; }; }
   else if(g==="tower"){ const st=eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam=Math.max(0,tot-(H-200)); floor(base+cam>H?H:base);
@@ -157,14 +157,23 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
     if(an&&an.drop){ const q=an.drop, k=Math.min(1,an.k*1.4), y1=60-cam; drawP(q,W/2+q.x*u,y1+(y-y1)*k+(an.fall&&k>=1?40:0),an.fall&&k>=1); }
     else if(ep.st==="on"&&!st.done){ const nx=eaPiece(ep,eaMv(ep,"tower").length), sx=Math.sin(t*1.6)*.6; cv._sx=sx; c.strokeStyle="rgba(255,255,255,.3)"; c.setLineDash([4,6]); c.beginPath(); c.moveTo(W/2+sx*u,20-cam); c.lineTo(W/2+sx*u,y); c.stroke(); c.setLineDash([]); drawP(nx,W/2+sx*u,30-cam+nx.h*u,false); }
     c.restore(); }
-  else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), R=Math.min(34,W/10), fy=H-12; floor(H-40);
+  else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), mi=eaI("machine");
+    /* 機台（她生的圖）：玻璃窗裡面是遊戲區 */
+    const ar=mi?mi.naturalWidth/mi.naturalHeight:.593, mh=Math.min(H-6,(W-10)/ar), mw=mh*ar, mx=(W-mw)/2, my=(H-mh)/2;
+    if(mi) c.drawImage(mi,mx,my,mw,mh);
+    const wx=mx+mw*.15, ww=mw*.7, wy=my+mh*.23, fy=my+mh*.575, R=Math.min(30,ww/9), dx=mx+mw*.505, dy=my+mh*.87;
+    const pos=x=>wx+R+x*(ww-2*R);
     const ball=(px,yb,i,o)=>{ if(!eaSp(c,EA_PL6[i%6],px,yb,R*2.3,R*2.3,o)){ c.fillStyle=EA_COL[i%EA_COL.length]; c.beginPath(); c.arc(px,yb-R,R,0,7); c.fill(); } };
-    P.forEach((x,i)=>{ if(got.includes(i)&&!(an&&an.p===i&&an.k<.45)) return; ball(R+10+x*(W-2*R-20),fy-(i%2)*R*.9,i); });
-    const cx=20+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*(W-40), k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, cy=34+dn*(fy-R*2.6-60), shut=k>.4?.72:1;
-    c.fillStyle="rgba(255,255,255,.16)"; rr(22,22,W-44,6,3); c.fill(); c.fillStyle="#D9D3E6"; c.fillRect(cx-1.5,20,3,cy-20);
-    if(!eaSp(c,"claw",cx,cy+62,56,62,{sx:shut})){ c.fillStyle="#ddd"; rr(cx-14,cy,28,16,7); c.fill(); }
-    if(an&&k>.45&&an.r!=="miss"&&!(an.r==="drop"&&k>.8)) ball(cx,cy+62+R*1.9,an.p);
-    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+62+R*1.9+f*(fy-cy-62-R*1.9),an.p); } }
+    c.save(); c.beginPath(); c.rect(wx-mw*.06,wy-mh*.03,ww+mw*.12,fy-wy+mh*.03); c.clip();
+    P.forEach((x,i)=>{ if(got.includes(i)&&!(an&&an.p===i&&an.k<.45)) return; ball(pos(x),fy-(i%2)*R*.8,i); });
+    const cx=wx+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*ww, k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, top=wy+4, cy=top+dn*(fy-R*2.2-46-top), shut=k>.4?.72:1;
+    c.fillStyle="rgba(255,255,255,.35)"; c.fillRect(wx,top-3,ww,4); c.fillStyle="#E6E0F0"; c.fillRect(cx-1.2,top,2.4,cy-top+4);
+    if(!eaSp(c,"claw",cx,cy+46,42,46,{sx:shut})){ c.fillStyle="#ddd"; rr(cx-12,cy,24,14,6); c.fill(); }
+    if(an&&k>.45&&an.r!=="miss"&&!(an.r==="drop"&&k>.8)) ball(cx,cy+46+R*1.7,an.p);
+    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+46+R*1.7+f*(fy-cy-46-R*1.7),an.p); }
+    c.restore();
+    if(an&&an.r==="got"&&k>.95) ball(dx,dy,an.p,{a:.95});   /* 夾到的娃娃掉進下面的出口 */
+    else if(got.length&&!an) ball(dx,dy,got[got.length-1]); }
   else if(g==="plinko"){ const m=cv.dataset.m, rows=8, top=34, gap=(H-96)/rows, pg=eaI("peg");
     for(let i=0;i<rows;i++) for(let j=0;j<=7;j++){ const x=20+(j+(i%2?.5:0))/7*(W-40); if(x>W-14) continue; const y=top+i*gap; if(pg) c.drawImage(pg,x-5,y-7,10,14); else { c.fillStyle="#ffffff88"; c.beginPath(); c.arc(x,y,3,0,7); c.fill(); } }
     EA_PL.forEach((v,i)=>{ const x=20+i/7*(W-40), w=(W-40)/7, gr=c.createLinearGradient(0,H-52,0,H-10); gr.addColorStop(0,v>=100?"#FFE98A":v>=60?"#FFB8D6":"rgba(255,255,255,.14)"); gr.addColorStop(1,v>=100?"#F5C518":v>=60?"#FF7FB4":"rgba(255,255,255,.06)"); rr(x+2,H-52,w-4,42,10); c.fillStyle=gr; c.fill(); c.fillStyle=v>=60?"#2a1a00":"#fff"; c.font="800 12px sans-serif"; c.textAlign="center"; c.fillText(v,x+w/2,H-26); });
