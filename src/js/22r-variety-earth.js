@@ -8,7 +8,7 @@ const EA_G={jenga:{n:"疊疊樂",t:"抽到倒的人輸",turn:1},tower:{n:"動物
 const EA_FX={water:"水彈",flour:"麵粉",panda:"熊貓眼塗鴉",band:"꼴찌 頭帶",cloud:"頭上下雨"};
 const EA_TURN=8*36e5, EA_JL=12, EA_JMAX=24, EA_TMAX=16;
 const EA_PL=[10,30,60,100,60,30,10];
-function eaNew(id,mids){ const r=obRng(id+"ea"), K=Object.keys(EA_G).sort(()=>r()-.5).slice(0,3); return {g:K,ord:mids.slice().sort((a,b)=>strHash(id+"o"+a)-strHash(id+"o"+b)),mv:{},pv:{}}; }
+function eaNew(id,mids){ const r=obRng(id+"ea"), K=Object.keys(EA_G).sort(()=>r()-.5).slice(0,3); return {g:K,ord:mids.slice().sort((a,b)=>strHash(id+"o"+a)-strHash(id+"o"+b)),mv:{},pv:{},v:2}; }
 const eaMv=(ep,g)=>(ep.ea.mv[g]||[]);
 /* ---------- 疊疊樂 ---------- */
 function eaJState(ep){ const M=eaMv(ep,"jenga"), B={}; for(let l=0;l<EA_JL;l++) B[l]=[1,1,1]; let out=null, k=0, wob=0; const steps=[];
@@ -18,7 +18,10 @@ function eaJState(ep){ const M=eaMv(ep,"jenga"), B={}; for(let l=0;l<EA_JL;l++) 
   return {B,out,steps,k,done:!!out||M.length>=EA_JMAX}; }
 /* ---------- 動物疊疊塔 ---------- */
 const EA_SH=[{s:"box",w:.9,h:.34},{s:"round",w:.7,h:.42},{s:"tri",w:.95,h:.4},{s:"box",w:.55,h:.5},{s:"bean",w:1.15,h:.26},{s:"round",w:.5,h:.5},{s:"box",w:1.05,h:.3}];
-const eaPiece=(ep,i)=>EA_SH[Math.floor(obRng(ep.id+"tp"+i)()*EA_SH.length)];
+/* 12/25 換成插畫的動物（新開的集數用 v:2；已經開始的集數照舊，結果不會變） */
+const EA_SH2=[{s:"box",w:1.15,h:.64,img:"t_cat"},{s:"round",w:.74,h:.76,img:"t_bun"},{s:"box",w:.6,h:.71,img:"t_pen"},{s:"box",w:1.1,h:.64,img:"t_bear"},{s:"round",w:.9,h:.71,img:"t_sheep"},{s:"box",w:1.1,h:.67,img:"t_fox"}];
+const EA_IMG1=["t_cat","t_bun","t_fox","t_pen","t_bear","t_sheep","t_cat"];
+const eaPiece=(ep,i)=>{ const v2=ep.ea&&ep.ea.v===2, L=v2?EA_SH2:EA_SH, k=Math.floor(obRng(ep.id+"tp"+i)()*L.length); return v2?L[k]:{...L[k],img:EA_IMG1[k]}; };
 function eaTState(ep){ const M=eaMv(ep,"tower"), P=[{x:0,w:1.3,h:.3,s:"base"}]; let out=null;
   for(let i=0;i<M.length&&!out;i++){ const pc=eaPiece(ep,i), x=Math.max(-.75,Math.min(.75,M[i].x)); const np={...pc,x}; P.push(np);
     /* 每一層：上面所有東西的重心要落在這層「頂面能撐住的範圍」裡 */
@@ -127,40 +130,55 @@ function eaResult(ep,me){ const r=ep.res||{}, k=eaPunK(ep), last=(r.pun||{}).mid
     ${last?`<div class="ea-pv"><b>${esc(vsName(last))} 的懲罰</b>${canVote?`<div class="ea-fx">${Object.entries(EA_FX).map(([x,n])=>`<button class="${my===x?"on":""}" data-a="eaPv" data-id="${ep.id}" data-v="${x}">${n}<small>${Object.values(ep.ea.pv||{}).filter(v=>v===x).length}</small></button>`).join("")}</div>`:`<small>${EA_FX[k]}</small>`}</div>`:""}</div>`; }
 /* ---------- 畫布 ---------- */
 const EA_COL=["#FFB3CF","#B9A7F2","#9FD8FF","#FFE07A","#A8E6C1","#FFC39E"];
+/* 12/25 遊戲畫面換成她生的插畫（co/vs/ea），圖還沒載好時先畫簡單的形狀 */
+const EAI={}, eaI=k=>{ let im=EAI[k]; if(!im){ im=new Image(); im.src=`co/vs/ea/${k}.webp?v=1225`; EAI[k]=im; } return im.complete&&im.naturalWidth?im:null; };
+["claw","p_bun","p_cat","p_chick","p_bear","p_seal","p_ham","coin","g_box","g_cap","g_card","g_key","t_cat","t_bun","t_pen","t_bear","t_sheep","t_fox","jenga","ball","peg"].forEach(eaI);
+const EA_PL6=["p_bun","p_cat","p_chick","p_bear","p_seal","p_ham"], EA_PZ=["g_box","g_cap","g_card","g_key"];
+/* 畫一張圖：底部置中、等比縮放塞進 w×h */
+function eaSp(c,k,x,yb,w,h,o={}){ const im=eaI(k); if(!im) return false; const r=Math.min(w/im.naturalWidth,h/im.naturalHeight), dw=im.naturalWidth*r, dh=im.naturalHeight*r; c.save(); c.translate(x,yb-dh/2); if(o.rot) c.rotate(o.rot); if(o.sx) c.scale(o.sx,1); if(o.a!=null) c.globalAlpha=o.a; c.drawImage(im,-dw/2,-dh/2,dw,dh); c.restore(); return true; }
 function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(W*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
   const t=performance.now()/1000, rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
-  if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(40,W/9), bh=bw*.42, x0=W/2-bw*1.5, y0=H-24; c.save(); const wob=(st.wob||0)*(an&&an.shake?Math.sin(t*30)*3:1)+(st.out&&!an?.2:0);
-    c.translate(W/2,y0); c.rotate((st.out&&!an?.35:0)+Math.sin(t*2)*(st.steps?st.steps.length*.0015:0)); c.translate(-W/2,-y0);
-    for(let l=0;l<EA_JL;l++) for(let p=0;p<3;p++){ if(!st.B[l][p]) continue; const x=x0+p*bw, y=y0-(l+1)*bh, sel=ui.eaSel&&ui.eaSel[0]===l&&ui.eaSel[1]===p, slide=an&&an.b&&an.b[0]===l&&an.b[1]===p?an.k*bw*2.4:0;
-      rr(x+1+slide,y+1,bw-2,bh-2,3); c.fillStyle=sel?"#FFE14D":l%2?"#E9C79A":"#DDB47F"; c.fill(); c.strokeStyle="#8a5a2b55"; c.stroke(); }
+  const floor=(y)=>{ const gr=c.createLinearGradient(0,y,0,H); gr.addColorStop(0,"rgba(201,184,232,.28)"); gr.addColorStop(1,"rgba(201,184,232,0)"); c.fillStyle=gr; c.fillRect(0,y,W,H-y); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(0,y,W,1.5); };
+  if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(46,W/7.2), bh=bw*.4, x0=W/2-bw*1.5, y0=H-30; floor(y0);
+    c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(W/2,y0+3,bw*1.9,7,0,0,7); c.fill();
+    c.save(); c.translate(W/2,y0); c.rotate((st.out&&!an?.32:0)+(an&&an.shake&&an.k<.6?Math.sin(t*40)*.012:0)); c.translate(-W/2,-y0);
+    const im=eaI("jenga");
+    for(let l=0;l<EA_JL;l++) for(let p=0;p<3;p++){ if(!st.B[l][p]) continue; const x=x0+p*bw, y=y0-(l+1)*bh, sel=ui.eaSel&&ui.eaSel[0]===l&&ui.eaSel[1]===p, slide=an&&an.b&&an.b[0]===l&&an.b[1]===p?an.k*bw*2.6:0;
+      c.save(); rr(x+1+slide,y+1,bw-2,bh-2,3); c.clip(); if(im){ const iw=im.naturalWidth, ih=im.naturalHeight, off=(l*37+p*53)%40/100; c.drawImage(im,iw*(.18+off*.4),ih*.52,iw*.42,ih*.28,x+slide,y,bw,bh); } else { c.fillStyle="#DDB47F"; c.fillRect(x+slide,y,bw,bh); }
+      const sh=c.createLinearGradient(0,y,0,y+bh); sh.addColorStop(0,"rgba(255,255,255,.28)"); sh.addColorStop(.5,"rgba(255,255,255,0)"); sh.addColorStop(1,"rgba(90,50,10,.28)"); c.fillStyle=sh; c.fillRect(x+slide,y,bw,bh); c.restore();
+      rr(x+1+slide,y+1,bw-2,bh-2,3); c.strokeStyle="rgba(110,70,30,.35)"; c.stroke();
+      if(sel){ rr(x+1,y+1,bw-2,bh-2,4); c.strokeStyle="#FFE14D"; c.lineWidth=3; c.stroke(); c.fillStyle="rgba(255,225,77,.25)"; c.fill(); c.lineWidth=1; } }
     c.restore(); cv._hit=(px,py)=>{ const l=Math.floor((y0-py)/bh), p=Math.floor((px-x0)/bw); return l>=0&&l<EA_JL-2&&p>=0&&p<3&&st.B[l][p]?[l,p]:null; }; }
-  else if(g==="tower"){ const st=eaTState(ep), u=Math.min(W/2.6,110), base=H-30; let y=base; const drawP=(q,x,y,fall)=>{ const w=q.w*u, h=q.h*u, col=EA_COL[Math.abs(strHash(String(q.x)+q.s))%EA_COL.length]; c.save(); c.translate(x,y-h/2); if(fall) c.rotate(.6);
-      c.fillStyle=q.s==="base"?"#C9B8E8":col; if(q.s==="round"){ c.beginPath(); c.ellipse(0,0,w/2,h/2,0,0,7); c.fill(); } else if(q.s==="tri"){ c.beginPath(); c.moveTo(-w/2,h/2); c.lineTo(w/2,h/2); c.lineTo(0,-h/2); c.closePath(); c.fill(); } else { rr(-w/2,-h/2,w,h,Math.min(h/2,q.s==="bean"?h/2:8)); c.fill(); }
-      if(q.s!=="base"){ c.fillStyle="#3b2a4a"; c.beginPath(); c.arc(-w*.12,h*(q.s==="tri"?.12:-.04),2.2,0,7); c.arc(w*.12,h*(q.s==="tri"?.12:-.04),2.2,0,7); c.fill(); } c.restore(); };
-    st.P.forEach((q,i)=>{ if(q.fall&&!an) return; drawP(q,W/2+q.x*u,y,false); y-=q.h*u; });
-    if(an&&an.drop){ const q=an.drop, k=Math.min(1,an.k*1.4); drawP(q,W/2+q.x*u,(60)+(y-60)*k,an.fall&&k>=1); }
-    else if(ep.st==="on"&&!st.done){ const nx=eaPiece(ep,eaMv(ep,"tower").length), sx=Math.sin(t*1.6)*.6; cv._sx=sx; c.strokeStyle="#ffffff55"; c.setLineDash([4,6]); c.beginPath(); c.moveTo(W/2+sx*u,20); c.lineTo(W/2+sx*u,y); c.stroke(); c.setLineDash([]); drawP(nx,W/2+sx*u,40+nx.h*u,false); } }
-  else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), R=Math.min(30,W/12), fy=H-R-14;
-    const ball=(px,py,i)=>{ const gr=c.createRadialGradient(px-R*.35,py-R*.4,R*.1,px,py,R*1.05), C=EA_COL[i%EA_COL.length]; gr.addColorStop(0,"#fff"); gr.addColorStop(.25,C); gr.addColorStop(1,C); c.fillStyle=gr; c.beginPath(); c.ellipse(px,py,R,R*.9,0,0,7); c.fill();
-      c.fillStyle="#2A1A3A"; c.beginPath(); c.ellipse(px-R*.28,py-R*.02,R*.09,R*.11,0,0,7); c.ellipse(px+R*.28,py-R*.02,R*.09,R*.11,0,0,7); c.fill(); c.fillStyle="rgba(255,120,160,.35)"; c.beginPath(); c.ellipse(px-R*.5,py+R*.22,R*.14,R*.08,0,0,7); c.ellipse(px+R*.5,py+R*.22,R*.14,R*.08,0,0,7); c.fill(); };
-    P.forEach((x,i)=>{ if(got.includes(i)&&!(an&&an.p===i&&an.k<.45)) return; ball(R+10+x*(W-2*R-20),fy-(i%2)*R*.8,i); });
-    const cx=20+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*(W-40), k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, cy=34+dn*(fy-R*1.6-34), open=k>.3&&k<.45?1:k<.45?.6:.15;
-    c.fillStyle="rgba(255,255,255,.16)"; rr(22,22,W-44,6,3); c.fill();
-    const mg=c.createLinearGradient(cx-14,0,cx+14,0); mg.addColorStop(0,"#9C95AE"); mg.addColorStop(.5,"#fff"); mg.addColorStop(1,"#8A839C");
-    c.fillStyle=mg; rr(cx-18,16,36,16,6); c.fill(); c.fillStyle="#D9D3E6"; c.fillRect(cx-1.5,32,3,cy-32);
-    c.fillStyle=mg; rr(cx-14,cy,28,16,7); c.fill(); c.strokeStyle=mg; c.lineWidth=5; c.lineCap="round";
-    [-1,1].forEach(sd=>{ c.beginPath(); c.moveTo(cx+sd*8,cy+14); c.quadraticCurveTo(cx+sd*(16+open*10),cy+26,cx+sd*(8+open*8),cy+40); c.stroke(); }); c.lineWidth=1;
-    if(an&&k>.45&&an.r!=="miss"&&!(an.r==="drop"&&k>.8)) ball(cx,cy+40+R*.6,an.p);
-    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+40+R*.6+f*(fy-cy-40-R*.6),an.p); } }
-  else if(g==="plinko"){ const m=cv.dataset.m, rows=8, top=34, gap=(H-90)/rows; c.fillStyle="#ffffff88"; for(let i=0;i<rows;i++) for(let j=0;j<=7;j++){ const x=20+(j+(i%2?.5:0))/7*(W-40); if(x>W-14) continue; c.beginPath(); c.arc(x,top+i*gap,3,0,7); c.fill(); }
-    EA_PL.forEach((v,i)=>{ const x=20+i/7*(W-40), w=(W-40)/7; rr(x+2,H-48,w-4,38,8); c.fillStyle=v>=100?"#FFE14D":v>=60?"#FF9EC4":"#ffffff22"; c.fill(); c.fillStyle=v>=60?"#2a1a00":"#fff"; c.font="bold 12px sans-serif"; c.textAlign="center"; c.fillText(v,x+w/2,H-24); });
-    if(an){ const p=an.path, f=an.k*(p.length-1), i=Math.min(p.length-2,Math.floor(f)), fr=f-i, x=20+(p[i]+(p[i+1]-p[i])*fr)*(W-40), y=top-18+f*gap; c.fillStyle="#fff"; c.beginPath(); c.arc(x,Math.min(y,H-56),7,0,7); c.fill(); }
-    else if(cv.dataset.play){ const x=20+(ui.eaX||.5)*(W-40); c.fillStyle="#fff"; c.beginPath(); c.arc(x,18,7,0,7); c.fill(); } }
-  else if(g==="coin"){ const m=cv.dataset.m, st=eaCoinState(ep,m), shelf=H*.55, edge=W-30;
-    rr(14,shelf,W-28,16,6); c.fillStyle="#C9B8E8"; c.fill(); const push=(Math.sin(t*2)+1)/2*16; rr(14,shelf-40,40+push,36,8); c.fillStyle="#ffffff33"; c.fill();
-    st.P.forEach((q,i)=>{ if(q.e<=0&&!(an&&an.fell&&an.fell.includes(i)&&an.k<1)) return; const x=60+(1-Math.max(0,q.e))*(edge-90); c.save(); c.translate(0,0); rr(x,shelf-34,30,30,7); c.fillStyle=EA_COL[i%EA_COL.length]; c.fill(); c.restore(); c.fillStyle="#2a1a00"; c.font="bold 10px sans-serif"; c.textAlign="center"; c.fillText("+150",x+15,shelf-15); });
-    c.strokeStyle="#FF2D5599"; c.setLineDash([4,4]); c.beginPath(); c.moveTo(edge,shelf-50); c.lineTo(edge,shelf+30); c.stroke(); c.setLineDash([]);
-    const x=20+(an?an.x:(ui.eaX||.5))*(W-40), y=an?20+an.k*(shelf-40):18; c.fillStyle="#FFD45E"; c.beginPath(); c.arc(x,y,9,0,7); c.fill(); c.strokeStyle="#B8860B"; c.stroke(); } }
+  else if(g==="tower"){ const st=eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam=Math.max(0,tot-(H-200)); floor(base+cam>H?H:base);
+    c.save(); c.translate(0,cam); let y=base;
+    const drawP=(q,x,yb,fall)=>{ const w=q.w*u, h=q.h*u; if(q.s==="base"){ const gr=c.createLinearGradient(0,yb-h,0,yb); gr.addColorStop(0,"#E4D9F7"); gr.addColorStop(1,"#B9A6E0"); c.fillStyle=gr; rr(x-w/2,yb-h,w,h,10); c.fill(); return; }
+      if(!(q.img&&eaSp(c,q.img,x,yb,w*1.08,h*1.08,{rot:fall?.7:0}))){ c.fillStyle=EA_COL[Math.abs(strHash(String(q.x)+q.s))%EA_COL.length]; rr(x-w/2,yb-h,w,h,Math.min(h/2,10)); c.fill(); } };
+    st.P.forEach(q=>{ if(q.fall&&!an) return; drawP(q,W/2+q.x*u,y,false); y-=q.h*u; });
+    if(an&&an.drop){ const q=an.drop, k=Math.min(1,an.k*1.4), y1=60-cam; drawP(q,W/2+q.x*u,y1+(y-y1)*k+(an.fall&&k>=1?40:0),an.fall&&k>=1); }
+    else if(ep.st==="on"&&!st.done){ const nx=eaPiece(ep,eaMv(ep,"tower").length), sx=Math.sin(t*1.6)*.6; cv._sx=sx; c.strokeStyle="rgba(255,255,255,.3)"; c.setLineDash([4,6]); c.beginPath(); c.moveTo(W/2+sx*u,20-cam); c.lineTo(W/2+sx*u,y); c.stroke(); c.setLineDash([]); drawP(nx,W/2+sx*u,30-cam+nx.h*u,false); }
+    c.restore(); }
+  else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), R=Math.min(34,W/10), fy=H-12; floor(H-40);
+    const ball=(px,yb,i,o)=>{ if(!eaSp(c,EA_PL6[i%6],px,yb,R*2.3,R*2.3,o)){ c.fillStyle=EA_COL[i%EA_COL.length]; c.beginPath(); c.arc(px,yb-R,R,0,7); c.fill(); } };
+    P.forEach((x,i)=>{ if(got.includes(i)&&!(an&&an.p===i&&an.k<.45)) return; ball(R+10+x*(W-2*R-20),fy-(i%2)*R*.9,i); });
+    const cx=20+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*(W-40), k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, cy=34+dn*(fy-R*2.6-60), shut=k>.4?.72:1;
+    c.fillStyle="rgba(255,255,255,.16)"; rr(22,22,W-44,6,3); c.fill(); c.fillStyle="#D9D3E6"; c.fillRect(cx-1.5,20,3,cy-20);
+    if(!eaSp(c,"claw",cx,cy+62,56,62,{sx:shut})){ c.fillStyle="#ddd"; rr(cx-14,cy,28,16,7); c.fill(); }
+    if(an&&k>.45&&an.r!=="miss"&&!(an.r==="drop"&&k>.8)) ball(cx,cy+62+R*1.9,an.p);
+    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+62+R*1.9+f*(fy-cy-62-R*1.9),an.p); } }
+  else if(g==="plinko"){ const m=cv.dataset.m, rows=8, top=34, gap=(H-96)/rows, pg=eaI("peg");
+    for(let i=0;i<rows;i++) for(let j=0;j<=7;j++){ const x=20+(j+(i%2?.5:0))/7*(W-40); if(x>W-14) continue; const y=top+i*gap; if(pg) c.drawImage(pg,x-5,y-7,10,14); else { c.fillStyle="#ffffff88"; c.beginPath(); c.arc(x,y,3,0,7); c.fill(); } }
+    EA_PL.forEach((v,i)=>{ const x=20+i/7*(W-40), w=(W-40)/7, gr=c.createLinearGradient(0,H-52,0,H-10); gr.addColorStop(0,v>=100?"#FFE98A":v>=60?"#FFB8D6":"rgba(255,255,255,.14)"); gr.addColorStop(1,v>=100?"#F5C518":v>=60?"#FF7FB4":"rgba(255,255,255,.06)"); rr(x+2,H-52,w-4,42,10); c.fillStyle=gr; c.fill(); c.fillStyle=v>=60?"#2a1a00":"#fff"; c.font="800 12px sans-serif"; c.textAlign="center"; c.fillText(v,x+w/2,H-26); });
+    const bl=(x,y)=>{ if(!eaSp(c,"ball",x,y+9,18,18)){ c.fillStyle="#fff"; c.beginPath(); c.arc(x,y,7,0,7); c.fill(); } };
+    if(an){ const p=an.path, f=an.k*(p.length-1), i=Math.min(p.length-2,Math.floor(f)), fr=f-i, x=20+(p[i]+(p[i+1]-p[i])*fr)*(W-40), y=top-18+f*gap; bl(x,Math.min(y,H-60)); }
+    else if(cv.dataset.play){ bl(20+(ui.eaX||.5)*(W-40),16); } }
+  else if(g==="coin"){ const m=cv.dataset.m, st=eaCoinState(ep,m), shelf=H*.6, edge=W-30; floor(shelf+14);
+    const sg=c.createLinearGradient(0,shelf,0,shelf+16); sg.addColorStop(0,"#EDE6FA"); sg.addColorStop(1,"#A996D8"); rr(14,shelf,W-28,16,6); c.fillStyle=sg; c.fill();
+    for(let k=0;k<9;k++){ const r0=obRng(ep.id+"cd"+k), cx0=70+r0()*(edge-100); eaSp(c,"coin",cx0,shelf+2,22,22,{rot:(r0()-.5)*1.2,a:.9}); }
+    const push=(Math.sin(t*2)+1)/2*18, pg=c.createLinearGradient(0,shelf-48,0,shelf); pg.addColorStop(0,"#EFE8FF"); pg.addColorStop(1,"#9C88D4"); rr(10,shelf-48,48+push,46,12); c.fillStyle=pg; c.fill(); c.fillStyle="rgba(255,255,255,.55)"; rr(16,shelf-44,36+push,6,3); c.fill();
+    st.P.forEach((q,i)=>{ const gone=q.e<=0, anim=an&&an.fell&&an.fell.includes(i)&&an.k<1; if(gone&&!anim) return; let x=60+(1-Math.max(0,q.e))*(edge-90)+18, y=shelf; if(anim){ x=edge+10; y=shelf+an.k*(H-shelf); }
+      if(!eaSp(c,EA_PZ[i%4],x,y,40,40)){ rr(x-15,y-32,30,30,7); c.fillStyle=EA_COL[i%EA_COL.length]; c.fill(); } });
+    c.strokeStyle="rgba(255,90,110,.7)"; c.setLineDash([4,4]); c.beginPath(); c.moveTo(edge,shelf-54); c.lineTo(edge,shelf+30); c.stroke(); c.setLineDash([]);
+    const x=20+(an?an.x:(ui.eaX||.5))*(W-40), y=an?20+an.k*(shelf-46):18; if(!eaSp(c,"coin",x,y+12,24,24)){ c.fillStyle="#FFD45E"; c.beginPath(); c.arc(x,y,9,0,7); c.fill(); } } }
 /* 動畫：做完一步、或按重播 */
 function eaAnim(cv,ep,g,list,done){ let i=0; const run=()=>{ if(i>=list.length){ cv._an=null; done&&done(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
     const step=()=>{ if(!cv.isConnected) return; const k=Math.min(1,(performance.now()-t0)/dur); cv._an={...a,k}; if(a.cap){ const b=cv.parentNode.querySelector(".ea-big"); if(b&&k<.05) b.textContent=a.cap; } if(k<1) requestAnimationFrame(step); else setTimeout(run,a.fall||a.r==="got"?700:250); }; step(); }; run(); }
