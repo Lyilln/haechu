@@ -118,4 +118,5 @@ body:has(main.page.ea) main.page.ea{padding-bottom:calc(env(safe-area-inset-bott
 .page.ea .ea-cta:disabled{opacity:.35}
 .page.ea .sh2g-big{color:#1E1236!important}.page.ea .sh2g-big.gh{color:#fff!important}
 .eag-mach:has(canvas[data-g=claw]){background:none;border:0}.eag-mach:has(canvas[data-g=claw]):before{display:none}
-canvas.ea-cv[data-g=claw]{height:min(64vh,560px)}
+canvas.ea-cv[data-g=claw]{height:min(calc((100vw - 16px) * 1.69),76vh)}
+.eag-mach:has(canvas[data-g=claw]){margin:8px 8px 0}

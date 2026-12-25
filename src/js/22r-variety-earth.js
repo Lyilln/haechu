@@ -139,9 +139,9 @@ function eaSp(c,k,x,yb,w,h,o={}){ const im=eaI(k); if(!im) return false; const r
 function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(W*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
   const t=performance.now()/1000, rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
   const floor=(y)=>{ const gr=c.createLinearGradient(0,y,0,H); gr.addColorStop(0,"rgba(201,184,232,.28)"); gr.addColorStop(1,"rgba(201,184,232,0)"); c.fillStyle=gr; c.fillRect(0,y,W,H-y); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(0,y,W,1.5); };
-  if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(46,W/7.2), bh=bw*.4, x0=W/2-bw*1.5, y0=H-30; floor(y0);
+  if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(W/4.1,(H-70)/(EA_JL*.31)), bh=bw*.31, x0=W/2-bw*1.5, y0=H-34; floor(y0);
     c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(W/2,y0+6,bw*2.2,8,0,0,7); c.fill(); const jb=eaI("j_base"); if(jb) c.drawImage(jb,W/2-bw*2.3,y0-2,bw*4.6,bw*4.6*jb.naturalHeight/jb.naturalWidth);
-    c.save(); c.translate(W/2,y0); c.rotate((st.out&&!an?.32:0)+(an&&an.shake&&an.k<.6?Math.sin(t*40)*.012:0)); c.translate(-W/2,-y0);
+    c.save(); c.translate(W/2,y0); c.rotate((st.out&&!an?.14:0)+(an&&an.shake&&an.k<.6?Math.sin(t*40)*.012:0)); c.translate(-W/2,-y0);
     const im=eaI("jenga");
     for(let l=0;l<EA_JL;l++) for(let p=0;p<3;p++){ if(!st.B[l][p]) continue; const x=x0+p*bw, y=y0-(l+1)*bh, sel=ui.eaSel&&ui.eaSel[0]===l&&ui.eaSel[1]===p, slide=an&&an.b&&an.b[0]===l&&an.b[1]===p?an.k*bw*2.6:0;
       const jl=eaI("j_long"), je=eaI("j_end");
@@ -159,18 +159,18 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
     c.restore(); }
   else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), mi=eaI("machine");
     /* 機台（她生的圖）：玻璃窗裡面是遊戲區 */
-    const ar=mi?mi.naturalWidth/mi.naturalHeight:.593, mh=Math.min(H-6,(W-10)/ar), mw=mh*ar, mx=(W-mw)/2, my=(H-mh)/2;
+    const ar=mi?mi.naturalWidth/mi.naturalHeight:.593, mh=Math.min(H,W/ar), mw=mh*ar, mx=(W-mw)/2, my=(H-mh)/2;
     if(mi) c.drawImage(mi,mx,my,mw,mh);
-    const wx=mx+mw*.15, ww=mw*.7, wy=my+mh*.23, fy=my+mh*.575, R=Math.min(30,ww/9), dx=mx+mw*.505, dy=my+mh*.87;
+    const wx=mx+mw*.15, ww=mw*.7, wy=my+mh*.23, fy=my+mh*.575, R=Math.min(40,ww/8), dx=mx+mw*.505, dy=my+mh*.87;
     const pos=x=>wx+R+x*(ww-2*R);
     const ball=(px,yb,i,o)=>{ if(!eaSp(c,EA_PL6[i%6],px,yb,R*2.3,R*2.3,o)){ c.fillStyle=EA_COL[i%EA_COL.length]; c.beginPath(); c.arc(px,yb-R,R,0,7); c.fill(); } };
     c.save(); c.beginPath(); c.rect(wx-mw*.06,wy-mh*.03,ww+mw*.12,fy-wy+mh*.03); c.clip();
     P.forEach((x,i)=>{ if(got.includes(i)&&!(an&&an.p===i&&an.k<.45)) return; ball(pos(x),fy-(i%2)*R*.8,i); });
-    const cx=wx+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*ww, k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, top=wy+4, cy=top+dn*(fy-R*2.2-46-top), shut=k>.4?.72:1;
+    const cx=wx+(an?an.x:(ui.eaCx==null?.5:ui.eaCx))*ww, k=an?an.k:0, dn=k<.4?k/.4:k<.7?1:1-(k-.7)/.3, top=wy+4, cy=top+dn*(fy-R*2.2-58-top), shut=k>.4?.72:1;
     c.fillStyle="rgba(255,255,255,.35)"; c.fillRect(wx,top-3,ww,4); c.fillStyle="#E6E0F0"; c.fillRect(cx-1.2,top,2.4,cy-top+4);
-    if(!eaSp(c,"claw",cx,cy+46,42,46,{sx:shut})){ c.fillStyle="#ddd"; rr(cx-12,cy,24,14,6); c.fill(); }
+    if(!eaSp(c,"claw",cx,cy+58,54,58,{sx:shut})){ c.fillStyle="#ddd"; rr(cx-12,cy,24,14,6); c.fill(); }
     if(an&&k>.45&&an.r!=="miss"&&!(an.r==="drop"&&k>.8)) ball(cx,cy+46+R*1.7,an.p);
-    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+46+R*1.7+f*(fy-cy-46-R*1.7),an.p); }
+    if(an&&an.r==="drop"&&k>.8){ const f=(k-.8)/.2; ball(cx,cy+58+R*1.7+f*(fy-cy-58-R*1.7),an.p); }
     c.restore();
     if(an&&an.r==="got"&&k>.95) ball(dx,dy,an.p,{a:.95});   /* 夾到的娃娃掉進下面的出口 */
     else if(got.length&&!an) ball(dx,dy,got[got.length-1]); }
