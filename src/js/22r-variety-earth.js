@@ -276,3 +276,10 @@ const EA_FXH={
   panda:()=>`<span class="fxe fxe-panda"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="fxe-ey" d="M22 40 C20 30 36 28 40 36 C44 46 32 52 25 48 C19 45 22 36 30 35 C36 35 38 42 33 45"/><path class="fxe-ey r" d="M60 36 C64 28 80 30 78 40 C77 50 64 51 61 45 C58 39 64 34 70 36 C75 38 74 44 69 45"/><path class="fxe-wh" d="M16 62 L30 60 M16 68 L30 66 M84 62 L70 60 M84 68 L70 66"/></svg></span>`,
   band:()=>`<span class="fxe fxe-band">${eaIm("band","fxe-bd")}</span>`};
 const eaFxImg=k=>EA_FXH[k]?EA_FXH[k]():"";
+
+/* 12/25 她：正在錄的那集（7 人、每輪 8 小時）也改成新算法（3 小時）。
+   只處理 12/25 23:10 以前開的、還在錄、沒有 ea.tm 的集數；寫進 ea.tm 本身就是「做過了」的記號（會同步）；12/29 以後不再跑。管理員的手機同步完才做 */
+function eaTmFix(){ try{ if(!isAdminAcct()||Date.now()>Date.UTC(2026,11,29)) return; if(HB_ON&&(!HB.pulled||HB.ver[VS_KEY]==null)) return; const CUT=Date.UTC(2026,11,25,15,10);
+  (S.get(VS_KEY,[])||[]).forEach(e=>{ if(!e||!e.ea||e.ea.tm||e.st!=="on"||e.ts>CUT||String(e.id).startsWith("demo_")||Date.now()>e.end) return;
+    eaSave(e.id,x=>{ if(x.ea.tm||x.st!=="on") return false; x.ea.tm=eaTmOf(x.mids.length,x.end-x.ts); }); }); }catch(er){} }
+setTimeout(eaTmFix,15e3); setInterval(eaTmFix,5*60e3);
