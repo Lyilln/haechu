@@ -394,3 +394,5 @@ html[data-theme="dark"] .sv3-pick button{background:rgba(224,64,138,.18);color:#
 .db-co{font-size:15px;font-weight:700;margin:2px 0 0}.db-co small{font-weight:500;opacity:.6;margin-left:4px;font-size:12px}
 .db-up4.many{grid-template-columns:repeat(4,1fr)}
 .db-up4 .db-slot{position:relative}.db-up4 .db-slot>small{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;line-height:1.2;opacity:.75}
+.dbx.ro .dbx-b input,.dbx.ro .dbx-b textarea,.dbx.ro .dbx-b select{-webkit-user-select:none;user-select:none}
+.dbx.ro .dbx-b::before{content:"只有隊長可以填・你這邊只能看";display:block;margin:0 0 12px;padding:9px 14px;border-radius:12px;font-size:12.5px;text-align:center;background:rgba(224,64,138,.1);color:#C2386F}

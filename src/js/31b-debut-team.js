@@ -145,3 +145,8 @@ document.addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.
 document.addEventListener("contextmenu",e=>{ const el=e.target.closest&&e.target.closest("[data-svlp]"); if(!el) return; e.preventDefault(); svLpSheet(el); });
 /* 長按跳出選單後，手指放開那一下不能被當成「點空白處」把選單關掉、也不能點到下面的東西 */
 document.addEventListener("click",e=>{ if(!ui.snLpAt||Date.now()-ui.snLpAt>650) return; const b=e.target.closest&&e.target.closest(".ios-sh button"); if(b) return; e.stopImmediatePropagation(); e.preventDefault(); },true);
+
+/* 12/25 xinmo：不是隊長的成員打開出道申請，畫面還能填、能放照片，但沒有儲存鈕 → 關掉就不見。
+   改成：只能看（翻頁、回總覽可以），任何輸入和放照片都按不動，上面寫清楚只有隊長能填 */
+document.addEventListener("click",e=>{ const ro=e.target.closest&&e.target.closest(".dbx.ro"); if(!ro) return; const b=e.target.closest("[data-a],label,input,textarea,select"); if(!b) return; const a=b.dataset&&b.dataset.a; if(a&&/^(dbStep|tCloseLayer|dbtSave)$/.test(a)) return; if(b.closest(".dbx-h")&&a==="tCloseLayer") return; e.stopImmediatePropagation(); e.preventDefault(); toast("只有隊長可以填，你這邊只能看"); },true);
+document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest(".dbx.ro")&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) t.blur(); });
