@@ -3,8 +3,8 @@
    夾娃娃機、彈珠台、推硬幣機：每人 3 次（硬幣 5 枚），比分數
    三關名次加總：第一名冠軍（頭像金冠 3 天＋500），最後一名由粉絲投票決定頭像懲罰（3 天）
    每一步都存「輸入」（點哪裡、什麼時機），結果用固定亂數算，誰的手機算都一樣，粉絲看重播也一樣 */
-const EA_G={jenga:{n:"疊疊樂",t:"輪流抽一根，弄倒的人輸",turn:1},tower:{n:"動物疊疊塔",t:"輪流疊上去，掉下來的人輸",turn:1},
-  claw:{n:"夾娃娃機",t:"每人 3 次，夾到越多越好",tries:3},plinko:{n:"彈珠台",t:"每人 3 顆珠子，比總分",tries:3},coin:{n:"推硬幣機",t:"每人 5 枚硬幣，推下越多獎品越好",tries:5}};
+const EA_G={jenga:{n:"疊疊樂",t:"抽到倒的人輸",turn:1},tower:{n:"動物疊疊塔",t:"疊到掉的人輸",turn:1},
+  claw:{n:"夾娃娃機",t:"三次機會",tries:3},plinko:{n:"彈珠台",t:"三顆珠子",tries:3},coin:{n:"推硬幣機",t:"五枚硬幣",tries:5}};
 const EA_FX={water:"水彈",flour:"麵粉",panda:"熊貓眼塗鴉",band:"꼴찌 頭帶",cloud:"頭上下雨"};
 const EA_TURN=8*36e5, EA_JL=12, EA_JMAX=24, EA_TMAX=16;
 const EA_PL=[10,30,60,100,60,30,10];
@@ -53,12 +53,12 @@ function eaRank(ep){ const pts={}, sc={}; ep.mids.forEach(m=>{ pts[m]=0; sc[m]=0
   const rk=ep.mids.slice().sort((a,b)=>pts[b]-pts[a]||sc[b]-sc[a]||strHash(ep.id+a)-strHash(ep.id+b)); return {rk,pts,sc}; }
 const eaOver=ep=>ep.ea.g.every(g=>eaGDone(ep,g));
 const eaNeed=(ep,mid)=>ep.st==="on"&&ep.ea.g.some(g=>EA_G[g].turn?((eaTurn(ep,g)||{}).mid===mid):eaTries(ep,g,mid).length<EA_G[g].tries);
-function eaFinish(ep){ const {rk,pts,sc}=eaRank(ep), win=[rk[0]], last=rk[rk.length-1]; ep.st="done"; ep.res={rank:rk,win,mvp:win,sc:pts,raw:sc,betWin:[last],pun:{mid:last,fx:"ea",t:"頭像懲罰 3 天（粉絲投票）"},at:Date.now()}; return ep; }
+function eaFinish(ep){ const {rk,pts,sc}=eaRank(ep), win=[rk[0]], last=rk[rk.length-1]; ep.st="done"; ep.res={rank:rk,win,mvp:win,sc:pts,raw:sc,betWin:[last],pun:{mid:last,fx:"ea",t:"懲罰"},at:Date.now()}; return ep; }
 function eaPunK(ep){ const V=Object.values((ep.ea||{}).pv||{}), c={}; V.forEach(k=>{ if(EA_FX[k]) c[k]=(c[k]||0)+1; }); const K=Object.keys(EA_FX); return K.sort((a,b)=>(c[b]||0)-(c[a]||0)||(strHash(ep.id+a)-strHash(ep.id+b)))[0]; }
 /* ---------- 存檔：只改這一集的這一關（不整份蓋掉別人剛做的） ---------- */
 function eaSave(id,fn){ if(String(id).startsWith("demo_")){ const ep=vsGet(id); if(ep){ fn(ep); vsPut(ep); } return; }
   const ep0=vsGet(id); if(ep0){ fn(ep0); try{ const L=(S.get(VS_KEY,[])||[]).map(e=>e&&e.id===id?ep0:e); hbWriteLocal(VS_KEY,L); }catch(e){} }
-  mkEdit(VS_KEY,v=>{ const L=(v||[]).slice(), i=L.findIndex(e=>e&&e.id===id); if(i<0) return false; const e=JSON.parse(JSON.stringify(L[i])); if(!e.ea) return false; if(fn(e)===false) return false; L[i]=e; return {v:L}; }).catch(()=>toast("沒存到，網路好一點再試一次")); }
+  mkEdit(VS_KEY,v=>{ const L=(v||[]).slice(), i=L.findIndex(e=>e&&e.id===id); if(i<0) return false; const e=JSON.parse(JSON.stringify(L[i])); if(!e.ea) return false; if(fn(e)===false) return false; L[i]=e; return {v:L}; }).catch(()=>toast("沒送出，再試一次")); }
 /* ---------- 畫面 ---------- */
 const eaAvS=(m,s)=>`<span class="ea-av" style="--s:${s}px">${vsAv(m,s)}</span>`;
 function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st==="on"; if(on&&eaAuto(ep)) eaSave(ep.id,e=>{ eaAuto(e); });
@@ -73,14 +73,14 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
 function eaBoard(ep){ const {rk,pts}=eaRank(ep); return `<section class="ea-card"><h3>目前排名</h3><div class="ea-rk">${rk.map((m,i)=>`<div>${eaAvS(m,34)}<b>${esc(vsName(m))}</b><small>${pts[m]} 分</small></div>`).join("")}</div></section>`; }
 function eaGame(ep,g,me){ const G=EA_G[g], on=ep.st==="on"; let ctl="", cap="";
   if(G.turn){ const t=eaTurn(ep,g), st=g==="jenga"?eaJState(ep):eaTState(ep);
-    cap=st.out?`${vsName(st.out)} 弄倒了！`:st.done?"大家都撐住了！":t?(t.mid===me?"輪到你了":`輪到 ${vsName(t.mid)}`):"";
-    if(on&&t&&t.mid===me) ctl=g==="jenga"?`<p class="ea-tip">${ui.eaSel?"按「抽」，在條子停在中間時放手":"點塔上一根木條（最上面兩層不能抽）"}</p><div class="ea-meter" id="eaMeter"><i></i></div><button class="ea-go" data-a="eaJ" data-id="${ep.id}" ${ui.eaSel?"":"disabled"}>抽</button>`
-      :`<p class="ea-tip">玩偶會左右晃，看準時機放手</p><button class="ea-go" data-a="eaT" data-id="${ep.id}">放手</button>`;
-    else if(t) ctl=`<p class="ea-tip">${t.mid===me?"":`等 ${esc(vsName(t.mid))}・${Math.max(1,Math.ceil((t.dl-Date.now())/36e5))} 小時內沒動，系統會幫她做`}</p>`; }
+    cap=st.out?`${vsName(st.out)} 出局！`:st.done?"全員過關！":t?(t.mid===me?"輪到你":`${vsName(t.mid)} 的回合`):"";
+    if(on&&t&&t.mid===me) ctl=g==="jenga"?`<p class="ea-tip">${ui.eaSel?"白線到中間時按下去":"選一根"}</p><div class="ea-meter" id="eaMeter"><i></i></div><button class="ea-go" data-a="eaJ" data-id="${ep.id}" ${ui.eaSel?"":"disabled"}>抽</button>`
+      :`<p class="ea-tip">看準了再放</p><button class="ea-go" data-a="eaT" data-id="${ep.id}">放手</button>`;
+    else if(t) ctl=""; }
   else { const left=me?G.tries-eaTries(ep,g,me).length:0;
-    cap=me?(left?`你還有 ${left} 次`:`你的分數 ${fmt(eaScore(ep,g,me))}`):"";
+    cap=me?(left?`還有 ${left} 次`:`${fmt(eaScore(ep,g,me))} 分`):"";
     if(on&&me&&left) ctl=g==="claw"?`<div class="ea-pad"><button data-a="eaMove" data-v="-1" aria-label="往左">◀</button><button class="ea-go" data-a="eaC" data-id="${ep.id}">放下爪子</button><button data-a="eaMove" data-v="1" aria-label="往右">▶</button></div>`
-      :`<p class="ea-tip">${g==="plinko"?"左右拖，選珠子掉下去的位置":"左右拖，選硬幣投下去的位置"}</p><input type="range" id="eaX" class="ea-x2" min="3" max="97" value="${Math.round((ui.eaX||.5)*100)}"><button class="ea-go" data-a="${g==="plinko"?"eaP":"eaN"}" data-id="${ep.id}">${g==="plinko"?"放珠子":"投幣"}</button>`; }
+      :`<p class="ea-tip">拖到想放的位置</p><input type="range" id="eaX" class="ea-x2" min="3" max="97" value="${Math.round((ui.eaX||.5)*100)}"><button class="ea-go" data-a="${g==="plinko"?"eaP":"eaN"}" data-id="${ep.id}">${g==="plinko"?"放珠子":"投幣"}</button>`; }
   const rows=G.turn?"":`<div class="ea-sc">${ep.mids.map(m=>`<span>${eaAvS(m,26)}<b>${fmt(eaScore(ep,g,m))}</b><small>${eaTries(ep,g,m).length}/${G.tries}</small></span>`).join("")}</div>`;
   const own=!G.turn?(me&&ep.st==="on"?me:(ui.eaWho&&ui.eaWho[ep.id])||ep.mids[0]):"";
   const who=!G.turn&&!(me&&ep.st==="on")?`<div class="ea-who">${ep.mids.map(m=>`<button class="${m===own?"on":""}" data-a="eaWho" data-id="${ep.id}" data-v="${m}">${esc(vsName(m))}</button>`).join("")}</div>`:"";
@@ -88,7 +88,7 @@ function eaGame(ep,g,me){ const G=EA_G[g], on=ep.st==="on"; let ctl="", cap="";
 function eaResult(ep,me){ const r=ep.res||{}, k=eaPunK(ep), last=(r.pun||{}).mid, em=myEmail(), my=(ep.ea.pv||{})[em], canVote=!me&&!ep.mids.includes(me)&&r.at&&Date.now()-r.at<864e5;
   return `<section class="ea-card ea-res"><h3>結果</h3>
     <div class="ea-podium">${(r.rank||[]).map((m,i)=>`<div class="${i===0?"w":m===last?"l":""}">${eaAvS(m,i===0?64:46)}<b>${esc(vsName(m))}</b><small>${i===0?"冠軍":m===last?"最後一名":`第 ${i+1} 名`}</small></div>`).join("")}</div>
-    ${last?`<div class="ea-pv"><b>${esc(vsName(last))} 的懲罰</b><small>${canVote?"投票決定她的頭像要吃什麼（24 小時）":`決定了：${EA_FX[k]}・頭像掛 3 天`}</small>
+    ${last?`<div class="ea-pv"><b>${esc(vsName(last))} 的懲罰</b><small>${canVote?"選一個":EA_FX[k]}</small>
       ${canVote?`<div class="ea-fx">${Object.entries(EA_FX).map(([x,n])=>`<button class="${my===x?"on":""}" data-a="eaPv" data-id="${ep.id}" data-v="${x}">${n}<small>${Object.values(ep.ea.pv||{}).filter(v=>v===x).length}</small></button>`).join("")}</div>`:""}</div>`:""}</section>`; }
 /* ---------- 畫布 ---------- */
 const EA_COL=["#FFB3CF","#B9A7F2","#9FD8FF","#FFE07A","#A8E6C1","#FFC39E"];
@@ -124,23 +124,23 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
 function eaAnim(cv,ep,g,list,done){ let i=0; const run=()=>{ if(i>=list.length){ cv._an=null; done&&done(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
     const step=()=>{ if(!cv.isConnected) return; const k=Math.min(1,(performance.now()-t0)/dur); cv._an={...a,k}; if(a.cap){ const b=cv.parentNode.querySelector(".ea-big"); if(b&&k<.05) b.textContent=a.cap; } if(k<1) requestAnimationFrame(step); else setTimeout(run,a.fall||a.r==="got"?700:250); }; step(); }; run(); }
 function eaList(ep,g,m){ const L=[];
-  if(g==="jenga"){ const st=eaJState(ep); st.steps.forEach((s,i)=>L.push({b:s.m.b,cap:`${vsName(s.m.mid)} 抽第 ${s.m.b[0]+1} 層${["左邊","中間","右邊"][s.m.b[1]]}${s.fall?"……倒了！":"……撐住了"}`,fall:s.fall,shake:1})); }
-  else if(g==="tower"){ const M=eaMv(ep,"tower"); M.forEach((x,i)=>{ const pc={...eaPiece(ep,i),x:x.x}, st=eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i+1)}}}); L.push({drop:pc,fall:!!st.out,cap:`${vsName(x.mid)} 放上去${st.out?"……掉下來了！":"，穩住了"}`,dur:900}); }); }
-  else eaTries(ep,g,m).forEach((x,k)=>{ if(g==="claw") L.push({x:x.x,p:x.p,r:x.r,cap:x.r==="got"?"夾到了！":x.r==="drop"?"夾起來……掉了！":"沒夾到",dur:2200});
+  if(g==="jenga"){ const st=eaJState(ep); st.steps.forEach((s,i)=>L.push({b:s.m.b,cap:`${vsName(s.m.mid)}${s.fall?" 倒了！":" 過關"}`,fall:s.fall,shake:1})); }
+  else if(g==="tower"){ const M=eaMv(ep,"tower"); M.forEach((x,i)=>{ const pc={...eaPiece(ep,i),x:x.x}, st=eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i+1)}}}); L.push({drop:pc,fall:!!st.out,cap:`${vsName(x.mid)}${st.out?" 掉了！":" 過關"}`,dur:900}); }); }
+  else eaTries(ep,g,m).forEach((x,k)=>{ if(g==="claw") L.push({x:x.x,p:x.p,r:x.r,cap:x.r==="got"?"夾到了！":x.r==="drop"?"啊，掉了":"沒中",dur:2200});
     if(g==="plinko"){ const r=eaPlinkoPath(ep,m,k,x.x); L.push({path:r.path,cap:`+${EA_PL[r.slot]}`,dur:1800}); }
-    if(g==="coin"){ const s=eaCoinState(ep,m).steps[k]; L.push({x:x.x,fell:s.fell,cap:s.fell.length?`推下 ${s.fell.length} 個獎品！`:"沒推下來",dur:1100}); } }); return L; }
+    if(g==="coin"){ const s=eaCoinState(ep,m).steps[k]; L.push({x:x.x,fell:s.fell,cap:s.fell.length?`+${s.fell.length*150}`:"沒中",dur:1100}); } }); return L; }
 function eaMount(){ const cv=document.getElementById("eaCv"); if(!cv||cv._on) return; cv._on=1; const ep=vsGet(cv.dataset.id), g=cv.dataset.g; if(!ep) return;
   const loop=()=>{ if(!cv.isConnected) return; const e=vsGet(cv.dataset.id)||ep; eaDraw(cv,e,g,cv._an||(g==="jenga"?null:null)); const mt=document.querySelector("#eaMeter i"); if(mt){ const p=(Math.sin(performance.now()/260)+1)/2; mt.style.left=(p*100)+"%"; cv._q=1-Math.abs(p-.5)*2; } requestAnimationFrame(loop); }; loop();
   const pl=ui.eaPlay; if(pl&&pl.id===ep.id&&pl.g===g){ ui.eaPlay=null; const L=eaList(ep,g,cv.dataset.m); eaAnim(cv,ep,g,L.slice(-1)); } }
 setInterval(eaMount,250);
-document.addEventListener("click",e=>{ const cv=e.target.closest&&e.target.closest("#eaCv"); if(!cv||cv.dataset.g!=="jenga"||!cv._hit) return; const r=cv.getBoundingClientRect(), h=cv._hit(e.clientX-r.left,e.clientY-r.top); if(h){ ui.eaSel=h; const b=document.querySelector('[data-a="eaJ"]'); if(b) b.disabled=false; const tp=document.querySelector(".ea-tip"); if(tp) tp.textContent="按「抽」，在條子停在中間時放手"; } });
+document.addEventListener("click",e=>{ const cv=e.target.closest&&e.target.closest("#eaCv"); if(!cv||cv.dataset.g!=="jenga"||!cv._hit) return; const r=cv.getBoundingClientRect(), h=cv._hit(e.clientX-r.left,e.clientY-r.top); if(h){ ui.eaSel=h; const b=document.querySelector('[data-a="eaJ"]'); if(b) b.disabled=false; const tp=document.querySelector(".ea-tip"); if(tp) tp.textContent="白線到中間時按下去"; } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="eaX") ui.eaX=e.target.value/100; });
 let eaHold=0;
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='ea']"); if(!t) return; const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id); e.stopImmediatePropagation();
   const mine=()=>{ const s=session()||{}; return s.member||(String(id).startsWith("demo_")&&ep&&ep.mids[0]); };
   if(a==="eaTab"){ ui.eaTab={...(ui.eaTab||{}),[id]:t.dataset.v}; ui.eaSel=null; render(); return; }
   if(a==="eaWho"){ ui.eaWho={...(ui.eaWho||{}),[id]:t.dataset.v}; render(); return; }
-  if(a==="eaInfo"){ ask("輪流的關卡（疊疊樂、動物疊疊塔）：弄倒的人這關最後一名。\n比分數的關卡（夾娃娃機、彈珠台、推硬幣機）：每人有固定次數。\n三關加起來第一名是冠軍；最後一名的頭像會被粉絲投票加上懲罰 3 天。",()=>{},{ok:"知道了",title:"地球娛樂室"}); return; }
+  if(a==="eaInfo"){ ask("三關總分第一名是冠軍。\n最後一名接受懲罰。",()=>{},{ok:"知道了",title:"地球娛樂室"}); return; }
   if(a==="eaReplay"){ const cv=document.getElementById("eaCv"); if(!cv||cv._an) return; const e2=vsGet(cv.dataset.id); eaAnim(cv,e2,cv.dataset.g,eaList(e2,cv.dataset.g,cv.dataset.m)); return; }
   if(a==="eaMove"){ ui.eaCx=Math.max(.03,Math.min(.97,(ui.eaCx==null?.5:ui.eaCx)+(+t.dataset.v)*.06)); return; }
   if(a==="eaPv"&&ep){ const em=myEmail(); if(ep.mids.some(x=>(ACCOUNTS[em]||{}).member===x)) return; eaSave(id,x=>{ x.ea.pv=x.ea.pv||{}; x.ea.pv[em]=t.dataset.v; }); setTimeout(()=>render(),30); return; }
