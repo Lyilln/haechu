@@ -121,7 +121,7 @@ const wwIsMc=r=>!!(r&&r.mc&&r.mc===wwMe());
 const wwEarly=r=>!!(r.openAt&&Date.now()<r.openAt);
 function wwAtTx(t){ const d=new Date(t), n=new Date(), k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(), df=Math.round((k(d)-k(n))/864e5); return `${df===0?"今天":df===1?"明天":`${d.getMonth()+1}/${d.getDate()}`} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 function wwTmAt(v){ const m=/^(\d{1,2}):(\d{2})/.exec(v||""); if(!m) return 0; const d=new Date(); d.setHours(+m[1],+m[2],0,0); if(d.getTime()<=Date.now()) d.setDate(d.getDate()+1); return d.getTime(); }
-const wwIni=n=>esc(String(n||"?").trim().slice(0,1).toUpperCase());
+const wwIni=n=>esc(([...String(n||"").normalize("NFKC").trim()][0]||"?").toUpperCase());
 function wwTop(title,sub,base){ return `<div class="ww-top"><button class="ww-ib" data-a="back" aria-label="返回">${I.back}</button><div class="ww-tt"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:""}</div><button class="ww-ib ww-i" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`; }
 
 /* ---------- 開場（布幕拉開＋卡片翻面），每次打開 App 第一次進大廳播一次 ---------- */
@@ -191,7 +191,7 @@ function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mod
       :`<div class="ww-cg">${Object.keys(C).map(k=>`<div class="${d.fo===k?"fo":""}"><button data-a="wwD" data-k="fo" data-r="${k}" aria-label="${WWR[k][0]}">${wwMini(k,C[k])}${WWR[k][0]}</button></div>`).join("")}</div>`}
     <div class="ww-nb"><p class="ww-int">${d.fo?`<b>${WWR[d.fo][0]}<i class="${WWR[d.fo][1]}">${WW_FAC[WWR[d.fo][1]]}</i></b>${WWR[d.fo][3]}`:"點牌看介紹"}</p>${d.msg?`<p class="ww-wn">${d.msg}</p>`:""}<button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
   if(!el.parentNode) document.body.appendChild(el); el.querySelector(".ww-shc").scrollTop=y; }
-function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return Object.assign({id,ts:Date.now(),host:wwMe(),st:"wait",seats:[{u:wwMe(),n:wwMyName()}],ch:[]},o); }
+function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return Object.assign({id,ts:Date.now(),host:wwMe(),st:"wait",seats:[{u:wwMe(),n:wwMyName(),in:1}],ch:[]},o); }
 
 /* ---------- 一桌 ---------- */
 function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這一桌找不到了，可能已經散場</p></main>`;
@@ -201,14 +201,16 @@ function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww
 const wwLobH=()=>location.hash.replace(/&r=.*/,"");
 function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():location.hash.replace(/&s=ww.*/,"")); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);
-function wwWait(base,r){ const me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
+/* 被拉進來的人第一次打開這桌：記一筆「進來了」，桌主才知道誰真的到了 */
+function wwCameIn(r){ const me=wwMe(), k=ui.wwIn=ui.wwIn||{}, s=r.seats.find(x=>x.u===me); if(!s||s.in||Date.now()-(k[r.id]||0)<15e3) return; k[r.id]=Date.now(); wwEdit(r.id,x=>{ const q=x&&x.st==="wait"&&x.seats.find(y=>y.u===me); if(!q||q.in) return false; q.in=1; return x; }).catch(()=>{}); }
+function wwWait(base,r){ setTimeout(()=>wwCameIn(r),300); const nin=r.rnd?0:r.seats.filter(s=>!s.in).length, me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
   setTimeout(()=>{ const m=document.getElementById("wwQm"); if(m) m.scrollTop=m.scrollHeight; },20);
   const mc=wwIsMc(r), ey=wwEarly(r), n=r.seats.length;
   const go=!mine&&!mc?(full?"":`<button class="wwg-btn" data-a="wwJoin">坐下</button>`):host&&!r.rnd&&full?`<button class="wwg-btn" data-a="wwStart">${ey?"提早開始":"開始發牌"}</button>`:host&&!r.rnd&&n>=6&&!ey?`<button class="wwg-btn" data-a="wwStartN">${n} 人先開始</button>`:"";
   return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div>
     <div class="wwq-top"><button class="wwg-ib" data-a="back" aria-label="返回">${I.back}</button><b>${esc(r.name)}</b><button class="wwg-ib" data-a="wwMore" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
-    <h1>${full?(r.rnd?"馬上發牌":ey?"人到齊了":host?"人到齊了":r.mc?"等主持人開始":"等桌主開始"):`還差 ${r.size-n} 人`}</h1>${ey||r.mc?`<p class="wwq-sb">${[ey?`${wwAtTx(r.openAt)} 開始`:"",r.mc?(mc?"你是主持人":`主持人 ${esc(r.mcn||"")}`):""].filter(Boolean).join("・")}</p>`:""}
-    <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:wwCanPull(r)?`<button class="em pl" data-a="wwPl" aria-label="拉人進來"><span class="wwq-f"><u></u></span><i>＋</i></button>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
+    <h1>${full?(r.rnd?"馬上發牌":nin?`${nin} 人還沒進來`:ey?"人到齊了":host?"人到齊了":r.mc?"等主持人開始":"等桌主開始"):`還差 ${r.size-n} 人`}</h1>${ey||r.mc?`<p class="wwq-sb">${[ey?`${wwAtTx(r.openAt)} 開始`:"",r.mc?(mc?"你是主持人":`主持人 ${esc(r.mcn||"")}`):""].filter(Boolean).join("・")}</p>`:""}
+    <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}${!r.rnd&&!s.in?" wnin":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${!r.rnd&&!s.in?"<small>還沒進來</small>":s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:wwCanPull(r)?`<button class="em pl" data-a="wwPl" aria-label="拉人進來"><span class="wwq-f"><u></u></span><i>＋</i></button>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
     ${go?`<div class="wwq-go">${go}</div>`:""}
     <button class="wwq-rl" data-a="wwInfo" data-v="tb"><span>${r.mode==="rt"?"即時局":"慢速局"}・這桌的身分</span><span class="wwq-sk${R.length>6?" mn":""}">${R.map(k=>wwMini(k,0)).join("")}</span></button>
     <div class="wwq-m" id="wwQm">${L.length?L.map(m=>`<p class="${m.mc?"mc":m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="no">${ey?"時間到之前，可以先在這裡聊天、看身分介紹":"還沒有人說話"}</p>`}</div>
@@ -290,9 +292,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
       wwEdit(r.id,()=>r).then(ok=>{ if(ok) navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); break; }
     case "wwRnd": { const R=wwRooms().filter(r=>r.rnd&&r.st==="wait"&&r.seats.length<r.size).sort((a,b)=>b.seats.length-a.seats.length), base=location.hash.replace(/&r=.*/,"");
       const mineW=wwRooms().find(r=>r.st!=="done"&&r.seats.some(s=>s.u===me)); if(mineW){ navTo(base+"&r="+mineW.id); break; }
-      const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
+      const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
       if(R.length) join(R[0]); else { const r=wwRoomNew({name:"隨機配對桌",mode:"rt",size:8,set:WW_PRE[8].split(" "),rnd:1}); wwEdit(r.id,()=>r).then(ok=>{ if(ok){ navTo(base+"&r="+r.id); } }); } break; }
-    case "wwJoin": wwEdit(id,r=>{ if(!r||r.mc===me||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
+    case "wwJoin": wwEdit(id,r=>{ if(!r||r.mc===me||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
     case "wwLeave": if(sh) sh.remove(); wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; if(r.mc===me){ r.st="gone"; return r; } r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length&&!r.mc) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(ok=>{ if(ok&&wwRid()) navBackTo(wwLobH()); }); break;
     case "wwStartN": wwEdit(id,r=>{ if(!r||r.st!=="wait"||r.host!==me||r.seats.length<6||r.seats.length>=r.size) return false; r.size=r.seats.length; r.set=WW_PRE[r.size].split(" "); return wwDeal(r); }).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
     case "wwStart": wwEdit(id,r=>r&&r.st==="wait"&&r.host===me&&r.seats.length===r.size?wwDeal(r):false).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
