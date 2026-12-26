@@ -44,3 +44,9 @@
 .ww-how p{font-size:15px;line-height:1.7;color:#e6ebf3;margin:4px 0 8px}
 .ww-how section div{gap:14px;padding:11px 0}.ww-how section h3+div{border-top:0}.ww-how section b{width:72px;font-size:15.5px}.ww-how section span{flex:1;min-width:0;line-height:1.65}
 .ww-lh+.ww-doors{margin-top:28px}
+/* 隊長（警長）、遺言 */
+.wwg-cap{position:absolute;right:-4px;top:-2px;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#fbf0cc,#c9a452);color:#5a3d10;box-shadow:0 1px 3px rgba(0,0,0,.6);z-index:3}.wwg-cap svg{width:10px;height:10px}
+.wwg-cm p.lw{background:rgba(44,53,80,.09);border-left:3px solid #6b7fa3;border-radius:0 8px 8px 0;padding:8px 10px}.wwg-cm p.lw b{display:block;color:#4a5f86;margin:0 0 2px}
+.wwg-lwi{display:block;width:calc(100% - 72px);max-width:330px;box-sizing:border-box;height:46px;margin:16px auto 4px;padding:0 16px;border-radius:23px;border:1px solid rgba(236,220,174,.45);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px}.wwg-lwi::placeholder{color:rgba(230,235,243,.6)}
+.wwg-ribs.mid{align-items:center}
+@media (max-height:740px){.ww-nw .ww-rw{height:40px}.ww-nw h3{padding:6px 0 4px}.ww-nw .ww-nmi{padding:2px 0 8px;font-size:19px}.ww-nw .ww-num button{width:30px;height:30px}.ww-nw .ww-hd{padding:6px 0}}

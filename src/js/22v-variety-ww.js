@@ -60,7 +60,7 @@ function wwDl(r,ph,now){ if(r.mode==="rt") return now+WW_RT[ph]; const d=new Dat
   if(ph==="night"){ d.setHours(9,0,0,0); if(d.getTime()<=now+2*36e5) d.setDate(d.getDate()+1); } else { d.setHours(21,0,0,0); if(d.getTime()<=now+36e5) d.setDate(d.getDate()+1); } return d.getTime(); }
 function wwDeal(r){ const U=wwU(r), R=r.set.slice(); for(let i=R.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=R[i]; R[i]=R[j]; R[j]=t; }
   const now=Date.now(); r.roles={}; r.alive={}; U.forEach((u,i)=>{ r.roles[u]=R[i]; r.alive[u]=1; });
-  Object.assign(r,{st:"on",day:1,ph:"night",at:now,dl:wwDl(r,"night",now),n:{},v:{},pot:{s:1,k:1},log:[],hot:[],priv:{},pend:{},rev:{},pub:{},push:{},idol:{},turn:{},hear:{},mbox:[],mused:{},lamp:{},out:[],ch:(r.ch||[]).slice(-40)}); return r; }
+  Object.assign(r,{st:"on",day:1,ph:"night",at:now,dl:wwDl(r,"night",now),n:{},v:{},pot:{s:1,k:1},log:[],hot:[],priv:{},pend:{},rev:{},pub:{},push:{},idol:{},turn:{},hear:{},mbox:[],mused:{},lamp:{},out:[],lwq:{},cf:r.cap===0?0:1,sh:null,ch:(r.ch||[]).slice(-40)}); delete r.el; delete r.lw; delete r.cp; return r; }
 function wwNeedN(r){ const N=[]; wwAl(r).forEach(u=>{ const k=r.roles[u]; if(wwWolf(r,u)) N.push(u); else if((k==="man"||k==="grd")&&wwCan(r,u,k)) N.push(u);
   else if(k==="pr"&&wwCan(r,u,k)&&(r.pot.s||r.pot.k)) N.push(u); else if(k==="cp"&&r.day===1&&!r.lov&&wwCan(r,u,k)) N.push(u); else if(k==="psh"&&wwPushLeft(r,u).length) N.push(u); else if(k==="wf"&&r.day===1&&!(r.idol||{})[u]) N.push(u); }); return N; }
 const wwNDone=r=>wwNeedN(r).every(u=>(r.n.done||{})[u]);
@@ -71,7 +71,7 @@ const wwVDone=r=>wwVoters(r).every(u=>(r.v||{})[u]);
 function wwLog(r,t){ r.log.push({d:r.day,ph:r.ph,t,ts:Date.now()}); }
 /* 晚上要看得到：剛剛投票的結果、總編最後帶走誰 */
 const wwVoteRes=r=>r.ph!=="night"?[]:(r.log||[]).filter(l=>(l.d===r.day-1&&l.ph==="day"&&!/^天亮了/.test(l.t))||l.d===r.day);
-function wwKill(r,list,why){ const q=list.slice(); while(q.length){ const u=q.shift(); if(!r.alive[u]) continue; r.alive[u]=0; r.out.push({u,d:r.day,why}); const k=r.roles[u];
+function wwKill(r,list,why){ const q=list.slice(); while(q.length){ const u=q.shift(); if(!r.alive[u]) continue; r.alive[u]=0; r.out.push({u,d:r.day,why}); if(r.sh===u){ r.sh=null; r.cp={u}; } const k=r.roles[u];
     Object.keys(r.idol||{}).forEach(f=>{ if(r.idol[f]===u&&r.alive[f]) (r.turn=r.turn||{})[f]=1; });
     if(k==="fs"&&!r.noAb) r.pend[u]="fs"; if(k==="edi"&&why==="vote") r.pend[u]="edi";
     if(r.lov&&r.lov.includes(u)){ const o=r.lov[0]===u?r.lov[1]:r.lov[0]; if(r.alive[o]){ q.push(o); r.lovDie=1; } } } }
@@ -88,22 +88,23 @@ function wwNight(r,now){ const n=r.n||{}, kill=wwTarget(r), g=n.grd, pr=n.pr||{}
   r.hot=gone.length?gone.map(u=>({t:`${wwNm(r,u)} 被爆料・停止活動`,k:"out"})):[{t:"昨晚平安夜",k:"calm"}];
   if(r.lovDie) r.hot.push({t:"秘密戀愛曝光，兩個人一起停止活動",k:"love"});
   r.mbox.forEach(m=>r.hot.push({t:m.t,k:"mail"})); r.mbox=[];
-  wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); wwWin(r); }
+  wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); if(!wwWin(r)&&r.day===1){ r.lwq={}; gone.forEach(u=>r.lwq[u]=1); if(r.cf) wwElStart(r,now); } }
 function wwLampTop(r){ return null; }   /* 12/26 她：拿掉應援燈 */
-function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+1; }); return {C,lt}; }
-function wwDay(r,now){ const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
+function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+wwVw(r,u); }); return {C,lt}; }
+function wwDay(r,now){ if(r.cp){ delete r.cp; wwLog(r,"隊長沒有交接，之後沒有隊長"); } let said=0; const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
   r.vr={d:r.day,v:Object.assign({},r.v),C,lt};
   if(!top||tie) wwLog(r,top?"投票平手，今天沒有人出局":"今天沒有人被投出去");
   else { const k=r.roles[top];
     if(k==="top"){ r.win="t"; r.topW=top; r.st="done"; r.endAt=now; wwLog(r,`${wwNm(r,top)} 被投出去……翻牌是話題王！黑紅也是紅`); }
     else if(k==="mk"&&!r.rev[top]){ r.rev[top]=1; wwLog(r,`${wwNm(r,top)} 翻牌：「我是忙內啦」，留下來但不能再投票`); }
-    else { if(k==="eld"){ r.noAb=1; } wwKill(r,[top],"vote"); wwLog(r,`${wwNm(r,top)} 被大家投出去，停止活動${k==="eld"?"（是元老前輩！公司的人全部失去能力）":""}${r.lovDie?"；秘密戀愛的另一半也跟著停止活動":""}`); r.lovDie=0; } }
-  if(!wwWin(r)) wwToNight(r,now); }
-function wwToNight(r,now){ r.day++; r.ph="night"; r.at=now; r.dl=wwDl(r,"night",now); r.n={}; r.v={}; }
+    else { if(k==="eld"){ r.noAb=1; } wwKill(r,[top],"vote"); said=1; wwLog(r,`${wwNm(r,top)} 被大家投出去，停止活動${k==="eld"?"（是元老前輩！公司的人全部失去能力）":""}${r.lovDie?"；秘密戀愛的另一半也跟著停止活動":""}`); r.lovDie=0; } }
+  if(!wwWin(r)){ if(said) wwLwStart(r,top,now); else wwToNight(r,now); } }
+function wwToNight(r,now){ delete r.lw; r.lwq={}; r.day++; r.ph="night"; r.at=now; r.dl=wwDl(r,"night",now); r.n={}; r.v={}; }
 function wwStep(r,now){ if(!r) return false;
   if(r.st==="wait"){ if(!r.rnd||r.seats.length<r.size) return false; if(r.seats.some(s=>s.tg)){ if(!r.fa){ r.fa=now; return r; } if(now-r.fa<90e3) return false; } return wwDeal(r); }   /* 隨機桌坐滿了：等看教學的人，最多等 90 秒 */
   if(r.st!=="on") return false;
   if(r.ph==="night"){ if(now>=r.dl||(r.mode==="rt"&&wwNDone(r))){ wwNight(r,now); return r; } return false; }
+  if(r.el) return wwElStep(r,now); if(r.lw){ if(now<r.lw.dl) return false; wwToNight(r,now); return r; }
   if(now>=r.dl||(r.mode==="rt"&&wwVDone(r))){ wwDay(r,now); return r; } return false; }
 let wwBusy=0;
 function wwTick(){ const tu=document.getElementById("wwTu"); if(tu&&(!wwRS()||wwRid()!==tu._r)) tu.remove(); if(!wwRS()) return; const id=wwRid(), r=id&&wwGet(id); document.querySelectorAll("[data-wwcd]").forEach(e=>{ e.textContent=wwCd(+e.dataset.wwcd); });
@@ -181,13 +182,14 @@ function wwPush(r,us,text){ try{ const P=wwPeople(1), G={a:[],f:[]}; us.filter(u
 /* 開一桌 */
 /* 每種身分最多幾張：狗仔 4、練習生不限（但總數不能超過人數）、其他都只能 1 張 */
 const wwMaxOf=k=>k==="trn"?99:k==="pap"?4:1;
-function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mode:"rt",size:8,set:WW_PRE[8].split(" "),cus:0,mc:0,at:0,tm:"21:00"}), C=wwCnt(d.set), df=d.size-d.set.length;
+function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mode:"rt",size:8,set:WW_PRE[8].split(" "),cus:0,mc:0,at:0,tm:"21:00",cap:1}), C=wwCnt(d.set), df=d.size-d.set.length;
   const el=document.getElementById("wwSheet")||document.createElement("div"), old=el.querySelector(".ww-shc"), y=old?old.scrollTop:0; el.id="wwSheet"; el.className="ww-sh";
   el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>開一桌</h3>
     <input class="ww-nmi" id="wwNm" maxlength="16" aria-label="桌名" value="${esc(d.name)}">
     <div class="ww-rw"><span>節奏</span><div class="ww-tx"><button class="${d.mode==="rt"?"on":""}" data-a="wwD" data-k="mode" data-v="rt">即時 30 分鐘</button><button class="${d.mode==="slow"?"on":""}" data-a="wwD" data-k="mode" data-v="slow">慢速 一天一夜</button></div></div>
     <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="wwD" data-k="size" data-v="-1" aria-label="少一人" ${d.size<=6?"disabled":""}>−</button><b>${d.size} 人</b><button data-a="wwD" data-k="size" data-v="1" aria-label="多一人" ${d.size>=12?"disabled":""}>＋</button></div></div>
     <div class="ww-rw"><span>我要</span><div class="ww-tx"><button class="${d.mc?"":"on"}" data-a="wwD" data-k="mc" data-v="0">一起玩</button><button class="${d.mc?"on":""}" data-a="wwD" data-k="mc" data-v="1">當主持人</button></div></div>
+    <div class="ww-rw"><span>隊長（警長）</span><div class="ww-tx"><button class="${d.cap?"on":""}" data-a="wwD" data-k="cap" data-v="1">有</button><button class="${d.cap?"":"on"}" data-a="wwD" data-k="cap" data-v="0">沒有</button></div></div>
     <div class="ww-rw"><span>開始</span><div class="ww-tx"><button class="${d.at?"":"on"}" data-a="wwD" data-k="at" data-v="0">人到齊</button><button class="${d.at?"on":""}" data-a="wwD" data-k="at" data-v="1">約時間</button>${d.at?`<input type="time" id="wwTm" aria-label="開始時間" value="${esc(d.tm)}">`:""}</div></div>
     <div class="ww-hd"><span>身分${d.cus?` <em>${d.set.length} / ${d.size} 張</em>`:""}</span><button data-a="wwD" data-k="cus" data-v="${d.cus?0:1}">${d.cus?"用推薦組合":"自己選 ›"}</button></div>
     ${d.cus?`<div class="ww-cg pick">${Object.keys(WWR).map(k=>`<div class="${C[k]?"":"no"}${d.fo===k?" fo":""}"><button data-a="wwD" data-k="r" data-r="${k}" data-v="1" aria-label="${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button>${C[k]?`<em class="q">${C[k]}</em><button class="mn" data-a="wwD" data-k="r" data-r="${k}" data-v="-1" aria-label="少一張${WWR[k][0]}"><i>−</i></button>`:""}</div>`).join("")}</div>`
@@ -239,12 +241,13 @@ const WW_WK={pap:"狼人",edi:"狼王",lek:"白狼王",mol:"隱狼",man:"預言�
 const wwTx=k=>`狼人殺的${WW_WK[k]}。${WWR[k][3]}`;
 const WW_HOW=[
   ["在玩什麼","",[["","娛樂圈版的狼人殺。爆料組（狼人）混在公司（好人）裡面，只有爆料組知道彼此是誰。公司靠聊天和投票，把他們找出來"]]],
-  ["一輪怎麼走","",[["1 天黑","爆料組選一個人爆料（刀人），有能力的人用能力，其他人等天亮"],["2 天亮","熱搜公布昨晚誰停止活動（出局）。沒有人出局就是平安夜"],["3 討論","說你懷疑誰、為什麼。大家同時打字，不用輪流發言"],["4 投票","按「去投票」選一個人。最高票的出局，平手就沒有人出局"],["5 再天黑","一直重複，到有一邊贏"]]],
+  ["一輪怎麼走","",[["1 天黑","爆料組選一個人爆料（刀人），有能力的人用能力，其他人等天亮"],["2 天亮","熱搜公布昨晚誰停止活動（出局）。沒有人出局就是平安夜"],["第一天","先選隊長（警長）。想當的人參選（上警），其他人投票"],["3 討論","說你懷疑誰、為什麼。大家同時打字，不用輪流發言"],["4 投票","按「去投票」選一個人。最高票的出局，留下遺言。平手就沒有人出局"],["5 再天黑","一直重複，到有一邊贏"]]],
   ["怎麼贏","",[["公司","把爆料組全部抓出來"],["爆料組","人數追上其他人（一樣多就贏）"],["自己一國","各有各的贏法，看牌上寫的"]]],
+  ["隊長和遺言","",[["隊長","就是警長，投票時一票算 1.5 票"],["隊長出局","可以交給別人，或不交（撕警徽）"],["遺言","第一晚出局的人、被投票出局的人，可以留最後一段話"]]],
   ["我們的詞","",[["公司","好人陣營"],["爆料組","狼人陣營"],["爆料","狼人刀人"],["停止活動","出局"],["撤稿","解藥，救今晚被爆料的人"],["反爆料","毒藥，讓一個人出局"],["隊友密談","狼人晚上討論"]]],
   "ROLES",
-  ["聊天會聽到的","",[["跳身分","說出自己是什麼身分，可以說謊"],["金水","經紀人查過，不是爆料組的人"],["查殺","經紀人查到，是爆料組的人"],["銀水","危機公關撤稿救過的人"],["悍跳","爆料組假裝自己是經紀人"],["歸票","大家說好一起投同一個人"]]],
-  ["跟一般狼人殺不同","",[["沒有","警長、遺言"],["站姐","出局不開槍，是公開一個人的身分"],["內鬼","晚上也跟隊友一起爆料"],["匿名爆料","每人每天可以寫一則，可真可假，隔天早上跟熱搜一起出現"]]],
+  ["聊天會聽到的","",[["上警","參選隊長"],["跳身分","說出自己是什麼身分，可以說謊"],["金水","經紀人查過，不是爆料組的人"],["查殺","經紀人查到，是爆料組的人"],["銀水","危機公關撤稿救過的人"],["悍跳","爆料組假裝自己是經紀人"],["歸票","大家說好一起投同一個人"]]],
+  ["跟一般狼人殺不同","",[["站姐","出局不開槍，是公開一個人的身分"],["內鬼","晚上也跟隊友一起爆料"],["匿名爆料","每人每天可以寫一則，可真可假，隔天早上跟熱搜一起出現"]]],
   ["不知道說什麼","",[["可以問","你是什麼身分？你懷疑誰？為什麼投他？"],["可以看","誰都不講話、誰一直帶大家投同一個人、誰講的話前後不一樣"]]],
   ["出局之後","",[["","可以留下來看戰況，看得到每個人的身分，但不能說話。不要私下告訴還在玩的人"]]]];
 /* 每個身分：晚上做什麼、白天怎麼玩 */
@@ -266,7 +269,7 @@ const WW_DO={
   top:["沒有事，等天亮","你要讓大家把你投出去，投出去你就自己贏。演得可疑，但不要太明顯"],
   psh:["選兩個人推坑","還在場上的人全部被你推坑，你就自己贏。低調一點，活久一點"],
   wf:["只有第一晚：選一個本命，他贏你就贏","幫本命活下去。他要是出局，你會脫粉回踩，加入爆料組"]};
-function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), rs=r&&r.set?Object.keys(wwCnt(r.set)):Object.keys(WWR), S=WW_HOW.map(x=>x==="ROLES"?[r&&r.set?"這桌的身分對照":"身分對照","",rs.map(q=>[WWR[q][0],WW_WK[q]])]:x), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
+function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), rs=r&&r.set?Object.keys(wwCnt(r.set)):Object.keys(WWR), S=WW_HOW.map(x=>x==="ROLES"?[r&&r.set?"這桌的身分對照":"身分對照","",rs.map(q=>[WWR[q][0],WW_WK[q]])]:r&&r.cap===0?[x[0],"",x[2].filter(h=>!/^(隊長|隊長出局|上警|第一天)$/.test(h[0]))]:x), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
   if(k){ const W=wwWolf(r,me), f=WWR[k][1], tn=W&&f!=="w"; S.unshift([`你是${WWR[k][0]}（${WW_WK[k]}）・${W?"爆料組":WW_FAC[f]}`,"",[["晚上",tn?"你的本命出局了，你加入爆料組，跟他們一起選人爆料":WW_DO[k][0]],["白天",tn?"別讓大家發現你換邊了":WW_DO[k][1]]]]); }
   else if(mc) S.unshift(["你是主持人","",[["看","標題下面寫在等誰，等他就好"],["說","畫面給你台詞，按「說」發出去"],["不要說","每個人的身分只有你看得到，不要講出來"]]]);
   return `<div class="ww-how">${S.map(sec).join("")}</div>`; }
@@ -317,7 +320,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwCfg": { const c=Object.assign({},wwCfg()); c[t.dataset.k]=t.checked; S.set(WW_CFG,c); toast(t.checked?"開了":"關了"); break; }
     case "wwNew": if(!wwCanOpen()){ toast("試玩中，只有主持人可以開桌"); break; } ui.wwD=null; wwNewSheet(); break;
     case "wwD": { const d=ui.wwD, k=t.dataset.k, v=t.dataset.v; const nm=document.getElementById("wwNm"); if(nm) d.name=nm.value; d.msg=""; const te=document.getElementById("wwTm"); if(te&&te.value) d.tm=te.value;
-      if(k==="mode") d.mode=v; else if(k==="mc") d.mc=+v; else if(k==="at") d.at=+v; else if(k==="size"){ d.size=Math.max(6,Math.min(12,d.size+(+v))); if(!d.cus) d.set=WW_PRE[d.size].split(" "); }
+      if(k==="mode") d.mode=v; else if(k==="mc") d.mc=+v; else if(k==="cap") d.cap=+v; else if(k==="at") d.at=+v; else if(k==="size"){ d.size=Math.max(6,Math.min(12,d.size+(+v))); if(!d.cus) d.set=WW_PRE[d.size].split(" "); }
       else if(k==="cus"){ d.cus=+v; if(!d.cus) d.set=WW_PRE[d.size].split(" "); }
       else if(k==="fo") d.fo=t.dataset.r;
       else if(k==="r"){ const r0=t.dataset.r, n=d.set.filter(x=>x===r0).length, mx=wwMaxOf(r0); d.fo=r0;
@@ -328,7 +331,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
       wwNewSheet(); break; }
     case "wwCreate": { if(!wwCanOpen()){ toast("試玩中，只有主持人可以開桌"); break; } const d=ui.wwD, nm=((document.getElementById("wwNm")||{}).value||"").trim()||d.name; if(d.set.length!==d.size) break;
       if(!d.set.some(k=>WWR[k][1]==="w")){ toast("至少要有一個爆料組"); break; } if(d.set.filter(k=>WWR[k][1]!=="w").length<=d.set.filter(k=>WWR[k][1]==="w").length){ toast("爆料組太多了，公司的人要比較多"); break; }
-      const te=document.getElementById("wwTm"), oa=d.at?wwTmAt((te&&te.value)||d.tm):0, r=wwRoomNew(Object.assign({name:nm.slice(0,16),mode:d.mode,size:d.size,set:d.set.slice()},oa?{openAt:oa}:{},d.mc?{mc:wwMe(),mcn:wwMyName(),seats:[]}:{})); if(sh) sh.remove();
+      const te=document.getElementById("wwTm"), oa=d.at?wwTmAt((te&&te.value)||d.tm):0, r=wwRoomNew(Object.assign({name:nm.slice(0,16),mode:d.mode,size:d.size,cap:d.cap?1:0,set:d.set.slice()},oa?{openAt:oa}:{},d.mc?{mc:wwMe(),mcn:wwMyName(),seats:[]}:{})); if(sh) sh.remove();
       wwEdit(r.id,()=>r).then(ok=>{ if(ok) navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); break; }
     case "wwRnd": { if(!wwCfg().open){ toast("試玩中，還沒開放隨機配對"); break; } const R=wwRooms().filter(r=>r.rnd&&r.st==="wait"&&r.seats.length<r.size).sort((a,b)=>b.seats.length-a.seats.length), base=location.hash.replace(/&r=.*/,"");
       const mineW=wwRooms().find(r=>r.st!=="done"&&r.seats.some(s=>s.u===me)); if(mineW){ navTo(base+"&r="+mineW.id); break; }
@@ -363,6 +366,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
           if(k==="psh"){ const L=wwPushLeft(r,me); if(!L.length||cp.length!==Math.min(2,L.length)||!cp.every(u=>L.includes(u))) return false; r.push=r.push||{}; cp.forEach(u=>r.push[u]=1); d[me]=1; return wwStep(r,Date.now())||r; }
           if(k==="wf"){ if(r.day!==1||(r.idol||{})[me]||!sel||sel===me||!r.alive[sel]) return false; (r.idol=r.idol||{})[me]=sel; d[me]=1; return wwStep(r,Date.now())||r; }
           return false; }
+        if(r.el||r.lw) return false;   /* 選隊長、留遺言的時候還不能投票出局 */
         if(m==="lek"){ if(k!=="lek"||!sel||!r.alive[sel]) return false; r.lovDie=0; wwKill(r,[me,sel],"lek"); wwLog(r,`${wwNm(r,me)} 是爆料帳號！自爆刪帳號，帶走了 ${wwNm(r,sel)}，直接天黑`); r.lovDie=0; if(!wwWin(r)) wwToNight(r,Date.now()); return r; }
         if(m==="law"){ if(k!=="law"||r.lawU||!wwCan(r,me,k)||!sel||!r.alive[sel]) return false; r.lawU=1; const bad=wwWolf(r,sel); r.lovDie=0; wwKill(r,[bad?sel:me],"law"); wwLog(r,`法務提告 ${wwNm(r,sel)}：${bad?`告成功了，${wwNm(r,sel)} 是爆料組，停止活動`:`告錯人了，法務 ${wwNm(r,me)} 自己停止活動`}`); r.lovDie=0; wwWin(r); return r; }
         if(r.rev[me]) return false; if(!x&&(!sel||!r.alive[sel])) return false; (r.v=r.v||{})[me]=x?"x":sel; return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok&&fx) wwFxPush(fx); });
