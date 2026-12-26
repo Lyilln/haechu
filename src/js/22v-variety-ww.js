@@ -11,7 +11,7 @@ const WWR={
   mol:["內鬼","w","mole","經紀人查你，會顯示成公司的人"],
   man:["經紀人","g","manager","每晚查一個人是不是爆料組"],
   pr:["危機公關","g","pr","「撤稿」救一個人、「反爆料」讓一個人出局，整場各一次"],
-  grd:["保鏢","g","guard","每晚保護一個人，不能連兩晚保護同一人"],
+  grd:["保鏢","g","bodyguard","每晚保護一個人，不能連兩晚保護同一人"],
   fs:["站姐","g","fansite","出局時，可以公開一個人的身分"],
   cp:["CP 粉","g","cpfan","第一晚把兩個人配成秘密戀愛，一個出局另一個跟著出局"],
   mk:["忙內","g","maknae","被投票出局時翻牌，留下來繼續講話，但不能再投票"],
@@ -40,6 +40,9 @@ function wwRooms(){ const L=[]; try{ for(let i=0;i<localStorage.length;i++){ con
 function wwEdit(id,fn,msg){ return mkEdit(wwKey(id),v=>{ const r=v?JSON.parse(JSON.stringify(v)):null, o=fn(r); if(!o) return false; o.up=Date.now(); return {v:o}; })
   .then(ok=>{ wwRr(); return ok; }).catch(()=>{ toast(msg||"沒送出，再試一次"); }); }
 function wwRr(){ if(!wwRS()) return; const y=window.scrollY; render(); window.scrollTo(0,y); }
+/* 打字打到一半有人進來／有新訊息：畫面重畫後把字、游標、鍵盤接回去 */
+{ const R0=render; render=function(){ const m=wwRS()?document.getElementById("wwMsg"):null, h=location.hash, v=m?m.value:"", f=m&&document.activeElement===m, a=f?m.selectionStart:0, z=f?m.selectionEnd:0; const o=R0.apply(this,arguments);
+  if(m&&h===location.hash){ const n=document.getElementById("wwMsg"); if(n&&n!==m){ if(v&&!n.value) n.value=v; if(f){ n.focus({preventScroll:true}); try{ n.setSelectionRange(a,z); }catch(e){} } } } return o; }; }
 
 /* ---------- 規則引擎 ---------- */
 const wwU=r=>r.seats.map(s=>s.u);
@@ -101,6 +104,9 @@ function wwCd(t){ const s=Math.max(0,Math.ceil((t-Date.now())/1000)); if(s>=3600
 const wwImg=k=>`co/vs/ww/${k}.webp?v=${WW_V}`;
 function wwCard(k,w,cls){ const R=WWR[k], nm=R?R[0]:"", fs=Math.min(w*.13,w*.62/Math.max(2,nm.replace(/\s/g,"").length));
   return `<div class="ww-cd ${cls||""}" style="width:${w}px;height:${Math.round(w*1.5)}px"><div class="ww-cf ww-bk" style="background-image:url(${wwImg("back")})"></div><div class="ww-cf ww-fr" style="background-image:url(${R?wwImg(R[2]):""})"><span class="ww-nm${WW_LT[k]?" lt":""}" style="font-size:${fs.toFixed(1)}px">${esc(nm)}</span></div></div>`; }
+const wwCnt=L=>{ const C={}; L.forEach(k=>C[k]=(C[k]||0)+1); return C; };
+const wwMini=(k,q)=>`<span class="ww-mc2" style="background-image:url(${wwImg(WWR[k][2])})">${q>1?`<em>${q}</em>`:""}</span>`;
+const WW_X=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>`;
 const wwIni=n=>esc(String(n||"?").trim().slice(0,1).toUpperCase());
 function wwTop(title,sub,base){ return `<div class="ww-top"><button class="ww-ib" data-a="back" aria-label="返回">${I.back}</button><div class="ww-tt"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:""}</div><button class="ww-ib ww-i" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`; }
 
@@ -138,29 +144,36 @@ function wwLobby(base){ const me=wwMe(), cfg=wwCfg(), R=wwRooms().sort((a,b)=>(a
     <div style="height:40px"></div></main>`; }
 
 /* 開一桌 */
-function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mode:"rt",size:8,set:WW_PRE[8].split(" "),cus:0}); const C={}; d.set.forEach(k=>C[k]=(C[k]||0)+1);
-  const el=document.getElementById("wwSheet")||document.createElement("div"); el.id="wwSheet"; el.className="ww-sh";
-  el.innerHTML=`<div class="ww-shc"><h3>開一桌</h3><label class="ww-f"><span>桌名</span><input id="wwNm" maxlength="16" value="${esc(d.name)}"></label>
-    <div class="ww-f"><span>節奏</span><div class="ww-seg"><button class="${d.mode==="rt"?"on":""}" data-a="wwD" data-k="mode" data-v="rt">即時局<small>大家同時在線，一場約 30 分鐘</small></button><button class="${d.mode==="slow"?"on":""}" data-a="wwD" data-k="mode" data-v="slow">慢速局<small>每天 21:00 天黑、09:00 天亮</small></button></div></div>
-    <div class="ww-f"><span>人數</span><div class="ww-stp"><button data-a="wwD" data-k="size" data-v="-1" ${d.size<=6?"disabled":""}>−</button><b>${d.size} 人</b><button data-a="wwD" data-k="size" data-v="1" ${d.size>=12?"disabled":""}>＋</button></div></div>
-    <div class="ww-f"><span>身分 <em>${d.set.length} 張${d.set.length!==d.size?`・要剛好 ${d.size} 張`:""}</em></span><div class="ww-seg sm"><button class="${d.cus?"":"on"}" data-a="wwD" data-k="cus" data-v="0">推薦組合</button><button class="${d.cus?"on":""}" data-a="wwD" data-k="cus" data-v="1">自己選</button></div>
-      ${d.cus?`<div class="ww-rl">${Object.keys(WWR).map(k=>`<div class="ww-rr"><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><b>${WWR[k][0]}</b><span class="ww-stp sm"><button data-a="wwD" data-k="r" data-r="${k}" data-v="-1" ${C[k]?"":"disabled"}>−</button><em>${C[k]||0}</em><button data-a="wwD" data-k="r" data-r="${k}" data-v="1">＋</button></span></div>`).join("")}</div>`
-      :`<div class="ww-chips">${Object.keys(C).map(k=>`<span class="${WWR[k][1]}">${WWR[k][0]}${C[k]>1?` ×${C[k]}`:""}</span>`).join("")}</div>`}</div>
-    <div class="ww-shb"><button class="ww-b ghost" data-a="wwShX">取消</button><button class="ww-b gold" data-a="wwCreate" ${d.set.length!==d.size?"disabled":""}>開桌</button></div></div>`;
-  if(!el.parentNode) document.body.appendChild(el); }
+function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mode:"rt",size:8,set:WW_PRE[8].split(" "),cus:0}), C=wwCnt(d.set), df=d.size-d.set.length;
+  const el=document.getElementById("wwSheet")||document.createElement("div"), old=el.querySelector(".ww-shc"), y=old?old.scrollTop:0; el.id="wwSheet"; el.className="ww-sh";
+  el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>開一桌</h3>
+    <input class="ww-nmi" id="wwNm" maxlength="16" aria-label="桌名" value="${esc(d.name)}">
+    <div class="ww-rw"><span>節奏</span><div class="ww-tx"><button class="${d.mode==="rt"?"on":""}" data-a="wwD" data-k="mode" data-v="rt">即時 30 分鐘</button><button class="${d.mode==="slow"?"on":""}" data-a="wwD" data-k="mode" data-v="slow">慢速 一天一夜</button></div></div>
+    <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="wwD" data-k="size" data-v="-1" aria-label="少一人" ${d.size<=6?"disabled":""}>−</button><b>${d.size} 人</b><button data-a="wwD" data-k="size" data-v="1" aria-label="多一人" ${d.size>=12?"disabled":""}>＋</button></div></div>
+    <div class="ww-hd"><span>身分${d.cus?` <em>${d.set.length} / ${d.size} 張</em>`:""}</span><button data-a="wwD" data-k="cus" data-v="${d.cus?0:1}">${d.cus?"用推薦組合":"自己選 ›"}</button></div>
+    ${d.cus?`<div class="ww-cg pick">${Object.keys(WWR).map(k=>`<div class="${C[k]?"":"no"}"><button data-a="wwD" data-k="r" data-r="${k}" data-v="1" aria-label="加一張${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button>${C[k]?`<em class="q">${C[k]}</em><button class="mn" data-a="wwD" data-k="r" data-r="${k}" data-v="-1" aria-label="少一張${WWR[k][0]}"><i>−</i></button>`:""}</div>`).join("")}</div>`
+      :`<div class="ww-cg">${Object.keys(C).map(k=>`<div>${wwMini(k,C[k])}${WWR[k][0]}</div>`).join("")}</div>`}
+    <div class="ww-nb"><button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
+  if(!el.parentNode) document.body.appendChild(el); el.querySelector(".ww-shc").scrollTop=y; }
 function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return Object.assign({id,ts:Date.now(),host:wwMe(),st:"wait",seats:[{u:wwMe(),n:wwMyName()}],ch:[]},o); }
 
 /* ---------- 一桌 ---------- */
 function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這一桌找不到了，可能已經散場</p></main>`;
   return r.st==="wait"?wwWait(base,r):wwGame(base,r); }
-function wwWait(base,r){ const me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, C={}; r.set.forEach(k=>C[k]=(C[k]||0)+1);
-  return `<main class="page ww ww-rm ww-n"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div>${wwTop(r.name,`${r.mode==="rt"?"即時局":"慢速局"}・等人中`,base)}
-    <div class="ww-wt"><b>${r.seats.length}<small> / ${r.size}</small></b><p>${full?(r.rnd?"人到齊了，馬上發牌":host?"人到齊了，可以開始":"人到齊了，等桌主開始"):`還差 ${r.size-r.seats.length} 個人`}</p></div>
-    <div class="ww-seats">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="ww-st${s.u===me?" me":""}"><i>${wwIni(s.n)}</i><b>${esc(s.n)}</b>${s.u===r.host?"<em>桌主</em>":""}</div>`:`<div class="ww-st empty"><i></i><b>空位</b></div>`; }).join("")}</div>
-    <div class="ww-pn"><h4>這桌的身分</h4><div class="ww-chips">${Object.keys(C).map(k=>`<span class="${WWR[k][1]}">${WWR[k][0]}${C[k]>1?` ×${C[k]}`:""}</span>`).join("")}</div></div>
-    <div class="ww-act">${mine?(host&&!r.rnd?`<button class="ww-b gold" data-a="wwStart" ${full?"":"disabled"}>開始發牌</button>`:"")+`<button class="ww-b ghost" data-a="wwLeave">${host&&r.seats.length===1?"解散這桌":"離開"}</button>`
-      :full?"":`<button class="ww-b gold" data-a="wwJoin">坐下</button>`}</div>
-    ${wwChat(r,"pub")}<div style="height:40px"></div></main>`; }
+function wwWait(base,r){ const me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
+  setTimeout(()=>{ const m=document.getElementById("wwQm"); if(m) m.scrollTop=m.scrollHeight; },20);
+  const go=!mine?(full?"":`<button class="wwg-btn" data-a="wwJoin">坐下</button>`):full&&host&&!r.rnd?`<button class="wwg-btn" data-a="wwStart">開始發牌</button>`:"";
+  return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div>
+    <div class="wwq-top"><button class="wwg-ib" data-a="back" aria-label="返回">${I.back}</button><b>${esc(r.name)}</b><button class="wwg-ib" data-a="wwMore" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <h1>${full?(r.rnd?"馬上發牌":host?"人到齊了":"等桌主開始"):`還差 ${r.size-r.seats.length} 人`}</h1>
+    <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
+    ${go?`<div class="wwq-go">${go}</div>`:""}
+    <button class="wwq-rl" data-a="wwInfo" data-v="tb"><span>${r.mode==="rt"?"即時局":"慢速局"}・這桌的身分</span><span class="wwq-sk${R.length>6?" mn":""}">${R.map(k=>wwMini(k,0)).join("")}</span></button>
+    <div class="wwq-m" id="wwQm">${L.length?L.map(m=>`<p class="${m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="no">還沒有人說話</p>`}</div>
+    <div class="wwq-in"><input id="wwMsg" maxlength="80" placeholder="說點什麼…" data-c="pub"><button data-a="wwSay" data-c="pub" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 12L20 4l-5 16-3.500-6.500z"/></svg></button></div></main>`; }
+/* 右上角「⋯」：玩法、離開（解散收在這裡，才不會誤按） */
+function wwMore(){ const r=wwGet(wwRid()); if(!r) return; const me=wwMe(), mine=r.seats.some(s=>s.u===me), el=document.createElement("div"); el.className="ww-sh"; el.id="wwSheet";
+  el.innerHTML=`<div class="ww-shc ww-mo"><button data-a="wwInfo">玩法說明</button>${mine?`<button class="bad" data-a="wwLeave">${r.seats.length===1?"解散這桌":"離開這桌"}</button>`:""}<button class="x" data-a="wwShX">取消</button></div>`; const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el); }
 
 function wwChat(r,c){ if(!c) return `<div class="ww-pn"><h4>聊天</h4><p class="ww-sm">晚上不能說話</p></div>`; const me=wwMe(), L=(r.ch||[]).filter(m=>m.c===c).slice(-60), T={pub:r.st==="wait"?"等人聊天":"大家討論",wolf:"爆料組密談（只有隊友看得到）",aud:"觀眾席（場上的人看不到）"};
   return `<div class="ww-pn ww-chat ${c}"><h4>${T[c]}</h4><div class="ww-msgs">${L.length?L.map(m=>`<p class="${m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="ww-sm">還沒有人說話</p>`}</div><div class="ww-in"><input id="wwMsg" maxlength="80" placeholder="說點什麼…" data-c="${c}"><button class="ww-b sm" data-a="wwSay" data-c="${c}">送出</button></div></div>`; }
@@ -171,13 +184,20 @@ function wwShowCard(k,first){ if(document.getElementById("wwRv")) return; const 
   el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${WWR[k][3]}</p></div><button class="ww-b gold">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
   document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(),350); }; }
 
-function wwInfo(){ const el=document.createElement("div"); el.className="ww-sh"; el.id="wwSheet";
-  el.innerHTML=`<div class="ww-shc info"><h3>怎麼玩</h3><p>年末頒獎典禮後的派對，公司裡混進了「爆料組」。每個人拿到一張身分卡，只有自己看得到。</p>
-    <p><b>晚上</b>：爆料組偷偷爆料一個人，有能力的人偷偷行動。<br><b>早上</b>：公布熱搜榜，看昨晚誰停止活動。<br><b>白天</b>：大家討論，投票把可疑的人投出去。</p>
-    <p><b>誰會贏</b>：爆料組全部被抓出來，公司贏；爆料組人數追上公司，爆料組贏；話題王被投出去，話題王自己贏。</p>
-    <p><b>即時局</b>大家同時在線，每段幾分鐘；<b>慢速局</b>每天 21:00 天黑、09:00 天亮。</p>
-    <div class="ww-rl info">${Object.keys(WWR).map(k=>`<div class="ww-rr"><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><b>${WWR[k][0]}</b><span>${WWR[k][3]}</span></div>`).join("")}</div>
-    <div class="ww-shb"><button class="ww-b gold" data-a="wwShX">知道了</button></div></div>`; const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el); }
+/* 玩法說明：一次看一張牌，左右滑 */
+const WW_HOW=[["晚上","爆料組偷偷爆料一個人"],["早上","看熱搜，誰停止活動了"],["白天","討論，把可疑的人投出去"],["公司贏","抓出所有爆料組"],["爆料組贏","人數追上公司"],["話題王贏","自己被投出去"]];
+function wwInfo(tab){ const r=wwRS()&&wwRid()?wwGet(wwRid()):null, set=r&&r.set?Object.keys(wwCnt(r.set)):null; if(tab==="tb"&&!set) tab="how";
+  const T=[...(set?[["tb","這桌"]]:[]),["how","怎麼玩"],["w","爆料組"],["g","公司"],["t","話題王"]], L=tab==="tb"?set:Object.keys(WWR).filter(k=>WWR[k][1]===tab);
+  const w=Math.round(Math.min(236,innerWidth*.6,(innerHeight-370)/1.5)), el=document.createElement("div"); el.id="wwSheet"; el.className="ww-if";
+  el.innerHTML=`<div class="ww-bg" style="background-image:url(${wwImg("night")})"></div><div class="ww-ift"><h2>玩法說明</h2><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button></div>
+    <div class="ww-tb">${T.map(t=>`<button class="${t[0]===tab?"on":""}" data-a="wwInfo" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>
+    ${tab==="how"?`<div class="ww-how">${WW_HOW.map(h=>`<div><b>${h[0]}</b><span>${h[1]}</span></div>`).join("")}</div>`
+      :`<div class="ww-car" style="padding:0 calc(50% - ${w/2}px)">${L.map(k=>`<div class="ww-ci" style="width:${w}px">${wwCard(k,w,"fr-on")}</div>`).join("")}</div><p class="ww-ds2"></p><div class="ww-dot">${L.length>1?L.map(()=>"<i></i>").join(""):""}</div>`}`;
+  const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el);
+  const car=el.querySelector(".ww-car"); if(!car) return; const C=[...car.children], ds=el.querySelector(".ww-ds2"), dt=[...el.querySelectorAll(".ww-dot i")]; let cur=-1;
+  const up=()=>{ const st=w+26, x=car.scrollLeft/st; C.forEach((c,i)=>{ const d=Math.min(1,Math.abs(i-x)); c.style.transform=`scale(${(1-d*.12).toFixed(3)})`; c.style.opacity=(1-d*.5).toFixed(3); }); const n=Math.max(0,Math.min(L.length-1,Math.round(x))); if(n!==cur){ cur=n; ds.textContent=WWR[L[n]][3]; dt.forEach((e,i)=>e.classList.toggle("on",i===n)); } };
+  car.addEventListener("scroll",up,{passive:true}); ["touchstart","touchmove"].forEach(v=>car.addEventListener(v,e=>e.stopPropagation(),{passive:true}));   /* 滑牌時不要觸發整頁的返回手勢 */
+  C.forEach((c,i)=>c.addEventListener("click",()=>car.scrollTo({left:i*(w+26),behavior:"smooth"}))); up(); }
 
 function wwPage(base){ if(!wwSee()) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">派對還沒開始，敬請期待</p></main>`;
   const id=wwRid(); return id?wwRoom(base,id):wwLobby(base); }
@@ -186,7 +206,8 @@ function wwPage(base){ if(!wwSee()) return `<main class="page ww ww-lb"><div cla
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"); if(!t) return; const a=t.dataset.a, id=wwRid(), me=wwMe(), sh=document.getElementById("wwSheet");
   const setSel=v=>{ (ui.wwSel=ui.wwSel||{})[id]=v; wwRr(); };
   switch(a){
-    case "wwInfo": wwInfo(); break;
+    case "wwInfo": wwInfo(t.dataset.v||"how"); break;
+    case "wwMore": wwMore(); break;
     case "wwShX": if(sh) sh.remove(); break;
     case "wwCfg": { const c=Object.assign({},wwCfg()); c[t.dataset.k]=t.checked; S.set(WW_CFG,c); toast(t.checked?"開了":"關了"); break; }
     case "wwNew": ui.wwD=null; wwNewSheet(); break;
@@ -202,9 +223,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwRnd": { const R=wwRooms().filter(r=>r.rnd&&r.st==="wait"&&r.seats.length<r.size).sort((a,b)=>b.seats.length-a.seats.length), base=location.hash.replace(/&r=.*/,"");
       const mineW=wwRooms().find(r=>r.st!=="done"&&r.seats.some(s=>s.u===me)); if(mineW){ navTo(base+"&r="+mineW.id); break; }
       const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
-      if(R.length) join(R[0]); else { const r=wwRoomNew({name:"隨機配對桌",mode:"rt",size:8,set:WW_PRE[8].split(" "),rnd:1}); wwEdit(r.id,()=>r).then(ok=>{ if(ok){ navTo(base+"&r="+r.id); toast("開了一桌，等其他人配對進來"); } }); } break; }
+      if(R.length) join(R[0]); else { const r=wwRoomNew({name:"隨機配對桌",mode:"rt",size:8,set:WW_PRE[8].split(" "),rnd:1}); wwEdit(r.id,()=>r).then(ok=>{ if(ok){ navTo(base+"&r="+r.id); } }); } break; }
     case "wwJoin": wwEdit(id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
-    case "wwLeave": wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(()=>navTo(location.hash.replace(/&r=.*/,""))); break;
+    case "wwLeave": if(sh) sh.remove(); wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(()=>navTo(location.hash.replace(/&r=.*/,""))); break;
     case "wwStart": wwEdit(id,r=>r&&r.st==="wait"&&r.host===me&&r.seats.length===r.size?wwDeal(r):false); break;
     case "wwMyCard": { const r=wwGet(id); if(r&&r.roles) wwShowCard(r.roles[me],false); break; }
     case "wwPick": { const u=t.dataset.u, r=wwGet(id); if(!r) break; if(r.ph==="night"&&r.roles[me]==="cp"&&!r.pend[me]){ const P=((ui.wwCp=ui.wwCp||{})[id]||[]).slice(), i=P.indexOf(u); if(i>=0) P.splice(i,1); else { P.push(u); if(P.length>2) P.shift(); } ui.wwCp[id]=P; wwRr(); break; } setSel(ui.wwSel&&ui.wwSel[id]===u?null:u); break; }
