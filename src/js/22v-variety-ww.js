@@ -153,6 +153,8 @@ function wwLobby(base){ const me=wwMe(), cfg=wwCfg(), R=wwRooms().sort((a,b)=>(a
     <div style="height:40px"></div></main>`; }
 
 /* 開一桌 */
+/* 每種身分最多幾張：狗仔 4、練習生不限（但總數不能超過人數）、其他都只能 1 張 */
+const wwMaxOf=k=>k==="trn"?99:k==="pap"?4:1;
 function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mode:"rt",size:8,set:WW_PRE[8].split(" "),cus:0}), C=wwCnt(d.set), df=d.size-d.set.length;
   const el=document.getElementById("wwSheet")||document.createElement("div"), old=el.querySelector(".ww-shc"), y=old?old.scrollTop:0; el.id="wwSheet"; el.className="ww-sh";
   el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>開一桌</h3>
@@ -160,9 +162,9 @@ function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mod
     <div class="ww-rw"><span>節奏</span><div class="ww-tx"><button class="${d.mode==="rt"?"on":""}" data-a="wwD" data-k="mode" data-v="rt">即時 30 分鐘</button><button class="${d.mode==="slow"?"on":""}" data-a="wwD" data-k="mode" data-v="slow">慢速 一天一夜</button></div></div>
     <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="wwD" data-k="size" data-v="-1" aria-label="少一人" ${d.size<=6?"disabled":""}>−</button><b>${d.size} 人</b><button data-a="wwD" data-k="size" data-v="1" aria-label="多一人" ${d.size>=12?"disabled":""}>＋</button></div></div>
     <div class="ww-hd"><span>身分${d.cus?` <em>${d.set.length} / ${d.size} 張</em>`:""}</span><button data-a="wwD" data-k="cus" data-v="${d.cus?0:1}">${d.cus?"用推薦組合":"自己選 ›"}</button></div>
-    ${d.cus?`<div class="ww-cg pick">${Object.keys(WWR).map(k=>`<div class="${C[k]?"":"no"}"><button data-a="wwD" data-k="r" data-r="${k}" data-v="1" aria-label="加一張${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button>${C[k]?`<em class="q">${C[k]}</em><button class="mn" data-a="wwD" data-k="r" data-r="${k}" data-v="-1" aria-label="少一張${WWR[k][0]}"><i>−</i></button>`:""}</div>`).join("")}</div>`
-      :`<div class="ww-cg">${Object.keys(C).map(k=>`<div>${wwMini(k,C[k])}${WWR[k][0]}</div>`).join("")}</div>`}
-    <div class="ww-nb"><button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
+    ${d.cus?`<div class="ww-cg pick">${Object.keys(WWR).map(k=>`<div class="${C[k]?"":"no"}${d.fo===k?" fo":""}"><button data-a="wwD" data-k="r" data-r="${k}" data-v="1" aria-label="${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button>${C[k]?`<em class="q">${C[k]}</em><button class="mn" data-a="wwD" data-k="r" data-r="${k}" data-v="-1" aria-label="少一張${WWR[k][0]}"><i>−</i></button>`:""}</div>`).join("")}</div>`
+      :`<div class="ww-cg">${Object.keys(C).map(k=>`<div class="${d.fo===k?"fo":""}"><button data-a="wwD" data-k="fo" data-r="${k}" aria-label="${WWR[k][0]}">${wwMini(k,C[k])}${WWR[k][0]}</button></div>`).join("")}</div>`}
+    <div class="ww-nb"><p class="ww-int">${d.fo?`<b>${WWR[d.fo][0]}<i class="${WWR[d.fo][1]}">${WW_FAC[WWR[d.fo][1]]}</i></b>${WWR[d.fo][3]}`:"點牌看介紹"}</p>${d.msg?`<p class="ww-wn">${d.msg}</p>`:""}<button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
   if(!el.parentNode) document.body.appendChild(el); el.querySelector(".ww-shc").scrollTop=y; }
 function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return Object.assign({id,ts:Date.now(),host:wwMe(),st:"wait",seats:[{u:wwMe(),n:wwMyName()}],ch:[]},o); }
 
@@ -220,10 +222,15 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwShX": if(sh) sh.remove(); break;
     case "wwCfg": { const c=Object.assign({},wwCfg()); c[t.dataset.k]=t.checked; S.set(WW_CFG,c); toast(t.checked?"開了":"關了"); break; }
     case "wwNew": ui.wwD=null; wwNewSheet(); break;
-    case "wwD": { const d=ui.wwD, k=t.dataset.k, v=t.dataset.v; const nm=document.getElementById("wwNm"); if(nm) d.name=nm.value;
+    case "wwD": { const d=ui.wwD, k=t.dataset.k, v=t.dataset.v; const nm=document.getElementById("wwNm"); if(nm) d.name=nm.value; d.msg="";
       if(k==="mode") d.mode=v; else if(k==="size"){ d.size=Math.max(6,Math.min(12,d.size+(+v))); if(!d.cus) d.set=WW_PRE[d.size].split(" "); }
       else if(k==="cus"){ d.cus=+v; if(!d.cus) d.set=WW_PRE[d.size].split(" "); }
-      else if(k==="r"){ const r0=t.dataset.r; if(+v>0) d.set.push(r0); else { const i=d.set.lastIndexOf(r0); if(i>=0) d.set.splice(i,1); } }
+      else if(k==="fo") d.fo=t.dataset.r;
+      else if(k==="r"){ const r0=t.dataset.r, n=d.set.filter(x=>x===r0).length, mx=wwMaxOf(r0); d.fo=r0;
+        if(+v<0||(n>=mx&&mx===1)) d.set.splice(d.set.lastIndexOf(r0),1);   /* 只能一張的：再點一次就拿掉 */
+        else if(n>=mx) d.msg=`${WWR[r0][0]}最多 ${mx} 張`;
+        else if(d.set.length>=d.size) d.msg=`已經滿 ${d.size} 張，先拿掉一張`;
+        else d.set.push(r0); }
       wwNewSheet(); break; }
     case "wwCreate": { const d=ui.wwD, nm=((document.getElementById("wwNm")||{}).value||"").trim()||d.name; if(d.set.length!==d.size) break;
       if(!d.set.some(k=>WWR[k][1]==="w")){ toast("至少要有一個爆料組"); break; } if(d.set.filter(k=>WWR[k][1]!=="w").length<=d.set.filter(k=>WWR[k][1]==="w").length){ toast("爆料組太多了，公司的人要比較多"); break; }
