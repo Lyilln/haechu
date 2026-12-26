@@ -19,7 +19,7 @@ function wwFanMount(key,items,sel,onPick){ const el=document.getElementById("wwF
   if(el._mk){ const n=document.createElement("div"); n.innerHTML=wwFanHtml(); el.innerHTML=n.firstElementChild.innerHTML; } el._mk=mk;
   ["--px",F.PX*S,"--py",F.PY*S,"--fw",F.IW*S,"--fh",F.IH*S].forEach((v,i,a)=>{ if(i%2===0) el.style.setProperty(v,a[i+1]+"px"); });
   const w=wwFW(), rr=372*S; el.insertAdjacentHTML("beforeend",items.map((it,k)=>{ const c=F.B0-w*(k+.5), x=Math.cos(c*Math.PI/180)*rr, y=-Math.sin(c*Math.PI/180)*rr;
-    return `<b class="wwf-n" data-k="${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><span>${esc(String(it.n))}</span></b>`; }).join(""));
+    return `<b class="wwf-n" data-k="${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--gd:${(k*.35).toFixed(2)}s;transform:rotate(${(90-c).toFixed(1)}deg)"><span data-n="${esc(String(it.n))}">${esc(String(it.n))}</span></b>`; }).join(""));
   setSel();
   const hit=el.querySelector(".wwf-hit"), K=(x,y)=>{ const r=el.getBoundingClientRect(), dx=x-r.left, dy=r.top-y, d=Math.hypot(dx,dy); let a=Math.atan2(dy,dx)*180/Math.PI; if(a<-90) a+=360; const o=F.A0-a; return {d,o,k:Math.max(0,Math.min(items.length-1,Math.floor((o-wwOB)/wwFW())))}; };
   const mv=e=>{ const q=K(e.clientX,e.clientY), w2=wwFW(); wwFS.holeT=Math.max(wwOB+w2/2,Math.min(F.A0-F.B1-w2/2,q.o)); wwFS.dimT=1; wwFS.drg.k=q.k; el.querySelectorAll(".wwf-n").forEach(b=>b.classList.toggle("hv",+b.dataset.k===q.k)); };
@@ -61,7 +61,7 @@ function wwRowHtml(r,me,o){ const T={}; if(r.ph==="day"&&r.st==="on") Object.key
     return `<div class="wwg-st${dead?" dead":""}${o.sel===u?" sel":""}${u===me?" me":""}"><div class="wwg-fr"><div class="wwg-cam"><u>${wwIni(s.n)}</u></div><span class="wwg-no">${i+1}</span>${wwMark(r,me,u,o.watch)}${o.ok&&!dead&&o.ok(u)?`<span class="wwg-ok">✓</span>`:""}</div><span class="wwg-nt"><span class="wwg-nm">${esc(s.n)}</span>${k&&(u!==me||o.watch)?`<span class="wwg-rl${WWR[k][1]==="w"?" w":WWR[k][1]==="t"?" t":""}">${WWR[k][0]}</span>`:lov?`<span class="wwg-rl lv">秘密戀愛</span>`:r.rev[u]?`<span class="wwg-rl">忙內</span>`:wwSeen(r,me,u)}${T[u]&&!dead?`<span class="wwg-vc">${T[u]} 票</span>`:""}</span></div>`; }).join("")}</div>`; }
 function wwGame(base,r){ const A=ui.wwAt=ui.wwAt||{}; if(A[r.id]!==r.at){ if(A[r.id]) ["wwSel","wwMode","wwCp","wwDV"].forEach(k=>{ if(ui[k]) delete ui[k][r.id]; }); A[r.id]=r.at; }   /* 換階段：上一段選到一半的東西清掉 */
   const me=wwMe(), seat=r.seats.some(s=>s.u===me), al=seat&&r.alive[me], k=seat?r.roles[me]:null, done=r.st==="done", night=r.ph==="night"&&!done, id=r.id;
-  setTimeout(()=>wwRevealOnce(r),60); setTimeout(()=>{ wwFxCheck(r); wwDawn(r); },80); wwStick("wwCm"); wwNeed=1; const lay=()=>{ if(wwNeed) wwLay(); }; setTimeout(lay,20); setTimeout(lay,400);
+  setTimeout(()=>wwRevealOnce(r),60); setTimeout(()=>wwWolfLive(r),0); setTimeout(()=>{ wwFxCheck(r); wwDawn(r); },80); wwStick("wwCm"); wwNeed=1; const lay=()=>{ if(wwNeed) wwLay(); }; setTimeout(lay,20); setTimeout(lay,400);
   const mc=wwIsMc(r)&&!seat, watch=done||(seat&&!al&&(ui.wwWatch||{})[id])||(!seat), sel=ui.wwSel&&ui.wwSel[id];
   const top=`<div class="ww-bg" style="background-image:url(${wwImg(night?"night":"morning")})"></div><div class="wwg-top"><button class="wwg-ib" data-a="back" aria-label="返回">${I.back}</button><b>${esc(r.name)}</b><button class="wwg-ib" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`;
   const row=wwRowHtml(r,me,{ok:mc&&!done?u=>night?(r.n.done||{})[u]:(r.v||{})[u]:null,sel,watch:watch&&(done||seat||mc)});

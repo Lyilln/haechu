@@ -98,12 +98,12 @@ function wwDay(r,now){ const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Obj
   if(!wwWin(r)) wwToNight(r,now); }
 function wwToNight(r,now){ r.day++; r.ph="night"; r.at=now; r.dl=wwDl(r,"night",now); r.n={}; r.v={}; }
 function wwStep(r,now){ if(!r) return false;
-  if(r.st==="wait") return r.rnd&&r.seats.length>=r.size?wwDeal(r):false;
+  if(r.st==="wait"){ if(!r.rnd||r.seats.length<r.size) return false; if(r.seats.some(s=>s.tg)){ if(!r.fa){ r.fa=now; return r; } if(now-r.fa<90e3) return false; } return wwDeal(r); }   /* 隨機桌坐滿了：等看教學的人，最多等 90 秒 */
   if(r.st!=="on") return false;
   if(r.ph==="night"){ if(now>=r.dl||(r.mode==="rt"&&wwNDone(r))){ wwNight(r,now); return r; } return false; }
   if(now>=r.dl||(r.mode==="rt"&&wwVDone(r))){ wwDay(r,now); return r; } return false; }
 let wwBusy=0;
-function wwTick(){ if(!wwRS()) return; const id=wwRid(), r=id&&wwGet(id); document.querySelectorAll("[data-wwcd]").forEach(e=>{ e.textContent=wwCd(+e.dataset.wwcd); });
+function wwTick(){ const tu=document.getElementById("wwTu"); if(tu&&(!wwRS()||wwRid()!==tu._r)) tu.remove(); if(!wwRS()) return; const id=wwRid(), r=id&&wwGet(id); document.querySelectorAll("[data-wwcd]").forEach(e=>{ e.textContent=wwCd(+e.dataset.wwcd); });
   if(!r||wwBusy) return; const c=JSON.parse(JSON.stringify(r)); if(!wwStep(c,Date.now())) return;
   wwBusy=1; wwEdit(id,x=>wwStep(x,Date.now())).then(()=>{ setTimeout(()=>{ wwBusy=0; },2500); }); }
 setInterval(wwTick,1000);
@@ -196,6 +196,7 @@ function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toStri
 /* ---------- 一桌 ---------- */
 function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這一桌找不到了，可能已經散場</p></main>`;
   if(r.st!=="wait"&&!(/^(on|done)$/.test(r.st)&&r.roles&&r.day)) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這桌已經解散了</p><div class="ww-act lb"><button class="wwg-btn" data-a="wwQuit">回大廳</button></div></main>`;
+  if(r.st!=="wait"&&document.getElementById("wwTu")) return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`;   /* 教學還沒看完：先不翻牌、不播動畫 */
   return r.st==="wait"?wwWait(base,r):wwGame(base,r); }
 /* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→綜藝頁，不照瀏覽順序倒退 */
 const wwLobH=()=>location.hash.replace(/&r=.*/,"");
@@ -203,14 +204,14 @@ function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w)
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);
 /* 被拉進來的人第一次打開這桌：記一筆「進來了」，桌主才知道誰真的到了 */
 function wwCameIn(r){ const me=wwMe(), k=ui.wwIn=ui.wwIn||{}, s=r.seats.find(x=>x.u===me); if(!s||s.in||Date.now()-(k[r.id]||0)<15e3) return; k[r.id]=Date.now(); wwEdit(r.id,x=>{ const q=x&&x.st==="wait"&&x.seats.find(y=>y.u===me); if(!q||q.in) return false; q.in=1; return x; }).catch(()=>{}); }
-function wwWait(base,r){ setTimeout(()=>wwCameIn(r),300); const nin=r.rnd?0:r.seats.filter(s=>!s.in).length, me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
+function wwWait(base,r){ setTimeout(()=>{ wwCameIn(r); wwTutOnce(r); },300); const nin=r.rnd?0:r.seats.filter(s=>!s.in).length, me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
   wwStick("wwQm");
   const mc=wwIsMc(r), ey=wwEarly(r), n=r.seats.length;
   const go=!mine&&!mc?(full?"":`<button class="wwg-btn" data-a="wwJoin">坐下</button>`):host&&!r.rnd&&full?`<button class="wwg-btn" data-a="wwStart">${ey?"提早開始":"開始發牌"}</button>`:host&&!r.rnd&&n>=6&&!ey?`<button class="wwg-btn" data-a="wwStartN">${n} 人先開始</button>`:"";
   return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div>
     <div class="wwq-top"><button class="wwg-ib" data-a="back" aria-label="返回">${I.back}</button><b>${esc(r.name)}</b><button class="wwg-ib" data-a="wwMore" aria-label="更多"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <h1>${full?(r.rnd?"馬上發牌":nin?`${nin} 人還沒進來`:ey?"人到齊了":host?"人到齊了":r.mc?"等主持人開始":"等桌主開始"):`還差 ${r.size-n} 人`}</h1>${ey||r.mc?`<p class="wwq-sb">${[ey?`${wwAtTx(r.openAt)} 開始`:"",r.mc?(mc?"你是主持人":`主持人 ${esc(r.mcn||"")}`):""].filter(Boolean).join("・")}</p>`:""}
-    <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}${!r.rnd&&!s.in?" wnin":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${!r.rnd&&!s.in?"<small>還沒進來</small>":s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:wwCanPull(r)?`<button class="em pl" data-a="wwPl" aria-label="拉人進來"><span class="wwq-f"><u></u></span><i>＋</i></button>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
+    <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}${!r.rnd&&!s.in?" wnin":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${!r.rnd&&!s.in?"<small>還沒進來</small>":s.tg?"<small>看教學中</small>":s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:wwCanPull(r)?`<button class="em pl" data-a="wwPl" aria-label="拉人進來"><span class="wwq-f"><u></u></span><i>＋</i></button>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
     ${go?`<div class="wwq-go">${go}</div>`:""}
     <button class="wwq-rl" data-a="wwInfo" data-v="tb"><span>${r.mode==="rt"?"即時局":"慢速局"}・這桌的身分</span><span class="wwq-sk${R.length>6?" mn":""}">${R.map(k=>wwMini(k,0)).join("")}</span></button>
     <div class="wwq-m" id="wwQm">${L.length?L.map(m=>`<p class="${m.mc?"hst":m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="no">${ey?"時間到之前，可以先在這裡聊天、看身分介紹":"還沒有人說話"}</p>`}</div>
@@ -248,7 +249,7 @@ function wwPage(base){ if(!wwSee()) return `<main class="page ww ww-lb"><div cla
 
 /* ---------- 下面滑上來的框框：背後鎖住不能滑、灰色短線往下拖關掉、點框框外面關掉 ---------- */
 function wwShClose(w){ if(!w||w._x) return; w._x=1; w.id=""; w.classList.add("bye"); const c=w.querySelector(".ww-shc"); if(c){ c.style.transition="transform .24s cubic-bezier(.4,0,.8,.4)"; c.style.transform="translateY(105%)"; } setTimeout(()=>w.remove(),240); }
-(function wwShDrag(){ const OV=".ww-sh,.ww-if,.ww-rv,.wwx,.wwo,.wwo-w,.wwg-dawn"; let d=null;
+(function wwShDrag(){ const OV=".ww-sh,.ww-if,.wwt,.ww-rv,.wwx,.wwo,.wwo-w,.wwg-dawn"; let d=null;
   const scr=(t,w)=>{ for(let e=t;e&&e!==w.parentNode;e=e.parentElement){ if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; } return null; };
   document.addEventListener("touchstart",e=>{ const w=e.target.closest&&e.target.closest(OV); d=null; if(!w) return; e.stopPropagation(); const t=e.touches[0], c=e.target.closest(".ww-shc"), sc=scr(e.target,w);
     d={w,c,sc,x:t.clientX,y:t.clientY,t:performance.now(),dy:0,on:0,car:!!e.target.closest(".ww-car"), can:!!c&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&(t.clientY-c.getBoundingClientRect().top<56||!sc||sc.scrollTop<=0)}; },{passive:true,capture:true});
@@ -292,9 +293,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
       wwEdit(r.id,()=>r).then(ok=>{ if(ok) navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); break; }
     case "wwRnd": { const R=wwRooms().filter(r=>r.rnd&&r.st==="wait"&&r.seats.length<r.size).sort((a,b)=>b.seats.length-a.seats.length), base=location.hash.replace(/&r=.*/,"");
       const mineW=wwRooms().find(r=>r.st!=="done"&&r.seats.some(s=>s.u===me)); if(mineW){ navTo(base+"&r="+mineW.id); break; }
-      const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
+      const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1,tg:1}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
       if(R.length) join(R[0]); else { const r=wwRoomNew({name:"隨機配對桌",mode:"rt",size:8,set:WW_PRE[8].split(" "),rnd:1}); wwEdit(r.id,()=>r).then(ok=>{ if(ok){ navTo(base+"&r="+r.id); } }); } break; }
-    case "wwJoin": wwEdit(id,r=>{ if(!r||r.mc===me||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
+    case "wwJoin": wwEdit(id,r=>{ if(!r||r.mc===me||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName(),in:1,tg:1}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
     case "wwLeave": if(sh) sh.remove(); wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; if(r.mc===me){ r.st="gone"; return r; } r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length&&!r.mc) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(ok=>{ if(ok&&wwRid()) navBackTo(wwLobH()); }); break;
     case "wwStartN": wwEdit(id,r=>{ if(!r||r.st!=="wait"||r.host!==me||r.seats.length<6||r.seats.length>=r.size) return false; r.size=r.seats.length; r.set=WW_PRE[r.size].split(" "); return wwDeal(r); }).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
     case "wwStart": wwEdit(id,r=>r&&r.st==="wait"&&r.host===me&&r.seats.length===r.size?wwDeal(r):false).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
