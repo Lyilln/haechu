@@ -3,7 +3,7 @@
 .ww-bg{position:fixed;inset:0;z-index:0;background:#152036 center 40%/cover no-repeat}
 .ww-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,16,30,.55) 0%,rgba(10,16,30,.18) 30%,rgba(10,16,30,.45) 62%,rgba(8,12,24,.86) 100%)}
 .ww-rm.ww-d .ww-bg:after{background:linear-gradient(180deg,rgba(30,38,56,.45) 0%,rgba(30,38,56,.1) 30%,rgba(24,30,46,.4) 62%,rgba(18,22,36,.82) 100%)}
-.ww>*:not(.ww-bg){position:relative;z-index:1}
+.ww:not(.wwg)>*:not(.ww-bg){position:relative;z-index:1}
 .ww-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 0 6px;position:-webkit-sticky;position:sticky;top:0;z-index:5}
 .ww-ib{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(20,28,46,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
 .ww-ib svg{width:20px;height:20px}

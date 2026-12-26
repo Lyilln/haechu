@@ -1,0 +1,116 @@
+/* 12/26 狼人殺遊戲畫面（洛可可：雕花頭框、摺扇、雕花牌按鈕、金緞帶） */
+.wwg{position:fixed;inset:0;overflow:hidden;padding:0!important;min-height:0!important;z-index:5}
+.wwg .ww-bg{position:absolute}
+.wwg.wwg-n .ww-bg:after{background:linear-gradient(180deg,rgba(8,12,24,.62),rgba(8,12,24,.3) 28%,rgba(8,12,24,.45) 55%,rgba(5,8,16,.92))}
+.wwg.wwg-d .ww-bg:after{background:linear-gradient(180deg,rgba(30,34,50,.5),rgba(30,34,50,.12) 28%,rgba(24,26,40,.4) 55%,rgba(16,18,28,.9))}
+.wwg-top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 8px 0;display:flex;align-items:center;justify-content:space-between;z-index:9}
+.wwg-ib{width:40px;height:40px;border:0;background:none;color:#fff;display:grid;place-items:center;font-size:21px;text-shadow:0 1px 4px rgba(0,0,0,.6);filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.wwg-ib svg{width:22px;height:22px}
+.wwg-top b{font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:400;font-size:14px;letter-spacing:.16em;color:#e9e2d2;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 頭像：兩排，名字放旁邊完整顯示 */
+.wwg-row{position:absolute;top:calc(env(safe-area-inset-top) + 50px);left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 0;padding:0 14px;z-index:6}
+.wwg-row.c6{grid-template-columns:repeat(6,1fr);padding:0 6px}
+.wwg-st{display:flex;align-items:center;gap:5px;min-width:0}
+.wwg-row.c6 .wwg-st{flex-direction:column;gap:1px}
+.wwg-fr{position:relative;width:34px;height:42px;flex:none}
+.wwg-fr:after{content:"";position:absolute;inset:0;background:url(co/vs/ww/frame.webp?v=1226) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));pointer-events:none}
+.wwg-cam{position:absolute;left:50%;top:48.8%;width:21px;height:27px;margin:-13.5px 0 0 -10.5px;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#aebfd5,#8199ba 60%,#6c83a5);box-shadow:inset 0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center}
+.wwg-cam u{text-decoration:none;font-family:"Songti TC","STSong",serif;font-weight:700;font-size:10px;color:#fbf9f4;text-shadow:0 1px 1px rgba(30,40,70,.55)}
+.wwg-no{position:absolute;left:-3px;top:0;width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,#f6ecd0,#cdb176);color:#3a2e14;font-size:8px;font-weight:700;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:2}
+.wwg-nt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.wwg-row.c6 .wwg-nt{align-items:center}
+.wwg-nm{font-size:11px;font-weight:600;color:#efe9dc;text-shadow:0 1px 3px rgba(0,0,0,.7);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wwg-row.c6 .wwg-nm{font-size:9.5px;max-width:56px}
+.wwg-rl{font-family:"Songti TC","STSong",serif;font-size:9.5px;font-weight:700;color:#cfe0f2}.wwg-rl.w{color:#f0a99a}.wwg-rl.t{color:#f3d996}.wwg-rl.lv{color:#f2c2d0}
+.wwg-vc{font-family:"Songti TC","STSong",serif;font-size:10px;font-weight:700;color:#f3d996;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.wwg-st.dead .wwg-fr{filter:grayscale(1) brightness(.5)}.wwg-st.dead .wwg-nm{color:#8f96a3;text-decoration:line-through}
+.wwg-st.sel .wwg-fr:after{filter:drop-shadow(0 0 6px rgba(255,226,160,.95)) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.wwg-st.sel .wwg-cam{background:radial-gradient(ellipse at 50% 38%,#d6e0ec,#9fb3cf 60%,#8299bb)}
+.wwg-st.me .wwg-nm{color:#f6dfa2}
+/* 階段標題 */
+.wwg-ph{position:absolute;top:calc(env(safe-area-inset-top) + 150px);left:0;right:0;text-align:center;z-index:5}
+.wwg-ph small{display:block;font-size:10.5px;letter-spacing:.5em;color:#c9d3e2}
+.wwg-ph h1{font-family:"Songti TC","STSong","Noto Serif TC",serif;font-size:25px;font-weight:700;letter-spacing:.24em;margin-top:6px;color:#f6f1e5;text-shadow:0 -1px 0 rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.55),0 10px 28px rgba(0,0,0,.4)}
+.wwg-ph p{font-size:12.5px;color:#d9dfea;margin-top:6px}
+.wwg-tm{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#e8d9b0;margin-top:4px;font-variant-numeric:tabular-nums}
+.wwg-tm i{width:6px;height:6px;border-radius:50%;background:#e8d9b0;box-shadow:0 0 8px #e8d9b0}
+.wwg-tm b{color:#f6ecd0}
+/* 身分卡 */
+.wwg-card{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 240px);width:118px;height:177px;transform:translateX(-50%);border:0;background:none;padding:0;z-index:4}
+.wwg-card .ww-cd{transform-origin:0 0}
+.wwg-card .ww-cf{box-shadow:0 0 0 1px rgba(236,220,174,.5),0 22px 36px -14px rgba(0,0,0,.85),0 0 40px rgba(243,223,166,.14)}
+/* 提示 */
+.wwg-pr{position:absolute;left:12px;right:12px;text-align:center;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wwg-pr b{font-family:"Songti TC","STSong",serif;font-size:17px;letter-spacing:.16em;color:#f6f1e5;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.wwg-pr small{font-size:11.5px;color:#d6dcea;line-height:1.5}.wwg-pr em{font-style:normal;color:#f3dfa6}
+.wwg-pr .wwg-sm,.wwg-pr .wwg-cnt{font-size:10.5px;color:#b8c2d2}
+.wwg-pv{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:3px}
+.wwg-pv i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(207,224,242,.16);color:#cfe0f2;box-shadow:inset 0 0 0 1px rgba(207,224,242,.3)}.wwg-pv i.w{background:rgba(240,169,154,.16);color:#f0a99a;box-shadow:inset 0 0 0 1px rgba(240,169,154,.35)}
+/* 按鈕：白底金雕牌子＋金緞帶，置中上下排 */
+.wwg-bt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:8}
+.wwg-ribs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.wwg-btn{width:200px;height:58px;padding:9px 34px 0;border:0;background:url(co/vs/ww/btn.webp?v=1226) center/100% 100% no-repeat;color:#3a2810;font-family:"Songti TC","STSong",serif;font-weight:700;font-size:14px;letter-spacing:.1em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgba(255,255,255,.7);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,214,130,.35));transition:filter .5s,transform .2s}
+.wwg-btn.sm{width:160px;height:46px;font-size:12.5px;padding-top:7px}
+.wwg-btn:disabled{color:rgba(58,40,16,.45);filter:grayscale(.55) brightness(.62) drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.wwg-btn:not(:disabled):active{transform:scale(.96)}
+.wwg-rib{width:170px;height:24px;padding:3px 0 0;border:0;background:url(co/vs/ww/rib.webp?v=1226) center/100% 100% no-repeat;color:#4a3210;font-family:"Songti TC","STSong",serif;font-weight:700;font-size:11.5px;letter-spacing:.14em;line-height:1;text-shadow:0 1px 0 rgba(255,240,200,.6);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.wwg-rib.sm{width:120px;height:18px;font-size:10px;padding-top:2px}
+.wwg-rib:active{transform:scale(.96)}
+/* 摺扇 */
+.wwf{position:absolute;left:50%;bottom:150px;width:0;height:0;z-index:7;transform-origin:0 0;touch-action:none}
+.wwf-img,.wwf-dim,.wwf-sh,.wwf-hit{position:absolute;left:calc(var(--px) * -1);top:calc(var(--py) * -1);width:var(--fw);height:var(--fh)}
+.wwf-img{background:url(co/vs/ww/fan.webp?v=1226) 0 0/100% 100% no-repeat;pointer-events:none}
+.wwf-dim{-webkit-mask:url(co/vs/ww/fan.webp?v=1226) 0 0/100% 100% no-repeat;mask:url(co/vs/ww/fan.webp?v=1226) 0 0/100% 100% no-repeat;opacity:0;z-index:3;pointer-events:none}
+.wwf-sh{pointer-events:none;z-index:5;-webkit-mask:url(co/vs/ww/fan.webp?v=1226) 0 0/100% 100% no-repeat;mask:url(co/vs/ww/fan.webp?v=1226) 0 0/100% 100% no-repeat;background:linear-gradient(110deg,transparent 30%,rgba(255,248,230,.32) 46%,rgba(255,255,255,.42) 50%,rgba(255,248,230,.3) 54%,transparent 62%) 0 0/320% 100% no-repeat;mix-blend-mode:screen;animation:wwfSw 7s cubic-bezier(.65,0,.35,1) infinite;opacity:0;transition:opacity .6s}
+.wwf.open .wwf-sh{opacity:1}.wwf.pick .wwf-sh,.wwf.drag .wwf-sh{opacity:0}
+@keyframes wwfSw{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+.wwf-cl{position:absolute;background:0 0/100% 100% no-repeat;z-index:7;pointer-events:none;filter:drop-shadow(-3px 2px 4px rgba(0,0,0,.45));opacity:0}
+.wwf-hit{z-index:8;pointer-events:none}.wwf.open .wwf-hit{pointer-events:auto}.wwf.ro .wwf-hit{pointer-events:none}
+.wwf-n{position:absolute;width:0;height:0;z-index:6;opacity:0;pointer-events:none}
+.wwf-n span{position:absolute;left:-20px;top:-20px;width:40px;height:40px;display:grid;place-items:center;font-family:"Bodoni 72","Didot","Songti TC",serif;font-style:italic;font-size:27px;font-weight:700;color:#f6e7bf;-webkit-text-stroke:.6px #6b4b17;text-shadow:0 1px 0 #8a6420,0 2px 3px rgba(0,0,0,.55),0 0 10px rgba(40,25,5,.45);transition:transform .6s cubic-bezier(.22,1,.36,1),color .5s,opacity .5s;animation:wwfGt 4.8s ease-in-out infinite;animation-delay:var(--gd)}
+@keyframes wwfGt{0%,82%,100%{text-shadow:0 1px 0 #8a6420,0 2px 3px rgba(0,0,0,.55),0 0 10px rgba(40,25,5,.45)}90%{text-shadow:0 1px 0 #8a6420,0 0 8px rgba(255,236,190,.95),0 0 18px rgba(255,220,150,.8)}}
+.wwf.pick .wwf-n span,.wwf.drag .wwf-n span{animation:none;opacity:.55}
+.wwf .wwf-n.on span{transform:scale(1.28);opacity:1;color:#fff3cf;text-shadow:0 1px 0 #6b4b17,0 2px 4px rgba(0,0,0,.6),0 0 14px rgba(255,214,130,.9)}
+.wwf.drag .wwf-n.hv span{transform:scale(1.2);opacity:1}
+/* 白天：熱搜＋討論 */
+.wwg-wt{position:absolute;left:14px;right:14px;top:240px;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:6}
+.wwg-lb{font-size:11px;letter-spacing:.3em;color:#f3dfa6}
+.wwg-chat{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:14px;background:linear-gradient(180deg,rgba(250,246,236,.95),rgba(242,235,220,.95));box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 4px rgba(250,246,236,.95),inset 0 0 0 5px rgba(184,154,92,.55),0 10px 24px -12px rgba(0,0,0,.7);color:#2c3550;overflow:hidden}
+.wwg-cm{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.wwg-cm p{font-size:13px;line-height:1.5;margin:0}.wwg-cm p b{font-size:11px;color:#9a7a3c;margin-right:6px}.wwg-cm p.me b{color:#3e5f8f}
+.wwg-cm p.sys{text-align:center;font-size:11.5px;color:#7a8296}
+.wwg-ci{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid rgba(184,154,92,.3)}
+.wwg-ci input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 12px;border-radius:999px;border:1px solid rgba(184,154,92,.5);background:#fffdf8;color:#2c3550;-webkit-user-select:text;user-select:text}
+.wwg-ci button{border:0;width:72px;font-family:"Songti TC","STSong",serif;font-weight:700;font-size:12.5px;letter-spacing:.1em;color:#4a3210;background:url(co/vs/ww/rib.webp?v=1226) center/100% 100% no-repeat}
+.wwg-ro{padding:8px 12px 10px;text-align:center;font-size:11px;color:#8a8f9e;border-top:1px solid rgba(184,154,92,.3)}
+.wwg-hot{padding:8px 12px 6px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px rgba(143,166,196,.5);margin-bottom:4px}
+.wwg-hot h4{text-align:center;font-family:"Songti TC","STSong",serif;font-size:12px;letter-spacing:.4em;color:#6a7fa0}
+.wwg-hr{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-top:1px dashed rgba(143,166,196,.45);font-size:13px}.wwg-hr:first-of-type{border-top:0}
+.wwg-hr b{font-family:"Songti TC","STSong",serif;font-style:italic;font-size:15px;color:#b7472f;width:12px}.wwg-hr small{font-size:10px;padding:1px 6px;border-radius:4px;background:#eef1f6;color:#5a6580;margin-left:4px}
+.wwg-wt .wwg-ribs{margin-top:2px}
+/* 出局 */
+.wwg-ann{position:absolute;left:0;right:0;top:46%;text-align:center;z-index:12}
+.wwg-af{position:relative;width:96px;height:120px;margin:0 auto}
+.wwg-af:after{content:"";position:absolute;inset:0;background:url(co/vs/ww/frame.webp?v=1226) center/100% 100% no-repeat;filter:sepia(.25) saturate(.7) brightness(.85) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.wwg-af i{position:absolute;left:50%;top:48.8%;width:60px;height:77px;margin:-38.5px 0 0 -30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"Songti TC","STSong",serif;font-weight:700;font-size:28px;color:#e9e6e0;background:radial-gradient(ellipse at 50% 38%,#8d939c,#5c636e 60%,#474d57);box-shadow:inset 0 3px 10px rgba(0,0,0,.45)}
+.wwg-ann h2,.wwg-dawn h2{margin-top:12px;font-family:"Songti TC","STSong",serif;font-size:20px;letter-spacing:.16em;color:#f6f1e5;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.wwg-ann h2:before,.wwg-ann h2:after,.wwg-dawn h2:before,.wwg-dawn h2:after{content:"";display:inline-block;width:26px;height:1px;margin:0 10px;vertical-align:middle;background:linear-gradient(90deg,transparent,#c9a96a,transparent)}
+.wwg-ann p,.wwg-dawn p{margin-top:6px;font-size:12.5px;color:#d9dfea;line-height:1.7}
+.wwg-two{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px}
+.wwg-two .wwg-rib{width:190px}
+.wwg-dawn{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;text-align:center;background:rgba(10,14,26,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .6s}
+.wwg-dawn.on{opacity:1}
+.wwg-dawn small{display:block;font-size:10.5px;letter-spacing:.5em;color:#c9d3e2}
+.wwg-dawn h1{font-family:"Songti TC","STSong",serif;font-size:28px;letter-spacing:.24em;color:#f6f1e5;margin:6px 0 16px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.wwg-dots{display:block;margin-top:14px;font-size:11.5px;color:#cbd3e0;letter-spacing:.1em}
+.wwg-dots i{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:#e8d9b0;animation:wwgDt 1.2s infinite}.wwg-dots i:nth-child(2){animation-delay:.2s}.wwg-dots i:nth-child(3){animation-delay:.4s}
+@keyframes wwgDt{0%,100%{opacity:.25}50%{opacity:1}}
+/* 派對結束：全部翻牌 */
+.wwg-end .wwg-ph{top:calc(env(safe-area-inset-top) + 150px)}
+.wwg-end .wwg-ph h1{color:#f8ecc9}
+.wwg-cards{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 250px);display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:0 12px;justify-items:center;z-index:5}
+.wwg-cards.c6{grid-template-columns:repeat(6,1fr)}
+.wwg-ec{text-align:center}.wwg-ec b{display:block;font-size:11px;margin-top:5px;color:#efe9dc}.wwg-ec small{font-size:9.5px;color:#c9b88e}
+.wwg-ec.dd .ww-cd{filter:grayscale(.7) brightness(.65)}
+.wwg-ec.win .ww-cf{box-shadow:0 0 0 2px #f3dfa6,0 0 18px rgba(243,223,166,.5),0 10px 18px -8px rgba(0,0,0,.8)}
+.wwg-end .wwg-bt{flex-direction:column}

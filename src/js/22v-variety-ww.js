@@ -74,9 +74,8 @@ function wwNight(r,now){ const n=r.n||{}, kill=wwTarget(r), g=n.grd, pr=n.pr||{}
   if(r.lovDie) r.hot.push({t:"秘密戀愛曝光，兩個人一起停止活動",k:"love"});
   r.mbox.forEach(m=>r.hot.push({t:m.t,k:"mail"})); r.mbox=[];
   wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); wwWin(r); }
-function wwLampTop(r){ const L=(r.lamp||{})[r.day]||{}, C={}; let top=null,mx=0,tie=false; Object.keys(L).forEach(u=>{ const t=L[u]; if(!r.alive[t]) return; C[t]=(C[t]||0)+1; });
-  Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; }); return tie?null:top; }
-function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+(u===lt?2:1); }); return {C,lt}; }
+function wwLampTop(r){ return null; }   /* 12/26 她：拿掉應援燈 */
+function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+1; }); return {C,lt}; }
 function wwDay(r,now){ const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
   r.vr={d:r.day,v:Object.assign({},r.v),C,lt};
   if(!top||tie) wwLog(r,top?"投票平手，今天沒有人出局":"今天沒有人被投出去");
@@ -163,70 +162,6 @@ function wwWait(base,r){ const me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r
       :full?"":`<button class="ww-b gold" data-a="wwJoin">坐下</button>`}</div>
     ${wwChat(r,"pub")}<div style="height:40px"></div></main>`; }
 
-function wwPhaseTxt(r){ return r.ph==="night"?"天黑請閉眼":"天亮了"; }
-function wwGame(base,r){ const me=wwMe(), seat=r.seats.some(s=>s.u===me), al=seat&&r.alive[me], k=seat?r.roles[me]:null, done=r.st==="done", night=r.ph==="night"&&!done, wolf=seat&&wwWolf(r,me);
-  setTimeout(()=>wwRevealOnce(r),60);
-  const know=u=>{ if(done||u===me) return r.roles[u]; if(r.pub[u]) return r.roles[u]; if(wolf&&wwWolf(r,u)) return r.roles[u]; return null; };
-  const sel=ui.wwSel&&ui.wwSel[r.id], tgt=wwTgtMode(r,me);
-  const seats=`<div class="ww-seats g">${r.seats.map(s=>{ const u=s.u, dead=!r.alive[u], kk=know(u), lov=r.lov&&r.lov.includes(me)&&r.lov.includes(u)&&u!==me, can=tgt&&!dead&&tgt.ok(u);
-    return `<${can?"button":"div"} class="ww-st${u===me?" me":""}${dead?" dead":""}${sel===u?" sel":""}${can?" can":""}" ${can?`data-a="wwPick" data-u="${esc(u)}"`:""}><i>${wwIni(s.n)}</i><b>${esc(s.n)}</b>${dead?"<em>停止活動</em>":r.rev[u]?"<em>忙內・不能投票</em>":kk&&u!==me&&!done?`<em class="${WWR[kk][1]}">${WWR[kk][0]}</em>`:lov?"<em class='lv'>秘密戀愛</em>":""}${done&&kk?`<span class="ww-rk ${WWR[kk][1]}">${WWR[kk][0]}</span>`:""}</${can?"button":"div"}>`; }).join("")}</div>`;
-  const head=done?`<div class="ww-ph end"><small>派對結束</small><h2>${r.win==="g"?"公司贏了":r.win==="w"?"爆料組贏了":`${esc(wwNm(r,r.topW))} 贏了`}</h2><p>${r.win==="g"?"爆料組全部被抓出來了":r.win==="w"?"爆料組的人數追上公司了":"話題王被投出去，黑紅也是紅"}</p></div>`
-    :`<div class="ww-ph"><small>第 ${r.day} 天・${night?"夜晚":"白天"}</small><h2>${wwPhaseTxt(r)}</h2><p>${night?(r.mode==="rt"?"大家做完就天亮":"明天 09:00 天亮"):(r.mode==="rt"?"大家投完票就天黑":"今天 21:00 前投票")}・<span data-wwcd="${r.dl}">${wwCd(r.dl)}</span></p></div>`;
-  const hot=!done&&r.ph==="day"&&r.hot&&r.hot.length?`<div class="ww-hot"><h4>熱搜榜</h4>${r.hot.map((h,i)=>`<div class="ww-hr ${h.k}"><b>${i+1}</b><span>${h.k==="mail"?"<i>匿名爆料</i>":""}#${esc(h.t)}</span></div>`).join("")}</div>`:"";
-  return `<main class="page ww ww-rm ${night?"ww-n":"ww-d"}${done?" ww-over":""}"><div class="ww-bg" style="background-image:url(${wwImg(night?"night":"morning")})"></div>${wwTop(r.name,`${r.mode==="rt"?"即時局":"慢速局"}${seat?"":"・觀戰中"}`,base)}
-    ${head}${hot}
-    ${seat&&!done?`<div class="ww-me"><button class="ww-mc" data-a="wwMyCard" aria-label="看我的身分">${wwCard(k,64,"fr-on")}</button><div><small>你的身分</small><b>${WWR[k][0]}<i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i></b><p>${al?WWR[k][3]:"你已經停止活動，可以留在觀眾席聊天、送應援燈"}</p></div></div>`:""}
-    ${done?"":wwPanel(r,me)}
-    ${seats}
-    ${!done&&(!seat||!al)?wwLamp(r,me):""}
-    ${!done&&al?wwMail(r,me):""}
-    ${wwChat(r,!seat||!al?"aud":night?(wolf?"wolf":""):"pub")}
-    ${r.log&&r.log.length?`<div class="ww-pn"><h4>派對紀錄</h4>${r.log.slice().reverse().map(l=>`<p class="ww-lg"><em>第 ${l.d} 天</em>${esc(l.t)}</p>`).join("")}</div>`:""}
-    ${done?`<div class="ww-act"><button class="ww-b gold" data-a="uniGo" data-v="${base}&s=ww">回大廳</button></div>`:""}
-    <div style="height:40px"></div></main>`; }
-
-/* 現在要點誰（點座位） */
-function wwTgtMode(r,me){ if(r.st!=="on"||!r.seats.some(s=>s.u===me)) return null; const k=r.roles[me], al=r.alive[me], m=ui.wwMode&&ui.wwMode[r.id];
-  if(r.pend[me]) return {ok:u=>u!==me};
-  if(!al) return null;
-  if(r.ph==="night"){ const dn=(r.n.done||{})[me]; if(dn) return null;
-    if(wwWolf(r,me)) return {ok:u=>true};
-    if(k==="man"&&wwCan(r,me,k)) return {ok:u=>u!==me};
-    if(k==="grd"&&wwCan(r,me,k)) return {ok:u=>u!==r.lg};
-    if(k==="pr"&&wwCan(r,me,k)&&m==="k") return {ok:u=>u!==me};
-    if(k==="cp"&&wwCan(r,me,k)&&r.day===1&&!r.lov) return {ok:u=>true};
-    return null; }
-  if(m==="lek"||m==="law") return {ok:u=>u!==me};
-  if(!r.rev[me]) return {ok:u=>true};
-  return null; }
-/* 行動面板 */
-function wwPanel(r,me){ const seat=r.seats.some(s=>s.u===me); if(!seat) return `<div class="ww-pn wwa"><p>你在觀戰。天黑時大家偷偷行動，天亮公布熱搜榜，白天投票。</p></div>`;
-  const k=r.roles[me], sel=ui.wwSel&&ui.wwSel[r.id], m=ui.wwMode&&ui.wwMode[r.id], N=(n)=>esc(wwNm(r,n)), go=(lab,dis)=>`<button class="ww-b gold" data-a="wwAct" ${dis?"disabled":""}>${lab}</button>`;
-  const pend=r.pend[me]; if(pend) return `<div class="ww-pn wwa hl"><h4>${pend==="edi"?"總編的最後一擊":"站姐爆身分"}</h4><p>${pend==="edi"?"你被投出去了，可以再帶走一個人。點一個座位。":"你停止活動了，可以公開一個人的身分。點一個座位。"}</p>${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go(pend==="edi"?"帶走他":"公開他的身分",!sel)}<button class="ww-b ghost" data-a="wwPendX">不用了</button></div></div>`;
-  if(!r.alive[me]) return "";
-  const dn=(r.n.done||{})[me];
-  if(r.ph==="night"){
-    if(dn) return `<div class="ww-pn wwa"><p>你今晚的行動送出了，等天亮。</p></div>`;
-    if(wwWolf(r,me)){ const W=r.n.w||{}, mates=wwAl(r).filter(u=>wwWolf(r,u)&&u!==me); return `<div class="ww-pn wwa hl"><h4>今晚要爆料誰？</h4><p>點一個座位。隊友：${mates.length?mates.map(N).join("、"):"只剩你"}</p>${Object.keys(W).length?`<p class="ww-sm">隊友選了：${Object.keys(W).filter(u=>u!==me).map(u=>`${N(u)} → ${W[u]==="x"?"不爆料":N(W[u])}`).join("、")||"還沒有"}</p>`:""}${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go("爆料他",!sel)}<button class="ww-b ghost" data-a="wwAct" data-x="1">今晚不爆料</button></div></div>`; }
-    if(k==="man"&&wwCan(r,me,k)){ return `<div class="ww-pn wwa hl"><h4>今晚要查誰？</h4><p>點一個座位，馬上就知道他是不是爆料組。</p>${wwPriv(r,me)}${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go("查他",!sel)}</div></div>`; }
-    if(k==="grd"&&wwCan(r,me,k)) return `<div class="ww-pn wwa hl"><h4>今晚要保護誰？</h4><p>點一個座位。${r.lg?`昨晚保護了 ${N(r.lg)}，今晚不能再選他。`:""}</p>${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go("保護他",!sel)}<button class="ww-b ghost" data-a="wwAct" data-x="1">今晚不保護</button></div></div>`;
-    if(k==="pr"&&wwCan(r,me,k)&&(r.pot.s||r.pot.k)){ if(!wwWolvesDone(r)) return `<div class="ww-pn wwa"><h4>危機公關</h4><p>爆料組還在決定……等他們選好，你就會知道今晚誰被爆料。</p></div>`;
-      const t=wwTarget(r); return `<div class="ww-pn wwa hl"><h4>危機公關</h4><p>${t?`今晚被爆料的是：<b>${N(t)}</b>`:"今晚沒有人被爆料"}</p>
-        <div class="ww-opts">${r.pot.s&&t?`<button class="${m==="s"?"on":""}" data-a="wwMode" data-v="s">撤稿・救 ${N(t)}</button>`:""}${r.pot.k?`<button class="${m==="k"?"on":""}" data-a="wwMode" data-v="k">反爆料・讓一個人出局</button>`:""}</div>
-        ${m==="k"?`<p>點一個座位。${sel?`選了：<b>${N(sel)}</b>`:""}</p>`:""}<div class="ww-act">${m?go(m==="s"?"撤稿":"反爆料",m==="k"&&!sel):""}<button class="ww-b ghost" data-a="wwAct" data-x="1">今晚不出手</button></div><p class="ww-sm">撤稿還有 ${r.pot.s} 次、反爆料還有 ${r.pot.k} 次（整場各一次，同一晚只能用一種）</p></div>`; }
-    if(k==="cp"&&wwCan(r,me,k)&&r.day===1&&!r.lov){ const P=(ui.wwCp&&ui.wwCp[r.id])||[]; return `<div class="ww-pn wwa hl"><h4>配一對秘密戀愛</h4><p>點兩個座位（可以包含你自己）。一個出局，另一個跟著出局。</p>${P.length?`<p class="ww-pk">選了：<b>${P.map(N).join(" ♡ ")}</b></p>`:""}<div class="ww-act">${go("配對",P.length!==2)}</div></div>`; }
-    return `<div class="ww-pn wwa"><p>${k==="trn"?"練習生晚上沒有事要做。":"你今晚沒有要做的事。"}閉上眼睛，等天亮。</p>${k==="man"?wwPriv(r,me):""}</div>`; }
-  /* 白天 */
-  const myV=(r.v||{})[me], lt=wwLampTop(r), ext=[];
-  if(r.roles[me]==="lek") ext.push(`<button class="${m==="lek"?"on":""}" data-a="wwMode" data-v="lek">自爆刪帳號・帶走一個人</button>`);
-  if(r.roles[me]==="law"&&!r.lawU&&wwCan(r,me,"law")) ext.push(`<button class="${m==="law"?"on":""}" data-a="wwMode" data-v="law">提告一個人</button>`);
-  if(m==="lek"||m==="law") return `<div class="ww-pn wwa hl"><h4>${m==="lek"?"自爆刪帳號":"法務提告"}</h4><p>${m==="lek"?"發完最後一篇就刪帳號：你和你點的人一起停止活動，今天直接天黑。":"對方是爆料組就出局；不是的話，換你出局。整場只有一次。"}</p>${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go(m==="lek"?"自爆":"提告",!sel)}<button class="ww-b ghost" data-a="wwMode" data-v="">取消</button></div></div>`;
-  return `<div class="ww-pn wwa hl"><h4>${r.rev[me]?"你已經翻牌是忙內，不能投票":"投票：要把誰投出去？"}</h4>${r.rev[me]?"":`<p>點一個座位再按投票，結束前都可以改。${lt?`今天 <b>${N(lt)}</b> 拿到最多應援燈，他的票算兩票。`:""}</p>${myV?`<p class="ww-pk">你投了：<b>${myV==="x"?"棄票":N(myV)}</b></p>`:""}${sel?`<p class="ww-pk">選了：<b>${N(sel)}</b></p>`:""}<div class="ww-act">${go("投票",!sel)}<button class="ww-b ghost" data-a="wwAct" data-x="1">棄票</button></div>`}
-    <p class="ww-sm">已投票 ${wwVoters(r).filter(u=>(r.v||{})[u]).length} / ${wwVoters(r).length}</p>${ext.length?`<div class="ww-opts">${ext.join("")}</div>`:""}${r.roles[me]==="man"?wwPriv(r,me):""}</div>`; }
-function wwPriv(r,me){ const P=r.priv[me]||[]; return P.length?`<div class="ww-pv">${P.map(p=>`<span class="${p.bad?"w":"g"}">第 ${p.d} 晚・${esc(wwNm(r,p.t))}：${p.bad?"爆料組":"公司的人"}</span>`).join("")}</div>`:""; }
-function wwLamp(r,me){ const L=(r.lamp||{})[r.day]||{}, mine=L[me], C={}; Object.values(L).forEach(t=>C[t]=(C[t]||0)+1);
-  return `<div class="ww-pn"><h4>應援燈</h4><p>觀眾和停止活動的人每天可以送一盞。白天拿到最多燈的人，投票算兩票。</p><div class="ww-lamps">${wwAl(r).map(u=>`<button class="${mine===u?"on":""}" data-a="wwLampGo" data-u="${esc(u)}" ${mine?"disabled":""}>${esc(wwNm(r,u))}${C[u]?`<i>${C[u]}</i>`:""}</button>`).join("")}</div>${mine?`<p class="ww-sm">今天送給了 ${esc(wwNm(r,mine))}</p>`:""}</div>`; }
-function wwMail(r,me){ const used=r.mused[me]===r.day; return `<div class="ww-pn"><h4>匿名爆料信箱</h4><p>每天一則，可真可假，明天早上出現在熱搜榜，沒人知道是誰寫的。</p>${used?`<p class="ww-sm">今天已經投過了</p>`:`<div class="ww-in"><input id="wwMail" maxlength="40" placeholder="例如：我看到某人晚上偷偷出門"><button class="ww-b sm" data-a="wwMailGo">投信</button></div>`}</div>`; }
 function wwChat(r,c){ if(!c) return `<div class="ww-pn"><h4>聊天</h4><p class="ww-sm">晚上不能說話</p></div>`; const me=wwMe(), L=(r.ch||[]).filter(m=>m.c===c).slice(-60), T={pub:r.st==="wait"?"等人聊天":"大家討論",wolf:"爆料組密談（只有隊友看得到）",aud:"觀眾席（場上的人看不到）"};
   return `<div class="ww-pn ww-chat ${c}"><h4>${T[c]}</h4><div class="ww-msgs">${L.length?L.map(m=>`<p class="${m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="ww-sm">還沒有人說話</p>`}</div><div class="ww-in"><input id="wwMsg" maxlength="80" placeholder="說點什麼…" data-c="${c}"><button class="ww-b sm" data-a="wwSay" data-c="${c}">送出</button></div></div>`; }
 
