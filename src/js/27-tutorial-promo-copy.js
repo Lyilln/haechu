@@ -503,6 +503,7 @@ function tryChat(k){ const v=tryGet(k); if(!v) return; ui.tryOpenK=k; const L=(v
 let PUSH_OPEN=null;
 function pushOpenRun(){ const o=PUSH_OPEN; if(!o) return true; if(!session()||ui.resuming||ui.authBusy) return false; if(HB_ON&&!HB.pulled) return false;
   if(o.open&&String(o.open).startsWith("try:")){ if(!isAdminAcct()){ PUSH_OPEN=null; return true; } const k="w:"+String(o.open).slice(4); if(!tryGet(k)){ tryFetch(true); return false; } PUSH_OPEN=null; layer.innerHTML=""; tryChat(k); return true; }
+  if(o.path&&/^#\/[^ ]*[?&]s=ww(&|$)/.test(o.path)){ PUSH_OPEN=null; layer.innerHTML=""; navTo(o.path); return true; }   /* 12/26 狼人殺：直接進桌子，不用等通知列表同步（最久會等 15 秒） */
   const n=o.id&&S.get(K.notifs,[]).find(x=>x.id===o.id); if(!n) return false;
   PUSH_OPEN=null; layer.innerHTML=""; const w=document.createElement("div"); w.hidden=true; w.innerHTML=`<button type="button" ${nfAttrs(n)}></button>`; document.body.appendChild(w); w.firstElementChild.click(); w.remove(); return true; }
 function pushOpen(o){ if(!o||!(o.id||o.open||o.path)) return; PUSH_OPEN={...o,t0:Date.now()}; let k=0;

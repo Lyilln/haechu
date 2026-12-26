@@ -67,7 +67,9 @@ const wwWolvesDone=r=>wwAl(r).filter(u=>wwWolf(r,u)).every(u=>(r.n.done||{})[u])
 function wwTarget(r){ const W={}; let kill=null,mx=0; Object.keys(r.n.w||{}).forEach(u=>{ const t=r.n.w[u]; if(t&&t!=="x"&&r.alive[t]&&r.alive[u]){ W[t]=(W[t]||0)+1; if(W[t]>mx){ mx=W[t]; kill=t; } } }); return kill; }
 const wwVoters=r=>wwAl(r).filter(u=>!r.rev[u]);
 const wwVDone=r=>wwVoters(r).every(u=>(r.v||{})[u]);
-function wwLog(r,t){ r.log.push({d:r.day,ph:r.ph,t}); }
+function wwLog(r,t){ r.log.push({d:r.day,ph:r.ph,t,ts:Date.now()}); }
+/* 晚上要看得到：剛剛投票的結果、總編最後帶走誰 */
+const wwVoteRes=r=>r.ph!=="night"?[]:(r.log||[]).filter(l=>(l.d===r.day-1&&l.ph==="day"&&!/^天亮了/.test(l.t))||l.d===r.day);
 function wwKill(r,list,why){ const q=list.slice(); while(q.length){ const u=q.shift(); if(!r.alive[u]) continue; r.alive[u]=0; r.out.push({u,d:r.day,why}); const k=r.roles[u];
     Object.keys(r.idol||{}).forEach(f=>{ if(r.idol[f]===u&&r.alive[f]) (r.turn=r.turn||{})[f]=1; });
     if(k==="fs"&&!r.noAb) r.pend[u]="fs"; if(k==="edi"&&why==="vote") r.pend[u]="edi";

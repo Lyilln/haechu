@@ -36,3 +36,5 @@
 .wwt-v .wwt-st small{color:#cfe0f2}.wwt-v .wwt-st small.w{color:#f0a99a}.wwt .wwt-v .wwt-st .wwq-f{filter:none}.wwt-st .wwg-ok{right:4px;bottom:4px;width:22px;height:22px;font-size:14px;line-height:22px}
 .wwt-m{position:relative;z-index:1;width:calc(100% - 48px);max-width:350px;display:flex;flex-direction:column;gap:20px}
 .wwt-k{position:relative;z-index:1;display:flex;flex-direction:column;gap:30px;text-align:center}.wwt-k .wwg-rib{display:inline-block;width:190px;height:36px;font-size:14px;line-height:39px;padding:0}.wwt-k p{font-size:15px;margin:10px 0 0;color:#dfe5ee}
+/* 走一遍抓到的：框框裡的「送出」「投信」字跟底色一樣，看不見 */
+.ww-chat.wolf .ww-in .ww-b{color:#f3dfa6;border-color:rgba(236,220,174,.6)}.ww-shc>.ww-in .ww-b{color:#1f2b45;border-color:#c6a96c}
