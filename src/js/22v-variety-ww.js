@@ -195,7 +195,12 @@ function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toStri
 
 /* ---------- 一桌 ---------- */
 function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這一桌找不到了，可能已經散場</p></main>`;
+  if(r.st!=="wait"&&!(/^(on|done)$/.test(r.st)&&r.roles&&r.day)) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這桌已經解散了</p><div class="ww-act lb"><button class="wwg-btn" data-a="wwQuit">回大廳</button></div></main>`;
   return r.st==="wait"?wwWait(base,r):wwGame(base,r); }
+/* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→綜藝頁，不照瀏覽順序倒退 */
+const wwLobH=()=>location.hash.replace(/&r=.*/,"");
+function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():location.hash.replace(/&s=ww.*/,"")); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);
 function wwWait(base,r){ const me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
   setTimeout(()=>{ const m=document.getElementById("wwQm"); if(m) m.scrollTop=m.scrollHeight; },20);
   const mc=wwIsMc(r), ey=wwEarly(r), n=r.seats.length;
@@ -288,7 +293,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
       const join=r0=>wwEdit(r0.id,r=>{ if(!r||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) navTo(base+"&r="+r0.id); else toast("那桌剛好滿了，再按一次"); });
       if(R.length) join(R[0]); else { const r=wwRoomNew({name:"隨機配對桌",mode:"rt",size:8,set:WW_PRE[8].split(" "),rnd:1}); wwEdit(r.id,()=>r).then(ok=>{ if(ok){ navTo(base+"&r="+r.id); } }); } break; }
     case "wwJoin": wwEdit(id,r=>{ if(!r||r.mc===me||r.st!=="wait"||r.seats.length>=r.size||r.seats.some(s=>s.u===me)) return false; r.seats.push({u:me,n:wwMyName()}); return wwStep(r,Date.now())||r; },"沒坐下，可能滿了"); break;
-    case "wwLeave": if(sh) sh.remove(); wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; if(r.mc===me){ r.st="gone"; return r; } r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length&&!r.mc) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(()=>navTo(location.hash.replace(/&r=.*/,""))); break;
+    case "wwLeave": if(sh) sh.remove(); wwEdit(id,r=>{ if(!r||r.st!=="wait") return false; if(r.mc===me){ r.st="gone"; return r; } r.seats=r.seats.filter(s=>s.u!==me); if(!r.seats.length&&!r.mc) r.st="gone"; else if(r.host===me) r.host=r.seats[0].u; return r; }).then(ok=>{ if(ok&&wwRid()) navBackTo(wwLobH()); }); break;
     case "wwStartN": wwEdit(id,r=>{ if(!r||r.st!=="wait"||r.host!==me||r.seats.length<6||r.seats.length>=r.size) return false; r.size=r.seats.length; r.set=WW_PRE[r.size].split(" "); return wwDeal(r); }).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
     case "wwStart": wwEdit(id,r=>r&&r.st==="wait"&&r.host===me&&r.seats.length===r.size?wwDeal(r):false).then(ok=>{ if(ok){ const r=wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u),"開始了！快來看你的身分"); } }); break;
     case "wwMyCard": { const r=wwGet(id); if(r&&r.roles) wwShowCard(r.roles[me],false); break; }

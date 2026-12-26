@@ -56,7 +56,8 @@ function wwKnow(r,me,u,watch){ if(r.st==="done"||watch||u===me||r.pub[u]) return
 function wwRowHtml(r,me,o){ const T={}; if(r.ph==="day"&&r.st==="on") Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(t&&t!=="x"&&r.alive[u]&&!r.rev[u]) T[t]=(T[t]||0)+1; });
   return `<div class="wwg-row${r.seats.length>8?" c6":""}">${r.seats.map((s,i)=>{ const u=s.u, dead=r.st==="on"&&!r.alive[u], k=wwKnow(r,me,u,o.watch), lov=r.lov&&r.lov.includes(me)&&r.lov.includes(u)&&u!==me;
     return `<div class="wwg-st${dead?" dead":""}${o.sel===u?" sel":""}${u===me?" me":""}"><div class="wwg-fr"><div class="wwg-cam"><u>${wwIni(s.n)}</u></div><span class="wwg-no">${i+1}</span>${wwMark(r,me,u,o.watch)}</div><span class="wwg-nt"><span class="wwg-nm">${esc(s.n)}</span>${k&&(u!==me||o.watch)?`<span class="wwg-rl${WWR[k][1]==="w"?" w":WWR[k][1]==="t"?" t":""}">${WWR[k][0]}</span>`:lov?`<span class="wwg-rl lv">秘密戀愛</span>`:r.rev[u]?`<span class="wwg-rl">忙內</span>`:wwSeen(r,me,u)}${T[u]&&!dead?`<span class="wwg-vc">${T[u]} 票</span>`:""}</span></div>`; }).join("")}</div>`; }
-function wwGame(base,r){ const me=wwMe(), seat=r.seats.some(s=>s.u===me), al=seat&&r.alive[me], k=seat?r.roles[me]:null, done=r.st==="done", night=r.ph==="night"&&!done, id=r.id;
+function wwGame(base,r){ const A=ui.wwAt=ui.wwAt||{}; if(A[r.id]!==r.at){ if(A[r.id]) ["wwSel","wwMode","wwCp","wwDV"].forEach(k=>{ if(ui[k]) delete ui[k][r.id]; }); A[r.id]=r.at; }   /* 換階段：上一段選到一半的東西清掉 */
+  const me=wwMe(), seat=r.seats.some(s=>s.u===me), al=seat&&r.alive[me], k=seat?r.roles[me]:null, done=r.st==="done", night=r.ph==="night"&&!done, id=r.id;
   setTimeout(()=>wwRevealOnce(r),60); setTimeout(()=>{ wwFxCheck(r); wwDawn(r); },80); setTimeout(()=>{ wwLay(); const cm=document.getElementById("wwCm"); if(cm) cm.scrollTop=cm.scrollHeight; },20); setTimeout(wwLay,400);
   const mc=wwIsMc(r)&&!seat, watch=done||(seat&&!al&&(ui.wwWatch||{})[id])||(!seat), sel=ui.wwSel&&ui.wwSel[id];
   const top=`<div class="ww-bg" style="background-image:url(${wwImg(night?"night":"morning")})"></div><div class="wwg-top"><button class="wwg-ib" data-a="back" aria-label="返回">${I.back}</button><b>${esc(r.name)}</b><button class="wwg-ib" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`;
@@ -144,7 +145,7 @@ function wwFeed(r,me,mode){ const L=(r.ch||[]).filter(m=>m.c==="pub"||(mode==="m
 function wwEndHtml(r,me,base){ const W=r.win, win=u=>wwWon(r,u);
   return `<div class="wwg-ph"><small>THE PARTY IS OVER</small><h1>${W==="g"?"公司贏了":W==="w"?"爆料組贏了":`${esc(wwNm(r,r.topW))} 贏了`}</h1><p>${W==="g"?"爆料組全部被抓出來了":W==="w"?"爆料組的人數追上公司了":W==="p"?"推坑王把全場都推入坑了":"話題王被投出去，黑紅也是紅"}</p></div>
     <div class="wwg-cards${r.seats.length>8?" c6":""}">${r.seats.map((s,i)=>{ const k=r.roles[s.u]; return `<div class="wwg-ec${win(s.u)?" win":""}${r.alive[s.u]?"":" dd"}">${wwCard(k,r.seats.length>8?52:64,"fr-on")}<b>${i+1} ${esc(s.n)}</b><small>${(r.turn||{})[s.u]?"脫粉回踩":WW_FAC[WWR[k][1]]}</small></div>`; }).join("")}</div>
-    <div class="wwg-bt"><button class="wwg-btn" data-a="uniGo" data-v="${base}&s=ww">回大廳</button><button class="wwg-rib" data-a="wwSheet" data-v="log">看這場紀錄</button></div>`; }
+    <div class="wwg-bt"><button class="wwg-btn" data-a="wwQuit">回大廳</button><button class="wwg-rib" data-a="wwSheet" data-v="log">看這場紀錄</button></div>`; }
 /* 天亮時：有人出局就先跳一個公布畫面，3 秒後自己收起來（每天只跳一次） */
 function wwDawn(r){ const me=wwMe(); if(wwFxBusy()||r.st!=="on"||r.ph!=="day"||!r.seats.some(s=>s.u===me)||!r.alive[me]) return; const k0="hc_ww_dawn", key=r.id+":"+r.day; let o={}; try{ o=JSON.parse(localStorage.getItem(k0)||"{}")||{}; }catch(e){} if(o[key]) return;
   const gone=(r.out||[]).filter(x=>x.d===r.day&&x.why==="night"); o[key]=1; try{ localStorage.setItem(k0,JSON.stringify(o)); }catch(e){} if(!gone.length||document.getElementById("wwDw")) return;
@@ -165,7 +166,7 @@ addEventListener("resize",()=>wwLay());
 /* ---------- 按鈕（新的部分；送出行動還是用 22v 的 wwAct） ---------- */
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a, id=wwRid(); if(!/^ww(Watch|Quit|DV|PrS|Sheet)$/.test(a)) return;
   if(a==="wwWatch"){ (ui.wwWatch=ui.wwWatch||{})[id]=1; wwRr(); }
-  else if(a==="wwQuit"){ navTo(location.hash.replace(/&r=.*/,"")); }
+  else if(a==="wwQuit"){ navBackTo(wwLobH()); }
   else if(a==="wwDV"){ (ui.wwDV=ui.wwDV||{})[id]=t.dataset.v; (ui.wwSel=ui.wwSel||{})[id]=null; (ui.wwMode=ui.wwMode||{})[id]=null; wwRr(); }
   else if(a==="wwPrS"){ (ui.wwMode=ui.wwMode||{})[id]="s"; const b=document.createElement("button"); b.dataset.a="wwAct"; b.style.display="none"; document.body.appendChild(b); b.click(); b.remove(); }
   else if(a==="wwSheet"){ const r=wwGet(id); if(!r) return; const v=t.dataset.v, me=wwMe(), el=document.createElement("div"); el.className="ww-sh"; el.id="wwSheet";
