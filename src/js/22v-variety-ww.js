@@ -23,7 +23,7 @@ const WWR={
   psh:["推坑王","t","pusher","每晚推坑兩個人，場上的人全部入坑就自己贏"],
   wf:["唯粉","t","stan","第一晚選一個本命，本命贏就跟著贏；本命出局就加入爆料組"]};
 const WW_LT={fs:1,cp:1,mk:1,trn:1,psh:1};
-const WW_PRE={6:"pap pap man pr trn trn",7:"pap pap man pr grd trn trn",8:"pap pap edi man pr grd trn trn",9:"pap pap mol man pr fs trn trn trn",10:"pap pap edi man pr grd mk trn trn trn",11:"pap pap edi mol man pr grd fs mk trn trn",12:"pap pap edi lek man pr grd fs mk trn trn trn"};
+const WW_PRE={6:"pap man pr trn trn trn",7:"pap pap man pr grd trn trn",8:"pap pap edi man pr grd trn trn",9:"pap pap mol man pr fs trn trn trn",10:"pap pap edi man pr grd mk trn trn trn",11:"pap pap edi mol man pr grd fs mk trn trn",12:"pap pap edi lek man pr grd fs mk trn trn trn"};
 const WW_FAC={w:"爆料組",g:"公司",t:"自己一國"};
 const WW_RT={night:120e3,day:240e3};
 
@@ -204,7 +204,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 /* 被拉進來的人第一次打開這桌：記一筆「進來了」，桌主才知道誰真的到了 */
 function wwCameIn(r){ const me=wwMe(), k=ui.wwIn=ui.wwIn||{}, s=r.seats.find(x=>x.u===me); if(!s||s.in||Date.now()-(k[r.id]||0)<15e3) return; k[r.id]=Date.now(); wwEdit(r.id,x=>{ const q=x&&x.st==="wait"&&x.seats.find(y=>y.u===me); if(!q||q.in) return false; q.in=1; return x; }).catch(()=>{}); }
 function wwWait(base,r){ setTimeout(()=>wwCameIn(r),300); const nin=r.rnd?0:r.seats.filter(s=>!s.in).length, me=wwMe(), mine=r.seats.some(s=>s.u===me), host=r.host===me, full=r.seats.length>=r.size, R=Object.keys(wwCnt(r.set)), L=(r.ch||[]).filter(m=>m.c==="pub").slice(-60);
-  setTimeout(()=>{ const m=document.getElementById("wwQm"); if(m) m.scrollTop=m.scrollHeight; },20);
+  wwStick("wwQm");
   const mc=wwIsMc(r), ey=wwEarly(r), n=r.seats.length;
   const go=!mine&&!mc?(full?"":`<button class="wwg-btn" data-a="wwJoin">坐下</button>`):host&&!r.rnd&&full?`<button class="wwg-btn" data-a="wwStart">${ey?"提早開始":"開始發牌"}</button>`:host&&!r.rnd&&n>=6&&!ey?`<button class="wwg-btn" data-a="wwStartN">${n} 人先開始</button>`:"";
   return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div>
@@ -213,7 +213,7 @@ function wwWait(base,r){ setTimeout(()=>wwCameIn(r),300); const nin=r.rnd?0:r.se
     <div class="wwq-g${r.size>8?" sm":""}">${Array.from({length:r.size},(_,i)=>{ const s=r.seats[i]; return s?`<div class="${s.u===me?"me":""}${!r.rnd&&!s.in?" wnin":""}"><span class="wwq-f"><u>${wwIni(s.n)}</u></span><b>${esc(s.n)}</b>${!r.rnd&&!s.in?"<small>還沒進來</small>":s.u===r.host&&!r.rnd?"<small>桌主</small>":""}</div>`:wwCanPull(r)?`<button class="em pl" data-a="wwPl" aria-label="拉人進來"><span class="wwq-f"><u></u></span><i>＋</i></button>`:`<div class="em" aria-label="空位"><span class="wwq-f"><u></u></span></div>`; }).join("")}</div>
     ${go?`<div class="wwq-go">${go}</div>`:""}
     <button class="wwq-rl" data-a="wwInfo" data-v="tb"><span>${r.mode==="rt"?"即時局":"慢速局"}・這桌的身分</span><span class="wwq-sk${R.length>6?" mn":""}">${R.map(k=>wwMini(k,0)).join("")}</span></button>
-    <div class="wwq-m" id="wwQm">${L.length?L.map(m=>`<p class="${m.mc?"mc":m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="no">${ey?"時間到之前，可以先在這裡聊天、看身分介紹":"還沒有人說話"}</p>`}</div>
+    <div class="wwq-m" id="wwQm">${L.length?L.map(m=>`<p class="${m.mc?"hst":m.u===me?"me":""}"><b>${esc(m.n)}</b>${esc(m.t)}</p>`).join(""):`<p class="no">${ey?"時間到之前，可以先在這裡聊天、看身分介紹":"還沒有人說話"}</p>`}</div>
     <div class="wwq-in"><input id="wwMsg" maxlength="80" placeholder="說點什麼…" data-c="pub"><button data-a="wwSay" data-c="pub" aria-label="送出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 12L20 4l-5 16-3.500-6.500z"/></svg></button></div></main>`; }
 /* 右上角「⋯」：玩法、離開（解散收在這裡，才不會誤按） */
 function wwMore(){ const r=wwGet(wwRid()); if(!r) return; const me=wwMe(), mine=r.seats.some(s=>s.u===me), el=document.createElement("div"); el.className="ww-sh"; el.id="wwSheet";
