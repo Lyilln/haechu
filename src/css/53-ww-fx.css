@@ -43,3 +43,4 @@
 .ww-how section{padding:18px 0 4px}.ww-how h3{font-family:var(--sf);font-size:19px;letter-spacing:.08em;color:#f6f1e6;margin:0 0 6px}
 .ww-how p{font-size:15px;line-height:1.7;color:#e6ebf3;margin:4px 0 8px}
 .ww-how section div{gap:14px;padding:11px 0}.ww-how section h3+div{border-top:0}.ww-how section b{width:72px;font-size:15.5px}.ww-how section span{flex:1;min-width:0;line-height:1.65}
+.ww-lh+.ww-doors{margin-top:28px}
