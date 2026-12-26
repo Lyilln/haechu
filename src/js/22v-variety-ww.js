@@ -232,13 +232,43 @@ function wwShowCard(k,first){ if(document.getElementById("wwRv")) return; const 
   document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(),350); }; }
 
 /* 玩法說明：一次看一張牌，左右滑 */
-const WW_HOW=[["晚上","爆料組偷偷爆料一個人"],["早上","看熱搜，誰停止活動了"],["白天","討論，把可疑的人投出去"],["公司贏","抓出所有爆料組"],["爆料組贏","人數追上公司"],["自己一國","各有贏法，看他的牌"]];
+/* 12/26 她：「要把玩法寫出來，我自己玩也看不懂」→ 白話全文；先講你這個身分要做什麼，再講整個遊戲 */
+const WW_HOW=[
+  ["在玩什麼","",[["","壞人混在大家裡面，只有壞人知道彼此是誰。好人靠聊天和投票，把壞人找出來"]]],
+  ["這些詞的意思","",[["公司","好人"],["爆料組","壞人"],["爆料","壞人晚上選一個人，讓他出局"],["停止活動","出局"],["熱搜","早上公布昨晚誰出局"]]],
+  ["一輪怎麼走","",[["1 天黑","壞人選一個人出局，有能力的人用能力，其他人等天亮"],["2 天亮","熱搜會寫昨晚誰出局"],["3 聊天","說你懷疑誰、為什麼"],["4 投票","按「去投票」選一個人。票最多的出局，平手就沒有人出局"],["5 再天黑","一直重複，到有一邊贏"]]],
+  ["怎麼贏","",[["好人","把壞人全部弄出局"],["壞人","人數跟其他人一樣多，或更多"],["自己一國","各有各的贏法，看牌上寫的"]]],
+  ["不知道說什麼","",[["可以問","你是什麼身分？你懷疑誰？為什麼投他？"],["可以看","誰都不講話、誰一直帶大家投同一個人、誰講的話前後不一樣"],["可以騙","身分可以亂說，壞人通常會說自己是練習生"]]],
+  ["出局之後","",[["","可以留下來看，看得到每個人的身分，但不能說話。不要私下告訴還在玩的人"]]]];
+/* 每個身分：晚上做什麼、白天怎麼玩 */
+const WW_DO={
+  pap:["選一個人讓他出局。先按「隊友密談」跟隊友講好選同一個","假裝自己是練習生，跟著大家一起懷疑別人"],
+  edi:["跟狗仔一樣，選一個人讓他出局","被投票出局時，可以再帶走一個人，別忘了選"],
+  lek:["跟狗仔一樣，選一個人讓他出局","快被抓到時，在投票頁按「自爆刪帳號」，帶走一個人，然後直接天黑"],
+  mol:["跟狗仔一樣，選一個人讓他出局","經紀人查你會看到你是好人，可以放心演"],
+  man:["選一個人，馬上知道他是不是壞人","查到壞人就想辦法讓大家投他。太早說自己是經紀人，晚上容易被壞人選"],
+  pr:["等壞人選完，你會看到誰要出局。「撤稿」救他，「反爆料」讓你選的另一個人出局，兩瓶各用一次","不確定就先留著，沒有一定要用"],
+  grd:["選一個人保護，今晚壞人選他也不會出局。可以保護自己，不能連兩晚選同一個","如果危機公關也救同一個人，會互相抵銷，他還是會出局"],
+  fs:["沒有事，等天亮","出局的時候可以公開一個人的身分，選你最懷疑的那個"],
+  cp:["只有第一晚：選兩個人湊成一對，一個出局，另一個也會出局。可以選自己","知道誰跟誰是一對，看他們會不會互相幫忙"],
+  mk:["沒有事，等天亮","被大家投出去也不會出局，可以繼續聊天，但不能再投票"],
+  law:["沒有事，等天亮","整場一次，在投票頁按「提告」選一個人。他是壞人就換他出局，不是的話換你出局"],
+  eld:["沒有事，等天亮。第一次被壞人選到不會出局","別被大家投出去，不然好人的能力會全部失效"],
+  ast:["沒有事，等天亮。早上會看到壞人昨晚聊的其中一句，不會寫是誰說的","用那句話去推是誰。壞人沒聊天就聽不到"],
+  trn:["沒有事，等天亮","你的武器是聊天和投票，多問、多看誰怪怪的"],
+  top:["沒有事，等天亮","你要讓大家把你投出去，投出去你就自己贏。演得可疑，但不要太明顯"],
+  psh:["選兩個人推坑","還在場上的人全部被你推坑，你就自己贏。低調一點，活久一點"],
+  wf:["只有第一晚：選一個本命，他贏你就贏","幫本命活下去。他要是出局，你會變成壞人"]};
+function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), S=WW_HOW.slice(), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
+  if(k){ const W=wwWolf(r,me), f=WWR[k][1], tn=W&&f!=="w"; S.unshift([`你是${WWR[k][0]}・${W?"壞人":f==="g"?"好人":"自己一國"}`,"",[["晚上",tn?"你的本命出局了，現在跟壞人一起選人出局":WW_DO[k][0]],["白天",tn?"別讓大家發現你換邊了":WW_DO[k][1]]]]); }
+  else if(mc) S.unshift(["你是主持人","",[["看","標題下面寫在等誰，等他就好"],["說","畫面給你台詞，按「說」發出去"],["不要說","每個人的身分只有你看得到，不要講出來"]]]);
+  return `<div class="ww-how">${S.map(sec).join("")}</div>`; }
 function wwInfo(tab){ const r=wwRS()&&wwRid()?wwGet(wwRid()):null, set=r&&r.set?Object.keys(wwCnt(r.set)):null; if(tab==="tb"&&!set) tab="how";
   const T=[...(set?[["tb","這桌"]]:[]),["how","怎麼玩"],["w","爆料組"],["g","公司"],["t","自己一國"]], L=tab==="tb"?set:Object.keys(WWR).filter(k=>WWR[k][1]===tab);
   const w=Math.round(Math.min(236,innerWidth*.6,(innerHeight-370)/1.5)), el=document.createElement("div"); el.id="wwSheet"; el.className="ww-if";
   el.innerHTML=`<div class="ww-bg" style="background-image:url(${wwImg("night")})"></div><div class="ww-ift"><h2>玩法說明</h2><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button></div>
     <div class="ww-tb">${T.map(t=>`<button class="${t[0]===tab?"on":""}" data-a="wwInfo" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>
-    ${tab==="how"?`<div class="ww-how">${WW_HOW.map(h=>`<div><b>${h[0]}</b><span>${h[1]}</span></div>`).join("")}</div>`
+    ${tab==="how"?wwHowHtml(r)
       :`<div class="ww-car" style="padding:0 calc(50% - ${w/2}px)">${L.map(k=>`<div class="ww-ci" style="width:${w}px">${wwCard(k,w,"fr-on")}</div>`).join("")}</div><p class="ww-ds2"></p><div class="ww-dot">${L.length>1?L.map(()=>"<i></i>").join(""):""}</div>`}`;
   const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el);
   const car=el.querySelector(".ww-car"); if(!car) return; const C=[...car.children], ds=el.querySelector(".ww-ds2"), dt=[...el.querySelectorAll(".ww-dot i")]; let cur=-1;
