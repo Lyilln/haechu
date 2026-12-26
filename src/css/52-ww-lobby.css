@@ -133,3 +133,8 @@
 .wwm-l span{flex:1}.wwm-l i{flex:none;width:52px;height:32px;border-radius:16px;background:linear-gradient(180deg,#f6ecd0,#d9c08a);color:#3a2e14;font:700 14px/32px "Songti TC","STSong","Noto Serif TC",serif;text-align:center}
 .wwg-rib.wwm-b{width:158px;height:30px;font-size:12.5px;letter-spacing:.06em}
 @media (max-height:740px){.ww-rw{height:52px}.wwq-sb{margin:-8px 0 10px}}
+/* 桌主點空位拉人 */
+.wwq-g .pl{position:relative;border:0;background:none;padding:0;min-width:0;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font:inherit;color:inherit;text-align:center;vertical-align:top;align-self:start}
+.wwq-g .pl i{position:absolute;left:0;right:0;top:0;height:87px;line-height:85px;font-style:normal;font-size:26px;font-weight:300;color:#f3dfa6}
+.wwq-g.sm .pl{min-height:92px}.wwq-g.sm .pl i{height:62px;line-height:60px;font-size:20px}
+@media (max-height:740px){.wwq-g .pl{min-height:106px}.wwq-g .pl i{height:72px;line-height:70px}}
