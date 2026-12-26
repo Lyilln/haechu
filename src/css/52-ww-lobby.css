@@ -89,3 +89,28 @@
 @media (max-height:740px){.wwq h1{margin:12px 0 12px;font-size:25px}.wwq-g{gap:4px 8px}.wwq-g>div{min-height:106px}.wwq-f{width:58px;height:72px}.ww-rw{height:66px}.ww-nw h3{padding:18px 0 10px}}
 .ww-cg+.ww-nb{position:-webkit-sticky;position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom));z-index:2;margin:auto -26px calc(-26px - env(safe-area-inset-bottom));padding:30px 0 calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(248,245,238,0),#f8f5ee 24px)}
 @media (max-height:740px){.ww-nb{gap:4px}.ww-nb .wwg-btn{width:186px;height:53px;font-size:15px}.ww-cg+.ww-nb{padding-top:22px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.ww-wn{margin-top:0}}
+/* 大廳：每一桌是一扇她生的洛可可門；按鈕換成雕花牌 */
+.ww-act.lb{gap:4px;margin:18px -8px 20px}
+.ww-act.lb .wwg-btn{width:178px;height:52px;font-size:15.5px;letter-spacing:.14em;text-indent:.14em;padding:8px 20px 0}
+.ww-doors{gap:26px 18px;margin-top:4px;padding:0 6px}
+.ww-door{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#f6f1e6;text-align:center;min-width:0}
+.ww-door:before,.ww-door:after{content:none}
+.ww-door img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.55));margin-bottom:10px}
+.ww-door b{display:block;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-size:16px;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.ww-door small{display:block;font-size:12.5px;color:#d5deeb;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.ww-door em{display:block;font-style:normal;font-size:12.5px;color:#f3dfa6;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.ww-door.mine{border:0;box-shadow:none}.ww-door.mine img{filter:drop-shadow(0 0 12px rgba(255,214,130,.6)) drop-shadow(0 14px 16px rgba(0,0,0,.55))}
+.ww-door.on img{filter:brightness(.72) drop-shadow(0 14px 16px rgba(0,0,0,.55))}.ww-door.done{opacity:1}.ww-door.done img{filter:grayscale(.7) brightness(.5)}
+.ww-door:active img{transform:scale(.98)}
+/* 開場載入時的底：跟布幕同色 */
+.wwo-w{position:fixed;inset:0;z-index:9501;background:repeating-linear-gradient(90deg,#b7ab92 0,#e2d8c2 26px,#c9bda4 44px,#efe6d3 62px,#b7ab92 78px);filter:brightness(.82);transition:opacity .4s}.wwo-w.bye{opacity:0;pointer-events:none}
+/* 試玩名單 */
+.ww-tlb{display:flex;justify-content:space-between;width:100%;border:0;border-top:1px solid rgba(255,255,255,.16);background:none;color:inherit;font:inherit;padding:12px 0 4px}
+.ww-tl{position:relative;height:82vh;display:flex;flex-direction:column;overflow:hidden}
+.ww-tq{flex:none;width:100%;border:0;border-bottom:1px solid #dcc794;border-radius:0;background:none;font-size:16px;color:#1f2b45;padding:10px 2px;outline:none;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.ww-tll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ww-tll button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;border:0;border-bottom:1px solid #ece5d3;background:none;font:inherit;text-align:left;color:#1f2b45;padding:8px 2px}
+.ww-tll b{display:block;font-size:15px;font-weight:600}.ww-tll small{font-size:12px;color:#6a7389}
+.ww-tll i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #cdb57c}.ww-tll .on i{background:#c6a96c;border-color:#c6a96c;box-shadow:inset 0 0 0 5px #f8f5ee}
+.ww-doors{align-items:start}
+.wwo .wwo-go{width:226px;height:65px;padding:5px 0 0;border:0;border-radius:0;background:url(co/vs/ww/btn.webp?v=1226) center/100% 100% no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none;color:#3a2810;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;font-size:17px;letter-spacing:.2em;text-indent:.2em;text-shadow:0 1px 0 rgba(255,255,255,.7);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
