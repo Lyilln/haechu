@@ -771,6 +771,7 @@ function morphKids(a,b){ const ok=[...a.childNodes], nk=[...b.childNodes], byKey
     else a.insertBefore(n,ref); });
   ok.forEach(n=>{ if(!used.has(n)&&n.parentNode===a) n.remove(); }); }
 function paint(html,hasNav,navHtml=""){
+  if(hasNav&&/<main class="page ww[ "]/.test(html)){ hasNav=false; navHtml=""; }   /* 12/26 狼人殺是整頁的：粉絲端、藝人端都不放導航列和上面的切換 */
   const pgChg=ui._ph!==location.hash, prevY=window.scrollY, prevBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-40;
   if(hasNav&&isUni()&&!navHtml.includes("sn-nav2")){ const ro=route().role; if(ro==="fan") navHtml=uniNav(uniActive()); else if(ro==="admin") navHtml=uniAdminNav(); html=uniSwitch()+html; }
   if(!pgChg&&typeof fmPatch==="function"&&fmPatch(html,navHtml)) return;   /* 12/7 首爾地圖：只換小卡和字，地圖本身不重畫 */
