@@ -126,10 +126,10 @@ function wwCue(r){ const no=u=>`${r.seats.findIndex(s=>s.u===u)+1} 號 ${wwNm(r,
         if(k==="man") return `查 ${wwNm(r,n.man)}`; if(k==="grd") return n.grd?`保護 ${wwNm(r,n.grd)}`:"不保護"; if(k==="pr"){ const p=n.pr||{}; return p.s?"撤稿救人":p.k?`反爆料 ${wwNm(r,p.k)}`:"不出手"; }
         if(k==="cp") return `配對 ${(r.lov||[]).map(x=>wwNm(r,x)).join("、")}`; if(k==="wf") return `本命是 ${wwNm(r,(r.idol||{})[u])}`; return "推坑完了"; };
     [...new Set([...Object.keys(dn),...N])].filter(u=>r.alive[u]).forEach(u=>dn[u]?o.did.push(`${wwNm(r,u)}（${rl(u)}）${act(u)}`):o.wait.push(`${wwNm(r,u)}（${rl(u)}）`));
-    o.now="壞人在選要讓誰出局，有能力的人也在偷偷行動"; o.next="全部做完或時間到，就會天亮";
+    o.now="爆料組在選要爆料誰，有能力的人也在偷偷行動"; o.next="全部做完或時間到，就會天亮";
     const vr=(wwVoteRes(r).pop()||{}).t; L=[r.day===1?"歡迎來到派對！天黑請閉眼，有能力的人請開始行動":`${vr?vr+"。":""}天黑請閉眼，有能力的人請開始行動`,"還沒行動的人動作要快，時間到就天亮囉"]; }
   else { const gone=(r.out||[]).filter(x=>x.d===r.day&&x.why==="night").map(x=>wwNm(r,x.u)), V=wwVoters(r); V.forEach(u=>{ if(!(r.v||{})[u]) o.wait.push(wwNm(r,u)); });
-    o.now="大家聊天抓壞人，然後投票選一個人出局"; o.next="全部投完或時間到，最高票的人出局，再天黑"; o.vote=`已投票 ${V.length-o.wait.length} / ${V.length}`;
+    o.now="大家聊天找爆料組，然後投票選一個人出局"; o.next="全部投完或時間到，最高票的人出局，再天黑"; o.vote=`已投票 ${V.length-o.wait.length} / ${V.length}`;
     L=[gone.length?`天亮了，昨晚 ${gone.join("、")} 停止活動。大家覺得誰最可疑？`:"天亮了，昨晚是平安夜！大家覺得誰最可疑？","還沒說話的人也說一下，你懷疑誰？","差不多該投票了，還沒投的人按「去投票」"]; }
   pd.forEach(u=>o.wait.unshift(`${wwNm(r,u)}（${rl(u)}）最後一個動作`)); o.line=L.find(t=>!said.includes(t))||""; return o; }
 function wwMcView(r,me){ const c=wwCue(r), now=ui.wwSkip&&ui.wwSkip.id===r.id&&ui.wwSkip.at===r.at&&Date.now()-ui.wwSkip.t<4000;

@@ -7,7 +7,7 @@ function wwVet(){ const me=wwMe(); try{ if((JSON.parse(localStorage.getItem("hc_
 function wwTutSeen(id,set){ const k="hc_ww_tu", me=wwMe(); let o={}; try{ o=JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){} if(!set) return !!o[id+"|"+me]; o[id+"|"+me]=Date.now(); const K=Object.keys(o); K.slice(0,-30).forEach(x=>delete o[x]); try{ localStorage.setItem(k,JSON.stringify(o)); }catch(e){} }
 function wwTutSeat(id,v){ const me=wwMe(), r=wwGet(id), s=r&&r.seats.find(x=>x.u===me); if(!s||!!s.tg===!!v) return; wwEdit(id,x=>{ const q=x&&x.seats.find(y=>y.u===me); if(!q||!!q.tg===!!v) return false; if(v) q.tg=1; else delete q.tg; return x; }); }
 function wwTutOnce(r){ if(document.getElementById("wwTu")||!wwRS()||wwRid()!==r.id) return; const me=wwMe(); if(!r.seats.some(s=>s.u===me)&&!wwIsMc(r)) return; if(wwTutSeen(r.id)){ wwTutSeat(r.id,0); return; } wwTut(r.id); }
-const WW_TP=[["你的身分","每場隨機發一張牌，只有你看得到"],["分成兩邊","爆料組混在公司裡，不知道是誰"],["天黑了","有能力的人選一個號碼，沒有就等天亮"],["天亮了","先看昨晚誰出局，再一起聊天抓壞人"],["投票","最高票的人出局，平手就沒有人出局"]];
+const WW_TP=[["你的身分","每場隨機發一張牌，只有你看得到"],["分成兩邊","爆料組混在公司裡，不知道是誰"],["天黑了","有能力的人選一個號碼，沒有就等天亮"],["天亮了","先看昨晚誰出局，再一起聊天找出爆料組"],["投票","最高票的人出局，平手就沒有人出局"]];
 /* 主持人看的是另一套：教你怎麼主持，不是怎麼玩 */
 const WW_TM=[["你是主持人","你不用玩，也不拿牌，負責帶大家走流程"],["分成兩邊","爆料組混在公司裡，只有你知道是誰"],["看在等誰","標題下面會寫，做完的人頭像有綠色勾勾"],["照著說就好","不用想台詞，畫面會給你，按「說」就發出去"],["時間到會自己走","你什麼都不按也可以，這兩個是備用的"]];
 function wwTut(id){ const vet=wwVet(), mc=wwIsMc(wwGet(id)), TP=mc?WW_TM:WW_TP, el=document.createElement("div"), cw=Math.round(Math.min(200,innerWidth*.5,(innerHeight-330)/1.5)), c2=Math.round(Math.min(136,innerWidth*.35)); el.id="wwTu"; el.className="wwt"; el._r=id; el.setAttribute("role","dialog"); el.setAttribute("aria-label","新手教學"); let p=0;

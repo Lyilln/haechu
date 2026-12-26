@@ -16,7 +16,7 @@ const WWR={
   cp:["CP 粉","g","cpfan","第一晚把兩個人配成秘密戀愛，一個出局另一個跟著出局"],
   mk:["忙內","g","maknae","被投票出局時翻牌，留下來繼續講話，但不能再投票"],
   law:["法務","g","legal","整場一次，白天提告一個人：對方是爆料組就出局，不是就換你出局"],
-  eld:["元老前輩","g","elder","第一次被爆料不會倒；但被大家投出去，全桌失去能力"],
+  eld:["元老前輩","g","elder","第一次被爆料不會倒；但被大家投出去，公司的人全部失去能力"],
   ast:["助理","g","assist","晚上會偷聽到爆料組的一句話，但不知道是誰說的"],
   trn:["練習生","g","trainee","沒有能力，靠推理和投票"],
   top:["話題王","t","trend","被投票出局就自己贏（黑紅也是紅）"],
@@ -96,7 +96,7 @@ function wwDay(r,now){ const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Obj
   else { const k=r.roles[top];
     if(k==="top"){ r.win="t"; r.topW=top; r.st="done"; r.endAt=now; wwLog(r,`${wwNm(r,top)} 被投出去……翻牌是話題王！黑紅也是紅`); }
     else if(k==="mk"&&!r.rev[top]){ r.rev[top]=1; wwLog(r,`${wwNm(r,top)} 翻牌：「我是忙內啦」，留下來但不能再投票`); }
-    else { if(k==="eld"){ r.noAb=1; } wwKill(r,[top],"vote"); wwLog(r,`${wwNm(r,top)} 被大家投出去，停止活動${k==="eld"?"（是元老前輩！全桌失去能力）":""}${r.lovDie?"；秘密戀愛的另一半也跟著停止活動":""}`); r.lovDie=0; } }
+    else { if(k==="eld"){ r.noAb=1; } wwKill(r,[top],"vote"); wwLog(r,`${wwNm(r,top)} 被大家投出去，停止活動${k==="eld"?"（是元老前輩！公司的人全部失去能力）":""}${r.lovDie?"；秘密戀愛的另一半也跟著停止活動":""}`); r.lovDie=0; } }
   if(!wwWin(r)) wwToNight(r,now); }
 function wwToNight(r,now){ r.day++; r.ph="night"; r.at=now; r.dl=wwDl(r,"night",now); r.n={}; r.v={}; }
 function wwStep(r,now){ if(!r) return false;
@@ -191,7 +191,7 @@ function wwNewSheet(){ const d=ui.wwD||(ui.wwD={name:wwMyName()+" 的派對",mod
     <div class="ww-hd"><span>身分${d.cus?` <em>${d.set.length} / ${d.size} 張</em>`:""}</span><button data-a="wwD" data-k="cus" data-v="${d.cus?0:1}">${d.cus?"用推薦組合":"自己選 ›"}</button></div>
     ${d.cus?`<div class="ww-cg pick">${Object.keys(WWR).map(k=>`<div class="${C[k]?"":"no"}${d.fo===k?" fo":""}"><button data-a="wwD" data-k="r" data-r="${k}" data-v="1" aria-label="${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button>${C[k]?`<em class="q">${C[k]}</em><button class="mn" data-a="wwD" data-k="r" data-r="${k}" data-v="-1" aria-label="少一張${WWR[k][0]}"><i>−</i></button>`:""}</div>`).join("")}</div>`
       :`<div class="ww-cg">${Object.keys(C).map(k=>`<div class="${d.fo===k?"fo":""}"><button data-a="wwD" data-k="fo" data-r="${k}" aria-label="${WWR[k][0]}">${wwMini(k,C[k])}${WWR[k][0]}</button></div>`).join("")}</div>`}
-    <div class="ww-nb"><p class="ww-int">${d.fo?`<b>${WWR[d.fo][0]}<i class="${WWR[d.fo][1]}">${WW_FAC[WWR[d.fo][1]]}</i></b>${WWR[d.fo][3]}`:"點牌看介紹"}</p>${d.msg?`<p class="ww-wn">${d.msg}</p>`:""}<button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
+    <div class="ww-nb"><p class="ww-int">${d.fo?`<b>${WWR[d.fo][0]}<i class="${WWR[d.fo][1]}">${WW_FAC[WWR[d.fo][1]]}</i></b>${wwTx(d.fo)}`:"點牌看介紹"}</p>${d.msg?`<p class="ww-wn">${d.msg}</p>`:""}<button class="wwg-btn" data-a="wwCreate" ${df?"disabled":""}>${df>0?`還差 ${df} 張`:df<0?`多了 ${-df} 張`:"開桌"}</button></div></div>`;
   if(!el.parentNode) document.body.appendChild(el); el.querySelector(".ww-shc").scrollTop=y; }
 function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return Object.assign({id,ts:Date.now(),host:wwMe(),st:"wait",seats:[{u:wwMe(),n:wwMyName(),in:1}],ch:[]},o); }
 
@@ -228,39 +228,45 @@ function wwChat(r,c){ if(!c) return `<div class="ww-pn"><h4>聊天</h4><p class=
 /* 第一次看到這桌開始：翻卡看自己的身分 */
 function wwRevealOnce(r){ const me=wwMe(); if(r.st!=="on"||!r.seats.some(s=>s.u===me)) return; const k0="hc_ww_seen"; let o={}; try{ o=JSON.parse(localStorage.getItem(k0)||"{}")||{}; }catch(e){} if(o[r.id]) return; o[r.id]=1; try{ localStorage.setItem(k0,JSON.stringify(o)); }catch(e){} wwShowCard(r.roles[me],true); }
 function wwShowCard(k,first){ if(document.getElementById("wwRv")) return; const w=Math.min(230,innerWidth*.58), el=document.createElement("div"); el.id="wwRv"; el.className="ww-rv";
-  el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${WWR[k][3]}</p></div><button class="ww-b gold">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
+  el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${wwTx(k)}</p></div><button class="ww-b gold">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
   document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(),350); }; }
 
 /* 玩法說明：一次看一張牌，左右滑 */
-/* 12/26 她：「要把玩法寫出來，我自己玩也看不懂」→ 白話全文；先講你這個身分要做什麼，再講整個遊戲 */
+/* 12/26 她：「要把玩法寫出來，我自己玩也看不懂」「把狼人殺術語寫進去，但不能跟我們的玩法有不一樣的說辭，融合」
+   → 主詞一律用我們的（公司／爆料組／爆料／停止活動），旁邊配狼人殺的說法；跟一般狼人殺不同的地方要寫清楚 */
+const WW_WK={pap:"狼人",edi:"狼王",lek:"白狼王",mol:"隱狼",man:"預言家",pr:"女巫",grd:"守衛",fs:"獵人",cp:"丘比特",mk:"白痴",law:"騎士",eld:"長老",ast:"小女孩",trn:"平民",top:"小丑",psh:"吹笛者",wf:"野孩子"};
+const wwTx=k=>`狼人殺的${WW_WK[k]}。${WWR[k][3]}`;
 const WW_HOW=[
-  ["在玩什麼","",[["","壞人混在大家裡面，只有壞人知道彼此是誰。好人靠聊天和投票，把壞人找出來"]]],
-  ["這些詞的意思","",[["公司","好人"],["爆料組","壞人"],["爆料","壞人晚上選一個人，讓他出局"],["停止活動","出局"],["熱搜","早上公布昨晚誰出局"]]],
-  ["一輪怎麼走","",[["1 天黑","壞人選一個人出局，有能力的人用能力，其他人等天亮"],["2 天亮","熱搜會寫昨晚誰出局"],["3 聊天","說你懷疑誰、為什麼"],["4 投票","按「去投票」選一個人。票最多的出局，平手就沒有人出局"],["5 再天黑","一直重複，到有一邊贏"]]],
-  ["怎麼贏","",[["好人","把壞人全部弄出局"],["壞人","人數跟其他人一樣多，或更多"],["自己一國","各有各的贏法，看牌上寫的"]]],
-  ["不知道說什麼","",[["可以問","你是什麼身分？你懷疑誰？為什麼投他？"],["可以看","誰都不講話、誰一直帶大家投同一個人、誰講的話前後不一樣"],["可以騙","身分可以亂說，壞人通常會說自己是練習生"]]],
-  ["出局之後","",[["","可以留下來看，看得到每個人的身分，但不能說話。不要私下告訴還在玩的人"]]]];
+  ["在玩什麼","",[["","娛樂圈版的狼人殺。爆料組（狼人）混在公司（好人）裡面，只有爆料組知道彼此是誰。公司靠聊天和投票，把他們找出來"]]],
+  ["一輪怎麼走","",[["1 天黑","爆料組選一個人爆料（刀人），有能力的人用能力，其他人等天亮"],["2 天亮","熱搜公布昨晚誰停止活動（出局）。沒有人出局就是平安夜"],["3 討論","說你懷疑誰、為什麼。大家同時打字，不用輪流發言"],["4 投票","按「去投票」選一個人。最高票的出局，平手就沒有人出局"],["5 再天黑","一直重複，到有一邊贏"]]],
+  ["怎麼贏","",[["公司","把爆料組全部抓出來"],["爆料組","人數追上其他人（一樣多就贏）"],["自己一國","各有各的贏法，看牌上寫的"]]],
+  ["我們的詞","",[["公司","好人陣營"],["爆料組","狼人陣營"],["爆料","狼人刀人"],["停止活動","出局"],["撤稿","解藥，救今晚被爆料的人"],["反爆料","毒藥，讓一個人出局"],["隊友密談","狼人晚上討論"]]],
+  "ROLES",
+  ["聊天會聽到的","",[["跳身分","說出自己是什麼身分，可以說謊"],["金水","經紀人查過，不是爆料組的人"],["查殺","經紀人查到，是爆料組的人"],["銀水","危機公關撤稿救過的人"],["悍跳","爆料組假裝自己是經紀人"],["歸票","大家說好一起投同一個人"]]],
+  ["跟一般狼人殺不同","",[["沒有","警長、遺言"],["站姐","出局不開槍，是公開一個人的身分"],["內鬼","晚上也跟隊友一起爆料"],["匿名爆料","每人每天可以寫一則，可真可假，隔天早上跟熱搜一起出現"]]],
+  ["不知道說什麼","",[["可以問","你是什麼身分？你懷疑誰？為什麼投他？"],["可以看","誰都不講話、誰一直帶大家投同一個人、誰講的話前後不一樣"]]],
+  ["出局之後","",[["","可以留下來看戰況，看得到每個人的身分，但不能說話。不要私下告訴還在玩的人"]]]];
 /* 每個身分：晚上做什麼、白天怎麼玩 */
 const WW_DO={
-  pap:["選一個人讓他出局。先按「隊友密談」跟隊友講好選同一個","假裝自己是練習生，跟著大家一起懷疑別人"],
-  edi:["跟狗仔一樣，選一個人讓他出局","被投票出局時，可以再帶走一個人，別忘了選"],
-  lek:["跟狗仔一樣，選一個人讓他出局","快被抓到時，在投票頁按「自爆刪帳號」，帶走一個人，然後直接天黑"],
-  mol:["跟狗仔一樣，選一個人讓他出局","經紀人查你會看到你是好人，可以放心演"],
-  man:["選一個人，馬上知道他是不是壞人","查到壞人就想辦法讓大家投他。太早說自己是經紀人，晚上容易被壞人選"],
-  pr:["等壞人選完，你會看到誰要出局。「撤稿」救他，「反爆料」讓你選的另一個人出局，兩瓶各用一次","不確定就先留著，沒有一定要用"],
-  grd:["選一個人保護，今晚壞人選他也不會出局。可以保護自己，不能連兩晚選同一個","如果危機公關也救同一個人，會互相抵銷，他還是會出局"],
+  pap:["選一個人爆料。先按「隊友密談」，跟隊友講好選同一個","假裝自己是練習生，也可以悍跳經紀人"],
+  edi:["跟狗仔一起選一個人爆料","被投票出局時，可以再帶走一個人，別忘了選"],
+  lek:["跟狗仔一起選一個人爆料","快被抓到時，在投票頁按「自爆刪帳號」，帶走一個人，然後直接天黑"],
+  mol:["跟狗仔一起選一個人爆料","經紀人查你會顯示公司的人，等於自帶金水"],
+  man:["選一個人，馬上知道他是不是爆料組","查到爆料組（查殺）就帶大家投他。太早跳身分，晚上容易被爆料"],
+  pr:["等爆料組選完，你會看到誰被爆料。「撤稿」（解藥）救他，「反爆料」（毒藥）讓你選的人出局。一晚用一瓶，整場各一次","不確定就先留著，沒有一定要用"],
+  grd:["選一個人保護，今晚他被爆料也不會出局。可以保護自己，不能連兩晚選同一個","如果危機公關也撤稿救他，會互相抵銷，他還是會出局（同守同救）"],
   fs:["沒有事，等天亮","出局的時候可以公開一個人的身分，選你最懷疑的那個"],
   cp:["只有第一晚：選兩個人湊成一對，一個出局，另一個也會出局。可以選自己","知道誰跟誰是一對，看他們會不會互相幫忙"],
   mk:["沒有事，等天亮","被大家投出去也不會出局，可以繼續聊天，但不能再投票"],
-  law:["沒有事，等天亮","整場一次，在投票頁按「提告」選一個人。他是壞人就換他出局，不是的話換你出局"],
-  eld:["沒有事，等天亮。第一次被壞人選到不會出局","別被大家投出去，不然好人的能力會全部失效"],
-  ast:["沒有事，等天亮。早上會看到壞人昨晚聊的其中一句，不會寫是誰說的","用那句話去推是誰。壞人沒聊天就聽不到"],
+  law:["沒有事，等天亮","整場一次，在投票頁按「提告」選一個人。他是爆料組就換他出局，不是的話換你出局"],
+  eld:["沒有事，等天亮。第一次被爆料不會出局","別被大家投出去，不然公司的人全部失去能力"],
+  ast:["沒有事，等天亮。早上會看到爆料組昨晚密談的其中一句，不會寫是誰說的","用那句話去推是誰。他們沒聊天就聽不到"],
   trn:["沒有事，等天亮","你的武器是聊天和投票，多問、多看誰怪怪的"],
   top:["沒有事，等天亮","你要讓大家把你投出去，投出去你就自己贏。演得可疑，但不要太明顯"],
   psh:["選兩個人推坑","還在場上的人全部被你推坑，你就自己贏。低調一點，活久一點"],
-  wf:["只有第一晚：選一個本命，他贏你就贏","幫本命活下去。他要是出局，你會變成壞人"]};
-function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), S=WW_HOW.slice(), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
-  if(k){ const W=wwWolf(r,me), f=WWR[k][1], tn=W&&f!=="w"; S.unshift([`你是${WWR[k][0]}・${W?"壞人":f==="g"?"好人":"自己一國"}`,"",[["晚上",tn?"你的本命出局了，現在跟壞人一起選人出局":WW_DO[k][0]],["白天",tn?"別讓大家發現你換邊了":WW_DO[k][1]]]]); }
+  wf:["只有第一晚：選一個本命，他贏你就贏","幫本命活下去。他要是出局，你會脫粉回踩，加入爆料組"]};
+function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), rs=r&&r.set?Object.keys(wwCnt(r.set)):Object.keys(WWR), S=WW_HOW.map(x=>x==="ROLES"?[r&&r.set?"這桌的身分對照":"身分對照","",rs.map(q=>[WWR[q][0],WW_WK[q]])]:x), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
+  if(k){ const W=wwWolf(r,me), f=WWR[k][1], tn=W&&f!=="w"; S.unshift([`你是${WWR[k][0]}（${WW_WK[k]}）・${W?"爆料組":WW_FAC[f]}`,"",[["晚上",tn?"你的本命出局了，你加入爆料組，跟他們一起選人爆料":WW_DO[k][0]],["白天",tn?"別讓大家發現你換邊了":WW_DO[k][1]]]]); }
   else if(mc) S.unshift(["你是主持人","",[["看","標題下面寫在等誰，等他就好"],["說","畫面給你台詞，按「說」發出去"],["不要說","每個人的身分只有你看得到，不要講出來"]]]);
   return `<div class="ww-how">${S.map(sec).join("")}</div>`; }
 function wwInfo(tab){ const r=wwRS()&&wwRid()?wwGet(wwRid()):null, set=r&&r.set?Object.keys(wwCnt(r.set)):null; if(tab==="tb"&&!set) tab="how";
@@ -272,7 +278,7 @@ function wwInfo(tab){ const r=wwRS()&&wwRid()?wwGet(wwRid()):null, set=r&&r.set?
       :`<div class="ww-car" style="padding:0 calc(50% - ${w/2}px)">${L.map(k=>`<div class="ww-ci" style="width:${w}px">${wwCard(k,w,"fr-on")}</div>`).join("")}</div><p class="ww-ds2"></p><div class="ww-dot">${L.length>1?L.map(()=>"<i></i>").join(""):""}</div>`}`;
   const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el);
   const car=el.querySelector(".ww-car"); if(!car) return; const C=[...car.children], ds=el.querySelector(".ww-ds2"), dt=[...el.querySelectorAll(".ww-dot i")]; let cur=-1;
-  const up=()=>{ const st=w+26, x=car.scrollLeft/st; C.forEach((c,i)=>{ const d=Math.min(1,Math.abs(i-x)); c.style.transform=`scale(${(1-d*.12).toFixed(3)})`; c.style.opacity=(1-d*.5).toFixed(3); }); const n=Math.max(0,Math.min(L.length-1,Math.round(x))); if(n!==cur){ cur=n; ds.textContent=WWR[L[n]][3]; dt.forEach((e,i)=>e.classList.toggle("on",i===n)); } };
+  const up=()=>{ const st=w+26, x=car.scrollLeft/st; C.forEach((c,i)=>{ const d=Math.min(1,Math.abs(i-x)); c.style.transform=`scale(${(1-d*.12).toFixed(3)})`; c.style.opacity=(1-d*.5).toFixed(3); }); const n=Math.max(0,Math.min(L.length-1,Math.round(x))); if(n!==cur){ cur=n; ds.textContent=wwTx(L[n]); dt.forEach((e,i)=>e.classList.toggle("on",i===n)); } };
   car.addEventListener("scroll",up,{passive:true}); ["touchstart","touchmove"].forEach(v=>car.addEventListener(v,e=>e.stopPropagation(),{passive:true}));   /* 滑牌時不要觸發整頁的返回手勢 */
   C.forEach((c,i)=>c.addEventListener("click",()=>car.scrollTo({left:i*(w+26),behavior:"smooth"}))); up(); }
 
