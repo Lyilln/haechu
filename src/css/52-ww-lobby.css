@@ -114,3 +114,8 @@
 .ww-tll i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #cdb57c}.ww-tll .on i{background:#c6a96c;border-color:#c6a96c;box-shadow:inset 0 0 0 5px #f8f5ee}
 .ww-doors{align-items:start}
 .wwo .wwo-go{width:226px;height:65px;padding:5px 0 0;border:0;border-radius:0;background:url(co/vs/ww/btn.webp?v=1226) center/100% 100% no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none;color:#3a2810;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;font-size:17px;letter-spacing:.2em;text-indent:.2em;text-shadow:0 1px 0 rgba(255,255,255,.7);filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+/* 框框上面的灰色短線（往下拖關掉），捲動時也留在最上面 */
+.ww-shc{padding-top:0;overscroll-behavior:contain}
+.ww-shc:before{content:"";display:block;flex:none;position:-webkit-sticky;position:sticky;top:9px;z-index:6;width:42px;height:5px;margin:9px auto 14px;border-radius:3px;background:#c9c3b6}
+.ww-nw h3{padding-top:8px}.ww-tll{overscroll-behavior:contain}
+.ww-sh{transition:background-color .24s}.ww-sh.bye{background-color:transparent!important;pointer-events:none}.ww-if{transition:opacity .22s}.ww-if.bye{opacity:0;pointer-events:none}

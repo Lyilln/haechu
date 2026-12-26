@@ -159,7 +159,7 @@ function wwLobby(base){ const me=wwMe(), cfg=wwCfg(), R=wwRooms().sort((a,b)=>(a
 
 /* 試玩名單：勾到的人就看得到節目，不用開放給全部的人 */
 const wwTlL=()=>(wwCfg().tl||[]);
-function wwTlSheet(){ const el=document.createElement("div"); el.id="wwSheet"; el.className="ww-sh"; const T=new Set(wwTlL()), L=Object.entries(ACCOUNTS).filter(([e,a])=>e!==DEMO_FAN&&a&&a.role!=="admin"&&!/^try_/.test(acctUser(e))).map(([e,a])=>({e:String(e).toLowerCase(),n:a.name||acctUser(e),u:acctUser(e)})).sort((a,b)=>T.has(b.e)-T.has(a.e)||a.n.localeCompare(b.n));
+function wwTlSheet(){ const el=document.createElement("div"); el.id="wwSheet"; el.className="ww-sh"; const T=new Set(wwTlL()), L=Object.entries(ACCOUNTS).filter(([e,a])=>e!==DEMO_FAN&&a&&a.role!=="admin"&&!/^try_/.test(acctUser(e))).map(([e,a])=>{ const m=a.member&&MEMBERS[a.member]&&MEMBERS[a.member].name, k=(S.get(K.nicks,{})||{})[e], n=m||k||a.name||acctUser(e); return {e:String(e).toLowerCase(),n,u:[...new Set([k,a.name,acctUser(e)].filter(x=>x&&x!==n))].join("・")}; }).sort((a,b)=>T.has(b.e)-T.has(a.e)||a.n.localeCompare(b.n));
   el.innerHTML=`<div class="ww-shc ww-tl"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>試玩名單</h3><input class="ww-tq" placeholder="搜尋名字或帳號"><div class="ww-tll">${L.map(x=>`<button data-a="wwTlT" data-u="${esc(x.e)}" data-q="${esc((x.n+" "+x.u).toLowerCase())}" class="${T.has(x.e)?"on":""}"><span><b>${esc(x.n)}</b><small>${esc(x.u)}</small></span><i></i></button>`).join("")}</div></div>`;
   const o=document.getElementById("wwSheet"); if(o) o.remove(); document.body.appendChild(el); el.querySelector(".ww-tq").oninput=e=>{ const q=e.target.value.trim().toLowerCase(); el.querySelectorAll(".ww-tll button").forEach(b=>b.style.display=!q||b.dataset.q.includes(q)?"":"none"); }; }
 /* 開一桌 */
@@ -223,6 +223,20 @@ function wwInfo(tab){ const r=wwRS()&&wwRid()?wwGet(wwRid()):null, set=r&&r.set?
 function wwPage(base){ if(!wwSee()) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">派對還沒開始，敬請期待</p></main>`;
   const id=wwRid(); return id?wwRoom(base,id):wwLobby(base); }
 
+/* ---------- 下面滑上來的框框：背後鎖住不能滑、灰色短線往下拖關掉、點框框外面關掉 ---------- */
+function wwShClose(w){ if(!w||w._x) return; w._x=1; w.id=""; w.classList.add("bye"); const c=w.querySelector(".ww-shc"); if(c){ c.style.transition="transform .24s cubic-bezier(.4,0,.8,.4)"; c.style.transform="translateY(105%)"; } setTimeout(()=>w.remove(),240); }
+(function wwShDrag(){ const OV=".ww-sh,.ww-if,.ww-rv,.wwx,.wwo,.wwo-w,.wwg-dawn"; let d=null;
+  const scr=(t,w)=>{ for(let e=t;e&&e!==w.parentNode;e=e.parentElement){ if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; } return null; };
+  document.addEventListener("touchstart",e=>{ const w=e.target.closest&&e.target.closest(OV); d=null; if(!w) return; e.stopPropagation(); const t=e.touches[0], c=e.target.closest(".ww-shc"), sc=scr(e.target,w);
+    d={w,c,sc,x:t.clientX,y:t.clientY,t:performance.now(),dy:0,on:0,car:!!e.target.closest(".ww-car"), can:!!c&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&(t.clientY-c.getBoundingClientRect().top<56||!sc||sc.scrollTop<=0)}; },{passive:true,capture:true});
+  document.addEventListener("touchmove",e=>{ const w=e.target.closest&&e.target.closest(OV); if(!w) return; e.stopPropagation(); if(!d||e.touches.length>1){ if(e.cancelable) e.preventDefault(); return; }
+    const t=e.touches[0], dx=t.clientX-d.x, dy=t.clientY-d.y; if(d.car&&!d.on) return;
+    if(d.on||(d.can&&dy>6&&dy>Math.abs(dx))){ d.on=1; d.dy=Math.max(0,dy); d.c.style.transition="none"; d.c.style.transform=`translateY(${d.dy}px)`; d.w.style.backgroundColor=`rgba(8,12,24,${(.6*Math.max(.15,1-d.dy/d.c.offsetHeight)).toFixed(3)})`; if(e.cancelable) e.preventDefault(); return; }
+    if(dy<-6) d.can=false; const s=d.sc; if(!s||(dy>0&&s.scrollTop<=0)||(dy<0&&s.scrollTop+s.clientHeight>=s.scrollHeight-1)){ if(e.cancelable) e.preventDefault(); } },{passive:false,capture:true});
+  const up=()=>{ const x=d; d=null; if(!x||!x.on) return; const v=x.dy/Math.max(1,performance.now()-x.t); if(x.dy>x.c.offsetHeight*.25||(v>.55&&x.dy>40)) wwShClose(x.w); else { x.c.style.transition="transform .28s cubic-bezier(.2,.8,.3,1)"; x.c.style.transform=""; x.w.style.backgroundColor=""; } };
+  document.addEventListener("touchend",up,{passive:true,capture:true}); document.addEventListener("touchcancel",up,{passive:true,capture:true});
+  document.addEventListener("click",e=>{ if(e.target.classList&&e.target.classList.contains("ww-sh")) wwShClose(e.target); }); })();
+
 /* ---------- 按鈕 ---------- */
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"); if(!t) return; const a=t.dataset.a, id=wwRid(), me=wwMe(), sh=document.getElementById("wwSheet");
   const setSel=v=>{ (ui.wwSel=ui.wwSel||{})[id]=v; wwRr(); };
@@ -232,7 +246,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwTl": if(wwAdm()) wwTlSheet(); break;
     case "wwTlT": { if(!wwAdm()||t._b) break; t._b=1; const u=t.dataset.u, on=!t.classList.contains("on"); t.classList.toggle("on",on);
       mkEdit(WW_CFG,v=>{ const c=Object.assign({},v||{}), L=new Set(c.tl||[]); on?L.add(u):L.delete(u); c.tl=[...L]; return {v:c}; }).then(()=>{ t._b=0; wwRr(); }).catch(()=>{ t._b=0; t.classList.toggle("on",!on); toast("沒存到，再試一次"); }); break; }
-    case "wwShX": if(sh) sh.remove(); break;
+    case "wwShX": wwShClose(sh); break;
     case "wwCfg": { const c=Object.assign({},wwCfg()); c[t.dataset.k]=t.checked; S.set(WW_CFG,c); toast(t.checked?"開了":"關了"); break; }
     case "wwNew": ui.wwD=null; wwNewSheet(); break;
     case "wwD": { const d=ui.wwD, k=t.dataset.k, v=t.dataset.v; const nm=document.getElementById("wwNm"); if(nm) d.name=nm.value; d.msg="";
