@@ -1,0 +1,20 @@
+/* 12/26 狼人殺：能力動畫、頭框小記號、危機公關的兩瓶藥 */
+.wwx{position:fixed;inset:0;z-index:9100;overflow:hidden;background:#0e1626;color:#f6f1e6;animation:wwxIn .3s both;-webkit-user-select:none;user-select:none}
+@keyframes wwxIn{from{opacity:0}}
+.wwx.bye{opacity:0;transition:opacity .3s;animation:none}
+.wwx .ww-bg{position:absolute}.wwx .ww-bg:after{background:linear-gradient(180deg,rgba(8,12,24,.72),rgba(8,12,24,.5) 40%,rgba(8,12,24,.88))}
+.wwx-s{position:absolute;left:50%;top:50%;width:390px;height:844px}
+.wwx .a{position:absolute}.wwx .a>img{display:block;width:100%;height:100%}
+.wwx .sd{filter:drop-shadow(0 16px 18px rgba(0,0,0,.55))}
+.wwx .lb{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:13px;letter-spacing:.3em;text-indent:.3em;color:#e4c98b}
+.wwx .h{position:absolute;left:0;right:0;text-align:center;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;letter-spacing:.1em;text-indent:.1em;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.wwx .f{position:absolute}.wwx .f:after{content:"";position:absolute;inset:0;background:url(co/vs/ww/frame.webp?v=1226) center/100% 100% no-repeat}
+.wwx .f u{position:absolute;left:19%;right:19%;top:16%;bottom:17%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#b4c4da,#6a7fa0);display:grid;place-items:center;text-decoration:none;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;color:#fbf9f4}
+.wwx .f b{position:absolute;left:-14px;right:-14px;top:101%;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.wwg-mk{position:absolute;right:-5px;bottom:-3px;width:18px;height:18px;object-fit:contain;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.wwg-pot{display:flex;gap:44px;justify-content:center;margin-bottom:12px}
+.wwg-pot button{border:0;background:none;padding:0;width:104px;color:#f6f1e5;font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;font-size:16px;letter-spacing:.1em}
+.wwg-pot img{display:block;width:91px;height:200px;margin:0 auto 6px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55))}
+.wwg-pot button:disabled{opacity:.38}.wwg-pot button:not(:disabled):active img{transform:scale(.96)}
+.wwg-chat .sys.me2{color:#7a5a1c;font-weight:600}
+@media (max-height:740px){.wwg-pot img{width:68px;height:150px}}
