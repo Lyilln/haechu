@@ -621,3 +621,4 @@ html[data-theme="dark"] .fv2-ti,html[data-theme="dark"] .fv2-ti b,html[data-them
 .sv3-upx{display:inline-block;margin-top:14px;padding:7px 16px;border-radius:99px;border:1px solid currentColor;font-size:12.5px;font-weight:600;opacity:.75}
 .sv4-cm.me .sv4-rn{display:block;text-align:right;margin:0 4px 3px}   /* 12/26 主持人訊息旁的管理員本名 */
 .sv4-ch>.sv4-h{display:block}.sv4-ch>.sv4-h b{display:block;font-size:16px;white-space:nowrap}.sv4-ch>.sv4-h small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 12/26 她：聊天室標題太擠 → 標題一行、說明一行 */
+.sv5-todo+.sv5-todo{margin-top:14px}   /* 12/26 她：綜藝邀請和要做的事兩張卡黏在一起 */
