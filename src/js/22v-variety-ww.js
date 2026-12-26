@@ -23,7 +23,7 @@ const WWR={
   psh:["推坑王","t","pusher","每晚推坑兩個人，場上的人全部入坑就自己贏"],
   wf:["唯粉","t","stan","第一晚選一個本命，本命贏就跟著贏；本命出局就加入爆料組"]};
 const WW_LT={fs:1,cp:1,mk:1,trn:1,psh:1};
-const WW_PRE={6:"pap man pr trn trn trn",7:"pap pap man pr grd trn trn",8:"pap pap edi man pr grd trn trn",9:"pap pap mol man pr fs trn trn trn",10:"pap pap edi man pr grd mk trn trn trn",11:"pap pap edi mol man pr grd fs mk trn trn",12:"pap pap edi lek man pr grd fs mk trn trn trn"};
+const WW_PRE={6:"pap man pr trn trn trn",7:"pap pap man pr grd trn trn",8:"pap edi man pr grd trn trn trn",9:"pap pap mol man pr fs trn trn trn",10:"pap pap edi man pr grd mk trn trn trn",11:"pap pap edi mol man pr grd fs mk trn trn",12:"pap pap edi lek man pr grd fs mk trn trn trn"};
 const WW_FAC={w:"爆料組",g:"公司",t:"自己一國"};
 const WW_RT={night:120e3,day:240e3};
 
