@@ -11,7 +11,7 @@
   function mk(){ const c=(z,k)=>{ const e=document.createElement("canvas"); e.className="snowfx "+k; e.setAttribute("aria-hidden","true"); e.style.cssText=`position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:${z}`; document.body.appendChild(e); return e; };
     cv=c(29,"fall"); cx=cv.getContext("2d"); cv2=document.createElement("canvas"); cx2=cv2.getContext("2d"); size(); }
   function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; [cv,cv2].forEach(e=>{ e.width=Math.round(W*dpr); e.height=Math.round(H*dpr); }); cx.setTransform(dpr,0,0,dpr,0,0); cx2.setTransform(dpr,0,0,dpr,0,0); }
-  const flake=y=>({x:Math.random()*W,y:y==null?-10:y,r:.7+Math.random()*1.6,vy:.35+Math.random()*.55,ph:Math.random()*6.28,sw:.25+Math.random()*.45,a:.55+Math.random()*.4});
+  const flake=y=>({ex:0,ey:0,x:Math.random()*W,y:y==null?-10:y,r:.7+Math.random()*1.6,vy:.35+Math.random()*.55,ph:Math.random()*6.28,sw:.25+Math.random()*.45,a:.55+Math.random()*.4});
   function nav(){ const L=document.querySelectorAll(".nav .nav-in"); for(const e of L){ const r=e.getBoundingClientRect(); if(r.width>40&&r.height>20&&r.bottom>0&&r.top<H&&getComputedStyle(e).visibility!=="hidden") return [e,r]; } return [null,null]; }
   function syncPile(){ const [e,r]=nav(); navEl=e; navR=r; if(!r){ pile=null; pileKey=""; return; }
     rad=Math.min(r.height/2,parseFloat(getComputedStyle(e).borderTopLeftRadius)||0); const k=Math.round(r.left)+"|"+Math.round(r.width); if(k!==pileKey){ pileKey=k; pile=new Float32Array(Math.ceil(r.width/COL)+1); } }
@@ -30,10 +30,10 @@
   function step(t){ raf=requestAnimationFrame(step); if(t-last<33) return; const dt=Math.min(3,(t-last)/16.7||1); last=t;
     if(W!==innerWidth||H!==innerHeight) size(); navR=null; pile=null;   /* 12/25 她：不要積雪，只要飄雪 */
     cx.clearRect(0,0,W,H); cx2.clearRect(0,0,W,H); const dk=document.documentElement.dataset.theme==="dark", FC=dk?"255,255,255":"196,186,222";   /* 淺色模式：雪是淡淡的灰紫，不加陰影（加陰影像泡泡） */
-    if(document.querySelector(".xm-tree")){ return; }   /* 聖誕樹抽獎頁本身就有雪景，不再疊一層（會蓋到結果卡） */
-    for(const f of flakes){ f.ph+=.02*dt; f.y+=f.vy*dt; f.x+=Math.sin(f.ph)*f.sw*.6*dt;
+    if(document.querySelector(".xm-tree,.page.ww,.wwo")){ return; }   /* 12/26 她：狼人殺不要下雪 */   /* 聖誕樹抽獎頁本身就有雪景，不再疊一層（會蓋到結果卡） */
+    const dmp=Math.pow(.93,dt); for(const f of flakes){ f.ph+=.02*dt; f.y+=(f.vy+f.ey)*dt; f.x+=(Math.sin(f.ph)*f.sw*.6+f.ex)*dt; f.ex*=dmp; f.ey*=dmp; if(f.x<-12) f.x+=W+24; else if(f.x>W+12) f.x-=W+24; if(f.y<-24) f.y+=H+40;
       if(navR&&pile&&f.x>navR.left+2&&f.x<navR.right-2){ const i=Math.round((f.x-navR.left)/COL), h=pile[Math.max(0,Math.min(pile.length-1,i))]||0; if(f.y>=base(f.x)-h){ land(f.x); Object.assign(f,flake()); continue; } }
-      if(f.y>H+10) Object.assign(f,flake());
+      if(f.y>H+10){ if(f.ey>1) f.y-=H+30; else Object.assign(f,flake()); }
       cx.globalAlpha=f.a*(dk?1:.9); cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fillStyle=`rgb(${FC})`; cx.fill(); }
     cx.globalAlpha=1;
     for(let k=bits.length-1;k>=0;k--){ const b=bits[k]; b.vy+=.28*dt; b.vx*=.97; b.x+=b.vx*dt; b.y+=b.vy*dt; b.a-=.012*dt; if(b.a<=0||b.y>H+10){ bits.splice(k,1); continue; } cx.globalAlpha=Math.max(0,b.a)*(dk?.95:.85); cx.beginPath(); cx.arc(b.x,b.y,b.r,0,6.283); cx.fillStyle=`rgb(${FC})`; cx.fill(); }
@@ -44,6 +44,19 @@
       const px=navR.left+j*COL; for(let q=0;q<Math.min(3,h/4);q++) if(bits.length<120) bits.push({x:px,y:base(px)-Math.random()*h,r:.6+Math.random()*1.1,vx:dir*(.8+Math.random()*1.6),vy:-.6-Math.random()*1.2,a:1}); } if(!raf) start(); }
   /* 不能在選單上滑（選單本身左右拖是切換分頁），所以是在「積雪那一條」：選單正上方一小段，左右滑就撥掉 */
   const onSnow=(x,y)=>!!(navR&&pile&&x>24&&x>navR.left&&x<navR.right&&y<navR.top+2&&y>navR.top-MAXH-26);
+
+  /* 12/26 她：雪很假，因為畫面怎麼拖、怎麼滑，雪都不理你 → 加物理：
+     ① 頁面上下滑：雪跟著被帶動（大片的近、動得多，小片的遠、動得少），放手後慢慢停下來
+     ② 手指在畫面上拖：手指附近的雪被手指帶起來的風吹走 */
+  const lastS=new WeakMap();
+  document.addEventListener("scroll",e=>{ if(!flakes.length) return; const el=e.target===document||e.target===document.documentElement?document.scrollingElement||document.documentElement:e.target; if(!el||el.scrollTop==null) return;
+    const now=el.scrollTop, was=lastS.has(el)?lastS.get(el):now; lastS.set(el,now); const dy=now-was; if(!dy||Math.abs(dy)>400) return;
+    for(const f of flakes){ const k=.18+f.r*.22; f.y-=dy*k; f.ey=Math.max(-6,Math.min(6,f.ey-dy*.018*f.r)); } },{passive:true,capture:true});
+  let tp=null;
+  document.addEventListener("touchstart",e=>{ const t=e.touches[0]; if(t) tp={x:t.clientX,y:t.clientY}; },{passive:true,capture:true});
+  document.addEventListener("touchmove",e=>{ const t=e.touches[0]; if(!t||!tp) return; const vx=t.clientX-tp.x, vy=t.clientY-tp.y; tp={x:t.clientX,y:t.clientY}; if(!flakes.length) return;
+    for(const f of flakes){ const dx=f.x-t.clientX, dy=f.y-t.clientY, d2=dx*dx+dy*dy; if(d2>110*110) continue; const fo=(1-Math.sqrt(d2)/110)*.45; f.ex=Math.max(-9,Math.min(9,f.ex+vx*fo)); f.ey=Math.max(-9,Math.min(9,f.ey+vy*fo)); } },{passive:true,capture:true});
+  document.addEventListener("touchend",()=>{ tp=null; },{passive:true,capture:true});
   function start(){ if(raf||document.hidden) return; if(!cv) mk(); if(!flakes.length) for(let i=0;i<N;i++) flakes.push(flake(Math.random()*H)); last=0; raf=requestAnimationFrame(step); }
   function stop(gone){ cancelAnimationFrame(raf); raf=0; if(gone&&cv){ cv.remove(); cv=null; } }
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); else start(); });
