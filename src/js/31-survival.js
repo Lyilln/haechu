@@ -674,7 +674,11 @@ function svChatSend(s,txt,host,all){ txt=String(txt||"").replace(/\r/g,"").repla
 /* 可以 @ 的人：出道組成員（用她們現在的名字） */
 function svChMem(s){ const all=svAll(), T=id=>all.find(x=>x.id===id)||{id,name:"?"}; return (s.debut||[]).map(id=>({id,name:svMemOf(id,T).name})).filter(x=>x.name&&x.name!=="?"); }
 function svChTxt(s,t){ let h=esc(t); const N=svChMem(s).map(x=>esc(x.name)).sort((a,b)=>b.length-a.length); N.forEach(n=>{ h=h.split("@"+n).join(`<em class="sv4-at">@${n}</em>`); }); return h.replace(/@All\b/gi,'<em class="sv4-at">@All</em>'); }
-function svChatHtml(s,host){ const L0=svChat(s), me=svMe(s), all=svAll(), L=[...L0,...(ui.svChP||[]).filter(p=>!L0.some(x=>x.id===p.id)).map(p=>({...p,pend:1}))];
+/* 12/26 主持人訊息有記發的人（he）、但當時沒存到本名（hn）→ 管理員手機打開聊天室時補上（只補 hn，不動其他內容；補過就有 hn，不會重跑） */
+function svChHnFix(s){ try{ if(!isAdminAcct()||s.demo||(HB_ON&&(!HB.pulled||HB.ver[SVCH]==null))) return; const rn=e=>realName(e)||realName(String(e).replace(/@.*$/,""));
+  const need=svChat(s).filter(m=>m.by==="host"&&m.he&&!m.hn&&rn(m.he)); if(!need.length||ui.svHnBusy) return; ui.svHnBusy=1;
+  mkEdit(SVCH,v=>{ const A={...(v||{})}, L=(A[s.id]||[]).map(m=>m.by==="host"&&m.he&&!m.hn&&rn(m.he)?{...m,hn:rn(m.he)}:m); A[s.id]=L; return {v:A}; }).then(()=>{ ui.svHnBusy=0; },()=>{ ui.svHnBusy=0; }); }catch(e){} }
+function svChatHtml(s,host){ if(host) setTimeout(()=>svChHnFix(s),0); const L0=svChat(s), me=svMe(s), all=svAll(), L=[...L0,...(ui.svChP||[]).filter(p=>!L0.some(x=>x.id===p.id)).map(p=>({...p,pend:1}))];
   /* 12/22 打開或有新訊息時捲到最下面（最新的）；重畫時保留原本捲到的位置 */
   { const k=s.id+":"+L.length, old=document.getElementById("svChL"), keep=old&&ui.svChK===k&&ui.svChUp?old.scrollTop:null; ui.svChK=k; if(keep==null) ui.svChUp=0; setTimeout(()=>{ const l=document.getElementById("svChL"); if(l) l.scrollTop=keep!=null?keep:l.scrollHeight; },0); }
   return `<section class="sv4-ch big ${host?"bg2":""}"><div class="sv4-h"><b>${host?"出道組聊天室":"我們的聊天室"}</b><small>${host?`用主持人身分回答・長按可複製、收回`:"只有出道組看得到・長按可複製"}</small></div>
