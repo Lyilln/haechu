@@ -54,9 +54,9 @@ function hbErrText(e,signup){ const c=String(e.code||""), m=String(e.message||""
   return "登入失敗，請稍後再試"; }
 /* 帳號資料：從後台讀，程式碼裡不放任何帳號密碼 */
 async function hbLoadProfiles(){ const L=await hbFetch("/rest/v1/profiles?select=id,username,name,role,member"); if(!Array.isArray(L)) return;
-  hbFetch("/rest/v1/profiles?select=username,created_at").then(C=>{ if(Array.isArray(C)) C.forEach(c=>{ if(ACCOUNTS[c.username]&&c.created_at) ACCOUNTS[c.username].cts=Date.parse(c.created_at); }); }).catch(()=>{});   /* 建立時間（日曆找帳號用；沒有這欄就算了） */
-  Object.keys(ACCOUNTS).forEach(k=>delete ACCOUNTS[k]);
-  L.filter(p=>!String(p.username||"").startsWith("try_")).forEach(p=>{ ACCOUNTS[p.username]={user:p.username,role:p.role==="fan"&&p.member?"artist":p.role,name:p.name||p.username,member:p.member||undefined,id:p.id}; }); acctGate();
+  hbFetch("/rest/v1/profiles?select=username,created_at").then(C=>{ let ch=0; if(Array.isArray(C)) C.forEach(c=>{ if(ACCOUNTS[c.username]&&c.created_at){ const t=Date.parse(c.created_at); if(ACCOUNTS[c.username].cts!==t){ ACCOUNTS[c.username].cts=t; ch=1; } } }); if(ch){ try{ localStorage.setItem("daisuki_hb_acc",JSON.stringify(ACCOUNTS)); if(/^#\/admin/.test(location.hash)) hbSoon(); }catch(e){} } }).catch(()=>{});   /* 建立時間（日曆找帳號用；沒有這欄就算了） */
+  const oct={}; Object.keys(ACCOUNTS).forEach(k=>{ if(ACCOUNTS[k]&&ACCOUNTS[k].cts) oct[k]=ACCOUNTS[k].cts; delete ACCOUNTS[k]; });   /* 重抓帳號時先留著已知的建立時間，不然會閃一下不見 */
+  L.filter(p=>!String(p.username||"").startsWith("try_")).forEach(p=>{ ACCOUNTS[p.username]={user:p.username,role:p.role==="fan"&&p.member?"artist":p.role,name:p.name||p.username,member:p.member||undefined,id:p.id}; if(oct[p.username]) ACCOUNTS[p.username].cts=oct[p.username]; }); acctGate();
   try{ localStorage.setItem("daisuki_hb_acc",JSON.stringify(ACCOUNTS)); }catch(e){}
   try{ const me=session()&&ACCOUNTS[session().email]; if(me&&me.role==="admin") await hbLoadReal(); }catch(e){} }
 /* 本名：管理員建帳號時填的真實姓名，只有管理員看得到（正式網站存在後台的 admin_notes，預覽存在這支手機） */

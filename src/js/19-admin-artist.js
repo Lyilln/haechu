@@ -91,6 +91,11 @@ function acLevel(k,a){ try{ if(a.role==="admin"&&!a.member) return null; const m
   let p=ptTraceNow(k,""); if(p==null) p=ptTraceRows(k).tot; p=Math.max(0,+p||0);
   if(isWealth(k)){ const w=wlAt(p); return {code:w.code,p}; }
   let li=0,si=0; LV_TBL.forEach(([,th],i)=>th.forEach((v,j)=>{ if(p>=v){ li=i; si=j; } })); if(li>0){ li=0; si=4; } return {code:lvCode(li,si),p}; }catch(e){ return null; } }
+/* 12/26 每個帳號標建立時間：雲端的 created_at；沒有的話用 App 建帳號時自己記的那筆（只補不蓋） */
+const ACTS="daisuki_acc_cts";
+const acCts=(k,a)=>(a&&a.cts)||(S.get(ACTS,{})||{})[k]||0;
+function acCtTx(k,a){ const t=acCts(k,a); if(!t) return "沒有建立時間紀錄"; const d=new Date(t), p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()===new Date().getFullYear()?"":d.getFullYear()+"/"}${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 建立`; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="acCopyDay"]'); if(!t) return; const L=calFilter("ac",Object.entries(ACCOUNTS),([k,a])=>acCts(k,a)).sort((x,y)=>acCts(...x)-acCts(...y)), v=L.map(([k,a],i)=>`${i+1}. ${acctUser(k)}（${a.name||"沒有暱稱"}）${acCtTx(k,a)}`).join("\n"); (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast(`複製了 ${L.length} 個帳號`),()=>toast("沒有複製成功，請截圖")); });
 function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort((a,b)=>(a[1].role==="admin"?0:a[1].role==="artist"?1:2)-(b[1].role==="admin"?0:b[1].role==="artist"?1:2)||acNo(a[1])-acNo(b[1])||acctUser(a[0]).localeCompare(acctUser(b[0])));
   return `<main class="page roster">
     <section class="card studio"><h3>建立帳號</h3>
@@ -104,10 +109,10 @@ function viewAccounts(){ hbProfilesNow(); const L=Object.entries(ACCOUNTS).sort(
       <button class="btn btn-main btn-block" data-a="acCreate" ${ui.acBusy?"disabled":""}>${ui.acBusy?"建立中…":"建立帳號"}</button></section>
     ${(()=>{ const P=acNickPlan(); return P.length?`<section class="card studio"><h3>暱稱整理</h3><p class="muted" style="font-size:13px;margin:4px 0 10px">管理員編的號碼有 ${P.length} 個重複或跳號。照加入的先後重新編成 0001 起。自己改過名字的人不會動。</p><button class="btn btn-main btn-block" data-a="acNickFix">看要改哪些</button></section>`:""; })()}
     <div class="section-h">全部帳號<span class="muted">${L.length} 個</span>${calPick("ac")}</div>
-    ${(()=>{ const L2=calFilter("ac",L,([k,a])=>a.cts||0); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
+    ${(()=>{ const L2=calFilter("ac",L,([k,a])=>acCts(k,a)); if(!L2.length) return `<section class="card ac-list"><p class="me-none">${calF("ac")?"這天沒有新增帳號":""}</p></section>`;
       /* 11/12：管理員、藝人、粉絲分三塊 */
-      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(realName(k)||a.name||acctUser(k)||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small></span>${(()=>{ const v=acLevel(k,a); return v?`<span class="ac-lv"><b>${v.code}</b><small>${fmt(v.p)}</small></span>`:""; })()}<span class="ac-go">${UI_S.chev}</span></div>`;
-      return [["admin","管理員"],["artist","藝人"],["tr","練習生"],["fan","粉絲（財富榜）"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>acKind(k,a)===r); if(!G.length) return "";
+      const row=([k,a])=>`<div class="rs-m ac-row" data-a="acEdit" data-v="${esc(k)}" role="button"><span class="av sm" style="background:${grad(a.role==="admin"?1:a.role==="artist"?0:3)}">${esc([...(realName(k)||a.name||acctUser(k)||k)][0]||"?")}</span><span class="ac-nm"><b>${esc(realName(k)||a.name||k)}</b><small>${esc(acctUser(k))}・${esc(a.name||"")}</small><small class="ac-ct">${acCtTx(k,a)}</small></span>${(()=>{ const v=acLevel(k,a); return v?`<span class="ac-lv"><b>${v.code}</b><small>${fmt(v.p)}</small></span>`:""; })()}<span class="ac-go">${UI_S.chev}</span></div>`;
+      return (calF("ac")?`<button class="btn btn-soft btn-block" style="margin:10px 0 2px" data-a="acCopyDay">複製這天新增的 ${L2.length} 個帳號</button>`:"")+[["admin","管理員"],["artist","藝人"],["tr","練習生"],["fan","粉絲（財富榜）"]].map(([r,lb])=>{ const G=L2.filter(([k,a])=>acKind(k,a)===r); if(!G.length) return "";
         return `<div class="ac-gh">${lb}<span class="muted">${G.length}</span></div><section class="card ac-list">${(r==="fan"||r==="tr"?G.slice(0,calMore("ac")):G).map(row).join("")}${r==="fan"||r==="tr"?calMoreBtn("ac",G.length):""}</section>`; }).join(""); })()}
   </main>`; }
 async function acCall(body){ body={...body}; if(body.username) body.username=normAcct(body.username); if(body.password) body.password=normPw(body.password); if(!HB_ON) return {ok:true,local:true};

@@ -660,7 +660,7 @@ function clickAdm(a,t,e,r){ switch(a){
         if(r.error){ lsRerender(); toast(r.error); return; }
         if(r.local){ ACCOUNTS[key]={user:un,pw,role,name:nm}; saveRoster(x=>{ x.accounts=x.accounts||{}; x.accounts[key]=ACCOUNTS[key]; }); }
         else { try{ await hbLoadProfiles(); }catch(e){} }
-        await setNote(key,{real_name:rn,pw}); if(co) S.set("daisuki_acc_co",{...(S.get("daisuki_acc_co",{})||{}),[key]:co}); if(sx) S.set(ACSX,{...(S.get(ACSX,{})||{}),[key]:sx}); if(wl) S.set(WLK,{...(S.get(WLK,{})||{}),[key]:1}); ui.acDraft=null; render(); toast(`已建立 ${un}`); }); break; }
+        try{ mkEdit(ACTS,v=>{ const c=Object.assign({},v||{}); if(!c[key]) c[key]=Date.now(); return {v:c}; }).catch(()=>{}); }catch(e){} await setNote(key,{real_name:rn,pw}); if(co) S.set("daisuki_acc_co",{...(S.get("daisuki_acc_co",{})||{}),[key]:co}); if(sx) S.set(ACSX,{...(S.get(ACSX,{})||{}),[key]:sx}); if(wl) S.set(WLK,{...(S.get(WLK,{})||{}),[key]:1}); ui.acDraft=null; render(); toast(`已建立 ${un}`); }); break; }
     
     case "acNickFix": { const P=acNickPlan(); if(!P.length){ toast("暱稱都是照順序的"); break; }
       ask(`照加入的先後重新編號（共 ${P.length} 個）：\n\n${P.map(x=>`${acctUser(x.k)}：${x.o} → ${x.n}`).join("\n")}`,async()=>{ let ok=0;
@@ -671,7 +671,7 @@ function clickAdm(a,t,e,r){ switch(a){
     case "calAll": { ui.calAll={...(ui.calAll||{}),[t.dataset.v]:!(ui.calAll||{})[t.dataset.v]}; const y=scrollY; render(); scrollTo(0,y); break; }
     case "acEdit": { const k=t.dataset.v, a=ACCOUNTS[k]||{}; ui.acFor=k; const pw=knownPw(k)||(a.pw||""), self=k===String((session()||{}).email||"").toLowerCase();
       const row=(l,v)=>`<div class="acm-r"><em>${l}</em><b>${v}</b></div>`;
-      tieModal(esc(acctUser(k)),"",`<div class="acm-info">${row("帳號",esc(acctUser(k)))}${row("密碼",pw?`<span class="ac-pw">${esc(pw)}</span>`:`<span class="acm-mute">下次登入後顯示</span>`)}${row("身分",ROLE_ZH[a.role]||"粉絲")}${row("暱稱",esc(a.name||""))}</div>
+      tieModal(esc(acctUser(k)),"",`<div class="acm-info">${row("帳號",esc(acctUser(k)))}${row("密碼",pw?`<span class="ac-pw">${esc(pw)}</span>`:`<span class="acm-mute">下次登入後顯示</span>`)}${row("身分",ROLE_ZH[a.role]||"粉絲")}${row("暱稱",esc(a.name||""))}${row("建立時間",acCtTx(k,a).replace(" 建立",""))}</div>
         <label class="acm-f"><span>本名</span><input id="acRealIn" maxlength="20" autocomplete="off" placeholder="只有管理員看得到" value="${esc(realName(k))}"></label>
         <label class="acm-f"><span>公司</span><select id="acCoIn" class="svco-sel"><option value="">沒有（個人練習生）</option>${SK_COS.map(c=>`<option ${((S.get("daisuki_acc_co",{})||{})[k]||"")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
         ${a.member?"":`<label class="acm-f"><span>等級表</span><select id="acWlIn" class="svco-sel"><option value="">練習生</option><option value="1" ${(S.get(WLK,{})||{})[k]?"selected":""}>財富榜（粉絲）</option></select></label>`}
