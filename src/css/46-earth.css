@@ -185,3 +185,30 @@ html.fm-sub main.page.eag.ea-intro{background:radial-gradient(100% 60% at 50% 25
 .vsh-s.off{background-position:center 40%}
 .vsh-not{display:inline-block;margin-top:6px;font-size:12px;color:rgba(255,255,255,.55)}
 .vsh-p .lv{white-space:nowrap}
+/* 12/26 推硬幣機換成她生的機台圖：跟夾娃娃機一樣，外框透明、照機台比例 */
+.eag-mach:has(canvas[data-g=coin]){background:none;border:0;margin:8px 8px 0}.eag-mach:has(canvas[data-g=coin]):before{display:none}
+canvas.ea-cv[data-g=coin]{height:min(calc((100vw - 16px) * 1.37),68vh)}
+.ea-wait~.eag-mach canvas.ea-cv[data-g=coin]{height:min(44vh,360px)}
+/* 12/26 粉絲端看得懂版 */
+.page.ea .ea-what{margin:14px 18px 4px;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.72)}
+.page.ea .ea-sec em{font-style:normal;font-weight:600;color:rgba(255,255,255,.45);font-size:12px;margin-left:auto}
+.page.ea .ea-g2{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;width:calc(100% - 32px);margin:10px 16px 0;padding:14px 16px;border:0;border-radius:20px;background:#221C33;color:#fff;text-align:left;height:auto;min-height:0}
+.page.ea .ea-g2 .t{-webkit-flex:1;flex:1;min-width:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:3px}
+.page.ea .ea-g2 b{font-size:15.5px;color:#fff;-webkit-text-fill-color:#fff}.page.ea .ea-g2 small{font-size:12.5px;color:rgba(255,255,255,.55);-webkit-text-fill-color:rgba(255,255,255,.55)}
+.page.ea .ea-g2 .go3{padding:8px 16px;border-radius:999px;background:#3A3150;color:#fff;-webkit-text-fill-color:#fff;font-weight:700;font-size:14px}
+.page.ea .ea-g2+.ea-bet{margin-top:12px}
+.page.ea .ea-tiles button.dim{opacity:.55}
+.page.ea .ea-board .pt .np{font-size:12px;font-weight:600;color:rgba(255,255,255,.4);-webkit-text-fill-color:rgba(255,255,255,.4)}
+.page.ea .eag-me{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px;margin:6px 16px 0;padding:12px 14px;border-radius:18px;background:#241F33}
+.page.ea .eag-me span{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:1px}
+.page.ea .eag-me small{font-size:12px;color:rgba(255,255,255,.55);-webkit-text-fill-color:rgba(255,255,255,.55)}.page.ea .eag-me b{font-size:21px;color:#fff;-webkit-text-fill-color:#fff}
+.page.ea .eag-now{margin:12px 18px 0;font-size:13px;color:rgba(255,255,255,.6)}.page.ea .eag-now b{color:#fff;-webkit-text-fill-color:#fff}
+.page.ea .eag-rk{margin-top:16px}
+.page.ea .eag-sc2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px}
+.page.ea .eag-sc2 button{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:3px;padding:9px 2px 8px;border:1.5px solid transparent;border-radius:14px;background:#211B30;color:#fff;height:auto;min-height:0;min-width:0}
+.page.ea .eag-sc2 button.cur{border-color:#FFD36B;background:#352C4A}.page.ea .eag-sc2 button.np{opacity:.5}
+.page.ea .eag-sc2 b{font-size:15px;color:#fff;-webkit-text-fill-color:#fff}.page.ea .eag-sc2 small{font-size:11px;color:rgba(255,255,255,.6);-webkit-text-fill-color:rgba(255,255,255,.6);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page.ea .eag-empty{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;gap:8px;margin:60px 24px;text-align:center}
+.page.ea .eag-empty img{width:96px;height:96px;object-fit:contain;opacity:.8}.page.ea .eag-empty b{font-size:18px;color:#fff;-webkit-text-fill-color:#fff}.page.ea .eag-empty small{font-size:13px;color:rgba(255,255,255,.55);-webkit-text-fill-color:rgba(255,255,255,.55);line-height:1.6}
+.page.ea .ea-board>div.np{gap:0}.page.ea .ea-board>div.np .ea-av{margin-right:-8px;border:2px solid #17121F}.page.ea .ea-board>div.np .nm{margin-left:18px}
+.page.ea .ea-lb>div.np{opacity:.5}
