@@ -775,6 +775,7 @@ function paint(html,hasNav,navHtml=""){
   const pgChg=ui._ph!==location.hash, prevY=window.scrollY, prevBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-40;
   if(hasNav&&isUni()&&!navHtml.includes("sn-nav2")){ const ro=route().role; if(ro==="fan") navHtml=uniNav(uniActive()); else if(ro==="admin") navHtml=uniAdminNav(); html=uniSwitch()+html; }
   if(!pgChg&&typeof fmPatch==="function"&&fmPatch(html,navHtml)) return;
+  if(!pgChg&&typeof eaPatch==="function"&&eaPatch(html,navHtml)) return;   /* 12/27 地球娛樂室：玩的時候畫布不換掉 */
   if(!pgChg&&typeof wwPatch==="function"&&wwPatch(html)) return;   /* 12/26 狼人殺：只換有變的地方 */   /* 12/7 首爾地圖：只換小卡和字，地圖本身不重畫 */
   /* 一模一樣的畫面就不要重畫（別人的資料同步進來、內容其實沒變時，重畫會讓照片閃一下、滑到一半跳掉） */
   if(ui._syncPaint&&!pgChg&&ui._pHtml===html&&ui._pNav===navHtml&&root.querySelector(":scope > .app")) return;

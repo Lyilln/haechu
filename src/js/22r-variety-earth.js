@@ -110,7 +110,7 @@ const EAI={}, eaI=k=>{ let im=EAI[k]; if(!im){ im=new Image(); im.src=`co/vs/ea/
 const EA_PL6=["p_bun","p_cat","p_chick","p_bear","p_seal","p_ham"], EA_PZ=["g_box","g_cap","g_card","g_key"];
 /* 畫一張圖：底部置中、等比縮放塞進 w×h */
 function eaSp(c,k,x,yb,w,h,o={}){ const im=eaI(k); if(!im) return false; const r=Math.min(w/im.naturalWidth,h/im.naturalHeight), dw=im.naturalWidth*r, dh=im.naturalHeight*r; c.save(); c.translate(x,yb-dh/2); if(o.rot) c.rotate(o.rot); if(o.sx) c.scale(o.sx,1); if(o.a!=null) c.globalAlpha=o.a; c.drawImage(im,-dw/2,-dh/2,dw,dh); c.restore(); return true; }
-function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(W*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
+function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
   const t=performance.now()/1000, rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
   const floor=(y)=>{ const gr=c.createLinearGradient(0,y,0,H); gr.addColorStop(0,"rgba(201,184,232,.28)"); gr.addColorStop(1,"rgba(201,184,232,0)"); c.fillStyle=gr; c.fillRect(0,y,W,H-y); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(0,y,W,1.5); };
   if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(W/4.1,(H-70)/(EA_JL*.31)), bh=bw*.31, x0=W/2-bw*1.5, y0=H-34; floor(y0);
@@ -123,12 +123,12 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
       else { rr(x+1+slide,y+1,bw-2,bh-2,3); c.fillStyle=l%2?"#E9C79A":"#DDB47F"; c.fill(); }
       if(sel){ rr(x+1,y+1,bw-2,bh-2,4); c.strokeStyle="#FFE14D"; c.lineWidth=3; c.stroke(); c.fillStyle="rgba(255,225,77,.25)"; c.fill(); c.lineWidth=1; } }
     c.restore(); cv._hit=(px,py)=>{ const l=Math.floor((y0-py)/bh), p=Math.floor((px-x0)/bw); return l>=0&&l<EA_JL-2&&p>=0&&p<3&&st.B[l][p]?[l,p]:null; }; }
-  else if(g==="tower"){ const st=an&&an.st||eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam=Math.max(0,tot-(H-200)); floor(base+cam>H?H:base);
+  else if(g==="tower"){ const st=an&&an.st||eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam0=Math.max(0,tot-(H-200)), cam=cv._cam=cv._cam==null||Math.abs(cam0-cv._cam)<.5?cam0:cv._cam+(cam0-cv._cam)*.14; floor(base+cam>H?H:base);
     c.save(); c.translate(0,cam); let y=base;
     const drawP=(q,x,yb,fall)=>{ const w=q.w*u, h=q.h*u; if(q.s==="base"){ const gr=c.createLinearGradient(0,yb-h,0,yb); gr.addColorStop(0,"#E4D9F7"); gr.addColorStop(1,"#B9A6E0"); c.fillStyle=gr; rr(x-w/2,yb-h,w,h,10); c.fill(); return; }
       if(!(q.img&&eaSp(c,q.img,x,yb,w*1.08,h*1.08,{rot:fall?.7:0}))){ c.fillStyle=EA_COL[Math.abs(strHash(String(q.x)+q.s))%EA_COL.length]; rr(x-w/2,yb-h,w,h,Math.min(h/2,10)); c.fill(); } };
     st.P.forEach(q=>{ if(q.fall&&!an) return; drawP(q,W/2+q.x*u,y,false); y-=q.h*u; });
-    if(an&&an.drop){ const q=an.drop, k=Math.min(1,an.k*1.4), y1=60-cam; drawP(q,W/2+q.x*u,y1+(y-y1)*k+(an.fall&&k>=1?40:0),an.fall&&k>=1); }
+    if(an&&an.drop){ const q=an.drop, k=Math.min(1,an.k*1.4), y1=30-cam+q.h*u; drawP(q,W/2+q.x*u,y1+(y-y1)*k+(an.fall&&k>=1?40:0),an.fall&&k>=1); }
     else if(ep.st==="on"&&!st.done){ const nx=eaPiece(ep,eaMv(ep,"tower").length), sx=Math.sin(t*1.6)*.6; cv._sx=sx; c.strokeStyle="rgba(255,255,255,.3)"; c.setLineDash([4,6]); c.beginPath(); c.moveTo(W/2+sx*u,20-cam); c.lineTo(W/2+sx*u,y); c.stroke(); c.setLineDash([]); drawP(nx,W/2+sx*u,30-cam+nx.h*u,false); }
     c.restore(); }
   else if(g==="claw"){ const m=cv.dataset.m, P=eaClawPos(ep,m), T=eaTries(ep,"claw",m), got=T.filter(x=>x.r==="got").map(x=>x.p), mi=eaI("machine");
@@ -177,7 +177,7 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
     const cy=an?top-14+Math.min(1,an.k/.4)*(fy-top-30):top-26; if(play||an){ if(play){ c.strokeStyle="rgba(255,214,94,.5)"; c.setLineDash([3,4]); c.beginPath(); c.moveTo(cxp,top-14); c.lineTo(cxp,fy); c.stroke(); c.setLineDash([]); }
       if(!eaSp(c,"coin",cxp,cy+12,26,26)){ c.fillStyle="#FFD45E"; c.beginPath(); c.arc(cxp,cy,10,0,7); c.fill(); } } } }
 /* 動畫：做完一步、或按重播 */
-function eaAnim(cv,ep,g,list,done){ let i=0; const run=()=>{ if(i>=list.length){ cv._an=null; done&&done(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
+function eaAnim(cv,ep,g,list,done){ let i=0; cv._run=1; const run=()=>{ if(i>=list.length){ cv._an=null; cv._run=0; if(done) done(); else if(cv._pend) render(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
     const step=()=>{ if(!cv.isConnected) return; const k=Math.min(1,(performance.now()-t0)/dur); cv._an={...a,k}; if(a.cap){ const b=cv.parentNode.querySelector(".ea-big"); if(b&&k<.05) b.textContent=a.cap; } if(k<1) requestAnimationFrame(step); else setTimeout(run,a.fall||a.r==="got"?700:250); }; step(); }; run(); }
 function eaList(ep,g,m){ const L=[];
   if(g==="jenga"){ const st=eaJState(ep); const pre=i=>({...eaJState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,jenga:eaMv(ep,"jenga").slice(0,i)}}}),out:null}); st.steps.forEach((s,i)=>L.push({b:s.m.b,st:pre(i),cap:`第 ${i+1} 手・${vsName(s.m.mid)}${s.fall?" 弄倒了！":" 過關"}`,fall:s.fall,shake:1})); }
@@ -189,38 +189,47 @@ const eaCvEp=cv=>{ const e=vsGet(cv.dataset.id); return e&&cv.dataset.fan?eaFanE
 function eaMount(){ const cv=document.getElementById("eaCv"); if(!cv||cv._on) return; cv._on=1; const g=cv.dataset.g, ep0=eaCvEp(cv); if(!ep0) return;
   const loop=()=>{ if(!cv.isConnected) return; eaDraw(cv,eaCvEp(cv)||ep0,g,cv._an); const mt=document.querySelector("#eaMeter i"); if(mt){ const p=(Math.sin(performance.now()/260)+1)/2; mt.style.left=(p*100)+"%"; cv._q=1-Math.abs(p-.5)*2; } requestAnimationFrame(loop); }; loop();
   const fx=x=>{ const r=cv.getBoundingClientRect(), w=cv._win; return Math.max(.03,Math.min(.97,w?(x-r.left-w[0])/w[1]:(x-r.left-20)/(r.width-40))); }, set=v=>{ if(g==="claw") ui.eaCx=v; else ui.eaX=v; };
-  cv.addEventListener("pointerdown",ev=>{ if(!cv.dataset.play) return; if(cv._an){ const h=document.querySelector(".eag-hint"); if(h) h.textContent="等這一次跑完再玩下一次"; return; } ev.preventDefault();
+  cv.addEventListener("pointerdown",ev=>{ if(!cv.dataset.play) return; if(cv._an||cv._run){ const h=document.querySelector(".eag-hint"); if(h) h.textContent="等這一次跑完再玩下一次"; return; } ev.preventDefault();
     if(g==="tower"){ eaGo(cv,g); return; }
     if(g==="jenga"){ const r=cv.getBoundingClientRect(), h=cv._hit&&cv._hit(ev.clientX-r.left,ev.clientY-r.top); if(h){ ui.eaSel=h; const b=document.querySelector('[data-a="eaJ"]'); if(b) b.disabled=false; const tp=document.querySelector(".eag-hint"); if(tp) tp.textContent="白線到中間時按下去"; } return; }
     cv._drag=1; set(fx(ev.clientX)); try{ cv.setPointerCapture(ev.pointerId); }catch(e){} });
   cv.addEventListener("pointermove",ev=>{ if(cv._drag) set(fx(ev.clientX)); });
   const up=()=>{ if(!cv._drag) return; cv._drag=0; eaGo(cv,g); }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",()=>{ cv._drag=0; });
-  const done=()=>{ ui.eaBusy=0; render(); };
-  const pl=ui.eaPlay; if(ui.eaG&&ui.eaG.all){ ui.eaG.all=0; const L=eaList(ep0,g,cv.dataset.m); if(L.length) eaAnim(cv,ep0,g,L); return; }
-  if(pl&&pl.id===cv.dataset.id&&pl.g===g){ ui.eaPlay=null; const L=eaList(ep0,g,cv.dataset.m); eaAnim(cv,ep0,g,pl.all?L:L.slice(-1),done); }
-  else if(ui.eaG&&ui.eaG.rp){ ui.eaG.rp=0; const L=eaList(ep0,g,cv.dataset.m); if(L.length) eaAnim(cv,ep0,g,L.slice(-1)); } }
+  if(ui.eaG&&ui.eaG.all){ ui.eaG.all=0; const L=eaList(ep0,g,cv.dataset.m); if(L.length) eaAnim(cv,ep0,g,L); return; }
+  if(eaKick(cv)) return;
+  if(ui.eaG&&ui.eaG.rp){ ui.eaG.rp=0; const L=eaList(ep0,g,cv.dataset.m); if(L.length) eaAnim(cv,ep0,g,L.slice(-1)); } }
 setInterval(eaMount,250);
-window.addEventListener("hashchange",()=>{ ui.eaG=null; ui.eaBusy=0; ui.eaPr=null; ui.eaTab=null; const x=document.getElementById("eaRl"); if(x) x.remove(); });
+/* 12/27 她：玩的時候整頁一直重畫（畫布換新的，中間空白 0.2 秒）。現在同一台機器從頭到尾用同一張畫布：
+   按下去馬上接著跑動畫；動畫跑的時候頁面不動，跑完只改有變的字 */
+function eaKick(cv){ const pl=ui.eaPlay, g=cv&&cv.dataset.g; if(!cv||cv._run||!pl||pl.id!==cv.dataset.id||pl.g!==g) return false; const ep=eaCvEp(cv); if(!ep) return false;
+  const L=eaList(ep,g,cv.dataset.m); eaAnim(cv,ep,g,pl.all?L:L.slice(-1),()=>{ ui.eaPlay=null; ui.eaBusy=0; render(); }); return true; }
+const eaBusyOn=()=>{ const k=ui.eaBusy=Date.now()+Math.random(); setTimeout(()=>{ if(ui.eaBusy===k) ui.eaBusy=0; },6000); };
+function eaPatch(html,nav){ const cv=document.getElementById("eaCv"); if(!cv){ if(html.includes('id="eaCv"')) Promise.resolve().then(eaMount); return false; } if(!html.includes('id="eaCv"')) return false;
+  const o=cv.closest("main"), t=document.createElement("template"); t.innerHTML=html; const n=t.content.querySelector("main"), c2=n&&n.querySelector("#eaCv"); if(!o||!c2) return false; n.querySelectorAll("button").forEach(b=>{ if(!b.children.length&&b.textContent.trim()==="✕") b.innerHTML=XSVG; });
+  const D=c2.dataset, same=["id","g","m","fan"].every(k=>(cv.dataset[k]||"")===(D[k]||"")); if(same&&cv._run){ cv._pend=1; return true; }
+  if(same){ cv._pend=0; ["width","height"].forEach(k=>{ if(cv.hasAttribute(k)) c2.setAttribute(k,cv.getAttribute(k)); }); } else cv.replaceWith(c2.cloneNode(false));
+  try{ wwMorph(o,n); }catch(e){ Promise.resolve().then(eaMount); return false; } ui._pHtml=html; ui._pNav=nav; eaMount(); return true; }
+window.addEventListener("hashchange",()=>{ ui.eaG=null; ui.eaBusy=0; ui.eaPlay=null; ui.eaPr=null; ui.eaTab=null; const x=document.getElementById("eaRl"); if(x) x.remove(); });
 /* 12/25 輪到誰就推播給她（用現成的 send-push：aud "us:帳號" + ptitle/path，伺服器不用改） */
 function vsPushMid(ep,mid,text){ try{ if(!ep||String(ep.id).startsWith("demo_")||!mid) return; const sv=/^sv:/.test(mid)&&!vsSvMem(mid), k=/^sv:/.test(mid)?mid.slice(3):Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(!k||k===myEmail()) return;
   feedPush({kind:"system",text,ptitle:VSHOW[ep.show].name,path:(sv?"#/fan/core?p=show&id=":"#/artist?tab=foc&p=show&id=")+ep.id},"us:"+String(k).toLowerCase()); }catch(e){} }
 function eaPush(id,g,mv){ const ep=vsGet(id), s=session()||{}, m=ep&&ep.pr?ep.mids[0]:(ep&&vsMe(ep))||(String(id).startsWith("demo_")&&ep&&ep.mids[0]); if(!ep||ep.st!=="on"||!m||!ep.mids.includes(m)) return;
   if(EA_G[g].turn){ const tt=eaTurn(ep,g); if(!tt||tt.mid!==m) return; } else if(eaTries(ep,g,m).length>=EA_G[g].tries) return;
   if(g==="claw"){ const k=eaTries(ep,g,m).length; Object.assign(mv,eaClawRes(ep,m,k,mv.x)); }
-  ui.eaPlay={id,g}; ui.eaBusy=1; setTimeout(()=>{ ui.eaBusy=0; },6000); const ts=Date.now();
+  ui.eaPlay={id,g}; eaBusyOn(); const ts=Date.now();
   eaSave(id,x=>{ if(x.st!=="on"||(x.ea.mv[g]||[]).some(q=>q.ts===ts&&q.mid===m)) return false; if(EA_G[g].turn){ const tt=eaTurn(x,g); if(!tt||tt.mid!==m) return false; } else if(eaTries(x,g,m).length>=EA_G[g].tries) return false; (x.ea.mv[g]=x.ea.mv[g]||[]).push({...mv,mid:m,ts}); });
   if(EA_G[g].turn) setTimeout(()=>{ const e=vsGet(id); if(!e) return; const nt=eaTurn(e,g); if(nt&&nt.mid!==m) vsPushMid(e,nt.mid,`輪到你了：${EA_G[g].n}（${vsName(m)} ${g==="jenga"?"抽完了":"疊好了"}）`); },80);
-  setTimeout(()=>render(),30); }
+  if(!eaKick(document.getElementById("eaCv"))) render(); }
 function eaGo(cv,g){ const id=cv.dataset.id, x=Math.round((g==="claw"?(ui.eaCx==null?.5:ui.eaCx):(ui.eaX||.5))*1000)/1000;
   if(cv.dataset.fan){ const ep=vsGet(id), em=myEmail(); if(!ep||!em) return; const F=eaFanEp(ep,em), fm=eaFid(em), k=eaTries(F,g,fm).length; if(k>=EA_G[g].tries) return;
-    const mv={x,mid:fm,ts:Date.now()}; if(g==="claw") Object.assign(mv,eaClawRes(F,fm,k,x)); ui.eaPlay={id,g}; ui.eaBusy=1; setTimeout(()=>{ ui.eaBusy=0; },6000); eaFanSave(id,g,mv);
+    const mv={x,mid:fm,ts:Date.now()}; if(g==="claw") Object.assign(mv,eaClawRes(F,fm,k,x)); ui.eaPlay={id,g}; eaBusyOn(); eaFanSave(id,g,mv);
     if(k+1>=EA_G[g].tries&&!String(id).startsWith("demo_")&&typeof fanEarn==="function") setTimeout(()=>fanEarn("vsplay",10,{once:"vsp_"+id,why:"綜藝・你也來玩"}),2600);   /* 12/25 玩完一關 +10，一集一次 */
-    setTimeout(()=>render(),30); return; }
+    if(!eaKick(cv)) render(); return; }
   eaPush(id,g,g==="tower"?{x:Math.round((cv._sx||0)*1000)/1000}:{x}); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='ea']"); if(!t||/^ea(Pr|PrGo|PrX|Tab|RlX)$/.test(t.dataset.a)) return; const a=t.dataset.a, id=t.dataset.id, ep=id&&vsGet(id); e.stopImmediatePropagation();
-  if(a==="eaOpen"){ ui.eaG={id,g:t.dataset.v,who:t.dataset.m||"",fan:t.dataset.fan?1:0,rp:t.dataset.rp?1:0,all:t.dataset.all?1:0}; ui.eaSel=null; render(); try{ window.scrollTo(0,0); }catch(x){} return; }
+  if(a==="eaOpen"){ ui.eaG={id,g:t.dataset.v,who:t.dataset.m||"",fan:t.dataset.fan?1:0,rp:t.dataset.rp?1:0,all:t.dataset.all?1:0}; ui.eaSel=null; ui.eaPlay=null; render(); try{ window.scrollTo(0,0); }catch(x){} return; }
   if(a==="eaIntroOk"){ try{ const o=JSON.parse(localStorage.getItem("hc_ea_intro")||"{}"); o[t.dataset.v]=1; localStorage.setItem("hc_ea_intro",JSON.stringify(o)); }catch(x){} if(ui.eaG) ui.eaG={...ui.eaG,go:1}; if(ui.eaPr) ui.eaPr.go=1; render(); return; }
-  if(a==="eaClose"){ ui.eaG=null; ui.eaBusy=0; render(); return; }
+  if(a==="eaClose"){ ui.eaG=null; ui.eaBusy=0; ui.eaPlay=null; render(); return; }
   if(a==="eaBetOpen"){ ui.eaBetOpen=ui.eaBetOpen===t.dataset.id?null:t.dataset.id; render(); return; }
   if(a==="eaWho"){ if(ui.eaG) ui.eaG={...ui.eaG,who:t.dataset.v}; render(); return; }
   if(a==="eaInfo"){ eaRules(); return; }
@@ -228,7 +237,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="eaFanRp"&&ui.eaG){ ui.eaBusy=1; ui.eaPlay={id,g:ui.eaG.g,all:1}; render(); return; }
   if(a==="eaBetGo"){ const d=ui.vsBet||{}; if(d.mid) vsBet(id,d.mid,d.n||VS_BETS[0]); ui.vsBet=null; render(); return; }
   if(a==="eaPv"&&ep){ const em=myEmail(); if(vsIsCast(ep)) return; eaSave(id,x=>{ x.ea.pv=x.ea.pv||{}; x.ea.pv[em]=t.dataset.v; }); setTimeout(()=>render(),30); return; }
-  if(a==="eaJ"){ if(!ui.eaSel) return; const cv=document.getElementById("eaCv"), q=cv&&cv._q!=null?cv._q:.5, b=ui.eaSel; ui.eaSel=null; eaPush(id,"jenga",{b,q:Math.round(q*100)/100}); return; }
+  if(a==="eaJ"){ if(!ui.eaSel) return; const cv=document.getElementById("eaCv"), q=cv&&cv._q!=null?cv._q:.5, b=ui.eaSel; ui.eaSel=null; t.disabled=true; eaPush(id,"jenga",{b,q:Math.round(q*100)/100}); return; }
 },true);
 /* 頭像懲罰特效：她生的圖（co/vs/fx）＋動畫 */
 const EA_FXV="?v=1225b", eaIm=(f,c,st)=>`<img class="${c}" src="co/vs/fx/${f}.webp${EA_FXV}" alt=""${st?` style="${st}"`:""}>`;
