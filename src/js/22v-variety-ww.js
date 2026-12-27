@@ -34,7 +34,7 @@ const WW_RT={night:120e3,day:240e3};
 /* ---------- 誰可以看到、我是誰 ---------- */
 const wwCfg=()=>S.get(WW_CFG,{})||{};
 const wwAdm=()=>{ try{ return isAdminAcct()||tstMe()==="husay"; }catch(e){ return false; } };
-const wwSee=()=>!!wwCfg().open||wwAdm()||(wwCfg().tl||[]).includes(myEmail());   /* tl：試玩名單 */
+const wwSee=()=>!!wwCfg().open||wwAdm()||(wwCfg().tl||[]).includes(myEmail())||/^mochicotton(@|$)/i.test(myEmail()||"");   /* tl：試玩名單；12/27 她：0030（mochicotton，幫忙抓 BUG 的帳號）直接可以玩 */
 const wwCanOpen=()=>!!wwCfg().open||wwAdm();   /* 12/26 她：試玩的時候大家不能自己開桌、也不能隨機配對，只有管理員開 */
 const wwMe=()=>myEmail();
 function wwMyName(){ const s=session()||{}; if(s.role==="artist"&&MEMBERS[s.member]) return MEMBERS[s.member].name; const e=wwMe(); return (S.get(K.nicks,{})||{})[e]||(ACCOUNTS[e]||{}).name||ME.name||"粉絲"; }
