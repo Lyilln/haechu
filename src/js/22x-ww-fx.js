@@ -29,7 +29,7 @@ function wwFxPre(k){ (WW_FXP[k]||"").split(" ").forEach(n=>{ if(n&&!(wwFX["i_"+n
 function wwFxPlay(f){ if(wwRid()!==f.id){ wwFxNext(); return; } const o=document.createElement("div"); o.id="wwFx"; o.className="wwx"; o.innerHTML=`<div class="ww-bg" style="background-image:url(${wwImg("night")})"></div><div class="wwx-s"></div>`; wwFX.on=o; document.body.appendChild(o);
   const c=o.querySelector(".wwx-s"), s=Math.min(innerWidth/390,innerHeight/844); c.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`;
   const D=WW_SC[f.k], names=D.src.split(" "), go=()=>{ if(!o.parentNode||o._go) return; o._go=1; D.fn(c,f,{seats:f.seats}); o._t=setTimeout(end,D.d*1000); };
-  const end=()=>{ if(o._x) return; o._x=1; clearTimeout(o._t); o.classList.add("bye"); setTimeout(()=>{ o.remove(); wwFX.on=null; if(wwFX.q.length) wwFxNext(); else wwRr(); },320); };
+  const end=()=>{ if(o._x) return; o._x=1; clearTimeout(o._t); o.style.pointerEvents="none"; o.classList.add("bye"); setTimeout(()=>{ o.remove(); wwFX.on=null; if(wwFX.q.length) wwFxNext(); else wwRr(); },320); };
   setTimeout(()=>{ o.onclick=end; },500);
   Promise.all(names.map(n=>new Promise(z=>{ const i=new Image(); i.onload=i.onerror=z; i.src=wwFxI(n); }))).then(go); setTimeout(go,2500); setTimeout(()=>{ if(!o._x) end(); },9000); }
 const WW_SC=(()=>{
@@ -61,7 +61,7 @@ const pour=(c,d,save)=>{ const f=fr(c,139,282,112,IN(d.t),NM(d.t)),u=f.querySele
   const mir=p=>p.replace(/(-?[\d.]+)px (-?[\d.]+)px/g,(m,x,y)=>(91-x).toFixed(1)+'px '+y+'px');const hb=q.nextSibling;K(hb,LIQ.bd.map(p=>({clipPath:save?p:mir(p)})),1.55,2.7);A(hb,[{opacity:.75},{opacity:.75}],1.55,.1);K(q,LIQ.pl.map(p=>({clipPath:save?p:mir(p)})),1.55,2.7);
   const w=el(c,'a',{...box(147,206,96,202),opacity:0,transform:save?'none':'scaleX(-1)',backgroundImage:`url(${wwFxI('pour_'+(save?'b':'r'))})`,backgroundSize:'960px 1212px'});
   c.insertBefore(w,mv);K(w,Array.from({length:60},(_,i)=>({backgroundPosition:`${-(i%10)*96}px ${-(i/10|0)*202}px`,easing:'steps(1,end)'})),1.55+PT,59/30);A(w,[{opacity:0},{opacity:1}],1.55+PT,.001);A(w,[{opacity:1},{opacity:0}],1.55+PT+2,.001);
-  tx(c,save?'撤稿成功，他沒事了':'反爆料，他停止活動了',476,3.7,{fontSize:'22px'}) };
+  tx(c,save?'稿子撤掉了，天亮看結果':'反爆料，他停止活動了',476,3.7,{fontSize:'22px'}) };
 return {
 book:S('經紀人',4.1,'book seal sealr',(c,d,r)=>{ const W=374,H=W*720/1104,x=8,y=316,wr=el(c,'a',{...box(x,y,W,H),perspective:'1100px'});
   A(wr,[{transform:'translateY(90px) rotateX(24deg)',opacity:0},{transform:'none',opacity:1}],0,.6);const bk=el(wr,'a sd',box(0,0,W,H),img('book'));

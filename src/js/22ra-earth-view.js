@@ -71,8 +71,8 @@ function eaGS(ep,G,me){ const g=G.g, T=EA_G[g], on=ep.st==="on", em=myEmail(), f
       <div class="ord">${O.map((m,i)=>`${i?`<span class="ln"></span>`:""}<span class="o${m===t.mid?" cur":""}${m===me?" me":""}">${eaAvS(m,36)}${m===me?"你":esc(vsName(m))}</span>`).join("")}</div></div>`; })():"";
   const play=canSolo||myTurn, view=!play&&!fan;
   if(view&&!T.turn&&!P1.length) return `<main class="page ea eag"><header class="eag-top"><button class="eag-x" data-a="eaClose" aria-label="關閉">✕</button><b>${T.n}</b><span class="ea-pl">還沒人玩</span></header><div class="eag-empty">${eaIc(g)}<b>還沒有人玩這一關</b><small>藝人玩了之後，這裡就能看重播和分數</small></div></main>`;
-  const pill=T.turn?(st.out?"結束":myTurn?"輪到你":t&&on?`${esc(vsName(t.mid))} 的回合`:"結束"):play?`剩 ${left} 次`:"重播";
-  const cap=T.turn?(st.out?`${vsName(st.out)} 弄倒了！`:st.done?"沒有人弄倒":""):"", hint=g==="jenga"?(myTurn?(ui.eaSel?"白線到中間時按下去":"選一根木條"):""):play?EA_TIP[g]:"";
+  const pill=view?"重播":T.turn?(st.out?"結束":myTurn?"輪到你":t&&on?`${esc(vsName(t.mid))} 的回合`:"結束"):`剩 ${left} 次`;
+  const cap=T.turn&&!(G.all||ui.eaBusy)?(st.out?`${vsName(st.out)} 弄倒了！`:st.done?"沒有人弄倒":""):"", hint=g==="jenga"?(myTurn?(ui.eaSel?"白線到中間時按下去":"選一根木條"):""):play?EA_TIP[g]:"";
   const doneSolo=view&&!T.turn&&eaPlayed(ep,g,who)&&!ui.eaBusy;
   const foot=waitC||play?"":T.turn?`<div class="eag-sc">${ep.ea.ord.map(m=>`<div class="${st.out===m?"out":t&&on&&t.mid===m?"cur":""}">${eaAvS(m,34)}<small>${m===me?"你":esc(vsName(m))}</small></div>`).join("")}</div>${st.out||!on?`<p class="ea-nt">${st.out?`${esc(vsName(st.out))} 節目積分 0，其他人各 2`:"大家節目積分各 1"}</p>`:""}`
     :`${doneSolo?eaTri(ep,g,who,me):""}<div class="ea-sec eag-rk">換一個人看</div><div class="eag-sc2"${ep.mids.length===5?' style="grid-template-columns:repeat(5,minmax(0,1fr));gap:6px"':""}>${ep.mids.slice().sort((a,b)=>(eaPlayed(ep,g,b)-eaPlayed(ep,g,a))||eaScore(ep,g,b)-eaScore(ep,g,a)).map(m=>{ const pl=eaPlayed(ep,g,m); return `<button class="${m===who?"cur":""}${pl?"":" np"}" ${pl?`data-a="eaWho" data-v="${m}"`:"disabled"}>${eaAvS(m,32)}<b>${pl?fmt(eaScore(ep,g,m)):"-"}</b><small>${m===me?"你":esc(vsName(m))}${pl?"":" 還沒玩"}</small></button>`; }).join("")}</div>`;

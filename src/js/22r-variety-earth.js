@@ -105,7 +105,7 @@ function eaBet(ep,nest){ const em=myEmail(), my=(ep.bets||{})[em], B=Object.valu
 /* ---------- 畫布 ---------- */
 const EA_COL=["#FFB3CF","#B9A7F2","#9FD8FF","#FFE07A","#A8E6C1","#FFC39E"];
 /* 12/25 遊戲畫面換成她生的插畫（co/vs/ea），圖還沒載好時先畫簡單的形狀 */
-const EAI={}, eaI=k=>{ let im=EAI[k]; if(!im){ im=new Image(); im.src=`co/vs/ea/${k}.webp?v=1225`; EAI[k]=im; } return im.complete&&im.naturalWidth?im:null; };
+const EAI={}, eaI=k=>{ let im=EAI[k]; if(!im){ im=new Image(); im.src=`co/vs/ea/${k}.webp?v=1225`; EAI[k]=im; im._n=0; im.onerror=()=>{ if(++im._n<6) setTimeout(()=>{ im.src=`co/vs/ea/${k}.webp?v=1225&t=${im._n}`; },900*im._n); }; } return im.complete&&im.naturalWidth?im:null; };
 ["claw","p_bun","p_cat","p_chick","p_bear","p_seal","p_ham","coin","g_box","g_cap","g_card","g_key","t_cat","t_bun","t_pen","t_bear","t_sheep","t_fox","jenga","ball","peg","machine","j_long","j_end","j_base"].forEach(eaI);
 const EA_PL6=["p_bun","p_cat","p_chick","p_bear","p_seal","p_ham"], EA_PZ=["g_box","g_cap","g_card","g_key"];
 /* 畫一張圖：底部置中、等比縮放塞進 w×h */
@@ -123,7 +123,7 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
       else { rr(x+1+slide,y+1,bw-2,bh-2,3); c.fillStyle=l%2?"#E9C79A":"#DDB47F"; c.fill(); }
       if(sel){ rr(x+1,y+1,bw-2,bh-2,4); c.strokeStyle="#FFE14D"; c.lineWidth=3; c.stroke(); c.fillStyle="rgba(255,225,77,.25)"; c.fill(); c.lineWidth=1; } }
     c.restore(); cv._hit=(px,py)=>{ const l=Math.floor((y0-py)/bh), p=Math.floor((px-x0)/bw); return l>=0&&l<EA_JL-2&&p>=0&&p<3&&st.B[l][p]?[l,p]:null; }; }
-  else if(g==="tower"){ const st=eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam=Math.max(0,tot-(H-200)); floor(base+cam>H?H:base);
+  else if(g==="tower"){ const st=an&&an.st||eaTState(ep), u=Math.min(W/3,120), base=H-28; let tot=0; st.P.forEach(q=>{ if(!q.fall||an) tot+=q.h*u; }); const cam=Math.max(0,tot-(H-200)); floor(base+cam>H?H:base);
     c.save(); c.translate(0,cam); let y=base;
     const drawP=(q,x,yb,fall)=>{ const w=q.w*u, h=q.h*u; if(q.s==="base"){ const gr=c.createLinearGradient(0,yb-h,0,yb); gr.addColorStop(0,"#E4D9F7"); gr.addColorStop(1,"#B9A6E0"); c.fillStyle=gr; rr(x-w/2,yb-h,w,h,10); c.fill(); return; }
       if(!(q.img&&eaSp(c,q.img,x,yb,w*1.08,h*1.08,{rot:fall?.7:0}))){ c.fillStyle=EA_COL[Math.abs(strHash(String(q.x)+q.s))%EA_COL.length]; rr(x-w/2,yb-h,w,h,Math.min(h/2,10)); c.fill(); } };
@@ -180,8 +180,8 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
 function eaAnim(cv,ep,g,list,done){ let i=0; const run=()=>{ if(i>=list.length){ cv._an=null; done&&done(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
     const step=()=>{ if(!cv.isConnected) return; const k=Math.min(1,(performance.now()-t0)/dur); cv._an={...a,k}; if(a.cap){ const b=cv.parentNode.querySelector(".ea-big"); if(b&&k<.05) b.textContent=a.cap; } if(k<1) requestAnimationFrame(step); else setTimeout(run,a.fall||a.r==="got"?700:250); }; step(); }; run(); }
 function eaList(ep,g,m){ const L=[];
-  if(g==="jenga"){ const st=eaJState(ep); st.steps.forEach((s,i)=>L.push({b:s.m.b,cap:`${vsName(s.m.mid)}${s.fall?" 倒了！":" 過關"}`,fall:s.fall,shake:1})); }
-  else if(g==="tower"){ const M=eaMv(ep,"tower"); M.forEach((x,i)=>{ const pc={...eaPiece(ep,i),x:x.x}, st=eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i+1)}}}); L.push({drop:pc,fall:!!st.out,cap:`${vsName(x.mid)}${st.out?" 掉了！":" 過關"}`,dur:900}); }); }
+  if(g==="jenga"){ const st=eaJState(ep); const pre=i=>({...eaJState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,jenga:eaMv(ep,"jenga").slice(0,i)}}}),out:null}); st.steps.forEach((s,i)=>L.push({b:s.m.b,st:pre(i),cap:`第 ${i+1} 手・${vsName(s.m.mid)}${s.fall?" 弄倒了！":" 過關"}`,fall:s.fall,shake:1})); }
+  else if(g==="tower"){ const M=eaMv(ep,"tower"); M.forEach((x,i)=>{ const pc={...eaPiece(ep,i),x:x.x}, st=eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i+1)}}}); L.push({drop:pc,st:{...eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i)}}}),out:null},fall:!!st.out,cap:`第 ${i+1} 手・${vsName(x.mid)}${st.out?" 弄倒了！":" 過關"}`,dur:900}); }); }
   else eaTries(ep,g,m).forEach((x,k)=>{ if(g==="claw") L.push({x:x.x,p:x.p,r:x.r,cap:x.r==="got"?"夾到了！":x.r==="drop"?"啊，掉了":"沒中",dur:2200});
     if(g==="plinko"){ const r=eaPlinkoPath(ep,m,k,x.x); L.push({path:r.path,cap:`+${EA_PL[r.slot]}`,dur:1800}); }
     if(g==="coin"){ const s=eaCoinState(ep,m).steps[k], pre=eaCoinState(ep,m,k).P.map(q=>q.e), post=eaCoinState(ep,m,k+1).P.map(q=>q.e); L.push({x:x.x,fell:s.fell,pre,post,cap:s.fell.length?`推下去了！+${s.fell.length*150}`:"沒推下去",dur:1700}); } }); return L; }
@@ -189,7 +189,7 @@ const eaCvEp=cv=>{ const e=vsGet(cv.dataset.id); return e&&cv.dataset.fan?eaFanE
 function eaMount(){ const cv=document.getElementById("eaCv"); if(!cv||cv._on) return; cv._on=1; const g=cv.dataset.g, ep0=eaCvEp(cv); if(!ep0) return;
   const loop=()=>{ if(!cv.isConnected) return; eaDraw(cv,eaCvEp(cv)||ep0,g,cv._an); const mt=document.querySelector("#eaMeter i"); if(mt){ const p=(Math.sin(performance.now()/260)+1)/2; mt.style.left=(p*100)+"%"; cv._q=1-Math.abs(p-.5)*2; } requestAnimationFrame(loop); }; loop();
   const fx=x=>{ const r=cv.getBoundingClientRect(), w=cv._win; return Math.max(.03,Math.min(.97,w?(x-r.left-w[0])/w[1]:(x-r.left-20)/(r.width-40))); }, set=v=>{ if(g==="claw") ui.eaCx=v; else ui.eaX=v; };
-  cv.addEventListener("pointerdown",ev=>{ if(!cv.dataset.play||cv._an) return; ev.preventDefault();
+  cv.addEventListener("pointerdown",ev=>{ if(!cv.dataset.play) return; if(cv._an){ const h=document.querySelector(".eag-hint"); if(h) h.textContent="等這一次跑完再玩下一次"; return; } ev.preventDefault();
     if(g==="tower"){ eaGo(cv,g); return; }
     if(g==="jenga"){ const r=cv.getBoundingClientRect(), h=cv._hit&&cv._hit(ev.clientX-r.left,ev.clientY-r.top); if(h){ ui.eaSel=h; const b=document.querySelector('[data-a="eaJ"]'); if(b) b.disabled=false; const tp=document.querySelector(".eag-hint"); if(tp) tp.textContent="白線到中間時按下去"; } return; }
     cv._drag=1; set(fx(ev.clientX)); try{ cv.setPointerCapture(ev.pointerId); }catch(e){} });

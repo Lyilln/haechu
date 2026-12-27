@@ -3,12 +3,13 @@
 const WW_BN=["小月","栗子","阿海","Coco","豆豆","Nini","多多","阿樹","小星","Lulu","可樂","米米","球球","阿福","小滿"];
 function wwPracSet(n,k){ const L=WW_PRE[n].split(" "); if(!k||L.includes(k)) return L; const f=WWR[k][1], paps=L.filter(x=>x==="pap").length, i=k==="mol"?(L.includes("edi")?L.indexOf("edi"):paps>1?L.indexOf("pap"):L.lastIndexOf("trn")):f==="w"&&paps?L.indexOf("pap"):L.lastIndexOf("trn");   /* 內鬼也算爆料組：換掉一個，不能多一個（7 人 3 狼第一晚就結束） */
   L[i<0?L.length-1:i]=k; return L; }
+const wwPracOld=()=>wwRooms().find(r=>r.pr&&r.st==="on"&&r.host===wwMe());
 function wwPracSheet(){ const d=ui.wwPD||(ui.wwPD={n:6,k:""}), el=document.getElementById("wwSheet")||document.createElement("div"), o=el.querySelector(".ww-shc"), y=o?o.scrollTop:0; el.id="wwSheet"; el.className="ww-sh";
   el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>自己練習</h3><p class="ww-ps">其他人是電腦，不限時間</p>
     <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="wwPD" data-k="n" data-v="-1" aria-label="少一人" ${d.n<=6?"disabled":""}>−</button><b>${d.n} 人</b><button data-a="wwPD" data-k="n" data-v="1" aria-label="多一人" ${d.n>=12?"disabled":""}>＋</button></div></div>
     <div class="ww-hd"><span>我要當</span><button data-a="wwPD" data-k="k" data-v="">${d.k?"改成隨機":"隨機"}</button></div>
     <div class="ww-cg pick">${wwKeys().map(k=>`<div class="${d.k===k?"fo":"no"}"><button data-a="wwPD" data-k="k" data-v="${k}" aria-label="${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button></div>`).join("")}</div>
-    <div class="ww-nb"><p class="ww-int">${d.k?`<b>${WWR[d.k][0]}<i class="${WWR[d.k][1]}">${WW_FAC[WWR[d.k][1]]}</i></b>${wwTx(d.k)}`:"身分隨機發，想練哪個就點哪張"}</p><button class="wwg-btn" data-a="wwPGo">開始</button></div></div>`;
+    <div class="ww-nb"><p class="ww-int">${wwPracOld()?`<button class="ww-old" data-a="uniGo" data-v="${esc(wwLobH()+"&r="+wwPracOld().id)}">繼續上一場（還沒打完） ›</button>`:""}${d.k?`<b>${WWR[d.k][0]}<i class="${WWR[d.k][1]}">${WW_FAC[WWR[d.k][1]]}</i></b>${wwTx(d.k)}`:"身分隨機發，想練哪個就點哪張"}</p><button class="wwg-btn" data-a="wwPGo">${wwPracOld()?"重新開一場":"開始"}</button></div></div>`;
   if(!el.parentNode) document.body.appendChild(el); el.querySelector(".ww-shc").scrollTop=y; }
 function wwPracNew(n,k){ const me=wwMe(), used=new Set([wwMyName(),...Object.values(ACCOUNTS).map(a=>a&&a.name),...Object.values(MEMBERS).map(m=>m&&m.name)].filter(Boolean).map(x=>String(x).toLowerCase())), N=WW_BN.filter(x=>!used.has(x.toLowerCase())).sort(()=>Math.random()-.5);
   const S=[{u:me,n:wwMyName(),in:1}]; for(let i=1;i<n;i++) S.push({u:"bot:"+i,n:N[i-1]||"電腦 "+i,in:1}); S.sort(()=>Math.random()-.5);
@@ -44,6 +45,7 @@ function wwBotNight(r,now){ const H=r.host, d=r.n.done=r.n.done||{}, A=wwAl(r), 
 /* 白天每個人講一句 */
 function wwBotLine(r,u){ const k=r.roles[u], S=r.bt.sus, p=((r.priv||{})[u]||[]).filter(x=>x.d===r.day).pop(), t=wwBotPick(r,u,wwAl(r)), n=t?wwSeatN(r,t):0;
   if(k==="man"&&p&&r.alive[p.t]){ if(p.bad){ S[p.t]=(S[p.t]||0)+4; return `我是經紀人，昨晚查 ${wwSeatN(r,p.t)} 號，查殺`; } if(Math.random()<.4){ S[p.t]=(S[p.t]||0)-3; return `我跳經紀人，${wwSeatN(r,p.t)} 號是金水`; } }
+  if(k==="hr"&&p&&Math.random()<(p.bad?.35:.7)) return `我是人事，昨天走的 ${wwSeatN(r,p.t)} 號是${p.bad?"爆料組":"公司的人，我們投錯了"}`;
   if(wwWolf(r,u)&&!r.bt.fake&&t&&Math.random()<.22){ r.bt.fake=1; S[t]=(S[t]||0)+2; return `我才是經紀人，${n} 號查殺`; }
   if(k==="top"&&Math.random()<.5) return wwRnd1(["對，就是我，你們投我啊","我昨晚做了什麼不能說"]);
   if(t&&Math.random()<.6){ S[t]=(S[t]||0)+.6; return wwRnd1([`${n} 號剛剛講話怪怪的`,`我想聽 ${n} 號說一下`,`${n} 號一直沒重點，我會投他`,`我懷疑 ${n} 號`]); }

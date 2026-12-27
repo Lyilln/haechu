@@ -29,7 +29,7 @@ function wwLwCut(r,u){ if(r.lw&&r.lw.u===u&&!(r.lwq||{})[u]) r.lw.dl=wwLwMore(r,
 /* ---------- 畫面 ---------- */
 const wwNo=(r,u)=>`${r.seats.findIndex(s=>s.u===u)+1} 號 ${esc(wwNm(r,u))}`;
 function wwLwHtml(r,me,ph){ const v=r.lw&&r.lw.u===me, s=r.seats.find(x=>x.u===me);
-  return ph("你的遺言",v?undefined:false)+`<div class="wwg-ann" id="wwAnn"><div class="wwg-af"><i>${wwIni(s.n)}</i></div><h2>你停止活動了</h2><p>${v?"大家在等你說最後一段話":"昨晚你被爆料了，可以留最後一段話"}<br>說完就不能再說話了</p><input id="wwLw" class="wwg-lwi" maxlength="80" placeholder="留下遺言…"><div class="wwg-two"><button class="wwg-btn" data-a="wwLwGo">送出遺言</button><button class="wwg-rib" data-a="wwLwX">不留了</button></div></div>`; }
+  return ph("你的遺言",v?undefined:false)+`<div class="wwg-ann" id="wwAnn"><div class="wwg-af"><i>${wwIni(s.n)}</i></div><h2>你停止活動了</h2><p>${v?"大家在等你說最後一段話":(r.clash&&r.clash.u===me?"保護和撤稿同時用在你身上，互相抵銷了，可以留最後一段話":"昨晚你被爆料了，可以留最後一段話")}<br>說完就不能再說話了</p><input id="wwLw" class="wwg-lwi" maxlength="80" placeholder="留下遺言…"><div class="wwg-two"><button class="wwg-btn" data-a="wwLwGo">送出遺言</button><button class="wwg-rib" data-a="wwLwX">不留了</button></div></div>`; }
 function wwCapHtml(r,me,ph,sel){ const items=r.seats.map((s,i)=>({u:s.u,n:i+1})).filter(x=>r.alive[x.u]), si=items.findIndex(x=>x.u===sel);
   setTimeout(()=>wwFanMount(r.id+":cap:"+r.day,items,si,k=>{ (ui.wwSel=ui.wwSel||{})[r.id]=items[k].u; wwRr(); }),0);
   return ph("交接隊長",false)+`<div class="wwg-pr" id="wwPr"><b>要把隊長交給誰？</b><small>${si>=0?`選了 <em>${wwNo(r,sel)}</em>`:"他的票會變成 1.5 票，不交就沒有隊長"}</small></div>${wwFanHtml()}<div class="wwg-bt"><button class="wwg-btn" data-a="wwCapGo" ${si>=0?"":"disabled"}>${si>=0?`交給 ${wwNo(r,sel)}`:"選一個人"}</button><button class="wwg-rib" data-a="wwCapX">不交（撕警徽）</button></div>`; }
