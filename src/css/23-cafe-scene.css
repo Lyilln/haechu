@@ -7,6 +7,7 @@
 .cfx.dk-keep-cf{position:relative;height:100%;margin:0;overflow:hidden;background:#1a120c;color:#fff;font-family:var(--zh);-webkit-user-select:none;user-select:none}
 .dk-keep-cf .cfx-stage{position:absolute;left:50%;top:50%;width:max(100%,calc(var(--H) * .5628));aspect-ratio:941/1672;transform:translate(-50%,-50%);transform-origin:71% 54%;transition:transform 1.05s cubic-bezier(.6,0,.4,1),filter 1.05s}
 .dk-keep-cf .cfx-bg{position:absolute;inset:0;background-size:100% 100%;background-color:#2a1d14}
+.dk-keep-cf .cfx-bg.cfx-pan::before,.dk-keep-cf .cfx-bg.cfx-pan::after{content:"";position:absolute;top:0;bottom:0;width:100%;background:inherit;background-size:100% 100%;-webkit-transform:scaleX(-1);transform:scaleX(-1)}.dk-keep-cf .cfx-bg.cfx-pan::before{right:calc(100% - 1px)}.dk-keep-cf .cfx-bg.cfx-pan::after{left:calc(100% - 1px)}
 .dk-keep-cf .cfx-bg.blur{filter:blur(6px) brightness(.55);transform:scale(1.06)}
 .dk-keep-cf .cfx-aw{position:absolute;inset:0;background:var(--aw);mix-blend-mode:color;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .dk-keep-cf .cfx-aw.m{mix-blend-mode:multiply;opacity:.28}
@@ -58,7 +59,7 @@
 /* 店內：標題、分頁 */
 .dk-keep-cf .cfx-ihd{position:absolute;left:64px;right:18px;top:var(--st);z-index:6;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .dk-keep-cf .cfx-ihd b{display:block;font-family:var(--ser);font-style:italic;font-weight:600;font-size:36px;line-height:1.15;background:var(--gd);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,214,160,.45)) drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:cfxIn 1.1s cubic-bezier(.2,.7,.2,1) both}
-.dk-keep-cf .cfx-ihd em{display:inline-block;margin-top:4px;font-style:normal;font-size:11px;letter-spacing:.12em;padding:3px 9px;background:rgba(20,12,6,.45);border:1px solid rgba(255,226,186,.3)}
+.dk-keep-cf .cfx-ihd em{display:block;width:-webkit-fit-content;width:fit-content;margin-top:-1px;font-style:normal;font-size:11px;line-height:1.3;letter-spacing:.12em;padding:2px 9px;background:rgba(20,12,6,.45);border:1px solid rgba(255,226,186,.3)}
 @keyframes cfxIn{from{opacity:0;filter:blur(8px);letter-spacing:.3em}to{opacity:1}}
 .dk-keep-cf .cfx-seg{position:absolute;left:0;right:0;top:calc(var(--st) + 84px);z-index:6;display:flex;background:linear-gradient(90deg,rgba(20,12,6,0),rgba(20,12,6,.5) 20%,rgba(20,12,6,.5) 80%,rgba(20,12,6,0));border-top:1px solid rgba(255,232,200,.35);border-bottom:1px solid rgba(255,232,200,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dk-keep-cf .cfx-seg button{flex:1;border:0;background:none;position:relative;font-family:var(--zh);font-weight:300;font-size:12.5px;letter-spacing:.3em;padding:10px 0;color:rgba(255,240,225,.6)}

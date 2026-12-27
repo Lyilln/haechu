@@ -124,7 +124,7 @@ function cfxInit(s){ s.dataset.on="1"; const z=s.dataset.z, mid=s.dataset.mid, s
   s.querySelectorAll(".cfx-lp").forEach((d,i)=>o.L.push({d,g:d.querySelector(".g"),a:(Math.random()-.5)*.02,v:0,len:parseFloat(d.style.height)||20,ph:Math.random()*6}));
   s.querySelectorAll(".cfx-pst").forEach((d,i)=>o.P.push({d,r:+d.dataset.r||0,a:first?(Math.random()<.5?-1:1)*.35:(Math.random()-.5)*.08,v:first?(Math.random()-.5)*2:0,drop:first&&!cfxLow?-(260+i*40):0,dv:0,delay:first?i*.32:0,cx:d.offsetLeft+d.offsetWidth/2,pk:!!d.querySelector(".cfx-stamp")}));
   if(first) s.querySelectorAll(".cfx-stamp").forEach(x=>{ x.classList.add("pre"); setTimeout(()=>x.classList.remove("pre"),1700); });
-  s.querySelectorAll(".cfx-cup").forEach((d,i)=>o.cups.push({d,i,y:first&&!cfxLow?-(260+i*20):0,v:0,rot:first?(Math.random()-.5)*14:0,rv:0,sq:0,sqv:0,delay:first?.25+i*.2:0,landed:!first||cfxLow}));
+  s.querySelectorAll(".cfx-cup").forEach((d,i)=>{ const f=first&&i<6;   /* 12/27 只有一進來看得到的前 6 杯會掉下來；後面的直接放好，滑過去才不會是空的 */ o.cups.push({d,i,y:f&&!cfxLow?-(260+i*20):0,v:0,rot:f?(Math.random()-.5)*14:0,rv:0,sq:0,sqv:0,delay:f?.25+i*.2:0,landed:!f||cfxLow}); });
   const mn=s.querySelector(".cfx-menu"); if(mn&&first&&!cfxLow){ mn.classList.add("write"); }
   if(z==="bar"){ const cups=s.querySelector(".cfx-cups"); if(cups){ const n=o.cups.length, span=Math.max(0,(16.6+(n-1)*17.4+12.9)-100+6); o.panMin=-span*W/100; let sx=0,sp=0,dn=0;
       s.addEventListener("touchstart",e=>{ if(e.target.closest(".cfx-board,.cfx-card,.cfx-seg,.cfx-menu")||s.classList.contains("bdon")) return; dn=1; sx=e.touches[0].clientX; sp=o.panT; },{passive:true});
@@ -158,7 +158,8 @@ function cfxStep(o,dt,t){ const s=o.s, cx=o.cx, Wc=s.offsetWidth, Hc=s.offsetHei
   /* 吧台：手指拖著滑（彈簧＋慣性，滑到底像橡皮筋）；杯子落下會壓扁再彈回，滑動時因為慣性歪一下 */
   if(o.pwOn){ const pa=(o.panT-o.pan)*38-o.panV*7.5; o.panV+=pa*dt; o.pan+=o.panV*dt; const pw=s.querySelector(".cfx-pws"); if(pw) pw.style.transform=`translateX(${o.pan.toFixed(1)}px)`; }
   if(o.cups.length){ const pa=(o.panT-o.pan)*38-o.panV*7.5; o.panV+=pa*dt; o.panA=pa; o.pan+=o.panV*dt;
-    const cw=s.querySelector(".cfx-cups"); if(cw) cw.style.transform=`translateX(${o.pan.toFixed(1)}px)`; s.querySelectorAll(".cfx-pan").forEach(e=>e.style.transform=`translateX(${(o.pan*.06).toFixed(1)}px)`);
+    const cw=s.querySelector(".cfx-cups"); if(cw) cw.style.transform=`translateX(${o.pan.toFixed(1)}px)`; /* 12/27 杯子越多背景被拖越遠，30 杯就滑出圖外露黑底 → 背景最多只移一小段（黑板的字不會被切掉），不管幾杯；邊緣再接一張左右相反的同一面牆 */
+    const bm=Math.max(0,-o.ox)*.5+o.W*.035, bk=Math.min(.06,bm/Math.max(1,-(o.panMin||0))), bx=Math.max(-bm,Math.min(bm,o.pan*bk)); s.querySelectorAll(".cfx-pan").forEach(e=>e.style.transform=`translateX(${bx.toFixed(1)}px)`);
     o.cups.forEach(c=>{ if(t<c.delay){ c.d.style.opacity=0; return; } c.d.style.opacity=1;
       if(!c.landed){ c.v+=2600*dt; c.y+=c.v*dt; if(c.y>=0){ c.y=0; c.sqv-=c.v*.012; if(c.v>300){ c.v*=-.28; c.rv+=(Math.random()-.5)*60; } else { c.v=0; c.landed=true; } } }
       c.sqv+=(-c.sq*260-c.sqv*14)*dt; c.sq+=c.sqv*dt; c.rv+=(-c.rot*90-c.rv*7+o.panA*.045)*dt; c.rot+=c.rv*dt; const q=Math.max(-.18,Math.min(.18,c.sq));
