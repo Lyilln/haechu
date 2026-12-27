@@ -22,7 +22,7 @@ function wwTut(id){ const vet=wwVet(), mc=wwIsMc(wwGet(id)), cap=!mc&&(wwGet(id)
   if(mc){ body[0]=()=>`<div class="wwt-v">${st("阿","阿橘","狗仔")}${st("M","Momo","經紀人")}${st("J","Juno","練習生")}</div><p class="wwt-d">每個人的身分只有你看得到，<em>不要說出去</em></p>`;
     body[2]=()=>`<div class="wwt-v">${st("阿","阿橘","狗仔",1)}${st("M","Momo","經紀人")}${st("J","Juno","練習生")}</div><p class="wwt-d"><em>等 Momo（經紀人）</em></p><p class="wwt-d">就是還差他一個。沒有能力的人不用等</p>`;
     body[3]=()=>`<div class="wwt-m"><button class="wwm-l" data-t="say"><span>天黑請閉眼，有能力的人請開始行動</span><i>說</i></button><p class="wwt-d" id="wwTd">按一次「說」試試看</p></div>`;
-    body[4]=()=>`<div class="wwt-k"><div><span class="wwg-rib wwm-b">多給 1 分鐘</span><p>有人來不及的時候按</p></div><div><span class="wwg-rib wwm-b">直接天亮</span><p>不想等了才按，沒做完的人會被跳過</p></div></div>`; }
+    body[4]=()=>`<div class="wwt-k"><div><span class="wwg-rib wwm-b">${wwRib("多給 1 分鐘","m")}</span><p>有人來不及的時候按</p></div><div><span class="wwg-rib wwm-b">${wwRib("直接天亮","m")}</span><p>不想等了才按，沒做完的人會被跳過</p></div></div>`; }
   const ok=v=>{ const b=el.querySelector(".wwt-n"); if(b) b.disabled=!v; };
   const draw=()=>{ el.innerHTML=`<div class="ww-bg" style="background-image:url(${wwImg(!mc&&p>2?"morning":"night")})"></div><div class="wwt-t"><button class="wwg-ib" data-t="back" aria-label="返回">${I.back}</button><span class="ww-dot">${TP.map((_,i)=>`<i class="${i===p?"on":""}"></i>`).join("")}</span>${vet?`<button class="wwt-s" data-t="end">略過</button>`:`<span class="wwt-s"></span>`}</div><div class="wwt-h"><h1>${TP[p][0]}</h1><p>${TP[p][1]}</p></div><div class="wwt-b${p===2&&!mc?" fn":""}">${body[p]()}</div><button class="wwg-btn wwt-n" data-t="next">${p===TP.length-1?"準備好了":"下一步"}</button>`;
     ok(mc?p!==3:p!==0&&p!==2);

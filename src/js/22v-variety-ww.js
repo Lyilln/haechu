@@ -23,7 +23,7 @@ const WWR={
   hr:["人事","g","hr","每天晚上會知道，白天被投出去的人是不是爆料組"],
   trn:["練習生","g","trainee","沒有能力，靠推理和投票"],
   top:["話題王","t","trend","白天想辦法讓大家把你投出去。只有被投票出局，你才會贏"],
-  psh:["推坑王","t","pusher","每晚推坑兩個人，場上的人全部入坑就自己贏"],
+  psh:["推坑王","t","pusher","每晚推坑兩個人，場上的人全部入坑，當晚就自己贏"],
   wf:["唯粉","t","stan","第一晚選一個本命，本命贏就跟著贏；本命出局就加入爆料組"]};
 /* 還沒有卡面的身分先不放出來：圖放進 co/vs/ww/ 之後，從這裡拿掉就會出現 */
 const WW_OFF={}, wwKeys=()=>Object.keys(WWR).filter(k=>!WW_OFF[k]);
@@ -100,7 +100,9 @@ function wwWin(r){ if(r.win){ if(r.st==="on"){ r.st="done"; r.endAt=r.endAt||Dat
   const w=A.filter(u=>wwWolf(r,u)).length; if(!w) r.win="g"; else if(w>=A.length-w) r.win="w"; if(r.win){ r.st="done"; r.endAt=Date.now(); Object.keys(r.pend||{}).forEach(u=>{ wwLog(r,r.pend[u]==="edi"?"勝負已定，總編沒有最後一擊":"勝負已定，站姐不能開槍"); r.log[r.log.length-1].fin=1; }); r.pend={}; } return !!r.win; }
 /* 這個人最後有沒有贏（唯粉跟著本命走） */
 function wwWon(r,u,dep){ const W=r.win; if(r.roles[u]==="wf"&&!(r.turn||{})[u]){ const i=(r.idol||{})[u]; return !!i&&(dep||0)<4&&wwWon(r,i,(dep||0)+1); } if(W==="t"||W==="p") return u===r.topW; return W==="w"?wwWolf(r,u):(!wwWolf(r,u)&&wwFac(r,u)!=="t"); }
-function wwNight(r,now){ const n=r.n||{}, kill=wwTarget(r), g=n.grd, pr=n.pr||{}, sv=pr.s?kill:null, ps=pr.k, before=wwAl(r); const dead=[];
+/* 12/27 她推滿了卻沒贏：以前先算誰被爆料、再看有沒有全部入坑，推滿的同一晚被爆料就不算。改成推滿最後一個人就贏，不管當晚誰被爆料 */
+function wwPushWin(r,now){ const ps=wwAl(r).find(u=>r.roles[u]==="psh"); if(!ps||wwPushLeft(r,ps).length) return false; r.n={}; wwLog(r,`${wwNm(r,ps)} 是推坑王！場上的人全部入坑了`); r.win="p"; r.topW=ps; r.st="done"; r.endAt=now; return true; }
+function wwNight(r,now){ if(wwPushWin(r,now)) return; const n=r.n||{}, kill=wwTarget(r), g=n.grd, pr=n.pr||{}, sv=pr.s?kill:null, ps=pr.k, before=wwAl(r); const dead=[];
   if(kill){ const prot=(g===kill)!==(sv===kill); if(!prot){ if(r.roles[kill]==="eld"&&!r.eh) r.eh=1; else dead.push(kill); } }
   r.clash=kill&&g===kill&&sv===kill&&dead.includes(kill)?{d:r.day,u:kill}:null;
   if(ps&&r.alive[ps]&&dead.indexOf(ps)<0) dead.push(ps);
@@ -154,6 +156,13 @@ const wwIsMc=r=>!!(r&&r.mc&&r.mc===wwMe());
 const wwEarly=r=>!!(r.openAt&&Date.now()<r.openAt);
 function wwAtTx(t){ const d=new Date(t), n=new Date(), k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(), df=Math.round((k(d)-k(n))/864e5); return `${df===0?"今天":df===1?"明天":`${d.getMonth()+1}/${d.getDate()}`} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 function wwTmAt(v){ const m=/^(\d{1,2}):(\d{2})/.exec(v||""); if(!m) return 0; const d=new Date(); d.setHours(+m[1],+m[2],0,0); if(d.getTime()<=Date.now()) d.setDate(d.getDate()+1); return d.getTime(); }
+/* 12/27 她：緞帶上的字要跟著弧度、不能超出去。每個字照緞帶中線放、各自轉角度；字太多自動縮小。v：""一般／"sm"小／"r3"三顆並排的小顆／"m"主持人／"lg"長字 */
+const WWRB={"":[170,24,11.5],sm:[120,18,10],r3:[102,18,10],m:[158,30,12.5],lg:[232,33,13.5]}, WWRY=[[.15,.42],[.2,.385],[.25,.41],[.3,.49],[.35,.56],[.4,.6],[.5,.625],[.6,.6],[.65,.56],[.7,.49],[.75,.41],[.8,.385],[.85,.42]];
+const wwRY=t=>{ for(let i=1;i<WWRY.length;i++) if(t<=WWRY[i][0]){ const [a,b]=WWRY[i-1],[c,d]=WWRY[i], k=Math.max(0,(t-a)/(c-a)); return b+(d-b)*k; } return .42; };
+function wwRib(t,v){ const [W,H,M]=WWRB[v||""], C=[...String(t)], wd=c=>/[ -~]/.test(c)?(c===" "?.34:.58):1, gap=.1, n=C.reduce((s,c)=>s+wd(c)+gap,-gap), f=Math.min(M,W*.56/n); let x=(W-n*f)/2, h=0; const X=[],Y=[],R=[];
+  C.forEach(c=>{ const w=wd(c)*f, cx=x+w/2, y=(wwRY(cx/W-.03)+wwRY(cx/W)+wwRY(cx/W+.03))/3*H, a=Math.atan2((wwRY(cx/W+.05)-wwRY(cx/W-.05))*H,W*.1), dx=-w/2, dy=f*.36; X.push((cx+dx*Math.cos(a)-dy*Math.sin(a)).toFixed(2)); Y.push(y+dx*Math.sin(a)+dy*Math.cos(a)); R.push((a*180/Math.PI).toFixed(1)); x+=w+gap*f; h=(h*31+c.charCodeAt(0))%99991; });
+  const tx=(d,col)=>`<text x="${X.join(" ")}" y="${Y.map(y=>(y+d).toFixed(2)).join(" ")}" rotate="${R.join(" ")}" font-size="${f.toFixed(2)}" fill="${col}" xml:space="preserve">${esc(t)}</text>`;
+  return `<svg class="rb${h}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t)}">${tx(.7,"rgba(255,240,200,.6)")}${tx(0,"#4a3210")}</svg>`; }
 const wwIni=n=>esc(([...String(n||"").normalize("NFKC").trim()][0]||"?").toUpperCase());
 function wwTop(title,sub,base){ return `<div class="ww-top"><button class="ww-ib" data-a="back" aria-label="返回">${I.back}</button><div class="ww-tt"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:""}</div><button class="ww-ib ww-i" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`; }
 
@@ -192,7 +201,7 @@ function wwLobby(base){ const me=wwMe(), cfg=wwCfg(), R0=wwRooms().sort((a,b)=>(
   return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"派對狼人殺",base)}
     <div class="ww-lh"><h1>今晚的派對</h1><p>每一扇門是一桌，點門進去</p></div>
     ${wwCanOpen()?`<div class="ww-act lb">${cfg.open&&cfg.rnd!==false?`<button class="wwg-btn" data-a="wwRnd">隨機配對</button>`:""}<button class="wwg-btn" data-a="wwNew">開一桌</button></div>`:""}
-    <div class="ww-act prac"><button class="wwg-rib" data-a="wwPrac">自己練習</button></div>
+    <div class="ww-act prac"><button class="wwg-rib" data-a="wwPrac">${wwRib("自己練習")}</button></div>
     ${R.length?`<div class="ww-doors">${R.map(door).join("")}</div>`:`<p class="ww-empty">${wwCanOpen()?"現在還沒有人開桌，你可以開第一桌":"現在還沒有派對，等主持人開桌。可以先自己練習"}</p>`}
     ${wwAdm()?`<div class="ww-adm"><b>管理員</b><label><input type="checkbox" data-a="wwCfg" data-k="open" ${cfg.open?"checked":""}> 開放給所有人</label><button class="ww-tlb" data-a="wwTl"><span>試玩名單</span><span>${(cfg.tl||[]).length} 人 ›</span></button><label><input type="checkbox" data-a="wwCfg" data-k="rnd" ${cfg.rnd!==false?"checked":""}> 開放隨機配對</label></div>`:""}
     <div style="height:40px"></div></main>`; }
@@ -265,7 +274,7 @@ function wwChat(r,c){ if(!c) return `<div class="ww-pn"><h4>聊天</h4><p class=
 /* 第一次看到這桌開始：翻卡看自己的身分 */
 function wwRevealOnce(r){ const me=wwMe(); if(r.st!=="on"||!r.seats.some(s=>s.u===me)) return; const k0="hc_ww_seen"; let o={}; try{ o=JSON.parse(localStorage.getItem(k0)||"{}")||{}; }catch(e){} if(o[r.id]) return; o[r.id]=1; try{ localStorage.setItem(k0,JSON.stringify(o)); }catch(e){} wwShowCard(r.roles[me],true); }
 function wwShowCard(k,first){ if(document.getElementById("wwRv")) return; const w=Math.min(230,innerWidth*.58), el=document.createElement("div"); el.id="wwRv"; el.className="ww-rv";
-  el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${wwTx(k)}</p></div><button class="ww-b gold">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
+  el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="fc ${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${wwTx(k)}</p></div><button class="wwg-btn">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
   document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(),350); }; }
 
 /* 玩法說明：一次看一張牌，左右滑 */
