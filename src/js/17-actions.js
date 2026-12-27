@@ -139,7 +139,7 @@ function clickGen(a,t,e,r){ switch(a){
     case "dbAdmEdit": { const x=getDebut().find(y=>y.id===t.dataset.v); if(!x) break; const grp=x.kind==="group";   /* 管理員修改申請 */
       ui.dbF={editId:x.id,kind:grp?"group":"solo",name:grp?(x.me||""):x.name,gname:grp?x.name:"",bd:x.bd||"",song:x.song||"",rtype:x.rtype||"",co:x.co||"",date:ymdIn(x.day),mems:grp?(x.mems||[]).map(m=>({name:m.name,acc:m.email,bd:m.bd||""})):[{name:"",acc:""}],teaser:x.teaser||"",tx:[...(x.teasers||[])],txP:[],mv:x.mv,mvt:x.mvt,pr:promoLoad(x.pr),busy:""}; debutForm(); break; }
     case "debutOk": { dbKeep(); if(ui.dbF&&ui.dbF.tm){ dbtTouch(); const T=dbtAll()[ui.dbF.tm]; if(!T||T.by!==myEmail()){ toast("只有團長可以送出"); break; } if(ui.dbF.svRo) break; const w=dbtAct(T).filter(e=>T.mems[e].st!=="ok"); if(w.length){ toast(`還要等 ${w.map(e=>dbtName(T,e)).join("、")} 加入`); break; } const r0=dbtRec(T); if(r0&&/^(wait|pre|ok)$/.test(r0.status)){ toast("已經送出了"); break; } }
-      const f=ui.dbF||{}, ed=f.editId?getDebut().find(y=>y.id===f.editId):null, em=ed?ed.email:myEmail(), grp=f.kind==="group"; if(!em) break; if(f.busy){ toast(f.busy); break; }
+      const f=ui.dbF||{}, ed=f.editId?getDebut().find(y=>y.id===f.editId):null, em=ed?ed.email:(f.sv&&f.sv!=="demo"&&f.svEm)||myEmail(), grp=f.kind==="group"; if(!em) break; if(f.busy){ toast(f.busy); break; }
       if(f.pre){ const L=getDebut(), x=L.find(y=>y.id===f.editId); if(!x||x.status!=="pre"){ toast("這筆已經不是預告中了"); break; }
         { const x0=getDebut().find(y=>y.id===f.editId)||{}, mn=dayStart(Math.min(Date.now()+PRE_MIN,x0.day||Infinity)), d0=ymdTs(f.date); if(!d0||d0<mn) f.date=ymdIn(mn); }
         const sg=(f.song||"").trim(), day=ymdTs(f.date); if(!sg){ toast("請輸入出道曲"); break; } if(!f.rtype){ toast("請選擇發行型態"); break; }  
