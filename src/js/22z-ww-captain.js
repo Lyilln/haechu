@@ -33,10 +33,10 @@ function wwLwHtml(r,me,ph){ const v=r.lw&&r.lw.u===me, s=r.seats.find(x=>x.u===m
 function wwCapHtml(r,me,ph,sel){ const items=r.seats.map((s,i)=>({u:s.u,n:i+1})).filter(x=>r.alive[x.u]), si=items.findIndex(x=>x.u===sel);
   setTimeout(()=>wwFanMount(r.id+":cap:"+r.day,items,si,k=>{ (ui.wwSel=ui.wwSel||{})[r.id]=items[k].u; wwRr(); }),0);
   return ph("交接隊長",false)+`<div class="wwg-pr" id="wwPr"><b>要把隊長交給誰？</b><small>${si>=0?`選了 <em>${wwNo(r,sel)}</em>`:"他的票會變成 1.5 票，不交就沒有隊長"}</small></div>${wwFanHtml()}<div class="wwg-bt"><button class="wwg-btn" data-a="wwCapGo" ${si>=0?"":"disabled"}>${si>=0?`交給 ${wwNo(r,sel)}`:"選一個人"}</button><button class="wwg-rib" data-a="wwCapX">${wwRib("不交（撕警徽）")}</button></div>`; }
-function wwStageHtml(r,me,ph,wrap,sel){ const e=r.el, chat=(b,m)=>wrap("wwg-chat",ph(wwStT(r))+`<div class="wwg-wt">${wwFeed(r,me,m||"pub")}${b}</div>`), al=r.alive[me];
+function wwStageHtml(r,me,ph,wrap,sel){ const e=r.el, chat=(b,m)=>wrap("",ph(wwStT(r))+`<div class="wwg-wt">${wwFeed(r,me,m||"pub")}${b}</div>`), al=r.alive[me];
   if(r.lw) return chat(`<span class="wwg-lb">${(r.lwq||{})[r.lw.u]?`等 ${esc(wwNm(r,r.lw.u))} 留下遺言`:wwLwMore(r,r.lw.u)?`等 ${esc(wwNm(r,r.lw.u))} ${wwLwMore(r,r.lw.u)}`:"馬上天黑"}</span>`,"ro");
   if(!al) return chat("","ro");
-  if(e.st==="run"){ const c=(e.run||{})[me]; return chat(`<span class="wwg-lb">${c===undefined?"要參選隊長（警長）嗎？隊長的票算 1.5 票":c?"你參選了・等其他人決定":"你不參選・等等投票選隊長"}</span><div class="wwg-ribs mid"><button class="wwg-btn sm" data-a="wwElR" data-v="1" ${c===1?"disabled":""}>參選</button><button class="wwg-rib sm" data-a="wwElR" data-v="0" ${c===0?"disabled":""}>${wwRib("不參選","sm")}</button></div>`); }
+  if(e.st==="run"){ const c=(e.run||{})[me]; return chat(`<span class="wwg-lb">${c===undefined?"要參選隊長（警長）嗎？隊長的票算 1.5 票":c?"你參選了・等其他人決定":"你不參選・等等投票選隊長"}</span><div class="wwg-ribs mid"><button class="wwg-btn sm" data-a="wwElR" data-v="1" ${c===1?"disabled":""}>參選</button><button class="wwg-rib wwm-b" data-a="wwElR" data-v="0" ${c===0?"disabled":""}>${wwRib("不參選","m")}</button></div>`); }
   const can=wwElV(r).includes(me), C=wwElC(r).filter(u=>u!==me), my=(e.v||{})[me], dv=(ui.wwDV||{})[r.id]||"chat", nm=wwElC(r).map(u=>wwNo(r,u)).join("、");
   if(!can) return chat(`<span class="wwg-lb">你參選了，說說為什麼要選你</span>`);
   if(dv!=="vote") return chat(`<span class="wwg-lb">${e.pk?"平手，再投一次：":"參選："}${nm}</span><div class="wwg-ribs"><button class="wwg-btn sm" data-a="wwDV" data-v="vote">${my?"改投":"選隊長"}</button></div>`);

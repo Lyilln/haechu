@@ -15,7 +15,7 @@ function wwTut(id){ const vet=wwVet(), mc=wwIsMc(wwGet(id)), cap=!mc&&(wwGet(id)
   const body=[()=>`<button class="wwt-cd" data-t="flip" aria-label="翻開身分">${wwCard("man",cw,"")}</button><p class="wwt-d" id="wwTd">點一下牌，翻開看看</p>`,
     ()=>`<div class="wwt-2"><div>${wwCard("trn",c2,"fr-on")}<b>公司</b><small>抓光爆料組就贏</small></div><div>${wwCard("pap",c2,"fr-on")}<b>爆料組</b><small>人數追上公司就贏</small></div></div>`,
     ()=>`<p class="wwt-d" id="wwTd">練習一下：選 <em>4 號</em></p>${wwFanHtml()}`,
-    ()=>`<div class="wwt-f"><div class="wwg-hot"><h4>熱搜</h4><div class="wwg-hr"><b>1</b><span>#小雨 被爆料・停止活動</span></div></div><p><b>阿橘</b>3 號昨天都沒講話</p><p><b>Momo</b>我是練習生啦</p><p><b>阿橘</b>練習生會這麼緊張嗎</p></div>`,
+    ()=>`<div class="wwt-f"><div class="wwg-hot"><span class="wwg-rib">${wwRib("熱搜","sm")}</span><div class="wwg-hr"><b>1</b><span>#小雨 被爆料・停止活動</span></div></div><p><b>阿橘</b>3 號昨天都沒講話</p><p><b>Momo</b>我是練習生啦</p><p><b>阿橘</b>練習生會這麼緊張嗎</p></div>`,
     ()=>`<div class="wwt-v">${fr("阿","阿橘","1 票")}${fr("M","Momo","3 票")}${fr("J","Juno","1 票")}</div><p class="wwt-d">然後又天黑，一直到有一邊贏</p>`];
   const st=(n,t,k,g)=>`<div class="wwt-st"><span class="wwq-f"><u>${n}</u>${g?`<span class="wwg-ok">✓</span>`:""}</span><b>${t}</b><small class="${k==="狗仔"?"w":""}">${k}</small></div>`;
   if(cap) body.splice(4,0,()=>`<div class="wwt-v">${fr("阿","阿橘","參選")}${fr("M","Momo","隊長")}${fr("J","Juno","參選")}</div><p class="wwt-d">想當的人按「參選」，其他人投票選一個。<br>隊長出局時，可以把位子交給別人</p>`);
@@ -39,4 +39,4 @@ function wwTut(id){ const vet=wwVet(), mc=wwIsMc(wwGet(id)), cap=!mc&&(wwGet(id)
     else if(a==="back"){ if(p){ p--; draw(); } else { el.remove(); navBackTo(wwLobH()); } } });
   draw(); document.body.appendChild(el); wwTutSeat(id,1); }
 /* 「隊友密談」開著的時候，隊友剛說的話也要直接出現（以前要關掉重開） */
-function wwWolfLive(r){ const b=document.querySelector("#wwSheet .ww-chat.wolf .ww-msgs"); if(!b) return; const t=document.createElement("template"); t.innerHTML=wwChat(r,"wolf"); const h=t.content.querySelector(".ww-msgs").innerHTML; if(b._h===h) return; const at=b.scrollHeight-b.scrollTop-b.clientHeight<70||!b._h; b._h=h; b.innerHTML=h; if(at) b.scrollTop=b.scrollHeight; }
+function wwWolfLive(r){ const b=document.querySelector("#wwWm .wwc-i"); if(!b) return; const h=wwWolfHtml(r); if(b._h===h) return; b._h=h; const t=document.createElement("div"); t.className="wwc-i"; t.innerHTML=h; wwMorph(b,t); wwStick("wwWm"); }
