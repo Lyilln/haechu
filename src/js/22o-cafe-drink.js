@@ -180,13 +180,7 @@ const cfdReach=(c,em,w)=>{ if(!w||w.demo||w.y==="demo"||cfPv()===c.mid) return t
 function cfdStampsHtml(c,em,w){ const n=Math.min(CFD_N,cfdMine(c,em).length), got=(c.bdGot||{})[em], bd=cfdBdOpen(c.mid,w), end=cfdBdEnd(w);
   return `<div class="cfd-stp"><div class="h"><b>${esc((MEMBERS[c.mid]||{}).name||"")} café 集點卡</b><span>${n} / ${CFD_N}</span></div><div class="d">${Array.from({length:CFD_N},(_,i)=>`<i class="${i<n?"on":""}">${i<n?"✓":""}</i>`).join("")}</div>
     <small>${got?"生日限定小卡已經領了，去卡冊看看":n>=CFD_N?(bd?`集滿了！${end} 關店前都能領`:`集滿了！生日當天到 ${end} 都能領生日限定小卡`):!cfdReach(c,em,w)?`${end} 就關店了，這次來不及集滿 ${CFD_N} 點，還是可以每天來點一杯`:`每天點 1 杯集 1 點，集滿 ${CFD_N} 點，生日當天到 ${end} 都能換壽星生日限定小卡`}</small>
-    ${n>=CFD_N&&!got&&bd?`<button class="cfd-get" data-a="cfdGet" data-v="${c.mid}">領生日限定小卡</button>`:""}${isHussey()?`<div class="cfd-prv"><small>只有你看得到・私下拿來比對</small><button data-a="cfdPrv" data-k="bd" data-v="${c.mid}">生日限定小卡</button><button data-a="cfdPrv" data-k="lk" data-v="${c.mid}">LUCKY CARD</button></div>`:""}</div>`; }
-/* 12/27 她：HUSSEY 不用集點、不看日期，私下拿兩張來比（不寫進咖啡廳的領取紀錄；有了就只打開看，不會重複發） */
-async function cfdPrvGet(mid,k){ if(!isHussey()) return; const c=cfCur(mid), w=cfWindow(mid), g=(MEMBERS[mid]||{}).group; if(!c||!w||!g) return; let cid;
-  if(k==="lk"){ cid=`it|lk_${g}|y${w.y}|${mid}_lk${w.y}`; if(!PCI[`ph|lk_${g}|${mid}_lk${w.y}|f`]){ toast(`${(MEMBERS[mid]||{}).name||"壽星"} 還沒放 LUCKY CARD 的照片，所以沒有這張卡`); return; } }
-  else { cid=`it|bd_${c.id}|bd|b1`; toast("小卡準備中…"); if(!await cfdBdFace(c)){ toast("卡面做不出來，等一下再試"); return; } }
-  if(!(getCards()||{})[cid]) giveItem([cid]); document.getElementById("cfdPk")&&document.getElementById("cfdPk").remove(); openItemView(cid); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="cfdPrv"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); cfdPrvGet(b.dataset.v,b.dataset.k); },true);
+    ${n>=CFD_N&&!got&&bd?`<button class="cfd-get" data-a="cfdGet" data-v="${c.mid}">領生日限定小卡</button>`:""}</div>`; }
 function cfdSheet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!em) return; document.getElementById("cfdPk")&&document.getElementById("cfdPk").remove();
   const M=(c.menu||[]).slice().reverse(), C=(c.cups||[]).slice().reverse(), cnt=cfdCount(c), top=cfdTop(c), done=cfdToday(c,em);
   const d=document.createElement("div"); d.id="cfdPk"; d.className="cf2-bns cfd-pk";
