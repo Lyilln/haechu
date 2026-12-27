@@ -453,3 +453,6 @@ html.sn-vshrink .sn-top.clear{opacity:0;pointer-events:none;transition:opacity v
 .sn-vtap{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:26px;padding:0 0 0 5px;z-index:3}
 /* 12/26 帳號列表：建立時間放第二行 */
 .ac-nm{flex-wrap:wrap;row-gap:1px}.ac-nm .ac-ct{flex:1 0 100%;font-size:11.5px;color:var(--ink-3)}.ac-nm>b{max-width:60%}
+
+/* 12/27 限定團成員換官方帳號頭像 */
+.sn-gav{position:absolute;left:0;top:0;right:0;bottom:0;cursor:pointer}.sn-gav.st{left:auto;top:auto;width:36px;height:36px}.sn-gav input{position:absolute;width:1px;height:1px;opacity:0}.sn-gav i{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--t,#000);color:var(--b,#fff);border:3px solid var(--b,#fff);display:grid;place-items:center}.sn-gav i svg{width:15px;height:15px}.sn-bio .sn-gavb{font-size:12.5px;opacity:.6}
