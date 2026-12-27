@@ -14,7 +14,7 @@ const wwElRun=(r,u)=>!!(r.st==="on"&&r.el&&r.alive[u]&&(r.el.run||{})[u]);
 const wwElV=r=>{ const A=wwAl(r), N=A.filter(u=>!(r.el.run||{})[u]); return N.length?N:A; };   /* 全部的人都參選，就大家互投 */
 function wwElStart(r,now){ r.el={st:"run",dl:now+wwElT(r,"run"),run:{},v:{}}; if(r.mode==="rt") r.dl=now+WW_RT.day+6e5; }
 function wwElDone(r,u,now,why){ delete r.el; r.v={}; r.sh=u||null; r.dl=wwDl(r,"day",now); wwLog(r,u?`${wwNm(r,u)} 當選隊長，投票算 1.5 票`:why); return r; }
-function wwElStep(r,now){ const e=r.el, A=wwAl(r), late=now>=e.dl, rt=r.mode==="rt";
+function wwElStep(r,now){ const e=r.el, A=wwAl(r), late=!r.pr&&now>=e.dl, rt=r.mode==="rt";
   if(e.st==="run"){ if(!late&&!(rt&&A.every(u=>(e.run||{})[u]!==undefined))) return false; const C=wwElC(r);
     if(C.length<2) return wwElDone(r,C[0],now,"沒有人參選，這場沒有隊長"); e.st="vote"; e.v={}; e.dl=now+wwElT(r,"vote"); wwLog(r,`參選隊長：${C.map(u=>wwNm(r,u)).join("、")}`); return r; }
   if(!late&&!(rt&&wwElV(r).every(u=>(e.v||{})[u]))) return false;

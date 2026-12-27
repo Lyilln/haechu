@@ -3,7 +3,7 @@
    玩過＝看完過教學，或坐過已經開始的桌；記在會同步的 WW_TUT，換手機也認得（只補不蓋）。 */
 const WW_TUT="daisuki_ww_tut";
 function wwVet(){ const me=wwMe(); try{ if((JSON.parse(localStorage.getItem("hc_ww_vet")||"{}")||{})[me]) return true; }catch(e){} if((S.get(WW_TUT,{})||{})[me]) return true;
-  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf(WW_P)!==0) continue; const r=S.get(k,null); if(r&&r.roles&&r.day&&(r.mc===me||(r.seats||[]).some(s=>s.u===me))) return true; } }catch(e){} return false; }
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k.indexOf(WW_P)!==0) continue; const r=S.get(k,null); if(r&&r.roles&&r.day&&!(r.pr&&r.id===wwRid())&&(r.mc===me||(r.seats||[]).some(s=>s.u===me))) return true; } }catch(e){} return false; }
 function wwTutSeen(id,set){ const k="hc_ww_tu", me=wwMe(); let o={}; try{ o=JSON.parse(localStorage.getItem(k)||"{}")||{}; }catch(e){} if(!set) return !!o[id+"|"+me]; o[id+"|"+me]=Date.now(); const K=Object.keys(o); K.slice(0,-30).forEach(x=>delete o[x]); try{ localStorage.setItem(k,JSON.stringify(o)); }catch(e){} }
 function wwTutSeat(id,v){ const me=wwMe(), r=wwGet(id), s=r&&r.seats.find(x=>x.u===me); if(!s||!!s.tg===!!v) return; wwEdit(id,x=>{ const q=x&&x.seats.find(y=>y.u===me); if(!q||!!q.tg===!!v) return false; if(v) q.tg=1; else delete q.tg; return x; }); }
 function wwTutOnce(r){ if(document.getElementById("wwTu")||!wwRS()||wwRid()!==r.id) return; const me=wwMe(); if(!r.seats.some(s=>s.u===me)&&!wwIsMc(r)) return; if(wwTutSeen(r.id)){ wwTutSeat(r.id,0); return; } wwTut(r.id); }

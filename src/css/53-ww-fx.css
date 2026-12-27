@@ -53,3 +53,6 @@
 /* 晚上那幾行字太長就縮起來，不要把提示和扇子擠下去 */
 .wwg-ph .wwg-say{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 @media (max-height:740px){.wwg-ph .wwg-say{-webkit-line-clamp:1;margin-top:5px}}
+/* 練習桌 */
+.ww-act.prac{display:flex;justify-content:center;margin:12px 0 0}.ww-act.prac .wwg-rib{width:170px}.ww-act.prac+.ww-doors{margin-top:22px}
+.ww-ps{text-align:center;font-size:14px;color:#6f7487;margin:-6px 0 10px}
