@@ -166,7 +166,7 @@ function wwRib(t,v){ const [W,H,M]=WWRB[v||""], C=[...String(t)], wd=c=>/[ -~]/.
   const tx=(d,col)=>`<text x="${X.join(" ")}" y="${Y.map(y=>(y+d).toFixed(2)).join(" ")}" rotate="${R.join(" ")}" font-size="${f.toFixed(2)}" fill="${col}" xml:space="preserve">${esc(t)}</text>`;
   return `<svg class="rb${h}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t)}">${tx(.7,"rgba(255,240,200,.6)")}${tx(0,"#4a3210")}</svg>`; }
 const wwIni=n=>esc(([...String(n||"").normalize("NFKC").trim()][0]||"?").toUpperCase());
-const WW_KEY=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.4" r="3.6"/><circle cx="12" cy="6.4" r="1"/><path d="M12 10v11M12 20.4h3.6v-3H12M10.4 12.4h3.2"/></svg>`;
+const WW_KEY=`<img src="co/vs/ww/key.webp?v=1" alt="">`;
 function wwTop(title,sub,base,ex){ return `<div class="ww-top"><button class="ww-ib" data-a="back" aria-label="返回">${I.back}</button><div class="ww-tt"><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:""}</div>${ex||""}<button class="ww-ib ww-i" data-a="wwInfo" aria-label="玩法">ⓘ</button></div>`; }
 
 /* ---------- 開場（布幕拉開＋卡片翻面），每次打開 App 第一次進大廳播一次 ---------- */
