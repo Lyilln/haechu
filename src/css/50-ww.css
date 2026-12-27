@@ -35,8 +35,6 @@
 .ww-door.done{opacity:.72}
 .ww-dy{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10.5px;background:var(--wi);color:#f6ecd0;padding:2px 9px;border-radius:999px;border:1px solid var(--wgl);white-space:nowrap}
 .ww-door.mine{border-color:#f3dfa6;box-shadow:inset 0 0 0 5px #f9f5ec,inset 0 0 0 6px rgba(198,169,108,.9),0 0 0 2px rgba(243,223,166,.55),0 14px 26px -12px rgba(0,0,0,.6)}
-.ww-adm{margin-top:22px;padding:12px 14px;border-radius:14px;background:rgba(15,22,38,.6);border:1px dashed rgba(255,255,255,.3);font-size:12.5px;display:grid;gap:8px}
-.ww-adm b{font-size:12px;color:#f3dfa6}.ww-adm input{vertical-align:-2px;margin-right:4px}
 /* 面板 */
 .ww-pn{margin:12px 0;padding:14px 15px;border-radius:16px;background:rgba(248,245,238,.93);color:var(--wi);box-shadow:inset 0 0 0 1px rgba(198,169,108,.55),0 10px 24px -14px rgba(0,0,0,.6)}
 .ww-pn h4{font-family:"Songti TC","STSong","Noto Serif TC",serif;font-size:15px;letter-spacing:.12em;margin-bottom:6px;color:#26324d}
