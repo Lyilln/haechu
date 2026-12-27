@@ -50,3 +50,6 @@
 .wwg-lwi{display:block;width:calc(100% - 72px);max-width:330px;box-sizing:border-box;height:46px;margin:16px auto 4px;padding:0 16px;border-radius:23px;border:1px solid rgba(236,220,174,.45);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px}.wwg-lwi::placeholder{color:rgba(230,235,243,.6)}
 .wwg-ribs.mid{align-items:center}
 @media (max-height:740px){.ww-nw .ww-rw{height:40px}.ww-nw h3{padding:6px 0 4px}.ww-nw .ww-nmi{padding:2px 0 8px;font-size:19px}.ww-nw .ww-num button{width:30px;height:30px}.ww-nw .ww-hd{padding:6px 0}}
+/* 晚上那幾行字太長就縮起來，不要把提示和扇子擠下去 */
+.wwg-ph .wwg-say{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (max-height:740px){.wwg-ph .wwg-say{-webkit-line-clamp:1;margin-top:5px}}

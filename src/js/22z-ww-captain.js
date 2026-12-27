@@ -23,6 +23,9 @@ function wwElStep(r,now){ const e=r.el, A=wwAl(r), late=now>=e.dl, rt=r.mode==="
   if(e.pk) return wwElDone(r,null,now,"又平手了，這場沒有隊長"); e.pk=1; A.forEach(u=>e.run[u]=top.includes(u)?1:0); e.v={}; e.dl=now+wwElT(r,"vote"); wwLog(r,`隊長平手：${top.map(u=>wwNm(r,u)).join("、")}，再投一次`); return r; }
 /* 被投出去：大家先聽他說完，再天黑。r.dl 往後放，還沒更新的手機才不會搶著跑下一步 */
 function wwLwStart(r,u,now){ r.v={}; (r.lwq=r.lwq||{})[u]=1; r.lw={u,dl:now+wwElT(r,"lw")}; r.dl=r.lw.dl+6e5; }
+/* 被投出去的人還有槍或隊長要處理：等他弄完再天黑 */
+const wwLwMore=(r,u)=>(r.pend||{})[u]?"最後一個動作":r.cp&&r.cp.u===u?"交接隊長":"";
+function wwLwCut(r,u){ if(r.lw&&r.lw.u===u&&!(r.lwq||{})[u]) r.lw.dl=wwLwMore(r,u)?Math.max(r.lw.dl,Date.now()+3e4):Math.min(r.lw.dl,Date.now()+6e3); }
 /* ---------- 畫面 ---------- */
 const wwNo=(r,u)=>`${r.seats.findIndex(s=>s.u===u)+1} 號 ${esc(wwNm(r,u))}`;
 function wwLwHtml(r,me,ph){ const v=r.lw&&r.lw.u===me, s=r.seats.find(x=>x.u===me);
@@ -31,7 +34,7 @@ function wwCapHtml(r,me,ph,sel){ const items=r.seats.map((s,i)=>({u:s.u,n:i+1}))
   setTimeout(()=>wwFanMount(r.id+":cap:"+r.day,items,si,k=>{ (ui.wwSel=ui.wwSel||{})[r.id]=items[k].u; wwRr(); }),0);
   return ph("交接隊長",false)+`<div class="wwg-pr" id="wwPr"><b>要把隊長交給誰？</b><small>${si>=0?`選了 <em>${wwNo(r,sel)}</em>`:"他的票會變成 1.5 票，不交就沒有隊長"}</small></div>${wwFanHtml()}<div class="wwg-bt"><button class="wwg-btn" data-a="wwCapGo" ${si>=0?"":"disabled"}>${si>=0?`交給 ${wwNo(r,sel)}`:"選一個人"}</button><button class="wwg-rib" data-a="wwCapX">不交（撕警徽）</button></div>`; }
 function wwStageHtml(r,me,ph,wrap,sel){ const e=r.el, chat=(b,m)=>wrap("wwg-chat",ph(wwStT(r))+`<div class="wwg-wt">${wwFeed(r,me,m||"pub")}${b}</div>`), al=r.alive[me];
-  if(r.lw) return chat(`<span class="wwg-lb">${(r.lwq||{})[r.lw.u]?`等 ${esc(wwNm(r,r.lw.u))} 留下遺言`:"馬上天黑"}</span>`,"ro");
+  if(r.lw) return chat(`<span class="wwg-lb">${(r.lwq||{})[r.lw.u]?`等 ${esc(wwNm(r,r.lw.u))} 留下遺言`:wwLwMore(r,r.lw.u)?`等 ${esc(wwNm(r,r.lw.u))} ${wwLwMore(r,r.lw.u)}`:"馬上天黑"}</span>`,"ro");
   if(!al) return chat("","ro");
   if(e.st==="run"){ const c=(e.run||{})[me]; return chat(`<span class="wwg-lb">${c===undefined?"要參選隊長（警長）嗎？隊長的票算 1.5 票":c?"你參選了・等其他人決定":"你不參選・等等投票選隊長"}</span><div class="wwg-ribs mid"><button class="wwg-btn sm" data-a="wwElR" data-v="1" ${c===1?"disabled":""}>參選</button><button class="wwg-rib sm" data-a="wwElR" data-v="0" ${c===0?"disabled":""}>不參選</button></div>`); }
   const can=wwElV(r).includes(me), C=wwElC(r).filter(u=>u!==me), my=(e.v||{})[me], dv=(ui.wwDV||{})[r.id]||"chat", nm=wwElC(r).map(u=>wwNo(r,u)).join("、");
@@ -41,7 +44,7 @@ function wwStageHtml(r,me,ph,wrap,sel){ const e=r.el, chat=(b,m)=>wrap("wwg-chat
   setTimeout(()=>wwFanMount(r.id+":el:"+(e.pk||0),items,si,k=>{ (ui.wwSel=ui.wwSel||{})[r.id]=items[k].u; wwRr(); }),0);
   return wrap("wwg-act",ph("選隊長")+`<div class="wwg-pr" id="wwPr"><b>要選誰當隊長？</b><small>${si>=0?`選了 <em>${wwNo(r,sel)}</em>`:my?`你選了 <em>${my==="x"?"棄票":wwNo(r,my)}</em>・可以改`:"只有參選的人在扇子上"}</small><small class="wwg-cnt">已投票 ${wwElV(r).filter(u=>(e.v||{})[u]).length} / ${wwElV(r).length}</small></div>${wwFanHtml()}<div class="wwg-bt"><button class="wwg-btn" data-a="wwElV" ${si>=0?"":"disabled"}>${si>=0?`選 ${wwNo(r,sel)}`:"選一個人"}</button><div class="wwg-ribs"><button class="wwg-rib sm" data-a="wwElV" data-x="1">棄票</button><button class="wwg-rib sm" data-a="wwDV" data-v="chat">回去討論</button></div></div>`); }
 /* 主持人小抄 */
-function wwStageCue(r,o){ const e=r.el; o.wait=[]; if(r.lw){ const n=wwNm(r,r.lw.u), w=(r.lwq||{})[r.lw.u]; if(w) o.wait.push(`${n} 的遺言`); o.now="被投出去的人留遺言"; o.next="說完或時間到，就會天黑"; o.vote=w?`等 ${n} 的遺言`:"馬上天黑"; return [`${n} 被大家投出去了，請留下遺言`]; }
+function wwStageCue(r,o){ const e=r.el; o.wait=[]; if(r.lw){ const n=wwNm(r,r.lw.u), w=(r.lwq||{})[r.lw.u]; if(w) o.wait.push(`${n} 的遺言`); o.now="被投出去的人留遺言"; o.next="說完或時間到，就會天黑"; o.vote=w?`等 ${n} 的遺言`:wwLwMore(r,r.lw.u)?`等 ${n} ${wwLwMore(r,r.lw.u)}`:"馬上天黑"; return [`${n} 被大家投出去了，請留下遺言`]; }
   const run=e.st==="run", L=run?wwAl(r):wwElV(r), Q=run?e.run||{}:e.v||{}; L.forEach(u=>{ if(run?Q[u]===undefined:!Q[u]) o.wait.push(wwNm(r,u)); }); o.vote=`${run?"已決定":"已投票"} ${L.length-o.wait.length} / ${L.length}`;
   o.now=run?"大家決定要不要參選隊長（警長）":"沒參選的人投票選隊長"; o.next=run?"有兩個人以上參選，就投票選一個":"最高票的人當隊長，然後開始討論";
   return run?["天亮了！先選隊長，想當的人按「參選」，隊長的票算 1.5 票"]:["參選的人說說為什麼要選你，其他人按「選隊長」投票"]; }
@@ -49,6 +52,6 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest&&ev.target.clo
   const go=f=>wwEdit(id,r=>{ if(!r||r.st!=="on") return false; const y=f(r); if(!y) return false; return wwStep(r,Date.now())||r; });
   if(a==="wwElR") go(r=>{ if(!r.el||r.el.st!=="run"||!r.alive[me]) return 0; (r.el.run=r.el.run||{})[me]=+t.dataset.v; return 1; });
   else if(a==="wwElV"){ go(r=>{ if(!r.el||r.el.st!=="vote"||!wwElV(r).includes(me)) return 0; if(!x&&(!sel||sel===me||!wwElC(r).includes(sel))) return 0; (r.el.v=r.el.v||{})[me]=x?"x":sel; return 1; }); clr(); (ui.wwDV=ui.wwDV||{})[id]="chat"; }
-  else if(a==="wwCapGo"||a==="wwCapX"){ go(r=>{ if(!r.cp||r.cp.u!==me) return 0; if(a==="wwCapGo"){ if(!sel||!r.alive[sel]) return 0; r.sh=sel; wwLog(r,`${wwNm(r,me)} 把隊長交給 ${wwNm(r,sel)}`); } else wwLog(r,`${wwNm(r,me)} 沒有交出隊長（撕警徽），之後沒有隊長`); delete r.cp; return 1; }); clr(); }
+  else if(a==="wwCapGo"||a==="wwCapX"){ go(r=>{ if(!r.cp||r.cp.u!==me) return 0; if(a==="wwCapGo"){ if(!sel||!r.alive[sel]) return 0; r.sh=sel; wwLog(r,`${wwNm(r,me)} 把隊長交給 ${wwNm(r,sel)}`); } else wwLog(r,`${wwNm(r,me)} 沒有交出隊長（撕警徽），之後沒有隊長`); delete r.cp; wwLwCut(r,me); return 1; }); clr(); }
   else { const i=document.getElementById("wwLw"), v=((i||{}).value||"").trim().slice(0,80); if(a==="wwLwGo"&&!v){ toast("先寫一句，或按「不留了」"); return; }
-    go(r=>{ if(!(r.lwq||{})[me]) return 0; delete r.lwq[me]; const vt=r.lw&&r.lw.u===me; if(a==="wwLwGo") r.ch=(r.ch||[]).concat({u:me,n:wwNm(r,me),t:v,c:"pub",lw:vt?2:1,d:r.day,ts:Date.now()}).slice(-300); if(vt) r.lw.dl=Math.min(r.lw.dl,Date.now()+(a==="wwLwGo"?7e3:1500)); return 1; }); } });
+    go(r=>{ if(!(r.lwq||{})[me]) return 0; delete r.lwq[me]; const vt=r.lw&&r.lw.u===me; if(a==="wwLwGo") r.ch=(r.ch||[]).concat({u:me,n:wwNm(r,me),t:v,c:"pub",lw:vt?2:1,d:r.day,ts:Date.now()}).slice(-300); if(vt) wwLwCut(r,me); return 1; }); } });

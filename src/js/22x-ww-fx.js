@@ -8,6 +8,7 @@ function wwFxPush(f){ wwFX.q.push(f); wwFxNext(); }
 function wwFxNext(){ if(wwFX.on||!wwFX.q.length) return; if(document.getElementById("wwRv")||document.getElementById("wwDw")){ clearTimeout(wwFX.t); wwFX.t=setTimeout(wwFxNext,500); return; } wwFxPlay(wwFX.q.shift()); }
 /* 送出行動前先記下要播什麼（送成功才播） */
 function wwFxAct(r,me,o){ const k=(r.roles||{})[me], n=r.ph==="night"; if(!n||(r.pend||{})[me]) return null; const base={id:r.id,seats:r.seats};
+  if((r.roles||{})[me]==="bty"&&((r.n||{}).w||{})[me]) return null;
   if(wwWolf(r,me)) return o.x||!o.sel?null:{...base,k:"cam",t:o.sel}; if(o.x) return null;
   if(k==="man") return o.sel?{...base,k:"book",t:o.sel,bad:wwWolf(r,o.sel)&&r.roles[o.sel]!=="mol"}:null;
   if(k==="grd") return o.sel?{...base,k:"shield",t:o.sel}:null;
@@ -23,7 +24,7 @@ function wwFxCheck(r){ const me=wwMe(); if(r.st!=="on"||!r.seats.some(s=>s.u===m
   const h=((r.hear||{})[me]||[]).filter(x=>x.d===r.day).pop(); if(h&&r.ph==="day"&&r.alive[me]) once("h"+r.day,{k:"door",say:h.t});
   if((r.turn||{})[me]&&r.alive[me]) once("turn",{k:"turn",t:r.idol[me]}); }
 /* 先把自己會用到的圖載好，播的時候才不會缺一塊 */
-const WW_FXP={man:"book seal sealr",pr:"save save_e save_f expose expose_e expose_f pour_b pour_r",grd:"shield",cp:"lock",ast:"door",wf:"locket lkL lkR camera",psh:"rosette",pap:"camera",edi:"camera",lek:"camera",mol:"camera"};
+const WW_FXP={man:"book seal sealr",pr:"save save_e save_f expose expose_e expose_f pour_b pour_r",grd:"shield",cp:"lock",ast:"door",wf:"locket lkL lkR camera",psh:"rosette",pap:"camera",edi:"camera",lek:"camera",mol:"camera",bty:"camera"};
 function wwFxPre(k){ (WW_FXP[k]||"").split(" ").forEach(n=>{ if(n&&!(wwFX["i_"+n])){ const i=wwFX["i_"+n]=new Image(); i.src=wwFxI(n); } }); }
 function wwFxPlay(f){ if(wwRid()!==f.id){ wwFxNext(); return; } const o=document.createElement("div"); o.id="wwFx"; o.className="wwx"; o.innerHTML=`<div class="ww-bg" style="background-image:url(${wwImg("night")})"></div><div class="wwx-s"></div>`; wwFX.on=o; document.body.appendChild(o);
   const c=o.querySelector(".wwx-s"), s=Math.min(innerWidth/390,innerHeight/844); c.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`;
