@@ -5,7 +5,7 @@ function wwPracSet(n,k){ const L=WW_PRE[n].split(" "); if(!k||L.includes(k)) ret
   L[i<0?L.length-1:i]=k; return L; }
 const wwPracOld=()=>wwRooms().find(r=>r.pr&&r.st==="on"&&r.host===wwMe());
 function wwPracSheet(){ const d=ui.wwPD||(ui.wwPD={n:6,k:""}), el=document.getElementById("wwSheet")||document.createElement("div"), o=el.querySelector(".ww-shc"), y=o?o.scrollTop:0; el.id="wwSheet"; el.className="ww-sh";
-  el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>自己練習</h3><p class="ww-ps">其他人是電腦，不限時間</p>
+  el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>自己練習</h3><p class="ww-ps">其他人是電腦，不限時間</p><button class="ww-old ez" data-a="wwPGo" data-ez="1"><b>第一次玩？從入門局開始 ›</b><small>6 人，只有狗仔、經紀人、危機公關、練習生</small></button>
     <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="wwPD" data-k="n" data-v="-1" aria-label="少一人" ${d.n<=6?"disabled":""}>−</button><b>${d.n} 人</b><button data-a="wwPD" data-k="n" data-v="1" aria-label="多一人" ${d.n>=12?"disabled":""}>＋</button></div></div>
     <div class="ww-hd"><span>我要當</span><button data-a="wwPD" data-k="k" data-v="">${d.k?"改成隨機":"隨機"}</button></div>
     <div class="ww-cg pick">${wwKeys().map(k=>`<div class="${d.k===k?"fo":"no"}"><button data-a="wwPD" data-k="k" data-v="${k}" aria-label="${WWR[k][0]}">${wwMini(k,0)}${WWR[k][0]}</button></div>`).join("")}</div>
@@ -17,7 +17,8 @@ function wwPracNew(n,k){ const me=wwMe(), used=new Set([wwMyName(),...Object.val
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='wwP']"); if(!t) return; const a=t.dataset.a, d=ui.wwPD;
   if(a==="wwPrac"){ if(!wwSee()) return; ui.wwPD=null; wwPracSheet(); }
   else if(a==="wwPD"){ if(t.dataset.k==="n") d.n=Math.max(6,Math.min(12,d.n+(+t.dataset.v))); else d.k=t.dataset.v; wwPracSheet(); }
-  else if(a==="wwPGo"){ if(t._b||!wwSee()) return; t._b=1; const me=wwMe(), old=wwRooms().filter(r=>r.pr&&r.st==="on"&&r.host===me), r=wwPracNew(d.n,d.k), sh=document.getElementById("wwSheet");
+  else if(a==="wwPGo"){ if(t._b||!wwSee()) return; const ez=!!t.dataset.ez; if(ez&&wwPracOld()&&!t._ok){ ask("上一場還沒打完，要放棄嗎？",()=>{ t._ok=1; t.click(); },{title:"開入門局",ok:"開新的",danger:false}); return; }
+    t._b=1; const me=wwMe(), old=wwRooms().filter(r=>r.pr&&r.st==="on"&&r.host===me), r=ez?wwPracNew(6,""):wwPracNew(d.n,d.k), sh=document.getElementById("wwSheet"); if(ez) r.easy=1;   /* 入門局：只有最基本的 4 種身分，一定先看教學 */
     wwEdit(r.id,()=>r).then(ok=>{ t._b=0; if(!ok) return; if(sh) sh.remove(); old.forEach(o=>wwEdit(o.id,x=>{ if(!x||!x.pr||x.host!==me) return false; x.st="gone"; return x; })); navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); } });
 
 /* ---------- 電腦 ---------- */

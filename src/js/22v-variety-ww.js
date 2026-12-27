@@ -233,13 +233,13 @@ function wwRoomNew(o){ const id="w"+Date.now().toString(36)+Math.random().toStri
 function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這一桌找不到了，可能已經散場</p></main>`;
   if(r.st!=="wait"&&!(/^(on|done)$/.test(r.st)&&r.roles&&r.day)) return `<main class="page ww ww-lb"><div class="ww-bg" style="background-image:url(${wwImg("hall")})"></div>${wwTop(WW_NAME,"",base)}<p class="ww-empty">這桌已經解散了</p><div class="ww-act lb"><button class="wwg-btn" data-a="wwQuit">回大廳</button></div></main>`;
   if(r.st!=="wait"&&document.getElementById("wwTu")) return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`;   /* 教學還沒看完：先不翻牌、不播動畫 */
-  if(r.pr&&r.st==="on"&&r.host===wwMe()&&!wwTutSeen(r.id)&&!wwVet()){ setTimeout(()=>{ if(wwRid()===r.id&&!document.getElementById("wwTu")) wwTut(r.id); },30); return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`; }
+  if(r.pr&&r.st==="on"&&r.host===wwMe()&&!wwTutSeen(r.id)&&(r.easy||!wwVet())){ setTimeout(()=>{ if(wwRid()===r.id&&!document.getElementById("wwTu")) wwTut(r.id); },30); return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`; }
   return r.st==="wait"?wwWait(base,r):wwGame(base,r); }
 /* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→綜藝頁，不照瀏覽順序倒退 */
 const wwLobH=()=>location.hash.replace(/&r=.*/,"");
 function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():location.hash.replace(/&s=ww.*/,"")); }
 /* 牌桌和大廳之間換頁不要淡入（後面的地圖會透出來閃一下，12/27 0027 拍到兩次）；第一次從外面進來照舊 */
-{ let was=wwRS(); const R=document.documentElement, on=()=>R.classList.toggle("ww-on",wwRS()); addEventListener("hashchange",()=>{ const now=wwRS(); if(!now) R.classList.remove("ww-on"); else if(was) R.classList.add("ww-on"); else setTimeout(on,900); was=now; },true); setTimeout(on,900); }
+{ let was=wwRS(); const R=document.documentElement, on=()=>R.classList.toggle("ww-on",wwRS()); let rid=wwRid(); addEventListener("hashchange",()=>{ const now=wwRS(), id=wwRid(); if(id!==rid){ rid=id; ["wwRv","wwDw"].forEach(k=>{ const x=document.getElementById(k); if(x) x.remove(); }); }   /* 離開這桌：身分牌、天亮公布不要留在大廳上 */ if(!now) R.classList.remove("ww-on"); else if(was) R.classList.add("ww-on"); else setTimeout(on,900); was=now; },true); setTimeout(on,900); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);
 /* 被拉進來的人第一次打開這桌：記一筆「進來了」，桌主才知道誰真的到了 */
 function wwCameIn(r){ const me=wwMe(), k=ui.wwIn=ui.wwIn||{}, s=r.seats.find(x=>x.u===me); if(!s||s.in||Date.now()-(k[r.id]||0)<15e3) return; k[r.id]=Date.now(); wwEdit(r.id,x=>{ const q=x&&x.st==="wait"&&x.seats.find(y=>y.u===me); if(!q||q.in) return false; q.in=1; return x; }).catch(()=>{}); }
