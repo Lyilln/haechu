@@ -391,7 +391,7 @@ function lsAdminHtml(){
       `
     :`${lsFromDb(gid)&&!has?`<div class="ls-db"><img src="${esc(lsFromDb(gid))}" alt="出道申請的設計圖"><button class="btn btn-main" data-a="lsUseDb" data-v="${gid}">用出道申請的設計圖</button></div>`:""}<div class="ls-btns"><label class="btn ${lsFromDb(gid)&&!has?"btn-soft":"btn-main"} ls-file">上傳設計圖<input type="file" id="lsSheet" accept="image/*"></label>${has?`<label class="btn btn-soft ls-file">${getSticks()[gid].photo?"換商品照":"上傳商品照"}<input type="file" id="lsPhoto" accept="image/*"></label><button class="btn btn-soft" data-a="lsRemove">恢復預設款</button>`:""}</div>${has&&getSticks()[gid].photo?`<img class="ls-photo" src="${getSticks()[gid].photo}" alt="商品照">`:""}
       <div class="ls-samp">沒有圖？用範例試試：<button data-a="lsSample" data-v="round">圓球款</button><button data-a="lsSample" data-v="heart">愛心款</button><button data-a="lsSample" data-v="star">星星款</button></div>
-      <p class="ls-tip">三視圖：正面、側面、背面由左到右排在同一張圖（單色背景），會照三個角度雕出立體的應援棒，造型再複雜都可以。只有正面圖的話，會用正面的輪廓做。</p>`}
+      <p class="ls-tip">設計圖全部畫在同一張圖上：</p>${stkHint()}`}
   </section>`;
 }
 function lsLoad(src,thr=40){   // 設計圖 → 辨識 → 草稿

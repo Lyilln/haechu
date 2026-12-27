@@ -459,5 +459,5 @@ html.sn-vshrink .sn-top.clear{opacity:0;pointer-events:none;transition:opacity v
 
 /* 12/27 手燈設計圖（出道申請、藝人端官方應援棒） */
 .db-stk{display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:190px;border:1.5px dashed var(--line);border-radius:16px;background:var(--s2);color:var(--ink-2);overflow:hidden;padding:0}.db-stk b{font-size:28px;font-weight:300;line-height:1.2}.db-stk small{font-size:13px}.db-stk img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#fff}
-.db-stkl{list-style:none;margin:14px 0 4px;padding:0}.db-stkl li{font-size:14px;line-height:1.6;color:var(--ink-2);margin-bottom:8px}.db-stkl b{color:var(--ink);margin-right:8px}
+.db-stkl{list-style:none;margin:14px 0 6px;padding:0}.db-stkl li{display:-webkit-flex;display:flex;font-size:13px;line-height:1.55;color:var(--ink-2);margin-bottom:7px}.db-stkl b{flex:none;width:58px;color:var(--ink);font-weight:600}.db-stkl span{flex:1;min-width:0}
 .ls-db{margin:12px 0;text-align:center}.ls-db img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;margin-bottom:10px}.ls-db .btn{width:100%}

@@ -73,8 +73,10 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
     ["出道當天","",dbDayF(f,"出道")]]); }
 /* ---------- 出道／回歸申請：獨立一頁（照真實 K-POP 宣傳會有的東西分區） ---------- */
 /* 12/27 她：限定團沒有地方放手燈設計圖。申請時先放圖，出道後在「我的 SHOP → 官方應援棒」做成 3D，不影響送出和核准 */
+/* 手燈設計圖要有什麼（12/27 她：要給她們小字提示）；申請表和藝人端官方應援棒共用 */
+const stkHint=()=>`<ul class="db-stkl">${[["必放","正面，整支從燈頭到握把"],["建議放","側面、背面，跟正面一樣大，由左到右排"],["可以加","頂面、圖案特寫、零件拆解圖"],["可以寫","燈光色碼（#8843FB）、全長幾公分"],["材質","例：燈頭透明、握把霧面"],["發光","單色、漸層、閃爍、呼吸"],["背景","白色，每個角度留空，不要碰在一起"],["先討論","燈頭形狀、Logo 位置、代表色"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>`;
 function dbStkF(f){ const pr=prOf(f), u=pr.stkP||pr.stk; return `${dbG("手燈設計圖","一團一支，全部畫在同一張圖上")}<button class="db-stk" data-a="prImg" data-k="stk" aria-label="上傳手燈設計圖">${u?`<img src="${esc(u)}" alt="手燈設計圖">`:`<b>＋</b><small>上傳設計圖</small>`}</button>${u?`<p class="dbx-d">點圖可以換一張</p>`:""}
-    <ul class="db-stkl"><li><b>一定要有</b>正面圖，整支從燈頭到握把</li><li><b>最好也有</b>側面、背面，跟正面一樣大，由左到右排好</li><li><b>可以加</b>頂面、圖案特寫、零件拆解圖、燈光色碼（例：#8843FB）、全長幾公分</li><li><b>背景</b>白色，每個角度中間留空，不要碰在一起</li></ul><p class="dbx-d">出道後，隊長到「我的 SHOP → 官方應援棒」就能用這張做成 3D。</p>`; }
+    ${stkHint()}<p class="dbx-d">出道後，隊長到「我的 SHOP → 官方應援棒」就能用這張做成 3D。</p>`; }
 function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-f-lab">拿到一位時想對粉絲說的話 <em>選填</em></span><textarea id="prX_spk" class="a-nick-in dbx-ta" rows="4" maxlength="120" placeholder="例：謝謝一直陪在我們身邊的你們，這個一位是大家一起拿到的💜">${v}</textarea><p class="dbx-d">這首歌拿到一位時，會在一位發表的「得獎感言」出現。之後回歸可以再寫新的。</p>`; }
 /* 12/14 申請表第一頁：主打歌、發行型態放最上面；小卡、公放卡先一行「已上傳幾張」，點開才看正反面 */
 function dbFoldH(f,k){ const pr=prOf(f), L=dbPcList(f); let n=0, all=0;
