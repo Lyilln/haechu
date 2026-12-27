@@ -68,9 +68,13 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
     ["作品","出道專輯和主打歌。核准後記得到 ME → 專輯・小卡 放公放卡（必放）",dbWorkF(f,"dbSong","出道曲（主打歌）")],
     ["宣傳排程","核准後會照日期自動發；出道前 7 天開始",dbPromoF(f,`<span class="fs-f-lab">出道日</span><input id="dbDate" class="a-nick-in" type="date" min="${ymdIn(dMin)}" value="${esc(f.date||ymdIn(dMin))}">`)],
     ["結尾妖精","打歌時每週每個節目會揭曉一位",dbFairyF(f)],
+    ["官方應援棒","手燈設計圖，選填",dbStkF(f)],
     ["一位感言","",dbSpkF(f)],
     ["出道當天","",dbDayF(f,"出道")]]); }
 /* ---------- 出道／回歸申請：獨立一頁（照真實 K-POP 宣傳會有的東西分區） ---------- */
+/* 12/27 她：限定團沒有地方放手燈設計圖。申請時先放圖，出道後在「我的 SHOP → 官方應援棒」做成 3D，不影響送出和核准 */
+function dbStkF(f){ const pr=prOf(f), u=pr.stkP||pr.stk; return `${dbG("手燈設計圖","一團一支，全部畫在同一張圖上")}<button class="db-stk" data-a="prImg" data-k="stk" aria-label="上傳手燈設計圖">${u?`<img src="${esc(u)}" alt="手燈設計圖">`:`<b>＋</b><small>上傳設計圖</small>`}</button>${u?`<p class="dbx-d">點圖可以換一張</p>`:""}
+    <ul class="db-stkl"><li><b>一定要有</b>正面圖，整支從燈頭到握把</li><li><b>最好也有</b>側面、背面，跟正面一樣大，由左到右排好</li><li><b>可以加</b>頂面、圖案特寫、零件拆解圖、燈光色碼（例：#8843FB）、全長幾公分</li><li><b>背景</b>白色，每個角度中間留空，不要碰在一起</li></ul><p class="dbx-d">出道後，隊長到「我的 SHOP → 官方應援棒」就能用這張做成 3D。</p>`; }
 function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-f-lab">拿到一位時想對粉絲說的話 <em>選填</em></span><textarea id="prX_spk" class="a-nick-in dbx-ta" rows="4" maxlength="120" placeholder="例：謝謝一直陪在我們身邊的你們，這個一位是大家一起拿到的💜">${v}</textarea><p class="dbx-d">這首歌拿到一位時，會在一位發表的「得獎感言」出現。之後回歸可以再寫新的。</p>`; }
 /* 12/14 申請表第一頁：主打歌、發行型態放最上面；小卡、公放卡先一行「已上傳幾張」，點開才看正反面 */
 function dbFoldH(f,k){ const pr=prOf(f), L=dbPcList(f); let n=0, all=0;
@@ -143,7 +147,7 @@ document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.classList||!
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="dbAtX"]'); if(!t) return; const f=ui.dbPlanF; if(!f) return; const pr=prOf(f); pr.at={...(pr.at||{})}; delete pr.at[t.dataset.v]; const box=t.closest(".dbx-pv"); if(box) box.innerHTML=`<b>自動發文時間表</b>${dbPlanPv(f)}`; });
 /* 11/17 申請表改成一頁一步：上面是步驟列（點了可以跳），一次只看一區；完整度收成一行，點開才看細項；最後一步才是送出 */
 /* 12/23 申請表首頁（總覽）：上面一個進度圈＋還缺什麼，下面一行一個區塊（像 iPhone 設定），點進去填 */
-const DB_SEC={"藝人":["🎤","要回歸的藝人"],"基本資料":["👥","名字、公司、成員、粉絲名"],"作品":["🎵","主打歌、專輯、小卡、公放卡"],"宣傳排程":["📅","日期、Teaser、概念照、MV"],"結尾妖精":["🧚","每人一段結尾妖精"],"一位感言":["🏆","拿到一位時想說的話"],"出道當天":["🎉","當天自動發生的事、Showcase"],"回歸當天":["🎉","當天自動發生的事、Showcase"]};
+const DB_SEC={"藝人":["🎤","要回歸的藝人"],"基本資料":["👥","名字、公司、成員、粉絲名"],"作品":["🎵","主打歌、專輯、小卡、公放卡"],"宣傳排程":["📅","日期、Teaser、概念照、MV"],"結尾妖精":["🧚","每人一段結尾妖精"],"官方應援棒":["🪄","手燈設計圖"],"一位感言":["🏆","拿到一位時想說的話"],"出道當天":["🎉","當天自動發生的事、Showcase"],"回歸當天":["🎉","當天自動發生的事、Showcase"]};
 function dbSecSt(f,h){ const pr=prOf(f), grp=f.kind==="group", ck=dbCheck(f), C=l=>(ck.find(x=>x[0].indexOf(l)===0)||[0,true])[1];
   let req=[], opt=[];
   if(h==="藝人") req=[["藝人",!!f.gid]];
@@ -151,6 +155,7 @@ function dbSecSt(f,h){ const pr=prOf(f), grp=f.kind==="group", ck=dbCheck(f), C=
   if(h==="作品"){ req=[["主打歌",!!String(f.cb?f.title:f.song||"").trim()],["發行型態",!!f.rtype]]; opt=ck.filter(x=>/^(曲目表|專輯名稱|專輯介紹|製作人員)/.test(x[0])); }
   if(h==="宣傳排程"){ req=[["出道日",!!f.date],["Teaser 照片",!!(f.teaser||(f.tx||[]).some(Boolean))],["MV Teaser",!!f.mvt],["MV",!!f.mv]]; if(f.cb) req[0][0]="回歸日"; opt=ck.filter(x=>/^(概念照|Highlight)/.test(x[0])); }
   if(h==="結尾妖精") opt=[["結尾妖精",C("結尾妖精")]];
+  if(h==="官方應援棒"&&(pr.stk||pr.stkP)) opt=[["官方應援棒",true]];
   if(h==="一位感言") opt=[["一位感言",!!String(pr.spk||"").trim()]];
   const mr=req.filter(x=>!x[1]), mo=opt.filter(x=>!x[1]);
   return {req,opt,mr,mo,done:!mr.length&&!mo.length,onlyOpt:!req.length}; }

@@ -294,8 +294,7 @@ function lsEmbBuild(mask,w,h,X,Y,ps,col,o){ const M=new Uint8Array(w*h); let n=0
 /* 管理員：應援棒商品照（SHOP 用）。縮到 1200、存起來後會自動搬到 R2 */
 document.addEventListener("change",async e=>{ if(e.target.id!=="lsPhoto") return; const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
   try{ const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(f); }); const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
-    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const gid=ui.lsGid&&groupOf(ui.lsGid)?ui.lsGid:GROUPS[0].id, all=getSticks(); if(!all[gid]) return;
-    all[gid]={...all[gid],photo:c.toDataURL("image/jpeg",.86),updatedAt:Date.now()}; S.set(K.sticks,all); lsRerender(); toast("商品照換好了，SHOP 會用這張"); }catch(err){ toast("這張照片讀不出來"); } });
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); const gid=ui.lsGid&&groupOf(ui.lsGid)?ui.lsGid:GROUPS[0].id, ph=c.toDataURL("image/jpeg",.86); if(!await lsSave(gid,o=>o?{...o,photo:ph,updatedAt:Date.now()}:false)) return; lsRerender(); toast("商品照換好了，SHOP 會用這張"); }catch(err){ toast("這張照片讀不出來"); } });
 
 /* =========================================================
    演唱會燈光段落：前奏暗、主歌呼吸、副歌閃、結尾慢慢暗

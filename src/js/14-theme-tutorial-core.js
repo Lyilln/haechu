@@ -119,7 +119,8 @@ function viewArtistFoc(mid,p){
   if(p==="tour"){ setTimeout(trmScroll,0); return focHead("世巡")+viewTourArtist(mid); }
   if(p==="news"){ const nid=route().id; return focHead("新聞")+(nid?newsDetailHtml(nid):newsListHtml("#/artist?tab=foc&p=news",[gid],g.solo?"我的":"我們團")); }
   if(p==="sign") return focHead("簽售")+`<main class="page foc">${fsArtistCard(mid)}</main>`;
-  if(p==="stick") return focHead("官方應援棒")+`<main class="page foc"><section class="card foc-c foc-ls"><div class="ls-stage"><span class="ls-tag">${getSticks()[gid]?"管理員已上傳設計圖":"預設款・等管理員上傳設計圖"}</span><div class="ls-box" data-ls="${gid}" data-o="ctl"></div></div></section></main>`;
+  if(p==="stick"&&grpCanEdit(gid)){ if(ui.lsGid!==gid){ ui.lsGid=gid; ui.lsDraft=null; } return focHead("官方應援棒")+`<main class="page foc">${lsAdminHtml()}</main>`; }   /* 12/27 修：負責的人（隊長）真的可以上傳；以前這頁只能看 */
+  if(p==="stick") return focHead("官方應援棒")+`<main class="page foc"><section class="card foc-c foc-ls"><div class="ls-stage"><span class="ls-tag">${getSticks()[gid]?"目前使用中":"預設款"}・由 ${esc((k=>k&&MEMBERS[k]?artName(k,"feed"):"隊長")(grpKeeper(gid)))} 負責</span><div class="ls-box" data-ls="${gid}" data-o="ctl"></div></div></section></main>`;
   if(p==="honor") return focHead("打歌戰況")+artPromoPage(mid);
   if(p==="honorOld") return focHead("榮譽與職務")+`<main class="page foc"><section class="card foc-c">
       ${mcs.length?`<div class="foc-row"><div><b>MC：${esc(mcs.map(x=>x.name).join("・"))}</b><small>本月主持 ${mcs.length} 個節目</small></div><span class="foc-pill">每週 +${fmt(mcWeekly(mcs.length))} 積分</span></div>`:`<div class="foc-row"><div><b>MC 任務</b><small>這個月沒有排到 MC</small></div><span class="foc-pill soft">—</span></div>`}

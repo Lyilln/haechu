@@ -456,3 +456,8 @@ html.sn-vshrink .sn-top.clear{opacity:0;pointer-events:none;transition:opacity v
 
 /* 12/27 限定團成員換官方帳號頭像 */
 .sn-gav{position:absolute;left:0;top:0;right:0;bottom:0;cursor:pointer}.sn-gav.st{left:auto;top:auto;width:36px;height:36px}.sn-gav input{position:absolute;width:1px;height:1px;opacity:0}.sn-gav i{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--t,#000);color:var(--b,#fff);border:3px solid var(--b,#fff);display:grid;place-items:center}.sn-gav i svg{width:15px;height:15px}.sn-bio .sn-gavb{font-size:12.5px;opacity:.6}
+
+/* 12/27 手燈設計圖（出道申請、藝人端官方應援棒） */
+.db-stk{display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:190px;border:1.5px dashed var(--line);border-radius:16px;background:var(--s2);color:var(--ink-2);overflow:hidden;padding:0}.db-stk b{font-size:28px;font-weight:300;line-height:1.2}.db-stk small{font-size:13px}.db-stk img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#fff}
+.db-stkl{list-style:none;margin:14px 0 4px;padding:0}.db-stkl li{font-size:14px;line-height:1.6;color:var(--ink-2);margin-bottom:8px}.db-stkl b{color:var(--ink);margin-right:8px}
+.ls-db{margin:12px 0;text-align:center}.ls-db img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;margin-bottom:10px}.ls-db .btn{width:100%}

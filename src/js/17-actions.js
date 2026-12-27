@@ -251,10 +251,11 @@ function clickGen(a,t,e,r){ switch(a){
     case "lsMode": { const d=ui.lsDraft; if(!d) break; d.ds.mode=t.dataset.v; lsRerender(); break; }
     case "lsGlow": { const d=ui.lsDraft; if(!d) break; d.ds.glow=t.dataset.v; document.querySelectorAll('[data-a="lsGlow"]').forEach(b=>b.classList.toggle("on",b===t)); const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.set("glow",t.dataset.v); break; }
     case "lsCancel": ui.lsDraft=null; lsRerender(); break;
-    case "lsPublish": { const d=ui.lsDraft; if(!d) break; const gid=ui.lsGid||GROUPS[0].id, g=groupOf(gid); const all=getSticks(); all[gid]={...d.ds,updatedAt:Date.now()}; S.set(K.sticks,all); ui.lsDraft=null;
-      if(followed().includes(gid)){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now(),kind:"core",direct:true,group:gid,text:`${g.name} 的 3D 官方應援棒上線了！到 FEST 舉起來看看 ✨`,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
-      lsRerender(); toast(`已發布 ${g.name} 的 3D 應援棒`); break; }
-    case "lsRemove": ask("要把這團的應援棒恢復成預設款嗎？",()=>{ const all=getSticks(); delete all[ui.lsGid||GROUPS[0].id]; S.set(K.sticks,all); lsRerender(); toast("已恢復預設款"); }); break;
+    case "lsPublish": { const d=ui.lsDraft; if(!d||d.busy) break; const gid=ui.lsGid||GROUPS[0].id, g=groupOf(gid); d.busy=1; t.textContent="發布中…"; const nw={...d.ds,updatedAt:Date.now()};
+      lsSave(gid,old=>old&&old.photo&&!nw.photo?{...nw,photo:old.photo}:nw).then(ok=>{ d.busy=0; if(!ok){ lsRerender(); return; } ui.lsDraft=null;
+        if(followed().includes(gid)){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now(),kind:"core",direct:true,group:gid,text:`${g.name} 的 3D 官方應援棒上線了！到 FEST 舉起來看看 ✨`,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
+        lsRerender(); toast(`已發布 ${g.name} 的 3D 應援棒`); }); break; }
+    case "lsRemove": ask("要把這團的應援棒恢復成預設款嗎？",async()=>{ if(await lsSave(ui.lsGid||GROUPS[0].id,()=>null)){ lsRerender(); toast("已恢復預設款"); } }); break;
     case "coreStick": ui.coreStick=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
     case "focPreset": ui.focStage=t.dataset.v; { const i=document.getElementById("focStage"); if(i) i.value=t.dataset.v; } layer.innerHTML=""; document.querySelectorAll('[data-a="focPreset"]').forEach(b=>b.classList.toggle("on",b.dataset.v===t.dataset.v)); break;
     case "focSave": { const st=document.getElementById("focStage").value.trim(), dl=((document.getElementById("focDl")||{}).value||getSched().deadline||"").trim(), nt=((document.getElementById("focNotice")||{}).value||getSched().notice||"").trim();
