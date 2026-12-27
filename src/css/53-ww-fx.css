@@ -56,3 +56,4 @@
 /* 練習桌 */
 .ww-act.prac{display:flex;justify-content:center;margin:12px 0 0}.ww-act.prac .wwg-rib{width:170px}.ww-act.prac+.ww-doors{margin-top:22px}
 .ww-ps{text-align:center;font-size:14px;color:#6f7487;margin:-6px 0 10px}
+.wwg-why{grid-column:1/-1;margin-top:8px;text-align:center}.wwg-why p{margin:0;font-size:13px;line-height:1.7;color:#f3dfa6;text-shadow:0 1px 5px rgba(0,0,0,.8)}

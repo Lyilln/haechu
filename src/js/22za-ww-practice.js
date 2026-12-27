@@ -49,7 +49,9 @@ function wwBotLine(r,u){ const k=r.roles[u], S=r.bt.sus, p=((r.priv||{})[u]||[])
   if(t&&Math.random()<.6){ S[t]=(S[t]||0)+.6; return wwRnd1([`${n} 號剛剛講話怪怪的`,`我想聽 ${n} 號說一下`,`${n} 號一直沒重點，我會投他`,`我懷疑 ${n} 號`]); }
   return wwRnd1(["我是練習生，沒有資訊","先聽大家說","不要亂投，想清楚","經紀人要不要出來帶一下","昨晚的結果有點奇怪","我覺得可以歸票"]); }
 /* 回玩家的話：有講號碼就跟著看那個人 */
-function wwBotHear(r,m,now){ const n=+(/(\d{1,2})\s*號?/.exec(m.t)||[])[1], s=n&&r.seats[n-1], S=r.bt.sus, B=wwAl(r).filter(u=>u!==r.host&&!(s&&s.u===u)), u=wwRnd1(B); if(s&&r.alive[s.u]&&s.u!==r.host){ const good=/金水|好人|公司的人|不是/.test(m.t); S[s.u]=(S[s.u]||0)+(good?-2:/查殺|爆料組|狼/.test(m.t)?3:1.5); if(s.u.indexOf("bot:")===0&&!good&&Math.random()<.5){ wwBotSay(r,s.u,wwRnd1(["我不是，你為什麼懷疑我？","我是公司的人，別投我"]),"pub",now); return; } if(u) wwBotSay(r,u,good?`好，${n} 號先放著`:wwRnd1([`我也覺得 ${n} 號可以看一下`,`${n} 號你怎麼說？`]),"pub",now); return; }
+function wwBotHear(r,m,now){ const n=+(/(\d{1,2})\s*號?/.exec(m.t)||[])[1], s=n&&r.seats[n-1], S=r.bt.sus, B=wwAl(r).filter(u=>u!==r.host&&!(s&&s.u===u)), u=wwRnd1(B);
+  if(/(投|票)我/.test(m.t)&&!/(別|不要|不准|不能|誰|為什麼|幹嘛).{0,3}(投|票)我/.test(m.t)){ S[r.host]=(S[r.host]||0)+6; if(u) wwBotSay(r,u,wwRnd1(["你自己說的喔，那我投你","好啊，那就投你"]),"pub",now); return; }   /* 自己叫大家投他（想測炎上體質） */
+  if(s&&r.alive[s.u]&&s.u!==r.host){ const good=/金水|好人|公司的人|不是/.test(m.t); S[s.u]=(S[s.u]||0)+(good?-2:/查殺|爆料組|狼/.test(m.t)?3:1.5); if(s.u.indexOf("bot:")===0&&!good&&Math.random()<.5){ wwBotSay(r,s.u,wwRnd1(["我不是，你為什麼懷疑我？","我是公司的人，別投我"]),"pub",now); return; } if(u) wwBotSay(r,u,good?`好，${n} 號先放著`:wwRnd1([`我也覺得 ${n} 號可以看一下`,`${n} 號你怎麼說？`]),"pub",now); return; }
   if(u) wwBotSay(r,u,wwRnd1(["你懷疑誰？","有道理，我再想想","你是什麼身分？","那要投幾號？"]),"pub",now); }
 function wwBotStep(r,now){ if(r.st!=="on"||(r.pend||{})[r.host]||(r.lwq||{})[r.host]||(r.cp&&r.cp.u===r.host)) return false;   /* 玩家的遺言、開槍、交接還沒弄完就等他 */
   const H=r.host, B=r.bt=r.bt||{sus:{},said:{}}, due=ms=>now-Math.max(B.t||0,r.at)>=ms, act=()=>{ B.t=now; return true; }, bots=L=>L.filter(u=>u!==H), A=wwAl(r); B.sus=B.sus||{}; B.said=B.said||{};
