@@ -231,6 +231,8 @@ function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww
 /* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→綜藝頁，不照瀏覽順序倒退 */
 const wwLobH=()=>location.hash.replace(/&r=.*/,"");
 function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():location.hash.replace(/&s=ww.*/,"")); }
+/* 牌桌和大廳之間換頁不要淡入（後面的地圖會透出來閃一下，12/27 0027 拍到兩次）；第一次從外面進來照舊 */
+{ let was=wwRS(); const R=document.documentElement, on=()=>R.classList.toggle("ww-on",wwRS()); addEventListener("hashchange",()=>{ const now=wwRS(); if(!now) R.classList.remove("ww-on"); else if(was) R.classList.add("ww-on"); else setTimeout(on,900); was=now; },true); setTimeout(on,900); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);
 /* 被拉進來的人第一次打開這桌：記一筆「進來了」，桌主才知道誰真的到了 */
 function wwCameIn(r){ const me=wwMe(), k=ui.wwIn=ui.wwIn||{}, s=r.seats.find(x=>x.u===me); if(!s||s.in||Date.now()-(k[r.id]||0)<15e3) return; k[r.id]=Date.now(); wwEdit(r.id,x=>{ const q=x&&x.st==="wait"&&x.seats.find(y=>y.u===me); if(!q||q.in) return false; q.in=1; return x; }).catch(()=>{}); }
