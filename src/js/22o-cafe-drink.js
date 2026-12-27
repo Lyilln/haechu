@@ -1,7 +1,7 @@
 /* 12/16 吧台改成「點一杯」（她：菜單跟咖啡要掛勾、要有特別的玩法）
    - 黑板上的特調＝飲料，大家做的杯套＝外包裝；點單：選一款特調＋選一款杯套 → 店員做飲料的動畫 → 放上吧台
    - 杯子看飲料：珍奶／奶蓋茶／果茶用透明杯（看得到珍珠、奶蓋、果肉），咖啡用紙杯；轉杯子時珍珠會跟著晃
-   - 每人每天點 1 杯＝集 1 點；集滿 5 點，生日當天換「壽星生日限定小卡」
+   - 每人每天點 1 杯＝集 1 點；集滿 5 點，生日當天到關店前都能換「壽星生日限定小卡」（12/27 她：以前只有生日當天能領，過了就領不到）
    - 壽星本人：黑板上按 ★＝「本人推薦」；點開粉絲的那杯可以簽名
    資料：c.orders=[{id,by,name,m(特調 id),s(杯套 id),ts,d(日期)}]、c.bdGot={email:ts}；菜單的 t＝杯子種類（舊的沒有 t 就照名字猜，只是顯示，不寫回去） */
 const CFD_T={pearl:"珍奶",milk:"鮮奶茶",cream:"奶蓋茶",fruit:"果茶",soda:"氣泡飲",coffee:"咖啡",hot:"熱飲"}, CFD_N=5;
@@ -173,9 +173,13 @@ function cfdRack(mid){ const c=cfCur(mid); if(!c) return; document.getElementByI
   d.addEventListener("change",()=>setTimeout(()=>d.remove(),0)); }
 function cfdCount2(c){ const n={}; (c.orders||[]).forEach(o=>{ n[o.s]=(n[o.s]||0)+1; }); return n; }
 /* ---------- 點一杯 ---------- */
-function cfdStampsHtml(c,em,w){ const n=Math.min(CFD_N,cfdMine(c,em).length), got=(c.bdGot||{})[em], bd=w&&w.open&&w.diff===0||cfPv()===c.mid;
+const cfdBdOpen=(mid,w)=>!!(w&&w.open&&w.diff<=0)||cfPv()===mid;   /* 12/27 生日當天～關店前都能領 */
+const cfdBdEnd=w=>{ try{ const d=new Date(+w.day+CF_DAYS*864e5); return `${d.getMonth()+1}/${d.getDate()}`; }catch(e){ return "關店"; } };
+/* 到關店前還集得滿嗎（每天 1 杯；今天點過了就從明天算） */
+const cfdReach=(c,em,w)=>{ if(!w||w.demo||w.y==="demo"||cfPv()===c.mid) return true; return cfdMine(c,em).length+w.diff+CF_DAYS+(cfdToday(c,em)?0:1)>=CFD_N; };
+function cfdStampsHtml(c,em,w){ const n=Math.min(CFD_N,cfdMine(c,em).length), got=(c.bdGot||{})[em], bd=cfdBdOpen(c.mid,w), end=cfdBdEnd(w);
   return `<div class="cfd-stp"><div class="h"><b>${esc((MEMBERS[c.mid]||{}).name||"")} café 集點卡</b><span>${n} / ${CFD_N}</span></div><div class="d">${Array.from({length:CFD_N},(_,i)=>`<i class="${i<n?"on":""}">${i<n?"✓":""}</i>`).join("")}</div>
-    <small>${got?"生日限定小卡已經領了，去卡冊看看":n>=CFD_N?(bd?"集滿了！現在就能領":"集滿了！生日當天回來領生日限定小卡"):`每天點 1 杯集 1 點，集滿 ${CFD_N} 點生日當天換壽星生日限定小卡`}</small>
+    <small>${got?"生日限定小卡已經領了，去卡冊看看":n>=CFD_N?(bd?`集滿了！${end} 關店前都能領`:`集滿了！生日當天到 ${end} 都能領生日限定小卡`):!cfdReach(c,em,w)?`${end} 就關店了，這次來不及集滿 ${CFD_N} 點，還是可以每天來點一杯`:`每天點 1 杯集 1 點，集滿 ${CFD_N} 點，生日當天到 ${end} 都能換壽星生日限定小卡`}</small>
     ${n>=CFD_N&&!got&&bd?`<button class="cfd-get" data-a="cfdGet" data-v="${c.mid}">領生日限定小卡</button>`:""}${isHussey()?`<div class="cfd-prv"><small>只有你看得到・私下拿來比對</small><button data-a="cfdPrv" data-k="bd" data-v="${c.mid}">生日限定小卡</button><button data-a="cfdPrv" data-k="lk" data-v="${c.mid}">LUCKY CARD</button></div>`:""}</div>`; }
 /* 12/27 她：HUSSEY 不用集點、不看日期，私下拿兩張來比（不寫進咖啡廳的領取紀錄；有了就只打開看，不會重複發） */
 async function cfdPrvGet(mid,k){ if(!isHussey()) return; const c=cfCur(mid), w=cfWindow(mid), g=(MEMBERS[mid]||{}).group; if(!c||!w||!g) return; let cid;
@@ -202,10 +206,10 @@ function cfdOrder(mid,mId,sId){ const c=cfCur(mid), em=cfMe(); if(!c||!em) retur
   cfdMake(c,o,close=>{ const c2=cfCur(mid); if(!c2){ close(); return; } if(cfdToday(c2,em)){ toast("今天已經點過了"); close(); return; } (c2.orders=c2.orders||[]).push(o); cfPut(c2);   /* 12/21 不再只留最後 300 筆：舊訂單被丟掉會讓別人的集點變少（5 點掉成 4 點） */
     cfdStampFx(mid,()=>{ close(); ui.cfdNew=o.id; setTimeout(()=>{ if(ui.cfdNew===o.id) ui.cfdNew=null; },2500); render(); setTimeout(()=>{ try{ fanEarn("cfdrink",10,{cap:10,why:"生日咖啡廳點一杯"}); }catch(e){} },1300); }); }); }
 /* 蓋章：印章「啪」一聲蓋下去、墨水暈開；集滿時卡片翻過來 */
-function cfdStampFx(mid,onClose){ const c=cfCur(mid), em=cfMe(); if(!c||!em){ onClose&&onClose(); return; } const n=Math.min(CFD_N,cfdMine(c,em).length), w=cfWindow(mid), bd=w&&w.open&&w.diff===0||cfPv()===mid, full=n>=CFD_N, got=(c.bdGot||{})[em];
+function cfdStampFx(mid,onClose){ const c=cfCur(mid), em=cfMe(); if(!c||!em){ onClose&&onClose(); return; } const n=Math.min(CFD_N,cfdMine(c,em).length), w=cfWindow(mid), bd=cfdBdOpen(mid,w), full=n>=CFD_N, got=(c.bdGot||{})[em];
   const d=document.createElement("div"); d.className="cfd-sfx"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","集點卡");
   d.innerHTML=`<div class="cfd-sc"><div class="f"><b>${esc((MEMBERS[mid]||{}).name||"")} café</b><small>STAMP CARD</small><div class="d">${Array.from({length:CFD_N},(_,i)=>`<i class="${i<n-1?"on":i===n-1?"nw":""}"><em>${i+1}</em></i>`).join("")}</div><span>${n} / ${CFD_N}</span></div>
-    <div class="bk"><b>集滿了</b><small>${got?"生日限定小卡已經領了":bd?"現在就能領生日限定小卡":"生日當天回來領生日限定小卡"}</small>${bd&&!got?`<button data-a="cfdGet" data-v="${mid}">領生日限定小卡</button>`:""}</div></div><p>點任何地方回到吧台</p>`;
+    <div class="bk"><b>集滿了</b><small>${got?"生日限定小卡已經領了":bd?"現在就能領生日限定小卡":`生日當天到 ${cfdBdEnd(w)} 都能領生日限定小卡`}</small>${bd&&!got?`<button data-a="cfdGet" data-v="${mid}">領生日限定小卡</button>`:""}</div></div><p>點任何地方回到吧台</p>`;
   document.body.appendChild(d); setTimeout(()=>{ d.classList.add("go"); try{ CFDS.press(); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){} },350); if(full) setTimeout(()=>d.classList.add("flip"),1500);
   let gone=false; const bye=()=>{ if(gone) return; gone=true; d.remove(); onClose&&onClose(); }; d.addEventListener("click",bye); d._bye=bye; }
 
@@ -277,16 +281,30 @@ async function cfdBdFace(c,v="b1"){ const key=`ph|bd_${c.id}|${v}|f`; if(PCI[key
   try{ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9)); if(!bl) return false; await PIMG.put(key,bl); return true; }catch(e){ return false; } }
 /* 12/27 她：卡背也要自動生成，跟正面一套。每支手機自己畫（不上傳、不寫資料），所以以前領到的卡也會一起有；有人工上傳的背面就用上傳的 */
 const BDBK={};
-function bdBack(a,p){ try{ const cid=String(a.id).slice(3), c=cfAll()[cid]; if(!c) return ""; cfxFonts(); const col=cfxCol(c.mid), m=MEMBERS[c.mid]||{}, nm=String(m.name||""), king=p.id==="b2";
-  let F=false; try{ document.fonts.forEach(f=>{ if(/Cormorant/.test(f.family)&&f.style==="italic"&&f.status==="loaded") F=true; }); if(!F) document.fonts.load("italic 600 40px 'Cormorant Garamond'","Cafe").catch(()=>{}); }catch(e){}
-  const key=[a.id,p.id,col,nm,F?1:0].join("|"); if(BDBK[key]) return BDBK[key];
-  const W=550,H=850, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), ser="'Cormorant Garamond',Georgia,serif", san="-apple-system,'PingFang TC','Noto Sans TC',sans-serif", ink="#fff";
+/* 卡背共用的底：代表色漸層＋斜格＋白框；f＝字有沒有載好（還沒載好先用襯線字，載好後重畫） */
+function bkFont(){ let F=false; try{ cfxFonts(); document.fonts.forEach(f=>{ if(/Cormorant/.test(f.family)&&f.style==="italic"&&f.status==="loaded") F=true; }); if(!F) document.fonts.load("italic 600 40px 'Cormorant Garamond'","Cafe").catch(()=>{}); }catch(e){} return F; }
+function bkBase(col){ const W=550,H=850, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,W*.5,H); g.addColorStop(0,cfdShade(col,-.42)); g.addColorStop(1,cfdShade(col,-.72)); x.fillStyle=g; x.fillRect(0,0,W,H);
   /* 底紋：很淡的斜格 */
   x.save(); x.strokeStyle="rgba(255,255,255,.055)"; x.lineWidth=1.5; for(let i=-H;i<W+H;i+=46){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+H,H); x.stroke(); x.beginPath(); x.moveTo(i,0); x.lineTo(i-H,H); x.stroke(); } x.restore();
   const gl=x.createRadialGradient(W/2,300,20,W/2,300,330); gl.addColorStop(0,"rgba(255,255,255,.16)"); gl.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
   /* 跟正面一樣的白框，裡面多一條細的 */
   x.strokeStyle="rgba(255,255,255,.85)"; x.lineWidth=3; x.strokeRect(22,22,W-44,H-44); x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.2; x.strokeRect(34,34,W-68,H-68);
+  x.strokeStyle=x.fillStyle="#fff"; x.lineCap="round"; x.lineJoin="round"; x.textAlign="center";
+  return {cv,x,W,H,ser:"'Cormorant Garamond',Georgia,serif",san:"-apple-system,'PingFang TC','Noto Sans TC',sans-serif",fit:(t,f,s,w)=>{ x.font=f(s); while(s>16&&x.measureText(t).width>w){ s-=2; x.font=f(s); } }}; }
+const bkDate=(mid,y)=>{ const b=String(getBdays()[mid]||(MEMBERS[mid]||{}).bday||"").split("-"), z=n=>String(n).padStart(2,"0"); return b[0]&&b[1]?`${y}.${z(b[0])}.${z(b[1])}`:String(y); };
+/* LUCKY CARD：藝人沒放背面時自動畫（幸運草＋名字＋生日）；放了就用藝人放的 */
+function lkBack(a,p){ try{ const k=String(p.id).match(/_lk(\d+)$/), mid=p.mid, m=MEMBERS[mid]; if(!k||!m) return ""; const y=k[1], col=cfxCol(mid), nm=String(m.name||""), F=bkFont(), key=["lk",mid,y,col,nm,bkDate(mid,y),F?1:0].join("|"); if(BDBK[key]) return BDBK[key];
+  const {cv,x,W,ser,san,fit}=bkBase(col), cx=W/2, cy=262;
+  /* 幸運草：四片愛心葉＋梗 */
+  x.lineWidth=5; for(let i=0;i<4;i++){ x.save(); x.translate(cx,cy); x.rotate(Math.PI/4+i*Math.PI/2); x.beginPath(); x.moveTo(0,-10); x.bezierCurveTo(-68,-52,-50,-112,0,-84); x.bezierCurveTo(50,-112,68,-52,0,-10); x.closePath(); x.stroke(); x.lineWidth=2.5; x.beginPath(); x.moveTo(0,-26); x.lineTo(0,-54); x.stroke(); x.restore(); x.lineWidth=5; }
+  x.beginPath(); x.moveTo(cx,cy+4); x.bezierCurveTo(cx+2,cy+56,cx+10,cy+88,cx+34,cy+112); x.stroke();
+  x.font=`italic 600 78px ${ser}`; x.fillText("Lucky Card",cx,478); x.font=`500 24px ${san}`; x.fillStyle="rgba(255,255,255,.88)"; x.fillText(bkDate(mid,y),cx,526);
+  x.fillStyle="#fff"; fit(nm,s=>`600 ${s}px ${san}`,44,W-120); x.fillText(nm,cx,628);
+  x.fillStyle="rgba(255,255,255,.88)"; x.font=`italic 500 30px ${ser}`; x.fillText("A little luck, from me to you",cx,706); x.fillStyle="rgba(255,255,255,.7)"; x.font=`600 18px ${san}`; x.fillText("BIRTHDAY LIMITED",cx,778);
+  return BDBK[key]=cv.toDataURL("image/jpeg",.9); }catch(e){ return ""; } }
+function bdBack(a,p){ try{ const cid=String(a.id).slice(3), c=cfAll()[cid]; if(!c) return ""; const col=cfxCol(c.mid), m=MEMBERS[c.mid]||{}, nm=String(m.name||""), king=p.id==="b2";
+  const F=bkFont(), key=[a.id,p.id,col,nm,bkDate(c.mid,c.y),F?1:0].join("|"); if(BDBK[key]) return BDBK[key]; const {cv,x,W,ser,san,fit}=bkBase(col), ink="#fff";
   /* 咖啡杯 */
   x.strokeStyle=ink; x.lineWidth=5; x.lineCap="round"; x.lineJoin="round"; const cx=W/2, cy=262;
   x.beginPath(); x.moveTo(cx-72,cy); x.lineTo(cx+72,cy); x.bezierCurveTo(cx+70,cy+62,cx+44,cy+92,cx,cy+92); x.bezierCurveTo(cx-44,cy+92,cx-70,cy+62,cx-72,cy); x.closePath(); x.stroke();
@@ -294,14 +312,14 @@ function bdBack(a,p){ try{ const cid=String(a.id).slice(3), c=cfAll()[cid]; if(!
   x.lineWidth=4; [-30,0,30].forEach((d,i)=>{ const h=i===1?66:50; x.beginPath(); x.moveTo(cx+d,cy-22); x.bezierCurveTo(cx+d-16,cy-22-h*.35,cx+d+16,cy-22-h*.65,cx+d,cy-22-h); x.stroke(); });
   x.fillStyle=ink; const hy=cy+30; x.beginPath(); x.moveTo(cx,hy+34); x.bezierCurveTo(cx-40,hy+10,cx-24,hy-14,cx,hy+4); x.bezierCurveTo(cx+24,hy-14,cx+40,hy+10,cx,hy+34); x.fill();
   /* 字：店名太長就縮小 */
-  x.textAlign="center"; const fit=(t,f,s,w)=>{ x.font=f(s); while(s>16&&x.measureText(t).width>w){ s-=2; x.font=f(s); } }; const T1=`${nm} café`; fit(T1,s=>`italic 600 ${s}px ${ser},${san}`,78,W-120); x.fillText(T1,W/2,478);
-  const b=String(getBdays()[c.mid]||m.bday||"").split("-"), z=n=>String(n||"").padStart(2,"0"); x.font=`500 24px ${san}`; x.fillStyle="rgba(255,255,255,.88)"; x.fillText(`${c.y}.${z(b[0])}.${z(b[1])}`,W/2,526);
+  const T1=`${nm} café`; fit(T1,s=>`italic 600 ${s}px ${ser},${san}`,78,W-120); x.fillText(T1,W/2,478);
+  x.font=`500 24px ${san}`; x.fillStyle="rgba(255,255,255,.88)"; x.fillText(bkDate(c.mid,c.y),W/2,526);
   if(king){ x.fillStyle=ink; x.font=`italic 600 46px ${ser}`; x.fillText("Best Drink No.1",W/2,628); }
   else { for(let i=0;i<CFD_N;i++){ const px=W/2+(i-(CFD_N-1)/2)*62, py=612; x.fillStyle="rgba(255,255,255,.94)"; x.beginPath(); x.arc(px,py,22,0,Math.PI*2); x.fill(); x.strokeStyle=cfdShade(col,-.5); x.lineWidth=4; x.beginPath(); x.moveTo(px-9,py+1); x.lineTo(px-2,py+8); x.lineTo(px+10,py-7); x.stroke(); } }
   x.fillStyle="rgba(255,255,255,.88)"; x.font=`italic 500 30px ${ser}`; x.fillText("Thank you for celebrating with us",W/2,706); x.fillStyle="rgba(255,255,255,.7)"; x.font=`600 18px ${san}`; x.fillText(king?"BEST DRINK":"CAFÉ LIMITED",W/2,778);
   return BDBK[key]=cv.toDataURL("image/jpeg",.9); }catch(e){ return ""; } }
 async function cfdGet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!em) return; c.bdGot=c.bdGot||{}; if(c.bdGot[em]){ toast("你已經領過了"); return; }
-  if(cfdMine(c,em).length<CFD_N){ toast(`集滿 ${CFD_N} 點才能領`); return; } if(!(w&&w.open&&w.diff===0)&&cfPv()!==mid){ toast("生日當天才能領"); return; }
+  if(cfdMine(c,em).length<CFD_N){ toast(`集滿 ${CFD_N} 點才能領`); return; } if(!cfdBdOpen(mid,w)){ toast("生日當天開始才能領"); return; }
   document.querySelectorAll(".cfd-sfx").forEach(x=>{ if(x._bye) x._bye(); else x.remove(); }); toast("生日限定小卡準備中…"); const ok=await cfdBdFace(c); if(!ok){ toast("卡面做不出來，等一下再試"); return; }
   const c2=cfCur(mid); c2.bdGot=c2.bdGot||{}; if(c2.bdGot[em]) return; c2.bdGot[em]=Date.now(); cfPut(c2); const cid=`it|bd_${c2.id}|bd|b1`; giveItem([cid]); document.getElementById("cfdPk")&&document.getElementById("cfdPk").remove(); render();
   /* 小卡從信封裡抽出來，再打開 3D 小卡 */
