@@ -468,7 +468,8 @@ let pinTouchT=0; document.addEventListener("touchstart",e=>{ if(e.target.closest
 document.addEventListener("scroll",e=>{ const t=e.target; if(!t||t.id!=="pinTrk") return; const i=pinIdxNow(t); t.parentNode.querySelectorAll(".pin-dots i").forEach((d,j)=>d.classList.toggle("on",i===j)); },true);
 setInterval(()=>{ if(document.hidden||Date.now()-pinTouchT<8000) return; if(route().sub==="notifications"||document.querySelector(".artn-pin")) refreshPin(); },5000);
 /* 點一則通知要去哪裡（通知頁、手機推播點進來都用這個，去的地方一樣） */
-function nfAttrs(n){ const act=n.kind==="tour"?"openTour":n.kind==="news"?"openNews":n.kind==="core"?"goCore":n.kind==="whisper"?"openChat":n.kind==="live"?"openLive":n.kind==="event"?"openEvent":"openPost";
+function nfAttrs(n){ if(/^等級下降：/.test(n.text||"")) return `data-a="uniGo" data-v="#/admin?tab=lvdown"`;
+  const act=n.kind==="tour"?"openTour":n.kind==="news"?"openNews":n.kind==="core"?"goCore":n.kind==="whisper"?"openChat":n.kind==="live"?"openLive":n.kind==="event"?"openEvent":"openPost";
   const go=n.kind==="bday"||n.kind==="letter";   /* 粉絲信被藝人讀了：點了回那個團的社群 */
   return `data-a="${go?"gOpen":act}" data-v="${go?esc(n.group||""):""}" data-ek="${esc(n.evKind||"")}" data-ev="${esc(n.eventId||"")}" data-lv="${esc(n.liveId||"")}" data-m="${esc(n.member||"")}" data-id="${esc(n.postId||n.newsId||n.tourId||"")}" data-c="${esc(n.commentId||"")}"`; }
 function viewNotifs(){

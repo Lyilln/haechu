@@ -53,7 +53,7 @@ function eaScore(ep,g,mid){ const T=eaTries(ep,g,mid); if(g==="claw") return T.f
 const eaGDone=(ep,g)=>EA_G[g].turn?(g==="jenga"?eaJState(ep):eaTState(ep)).done:ep.mids.every(m=>eaTries(ep,g,m).length>=EA_G[g].tries);
 /* ---------- 結算 ---------- */
 /* 每一關每個人拿幾分（大廳總分表用；算法跟 eaRank 一樣） */
-function eaGPts(ep,g,all){ const o={}; if(EA_G[g].turn){ const st=g==="jenga"?eaJState(ep):eaTState(ep); ep.mids.forEach(m=>o[m]=st.out?(m===st.out?0:2):st.done?1:null); }
+function eaGPts(ep,g,all){ const o={}; if(EA_G[g].turn){ const st=g==="jenga"?eaJState(ep):eaTState(ep); ep.mids.forEach(m=>o[m]=st.out?(m===st.out?0:2):st.done||all?1:null); }
   else { const S=ep.mids.map(m=>[m,eaScore(ep,g,m),eaTries(ep,g,m).length]); S.forEach(([m,v,n])=>o[m]=n?S.filter(x=>(all||x[2])&&x[1]<v).length:null); }   /* 錄影中只跟「玩過的人」比（沒玩的人收工時才算 0 分） */ return o; }
 const EA_ICON={claw:"claw",jenga:"j_long",tower:"t_bun",plinko:"ball",coin:"coin"};
 const eaIc=(g,cls)=>`<img class="${cls||""}" src="co/vs/ea/${EA_ICON[g]}.webp?v=1225" alt="">`;
@@ -100,7 +100,7 @@ function eaPage(ep,mid){ const me=mid&&ep.mids.includes(mid)?mid:null, on=ep.st=
   const G=ui.eaG&&ui.eaG.id===ep.id?ui.eaG:null; if(G&&ep.ea.g.includes(G.g)) return eaGS(ep,G,me);
   const {rk,pts}=eaRank(ep), GP={}; ep.ea.g.forEach(g=>GP[g]=eaGPts(ep,g,ep.st!=="on"));
   const need=g=>me&&on&&(EA_G[g].turn?(eaTurn(ep,g)||{}).mid===me:eaTries(ep,g,me).length<EA_G[g].tries);
-  const stx=g=>{ const T=EA_G[g]; if(T.turn){ const t=eaTurn(ep,g), o=(g==="jenga"?eaJState(ep):eaTState(ep)).out; return o?`${vsName(o)} 出局`:eaGDone(ep,g)?"全員過關":t?(t.mid===me?"輪到你":`${vsName(t.mid)} ${g==="jenga"?"在抽":"在疊"}`):""; }
+  const stx=g=>{ const T=EA_G[g]; if(T.turn){ const t=eaTurn(ep,g), o=(g==="jenga"?eaJState(ep):eaTState(ep)).out; return o?`${vsName(o)} 出局`:eaGDone(ep,g)?"全員過關":!on?"沒有人弄倒":t?(t.mid===me?"輪到你":`${vsName(t.mid)} ${g==="jenga"?"在抽":"在疊"}`):""; }
     const n=me?eaTries(ep,g,me).length:0; const np=ep.mids.filter(m=>eaTries(ep,g,m).length).length; return me&&on?(n<T.tries?(n?`剩 ${T.tries-n} 次`:"輪到你"):`你 ${fmt(eaScore(ep,g,me))} 分`):eaGDone(ep,g)?"結束":np?`${np} 人玩過`:"還沒人玩"; };
   const ng=ep.ea.g.find(need), allMine=me&&on&&!ng;
   const next=!me||!on?"":ng?`<button class="ea-next" data-a="eaOpen" data-id="${ep.id}" data-v="${ng}">${eaIc(ng)}<span><b>輪到你：${EA_G[ng].n}</b><small>${EA_INTRO[ng][1][1]}</small></span><i>›</i></button>`

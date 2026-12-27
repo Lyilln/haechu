@@ -400,7 +400,7 @@ function spendLog(nv){ const s=session(); if(!s||s.role!=="fan"||SPEND_SYS||(typ
 function viewSpend(){ const L=(S.get(SPEND_K,[])||[]).slice(), q=(ui.spQ||"").trim().toLowerCase();
   /* 開始記錄以前的：從購買紀錄補（那時只記得到有買東西的） */
   const first=L.length?L[L.length-1].ts:Date.now(); (S.get(K.sales,[])||[]).filter(x=>x.ts<first&&x.buyer&&x.buyer!=="me").forEach(x=>L.push({id:x.id,u:x.buyer,n:x.pts,w:"",l:saleLbl(x),ts:x.ts}));
-  L.sort((a,b)=>b.ts-a.ts); L.forEach(x=>{ if(/p=fsl/.test(x.w||"")) x.w="簽售應募"; });   /* 12/15 舊紀錄寫成網址的換成看得懂的名字 */
+  L.sort((a,b)=>b.ts-a.ts); L.forEach(x=>{ const w=String(x.w||"").replace(/^：/,""); if(/^(fan|artist|admin)\b|[?=]/.test(w)) x.w=ptWhereOf("#/"+w); });   /* 12/15 舊紀錄寫成網址的換成看得懂的名字 */
   /* 12/1 一律顯示本名（沒設本名才顯示帳號） */
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e);
   /* 12/15 日期、類型篩選 */ const dd=ui.spD||"all", ty=ui.spTy||"", typeOf=x=>String(x.w||"").replace(/^：/,"")||"其他", TY=[...new Set(L.map(typeOf))].sort();

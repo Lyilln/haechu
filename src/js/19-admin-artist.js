@@ -512,7 +512,7 @@ function uniUpcoming(){ const now=Date.now(), end=now+14*864e5, L=[], add=(ts,ic
   return L.sort((a,b)=>a.ts-b.ts); }
 function uniUpHtml(){ const L=uniUpcoming(); return `<div class="section-h">接下來 14 天</div>${L.length?`<section class="card">${L.slice(0,30).map(x=>`<button class="list-btn uni-up" ${x.h?`data-a="uniGo" data-v="${x.h}"`:""}><span class="uni-upd">${mdTxt(x.ts)}</span><span class="uni-upt"><em>${x.ic}</em>${x.t}</span></button>`).join("")}</section>`:`<section class="card uni-empty">14 天內沒有排行程</section>`}`; }
 function viewUniTodo(){ const T=uniTodo(), on=getLives().filter(l=>!l.endTs), cm=S.get(K.comments,[]).filter(c=>c.ts>Date.now()-864e5).length, ev=getEvents().filter(e=>e.ts>=Date.now()).length;
-  const rows=[[tryUnread(),"試玩訪客等你回覆","#/admin?tab=try"],[debutWait(),"待審核出道申請","#/admin?tab=debut"],[cbrWait(),"待審核回歸申請","#/admin?tab=cbreq"],[T.rep,"待處理檢舉","#/admin?tab=reports"],[T.th,"待審核主題","#/admin/themes"],[tieQuiet().length,"TIE 3 天沒傳訊息","tieQuiet"]].filter(x=>x[0]);
+  const rows=[[tryUnread(),"試玩訪客等你回覆","#/admin?tab=try"],[debutWait(),"待審核出道申請","#/admin?tab=debut"],[cbrWait(),"待審核回歸申請","#/admin?tab=cbreq"],[lvdN(),"等級掉了，要改名字","#/admin?tab=lvdown"],[T.rep,"待處理檢舉","#/admin?tab=reports"],[T.th,"待審核主題","#/admin/themes"],[tieQuiet().length,"TIE 3 天沒傳訊息","tieQuiet"]].filter(x=>x[0]);
   return uniMainHead("總覽")+`<main class="page">
     <div class="section-h">要處理的事<span class="muted">${rows.length?rows.reduce((a,b)=>a+b[0],0)+" 件":""}</span></div>
     ${rows.length?`<section class="card">${rows.map(([n,l,h])=>`<button class="list-btn" ${h==="tieQuiet"?'data-a="tieQuietList"':`data-a="uniGo" data-v="${h}"`}>${l}<span class="r"><em class="t-cnt">${n}</em></span></button>`).join("")}</section>`:`<section class="card uni-empty">都處理完了 ✓</section>`}
@@ -531,10 +531,10 @@ function viewUniArtist(){
   </main>`; }
 /* 營運：帳號、積分、商店，加上系統設定 */
 /* 12/19 她：營運頁東西太多 → 先分 6 類（格子），點進去才看到細項；有要處理的事，格子右上角顯示數字 */
-function opsItems(){ const th=getThemes().filter(t=>t.status==="pending").length, tu=tryUnread(), sq=snSubWait().length;
+function opsItems(){ const lvn=lvdN(), th=getThemes().filter(t=>t.status==="pending").length, tu=tryUnread(), sq=snSubWait().length;
   const B=(href,ic,t,r)=>`<button class="list-btn" data-a="uniGo" data-v="${href}">${ic}${t}<span class="r">${r||""}</span></button>`;
   return {
-    acct:{t:"帳號與積分",ic:"ti-user",n:0,h:B("#/admin?tab=accounts",AIC.acct,"帳號",`${Object.keys(ACCOUNTS).length} 個`)+B("#/admin?tab=ptadd",AIC.plus,"加積分")+B("#/admin?tab=spend",I.shop,"消費紀錄","誰花了多少積分")},
+    acct:{t:"帳號與積分",ic:"ti-user",n:lvn,h:B("#/admin?tab=accounts",AIC.acct,"帳號",`${Object.keys(ACCOUNTS).length} 個`)+B("#/admin?tab=ptadd",AIC.plus,"加積分")+B("#/admin?tab=lvdown",I.star,"等級下降",lvn?`<em class="t-cnt">${lvn}</em>`:"沒有")+B("#/admin?tab=spend",I.shop,"消費紀錄","誰花了多少積分")},
     pc:{t:"小卡",ic:"ti-cards",n:0,h:B("#/admin?tab=pcup",I.star,"各藝人放的小卡","張數和卡面")+B("#/admin?tab=rwpc",I.star,"小卡抽卡紀錄","每個帳號的運氣")+B("#/admin?tab=rwgive",I.star,"自訂發券","選人、選張數")},
     shop:{t:"商店與外觀",ic:"ti-shopping-bag",n:th,h:B("#/admin?tab=albums",I.shop,"專輯與店家",`${getStores().length} 家店`)+B("#/admin/themes",I.star,`主題（${TH_STORE}）`,th?`<em class="t-cnt">${th}</em>`:"")+B("#/admin?tab=npcph",I.star,"虛擬歌手照片",`${GROUPS.filter(g=>g.npc).length} 組`)},
     data:{t:"數據",ic:"ti-chart-bar",n:0,h:B("#/admin?tab=tiestat",AIC.chat,"藝人 TIE 訊息統計","誰常出現")},

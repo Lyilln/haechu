@@ -1,5 +1,7 @@
 /* HAECHU｜共用基礎：動畫、共用資料、儲存 *//* 11/25 積分紀錄寫出在哪裡用的／拿的（看當下在哪個頁面） */
-function ptWhere(){ try{ const h=decodeURIComponent(location.hash||""), M=[[/p=fsl/,"簽售應募"],[/lot|gacha|抽/,"抽獎"],[/market|mk=/,"卡圈市場"],[/shop|store/,"商店"],[/tint|theme/,"主題"],[/album|pcard|photocard|card/,"小卡／專輯"],[/promo|music|mshow/,"打歌"],[/concert|ls=|light/,"演唱會"],[/fansign|sign/,"簽售"],[/cafe/,"咖啡廳"],[/game/,"小遊戲"],[/tie/,"TIE"],[/sns/,"SNS"],[/survival|sv/,"選秀"],[/live/,"直播"],[/tour/,"巡演"],[/variety|vs/,"綜藝"],[/meet/,"見面會"]]; const f=M.find(([r])=>r.test(h)); return "："+(f?f[1]:(h.replace(/^#\/?/,"")||"首頁").slice(0,24)); }catch(e){ return ""; } }
+function ptWhere(){ try{ return "："+ptWhereOf(decodeURIComponent(location.hash||"")); }catch(e){ return ""; } }
+/* 網址 → 看得懂的頁面名稱；認不出來就寫「其他」，不要把網址印出來 */
+function ptWhereOf(h){ const M=[[/p=fsl/,"簽售應募"],[/lot|gacha|抽/,"抽獎"],[/market|mk=/,"卡圈市場"],[/shop|store/,"商店"],[/tint|theme/,"主題"],[/album|pcard|photocard|card/,"小卡／專輯"],[/promo|music|mshow/,"打歌"],[/concert|ls=|light/,"演唱會"],[/fansign|sign/,"簽售"],[/cafe/,"咖啡廳"],[/game/,"小遊戲"],[/tie/,"TIE"],[/sns/,"SNS"],[/survival|sv/,"選秀"],[/live/,"直播"],[/tour/,"巡演"],[/variety|vs/,"綜藝"],[/meet/,"見面會"],[/\/chat/,"TIE"],[/\/grp|\/post/,"社群"],[/\/core/,"FEST"],[/\/me\b/,"ME"],[/\/home/,"LOVE"],[/^#?\/?(fan|artist)?\/?$/,"首頁"]]; const f=M.find(([r])=>r.test(h)); return f?f[1]:"其他"; }
 
 /* =========================================================
    1. 共用資料：兩端都從這裡讀，名稱只在這裡改一次

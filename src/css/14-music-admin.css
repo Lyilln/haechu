@@ -1083,3 +1083,6 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 .sv-next.on{border-style:solid}
 .sv-next .sv2-cta{margin-top:10px;width:100%}
 .sv-next-q{display:block;margin:8px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:12px;color:var(--sub);text-decoration:underline}
+
+.lvd{padding:14px 16px}.lvd+.lvd{margin-top:12px}.lvd-h{display:flex;align-items:center;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left}.lvd-h span{flex:1;min-width:0}.lvd-h b{display:block;font-size:16px}.lvd-h small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.lvd-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:10px 0 0;font-size:16px}.lvd-l i{font-style:normal;color:var(--ink-3)}.lvd-l small{font-size:12.5px;color:var(--ink-3);margin-left:auto}.lvd .btn{margin-top:10px}

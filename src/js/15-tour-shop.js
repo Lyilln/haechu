@@ -413,6 +413,7 @@ function viewAdmin(tab){
     if(tab==="accounts") return uniHead("帳號")+viewAccounts();
     if(tab==="sndel") return uniHead("SNS 刪除紀錄")+viewSnDelAdm();
     if(tab==="snsub") return uniHead("SNS 投稿紀錄")+viewSnSubAdm();
+    if(tab==="lvdown") return uniHead("等級下降")+viewLvd();
     if(tab==="spend") return uniHead("消費紀錄")+viewSpend();
     if(tab==="rwpc") return uniHead("小卡抽卡紀錄")+viewRwPc();
     if(tab==="rwgive") return uniHead("自訂發券")+viewRwGive();
