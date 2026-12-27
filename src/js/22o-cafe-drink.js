@@ -275,6 +275,31 @@ async function cfdBdFace(c,v="b1"){ const key=`ph|bd_${c.id}|${v}|f`; if(PCI[key
   const b=String(getBdays()[c.mid]||m.bday||"").split("-"); x.font="500 20px -apple-system,sans-serif"; x.fillStyle="rgba(255,255,255,.85)"; x.fillText(`${c.y}.${String(b[0]||"").padStart(2,"0")}.${String(b[1]||"").padStart(2,"0")}  ·  ${v==="b2"?"BEST DRINK":"CAFÉ LIMITED"}`,W/2,H-62);
   x.fillStyle=col; x.beginPath(); x.arc(W-62,62,22,0,Math.PI*2); x.fill(); x.fillStyle="#fff"; x.font="700 16px -apple-system,sans-serif"; x.fillText(v==="b2"?"No.1":"BD",W-62,68); if(v==="b2"){ const k=cfdKing(c); x.font="600 22px -apple-system,sans-serif"; x.fillText(`人氣王 · ${String(k&&k.name||"")}`,W/2,H-200); }
   try{ const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9)); if(!bl) return false; await PIMG.put(key,bl); return true; }catch(e){ return false; } }
+/* 12/27 她：卡背也要自動生成，跟正面一套。每支手機自己畫（不上傳、不寫資料），所以以前領到的卡也會一起有；有人工上傳的背面就用上傳的 */
+const BDBK={};
+function bdBack(a,p){ try{ const cid=String(a.id).slice(3), c=cfAll()[cid]; if(!c) return ""; cfxFonts(); const col=cfxCol(c.mid), m=MEMBERS[c.mid]||{}, nm=String(m.name||""), king=p.id==="b2";
+  let F=false; try{ document.fonts.forEach(f=>{ if(/Cormorant/.test(f.family)&&f.style==="italic"&&f.status==="loaded") F=true; }); if(!F) document.fonts.load("italic 600 40px 'Cormorant Garamond'","Cafe").catch(()=>{}); }catch(e){}
+  const key=[a.id,p.id,col,nm,F?1:0].join("|"); if(BDBK[key]) return BDBK[key];
+  const W=550,H=850, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d"), ser="'Cormorant Garamond',Georgia,serif", san="-apple-system,'PingFang TC','Noto Sans TC',sans-serif", ink="#fff";
+  const g=x.createLinearGradient(0,0,W*.5,H); g.addColorStop(0,cfdShade(col,-.42)); g.addColorStop(1,cfdShade(col,-.72)); x.fillStyle=g; x.fillRect(0,0,W,H);
+  /* 底紋：很淡的斜格 */
+  x.save(); x.strokeStyle="rgba(255,255,255,.055)"; x.lineWidth=1.5; for(let i=-H;i<W+H;i+=46){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+H,H); x.stroke(); x.beginPath(); x.moveTo(i,0); x.lineTo(i-H,H); x.stroke(); } x.restore();
+  const gl=x.createRadialGradient(W/2,300,20,W/2,300,330); gl.addColorStop(0,"rgba(255,255,255,.16)"); gl.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gl; x.fillRect(0,0,W,H);
+  /* 跟正面一樣的白框，裡面多一條細的 */
+  x.strokeStyle="rgba(255,255,255,.85)"; x.lineWidth=3; x.strokeRect(22,22,W-44,H-44); x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1.2; x.strokeRect(34,34,W-68,H-68);
+  /* 咖啡杯 */
+  x.strokeStyle=ink; x.lineWidth=5; x.lineCap="round"; x.lineJoin="round"; const cx=W/2, cy=262;
+  x.beginPath(); x.moveTo(cx-72,cy); x.lineTo(cx+72,cy); x.bezierCurveTo(cx+70,cy+62,cx+44,cy+92,cx,cy+92); x.bezierCurveTo(cx-44,cy+92,cx-70,cy+62,cx-72,cy); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(cx+69,cy+16); x.bezierCurveTo(cx+116,cy+6,cx+112,cy+64,cx+53,cy+64); x.stroke(); x.beginPath(); x.moveTo(cx-92,cy+112); x.lineTo(cx+92,cy+112); x.stroke();
+  x.lineWidth=4; [-30,0,30].forEach((d,i)=>{ const h=i===1?66:50; x.beginPath(); x.moveTo(cx+d,cy-22); x.bezierCurveTo(cx+d-16,cy-22-h*.35,cx+d+16,cy-22-h*.65,cx+d,cy-22-h); x.stroke(); });
+  x.fillStyle=ink; const hy=cy+30; x.beginPath(); x.moveTo(cx,hy+34); x.bezierCurveTo(cx-40,hy+10,cx-24,hy-14,cx,hy+4); x.bezierCurveTo(cx+24,hy-14,cx+40,hy+10,cx,hy+34); x.fill();
+  /* 字：店名太長就縮小 */
+  x.textAlign="center"; const fit=(t,f,s,w)=>{ x.font=f(s); while(s>16&&x.measureText(t).width>w){ s-=2; x.font=f(s); } }; const T1=`${nm} café`; fit(T1,s=>`italic 600 ${s}px ${ser},${san}`,78,W-120); x.fillText(T1,W/2,478);
+  const b=String(getBdays()[c.mid]||m.bday||"").split("-"), z=n=>String(n||"").padStart(2,"0"); x.font=`500 24px ${san}`; x.fillStyle="rgba(255,255,255,.88)"; x.fillText(`${c.y}.${z(b[0])}.${z(b[1])}`,W/2,526);
+  if(king){ x.fillStyle=ink; x.font=`italic 600 46px ${ser}`; x.fillText("Best Drink No.1",W/2,628); }
+  else { for(let i=0;i<CFD_N;i++){ const px=W/2+(i-(CFD_N-1)/2)*62, py=612; x.fillStyle="rgba(255,255,255,.94)"; x.beginPath(); x.arc(px,py,22,0,Math.PI*2); x.fill(); x.strokeStyle=cfdShade(col,-.5); x.lineWidth=4; x.beginPath(); x.moveTo(px-9,py+1); x.lineTo(px-2,py+8); x.lineTo(px+10,py-7); x.stroke(); } }
+  x.fillStyle="rgba(255,255,255,.88)"; x.font=`italic 500 30px ${ser}`; x.fillText("Thank you for celebrating with us",W/2,706); x.fillStyle="rgba(255,255,255,.7)"; x.font=`600 18px ${san}`; x.fillText(king?"BEST DRINK":"CAFÉ LIMITED",W/2,778);
+  return BDBK[key]=cv.toDataURL("image/jpeg",.9); }catch(e){ return ""; } }
 async function cfdGet(mid){ const c=cfCur(mid), em=cfMe(), w=cfWindow(mid); if(!c||!em) return; c.bdGot=c.bdGot||{}; if(c.bdGot[em]){ toast("你已經領過了"); return; }
   if(cfdMine(c,em).length<CFD_N){ toast(`集滿 ${CFD_N} 點才能領`); return; } if(!(w&&w.open&&w.diff===0)&&cfPv()!==mid){ toast("生日當天才能領"); return; }
   document.querySelectorAll(".cfd-sfx").forEach(x=>{ if(x._bye) x._bye(); else x.remove(); }); toast("生日限定小卡準備中…"); const ok=await cfdBdFace(c); if(!ok){ toast("卡面做不出來，等一下再試"); return; }

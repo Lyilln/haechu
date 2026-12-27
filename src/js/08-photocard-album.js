@@ -468,7 +468,7 @@ function mcAlb(gid){ const g=groupOf(gid); if(!g) return null; const ms=(grpMemb
   return {id:"mc_"+gid,gid,title:"公放卡",ord:"打歌節目",sys:1,ts:0,vers:[],ex:[{id:"mc",rule:"mc",name:"公放卡",old:1,w:5.5,h:8.5,pool:M.map(m=>({id:m||"g",mid:m}))},
     ...SHOWS.map(sh=>({id:"mc_"+sh.id,rule:"mc",show:sh.id,name:sh.name+" 公放卡",w:5.5,h:8.5,pool:M.map(m=>({id:(m||"g")+"_"+sh.id,mid:m,base:m||"g"}))}))]}; }
 /* 卡面：這個節目沒傳就先用舊的那張（藝人補傳後自動換） */
-const pcImg=(a,p,sd)=>PCI[`ph|${a.id}|${p.id}|${sd}`]||(p.base?PCI[`ph|${a.id}|${p.base}|${sd}`]:"")||"";
+const pcImg=(a,p,sd)=>PCI[`ph|${a.id}|${p.id}|${sd}`]||(p.base?PCI[`ph|${a.id}|${p.base}|${sd}`]:"")||(sd==="b"&&String(a.id).startsWith("bd_")&&typeof bdBack==="function"?bdBack(a,p):"")||"";   /* 生日限定小卡沒有上傳背面：自動畫一張 */
 /* 11/17 卡冊預覽用的假資料（只有 HUSSEY 打開「預覽全部卡片」時才有）：每個團一張示範專輯，卡面、卡背、封面都是當場用畫布畫的，不存、不上傳 */
 const cbDemo=()=>!!ui.cbPrev&&typeof isHussey==="function"&&isHussey();
 let CB_DEMO=null;
