@@ -246,7 +246,7 @@ function wkPicsOf(id){ const P={...wkPage(id),...(ui.wkStg&&ui.wkStg.id===id&&ui
 /* 資料框的字：漢字(かな) → 假名小字浮在漢字上；一行最後面的 (…) 變小字（本名、韓文名除外） */
 function wkFmtL(L,small){ L=L.replace(/([\u3400-\u9FFF々〆]+)[(（]([\u3040-\u30FFー・ ]+)[)）]/g,"<ruby>$1<rt>$2</rt></ruby>");
   return small?L.replace(/(\([^()<>]*\))((?:\u0002[^\u0003]*\u0003)*)\s*$/,'<small class="wk-sm">$1</small>$2'):L; }
-const wkCapHtml=(P,ls)=>{ const t=wkFnStrip((P.f||{}).capt)||(ls?`《${ls.title}》`:""); return t||P.alogo?`<small class="wkg-cap2">${esc(t)}${P.alogo?`<img src="${esc(P.alogo)}" alt="">`:""}</small>`:""; };   /* 照片下面那行：說明＋專輯 Logo */
+const wkCapHtml=(P,ls)=>{ const t=wkFnStrip((P.f||{}).capt)||(ls?`《${ls.title}》`:""); return t||P.alogo?`<small class="wkg-cap2">${esc(t)}${P.alogo?`<img src="${esc(wkLg(P.alogo))}" alt="">`:""}</small>`:""; };   /* 照片下面那行：說明＋專輯 Logo */
 const wkKn=x=>(wkPage("m:"+x).f||{}).kname||MEMBERS[x].name;   /* 成員顯示韓文藝名（沒填用英文） */
 /* 頁面的共同資料（團體頁 g:、SOLOIST 頁 g:(solo)、成員頁 m:） */
 function wkCtx(id){ const isM=id.startsWith("m:"), key0=id.slice(2), gid=isM?(MEMBERS[key0]||{}).group:key0, g=groupOf(gid), isSolo=!isM&&!!g.solo, mem=grpMembers(gid), key=isM?key0:isSolo?mem[0]:null;
@@ -257,7 +257,7 @@ function wkHas(ctx,P,k){ const T=wkT(P); return !!((T[k]||"").trim()||(k==="ov"&
 function wkSecOn(ctx,P,[k,t,sub]){ return wkHas(ctx,P,k)||(sub||[]).some(([k2])=>wkHas(ctx,P,k2)); }
 /* 團的名片（團體頁、成員頁共用）：Logo／團名點了回團體頁；[音樂作品][出演作品][相關文件] 點了在卡片裡展開 */
 function wkNavbox(ctx){ const {gid,g,mem,isSolo}=ctx, col=wkCols(gid,gTheme(gid))[0],   /* 12/7 用藝人在 SKpedia 選的代表色（不是社群主題色） */ GP=wkPage("g:"+gid), GF=GP.f||{}, gctx=wkCtx("g:"+gid), open=ui.wkNb&&ui.wkNb.startsWith(gid+"|")?ui.wkNb.split("|")[1]:"";
-  const logo=GP.logo?`<img class="wkg-logo" src="${esc(GP.logo)}" alt=""><i></i>`:"";
+  const logo=GP.logo?`<img class="wkg-logo" src="${esc(wkLg(GP.logo))}" alt=""><i></i>`:"";
   const eps=(S.get(VS_KEY,[])||[]).filter(e=>e&&VSHOW[e.show]&&(e.mids||[]).some(x=>mem.includes(x)));
   const rel=wkSecs(gctx).flatMap(([k,t,sub])=>[[k,t],...(sub||[])]).filter(([k])=>!["ov","nav","mem"].includes(k)&&wkHas(gctx,GP,k));
   const GT=wkT(GP), lines=ks=>ks.flatMap(k=>(GT[k]||"").split("\n")).map(x=>x.replace(/^[-・*]\s*/,"").replace(/\[\d+\]/g,"").trim()).filter(Boolean), part=isSolo?lines(["music"]):[], acts=isSolo?lines(["acting","show","radio","ad"]):[];
@@ -294,7 +294,7 @@ function wkViewG2(id,ctx,P,can){ const {gid,g,mem,key,A,col,isM,isSolo,person}=c
   const birth=F.birth||F.bday;
   const infoRows=person?(isM?WKS_FM():WKS_F).map(([k,l])=>{ if(k==="birth") return row("出生",birth||F.bplace?`${birth?`${wkDot(birth)}${wkAge(birth)!==""?`（${wkAge(birth)}歲）`:""}`:""}${birth&&F.bplace?"\n\n":""}${F.bplace?esc(F.bplace):""}`:""); if(k==="bplace") return ""; if(k==="pos") return ""; if(k==="co") return row(l,esc(F[k]||(isM?(wkPage("g:"+gid).f||{}).co||"":"")))+(isM?row("所屬",`<a class="wk-ln" data-a="wkGo" data-v="g:${gid}">${esc(g.name)}</a>`)+row("隊內位置",F.pos?esc(F.pos):"")+row("出道",debutRow):row("出道",debutRow)); if(k==="fan") return row(l,F.fan?`<span class="wk-pill" style="${wkPillCss(cs)}">${esc(F.fan)}</span>`:""); return row(l,esc(F[k]||"")); }).join("")+row("簽名",(()=>{ const sig=Object.values(S.get("daisuki_cafe",{})||{}).filter(c=>c&&c.mid===key&&c.art&&c.art.sig).map(c=>c.art.sig).pop(); return sig&&typeof cfImg==="function"?`<span class="wk-sig">${cfImg(sig,"sig")}</span>`:""; })())
     :row("出道日",debutRow)+row("出道作品",firstSong?`<span class="wk-chip f">${esc(firstSong.title)}</span>`:"")+WKG_F.map(([k,l])=>row(l,k==="fan"&&F.fan?`<span class="wk-pill" style="${wkPillCss(cs)}">${esc(F.fan)}</span>`:k==="leader"&&F.leader?wkTxt(F.leader,[],id):esc(F[k]||""))).join("");
-  const head=isM?`<b>${esc(F.kname||name)}</b><small>${esc(F.kname?name.toUpperCase():"")}</small>`:isSolo?`<b>${esc(name)}</b><small>${esc(F.kname||"")}</small>`:`<div class="wkg-top">${P.logo?`<img class="wkg-logo" src="${esc(P.logo)}" alt=""><i></i>`:""}<span><b>${esc(g.name)}</b><small>${esc(F.kname||"")}</small></span></div>`;
+  const head=isM?`<b>${esc(F.kname||name)}</b><small>${esc(F.kname?name.toUpperCase():"")}</small>`:isSolo?`<b>${esc(name)}</b><small>${esc(F.kname||"")}</small>`:`<div class="wkg-top">${P.logo?`<img class="wkg-logo" src="${esc(wkLg(P.logo))}" alt=""><i></i>`:""}<span><b>${esc(g.name)}</b><small>${esc(F.kname||"")}</small></span></div>`;
   const wcF=isSolo||mc?(cs[1]||cs[0]):col, wci=/^#[0-9a-f]{6}$/i.test(wcF||"")?wkInk(wcF):"#fff";   /* 12/15 出道作品的小標籤：字色照底色自動黑／白，淺色不會看不到 */
   const info=`<table class="wk-info2${isSolo||mc?" solo":""}" style="--wc:${col}${sol};--wci:${wci}"><tr><td colspan="2" class="wk-ih2">${head}</td></tr>${person&&photo?`<tr><td colspan="2" class="wk-iph2"><span style="background-image:url('${esc(photo)}')"></span></td></tr>`:""}${infoRows}${row("連結",linkRow)}</table>${can?`<p class="wk-ie"><a data-a="wkEditS" data-v="${id}#info">[編輯]</a></p>`:""}`;
   const SS=wkSecs(ctx), fold=ui.wkFold||{}, toc=[], body=[], empty=[];
@@ -344,7 +344,7 @@ function wkSaveS(id){ if(!wkCanEdit(id)) return; const all=wkAll(), P={...(all[i
   all[id]=P; S.set(WK_KEY,all); wkDraftDrop(); ui.wkEd=null; ui.wkSnap=null; ui.wkStg=null; render(); toast("已儲存"); }
 document.addEventListener("change",async e=>{ const t=e.target; if(t.id!=="wkLogo"&&t.id!=="wkPhoto") return; const f=t.files&&t.files[0], id=t.dataset.v; t.value=""; if(!f||!wkCanEdit(id)) return;
   try{ const isLogo=t.id==="wkLogo", pg=wkPage(id), cr=await cropImg(f,isLogo?{free:true,png:true,max:800}:{ratio:id.startsWith("m:")||(groupOf(id.slice(2))||{}).solo?3/4:4/3}); if(!cr) return;   /* 放圖都先裁切 */
-    const {blob}=isLogo?{blob:cr}:await prepPhoto(cr), mid="wk_"+(t.id==="wkLogo"?"logo_":"ph_")+Date.now().toString(36); let url=await hbImgUrl(mid,blob); if(!url) url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
+    const {blob}=isLogo?{blob:await logoCutBlob(cr)}:await prepPhoto(cr), mid="wk_"+(t.id==="wkLogo"?"logo_":"ph_")+Date.now().toString(36); let url=await hbImgUrl(mid,blob); if(!url) url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
     wkStg(id)[t.id==="wkLogo"?"logo":"photo"]=url; wkKeepRender(); wkDraftSave(); toast("放好了，按「儲存」才會更新到頁面"); }catch(err){ toast("這張圖片讀不出來"); } });
 /* 浮動列（取代 App 導覽列）、右邊的目錄／上下按鈕、往下滑時底部的頁名膠囊 */
 const wkFloat=id=>`<div class="wk-fbar"><button data-a="wkRand" aria-label="隨機文件">⤮</button><label><span>🔍</span><input id="wkQ2" placeholder="SKpedia 搜尋" autocomplete="off"></label><button data-a="wkMenu" aria-label="選單">☰</button></div>
@@ -465,7 +465,7 @@ document.addEventListener("change",e=>{ const t=e.target; if(t.matches&&t.matche
 
 /* 成員照、宣傳照：選了就上傳（R2），說明字先暫存 */
 document.addEventListener("change",async e=>{ const t=e.target; if(!t.classList||!t.classList.contains("wk-up")) return; const f=t.files&&t.files[0], id=t.dataset.v, m=t.dataset.m; t.value=""; if(!f||!wkCanEdit(id)) return;
-  try{ const al=!!t.dataset.al, cr=await cropImg(f,al?{free:true,png:true,max:800}:{ratio:m||(groupOf(id.slice(2))||{}).solo?3/4:4/3}); if(!cr) return; const {blob}=al?{blob:cr}:await prepPhoto(cr); let url=await hbImgUrl("wk_p_"+Date.now().toString(36),blob); if(!url) url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
+  try{ const al=!!t.dataset.al, cr=await cropImg(f,al?{free:true,png:true,max:800}:{ratio:m||(groupOf(id.slice(2))||{}).solo?3/4:4/3}); if(!cr) return; const {blob}=al?{blob:await logoCutBlob(cr)}:await prepPhoto(cr); let url=await hbImgUrl("wk_p_"+Date.now().toString(36),blob); if(!url) url=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
     const st=wkStg(id), P0={...wkPage(id),...st}; if(t.dataset.al) st.alogo=url; else if(m) st.mph={...(P0.mph||{}),[m]:url}; else { const pics=wkPicsOf(id).map((x,i)=>{ const el=document.querySelector(`.wk-ed [data-pc="${i}"]`); return el?{...x,t:el.value.trim()}:x; }); st.pics=[...pics,{u:url,t:""}]; }
     wkKeepRender(); wkDraftSave(); toast("放好了，按「儲存」才會更新到頁面"); }catch(err){ toast("這張圖片讀不出來"); } });
 
@@ -474,6 +474,28 @@ setTimeout(function wkReopen(){ let o=null; try{ o=JSON.parse(localStorage.getIt
   if(typeof ME==="undefined"||!ME||!myEmail()){ if(!wkReopen.n||wkReopen.n<10){ wkReopen.n=(wkReopen.n||0)+1; setTimeout(wkReopen,500); } return; }
   if(location.hash!==o.h) navTo(o.h); setTimeout(()=>{ ui.wkEd=o.ed; ui.wkStg=null; render(); ui.wkSnap=""; setTimeout(()=>window.scrollTo(0,o.y||0),80); },150); },700);
 
+
+/* 12/27 她：Logo 要自動去背。只處理四邊都是同一種白或黑的圖（白底、黑底）；本來就透明、有顏色的底、照片都不動。
+   黑白 Logo：照深淺換算透明度（細線不會斷、字中間的洞也會透）；有顏色的 Logo：只拿掉外圍連在一起的底，裡面的白色留著 */
+function logoCut(im){ const k=Math.min(1,900/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)), w=Math.max(1,Math.round((im.naturalWidth||im.width)*k)), h=Math.max(1,Math.round((im.naturalHeight||im.height)*k)), c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0,w,h);
+  const I=x.getImageData(0,0,w,h), D=I.data, n=w*h, E=[]; for(let i=0;i<w;i++) E.push(i,(h-1)*w+i); for(let j=1;j<h-1;j++) E.push(j*w,j*w+w-1);
+  if(E.filter(i=>D[i*4+3]>240).length<E.length*.98) return null; const md=o=>{ const a=E.map(i=>D[i*4+o]).sort((p,q)=>p-q); return a[a.length>>1]; }, B=[md(0),md(1),md(2)], mx=Math.max(...B), mn=Math.min(...B); if(!(mn>=232||mx<=24)) return null;
+  const ds=i=>Math.max(Math.abs(D[i*4]-B[0]),Math.abs(D[i*4+1]-B[1]),Math.abs(D[i*4+2]-B[2])); if(E.filter(i=>ds(i)<=26).length<E.length*.94) return null;
+  let sa=0, m=0, far=0; for(let i=0;i<n;i++){ const d=ds(i); if(d<60) continue; m++; if(d>far) far=d; sa+=Math.max(D[i*4],D[i*4+1],D[i*4+2])-Math.min(D[i*4],D[i*4+1],D[i*4+2]); } if(m<n*.002||m>n*.9) return null;
+  const mono=sa/m<28, A=new Uint8ClampedArray(n).fill(255), put=(i,a)=>{ A[i]=a; if(a>0&&a<255) for(let o=0;o<3;o++) D[i*4+o]=(D[i*4+o]-(1-a/255)*B[o])/(a/255); D[i*4+3]=a; };
+  if(mono){ for(let i=0;i<n;i++) put(i,Math.max(0,Math.min(1,(ds(i)-10)/(far*.92-10)))*255); }
+  else { const seen=new Uint8Array(n), st=[]; E.forEach(i=>{ if(!seen[i]&&ds(i)<70){ seen[i]=1; st.push(i); } }); while(st.length){ const i=st.pop(), px=i%w, d=ds(i); if(px>0) nx(i-1); if(px<w-1) nx(i+1); if(i>=w) nx(i-w); if(i<n-w) nx(i+w); A[i]=0; seen[i]=2; } function nx(j){ if(!seen[j]&&ds(j)<70){ seen[j]=1; st.push(j); } } const Q=[]; for(let i=0;i<n;i++){ if(ds(i)<=14&&seen[i]) continue; const px=i%w, py=(i/w)|0; let near=!!seen[i], lm=0; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const X=px+dx, Y=py+dy; if(X<0||Y<0||X>=w||Y>=h) continue; const j=Y*w+X; if(seen[j]&&ds(j)<=14) near=true; const d=ds(j); if(d>lm) lm=d; } if(near) Q.push([i,Math.min(1,ds(i)/Math.max(60,lm*.95))]); }   /* 邊緣兩格：照旁邊最深的顏色換算透明度，不留白邊 */
+    for(let i=0;i<n;i++) if(seen[i]) A[i]=0; Q.forEach(([i,t])=>{ A[i]=-1; put(i,t*255); }); for(let i=0;i<n;i++) if(seen[i]&&!Q.length||A[i]===0) D[i*4+3]=0; }
+  x.putImageData(I,0,0); let x0=w,x1=0,y0=h,y1=0; for(let i=0;i<n;i++) if(A[i]>24){ const px=i%w, py=(i/w)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; } if(x1<=x0||y1<=y0) return null;
+  const pd=4; x0=Math.max(0,x0-pd); y0=Math.max(0,y0-pd); x1=Math.min(w-1,x1+pd); y1=Math.min(h-1,y1+pd); const o=document.createElement("canvas"); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext("2d").drawImage(c,-x0,-y0); return o; }
+/* 上傳時：直接存去背好的圖 */
+async function logoCutBlob(b){ try{ const im=new Image(), u=URL.createObjectURL(b); await new Promise((r,j)=>{ im.onload=r; im.onerror=j; im.src=u; }); const c=logoCut(im); URL.revokeObjectURL(u); if(!c) return b; return await new Promise(r=>c.toBlob(z=>r(z||b),"image/png")); }catch(e){ return b; } }
+/* 以前上傳的：顯示時去背（不改存好的圖） */
+const WK_CUT={}, wkLg=u=>WK_CUT[u]||u;
+function wkLogoCut(img){ const src=img.getAttribute("src")||""; if(!src||WK_CUT[src]!==undefined) return; WK_CUT[src]=""; img.style.opacity="0"; let fin=0;
+  const done=c=>{ if(fin) return; fin=1; if(c){ WK_CUT[src]=c.toDataURL("image/png"); WK_CUT[WK_CUT[src]]=""; } document.querySelectorAll(".wkg-logo,.wkg-cap2 img").forEach(e=>{ if(e.getAttribute("src")===src&&c) e.src=WK_CUT[src]; e.style.opacity=""; }); img.style.opacity=""; };
+  const run=(u,cr,bad)=>{ const im=new Image(); if(cr) im.crossOrigin="anonymous"; im.onload=()=>{ let c=null; try{ c=logoCut(im); }catch(e){ bad(); return; } done(c); }; im.onerror=bad; im.src=u; };
+  setTimeout(()=>{ if(!fin) img.style.opacity=""; },2500); run(src,1,()=>fetch(src,{cache:"reload"}).then(z=>z.blob()).then(b=>run(URL.createObjectURL(b),0,()=>done(null))).catch(()=>done(null))); }
 
 /* 團名 Logo 自動配合深淺色：只有黑白（沒什麼顏色）的 Logo 才處理——白色 Logo 在淺色模式反成黑色、黑色 Logo 在深色模式反成白色；有顏色的 Logo 不動 */
 const WK_LT={};
@@ -484,4 +506,4 @@ function wkLogoTone(img){ const src=img.getAttribute("src")||""; if(!src) return
       if(n<20||n>D.length/4*.92){ WK_LT[src]=""; return; }   /* 幾乎沒有透明背景的（整張圖）就不處理 */
       const lum=L/n, sat=Sa/n, t=sat>.18?"":lum>.62?"lt":lum<.38?"dk":""; WK_LT[src]=t; document.querySelectorAll(".wkg-logo,.wkg-cap2 img").forEach(e=>{ if(e.getAttribute("src")===src) ap(t); }); }catch(e){} };
   im.src=src; }
-document.addEventListener("load",e=>{ const t=e.target; if(t&&t.tagName==="IMG"&&(t.classList.contains("wkg-logo")||(t.parentElement&&t.parentElement.classList.contains("wkg-cap2")))) wkLogoTone(t); },true);
+document.addEventListener("load",e=>{ const t=e.target; if(t&&t.tagName==="IMG"&&(t.classList.contains("wkg-logo")||(t.parentElement&&t.parentElement.classList.contains("wkg-cap2")))){ wkLogoCut(t); wkLogoTone(t); } },true);
