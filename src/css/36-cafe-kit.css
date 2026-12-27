@@ -101,3 +101,6 @@
 .cfm-row::-webkit-scrollbar{display:none}
 .cfm-row button{-ms-flex-negative:0;flex-shrink:0;white-space:nowrap}
 .cfm-row .gh{-ms-flex-negative:0;flex-shrink:0;font-style:normal;font-size:11px;letter-spacing:.16em;color:#E9C08A;-webkit-writing-mode:horizontal-tb;min-width:2.4em}
+
+/* 12/27 HUSSEY 私下拿小卡比對 */
+.cfd-prv{display:flex;flex-wrap:wrap;margin:12px -4px 0;padding-top:10px;border-top:1px dashed rgba(90,60,35,.35)}.cfd-prv small{width:100%;margin:0 4px 8px!important}.cfd-prv button{flex:1;margin:0 4px;min-height:44px;border:1px solid #8a6238;border-radius:3px;background:none;color:#3A2213;font-size:14px;white-space:nowrap}
