@@ -29,7 +29,7 @@ function wwBotTick(r){ if(wwBusy||r.host!==wwMe()||document.hidden||wwFxBusy()||
 /* 懷疑誰：公開說過的查殺、玩家提到的號碼會加分；爆料組不害隊友，秘密戀愛不害對方 */
 function wwBotPick(r,u,L){ const S=(r.bt||{}).sus||{}, wolf=wwWolf(r,u), A=L.filter(x=>x!==u&&!(wolf&&wwWolf(r,x)&&r.roles[x]!=="mol")&&!(r.lov&&r.lov.includes(u)&&r.lov.includes(x))), P=A.length?A:L.filter(x=>x!==u); if(!P.length) return null;
   const K=((r.priv||{})[u]||[]).reduce((o,p)=>{ o[p.t]=p.bad?9:-9; return o; },{}); return P.map(x=>[x,(S[x]||0)+(K[x]||0)+Math.random()*2.4]).sort((a,b)=>b[1]-a[1])[0][0]; }
-function wwBotSay(r,u,t,c,now){ r.ch=(r.ch||[]).concat({u,n:wwNm(r,u),t,c:c||"pub",ts:now}).slice(-300); }
+function wwBotSay(r,u,t,c,now){ r.ch=(r.ch||[]).concat({u,n:wwNm(r,u),t,c:c||"pub",ts:now}).slice(-300); ghHit(r); }
 function wwBotLast(r,u){ const k=r.roles[u], p=((r.priv||{})[u]||[]).pop(); return k==="man"&&p?`我是經紀人，${wwSeatN(r,p.t)} 號是${p.bad?"爆料組":"公司的人"}`:k==="trn"?"我真的是練習生，你們再想想":wwWolf(r,u)?"我是公司的人，你們會後悔的":wwRnd1(["大家加油，我先下線了","記得看誰一直帶風向","我沒有騙人"]); }
 /* 晚上：能做的都做掉。玩家也是爆料組的話，等他選好再跟票 */
 function wwBotNight(r,now){ const H=r.host, d=r.n.done=r.n.done||{}, A=wwAl(r), hk=A.includes(H)&&wwKw(r,H), hw=(r.n.w||{})[H]; let did=0; const ok=u=>{ d[u]=1; did=1; };

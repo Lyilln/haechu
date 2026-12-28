@@ -1,0 +1,11 @@
+/* 短局的小鬼 */
+.gh-fx{position:fixed;inset:0;width:100%;height:100%;z-index:9050;pointer-events:none}
+.gh-cv{display:block;width:250px;height:250px;margin:0 auto -6px;touch-action:manipulation}
+.wwg-ann.gh-an{top:26%}.gh-an p{font-size:14px!important}
+.gh-two{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;gap:16px;margin-top:14px}.gh-two button{width:140px;padding:8px 6px 14px;border-radius:18px;background:rgba(16,24,44,.6);box-shadow:inset 0 0 0 1px rgba(236,217,168,.55);color:#f3dfa6;font:700 17px "Songti TC","Noto Serif TC",serif;letter-spacing:.14em}.gh-two img{display:block;width:128px;height:128px;margin:0 auto 4px}
+.gh-h{position:absolute;left:50%;top:50%;width:190%;max-width:none;-webkit-transform:translate(-50%,-52%);transform:translate(-50%,-52%)}
+.wwg-st.dead.gh .wwg-fr{filter:none}.wwg-st.dead.gh .wwg-cam{background:none;box-shadow:none;overflow:visible}.wwg-st.dead.gh .wwg-fr:before,.wwg-st.dead.gh .wwg-fr:after{opacity:.25}.wwg-st.dead.gh .wwg-nm{text-decoration:none}
+.gh-b img{width:48px;height:48px}.wwg-talk .gh-b{margin:0 auto}
+.gh-s>img{height:128px!important;margin:-6px 0 0!important}.gh-k{display:-webkit-flex;display:flex;gap:8px;width:100%;margin-bottom:10px}.gh-k button{-webkit-flex:1;flex:1;min-height:44px;border-radius:22px;background:#fffdf7;color:#1f2b45;font-size:15px;box-shadow:inset 0 0 0 1px rgba(184,154,92,.5)}.gh-k .on{background:#33466b;color:#fff}.gh-s .qi-l{margin-top:12px}
+.wwc-r.gf.flip p{display:inline-block;-webkit-transform:rotate(180deg);transform:rotate(180deg)}.wwc-r.gf p{box-shadow:0 0 0 1.5px rgba(160,195,255,.75),0 0 14px rgba(150,190,255,.45)}
+@media (max-height:700px){.gh-cv{width:190px;height:190px}.wwg-ann.gh-an{top:24%}.gh-s>img{height:88px!important}}

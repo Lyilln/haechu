@@ -432,6 +432,6 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwSay": { const inp=document.getElementById("wwMsg"), v=((inp||{}).value||"").trim(), c=t.dataset.c; if(!v) break; if(v.length>120){ toast(`最多 120 字，現在 ${v.length} 字，刪短一點再送`); break; } const bk=c==="pub"?qgBlock(wwGet(id),me,v):""; if(bk){ toast(bk); break; } if(inp) inp.value=""; document.querySelectorAll(".wwc-m").forEach(m=>{ m._sk=true; });   /* 自己送出：回到最新一則 */
       wwEdit(id,r=>{ if(!r) return false; const seat=r.seats.some(s=>s.u===me), al=seat&&(r.st!=="on"||r.alive[me]);
         const mc=r.mc===me; if(c==="pub"&&!mc&&!(seat&&(r.st!=="on"||(r.alive[me]&&r.ph==="day")))) return false; if(c==="wolf"&&!(r.st==="on"&&al&&wwWolf(r,me)&&r.roles[me]!=="mol"&&r.ph==="night")) return false; if(c==="aud"&&al&&r.st==="on") return false; if(r.qk){ if(r.gs||qiMute(r,me)||qgBlock(r,me,v)) return false; if(r.auto) delete r.auto[me]; }
-        const n=mc?"主持人":seat?wwNm(r,me):wwMyName(); r.ch=(r.ch||[]).concat(Object.assign({u:me,n,t:v.slice(0,120),c,ts:Date.now()},mc?{mc:1}:{})).slice(-300); return r; }); break; }
+        const n=mc?"主持人":seat?wwNm(r,me):wwMyName(); r.ch=(r.ch||[]).concat(Object.assign({u:me,n,t:v.slice(0,120),c,ts:Date.now()},mc?{mc:1}:{})).slice(-300); if(c==="pub") ghHit(r); return r; }); break; }
   } });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="wwMsg"){ e.preventDefault(); const b=document.querySelector('[data-a="wwSay"]'); if(b) b.click(); } });
