@@ -14,7 +14,7 @@ html.fm-sub main.page.kms{background:#12060a!important}
 .kms-hd.s{padding-top:12px}.kms-hd.s p{margin-top:4px}.kms [data-kmscd]{font-variant-numeric:tabular-nums;font-weight:800;color:#fff}
 .kms-m{display:block;width:100%;height:auto;position:relative;-webkit-user-select:none;user-select:none}
 .kms-m img{display:block;width:100%;height:auto;-webkit-filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));}
-.kms-m canvas{position:absolute;left:-4.545%;top:-4.545%;width:109.09%;height:109.09%;pointer-events:none}
+.kms-m canvas{position:absolute;left:-9.09%;top:-9.09%;width:118.18%;height:118.18%;pointer-events:none}
 .kms-solo{width:min(66vw,280px);margin:52px auto 90px;animation:kmsSw 5s ease-in-out infinite}
 @keyframes kmsSw{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-6px)}}
 .kms-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:42px 14px 0}

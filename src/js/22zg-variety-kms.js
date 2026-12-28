@@ -7,8 +7,8 @@
    ・變聲：雲端存原音，揭面前播放時才在手機上變聲；揭面後放原音
    ・存在 daisuki_kms：{on,cur,old}。先只有管理員看得到（on 打開才給大家）
    ・圖：co/vs/kms/m1~m8（面具）、stage（舞台）、poster（海報） */
-const KMS_K="daisuki_kms", KMS_NAME="蒙面歌王", KMS_IV="1231", KMS_MAX=8, KMS_MIN=3, KMS_H=20, KMS_LEN=180, KMS_D=864e5;
-const KMS_MK=["兔子","狐狸","黑貓","蝴蝶","月亮","星星","玫瑰","孔雀"];
+const KMS_K="daisuki_kms", KMS_NAME="蒙面歌王", KMS_IV="1233", KMS_MAX=8, KMS_MIN=3, KMS_H=20, KMS_LEN=180, KMS_D=864e5;
+const KMS_MK=["兔子","狐狸","黑貓","蝴蝶","月亮","星星","玫瑰","孔雀","天鵝","太陽","鳳凰","鹿","雪花","金魚","白虎"];
 const kmsRS=()=>{ try{ return new URLSearchParams(location.hash.split("?")[1]||"").get("s")==="kms"; }catch(e){ return false; } };
 const kmsDb=()=>S.get(KMS_K,{})||{};
 const kmsAdm=()=>wwAdm(), kmsSee=()=>!!kmsDb().on||kmsAdm();
@@ -28,7 +28,7 @@ const kmsX=e=>e&&e.x?kmsOpen(e.x,e.id):{u:e&&e.u,url:e&&e.url};
 const kmsMine=(ep,u=kmsMe())=>ep?ep.e.find(e=>kmsX(e).u===u)||null:null;
 const kmsNo=ep=>ep.n?`第 ${ep.n} 集`:"試演";
 const kmsE=(ep,id)=>ep.e.find(e=>e.id===id);
-const kmsC=ep=>ep.e.filter(e=>!e.kg), kmsKg=ep=>ep.e.find(e=>e.kg)||null, kmsMax=ep=>KMS_MAX-(kmsKg(ep)?1:0);   /* 歌王的面具不能再給別人，所以少一個位子 */
+const kmsC=ep=>ep.e.filter(e=>!e.kg), kmsKg=ep=>ep.e.find(e=>e.kg)||null, kmsMax=()=>KMS_MAX;   /* 12/28 面具有 15 款，歌王佔一個也夠 8 個人選 */
 const kmsOnS=(ep,id)=>(ep.M||[]).findIndex(m=>m.a===id||m.b===id);
 const kmsMv=(ep,i,u)=>((ep.v||{})[u]||{})[i];
 const kmsRdN=(ep,rd)=>{ const L=ep.h.filter(h=>h.r===rd), n=L.length||(ep.M||[]).length, kr=L.length?L[0].kg:ep.kr; return kr?"歌王守擂台":n===1&&!(rd===ep.rd&&ep.ph==="on"?ep.by:(L[0]||{}).by)?"決賽":`第 ${rd+1} 輪`; };
@@ -168,7 +168,7 @@ function kmsRvS(){ const w=document.getElementById("kmsRv"), ep=kmsEp(); if(!w||
 function kmsShOpen(html,c=""){ const o=document.getElementById("kmsSh"); if(o) o.remove(); const w=document.createElement("div"); w.id="kmsSh"; w.className="kms-sh"; w.innerHTML=`<div class="kms-shc ${c}"><i class="kms-cr"></i><button class="kms-x" data-a="kmsX" aria-label="關閉">×</button>${(html.match(/^\s*<h3>[\s\S]*?<\/h3>/)||[""])[0]}<div class="kms-shs">${html.replace(/^\s*<h3>[\s\S]*?<\/h3>/,"")}</div></div>`; document.body.appendChild(w); return w; }
 function kmsShClose(){ const w=document.getElementById("kmsSh"); if(!w) return; w.id=""; w.classList.add("bye"); setTimeout(()=>w.remove(),230); }
 /* 報名（nx=1：只準備下一場的歌） */
-function kmsJoin(nx){ const ep=kmsEp(); if(!ep) return; const me=kmsMine(ep); if(me&&me.kg&&!nx) return; const used=ep.e.filter(e=>e!==me).map(e=>e.m), src=nx?(me&&me.nx):me; const F=ui.kmsF={nx:nx?1:0,ep:ep.id,m:me?me.m:(L=>L[Math.floor(Math.random()*L.length)])([1,2,3,4,5,6,7,8].filter(i=>!used.includes(i)))||1,vc:src?src.vc||0:0,url:src?(nx?kmsOpen(src.x,me.id).url:kmsX(me).url):"",fn:src?"已經上傳的歌":""};
+function kmsJoin(nx){ const ep=kmsEp(); if(!ep) return; const me=kmsMine(ep); if(me&&me.kg&&!nx) return; const used=ep.e.filter(e=>e!==me).map(e=>e.m), src=nx?(me&&me.nx):me; const F=ui.kmsF={nx:nx?1:0,ep:ep.id,m:me?me.m:(L=>L[Math.floor(Math.random()*L.length)])(KMS_MK.map((_,i)=>i+1).filter(i=>!used.includes(i)))||1,vc:src?src.vc||0:0,url:src?(nx?kmsOpen(src.x,me.id).url:kmsX(me).url):"",fn:src?"已經上傳的歌":""};
   kmsShOpen(`<h3>${nx?me&&me.kg?"守擂台唱什麼":"下一輪唱什麼":me?"修改報名":"我要報名"}</h3>${nx?`<p class="d">${me&&me.kg?"輪到你守擂台時，就會換成這首":"贏了的話，下一輪就會換成這首"}</p>`:`<div class="kms-pk">${KMS_MK.map((n,i)=>`<button data-a="kmsM" data-v="${i+1}" class="${F.m===i+1?"on":""}" ${used.includes(i+1)?"disabled":""}>${kmsMask(i+1)}<small>${used.includes(i+1)?"有人戴了":n}</small></button>`).join("")}</div>
     <label>面具的名字<input id="kmsNm" maxlength="14" placeholder="半夜偷吃炸雞的兔子" value="${esc(me?me.nm:"")}"></label><label>給大家一句線索（可以不寫）<input id="kmsCl" maxlength="30" placeholder="輸入文字" value="${esc(me?me.cl||"":"")}"></label>`}
     <label>歌名<input id="kmsSg" maxlength="30" placeholder="輸入文字" value="${esc(src?src.sg:"")}"></label>

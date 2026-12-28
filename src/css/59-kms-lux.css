@@ -61,3 +61,6 @@ h1.sg span{font-size:27px;font-weight:900;line-height:1.2;letter-spacing:.06em;w
 .un .kms-face .ph{box-shadow:0 0 0 2px #5c3410,0 0 0 7px #e4b863,0 0 0 9px #6a3d12,0 0 70px rgba(255,214,140,.55)}.kg.un .kms-face .ph{box-shadow:0 0 0 2px #5c3410,0 0 0 10px #f2cd7c,0 0 0 12px #6a3d12,0 0 110px rgba(255,214,140,.85)}
 .kms-who h2{font-size:36px;letter-spacing:.04em}.kms-who .g{font-family:var(--sf)}.kms-who>div{margin:6px 0 4px}
 @media (max-height:700px){h1.sg{height:92px;width:min(100%,300px)}h1.sg span{font-size:23px}.kms .kms-bt.m,.kms-sh .kms-bt.m,.kms-rv .kms-bt.m{width:280px;height:72px;font-size:17px}.kms-r2 h1.sg{height:78px;margin-bottom:34px!important}.kms-r2 h1.sg span{font-size:20px}.kms-cr{height:48px}}
+
+/* 15 款面具：一排 5 個 */
+.kms-sh .kms-pk{grid-template-columns:repeat(5,1fr);gap:10px 0;margin:0 -8px 8px}.kms-sh .kms-pk button{border-width:9px;min-width:0}.kms-sh .kms-pk button .kms-m{width:calc(100% + 8px);margin:-4px -4px 0}.kms-sh .kms-pk small{font-size:12.5px;margin:3px -8px 0}
