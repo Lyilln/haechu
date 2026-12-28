@@ -29,7 +29,7 @@ function qiVote(r){ const L=(r.pup||[]).filter(p=>p.d===r.day&&!p.x&&r.alive[p.u
 function qiDawn(r){ (r.fk||[]).filter(f=>!f.x).forEach(f=>{ f.x=1; wwLog(r,`昨天 ${wwNm(r,f.u)} 說的「${f.t}」是假的，有人用了分身香水`); }); }
 /* 電腦偶爾也會用（一天最多一個，代玩的人不會亂用他的道具） */
 function qiBot(r,now){ const B=r.bt, d=r.day; if(!r.it||B.ib===d||now-r.at<14e3) return false; B.ib=d; if(Math.random()<.45) return false; const A=wwAl(r), L=A.filter(u=>qgBotU(u)&&qiHas(r,u)&&!(r.it[u]==="door"&&d>=QG_DAYS)); if(!L.length) return false; const u=wwRnd1(L), k=r.it[u], w=wwWolf(r,u), O=A.filter(x=>x!==u&&!(w&&wwWolf(r,x))), t=wwRnd1(O), o={t};
-  if(k==="perf"){ const n=wwSeatN(r,wwRnd1(O.filter(x=>x!==t))||t); o.tx=wwRnd1([`我覺得 ${n} 號怪怪的`,"好啦其實我有點心虛",`今天投 ${n} 號吧`]); } else if(k==="leak"){ const n=wwSeatN(r,t); o.tx=wwRnd1([`我看到 ${n} 號昨晚沒有回宿舍`,`${n} 號根本在演`,"有人昨天跟記者吃飯"]); } else if(k==="pupp") o.t2=wwRnd1(O.filter(x=>x!==t));
+  if(k==="perf"){ const n=wwSeatN(r,wwRnd1(O.filter(x=>x!==t))||t); o.tx=wwRnd1([`我覺得 ${n} 號怪怪的`,"好啦其實我有點心虛",`今天投 ${n} 號吧`]); } else if(k==="leak"){ const n=wwSeatN(r,t); o.tx=wwRnd1([`我看到 ${n} 號昨晚跟記者講電話`,`${n} 號根本在演`,"有人在偷偷錄音，小心一點"]); } else if(k==="pupp") o.t2=wwRnd1(O.filter(x=>x!==t));
   return !qiDo(r,u,o,now); }
 
 /* ---------- 畫面 ---------- */
