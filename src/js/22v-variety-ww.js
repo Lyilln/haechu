@@ -120,7 +120,7 @@ function wwNight(r,now){ if(wwPushWin(r,now)) return; const n=r.n||{}, kill=wwTa
   wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); if(r.qk) qiDawn(r); if(!wwWin(r)&&r.day===1){ r.lwq={}; gone.forEach(u=>r.lwq[u]=1); if(r.cf) wwElStart(r,now); } }
 function wwLampTop(r){ return null; }   /* 12/26 她：拿掉應援燈 */
 function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+wwVw(r,u); }); return {C,lt}; }
-function wwDay(r,now){ if(r.qk){ qgVoted(r); qiVote(r); } if(r.cp){ delete r.cp; wwLog(r,"隊長沒有交接，之後沒有隊長"); } r.pend={}; let said=0; const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
+function wwDay(r,now){ if(r.qk){ qgVoted(r); qiVote(r); fbEnd(r); } if(r.cp){ delete r.cp; wwLog(r,"隊長沒有交接，之後沒有隊長"); } r.pend={}; let said=0; const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
   r.vr={d:r.day,v:Object.assign({},r.v),C,lt};
   if(!top||tie) wwLog(r,top?"投票平手，今天沒有人出局":"今天沒有人被投出去");
   else { const k=r.roles[top];

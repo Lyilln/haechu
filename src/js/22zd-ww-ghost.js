@@ -1,10 +1,11 @@
 /* 12/28 她：短局出局的人變成舞會上的小鬼（小姐／先生，圖是她生的），每天可以鬧一次。
    翻過來＝他的下一句話上下顛倒；偷字＝他的下一句話少幾個字；嚇一跳＝撲到他的畫面上。
    公開只寫「有鬼…」，不說是哪一隻，不然死掉的人可以用鬧誰來偷偷報身分。
-   性別：用後台帳號設定的（選秀那個），沒設定的讓他自己選一次（記在 WW_GS，不動後台那份）。 */
+   小姐或先生：先看後台帳號的性別，誰都可以自己換（記在 WW_GS，不動後台那份）。 */
 const WW_GS="daisuki_ww_gs", GH_IM=k=>`co/vs/ww/gh/${k}.webp?v=1`;
 const GH={flip:["翻過來","他的下一句話會上下顛倒"],eat:["偷字","他的下一句話會少幾個字"],boo:["嚇一跳","直接撲到他的畫面上"]};
-const ghSex=u=>ghBotSex(u)||(typeof acSex==="function"&&acSex(u))||(S.get(WW_GS,{})||{})[String(u||"").toLowerCase()]||"";
+/* 她：想當小姐還是先生都可以自己選，後台的性別只是預設；選的只記在 WW_GS，不寫進後台 */
+const ghSex=u=>ghBotSex(u)||(S.get(WW_GS,{})||{})[String(u||"").toLowerCase()]||(typeof acSex==="function"&&acSex(u))||"";
 function ghBotSex(u){ const m=/^bot:(\d+)/.exec(u||""); return m?(+m[1]%2?"f":"m"):""; }
 const ghPre=()=>{ if(!ghPre.d){ ghPre.d=1; ["f_i","m_i","f_b","m_b","f_f","m_f"].forEach(k=>{ const i=new Image(); i.src=GH_IM(k); }); } };
 
@@ -35,7 +36,7 @@ const ghDay=(r,me)=>ghCan(r,me)&&r.ph==="day"&&!r.lw&&!r.gs&&(r.gu||{})[me]!==r.
 function ghDo(r,me,k,t,now,sx){ if(!ghDay(r,me)||!GH[k]) return "現在不能鬧"; if(!t||!r.alive[t]) return "先選一個人"; if(k!=="boo"&&(r.gq||[]).some(q=>q.d===r.day&&q.u===t&&!q.x)) return "已經有鬼在他旁邊了，換一個人"; if(k!=="boo"&&qiMute(r,t)) return "他今天不能說話，換一個人";
   (r.gu=r.gu||{})[me]=r.day; const s=sx||ghSex(me)||"f"; if(k==="boo"){ r.bo=(r.bo||[]).filter(b=>b.d===r.day).concat({id:now,u:t,d:r.day,ts:now,s}); wwLog(r,`有鬼嚇了 ${wwNm(r,t)} 一跳`); } else r.gq=(r.gq||[]).filter(q=>q.d===r.day).concat({u:t,k,d:r.day,s}); return ""; }
 /* 被鬧的人說話了：這一則就中招（從 wwSay、按鈕、電腦的話進來） */
-function ghHit(r){ if(!r.qk||!(r.gq||[]).length||r.st!=="on") return; const m=r.ch[r.ch.length-1]; if(!m||m.c!=="pub"||m.fk||m.lw) return; const q=r.gq.find(x=>x.u===m.u&&x.d===r.day&&!x.x); if(!q) return; q.x=1; m.gf=q.k; m.gs=q.s;
+function ghHit(r){ if(!r.qk||r.st!=="on") return; const m=r.ch[r.ch.length-1]; if(!m||m.c!=="pub"||m.fk||m.lw) return; fbHit(r,m); if(!(r.gq||[]).length) return; const q=r.gq.find(x=>x.u===m.u&&x.d===r.day&&!x.x); if(!q) return; q.x=1; m.gf=q.k; m.gs=q.s;
   if(q.k==="eat"){ const C=[...m.t], n=Math.max(1,Math.round(C.length*.34)), L=C.map((c,i)=>i).filter(i=>/\S/.test(C[i])).sort(()=>Math.random()-.5).slice(0,n); L.forEach(i=>{ C[i]="　"; }); m.t=C.join(""); } }
 /* 電腦的鬼：一天最多一隻出來鬧 */
 function ghBot(r,now){ const B=r.bt; if(B.ig===r.day||now-r.at<2e4) return false; B.ig=r.day; const D=wwU(r).filter(u=>qgBotU(u)&&!r.alive[u]); if(!D.length||Math.random()<.3) return false; const t=wwRnd1(wwAl(r)); return !ghDo(r,wwRnd1(D),wwRnd1(["flip","eat","boo"]),t,now); }
@@ -43,7 +44,7 @@ function ghBot(r,now){ const B=r.bt; if(B.ig===r.day||now-r.at<2e4) return false
 /* ---------- 畫面 ---------- */
 const ghHead=(r,u)=>{ const s=ghSex(u)||"f"; return `<img class="gh-h" src="${GH_IM(s+"_i")}" alt="鬼">`; };
 /* 出局那一頁：自己變成鬼 */
-function ghOutHtml(r,me,why){ const s=ghSex(me); return s?`<div class="wwg-ann gh-an" id="wwAnn"><canvas class="gh-cv" id="ghMe" data-s="${s}"></canvas><h2>你變成鬼了</h2><p>${why}<br>留下來的話，每天可以鬧一個人</p><div class="wwg-two"><button class="wwg-btn" data-a="wwWatch">留下來鬧</button><button class="wwg-rib lg" data-a="wwQuit">${wwRib("離開，玩新的一局","lg")}</button></div></div>`
+function ghOutHtml(r,me,why){ const s=ghSex(me); return s?`<div class="wwg-ann gh-an" id="wwAnn"><canvas class="gc-${s} gh-cv" id="ghMe" data-s="${s}"></canvas><h2>你變成鬼了</h2><p>${why}<br>留下來的話，每天可以鬧一個人</p><div class="wwg-two"><button class="wwg-btn" data-a="wwWatch">留下來鬧</button><button class="wwg-rib lg" data-a="wwQuit">${wwRib("離開，玩新的一局","lg")}</button></div><button class="gh-sw" data-a="ghSx" data-v="${s==="f"?"m":"f"}">換成${s==="f"?"先生":"小姐"}</button></div>`
   :`<div class="wwg-ann gh-an" id="wwAnn"><h2>你變成鬼了</h2><p>${why}<br>你想當哪一種鬼？</p><div class="gh-two"><button data-a="ghSx" data-v="f"><img src="${GH_IM("f_i")}" alt="">小姐</button><button data-a="ghSx" data-v="m"><img src="${GH_IM("m_i")}" alt="">先生</button></div></div>`; }
 function ghMount(){ const c=document.getElementById("ghMe"); if(!c||c._g) return; const g=c._g=ghMake(c,c.dataset.s)||{none:1}; if(g.none) return; g.at(0,-.9); g.G.al=0; g.G.s=.75; g.to(0,0); c.addEventListener("pointerdown",e=>{ const b=c.getBoundingClientRect(); g.jelly(5); g.pose("b"); g.to(((e.clientX-b.left)/b.width-.5)*.5,.08); clearTimeout(c._t); c._t=setTimeout(()=>{ g.pose("i"); g.to(0,0); },650); }); }
 const ghBar=(r,me)=>!ghCan(r,me)?"":ghDay(r,me)?`<button class="qi-b gh-b" data-a="ghOpen"><img src="${GH_IM((ghSex(me)||"f")+"_i")}" alt=""><span>去鬧一個人</span></button>`:`<span class="wwg-lb">${(r.gu||{})[me]===r.day?"今天鬧過了，明天再來":"白天才能出來鬧"}</span>`;
@@ -55,7 +56,7 @@ function ghFly(kind,sex,el){ if(document.getElementById("ghFx")||document.hidden
   else if(kind==="eat"){ g.G.s=g.G.ts=.21; g.G.pose="f"; g.at(1.7,by+.12); g.G.k=5; g.to(bx+.1,by+.10); at(1150,()=>{ g.jelly(4); }); at(1500,()=>{ g.G.k=7; g.to(-2.1,by+.45); }); at(3100,()=>{ g.stop(); c.remove(); }); }
   else { g.G.s=g.G.ts=.2; g.at(bx+.5,by+.9); g.to(Math.min(.62,bx+.42),by+.13); at(850,()=>{ g.pose("b"); g.jelly(4); }); at(1500,()=>{ g.pose("i"); g.G.k=8; g.to(bx+.7,by+1.5); g.G.tal=.0; }); at(2500,()=>{ g.stop(); c.remove(); }); } return true; }
 /* 畫面更新後看看有沒有鬼要出來（每件事每支手機一次） */
-function ghCheck(r){ if(!r.qk||wwRid()!==r.id||r.st!=="on") return; ghMount(); if(!wwAl(r).length||Object.values(r.alive).every(x=>x)) return; ghPre(); if(document.getElementById("wwRv")||document.getElementById("qiPop")||document.getElementById("wwDw")||r.ph!=="day") return; const me=wwMe(), n=Date.now(), b=(r.bo||[]).find(x=>x.u===me&&x.d===r.day&&n-x.ts<9e4);
+function ghCheck(r){ if(!r.qk||wwRid()!==r.id||r.st!=="on") return; ghMount(); if(document.getElementById("fbPop")||fbCheck(r)) return; if(!(r.ch||[]).some(x=>x.gf==="ng")&&(!wwAl(r).length||Object.values(r.alive).every(x=>x))) return; ghPre(); if(document.getElementById("wwRv")||document.getElementById("qiPop")||document.getElementById("wwDw")||r.ph!=="day") return; const me=wwMe(), n=Date.now(), b=(r.bo||[]).find(x=>x.u===me&&x.d===r.day&&n-x.ts<9e4);
   if(b&&!document.getElementById("ghFx")&&qiOnce(`${r.id}:b${b.id}`)){ ghFly("boo",b.s); return; }
   const m=(r.ch||[]).filter(x=>x.gf&&n-x.ts<12e3).pop(); if(m&&!document.getElementById("ghFx")&&qiOnce(`${r.id}:g${m.ts}`)){ const L=document.querySelectorAll("#wwCm .gf p"); ghFly(m.gf,m.gs||"f",L[L.length-1]); } }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='gh']"); if(!t||!wwRS()||!/^gh(Open|Sel|Go|Sx)$/.test(t.dataset.a)) return; const a=t.dataset.a, id=wwRid(), me=wwMe();

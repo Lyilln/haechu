@@ -1,0 +1,12 @@
+/* 短局：今天的倒楣鬼 */
+.fb-p{position:fixed;inset:0;z-index:9080;background:rgba(8,12,24,.94);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;animation:qiIn .3s;color:#2c3550}.fb-p.bye{opacity:0;transition:opacity .35s}
+.fb-p canvas{width:100%;height:min(46vh,370px);margin-bottom:-34px;position:relative;z-index:1}
+.fb-c{position:relative;width:min(310px,82vw);min-height:226px;padding:34px 22px 24px;text-align:center;background:linear-gradient(180deg,#fffdf6,#f1e7d0);border-radius:6px;box-shadow:inset 0 0 0 5px #fbf6e8,inset 0 0 0 6px #c9ac70,0 22px 40px -12px rgba(0,0,0,.7);opacity:0;-webkit-transform:translateY(-70px) scale(.5);transform:translateY(-70px) scale(.5);transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .25s,-webkit-transform .55s cubic-bezier(.3,1.5,.5,1)}.fb-c.on{opacity:1;-webkit-transform:none;transform:none}
+.fb-c small{font-size:14px;letter-spacing:.14em;color:#8a7a58}.fb-c h2{margin:4px 0 0;min-height:46px;font:700 33px/1.4 "Songti TC","Noto Serif TC",serif;letter-spacing:.06em;color:#2c3550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb-c.hit h2{color:#a03330;animation:fbH .5s cubic-bezier(.2,1.6,.4,1)}@keyframes fbH{from{transform:scale(1.7)}}
+.fb-k{opacity:0;margin-top:12px;padding-top:14px;border-top:1px solid #dcc998}.fb-c.hit .fb-k{opacity:1;transition:opacity .4s .25s}.fb-k p{margin:0 0 8px;font:700 21px/1.4 "Songti TC","Noto Serif TC",serif}.fb-k span{font-size:14px;line-height:1.6;color:#6a6350}
+.fb-b{width:calc(100% - 28px);margin:0 auto;padding:8px 14px;border-radius:14px;text-align:center;background:rgba(251,247,236,.96);color:#2c3550;box-shadow:inset 0 0 0 1.5px #d2b67a}.fb-b b{display:block;font:700 17px/1.4 "Songti TC","Noto Serif TC",serif}.fb-b span{font-size:13.5px;color:#6a6350}.fb-b.bad{background:#f3dcd6}.fb-b.bad span{color:#94302c}.fb-b.ok{background:#e3ecf9}.fb-b.ok span{color:#2c4f86}
+.wwg-vc.fb-t{color:#ffb9a8;letter-spacing:0;font-size:10px}
+.wwc-r.gf.ng p{box-shadow:0 0 0 2px #d8584c}.wwc-r.gf.ng p:after{content:"犯規";margin-left:8px;padding:1px 7px;border-radius:8px;background:#c23f35;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.wwk .fb-b span{display:none}.wwk .fb-b{padding:4px 12px}
+.gh-sw{display:block;margin:10px auto 0;min-height:40px;padding:0 14px;color:#f3dfa6;font-size:14px;text-decoration:underline;text-underline-offset:4px;background:none}

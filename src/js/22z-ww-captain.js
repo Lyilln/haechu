@@ -4,7 +4,7 @@
    r.el＝選隊長中、r.lw＝留遺言中，都算在白天裡；正在進行的舊桌沒有 r.cf，就照舊不選。 */
 const WW_EL={rt:{run:40e3,vote:60e3,lw:60e3},slow:{run:36e5,vote:72e5,lw:36e5}};
 const wwElT=(r,k)=>r.qk&&QG_T[k]?QG_T[k]:(WW_EL[r.mode]||WW_EL.slow)[k];
-const wwVw=(r,u)=>r.sh===u?1.5:1;
+const wwVw=(r,u)=>r.qk?fbVw(r,u):r.sh===u?1.5:1;
 const wwTill=r=>r.gs?r.gs.dl:r.lw?r.lw.dl:r.el?r.el.dl:r.dl;
 function wwTillSet(r,t){ if(r.gs) r.gs.dl=t; else if(r.lw) r.lw.dl=t; else if(r.el) r.el.dl=t; else r.dl=t; }
 const wwStg=r=>r.gs?"G":r.lw?"L":r.el?r.el.st+(r.el.pk||""):"";
