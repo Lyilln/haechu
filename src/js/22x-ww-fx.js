@@ -10,7 +10,7 @@ function wwFxNext(){ if(wwFX.on||!wwFX.q.length) return; if(document.getElementB
 function wwFxAct(r,me,o){ const k=(r.roles||{})[me], n=r.ph==="night"; if(!n||(r.pend||{})[me]) return null; const base={id:r.id,seats:r.seats};
   if((r.roles||{})[me]==="bty"&&((r.n||{}).w||{})[me]) return null;
   if(wwWolf(r,me)) return o.x||!o.sel?null:{...base,k:"cam",t:o.sel}; if(o.x) return null;
-  if(k==="man") return o.sel?{...base,k:"book",t:o.sel,bad:wwWolf(r,o.sel)&&r.roles[o.sel]!=="mol"}:null;
+  if(k==="man"&&!r.qk) return o.sel?{...base,k:"book",t:o.sel,bad:wwWolf(r,o.sel)&&r.roles[o.sel]!=="mol"}:null;
   if(k==="grd") return o.sel?{...base,k:"shield",t:o.sel}:null;
   if(k==="pr") return o.m==="s"&&wwTarget(r)?{...base,k:"save",t:wwTarget(r)}:o.m==="k"&&o.sel?{...base,k:"expose",t:o.sel}:null;
   if(k==="cp") return o.cp.length===2?{...base,k:"lock",a:o.cp[0],b:o.cp[1]}:null;

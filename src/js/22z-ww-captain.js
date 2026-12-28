@@ -3,11 +3,11 @@
    遺言：第一晚出局的人（第一天結束前都能寫）、被投票出局的人（大家等他說完才天黑）。
    r.el＝選隊長中、r.lw＝留遺言中，都算在白天裡；正在進行的舊桌沒有 r.cf，就照舊不選。 */
 const WW_EL={rt:{run:40e3,vote:60e3,lw:60e3},slow:{run:36e5,vote:72e5,lw:36e5}};
-const wwElT=(r,k)=>(WW_EL[r.mode]||WW_EL.slow)[k];
+const wwElT=(r,k)=>r.qk&&QG_T[k]?QG_T[k]:(WW_EL[r.mode]||WW_EL.slow)[k];
 const wwVw=(r,u)=>r.sh===u?1.5:1;
-const wwTill=r=>r.lw?r.lw.dl:r.el?r.el.dl:r.dl;
-function wwTillSet(r,t){ if(r.lw) r.lw.dl=t; else if(r.el) r.el.dl=t; else r.dl=t; }
-const wwStg=r=>r.lw?"L":r.el?r.el.st+(r.el.pk||""):"";
+const wwTill=r=>r.gs?r.gs.dl:r.lw?r.lw.dl:r.el?r.el.dl:r.dl;
+function wwTillSet(r,t){ if(r.gs) r.gs.dl=t; else if(r.lw) r.lw.dl=t; else if(r.el) r.el.dl=t; else r.dl=t; }
+const wwStg=r=>r.gs?"G":r.lw?"L":r.el?r.el.st+(r.el.pk||""):"";
 const wwStT=r=>r.lw?"遺言":r.el?"選隊長":"白天討論";
 const wwElC=r=>wwAl(r).filter(u=>r.el&&(r.el.run||{})[u]);
 const wwElRun=(r,u)=>!!(r.st==="on"&&r.el&&r.alive[u]&&(r.el.run||{})[u]);
@@ -54,4 +54,4 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest&&ev.target.clo
   else if(a==="wwElV"){ go(r=>{ if(!r.el||r.el.st!=="vote"||!wwElV(r).includes(me)) return 0; if(!x&&(!sel||sel===me||!wwElC(r).includes(sel))) return 0; (r.el.v=r.el.v||{})[me]=x?"x":sel; return 1; }); clr(); (ui.wwDV=ui.wwDV||{})[id]="chat"; }
   else if(a==="wwCapGo"||a==="wwCapX"){ go(r=>{ if(!r.cp||r.cp.u!==me) return 0; if(a==="wwCapGo"){ if(!sel||!r.alive[sel]) return 0; r.sh=sel; wwLog(r,`${wwNm(r,me)} 把隊長交給 ${wwNm(r,sel)}`); } else wwLog(r,`${wwNm(r,me)} 沒有交出隊長（撕警徽），之後沒有隊長`); delete r.cp; wwLwCut(r,me); return 1; }); clr(); }
   else { const i=document.getElementById("wwLw"), v=((i||{}).value||"").trim().slice(0,80); if(a==="wwLwGo"&&!v){ toast("先寫一句，或按「不留了」"); return; }
-    go(r=>{ if(!(r.lwq||{})[me]) return 0; delete r.lwq[me]; const vt=r.lw&&r.lw.u===me; if(a==="wwLwGo") r.ch=(r.ch||[]).concat({u:me,n:wwNm(r,me),t:v,c:"pub",lw:vt?2:1,d:r.day,ts:Date.now()}).slice(-300); if(vt) wwLwCut(r,me); return 1; }); } });
+    const bk=a==="wwLwGo"?qgBlock(wwGet(id),me,v):""; if(bk){ toast(bk); return; } go(r=>{ if(!(r.lwq||{})[me]) return 0; delete r.lwq[me]; const vt=r.lw&&r.lw.u===me; if(a==="wwLwGo") r.ch=(r.ch||[]).concat({u:me,n:wwNm(r,me),t:v,c:"pub",lw:vt?2:1,d:r.day,ts:Date.now()}).slice(-300); if(vt) wwLwCut(r,me); return 1; }); } });
