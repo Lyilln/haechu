@@ -55,7 +55,7 @@
 .ww-act.prac{display:flex;justify-content:center;margin:12px 0 0}.ww-act.prac .wwg-rib{width:170px}.ww-act.prac+.ww-doors{margin-top:22px}
 .ww-ps{text-align:center;font-size:14px;color:#6f7487;margin:-6px 0 10px}
 .wwg-why{grid-column:1/-1;margin-top:8px;text-align:center}.wwg-why p{margin:0;font-size:13px;line-height:1.7;color:#f3dfa6;text-shadow:0 1px 5px rgba(0,0,0,.8)}
-html.ww-on body{background:#152036!important}html.ww-on #fmBg{display:none!important}html.ww-on .bg{display:none!important}html.ww-on #root>.app,html.ww-on #root main.page.ww{animation:none!important;opacity:1!important}
+html.ww-on.ww-on.ww-on body{background:#152036!important}html.ww-on #fmBg{display:none!important}html.ww-on .bg{display:none!important}html.ww-on #root>.app,html.ww-on #root main.page.ww{animation:none!important;opacity:1!important}
 .wwg-why.me{margin-top:10px}.wwg-why.me p{font-size:15px;color:#f6f1e5}.wwg-why.me b{color:#f8ecc9}
 .ww-old{display:block;width:100%;margin:0 0 10px;padding:12px;border:1px solid #c6a96c;border-radius:12px;background:#fff;color:#5a4316;font:inherit;font-size:14px;font-weight:700}
 .wwg-ribs.r3{flex-wrap:nowrap;gap:4px}.wwg-ribs.r3 .wwg-btn.sm{width:132px;padding-left:16px;padding-right:16px;flex:none}.wwg-ribs.r3 .wwg-rib{width:102px;flex:none}
