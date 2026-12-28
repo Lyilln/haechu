@@ -6,7 +6,7 @@
    先只有管理員開得了（派對設定裡可以開放給大家）。 */
 /* QG_READ：電腦好人看人的眼光（0＝亂猜）。模擬過：真人當經紀人、會暗示時大約一半會贏 */
 const QG_READ=.7, QG_DAYS=3, QG_FILL=180e3, QG_T={day:150e3,night:40e3,lw:25e3,gs:45e3,first:20e3};
-const QG_PRE={7:"pap fak man ceo trn trn trn",8:"pap fak man ceo grd trn trn trn",9:"pap fak man ceo grd pr trn trn trn",10:"pap fak man ceo grd pr trn trn trn trn"};
+const QG_PRE={7:"pap fak man ceo trn trn trn",8:"pap fak man ceo grd trn trn trn",9:"pap fak man ceo grd trn trn trn trn",10:"pap fak man ceo grd trn trn trn trn trn"};
 const QG_TX={man:"阿瓦隆的梅林。你知道爆料組是誰，但不能直接說。最後被猜中是你，他們就翻盤",
   ceo:"阿瓦隆的派西維爾。你會看到兩個名字，一個是經紀人，一個是冒牌的。想辦法分出來，別讓經紀人被認出來",
   fak:"阿瓦隆的莫甘娜。執行長會看到你和經紀人兩個名字，騙他相信你才是真的",
