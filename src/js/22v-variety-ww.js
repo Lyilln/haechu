@@ -10,8 +10,8 @@ const WWR={
   bty:["緋聞製造機","w","scandal","每晚跟一個人傳緋聞，不能連兩晚選同一個。你出局，他也跟著出局（被法務告掉的不算）"],
   lek:["爆料帳號","w","leaker","白天可以自爆刪帳號，直接帶走一個人"],
   mol:["內鬼","w","mole","經紀人查你，會顯示成公司的人。你認得隊友，隊友不知道你是誰；隊友都出局後，換你爆料"],
-  fak:["冒牌經紀人","w","fake","執行長會看到你和經紀人兩個名字，騙他相信你"],
-  ceo:["執行長","g","ceo","開場看到兩個名字，其中一個是經紀人"],
+  fak:["冒牌經紀人","w","phony","執行長會看到你和經紀人兩個名字，騙他相信你"],
+  ceo:["執行長","g","exec","開場看到兩個名字，其中一個是經紀人"],
   man:["經紀人","g","manager","每晚查一個人是不是爆料組"],
   pr:["危機公關","g","pr","「撤稿」救一個人、「反爆料」讓一個人出局，整場各一次"],
   grd:["保鏢","g","bodyguard","每晚保護一個人，不能連兩晚保護同一人"],
@@ -30,7 +30,7 @@ const WWR={
 /* 還沒有卡面的身分先不放出來：圖放進 co/vs/ww/ 之後，從這裡拿掉就會出現 */
 const WW_OFF={ceo:1,fak:1},   /* 只有短局會用到 */
    wwKeys=()=>Object.keys(WWR).filter(k=>!WW_OFF[k]);
-const WW_LT={fs:1,cp:1,mk:1,trn:1,psh:1};
+const WW_LT={ceo:1,fs:1,cp:1,mk:1,trn:1,psh:1};
 const WW_PRE={6:"pap man pr trn trn trn",7:"pap pap man pr grd trn trn",8:"pap edi man pr grd trn trn trn",9:"pap pap mol man pr fs trn trn trn",10:"pap pap edi man pr grd mk trn trn trn",11:"pap pap edi mol man pr grd fs mk trn trn",12:"pap pap edi lek man pr grd fs mk trn trn trn"};
 const WW_FAC={w:"爆料組",g:"公司",t:"自己一國"};
 const WW_RT={night:120e3,day:240e3};
