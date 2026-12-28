@@ -2,7 +2,7 @@
 .page.ea{position:relative;min-height:100vh;background:#0D0A14;color:#fff;padding:0 0 calc(110px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
 .page.ea:before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;background:#0D0A14;z-index:-1}
 .page.ea button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-.ea-hero{position:relative;height:330px;background:url(co/vs/earth.webp?v=1225) center 30%/cover}.ea-hero.s{height:270px}
+.ea-hero{position:relative;height:330px;background:url(co/vs/earth.webp?v=1228) center 30%/cover}.ea-hero.s{height:270px}
 .ea-hero:after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(13,10,20,.4) 0%,rgba(13,10,20,0) 28%,rgba(13,10,20,.2) 55%,#0D0A14 100%)}
 .ea-bk,.ea-i{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 10px);width:40px;height:40px;border:0;background:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;}
 .ea-bk{left:10px}.ea-bk svg{width:24px;height:24px;stroke:#fff}.ea-i{right:12px;font-size:20px}
