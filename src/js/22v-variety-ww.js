@@ -108,7 +108,7 @@ function wwWon(r,u,dep){ const W=r.win; if(r.roles[u]==="wf"&&!(r.turn||{})[u]){
 /* 12/27 她推滿了卻沒贏：以前先算誰被爆料、再看有沒有全部入坑，推滿的同一晚被爆料就不算。改成推滿最後一個人就贏，不管當晚誰被爆料 */
 function wwPushWin(r,now){ const ps=wwAl(r).find(u=>r.roles[u]==="psh"); if(!ps||wwPushLeft(r,ps).length) return false; r.n={}; wwLog(r,`${wwNm(r,ps)} 是推坑王！場上的人全部入坑了`); r.win="p"; r.topW=ps; r.st="done"; r.endAt=now; return true; }
 function wwNight(r,now){ if(wwPushWin(r,now)) return; const n=r.n||{}, kill=wwTarget(r), g=n.grd, pr=n.pr||{}, sv=pr.s?kill:null, ps=pr.k, before=wwAl(r); const dead=[];
-  if(kill){ const prot=(g===kill)!==(sv===kill); if(!prot){ if(r.roles[kill]==="eld"&&!r.eh) r.eh=1; else dead.push(kill); } }
+  if(kill){ const prot=(g===kill)!==(sv===kill)||!!(r.qk&&(r.safe||{})[kill]===r.day); if(!prot){ if(r.roles[kill]==="eld"&&!r.eh) r.eh=1; else dead.push(kill); } }
   r.clash=kill&&g===kill&&sv===kill&&dead.includes(kill)?{d:r.day,u:kill}:null;
   if(ps&&r.alive[ps]&&dead.indexOf(ps)<0) dead.push(ps);
   r.lg=g||null; r.lovDie=0; r.chDie=0; r.charm=r.lc=n.chm||null; wwKill(r,dead,"night",ps?[ps]:[]);
@@ -117,10 +117,10 @@ function wwNight(r,now){ if(wwPushWin(r,now)) return; const n=r.n||{}, kill=wwTa
   r.hot=gone.length?gone.map(u=>({t:`${wwNm(r,u)} 被爆料・停止活動`,k:"out"})):[{t:"昨晚平安夜",k:"calm"}];
   if(r.lovDie) r.hot.push({t:`秘密戀愛曝光，${wwNm(r,r.lovDie)} 跟著停止活動`,k:"love"}); if(r.chDie) r.hot.push({t:`緋聞對象曝光，${wwNm(r,r.chDie)} 跟著停止活動`,k:"love"}); r.lovDie=0; r.chDie=0;
   r.mbox.forEach(m=>r.hot.push({t:m.t,k:"mail"})); r.mbox=[];
-  wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); if(!wwWin(r)&&r.day===1){ r.lwq={}; gone.forEach(u=>r.lwq[u]=1); if(r.cf) wwElStart(r,now); } }
+  wwLog(r,gone.length?`天亮了：${gone.map(u=>wwNm(r,u)).join("、")} 停止活動`:"天亮了：昨晚平安夜"); if(r.qk) qiDawn(r); if(!wwWin(r)&&r.day===1){ r.lwq={}; gone.forEach(u=>r.lwq[u]=1); if(r.cf) wwElStart(r,now); } }
 function wwLampTop(r){ return null; }   /* 12/26 她：拿掉應援燈 */
 function wwTally(r){ const lt=wwLampTop(r), C={}; Object.keys(r.v||{}).forEach(u=>{ const t=r.v[u]; if(!r.alive[u]||r.rev[u]||!t||t==="x"||!r.alive[t]) return; C[t]=(C[t]||0)+wwVw(r,u); }); return {C,lt}; }
-function wwDay(r,now){ if(r.qk) qgVoted(r); if(r.cp){ delete r.cp; wwLog(r,"隊長沒有交接，之後沒有隊長"); } r.pend={}; let said=0; const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
+function wwDay(r,now){ if(r.qk){ qgVoted(r); qiVote(r); } if(r.cp){ delete r.cp; wwLog(r,"隊長沒有交接，之後沒有隊長"); } r.pend={}; let said=0; const {C,lt}=wwTally(r); let top=null,mx=0,tie=false; Object.keys(C).forEach(t=>{ if(C[t]>mx){ mx=C[t]; top=t; tie=false; } else if(C[t]===mx) tie=true; });
   r.vr={d:r.day,v:Object.assign({},r.v),C,lt};
   if(!top||tie) wwLog(r,top?"投票平手，今天沒有人出局":"今天沒有人被投出去");
   else { const k=r.roles[top];
@@ -282,7 +282,7 @@ function wwMore(){ const r=wwGet(wwRid()); if(!r) return; const me=wwMe(), mine=
 function wwRevealOnce(r){ const me=wwMe(); if(r.st!=="on"||!r.seats.some(s=>s.u===me)) return; const k0="hc_ww_seen"; let o={}; try{ o=JSON.parse(localStorage.getItem(k0)||"{}")||{}; }catch(e){} if(o[r.id]) return; o[r.id]=1; try{ localStorage.setItem(k0,JSON.stringify(o)); }catch(e){} wwShowCard(r.roles[me],true); }
 function wwShowCard(k,first){ if(document.getElementById("wwRv")) return; const w=Math.min(230,innerWidth*.58), el=document.createElement("div"); el.id="wwRv"; el.className="ww-rv";
   el.innerHTML=`<div class="ww-rvi"><small>${first?"發牌了，這是你的身分":"你的身分"}</small><div class="ww-rvc">${wwCard(k,w,"")}</div><div class="ww-rvt"><b>${WWR[k][0]}</b><i class="fc ${WWR[k][1]}">${WW_FAC[WWR[k][1]]}</i><p>${wwTx(k)}</p></div><button class="wwg-btn">記住了</button><p class="ww-sm">別讓別人看到你的手機</p></div>`;
-  document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>el.remove(),350); }; }
+  document.body.appendChild(el); setTimeout(()=>el.classList.add("in"),30); setTimeout(()=>el.querySelector(".ww-cd").classList.add("fr-on"),first?700:120); el.querySelector("button").onclick=()=>{ el.classList.remove("in"); setTimeout(()=>{ el.remove(); const r=first&&qgRoom(); if(r) qiShow(r); },350); }; }
 
 /* 玩法說明：一次看一張牌，左右滑 */
 /* 12/26 她：「要把玩法寫出來，我自己玩也看不懂」「把狼人殺術語寫進去，但不能跟我們的玩法有不一樣的說辭，融合」
@@ -322,7 +322,7 @@ const WW_DO={
   top:["沒有事，等天亮","你要讓大家把你投出去，投出去你就自己贏。演得可疑，但不要太明顯"],
   psh:["選兩個人推坑","還在場上的人全部被你推坑，你就自己贏。低調一點，活久一點"],
   wf:["只有第一晚：選一個本命，他贏你就贏","幫本命活下去。他要是出局，你會脫粉回踩，加入爆料組"]};
-function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), rs=r&&r.set?Object.keys(wwCnt(r.set)):wwKeys(), qk=r&&r.qk, S=(qk?[QG_HOW,...WW_HOW.filter(QG_WHOW)]:WW_HOW).map(x=>x==="ROLES"?[r&&r.set?"這桌的身分對照":"身分對照","",rs.map(q=>[WWR[q][0],qk&&q==="man"?"梅林":qk&&q==="mol"?"莫德雷德":WW_WK[q]])]:r&&r.cap===0?[x[0],"",x[2].filter(h=>!/^(隊長|隊長出局|上警|第一天)$/.test(h[0]))]:x), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
+function wwHowHtml(r){ const me=wwMe(), k=r&&r.st==="on"&&r.roles&&r.roles[me], mc=r&&wwIsMc(r), rs=r&&r.set?Object.keys(wwCnt(r.set)):wwKeys(), qk=r&&r.qk, S=(qk?[QG_HOW,QI_HOW,...WW_HOW.filter(QG_WHOW)]:WW_HOW).map(x=>x==="ROLES"?[r&&r.set?"這桌的身分對照":"身分對照","",rs.map(q=>[WWR[q][0],qk&&q==="man"?"梅林":qk&&q==="mol"?"莫德雷德":WW_WK[q]])]:r&&r.cap===0?[x[0],"",x[2].filter(h=>!/^(隊長|隊長出局|上警|第一天)$/.test(h[0]))]:x), sec=x=>`<section><h3>${x[0]}</h3>${x[2].map(h=>h[0]?`<div><b>${h[0]}</b><span>${h[1]}</span></div>`:`<p>${h[1]}</p>`).join("")}</section>`;
   if(k){ const W=wwWolf(r,me), f=WWR[k][1], tn=W&&f!=="w"; const DO=qk&&QG_DO[k]||WW_DO[k]; S.unshift([`你是${WWR[k][0]}（${qk&&k==="man"?"梅林":WW_WK[k]}）・${W?"爆料組":WW_FAC[f]}`,"",[["晚上",tn?"你的本命出局了，你加入爆料組，跟他們一起選人爆料":DO[0]],["白天",tn?"別讓大家發現你換邊了":DO[1]]]]); }
   else if(mc) S.unshift(["你是主持人","",[["看","標題下面寫在等誰，等他就好"],["說","畫面給你台詞，按「說」發出去"],["不要說","每個人的身分只有你看得到，不要講出來"]]]);
   return `<div class="ww-how">${S.map(sec).join("")}</div>`; }
@@ -431,7 +431,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
     case "wwMailGo": { const v=((document.getElementById("wwMail")||{}).value||"").replace(/\s+/g," ").trim(); if(!v){ toast("先寫一句"); break; } wwEdit(id,r=>{ if(!r||r.st!=="on"||!r.alive[me]||r.mused[me]===r.day) return false; r.mused[me]=r.day; r.mbox.push({t:v.slice(0,40)}); return r; }).then(ok=>{ if(ok){ toast("投進信箱了，明天早上上熱搜"); const w=document.getElementById("wwSheet"); if(w&&w.querySelector("#wwMail")) wwShClose(w); } }); break; }
     case "wwSay": { const inp=document.getElementById("wwMsg"), v=((inp||{}).value||"").trim(), c=t.dataset.c; if(!v) break; if(v.length>120){ toast(`最多 120 字，現在 ${v.length} 字，刪短一點再送`); break; } const bk=c==="pub"?qgBlock(wwGet(id),me,v):""; if(bk){ toast(bk); break; } if(inp) inp.value=""; document.querySelectorAll(".wwc-m").forEach(m=>{ m._sk=true; });   /* 自己送出：回到最新一則 */
       wwEdit(id,r=>{ if(!r) return false; const seat=r.seats.some(s=>s.u===me), al=seat&&(r.st!=="on"||r.alive[me]);
-        const mc=r.mc===me; if(c==="pub"&&!mc&&!(seat&&(r.st!=="on"||(r.alive[me]&&r.ph==="day")))) return false; if(c==="wolf"&&!(r.st==="on"&&al&&wwWolf(r,me)&&r.roles[me]!=="mol"&&r.ph==="night")) return false; if(c==="aud"&&al&&r.st==="on") return false; if(r.qk){ if(r.gs||qgBlock(r,me,v)) return false; if(r.auto) delete r.auto[me]; }
+        const mc=r.mc===me; if(c==="pub"&&!mc&&!(seat&&(r.st!=="on"||(r.alive[me]&&r.ph==="day")))) return false; if(c==="wolf"&&!(r.st==="on"&&al&&wwWolf(r,me)&&r.roles[me]!=="mol"&&r.ph==="night")) return false; if(c==="aud"&&al&&r.st==="on") return false; if(r.qk){ if(r.gs||qiMute(r,me)||qgBlock(r,me,v)) return false; if(r.auto) delete r.auto[me]; }
         const n=mc?"主持人":seat?wwNm(r,me):wwMyName(); r.ch=(r.ch||[]).concat(Object.assign({u:me,n,t:v.slice(0,120),c,ts:Date.now()},mc?{mc:1}:{})).slice(-300); return r; }); break; }
   } });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="wwMsg"){ e.preventDefault(); const b=document.querySelector('[data-a="wwSay"]'); if(b) b.click(); } });
