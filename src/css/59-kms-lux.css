@@ -30,6 +30,14 @@ h1.sg span{font-size:27px;font-weight:900;line-height:1.2;letter-spacing:.06em;w
 .kms-v{gap:6px;padding:6px 6px 0}.kms .kms-v button,.kms .kms-v button.lk,.kms .kms-v button.on{height:68px;border-radius:0;font-family:var(--sf);font-size:16.5px;letter-spacing:.08em;padding:0 14px 2px}
 .kms .kms-v button{background:url(co/vs/kms/u_vote.webp?v=1230) center/100% 100% no-repeat;color:#ffeebf;-webkit-text-fill-color:#ffeebf;text-shadow:0 1px 3px rgba(40,0,6,.9)}.kms .kms-v button.lk{background:url(co/vs/kms/u_off.webp?v=1230) center/100% 100% no-repeat;color:rgba(255,227,163,.72);-webkit-text-fill-color:rgba(255,227,163,.72)}.kms .kms-v button.on{background:url(co/vs/kms/u_voteon.webp?v=1230) center/100% 100% no-repeat;color:#4a1206;-webkit-text-fill-color:#4a1206;text-shadow:none}
 .kms-nt{margin-top:4px;color:#fdf0dc}
+/* 今晚的幾組 */
+.kms-tb{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;gap:4px;padding:12px 10px 0}
+.kms .kms-tb button{-webkit-flex:1;flex:1;min-width:0;max-width:112px;padding:7px 2px 8px;border:13px solid transparent;border-width:9px 11px;font-family:var(--sf)}
+.kms-tb span{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center}.kms-tb img{width:54%;max-width:42px;height:auto;margin:0 -4px;opacity:.6}.kms-tb .on img{opacity:1}
+.kms-tb b{display:block;font-size:13px;font-weight:900;color:#ffe3a3;margin-top:4px;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 6px #000}
+.kms .kms-tb button.on{border-image:url(co/vs/kms/u_frm.webp?v=1230) 45 stretch}
+.kms-du.ne>u{margin-top:66px}.kms-solo.kw{width:min(66vw,280px);margin:10px auto 6px}
+.kms-rv .kms-lk.sk{position:absolute;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:5;min-height:44px;margin:0;font-family:var(--sf);color:#ffe3a3}
 /* 下面的內容 */
 .kms-sec h3{font-size:21px;letter-spacing:.14em;text-indent:.14em;text-align:center;padding:0 0 22px;margin:0 0 4px;position:relative}.kms-sec h3:after{content:"";position:absolute;left:50%;bottom:2px;width:220px;height:16px;margin-left:-110px;background:url(co/vs/kms/u_div.webp?v=1230) center/100% 100% no-repeat}
 .kms-g,.kms-f{border-color:rgba(240,208,138,.26)}.kms-g b,.kms-f b,.kms-rw b,.kms-gr b,.kms-kp b,.kms-rm b{font-family:var(--sf);color:#fff3d6}.kms-g b,.kms-f b{font-size:16px}.kms-g>.kms-m{width:68px}.kms-rw>div{width:96px}
