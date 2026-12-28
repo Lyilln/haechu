@@ -73,7 +73,7 @@ function qgBots(r,now){ const B=r.bt=r.bt||{sus:{},said:{},exp:{}}, A=wwAl(r), a
   const q=auto.filter(u=>!B.said[r.day+u]&&!qiMute(r,u)); if(q.length&&due(5200)) { const u=wwRnd1(q); return qgSay(r,u,qgLine(r,u),now)&&act(); }
   const V=wwVoters(r).filter(u=>qgAuto(r,u)&&!(r.v||{})[u]), H=wwVoters(r).filter(u=>!qgAuto(r,u)); if(V.length&&!q.length&&(H.length?H.every(u=>(r.v||{})[u]):now-r.at>2e4)||V.length&&now>r.dl-12e3){ r.v=r.v||{}; r.vt=r.vt||{}; V.forEach((u,i)=>{ r.v[u]=qgPick(r,u); r.vt[u]=now+i; }); return act(); } return false; }
 /* 每一秒檢查一次（從 wwStep 進來） */
-function qgStep(r,now){ if(r.st==="wait"){ const inN=r.seats.filter(s=>s.in).length; if(!inN) return false; if(inN>=r.size&&!r.seats.some(s=>s.tg)) return qgDeal(r,now); return now>=(r.fa||9e15)?qgFill(r,now):false; }
+function qgStep(r,now){ if(r.st==="wait"){ const inN=r.seats.filter(s=>s.in).length; if(!inN) return false; if(inN>=r.size&&!r.seats.some(s=>s.tg)) return qgDeal(r,now); if(now<(r.fa||9e15)) return false; if(!r.want&&inN<2){ r.fa=now+QG_FILL; return r; } return qgFill(r,now); }
   if(r.st!=="on") return false; if(r.win){ wwWin(r); return r; }
   if(now-wwTill(r)>6e4){ wwTillSet(r,now+4e4); r.bt.t=now; return r; }   /* 剛剛大家都不在（手機關掉）：多給 40 秒，不要一回來就一路跳過去 */
   if(r.gs){ const N=qgBad(r).filter(u=>!qgAuto(r,u)); if(N.length?(N.every(u=>r.gs.v[u])||now>=r.gs.dl):now-r.at>6e3) return qgGuessEnd(r,now),r; return false; }
@@ -101,14 +101,15 @@ const QG_WHOW=x=>x[0]==="在玩什麼"||x[0]==="怎麼贏"||x==="ROLES"||x[0]===
 function qgSheet(){ const d=ui.qgD||(ui.qgD={n:7,k:""}), el=document.getElementById("wwSheet")||document.createElement("div"), S=Object.keys(wwCnt(QG_PRE[d.n].split(" "))); if(d.k&&!S.includes(d.k)) d.k=""; el.id="wwSheet"; el.className="ww-sh"; const C=wwCnt(QG_PRE[d.n].split(" "));
   el.innerHTML=`<div class="ww-shc ww-nw"><button class="ww-sx" data-a="wwShX" aria-label="關閉">${WW_X}</button><h3>短局</h3><p class="ww-ps">最多 3 天，大約 10 分鐘。3 分鐘沒坐滿，電腦會補位</p>
     <div class="ww-rw"><span>人數</span><div class="ww-num"><button data-a="qgD" data-n="-1" aria-label="少一人" ${d.n<=7?"disabled":""}>−</button><b>${d.n} 人</b><button data-a="qgD" data-n="1" aria-label="多一人" ${d.n>=10?"disabled":""}>＋</button></div></div>
-    <div class="ww-hd"><span>一個人玩時，我要當</span><button data-a="qgD" data-k="">${d.k?"改成隨機":"隨機"}</button></div>
+    <div class="ww-hd"><span>自己試玩，我要當</span><button data-a="qgD" data-k="">${d.k?"改成隨機":"隨機"}</button></div>
     <div class="ww-cg pick">${S.map(k=>`<div class="${d.k===k?"fo":d.k?"no":""}"><button data-a="qgD" data-k="${k}" aria-label="${WWR[k][0]}">${wwMini(k,C[k])}${WWR[k][0]}</button></div>`).join("")}</div>
-    <div class="ww-nb"><p class="ww-int">${d.k?`<b>${WWR[d.k][0]}<i class="${WWR[d.k][1]}">${WW_FAC[WWR[d.k][1]]}</i></b>${QG_TX[d.k]||wwTx(d.k)}`:"點牌看介紹"}</p><button class="wwg-btn" data-a="qgGo">開桌</button></div></div>`; if(!el.parentNode) document.body.appendChild(el); }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='qg']"); if(!t||!/^qg(New|D|Go|Now|Say|Back|Gs)$/.test(t.dataset.a)||!wwRS()) return; const a=t.dataset.a, id=wwRid(), me=wwMe();
+    <div class="ww-nb"><p class="ww-int">${d.k?`<b>${WWR[d.k][0]}<i class="${WWR[d.k][1]}">${WW_FAC[WWR[d.k][1]]}</i></b>${QG_TX[d.k]||wwTx(d.k)}`:"大家都看得到這桌，可以進來坐。選了身分就是自己試玩，別人看不到"}</p><button class="wwg-btn" data-a="qgGo">開桌</button></div></div>`; if(!el.parentNode) document.body.appendChild(el); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a^='qg']"); if(!t||!/^qg(New|D|Go|Now|Wait|Say|Back|Gs)$/.test(t.dataset.a)||!wwRS()) return; const a=t.dataset.a, id=wwRid(), me=wwMe();
   if(a==="qgNew"){ if(!qgCan()) return; ui.qgD=null; qgSheet(); }
   else if(a==="qgD"){ const d=ui.qgD; if(t.dataset.n) d.n=Math.max(7,Math.min(10,d.n+(+t.dataset.n))); else d.k=t.dataset.k; qgSheet(); }
   else if(a==="qgGo"){ if(!qgCan()||t._b) return; t._b=1; const d=ui.qgD, sh=document.getElementById("wwSheet"), r=wwRoomNew({name:(wwMyName()+" 的短局").slice(0,16),mode:"rt",size:d.n,cap:0,qk:1,fa:Date.now()+QG_FILL,set:QG_PRE[d.n].split(" ")}); if(d.k) r.want=d.k; wwEdit(r.id,()=>r).then(ok=>{ t._b=0; if(!ok) return; if(sh) sh.remove(); navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); }
   else if(a==="qgNow") wwEdit(id,r=>r&&r.qk&&r.st==="wait"&&r.host===me&&r.seats.some(s=>s.in)?qgFill(r,Date.now()):false).then(ok=>{ const r=ok&&wwGet(id); if(r) wwPush(r,r.seats.map(s=>s.u).filter(u=>!qgBotU(u)),"開始了！快來看你的身分"); });
+  else if(a==="qgWait") wwEdit(id,r=>{ if(!r||!r.qk||r.st!=="wait"||r.host!==me) return false; r.fa=Math.max(r.fa||0,Date.now())+3e5; return r; });
   else if(a==="qgSay"){ const v=t.dataset.t; wwEdit(id,r=>{ if(!r||r.st!=="on"||r.ph!=="day"||!r.alive[me]||r.gs||r.lw) return false; if(qiMute(r,me)) return false; delete (r.auto||{})[me]; r.ch=(r.ch||[]).concat({u:me,n:wwNm(r,me),t:v,c:"pub",ts:Date.now()}).slice(-300); ghHit(r); return r; }); }
   else if(a==="qgBack") wwEdit(id,r=>{ if(!r||!(r.auto||{})[me]) return false; delete r.auto[me]; if(r.v) delete r.v[me]; return r; }).then(ok=>{ if(ok) toast("換回你自己玩了"); });
   else if(a==="qgGs"){ const sel=ui.wwSel&&ui.wwSel[id]; if(!sel) return; wwEdit(id,r=>{ if(!r||!r.gs||!r.seats.some(s=>s.u===me)||!wwWolf(r,me)||!qgCands(r).includes(sel)) return false; r.gs.v[me]=sel; return wwStep(r,Date.now())||r; }).then(ok=>{ if(ok) (ui.wwSel=ui.wwSel||{})[id]=null; }); } });

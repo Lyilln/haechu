@@ -102,7 +102,7 @@ App 外流、情節嚴重的請看 #NTK
 ≈ 每天在留言區登記，不用寫「共」和「總」 ≈
 ≈ 積分花掉低於門檻會降級 ≈`;
 const PT_DEF_TS=Date.UTC(2026,11,25,14,0,0);   /* 12/25 精簡版（她說字太多）：在這之前後台貼的積分表一律換成這份；之後再貼的照貼的 */
-const ptRulesText=()=>((((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text)||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500");   /* 11/14 起翻唱改成一天 2,000 分上限（存過的舊積分表也跟著換） */
+const ptRulesText=()=>wpRules(((((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text)||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500"));   /* 11/14 起翻唱改成一天 2,000 分上限（存過的舊積分表也跟著換） */
 const ptNz=v=>String(v||"").normalize("NFKC").toLowerCase().replace(/[\s·•・,、:;!?~\-—_|'"「」『』【】\[\]➞→➜*＊]/g,"");
 const ptNum=v=>+String(v||"").replace(/[,，\s]/g,"");
 function ptRulesParse(txt){ const out=[]; let sec="";

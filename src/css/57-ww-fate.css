@@ -10,3 +10,5 @@
 .wwc-r.gf.ng p{box-shadow:0 0 0 2px #d8584c}.wwc-r.gf.ng p:after{content:"犯規";margin-left:8px;padding:1px 7px;border-radius:8px;background:#c23f35;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
 .wwk .fb-b span{display:none}.wwk .fb-b{padding:4px 12px}
 .gh-sw{display:block;margin:10px auto 0;min-height:40px;padding:0 14px;color:#f3dfa6;font-size:14px;text-decoration:underline;text-underline-offset:4px;background:none}
+
+.wp-g{grid-column:1/-1;width:100%;margin:8px 0 2px;text-align:center;font:700 22px "Songti TC","Noto Serif TC",serif;color:#f3dfa6;letter-spacing:.06em}.wp-g.no{font:400 14px/1.5 inherit;font-family:inherit;color:#c9d2e4;letter-spacing:0}
