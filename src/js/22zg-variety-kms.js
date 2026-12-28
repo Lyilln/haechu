@@ -4,7 +4,7 @@
    ・變聲：雲端存原音，揭面前播放時才在手機上變聲；揭面後放原音
    ・存在 daisuki_kms：{on,cur,old}。先只有管理員看得到（on 打開才給大家）
    ・圖：co/vs/kms/m1~m8（面具）、stage（舞台）、poster（海報） */
-const KMS_K="daisuki_kms", KMS_NAME="蒙面歌王", KMS_IV="1230", KMS_MAX=8, KMS_MIN=3, KMS_H=20, KMS_LEN=180, KMS_D=864e5;
+const KMS_K="daisuki_kms", KMS_NAME="蒙面歌王", KMS_IV="1231", KMS_MAX=8, KMS_MIN=3, KMS_H=20, KMS_LEN=180, KMS_D=864e5;
 const KMS_MK=["兔子","狐狸","黑貓","蝴蝶","月亮","星星","玫瑰","孔雀"];
 const kmsRS=()=>{ try{ return new URLSearchParams(location.hash.split("?")[1]||"").get("s")==="kms"; }catch(e){ return false; } };
 const kmsDb=()=>S.get(KMS_K,{})||{};
@@ -27,7 +27,7 @@ const kmsE=(ep,id)=>ep.e.find(e=>e.id===id);
 const kmsNm=u=>{ if(/^demo:/.test(u)){ const m=MEMBERS[u.slice(5)]; return m?m.name:"示範"; } const a=ACCOUNTS[u]||{}, m=a.member&&MEMBERS[a.member]; return m?m.name:(S.get(K.nicks,{})||{})[u]||a.name||acctUser(u)||"?"; };
 const kmsPh=u=>{ try{ const m=/^demo:/.test(u)?u.slice(5):(ACCOUNTS[u]||{}).member; if(m&&MEMBERS[m]) return mPhoto(m)||""; const x=snUser(u); return x&&x.av||""; }catch(e){ return ""; } };
 const kmsAv=(u,c="")=>{ const p=kmsPh(u); return `<span class="kms-av ${c}" style="background:${grad(strHash(u)%6)}">${p?`<i style="background-image:url('${esc(p)}')"></i>`:esc((kmsNm(u)||"?")[0])}</span>`; };
-const kmsImg=m=>`co/vs/kms/m${m}.webp?v=${KMS_IV}`, kmsMask=(m,c="")=>`<img class="kms-m ${c}" src="${kmsImg(m)}" alt="" draggable="false">`;
+const kmsImg=m=>`co/vs/kms/m${m}.webp?v=${KMS_IV}`, kmsMask=(m,c="")=>kmgHtml(m,c);
 /* ---------- 時間（台灣晚上 8 點） ---------- */
 const kms20=(ts,min=6*36e5)=>{ let t=Math.floor((ts+8*36e5)/KMS_D)*KMS_D+KMS_H*36e5-8*36e5; while(t<ts+min) t+=KMS_D; return t; };
 const kmsCd=ts=>{ const s=Math.max(0,Math.floor((ts-Date.now())/1000)), h=Math.floor(s/3600); return h>=48?`${Math.floor(h/24)} 天`:`${h}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };

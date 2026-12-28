@@ -12,7 +12,9 @@ html.fm-sub main.page.kms{background:#12060a!important}
 .kms-hd{text-align:center;padding:30px 24px 0}.kms-hd small{font-size:13px;color:var(--gd);font-weight:700}
 .kms-hd h1{font-size:30px;font-weight:900;line-height:1.25;margin:8px 0 0;text-shadow:0 3px 14px rgba(0,0,0,.6)}.kms-hd p{font-size:14px;line-height:1.6;color:rgba(255,244,232,.82);margin:8px 0 0}
 .kms-hd.s{padding-top:12px}.kms-hd.s p{margin-top:4px}.kms [data-kmscd]{font-variant-numeric:tabular-nums;font-weight:800;color:#fff}
-.kms-m{display:block;width:100%;height:auto;-webkit-filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));-webkit-user-select:none;user-select:none}
+.kms-m{display:block;width:100%;height:auto;position:relative;-webkit-user-select:none;user-select:none}
+.kms-m img{display:block;width:100%;height:auto;-webkit-filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));}
+.kms-m canvas{position:absolute;left:-4.545%;top:-4.545%;width:109.09%;height:109.09%;pointer-events:none}
 .kms-solo{width:min(66vw,280px);margin:52px auto 90px;animation:kmsSw 5s ease-in-out infinite}
 @keyframes kmsSw{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-6px)}}
 .kms-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;padding:42px 14px 0}
