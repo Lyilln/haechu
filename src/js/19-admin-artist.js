@@ -271,13 +271,16 @@ function hasBanned(t){ const x=String(t||"").toLowerCase().replace(/\s+/g,""); r
 /* 歧視、仇恨字眼：不管管理員清單怎麼設都一律擋（含變形寫法） */
 const SLUR_RE=[/n+[i1!l|y]+[gq6]+[gq6]*[e3a4@]*r+/,/n+[i1!l|y]+[gq6]+[gq6]+[a4@]+h*/,/f+[a4@]+[gq]+[gq]*[o0]+t/,/ch[i1]nk/,/k[i1]ke/,/retard/,/黑鬼/,/支那/,/死gay/];
 function hasSlur(t){ const x=String(t||"").toLowerCase().replace(/[0-9]/g,c=>({"0":"o","1":"i","3":"e","4":"a","6":"g"})[c]||c).replace(/[^a-z\u4e00-\u9fff@!|]/g,""); return SLUR_RE.some(r=>r.test(x)); }
-function nameBlock(t){ if(usedName(t)){ toast("這個名稱以前有人用過，不能再用，換一個吧"); return true; } if(!hasBanned(t)&&!hasSlur(t)) return false; toast("這個名稱不能用，換一個吧"); return true; }
+function nameBlock(t){ if(usedName(t)){ toast("這個名稱以前有人用過，不能再用，換一個吧"); return true; } if(!nameFoul(t)) return false; toast("這個名稱不能用，換一個吧"); return true; }
 /* 粉絲帳號轉成藝人帳號後，舊的帳號名、名稱記在後台，誰都不能再用（避免冒充） */
 const nameKey=t=>String(t||"").normalize("NFKC").toLowerCase().replace(/[\s._\-·・]/g,"");
 const usedName=t=>{ const k=nameKey(t); return !!k&&(S.get(K.usedNames,[])||[]).some(x=>nameKey(x.v)===k); };
 /* 髒話（中文、英文、韓文）：管理員的禁用字詞清單以外，這些一律擋（「幹嘛、幹部、能幹」不算） */
 /* 注意：不能用 (?<! ) 這種「往前看」的正規式，iOS 16.4 以前（例如 iPhone 7／8 的 iOS 15）會讓整支 App 白畫面 */
-const PROF_RE=/(?:^|[^能才精主骨樹軀實苦公])幹(?![嘛麻啥什活部掉得的過練事勁線細])|操[你妳他她]|靠[北杯腰夭]|[雞機]掰|雞巴|婊子|賤[人貨]|去死|死全家|白[痴癡]|智障|他媽|[你妳]媽的|三小|屁眼|王八蛋|f+u+c+k|sh[i1!]t|b[i1!]tch|asshole|cunt|씨발|시발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|개새끼|좆|존나|ㅈㄴ/i;
+const PROF_RE=/(?:^|[^能才精主骨樹軀實苦公])幹(?![嘛麻啥什活部掉得的過練事勁線細])|操[你妳他她]|靠[北杯腰夭]|[雞機]掰|雞巴|婊子|賤[人貨]|去死|死全家|白[痴癡]|智障|他媽|[你妳]媽的|三小(?![時節隻段組])|屁眼|王八蛋|f+u+c+k|sh[i1!]t|b[i1!]tch|asshole|cunt|씨발|시발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|개새끼|좆|존나|ㅈㄴ/i;
+/* 12/28 她：取名字不能打髒話。中間夾空格、符號、全形字也抓得到（帳號名稱、蒙面歌王的面具名、狼人殺的桌名都用這個） */
+const FOUL_RE=/幹[您林拎]|肏|[機雞]8|老母|破麻|賤婊|傻[逼屄]|[雞机]掰|妓女|ㄍㄋㄋ|ㄍㄋㄇ|ㄍㄋㄌㄇ|ㄐㄅ|ㄎㄅ|nmsl|cnmb?$|^cnm|wtf|dick(?![ei])|pussy|개새|새끼|꺼져|닥쳐|くそ|死ね/i;
+function nameFoul(t){ const a=String(t||"").normalize("NFKC"), b=a.replace(/[\s._\-~*・·、，。,/\\|+=^'"()（）「」!?！？]/g,""); return [a,b].some(x=>PROF_RE.test(x.replace(/\s+/g,""))||FOUL_RE.test(x)||hasSlur(x)||hasBanned(x)); }
 function banBlock(t){ if(PROF_RE.test(String(t||"").replace(/\s+/g,""))){ toast("訊息裡有禁用的字詞，沒辦法送出"); return true; } if(hasSlur(t)){ toast("訊息裡有禁用的字詞，沒辦法送出"); return true; } if(!hasBanned(t)) return false; toast("訊息裡有禁用的字詞，沒辦法送出"); return true; }
 function viewBanned(){ return `<main class="page"><section class="card studio"><span class="fld-lab">禁用字詞（一行一個）</span><label class="field th-ta"><textarea id="banTa" rows="12" placeholder="輸入文字">${esc(bannedList().join("\n"))}</textarea></label><button class="btn btn-main btn-block" data-a="banSave">儲存</button></section></main>`; }
 

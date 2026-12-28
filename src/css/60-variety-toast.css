@@ -1,0 +1,42 @@
+/* 12/28 綜藝裡跳出來的提示（toast）和確認框（ask）：每個節目長得像自己的節目
+   kms 蒙面歌王＝絨布金框、ww AFTER PARTY＝洛可可白金牌、earth 地球娛樂室＝韓綜黃色大字幕、shout 沈默中的吶喊＝素描本、rm Running Man＝名牌、tv 綜藝首頁＝ON AIR 燈箱 */
+html body .toast.vto.vto{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-justify-content:center;justify-content:center;text-align:center;box-sizing:border-box}
+html body .toast.vto.vto span{line-height:1.4;font-size:14.5px}
+/* 蒙面歌王 */
+html body .toast.vto.vto-kms{min-width:190px;padding:7px 12px!important;border:15px solid transparent!important;border-width:11px 15px!important;border-radius:0!important;border-image:url(co/vs/kms/u_frm.webp?v=1230) 45 stretch!important;background:linear-gradient(90deg,#1c0509,#5a0d1c 22%,#2c070f 50%,#5a0d1c 78%,#1c0509) center/calc(100% - 8px) calc(100% - 8px) no-repeat border-box!important;box-shadow:none!important;-webkit-filter:drop-shadow(0 8px 14px rgba(0,0,0,.7));filter:drop-shadow(0 8px 14px rgba(0,0,0,.7))}
+html body .toast.vto.vto-kms span{font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:900;font-size:16px;letter-spacing:.06em;color:#ffeebf!important;text-shadow:0 1px 3px rgba(40,0,6,.9)}
+/* AFTER PARTY */
+html body .toast.vto.vto-ww{min-width:220px;min-height:66px;padding:24px 2px 16px!important;border:0 solid transparent!important;border-width:0 48px!important;border-radius:0!important;border-image:url(co/vs/ww/btn.webp?v=1226) 0 150 fill stretch!important;background:none!important;box-shadow:none!important;-webkit-filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+html body .toast.vto.vto-ww span{font-family:"Songti TC","STSong","Noto Serif TC",serif;font-weight:700;font-size:15px;letter-spacing:.06em;color:#3a2810!important;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* 地球娛樂室 */
+html body .toast.vto.vto-earth{padding:10px 20px!important;border:3px solid #2a1608!important;border-radius:14px!important;background:linear-gradient(180deg,#fff27a,#ffd021 60%,#ffb800)!important;box-shadow:0 5px 0 #2a1608,0 14px 22px rgba(0,0,0,.45)!important}
+html body .toast.vto.vto-earth span{font-weight:900;font-size:17px;letter-spacing:.02em;color:#2a1608!important}
+/* 沈默中的吶喊 */
+html body .toast.vto.vto-shout{padding:25px 24px 13px!important;border:0!important;border-radius:4px!important;background:radial-gradient(circle at 9px 10px,#2b2722 3.2px,rgba(43,39,34,0) 3.8px) 0 0/18px 20px repeat-x,linear-gradient(180deg,#fdfaf0,#f3ecd8)!important;box-shadow:0 2px 0 #d8cdb0,0 4px 0 #efe6cd,0 6px 0 #cfc3a4,0 16px 24px rgba(0,0,0,.5)!important}
+html body .toast.vto.vto-shout span{font-weight:900;font-size:17px;letter-spacing:.04em;color:#1c1a18!important}
+/* Running Man */
+html body .toast.vto.vto-rm{padding:12px 24px!important;border:3px solid #111!important;border-radius:6px!important;background:#fff!important;outline:1.5px dashed rgba(200,20,40,.75);outline-offset:-9px;box-shadow:0 10px 22px rgba(0,0,0,.6)!important}
+html body .toast.vto.vto-rm span{font-weight:900;font-size:17px;color:#111!important}
+/* 綜藝首頁 */
+html body .toast.vto.vto-tv{padding:11px 22px!important;border:2px solid #d9b8ff!important;border-radius:12px!important;background:#24123c!important;box-shadow:0 0 0 4px #150a24,0 0 20px rgba(190,130,255,.75),inset 0 0 16px rgba(190,130,255,.4)!important}
+html body .toast.vto.vto-tv span{font-weight:800;color:#f6eaff!important;text-shadow:0 0 9px rgba(214,165,255,.95)}
+
+/* 確認框 */
+html[data-theme] body .t-modal.vto{border-radius:16px;padding:30px 24px 22px}
+html[data-theme] body .t-modal.vto h3{font-size:19px;font-weight:900}html[data-theme] body .t-modal.vto p{font-size:14.5px;margin-bottom:20px}
+html[data-theme] body .t-modal.vto .t-mbtn{font-size:15px;min-height:50px;padding:0 16px;font-weight:900}
+html[data-theme] body .t-modal.vto-kms{border:18px solid transparent;border-radius:0;border-image:url(co/vs/kms/u_frm.webp?v=1230) 45 stretch;padding:20px 10px 8px;background:linear-gradient(180deg,rgba(14,3,6,.25),rgba(14,3,6,.5)) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box,url(co/vs/kms/u_velvet.webp?v=1230) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box;box-shadow:none}
+html[data-theme] body .t-modal.vto-kms h3,html[data-theme] body .t-modal.vto-kms .t-mbtn{font-family:"Songti TC","STSong","Noto Serif TC",serif;color:#ffeebf;letter-spacing:.06em}html[data-theme] body .t-modal.vto-kms p{color:#fdf0dc}
+html[data-theme] body .t-modal.vto-kms .t-mbtn{height:62px;border-radius:0;background:url(co/vs/kms/u_off.webp?v=1230) center/100% 100% no-repeat;box-shadow:none}
+html[data-theme] body .t-modal.vto-kms .t-mbtn.main,html[data-theme] body .t-modal.vto-kms .t-mbtn.danger{background:url(co/vs/kms/u_vote.webp?v=1230) center/100% 100% no-repeat}
+html[data-theme] body .t-modal.vto-ww{background:linear-gradient(180deg,#fffdf6,#f3e9d2);border:2px solid #c9a25a;border-radius:20px;box-shadow:0 0 0 5px #fbf5e6,0 0 0 6.5px #b98f45,0 24px 44px rgba(0,0,0,.45)}
+html[data-theme] body .t-modal.vto-ww h3,html[data-theme] body .t-modal.vto-ww .t-mbtn{font-family:"Songti TC","STSong","Noto Serif TC",serif;color:#3a2810}html[data-theme] body .t-modal.vto-ww p{color:#6b5434}
+html[data-theme] body .t-modal.vto-ww .t-mbtn{background:none;box-shadow:none;color:#7a6038}html[data-theme] body .t-modal.vto-ww .t-mbtn.main,html[data-theme] body .t-modal.vto-ww .t-mbtn.danger{width:230px;height:66px;margin:0 auto;padding:6px 0 0;border-radius:0;background:url(co/vs/ww/btn.webp?v=1226) center/100% 100% no-repeat;color:#3a2810}
+html[data-theme] body .t-modal.vto-earth{background:#fff6cf;border:4px solid #2a1608;box-shadow:0 7px 0 #2a1608,0 22px 34px rgba(0,0,0,.45)}html[data-theme] body .t-modal.vto-earth h3{color:#2a1608}html[data-theme] body .t-modal.vto-earth p{color:#5d4022}
+html[data-theme] body .t-modal.vto-earth .t-mbtn{background:#fff;color:#2a1608;border:3px solid #2a1608;border-radius:14px}html[data-theme] body .t-modal.vto-earth .t-mbtn.main,html[data-theme] body .t-modal.vto-earth .t-mbtn.danger{background:linear-gradient(180deg,#fff27a,#ffc510)}
+html[data-theme] body .t-modal.vto-shout{padding-top:44px;border:0;border-radius:6px;background:radial-gradient(circle at 11px 15px,#2b2722 4.5px,rgba(43,39,34,0) 5.2px) 0 0/22px 30px repeat-x,linear-gradient(180deg,#fdfaf0,#f3ecd8);box-shadow:0 3px 0 #d8cdb0,0 6px 0 #efe6cd,0 9px 0 #cfc3a4,0 24px 36px rgba(0,0,0,.5)}
+html[data-theme] body .t-modal.vto-shout h3{color:#1c1a18}html[data-theme] body .t-modal.vto-shout p{color:#5b544a}html[data-theme] body .t-modal.vto-shout .t-mbtn{background:none;color:#5b544a;border-radius:8px}html[data-theme] body .t-modal.vto-shout .t-mbtn.main,html[data-theme] body .t-modal.vto-shout .t-mbtn.danger{background:#1c1a18;color:#fdfaf0}
+html[data-theme] body .t-modal.vto-rm{background:#fff;border:4px solid #111;border-radius:8px;outline:2px dashed rgba(200,20,40,.7);outline-offset:-12px;padding:34px 30px 26px}html[data-theme] body .t-modal.vto-rm h3{color:#111}html[data-theme] body .t-modal.vto-rm p{color:#444}
+html[data-theme] body .t-modal.vto-rm .t-mbtn{background:#eee;color:#111;border-radius:6px}html[data-theme] body .t-modal.vto-rm .t-mbtn.main,html[data-theme] body .t-modal.vto-rm .t-mbtn.danger{background:#c81428;color:#fff}
+html[data-theme] body .t-modal.vto-tv{background:#1c0f30;border:2px solid #d9b8ff;box-shadow:0 0 0 5px #120820,0 0 30px rgba(190,130,255,.6)}html[data-theme] body .t-modal.vto-tv h3{color:#f6eaff}html[data-theme] body .t-modal.vto-tv p{color:#cdb8e6}
+html[data-theme] body .t-modal.vto-tv .t-mbtn{background:rgba(255,255,255,.1);color:#f6eaff}html[data-theme] body .t-modal.vto-tv .t-mbtn.main,html[data-theme] body .t-modal.vto-tv .t-mbtn.danger{background:#a45cff;color:#fff}

@@ -6,11 +6,13 @@ let toastTimer;
 /* 藝人那邊的「已完成」類提示只留在 TIE：傳訊息、回覆粉絲。其他地方做完就做完，不跳提示（錯誤提醒照常） */
 const OK_RE=/^(✅\s*)?已|完成|成功|設定為|換成|恢復|✨$|💜$/;
 function tieToast(msg){ ui._tieOk=true; try{ toast(msg); } finally{ ui._tieOk=false; } }
+/* 12/28 她：綜藝裡跳出來的提示、確認框要長得像那個節目。看現在在哪個節目 → class vto-○○（樣式在 60-variety-toast.css） */
+function vtoCls(){ try{ const q=new URLSearchParams(location.hash.split("?")[1]||""); if(q.get("p")!=="show") return ""; let k=q.get("s")||""; if(!k&&q.get("id")){ const e=vsGet(q.get("id")); k=e&&e.show||""; } return " vto vto-"+(["kms","ww","earth","shout","rm"].includes(k)?k:"tv"); }catch(e){ return ""; } }
 function toast(msg,actLabel,actName){
   /* 「已傳送」這類完成小提醒：哪裡都不出現（TIE 裡也不要）；提醒錯誤、要你做事的照常出現 */
   try{ if(OK_RE.test(String(msg).replace(/<[^>]+>/g,"").trim())) return; }catch(e){}
   clearTimeout(toastTimer);
-  const el=document.createElement("div"); el.className="toast"; if(ui.sheet||(layer&&layer.innerHTML)||document.querySelector(".fv2,.rc-w,.rg-w,.isg2,#askLayer .t-modal-w")){el.style.bottom="auto";el.style.top="calc(env(safe-area-inset-top,0px) + 14px)";}   /* 有彈窗時放上面，不要蓋到按鈕 */ el.setAttribute("role","status");
+  const el=document.createElement("div"); el.className="toast"+vtoCls(); if(ui.sheet||(layer&&layer.innerHTML)||document.querySelector(".fv2,.rc-w,.rg-w,.isg2,#askLayer .t-modal-w")){el.style.bottom="auto";el.style.top="calc(env(safe-area-inset-top,0px) + 14px)";}   /* 有彈窗時放上面，不要蓋到按鈕 */ el.setAttribute("role","status");
   el.innerHTML=`<i class="toast-ic" aria-hidden="true"></i><span>${msg}</span>${actLabel?`<button data-a="${actName}">${actLabel}</button>`:""}`;
   document.querySelectorAll(".toast").forEach(t=>t.remove()); document.body.appendChild(el); AN.toastIn(el);
   toastTimer=setTimeout(()=>AN.toastOut(el),actLabel?4200:3000);

@@ -384,7 +384,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
         else if(d.set.length>=d.size) d.msg=`已經滿 ${d.size} 張，先拿掉一張`;
         else d.set.push(r0); }
       wwNewSheet(); break; }
-    case "wwCreate": { if(!wwCanOpen()){ toast("試玩中，只有主持人可以開桌"); break; } const d=ui.wwD, nm=((document.getElementById("wwNm")||{}).value||"").trim()||d.name; if(d.set.length!==d.size) break;
+    case "wwCreate": { if(!wwCanOpen()){ toast("試玩中，只有主持人可以開桌"); break; } const d=ui.wwD, nm=((document.getElementById("wwNm")||{}).value||"").trim()||d.name; if(nameFoul(nm)){ toast("桌名不能有髒話"); break; } if(d.set.length!==d.size) break;
       if(!d.set.some(k=>WWR[k][1]==="w")){ toast("至少要有一個爆料組"); break; } if(d.set.filter(k=>WWR[k][1]!=="w").length<=d.set.filter(k=>WWR[k][1]==="w").length){ toast("爆料組太多了，公司的人要比較多"); break; }
       const te=document.getElementById("wwTm"), oa=d.at?wwTmAt((te&&te.value)||d.tm):0, r=wwRoomNew(Object.assign({name:nm.slice(0,16),mode:d.mode,size:d.size,cap:d.cap?1:0,set:d.set.slice()},oa?{openAt:oa}:{},d.mc?{mc:wwMe(),mcn:wwMyName(),seats:[]}:{})); if(sh) sh.remove();
       wwEdit(r.id,()=>r).then(ok=>{ if(ok) navTo(location.hash.replace(/&r=.*/,"")+"&r="+r.id); }); break; }

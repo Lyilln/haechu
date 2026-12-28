@@ -89,7 +89,7 @@ const canModerate=()=>isAdminAcct()&&!sbxOn();   /* 管理員帳號在哪一端�
 /* ===== 確認視窗（App 內建，取代瀏覽器的 confirm） ===== */
 function ask(text,fn,{title="確認一下",ok="確定",danger=true}={}){
   ui.askFn=fn; let box=document.getElementById("askLayer"); if(!box){ box=document.createElement("div"); box.id="askLayer"; document.body.appendChild(box); }
-  box.innerHTML=`<div class="t-modal-w" data-a="askX"><div class="t-modal" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p>
+  box.innerHTML=`<div class="t-modal-w" data-a="askX"><div class="t-modal${typeof vtoCls==="function"?vtoCls():""}" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p>
     <div class="t-mb"><button class="t-mbtn ${danger?"danger":"main"}" data-a="askOk">${esc(ok)}</button><button class="t-mbtn" data-a="askX">取消</button></div></div></div>`;
 }
 const askClose=()=>{ const b=document.getElementById("askLayer"); if(b) b.innerHTML=""; };
