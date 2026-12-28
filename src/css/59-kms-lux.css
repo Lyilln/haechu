@@ -64,3 +64,14 @@ h1.sg span{font-size:27px;font-weight:900;line-height:1.2;letter-spacing:.06em;w
 
 /* 15 款面具：一排 5 個 */
 .kms-sh .kms-pk{grid-template-columns:repeat(5,1fr);gap:10px 0;margin:0 -8px 8px}.kms-sh .kms-pk button{border-width:9px;min-width:0}.kms-sh .kms-pk button .kms-m{width:calc(100% + 8px);margin:-4px -4px 0}.kms-sh .kms-pk small{font-size:12.5px;margin:3px -8px 0}
+
+/* 歌王的皇冠和金光 */
+.kms-m.kk{isolation:isolate}.kms-m .kms-cw{position:absolute;display:block;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.kms-m .kms-cw img{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-filter:brightness(1.14) saturate(1.08) drop-shadow(0 0 5px rgba(24,4,6,.85)) drop-shadow(0 3px 5px rgba(24,4,6,.7));filter:brightness(1.14) saturate(1.08) drop-shadow(0 0 5px rgba(24,4,6,.85)) drop-shadow(0 3px 5px rgba(24,4,6,.7))}
+.kms-cw u{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:linear-gradient(105deg,rgba(255,250,225,0) 42%,rgba(255,250,225,.85) 50%,rgba(255,250,225,0) 58%) 130% 0/300% 100% no-repeat;animation:kmsShn 4.6s ease-in-out infinite}@keyframes kmsShn{0%,45%{background-position:130% 0}80%,100%{background-position:-30% 0}}
+.kms-cw s{position:absolute;width:44%;padding-top:44%;margin:-22% 0 0 -22%;left:50%;top:76%;background:url(co/vs/kms/star.webp?v=1234) center/100% 100% no-repeat;opacity:0;animation:kmsStr 3.8s ease-in-out infinite}.kms-cw s:nth-of-type(2){left:10%;top:42%;animation-delay:-1.4s}.kms-cw s:nth-of-type(3){left:88%;top:60%;animation-delay:-2.5s}@keyframes kmsStr{0%,62%,100%{opacity:0;transform:scale(.3) rotate(0)}80%{opacity:1;transform:scale(1) rotate(24deg)}}
+.kms-ray{position:absolute;z-index:-1;left:-24%;top:-24%;width:148%;padding-top:148%;background:url(co/vs/kms/ray.webp?v=1234) center/100% 100% no-repeat;opacity:1;pointer-events:none;animation:kmsRy 46s linear infinite}.kms-ray.b{opacity:.7;left:-12%;top:-12%;width:124%;padding-top:124%;animation-duration:31s;animation-direction:reverse}@keyframes kmsRy{to{transform:rotate(360deg)}}
+.kms-p em,.kms-hd,.kms-p h2{position:relative;z-index:2}
+.kms-g .kms-ray,.kms-g .kms-cw u,.kms-g .kms-cw s{display:none}.kms-g>.kms-m.kk{margin-top:18px!important}
+.kms-solo.kw{width:min(58vw,240px)}
+.kms-r2.kq .kms-m.kk,.kms-kv .kms-m.kk{margin-top:0!important}.kms-r2.kq .kms-face{width:min(52vw,27vh,220px);margin-top:min(26vw,12vh)}.kms-r2.kq .kms-who{margin-top:-20px}

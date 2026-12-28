@@ -29,7 +29,7 @@ function kmgGl(){ const gl=KMG.gl, sh=(t,s)=>{ const x=gl.createShader(t); gl.sh
   gl.uniform1i(gl.getUniformLocation(P,"a"),0); gl.uniform1i(gl.getUniformLocation(P,"b"),1); KMG.ul=gl.getUniformLocation(P,"l"); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); return true; }
 function kmgTex(){ const gl=KMG.gl; KMG.im.forEach((i,k)=>{ gl.activeTexture(gl.TEXTURE0+k); gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i); [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b)); }); KMG.ok=1; }
 /* 面具：外框、面具圖、吊墜畫布。吊墜還沒準備好以前放原本整張的圖，不會有一瞬間沒吊墜 */
-function kmgHtml(m,c){ kmgWake(); const r=KMG.ok&&KMG.b[m]; return `<span class="kms-m kmg ${c||""}" data-m="${m}"><img src="${r?kmgU("b"+m):kmsImg(m)}" alt="" draggable="false"><canvas aria-hidden="true"></canvas></span>`; }
+function kmgHtml(m,c,x=""){ kmgWake(); const r=KMG.ok&&KMG.b[m]; return `<span class="kms-m kmg ${c||""}" data-m="${m}" ${x[0]||""}><img src="${r?kmgU("b"+m):kmsImg(m)}" alt="" draggable="false">${x[1]||""}<canvas aria-hidden="true"></canvas></span>`; }
 function kmgWake(){ if(KMG.on) return; KMG.on=1; KMG.idle=0; requestAnimationFrame(t=>{ kmgInit(); KMG.lt=t; kmgLoop(t); }); }
 function kmgOff(e){ const i=e.firstChild; if(i&&/\/b\d/.test(i.src)) i.src=kmsImg(+e.dataset.m); const c=e.lastChild; if(c&&c.getContext&&c.width) c.width=c.width; e._k=null; }
 /* 一張面具的所有吊墜 */
@@ -64,6 +64,7 @@ function kmgLoop(ts){ if(!KMG.on) return; const E=document.querySelectorAll(".km
       /* 面具自己慢慢晃（原本是 CSS 動畫，改成這裡算，吊墜才知道它往哪邊動） */
       const w=e.offsetWidth||r.width, big=w>120; o.t+=dt; if(o.sw){ o.th=Math.sin(o.t*1.18+o.ph)*.048+Math.sin(o.t*.47)*.014; e.style.transform=`rotate(${o.th.toFixed(4)}rad) translateY(${(Math.cos(o.t*1.18+o.ph)*-3).toFixed(2)}px)`; }
       const x=r.left+r.width/2, y=r.top+r.height/2, sc=440/w; let ax=0, ay=0; if(o.px!=null){ const vx=(x-o.px)*sc/dt, vy=(y-o.py)*sc/dt; if(Math.abs(x-o.px)>220||Math.abs(y-o.py)>260){ o.vx=o.vy=0; } else { ax=-(vx-(o.vx||0))/dt; ay=-(vy-(o.vy||0))/dt; o.vx=vx; o.vy=vy; } } o.px=x; o.py=y; const lm=KMG_G*2.6; ax=Math.max(-lm,Math.min(lm,ax*.55)); ay=Math.max(-lm,Math.min(lm,ay*.55));
+      if(big&&e._cr===undefined) e._cr=e.querySelector(".kms-cw"); if(big&&e._cr){ o.cv=(o.cv||0)+(-(o.ca||0)*60-(o.cv||0)*4+(ax/9000-KMG.gx*1.6-Math.sin(o.th)*14))*dt; o.ca=Math.max(-.12,Math.min(.12,(o.ca||0)+o.cv*dt)); e._cr.style.transform=`translateY(${(Math.sin(o.t*1.6)*1.2-1.2).toFixed(2)}px) rotate(${o.ca.toFixed(4)}rad)`; }   /* 皇冠浮在頭上，會跟著輕輕歪、上下飄（只往上飄，不會碰到面具） */
       o.gu-=dt; if(o.gu<0){ o.gu=3.5+Math.random()*4; o.gs=(Math.random()<.5?-1:1)*(420+Math.random()*420); o.gl=.28; } let wd=0; if(o.gl>0){ o.gl-=dt; wd=o.gs; }
       const N=Math.max(1,Math.round(dt*120)); for(let i=0;i<N;i++) kmgStep(o,dt/N,ax,ay,wd);
       if(!big&&(KMG.fr+ix)%2) return; const W=Math.min(760,Math.round(r.width*520/440*Math.min(big?2.5:2,devicePixelRatio||1)/8)*8); if(W>8) kmgDraw(o,cv,W,big); }); }
