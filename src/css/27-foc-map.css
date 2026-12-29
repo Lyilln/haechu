@@ -73,21 +73,7 @@ html:not([data-theme="dark"]) .fm .fm-in.ln{background-image:url(co/map/s2-lny-d
 /* 12/15 地圖看板／LED：整層照原圖 2265×1140 排，JS 再縮放；每塊用 matrix3d 貼成螢幕的透視形狀 */
 .fm-ads{position:absolute;left:0;top:0;width:2265px;height:1140px;pointer-events:none;z-index:1;-webkit-transform-origin:0 0;transform-origin:0 0}
 html[data-theme="dark"] .fm-ads.lt,html:not([data-theme="dark"]) .fm-ads.dk{display:none}
-.fm-ad{position:absolute;left:0;top:0;overflow:hidden;background:#11131a;-webkit-transform-origin:0 0;transform-origin:0 0;transition:opacity .26s}
-.fm-ad.fa-sw{opacity:0}
-.fm-ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.fm-ads.dk .fm-ad img{-webkit-filter:brightness(1.08) saturate(1.1);filter:brightness(1.08) saturate(1.1)}
-.fa-cap{position:absolute;left:0;right:0;bottom:0;padding:3% 5%;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fa-cap em{display:block;font-style:normal;font-weight:600;opacity:.85;font-size:.8em;overflow:hidden;text-overflow:ellipsis}
-.fm-ad.tall .fa-cap{display:none}
-.fa-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(135deg,#7B5CFF,#FF6FA8);line-height:1.08;padding:6%;overflow:hidden;word-break:break-word}
-.fa-txt b{font-weight:900;letter-spacing:.03em}.fa-txt em{font-style:normal;font-weight:600;font-size:.5em;opacity:.9;margin-top:.35em}
-.fa-txt.xm{background:linear-gradient(135deg,#B3122E,#1F6B3A)}.fa-txt.ln{background:linear-gradient(135deg,#C8102E,#E8A317)}.fa-txt.aw{background:linear-gradient(135deg,#1b1530,#8a6a2a)}
-.fm-ad.tall .fa-txt b{font-size:.62em}.fm-ad.tall .fa-txt em{display:none}
 /* 12/15 看板像真的螢幕：玻璃反光＋細掃描線＋邊緣暗角；白天版降一點彩度、跟地圖的光線融在一起 */
-.fm-ad::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
-.fm-ads.lt .fm-ad{-webkit-filter:saturate(.85) contrast(.94) brightness(.97);filter:saturate(.85) contrast(.94) brightness(.97)}
-.fm-ads.dk .fm-ad{box-shadow:0 0 22px rgba(255,255,255,.22)}
 
 /* 12/17 底下「全部關注」那一列整條會擋住手指，躲在後面的聖誕老人點不到 → 只有左右箭頭吃點擊，其他地方讓給地圖 */
 
@@ -120,6 +106,17 @@ html:not([data-theme="dark"]) .fm:not(.fml) .fm-tro span:not(.on){background:rgb
 .fm::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none;opacity:0;background:rgba(23,18,28,.55);transition:opacity .3s .26s}html:not([data-theme="dark"]) .fm::after{background:rgba(238,241,245,.6)}.fm.fmz-go::after{opacity:1}
 #fmBg{-webkit-animation:fmBgIn .6s cubic-bezier(.2,.7,.2,1) both;animation:fmBgIn .6s cubic-bezier(.2,.7,.2,1) both}
 @-webkit-keyframes fmBgIn{from{-webkit-transform:scale(.86);opacity:.5}to{-webkit-transform:none;opacity:1}}@keyframes fmBgIn{from{transform:scale(.86);opacity:.5}to{transform:none;opacity:1}}
-.fa-txt b,.fa-txt em{display:block;line-height:1.05}
 .fm .fm-in::after{transition:opacity .3s}.fm.fmz .fm-in::after{opacity:0}
 .fm.fmz0 .fm-pin,.fm.fmz0 .fm-bot,.fm.fmz0 .fm-in::after{transition:none}
+
+/* 看板：canvas 畫廣告，::after 是螢幕本身（邊框陰影、面板接縫、玻璃反光），.fm-gl 是晚上溢出來的光 */
+.fm-ad,.fm-gl{position:absolute;left:0;top:0;-webkit-transform-origin:0 0;transform-origin:0 0}
+.fm-ad{overflow:hidden;background:#0c0d12}
+.fm-ad canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s;-webkit-animation:fmAdZ 14s ease-in-out infinite alternate;animation:fmAdZ 14s ease-in-out infinite alternate}.fm-ad canvas.on{opacity:1}
+@-webkit-keyframes fmAdZ{to{-webkit-transform:scale(1.05)}}@keyframes fmAdZ{to{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.fm-ad canvas{-webkit-animation:none;animation:none}}
+.fm-ad::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;box-shadow:inset 0 0 0 .6px rgba(0,0,0,.55),inset 0 1.6px 2px rgba(0,0,0,.5),inset 1px 0 1.6px rgba(0,0,0,.35);background:linear-gradient(90deg,transparent 24.8%,rgba(0,0,0,.1) 25%,transparent 25.4%,transparent 49.8%,rgba(0,0,0,.1) 50%,transparent 50.4%,transparent 74.8%,rgba(0,0,0,.1) 75%,transparent 75.4%),linear-gradient(transparent 49.6%,rgba(0,0,0,.1) 50%,transparent 50.6%)}
+.fm-ads.lt .fm-ad::after{background:linear-gradient(163deg,rgba(214,232,250,.36),rgba(214,232,250,.1) 34%,rgba(214,232,250,0) 35%,rgba(0,0,0,.08))}
+.fm-gl{pointer-events:none}.fm-gl i{position:absolute;left:-55%;right:-55%;top:-70%;bottom:-80%;background:radial-gradient(closest-side,rgba(var(--g,205,185,255),.42),rgba(var(--g,205,185,255),.16) 55%,rgba(var(--g,205,185,255),0))}
+.fm-ads.lt .fm-gl{display:none}
+.fl-im .fm-ads{z-index:0}

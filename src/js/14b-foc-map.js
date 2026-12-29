@@ -41,8 +41,8 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
   return fmShell("foc",P,todo,`<b>${esc(artName(mid,"feed"))}</b><small>${esc(g&&!g.solo?g.name:"")}</small><div class="fm-tro">${tro.map(([t,on])=>`<span class="${on?"on":""}">${esc(t)}</span>`).join("")}</div>`); }
 /* 12/29 列表：跟地圖同一份地點，兩排、一個畫面看完不用滑；一個地點好幾個功能就分格直接點 */
 function fmListHtml(cls,P,todo,bot){ const k=fmArt(), O=["機場","公司大樓","SCS 電視台","小劇場","報社","漢江公園","HOTEL","生日咖啡廳","攝影棚","體育館"]; P=P.slice().sort((a,b)=>O.indexOf(a[2])-O.indexOf(b[2]));
-  const cell=([,,n,L])=>{ const t=FM_TH[n]||[1132,570,900], z=t[2]/FMAP_W, one=L.length<2; return `<section class="fl-c"><div class="fl-im" style="background-size:${t[2]}px auto;background-position:calc(50% + ${Math.round((FMAP_W/2-t[0])*z)}px) calc(50% + ${Math.round((FMAP_H/2-t[1])*z)}px)"><b>${esc(n)}</b>${one&&L[0][2]?`<small>${esc(L[0][2])}</small>`:""}</div><div class="fl-b">${L.map(e=>`<button data-a="${e[4]||"focGo"}" data-v="${e[0]}">${esc(e[1])}${e[3]?`<i class="fm-dot"></i>`:""}</button>`).join("")}</div></section>`; };
-  setTimeout(()=>{ const fm=document.querySelector("main.fml"); fmLock(!!fm); if(!fm||fm.dataset.h) return; const hs=[...document.querySelectorAll("header,.uni-sw")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); fm.dataset.h=1; },0);
+  const cell=([,,n,L])=>{ const t=FM_TH[n]||[1132,570,900], z=t[2]/FMAP_W, one=L.length<2; return `<section class="fl-c"><div class="fl-im" style="background-size:${t[2]}px auto;background-position:calc(50% + ${Math.round((FMAP_W/2-t[0])*z)}px) calc(50% + ${Math.round((FMAP_H/2-t[1])*z)}px)">${fmAdsThumb(t)}<b>${esc(n)}</b>${one&&L[0][2]?`<small>${esc(L[0][2])}</small>`:""}</div><div class="fl-b">${L.map(e=>`<button data-a="${e[4]||"focGo"}" data-v="${e[0]}">${esc(e[1])}${e[3]?`<i class="fm-dot"></i>`:""}</button>`).join("")}</div></section>`; };
+  setTimeout(fmAdsPaint,0); setTimeout(()=>{ const fm=document.querySelector("main.fml"); fmLock(!!fm); if(!fm||fm.dataset.h) return; const hs=[...document.querySelectorAll("header,.uni-sw")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); fm.dataset.h=1; },0);
   const sel=cls==="core"&&/fm-ar/.test(bot)?bot:"";
   return `<main class="page ${cls} fm fml ${k==="s2-lny"?"ln":""}">
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmMap">地圖</button></div>
@@ -138,8 +138,8 @@ function fmAdItems(){ const L=[], now=Date.now(); try{ const B=typeof cfBdAds===
   try{ bzAll().filter(b=>!String(b.id).startsWith("demo_")).forEach(b=>bzSubs(b).forEach(m=>{ const a=(b.ans||{})[m]||{}; if(a.img) L.push({img:a.img,t:artName(m,"feed"),s:b.name||"",ts:a.ts||b.ts||0}); })); }catch(e){}
   try{ getAlbums().filter(a=>!a.sys&&a.ts>now-45*864e5).slice(0,6).forEach(a=>{ const v=(a.vers||[])[0], cov=v&&PCI[`vc|${a.id}|${v.id}`], g=groupOf(a.gid); if(cov) L.push({img:cov,t:g?g.name:"",s:`《${a.title}》 OUT NOW`}); }); }catch(e){}
   try{ if(fmLny()) L.push({t:"HAPPY NEW YEAR",s:"새해 복 많이 받으세요",ev:"ln"}); else if(fmXmas()) L.push({t:"MERRY CHRISTMAS",s:"HAECHU",ev:"xm"}); }catch(e){}
-  try{ if(typeof awFestHtml==="function"&&awFestHtml(1)) L.push({t:"AWARDS 2026",s:"粉絲投票進行中",ev:"aw"}); }catch(e){}
-  L.push({t:"HAECHU",s:"ALWAYS WITH YOU",ev:"hc"});
+  try{ if(typeof awFestHtml==="function"&&awFestHtml(1)) L.push({t:"AWARDS",s:"2026",ev:"aw",bg:"co/map/ad-aw.webp"}); }catch(e){}
+  ["ms","tie","al"].forEach(k=>L.push({t:"HAECHU",ev:"hc",bg:`co/map/ad-${k}.webp`}));
   return L; }
 /* 12/15 看板是斜的（有透視）：量了每塊螢幕的四個角，用 matrix3d 把廣告貼成同樣的形狀；整層照原圖座標排，再整層縮放到地圖大小 */
 function fmQuadM(q){ const [p0,p1,p2,p3]=q, w=Math.round((Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+Math.hypot(p2[0]-p3[0],p2[1]-p3[1]))/2), h=Math.round((Math.hypot(p3[0]-p0[0],p3[1]-p0[1])+Math.hypot(p2[0]-p1[0],p2[1]-p1[1]))/2);
@@ -147,14 +147,44 @@ function fmQuadM(q){ const [p0,p1,p2,p3]=q, w=Math.round((Math.hypot(p1[0]-p0[0]
   const g=(sx*dy2-dx2*sy)/den, hh=(dx1*sy-sx*dy1)/den, a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;   /* 單位正方形 → 四邊形 */
   const M=[a/w,d/w,0,g/w, b/h,e/h,0,hh/h, 0,0,1,0, x0,y0,0,1];
   return {w,h,m:`matrix3d(${M.map(v=>+v.toFixed(8)).join(",")})`}; }
-const fmAdOne=(x,w,h)=>{ const lw=Math.max(1,...String(x.t||"").split(/\s+/).map(t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?1.05:.78),0))), fs=Math.max(5,Math.min(h*(/\s/.test(x.t||"")?.2:.24),w*.2,w*.86/lw));   /* 12/29 最長的那個字要放得下，不會斷成兩行 */ return x.img||x.mm?`${x.mm?`<img data-mid="${x.mm}" alt="" class="fcx" style="object-position:${fcxPos(x.mm)}" onerror="this.remove()">`:`<img src="${esc(x.img)}" alt="" class="fcx" style="object-position:${fcxPos("",x.img)}" onerror="this.remove()">`}<span class="fa-cap" style="font-size:${(fs*.45).toFixed(1)}px">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${fs.toFixed(1)}px"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
+/* 12/29 她：看板要像原生螢幕，不要像後製貼上去的 → 廣告改成畫在 canvas 上，跟地圖照片同樣的粗細：
+   解析度只給原圖的 2 倍（跟著照片一起柔）、加一點顆粒；白天黑色被天光洗淡、晚上亮部發光；邊框陰影、面板接縫、天空反光在 CSS 的 ::after，光暈是 .fm-gl */
+const FMA={im:{},n:null};
+function fmaImg(u){ return FMA.im[u]||(FMA.im[u]=new Promise(res=>{ const go=cr=>{ const i=new Image(); if(cr) i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=()=>cr?go(0):(delete FMA.im[u],res(null)); i.src=u; }; go(/^https?:/.test(u)?1:0); })); }
+function fmaNoise(){ if(FMA.n) return FMA.n; const c=document.createElement("canvas"), n=c.width=c.height=96, x=c.getContext("2d"), d=x.createImageData(n,n); for(let i=0;i<d.data.length;i+=4){ const v=Math.random()*255|0; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=13; } x.putImageData(d,0,0); return FMA.n=c; }
+function fmaCover(x,im,W,H,pos){ const iw=im.naturalWidth, ih=im.naturalHeight, k=Math.max(W/iw,H/ih), p=String(pos||"50% 30%").split(" ").map(v=>parseFloat(v)/100), w=iw*k, h=ih*k; x.drawImage(im,(W-w)*(isNaN(p[0])?.5:p[0]),(H-h)*(isNaN(p[1])?.3:p[1]),w,h); }
+/* 字塞得下的最大字級 */
+function fmaFit(x,t,f,max,size){ let z=size; for(;z>5;z-=1){ x.font=f.replace("$",z.toFixed(0)); if(x.measureText(t).width<=max) break; } return z; }
+async function fmAdDraw(el,it,day){ const S=2, W=Math.round(el.dataset.w*S), H=Math.round(el.dataset.h*S), src=it.mm?await mediaSrc(it.mm).catch(()=>""):(it.img||it.bg||""), im=src?await fmaImg(src):null, lg=it.ev==="hc"?await fmaImg("co/haechu-logo.png"):null;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"), ph=!!(it.mm||it.img)&&!!im, SF='$px "Playfair Display",Georgia,serif', FF='800 $px -apple-system,"Helvetica Neue",Arial,"PingFang TC","Noto Sans CJK TC",sans-serif';
+  const ln=it.ev==="ln", G=x.createRadialGradient(W*.5,H*.35,0,W*.5,H*.5,W*.75); (ln?["#E23A32","#7A0C14"]:it.ev==="xm"?["#1F6B3A","#0C2B1B"]:["#6A4BD8","#1B1038"]).forEach((k,i)=>G.addColorStop(i,k)); x.fillStyle=G; x.fillRect(0,0,W,H);
+  if(im) fmaCover(x,im,W,H,ph?fcxPos(it.mm,it.mm?"":it.img):"50% 45%");
+  if(ln||it.ev==="xm"){ x.globalCompositeOperation="lighter"; for(let i=0;i<26;i++){ const a=(i*137.5)%360/360*W, b=((i*61.8)%100)/100*H, q=(2+i%5*1.6)*W/170, g=x.createRadialGradient(a,b,0,a,b,q); g.addColorStop(0,"rgba(255,196,92,.5)"); g.addColorStop(1,"rgba(255,180,60,0)"); x.fillStyle=g; x.fillRect(a-q,b-q,q*2,q*2); } x.globalCompositeOperation="source-over"; }
+  x.textAlign="center"; x.textBaseline="alphabetic"; x.fillStyle="#fff"; x.shadowColor="rgba(20,8,40,.55)"; x.shadowBlur=H*.05;
+  if(ph){ const t=String(it.t||""), s2=String(it.s||""); if(t||s2){ const g=x.createLinearGradient(0,H*.5,0,H); g.addColorStop(0,"rgba(10,6,20,0)"); g.addColorStop(1,"rgba(10,6,20,.62)"); x.fillStyle=g; x.fillRect(0,H*.5,W,H*.5); x.fillStyle="#fff"; x.textAlign="left";
+      const z2=s2?fmaFit(x,s2,FF.replace("800","600"),W*.88,H*.095):0; if(s2){ x.globalAlpha=.88; x.fillText(s2,W*.06,H*.92); x.globalAlpha=1; } fmaFit(x,t,FF,W*.88,H*.2); x.fillText(t,W*.06,H*.92-(s2?z2*1.35:0)); } }
+  else if(lg){ const w=Math.min(W*.6,H*1.05), h=w*lg.naturalHeight/lg.naturalWidth; x.fillStyle="rgba(30,10,60,.16)"; x.fillRect(0,0,W,H); x.drawImage(lg,(W-w)/2,(H-h)/2,w,h); }
+  else { const t=String(it.t||""), L=ln?["HAPPY","NEW YEAR"]:it.ev==="xm"?["MERRY","CHRISTMAS"]:[t], s2=ln||it.ev==="xm"?"":String(it.s||""); try{ await document.fonts.load('700 20px "Playfair Display"'); }catch(e){}
+    x.fillStyle="rgba(12,6,24,.28)"; x.fillRect(0,0,W,H); const g=x.createLinearGradient(0,H*.25,0,H*.75); g.addColorStop(0,"#FFF6DA"); g.addColorStop(1,"#F2C66A"); x.fillStyle=g; let z=H*(L.length>1?.3:.32); L.forEach(q=>{ z=Math.min(z,fmaFit(x,q,"700 "+SF,W*.84,z)); }); x.font="700 "+SF.replace("$",z.toFixed(0)); const n=L.length+(s2?.8:0), y0=H/2-n*z*1.05/2+z*.86; L.forEach((q,i)=>x.fillText(q,W/2,y0+i*z*1.05)); if(s2){ x.font="600 "+SF.replace("$",(z*.62).toFixed(0)); x.fillText(s2,W/2,y0+L.length*z*.95); } }
+  x.shadowBlur=0; x.shadowColor="transparent";
+  if(day){ x.fillStyle="rgba(150,172,198,.13)"; x.fillRect(0,0,W,H); }   /* 大白天的 LED：黑色不會是純黑 */
+  else { const q=document.createElement("canvas"); q.width=Math.max(4,W/12|0); q.height=Math.max(4,H/12|0); q.getContext("2d").drawImage(c,0,0,q.width,q.height); x.globalCompositeOperation="soft-light"; x.globalAlpha=.55; x.drawImage(c,0,0); x.globalCompositeOperation="screen"; x.globalAlpha=.5; x.imageSmoothingEnabled=true; x.drawImage(q,0,0,W,H); x.globalAlpha=1; x.globalCompositeOperation="source-over"; }   /* 晚上：對比拉高，亮的地方暈開 */
+  x.fillStyle=x.createPattern(fmaNoise(),"repeat"); x.fillRect(0,0,W,H);
+  let col=ln?"255,120,90":it.ev==="aw"?"255,214,150":"205,185,255"; try{ const q=document.createElement("canvas"); q.width=q.height=1; const y=q.getContext("2d"); y.drawImage(c,0,0,1,1); const d=y.getImageData(0,0,1,1).data, m=Math.max(d[0],d[1],d[2],1), k=235/m; col=[0,1,2].map(i=>Math.min(255,d[i]*k|0)).join(","); }catch(e){}
+  return {c,col}; }
+/* 把看板畫上去；換下一則時新的疊在舊的上面淡入，螢幕不會先黑掉 */
+async function fmAdPut(el,it,kk){ if(el.dataset.p===kk) return; el.dataset.p=kk; try{ const day=!!el.closest(".lt"), r=await fmAdDraw(el,it,day); if(el.dataset.p!==kk) return; const old=[...el.querySelectorAll("canvas")]; if(!old.length) r.c.className="on"; el.appendChild(r.c); const gl=el.previousElementSibling; if(gl&&gl.className==="fm-gl") gl.style.setProperty("--g",r.col);
+    if(old.length){ r.c.getBoundingClientRect(); r.c.className="on"; setTimeout(()=>old.forEach(o=>o.remove()),900); } }catch(e){ if(el.dataset.p===kk) delete el.dataset.p; } }
+function fmAdsPaint(){ try{ const A=document.querySelectorAll(".fm-ads .fm-ad"); if(!A.length) return; const IT=fmAdItems(), k=Math.floor(Date.now()/6000), dk=document.documentElement.getAttribute("data-theme")==="dark";
+  A.forEach(el=>{ if(!!el.closest(".dk")!==dk) return; const ix=(k+(+el.dataset.i))%IT.length, it=IT[ix]; fmAdPut(el,it,[it.mm||it.img||it.bg||"",it.t,it.s||"",dk?1:0].join("|")); }); }catch(e){} }
 function fmAdsFit(){ document.querySelectorAll(".fm-in").forEach(fi=>{ const W=fi.offsetWidth, H=fi.offsetHeight; if(!W||!H) return; fi.querySelectorAll(".fm-ads").forEach(l=>{ l.style.transform=`scale(${W/FMAP_W},${H/FMAP_H})`; }); }); }
 window.addEventListener("resize",()=>setTimeout(fmAdsFit,60));
-function fmAdsHtml(){ try{ const base=fmArt(), IT=fmAdItems(), k=Math.floor(Date.now()/6000); setTimeout(fmAdsFit,0); setTimeout(fmAdsFit,400); setTimeout(()=>{ try{ fcxAll(document.querySelector(".fm-in")); }catch(_){} },900);
-  const lay=(key,cls)=>`<div class="fm-ads ${cls}" aria-hidden="true">${(FMAP_ADS[key]||[]).map((q,i)=>{ const it=IT[(k+i)%IT.length], T=fmQuadM(q); return `<div class="fm-ad ${T.w<T.h?"tall":""}" data-i="${i}" data-k="${(k+i)%IT.length}|${IT.length}" data-w="${T.w}" data-h="${T.h}" style="width:${T.w}px;height:${T.h}px;transform:${T.m};-webkit-transform:${T.m}">${fmAdOne(it,T.w,T.h)}</div>`; }).join("")}</div>`;
-  return lay(base,"dk")+lay(base+"-day","lt"); }catch(e){ return ""; } }
-setInterval(()=>{ try{ if(document.hidden) return; const A=document.querySelectorAll(".fm-ads .fm-ad"); if(!A.length) return; const IT=fmAdItems(), k=Math.floor(Date.now()/6000);
-  A.forEach(el=>{ const ix=(k+(+el.dataset.i))%IT.length, kk=ix+"|"+IT.length; if(el.dataset.k===kk) return; el.dataset.k=kk; const it=IT[ix], h=fmAdOne(it,+el.dataset.w,+el.dataset.h);   /* 12/15 同一則就不重換（以前比對整段 HTML，位置一寫進去就被當成不一樣，每 6 秒重載一次） */ el.classList.add("fa-sw"); setTimeout(()=>{ el.innerHTML=h; el.classList.remove("fa-sw"); try{ hydrateMedia(el); }catch(_){} setTimeout(()=>{ try{ fcxAll(el); }catch(_){} },500); },260); }); }catch(e){} },6000);
+/* f＝要不要留這塊螢幕（列表的縮圖只放看得到的那幾塊）、st＝縮圖用的定位 */
+const fmAdLay=(key,cls,f,st)=>`<div class="fm-ads ${cls}"${st?` style="${st}"`:""} aria-hidden="true">${(FMAP_ADS[key]||[]).map((q,i)=>{ if(f&&!f(q)) return ""; const T=fmQuadM(q), b=`width:${T.w}px;height:${T.h}px;transform:${T.m};-webkit-transform:${T.m}`; return `<div class="fm-gl" style="${b}"><i></i></div><div class="fm-ad" data-i="${i}" data-w="${T.w}" data-h="${T.h}" style="${b}"></div>`; }).join("")}</div>`;
+function fmAdsHtml(){ try{ const base=fmArt(); setTimeout(fmAdsFit,0); setTimeout(fmAdsFit,400); setTimeout(fmAdsPaint,0); setTimeout(fmAdsPaint,400); return fmAdLay(base,"dk")+fmAdLay(base+"-day","lt"); }catch(e){ return ""; } }
+/* 列表縮圖：同一張地圖切出來的 → 看板也要亮著 */
+function fmAdsThumb(t){ try{ const z=t[2]/FMAP_W, base=fmArt(), hw=130/z, hh=60/z, f=q=>{ const x=(q[0][0]+q[2][0])/2, y=(q[0][1]+q[2][1])/2; return Math.abs(x-t[0])<hw&&Math.abs(y-t[1])<hh; }, st=`left:50%;top:50%;transform:translate(${(-t[0]*z).toFixed(1)}px,${(-t[1]*z).toFixed(1)}px) scale(${z.toFixed(4)})`; return fmAdLay(base,"dk",f,st)+fmAdLay(base+"-day","lt",f,st); }catch(e){ return ""; } }
+setInterval(()=>{ if(!document.hidden) fmAdsPaint(); },1500);
 
 /* 12/29 點 HOTEL 裡的 AFTER PARTY：手指一按就先載開場圖（以前是進綜藝頁時載） */
 document.addEventListener("pointerdown",e=>{ try{ if(e.target.closest&&e.target.closest('[data-v="show&s=ww"]')) wwOpPre(); }catch(_){} },{passive:true});
