@@ -254,9 +254,9 @@ function wwRoom(base,id){ const r=wwGet(id); if(!r) return `<main class="page ww
   if(r.st!=="wait"&&document.getElementById("wwTu")) return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`;   /* 教學還沒看完：先不翻牌、不播動畫 */
   if(r.pr&&r.st==="on"&&r.host===wwMe()&&!wwTutSeen(r.id)&&(r.easy||!wwVet())){ setTimeout(()=>{ if(wwRid()===r.id&&!document.getElementById("wwTu")) wwTut(r.id); },30); return `<main class="page ww wwq"><div class="ww-bg" style="background-image:url(${wwImg("night")})"></div></main>`; }
   return r.st==="wait"?wwWait(base,r):wwGame(base,r); }
-/* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→綜藝頁，不照瀏覽順序倒退 */
+/* 12/26 她：返回不能回到上一步／已經解散的桌子 → 返回只往外走：桌子→大廳→地圖（12/29 搬到 HOTEL，以前是綜藝頁），不照瀏覽順序倒退 */
 const wwLobH=()=>location.hash.replace(/&r=.*/,"");
-function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():location.hash.replace(/&s=ww.*/,"")); }
+function wwUp(){ const w=document.getElementById("wwSheet"); if(w){ wwShClose(w); return; } navBackTo(wwRid()?wwLobH():/^#\/artist/.test(location.hash)?"#/artist?tab=foc":"#/fan?tab=core"); }
 /* 牌桌和大廳之間換頁不要淡入（後面的地圖會透出來閃一下，12/27 0027 拍到兩次）；第一次從外面進來照舊 */
 { let was=wwRS(); const R=document.documentElement, on=()=>R.classList.toggle("ww-on",wwRS()); let rid=wwRid(); addEventListener("hashchange",()=>{ const now=wwRS(), id=wwRid(); if(id!==rid){ rid=id; ["wwRv","wwDw"].forEach(k=>{ const x=document.getElementById(k); if(x) x.remove(); }); }   /* 離開這桌：身分牌、天亮公布不要留在大廳上 */ if(!now) R.classList.remove("ww-on"); else if(was) R.classList.add("ww-on"); else setTimeout(on,900); was=now; },true); setTimeout(on,900); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="back"]'); if(!t||!wwRS()||!t.closest(".ww")) return; e.stopImmediatePropagation(); e.preventDefault(); wwUp(); },true);

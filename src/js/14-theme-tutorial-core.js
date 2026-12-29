@@ -127,19 +127,7 @@ function viewArtistFoc(mid,p){
       <div class="foc-row"><b>今年打歌積分</b><span class="foc-pill soft">${fmt(yearPts)}</span></div>
       <div class="foc-ms2">${[["🏆","一位",wins?`× ${wins}`:"還沒拿到",!!wins],["🖐️","5台冠軍",hasFive?"達成":"未達成",hasFive],["👑","AK",hasAK?"達成":"未達成",hasAK],["💎","PAK",hasPAK?"達成":"未達成",hasPAK],...(hasCrown?[["✨","三冠王","達成",true]]:[])].map(([ic,l,s,on])=>`<span class="${on?"on":""}"><i>${ic}</i><b>${l}</b><small>${s}</small></span>`).join("")}</div></section></main>`;
   const fsOn=fsAll().filter(e=>e.group===gid&&e.id!=="fsshow"&&e.status!=="done"), fsLive=fsOn.find(e=>e.status==="live");
-  const tile=(a,v,ic,n,sub,cls="")=>`<button class="tile ${cls}" data-a="${a}" data-v="${v}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`;
-  if(!focListMode()) return focMapHtml(mid,{gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK});   /* 12/7 首爾地圖 */
-  return `<main class="page foc">${artSwitch(mid)}
-    <button class="fm-back" data-a="fmMap">切回地圖</button>
-    ${artPromoCard(mid)}
-    ${secH("pen","工作・邀約")}<div class="tiles">${tile("focGo","sign","pen","簽售",fsLive?"● 簽售中":fsSubArt(fsOn))}${tile("focGo","show","star","綜藝",vsArtSub(mid),vsArtTodo(mid)?"on":"")}${tile("focGo","biz","cam","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)?"on":"")}</div>
-    ${mine?`<button class="btn btn-main btn-block st-enter" data-a="stOn">${si("mic","ib")} 進入演唱會現場</button>`:""}
-    ${secH("cam","每天")}<div class="tiles">${tile("focGo","news","news","新聞",newsSub())}${tile("focGo","wiki","news","SKpedia","我的百科")}${tile("focGo","cafe","star","生日咖啡廳",(()=>{ const w=cfWindow(mid); return !w?"還沒設定生日":w.open?"● 營業中":`${w.diff-CF_DAYS} 天後開店`; })(),(cfWindow(mid)||{}).open?"on":"")}${tile("focGo","truck","truck","應援餐車",tkArtNew(mid)?"餐車到了！":`收到 ${getTrucks().filter(t=>t.mid===mid&&tkState(t)==="done").length} 台`)}</div>
-    ${secH("live","大型活動")}<div class="tiles">${tile("focGo","concert","live","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",mine?"on":"")}${tile("focGo","tour","globe","世巡",(()=>{ const ts=toursShown().filter(x=>x.gid===gid); return ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡"; })())}</div>
-    ${typeof awFestHtml==="function"?awFestHtml(1):""}${(()=>{ try{ if(!svFestShow(1)) return ""; const lk=!svOpen(); return `<button class="fz-sv ${lk?"lock":""}" data-a="${lk?"coreLocked":"focGo"}" data-v="survival"><span>🏆</span><b>選秀</b><small>${svTileSub()}</small><i>›</i></button>`; }catch(e){ return ""; } })()}
-    ${secH("star","榮譽")}<div class="foc-thr">${muThrones()}</div>
-    
-  </main>`;
+  return focMapHtml(mid,{gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK});   /* 12/7 首爾地圖；12/29 列表也在 fmShell 裡 */
 }
 const FIC={
   stage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M7 20v-4M17 20v-8M12 20V4"/></svg>',
@@ -184,8 +172,7 @@ function viewCore(){
     ["sns","cam",SNS_NAME,"個人帳號與貼文"],...(svFestShow()||!svArtAcct()?[["survival","trophy","選秀",svOpen()?svTileSub():"尚未開啟"]]:[]),["fsl","pen","簽售",fsLive?"進行中":fsl.some(e=>e.status==="drawn"&&fsMySlots(e).length)?"已中籤・等開場":fsOpen?`報名到 ${fsWhen(fsOpen.closeTs).split(" ")[0]}`:fsl.some(e=>e.status==="drawn")?"抽籤完成・等開場":"目前沒有"],["news","news","新聞",newsSub()],["show","star","綜藝",vsFanSub()],["biz","cam","代言・雜誌",bzFanSub()],["cafe","star","生日咖啡廳",cfTileSub()],["truck","truck","應援餐車",(()=>{ const n=getTrucks().filter(t=>followed().includes(t.gid)&&!tkFunded(t)).length; return n?`${n} 台在集資`:"送一台給喜歡的藝人"; })()],["tour","globe","世巡",(()=>{ const t=toursShown().find(x=>x.status==="approved"&&!wtDone(x)); return t?esc(groupOf(t.gid).name+"・"+t.title):"目前沒有"; })()],["wiki","news","SKpedia","藝人百科"]];
   const show=t=>!q||nz(t[2]+t[3]).includes(q)||CORE_SECTIONS[{cards:"card",fsl:"meet",concert:"live"}[t[0]]||t[0]]&&CORE_SECTIONS[{cards:"card",fsl:"meet",concert:"live"}[t[0]]||t[0]].toLowerCase().includes(q);
   const tiles=T.filter(show);
-  if(!q){ ui.festT=T; if(!focListMode()) return fanMapHtml(f);   /* 地圖頁不放 HAECHU 標題列，橫幅直接放最上面 */   /* 12/7 首爾地圖 */
-    return fanHeader(false,"core","搜尋小卡、打歌、演唱會...")+`<main class="page core fz"><button class="fm-back" data-a="fmMap">切回地圖</button>${preBanner()}${festHome(f)}</main>`; }   /* 不搜尋：今天＋四個抽屜（上面一排可以只看某位藝人） */
+  if(!q){ ui.festT=T; return fanMapHtml(f); }   /* 地圖／列表都不放 HAECHU 標題列（12/7 首爾地圖、12/29 新列表） */
   return fanHeader(false,"core","搜尋小卡、打歌、演唱會...")+`<main class="page core">${srchLabel("core")}
     ${q?"":preBanner()}${!q&&now.length?`${secH("live","正在發生")}<div class="now-list">${now.join("")}</div>`:""}
     ${tiles.length?(()=>{ const tb=([v,ic,n,sub])=>`<button class="tile ${v==="survival"&&!svOpen()?"lock":""}" data-a="${v==="survival"&&!svOpen()?"coreLocked":"coreGo"}" data-v="${v}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`; if(q) return `<div class="tiles">${tiles.map(tb).join("")}</div>`; return [["每天",["promo","cards","sns","news","wiki"]],["檔期",["cafe","show","biz","fsl","truck"]],["大型活動",["concert","tour","survival"]]].map(([h,ks])=>{ const ts=ks.map(k=>tiles.find(t=>t[0]===k)).filter(Boolean); return ts.length?`${secH("star",h)}<div class="tiles">${ts.map(tb).join("")}</div>`:""; }).join(""); })():srchEmpty("內容")}
