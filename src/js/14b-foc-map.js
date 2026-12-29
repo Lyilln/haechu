@@ -17,7 +17,11 @@ const focListMode=()=>{ try{ return localStorage.getItem("focList")==="1"; }catc
 /* 12/15 沒開場的簽售不算「進行中」 */
 const fsSubArt=L=>{ const o=L.filter(e=>e.status==="open").length, d=L.filter(e=>e.status==="drawn").length; return o?`${o} 場報名中`:d?`${d} 場等開場`:"目前沒有"; };
 /* 12/29 她：AFTER PARTY（還有之後的大老二）不是綜藝 → 放在 HOTEL */
-const FM_HT=a=>{ try{ return wwSee()?[["show&s=ww",WW_NAME,"派對狼人殺",0,a]]:[]; }catch(e){ return []; } };
+const FM_HT=a=>{ const L=[]; try{ if(wwSee()) L.push(["show&s=ww",WW_NAME,"派對狼人殺",0,a]); }catch(e){} if(b2See()) L.push(["big2","大老二","邊打牌邊拍桌",0,"b2Go"]); return L; };
+/* 12/30 大老二×心臟病：先只有 HUSSEY 看得到；畫面在 lazy/big2.js，蓋在地圖上面開（不換頁） */
+const b2See=()=>{ try{ return String(myEmail()||"").toLowerCase()==="husay"; }catch(e){ return false; } };
+function b2Go(){ if(!b2See()) return; const o=ui.fmCamGo; ui.fmCamGo=null; lazy("big2").then(()=>{ b2Open(); setTimeout(()=>{ ui.fmOpen=null; render(); },320); window.b2Back2=()=>{ if(o){ ui.fmCamGo={n:o.n,t:Date.now()}; fmCamBack2(); } }; }).catch(()=>{ fmCamSet("",300); const fm=document.querySelector("main.fm"); fm&&fm.classList.remove("fmz-go"); }); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="b2Go"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); b2Go(); },true);
 function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK}=c;
   const cf=(()=>{ try{ return cfWindow(mid); }catch(e){ return null; } })(), sv=(()=>{ try{ return svFestShow(1)?svTileSub():""; }catch(e){ return ""; } })();
   const aw=(()=>{ try{ return typeof awFestHtml==="function"&&awFestHtml(1)?"粉絲投票中":""; }catch(e){ return ""; } })();
@@ -205,7 +209,7 @@ function fmCam(){ if(fmCalm()) return; const p=ui.fmOpen!=null&&document.querySe
 function fmRefit(last){ const fm=document.querySelector("main.fm:not(.fml)"), fi=fm&&fm.querySelector(".fm-in"), m=fm&&fm.querySelector(".fm-map"), h=fm&&fm.clientHeight; if(h&&last===1){ FMC.h=h; FMC.vw=innerWidth+"x"+innerHeight; FMC.b=fm.classList.contains("fm-full"); } if(!fi||!m||!h||Math.abs(h-fi.offsetHeight)<h*.03) return; const k=h/fi.offsetHeight, x=m.scrollLeft; fm.dataset.h=h; fi.style.height=h+"px"; fi.style.width=Math.round(h*FMAP_W/FMAP_H)+"px"; m.scrollLeft=x*k; fmAdsFit(); }
 function fmCamBack(){ [30,140,320,700].forEach(t=>setTimeout(fmRefit,t)); setTimeout(()=>fmRefit(1),1300); fmCamBack2(); }
 function fmCamBack2(){ try{ const o=ui.fmCamGo; ui.fmCamGo=null; if(!o||fmCalm()||Date.now()-o.t>36e5) return; const v=fmCamT(o.n,2); if(!v) return; fmCamSet(v,0); const m=document.querySelector(".fm-map"); m.getBoundingClientRect(); requestAnimationFrame(()=>requestAnimationFrame(()=>fmCamSet("",FMC.T+160))); }catch(e){} }
-window.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('.fm:not(.fml) .fm-pin[data-a="coreGo"],.fm:not(.fml) .fm-pin[data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="focGo"]'); if(!t||t._fz){ if(t) t._fz=0; return; } if(ui.fmZ){ e.stopImmediatePropagation(); e.preventDefault(); return; } if(fmCalm()) return;
+window.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('.fm:not(.fml) .fm-pin[data-a="coreGo"],.fm:not(.fml) .fm-pin[data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="focGo"],.fm:not(.fml) .fm-pin[data-a="b2Go"],.fm-pop [data-a="b2Go"]'); if(!t||t._fz){ if(t) t._fz=0; return; } if(ui.fmZ){ e.stopImmediatePropagation(); e.preventDefault(); return; } if(fmCalm()) return;
   const pin=t.closest(".fm-pin")||document.querySelectorAll(".fm .fm-pin")[ui.fmOpen], n=pin&&pin.dataset.n, v=n&&fmCamT(n,2); if(!v) return; e.stopImmediatePropagation(); e.preventDefault(); ui.fmZ=1; const fm=document.querySelector("main.fm"); fm.classList.add("fmz-go"); fmCamSet(v,FMC.T);
   const go=()=>{ ui.fmZ=0; ui.fmCamGo={n,t:Date.now()}; const c=FM_TH[n]; try{ sessionStorage.setItem("fmFrom","1"); sessionStorage.setItem("fmPin",(c[0]/FMAP_W*100).toFixed(2)+"%,"+(c[1]/FMAP_H*100).toFixed(2)+"%"); }catch(x){}
     const b=t.isConnected?t:[...document.querySelectorAll(".fm [data-a='"+t.dataset.a+"']")].find(x=>x.dataset.v===t.dataset.v); if(!b){ fmCamSet("",300); fm.classList.remove("fmz-go"); return; } b._fz=1; b.click(); };
