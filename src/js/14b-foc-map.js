@@ -50,9 +50,9 @@ function fmListHtml(cls,P,todo,bot){ const k=fmArt(), O=["機場","公司大樓"
 function fmShell(cls,P,todo,bot){ if(focListMode()) return fmListHtml(cls,P,todo,bot);
   /* 12/8 點有好幾個功能的地點：小卡直接在原地展開成清單（同一種毛玻璃），不再從下面跳一塊出來 */
   const pin=([x,y,n,L,me],k)=>{ const on=L.some(e=>e[3]), sub=me?"當前位置":L.length>1?L.map(e=>e[1]).join("・"):L[0][2], pos=`left:${(x/FMAP_W*100).toFixed(2)}%;top:${(y/FMAP_H*100).toFixed(2)}%`;
-    return `<button class="fm-pin ${me?"me":""}" style="${pos}" ${L.length>1?`data-a="fmOpen" data-v="${k}"`:`data-a="${L[0][4]||"focGo"}" data-v="${L[0][0]}"`}>${FM_IC}<span><b>${esc(n)}</b><small>${esc(sub||"")}</small></span>${on?`<i class="fm-dot"></i>`:""}</button>`; };
-  setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); try{ const H=ui._pHtml||"", i=H.indexOf('<main class="page '), j=H.indexOf("</main>",i); if(i>=0&&j>0) ui._fmOuter=H.slice(0,i)+H.slice(j+7)+"|"+(ui._pNav||""); }catch(e){} if(fm){ const hs=[...document.querySelectorAll("header,.uni-sw")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); if(!fm.dataset.h){ fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); const h=fm.clientHeight, fi=fm.querySelector(".fm-in"); fm.dataset.h=h; if(fi){ fi.style.height=h+"px"; fi.style.width=Math.round(h*FMAP_W/FMAP_H)+"px"; } } }   /* 大小只算一次：往下拉、網址列縮放時地圖不會跟著放大縮小 */
-    const m=document.querySelector(".fm-map"); if(m&&!m.dataset.s){ m.dataset.s=1; const v=+(sessionStorage.getItem("fmX")||-1); m.scrollLeft=v>=0?v:Math.max(0,m.scrollWidth*.12-m.clientWidth/2); m.addEventListener("scroll",()=>{ try{ sessionStorage.setItem("fmX",m.scrollLeft); }catch(e){} },{passive:true}); } },0);
+    return `<button class="fm-pin ${me?"me":""}" data-n="${esc(n)}" style="${pos}" ${L.length>1?`data-a="fmOpen" data-v="${k}"`:`data-a="${L[0][4]||"focGo"}" data-v="${L[0][0]}"`}>${FM_IC}<span><b>${esc(n)}</b><small>${esc(sub||"")}</small></span>${on?`<i class="fm-dot"></i>`:""}</button>`; };
+  setTimeout(()=>{ const fm=document.querySelector("main.fm"); fmLock(!!fm); try{ const H=ui._pHtml||"", i=H.indexOf('<main class="page '), j=H.indexOf("</main>",i); if(i>=0&&j>0) ui._fmOuter=H.slice(0,i)+H.slice(j+7)+"|"+(ui._pNav||""); }catch(e){} if(fm){ const hs=[...document.querySelectorAll("header,.uni-sw")].filter(h=>h.offsetParent&&h.getBoundingClientRect().top<200), b=Math.max(0,...hs.map(h=>h.getBoundingClientRect().bottom)); if(!fm.dataset.h){ fm.style.top=b+"px"; fm.classList.toggle("fm-full",b<1); if(FMC.h&&FMC.vw===innerWidth+"x"+innerHeight&&FMC.b===(b<1)&&fm.clientHeight<FMC.h){ fm.style.minHeight=FMC.h+"px"; setTimeout(()=>{ fm.style.minHeight=""; },1000); } const h=fm.clientHeight, fi=fm.querySelector(".fm-in"); fm.dataset.h=h; if(fi){ fi.style.height=h+"px"; fi.style.width=Math.round(h*FMAP_W/FMAP_H)+"px"; } } }   /* 大小只算一次：往下拉、網址列縮放時地圖不會跟著放大縮小 */
+    const m=document.querySelector(".fm-map"); if(m&&!m.dataset.s){ m.dataset.s=1; setTimeout(fmCamBack,0); const v=+(sessionStorage.getItem("fmX")||-1); m.scrollLeft=v>=0?v:Math.max(0,m.scrollWidth*.12-m.clientWidth/2); m.addEventListener("scroll",()=>{ try{ sessionStorage.setItem("fmX",m.scrollLeft); }catch(e){} },{passive:true}); } },0);
   /* 12/8 點有好幾個功能的地點：下面跳出清單（跟地圖小卡同一種毛玻璃，地圖不壓暗） */
   const sh=ui.fmOpen!=null&&P[ui.fmOpen]&&P[ui.fmOpen][3].length>1?(([x,y,n,L])=>`<div class="fm-pop"><div class="fm-ph">${FM_IC}<b>${esc(n)}</b><button class="fm-px" data-a="fmClose" aria-label="收起">×</button></div>${L.map(e=>`<button class="fm-it" data-a="${e[4]||"focGo"}" data-v="${e[0]}"><span><b>${esc(e[1])}</b><small>${esc(e[2]||"")}</small></span>${e[3]?`<i class="fm-dot"></i>`:""}<em>›</em></button>`).join("")}</div>`)(P[ui.fmOpen]):"";
   return `<main class="page ${cls} fm">
@@ -60,12 +60,12 @@ function fmShell(cls,P,todo,bot){ if(focListMode()) return fmListHtml(cls,P,todo
     <div class="fm-top"><button class="fm-todo" ${todo[0]}>${todo[2]?"<i></i>":""}<span>${esc(todo[1])}</span><em>›</em></button><button class="fm-sw" data-a="fmList">列表</button></div>
     <div class="fm-bot">${bot}</div>
     <div class="fm-shw">${sh}</div></main>`; }
-document.addEventListener("click",e=>{ if(ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")){ const go=e.target.closest('.fm-pop [data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="coreLocked"]'); if(go){ ui.fmOpen=null; return; } if(!e.target.closest(".fm-pop")&&!e.target.closest('[data-a="fmOpen"]')){ ui.fmOpen=null; e.stopPropagation(); render(); return; } }
+document.addEventListener("click",e=>{ if(ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")){ const go=e.target.closest('.fm-pop [data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="coreLocked"]'); if(go){ ui.fmOpen=null; return; } if(!e.target.closest(".fm-pop")&&!e.target.closest('[data-a="fmOpen"]')){ ui.fmOpen=null; e.stopPropagation(); render(); setTimeout(fmCam,0); return; } }
   const t=e.target.closest('[data-a="fmOpen"],[data-a="fmClose"],[data-a="fmList"],[data-a="fmMap"]'); if(!t) return;
   const a=t.dataset.a; e.stopPropagation();
   if(a==="fmOpen") ui.fmOpen=+t.dataset.v; else if(a==="fmClose") ui.fmOpen=null;
   else { try{ localStorage.setItem("focList",a==="fmList"?"1":"0"); }catch(x){} }
-  render(); },true);
+  render(); if(a==="fmOpen"||a==="fmClose") setTimeout(fmCam,0); },true);
 /* 地圖頁整頁不能上下滑（不會滑到地圖外面的空白） */
 function fmLock(on){ document.documentElement.classList.toggle("fm-on",on); if(on) scrollTo(0,0); }
 addEventListener("hashchange",()=>setTimeout(()=>fmLock(!!document.querySelector("main.fm")),60));
@@ -103,7 +103,7 @@ function fmPatch(html,navHtml){ try{
 /* 從地圖還是從列表點進來：從地圖進去的頁面不放分類切換列 */
 const fmFromMap=()=>{ try{ return sessionStorage.getItem("fmFrom")==="1"; }catch(e){ return false; } };
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="coreGo"],[data-a="focGo"],[data-a="festDr"],[data-a="coreLocked"]'); if(!t) return;
-  try{ const pn=t.closest(".fm-pin"); sessionStorage.setItem("fmFrom",t.closest(".fm")?"1":"0"); if(pn) sessionStorage.setItem("fmPin",pn.style.left+","+pn.style.top); }catch(x){} },true);
+  try{ sessionStorage.setItem("fmFrom",t.closest(".fm")?"1":"0"); const pn=t.closest(".fm-pin"), n=pn?pn.dataset.n:(t.closest(".fl-c")||{querySelector(){ return null; }}).querySelector(".fl-im b"), c=FM_TH[n&&n.textContent||n]; if(c) sessionStorage.setItem("fmPin",(c[0]/FMAP_W*100).toFixed(2)+"%,"+(c[1]/FMAP_H*100).toFixed(2)+"%"); }catch(x){} },true);
 
 /* 12/8 從地圖點進去的頁面：背景是剛剛那棟建築（地圖放大、模糊），卡片都換成地圖那種毛玻璃，跟地圖接起來 */
 function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/core\?.*\bp=/.test(h)||/^#\/artist\?.*tab=foc.*&p=|^#\/artist\?.*\bp=.*tab=foc/.test(h)), R=document.documentElement;
@@ -119,11 +119,11 @@ document.addEventListener("touchstart",e=>{ const on=document.documentElement.cl
 document.addEventListener("touchmove",e=>{ const T=ui._fmT; if(!T||!e.touches[0]) return; if(e.target.closest&&e.target.closest(".fm-pop")) return; const dx=Math.abs(e.touches[0].clientX-T[0]), dy=Math.abs(e.touches[0].clientY-T[1]); if(dy>dx&&e.cancelable) e.preventDefault(); },{passive:false});
 
 /* 12/8 開 App 後閒下來就先把地圖下載好，點 FEST／FOC 時就不用等 */
-setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+fmArt()+(dk?"":"-day")+".webp?v=1229a"; }catch(e){} },1800);
+setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme")==="dark"; new Image().src="co/map/"+fmArt()+(dk?"":"-day")+".webp?v=1229b"; }catch(e){} },1800);
 /* 12/9 地點選單開著時，拖動地圖＝收起選單（跟 Google 地圖一樣）；不重畫，才不會打斷拖動 */
 (function(){ let o=null;
   document.addEventListener("touchstart",e=>{ o=ui.fmOpen!=null&&e.target.closest&&e.target.closest(".fm")&&!e.target.closest(".fm-pop,.fm-top,.fm-bot")?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
-  document.addEventListener("touchmove",e=>{ if(!o) return; const t=e.touches[0]; if(Math.hypot(t.clientX-o.x,t.clientY-o.y)<10) return; o=null; ui.fmOpen=null; const p=document.querySelector(".fm .fm-pop"); if(p){ p.classList.add("fm-pout"); setTimeout(()=>{ if(p.isConnected&&ui.fmOpen==null) p.remove(); },220); } },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!o) return; const t=e.touches[0]; if(Math.hypot(t.clientX-o.x,t.clientY-o.y)<10) return; o=null; ui.fmOpen=null; fmCam(); const p=document.querySelector(".fm .fm-pop"); if(p){ p.classList.add("fm-pout"); setTimeout(()=>{ if(p.isConnected&&ui.fmOpen==null) p.remove(); },220); } },{passive:true});
 })();
 
 /* =========================================================
@@ -132,7 +132,7 @@ setTimeout(()=>{ try{ const dk=document.documentElement.getAttribute("data-theme
    ・平常輪流播：出道預告（D-N）→ 代言廣告 → 新專輯 → 活動 → HAECHU 形象廣告，每 6 秒換一張
    ・之後的「生日應援廣告」達標那天，全部換成壽星
    ========================================================= */
-const FMAP_ADS={"s2-day":[[[893,253],[974,252],[978,292],[890,293]],[[2077,243],[2148,243],[2151,279],[2074,279]],[[255,479],[376,450],[379,566],[251,610]],[[1180,518],[1229,511],[1232,555],[1177,563]],[[2080,543],[2172,557],[2175,616],[2077,599]]],"s2":[[[891,253],[974,252],[977,291],[888,293]],[[2077,244],[2147,244],[2151,278],[2074,280]],[[254,479],[375,449],[377,566],[251,608]],[[1179,518],[1228,511],[1231,554],[1175,563]],[[2079,542],[2171,556],[2174,615],[2076,598]]],"s2-lny-day":[[[893,253],[974,252],[977,291],[890,292]],[[2077,243],[2148,243],[2151,277],[2074,278]],[[255,478],[376,448],[379,564],[251,607]],[[1180,517],[1229,510],[1232,552],[1177,562]],[[2081,541],[2173,555],[2175,614],[2077,598]]],"s2-lny":[[[891,253],[974,252],[977,291],[888,293]],[[2077,243],[2149,243],[2151,278],[2074,278]],[[254,476],[375,446],[378,563],[251,605]],[[1179,515],[1228,508],[1231,550],[1176,560]],[[2080,539],[2174,554],[2176,612],[2077,596]]]};
+const FMAP_ADS={"s2-day":[[[889.8,253.1],[977.2,252.5],[977.3,294.6],[889.9,296.1]],[[2074.1,243.6],[2150.9,243.2],[2150.5,281.3],[2073.8,282.0]],[[251.9,480.3],[379.0,448.6],[378.8,567.9],[251.8,613.9]],[[1177.0,519.3],[1232.0,511.3],[1231.8,557.2],[1177.0,566.8]],[[2077.6,542.9],[2175.0,557.6],[2174.5,619.5],[2077.3,601.2]]],"s2":[[[888.7,253.0],[977.1,252.1],[976.8,293.5],[888.7,295.6]],[[2074.7,244.4],[2150.1,244.0],[2150.2,282.0],[2074.4,282.7]],[[251.2,480.6],[377.6,448.3],[377.4,567.1],[251.1,612.6]],[[1175.6,518.9],[1231.0,510.8],[1230.9,556.3],[1175.5,566.1]],[[2076.7,542.1],[2174.5,557.2],[2174.1,618.4],[2076.3,599.7]]],"s2-lny-day":[[[890.0,253.1],[977.0,252.4],[976.8,293.6],[889.8,295.4]],[[2074.5,243.6],[2150.8,243.1],[2150.3,280.8],[2074.2,281.3]],[[251.9,479.6],[379.1,447.2],[379.0,565.2],[251.8,611.4]],[[1177.3,518.1],[1231.5,509.7],[1231.3,555.0],[1177.1,565.1]],[[2078.1,541.2],[2176.2,556.3],[2174.9,617.3],[2077.7,599.3]]],"s2-lny":[[[888.7,253.0],[977.1,252.1],[976.8,293.5],[888.7,295.6]],[[2074.6,243.7],[2151.0,243.4],[2150.9,280.6],[2074.3,281.0]],[[251.2,478.3],[377.9,445.0],[377.6,564.4],[251.0,609.2]],[[1176.2,516.4],[1230.9,507.4],[1231.0,552.2],[1176.4,563.7]],[[2078.0,539.4],[2176.5,555.0],[2175.8,615.5],[2077.5,597.5]]]};
 function fmAdItems(){ const L=[], now=Date.now(); try{ const B=typeof cfBdAds==="function"?cfBdAds():[]; if(B.length) return B; }catch(e){}   /* 12/15 生日應援廣告達 40%：當天全部看板都是壽星 */
   try{ getDebut().filter(x=>x.status==="pre"&&x.day).forEach(x=>L.push({img:x.teaser||"",t:x.name,s:`D-${dLeft(x.day)}・${mdTxt(x.day)} DEBUT`})); }catch(e){}
   try{ bzAll().filter(b=>!String(b.id).startsWith("demo_")).forEach(b=>bzSubs(b).forEach(m=>{ const a=(b.ans||{})[m]||{}; if(a.img) L.push({img:a.img,t:artName(m,"feed"),s:b.name||"",ts:a.ts||b.ts||0}); })); }catch(e){}
@@ -147,7 +147,7 @@ function fmQuadM(q){ const [p0,p1,p2,p3]=q, w=Math.round((Math.hypot(p1[0]-p0[0]
   const g=(sx*dy2-dx2*sy)/den, hh=(dx1*sy-sx*dy1)/den, a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;   /* 單位正方形 → 四邊形 */
   const M=[a/w,d/w,0,g/w, b/h,e/h,0,hh/h, 0,0,1,0, x0,y0,0,1];
   return {w,h,m:`matrix3d(${M.map(v=>+v.toFixed(8)).join(",")})`}; }
-const fmAdOne=(x,w,h)=>{ const lw=Math.max(1,...String(x.t||"").split(/\s+/).map(t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?1.05:.78),0))), fs=Math.max(5,Math.min(h*.24,w*.2,w*.86/lw));   /* 12/29 最長的那個字要放得下，不會斷成兩行 */ return x.img||x.mm?`${x.mm?`<img data-mid="${x.mm}" alt="" class="fcx" style="object-position:${fcxPos(x.mm)}" onerror="this.remove()">`:`<img src="${esc(x.img)}" alt="" class="fcx" style="object-position:${fcxPos("",x.img)}" onerror="this.remove()">`}<span class="fa-cap" style="font-size:${(fs*.45).toFixed(1)}px">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${fs.toFixed(1)}px"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
+const fmAdOne=(x,w,h)=>{ const lw=Math.max(1,...String(x.t||"").split(/\s+/).map(t=>[...t].reduce((n,c)=>n+(c.charCodeAt(0)>255?1.05:.78),0))), fs=Math.max(5,Math.min(h*(/\s/.test(x.t||"")?.2:.24),w*.2,w*.86/lw));   /* 12/29 最長的那個字要放得下，不會斷成兩行 */ return x.img||x.mm?`${x.mm?`<img data-mid="${x.mm}" alt="" class="fcx" style="object-position:${fcxPos(x.mm)}" onerror="this.remove()">`:`<img src="${esc(x.img)}" alt="" class="fcx" style="object-position:${fcxPos("",x.img)}" onerror="this.remove()">`}<span class="fa-cap" style="font-size:${(fs*.45).toFixed(1)}px">${esc(x.t)}${x.s?`<em>${esc(x.s)}</em>`:""}</span>`:`<span class="fa-txt ${x.ev||""}" style="font-size:${fs.toFixed(1)}px"><b>${esc(x.t)}</b>${x.s?`<em>${esc(x.s)}</em>`:""}</span>`; };
 function fmAdsFit(){ document.querySelectorAll(".fm-in").forEach(fi=>{ const W=fi.offsetWidth, H=fi.offsetHeight; if(!W||!H) return; fi.querySelectorAll(".fm-ads").forEach(l=>{ l.style.transform=`scale(${W/FMAP_W},${H/FMAP_H})`; }); }); }
 window.addEventListener("resize",()=>setTimeout(fmAdsFit,60));
 function fmAdsHtml(){ try{ const base=fmArt(), IT=fmAdItems(), k=Math.floor(Date.now()/6000); setTimeout(fmAdsFit,0); setTimeout(fmAdsFit,400); setTimeout(()=>{ try{ fcxAll(document.querySelector(".fm-in")); }catch(_){} },900);
@@ -158,3 +158,25 @@ setInterval(()=>{ try{ if(document.hidden) return; const A=document.querySelecto
 
 /* 12/29 點 HOTEL 裡的 AFTER PARTY：手指一按就先載開場圖（以前是進綜藝頁時載） */
 document.addEventListener("pointerdown",e=>{ try{ if(e.target.closest&&e.target.closest('[data-v="show&s=ww"]')) wwOpPre(); }catch(_){} },{passive:true});
+
+/* =========================================================
+   12/29 鏡頭：點地點 → 地圖朝那棟樓推近（好幾個功能的先推近一點、跳小清單），選好再整個推進去換頁；返回時從那棟樓拉遠回來
+   ・只動 .fm-map 的 transform（GPU），不重畫、不改捲動位置；手機開「減少動態效果」就不做
+   ========================================================= */
+const FMC={T:560}; const fmCalm=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+/* 某個地點推近要的 transform：k＝1 清單、2 進去 */
+function fmCamT(n,k){ const m=document.querySelector(".fm-map"), fi=m&&m.querySelector(".fm-in"), t=FM_TH[n]; if(!fi||!t) return ""; const W=m.clientWidth, H=m.clientHeight, iw=fi.offsetWidth, ih=fi.offsetHeight, x=t[0]/FMAP_W*iw-m.scrollLeft, y=t[1]/FMAP_H*ih, b=t[2]*(W/181)/iw;   /* b＝這棟樓剛好填滿畫面寬要放大幾倍 */
+  const z=k===1?Math.max(1.3,Math.min(1.6,b*1.1)):Math.max(1.9,Math.min(3.1,b*1.75)), cx=W/2, cy=k===1?H*.36:H*.46, cl=(v,a,c)=>Math.max(a,Math.min(c,v)), tx=cl(cx-x*z,W-W*z,0), ty=cl(cy-y*z,H-H*z,0);   /* 不能推到露出地圖外面 */
+  return `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${z.toFixed(3)})`; }
+function fmCamSet(v,ms){ const m=document.querySelector(".fm-map"), fm=m&&m.closest(".fm"); if(!m) return; const tr=ms?`transform ${ms}ms cubic-bezier(.45,.05,.15,1)`:"none"; m.style.webkitTransition=tr.replace("transform","-webkit-transform"); m.style.transition=tr; m.style.webkitTransform=m.style.transform=v||"none"; clearTimeout(FMC.z); fm.classList.toggle("fmz0",!!v&&!ms); if(v||!ms) fm.classList.toggle("fmz",!!v); else FMC.z=setTimeout(()=>{ if(!m.style.transform||m.style.transform==="none") fm.classList.remove("fmz"); },ms-140);   /* 拉遠快結束才放名牌出來，不然會跟著地圖變超大 */ }
+function fmCam(){ if(fmCalm()) return; const p=ui.fmOpen!=null&&document.querySelectorAll(".fm .fm-pin")[ui.fmOpen]; fmCamSet(p?fmCamT(p.dataset.n,1):"",FMC.T); }
+/* 換頁之後從子頁回來：先停在推近的樣子，再拉遠 */
+/* 剛換頁的瞬間整頁縮放還沒套上，量到的高度會偏小（返回後底下露一截）→ 換頁結束後高度差太多就重量，捲到的位置照比例留著 */
+function fmRefit(last){ const fm=document.querySelector("main.fm:not(.fml)"), fi=fm&&fm.querySelector(".fm-in"), m=fm&&fm.querySelector(".fm-map"), h=fm&&fm.clientHeight; if(h&&last===1){ FMC.h=h; FMC.vw=innerWidth+"x"+innerHeight; FMC.b=fm.classList.contains("fm-full"); } if(!fi||!m||!h||Math.abs(h-fi.offsetHeight)<h*.03) return; const k=h/fi.offsetHeight, x=m.scrollLeft; fm.dataset.h=h; fi.style.height=h+"px"; fi.style.width=Math.round(h*FMAP_W/FMAP_H)+"px"; m.scrollLeft=x*k; fmAdsFit(); }
+function fmCamBack(){ [30,140,320,700].forEach(t=>setTimeout(fmRefit,t)); setTimeout(()=>fmRefit(1),1300); fmCamBack2(); }
+function fmCamBack2(){ try{ const o=ui.fmCamGo; ui.fmCamGo=null; if(!o||fmCalm()||Date.now()-o.t>36e5) return; const v=fmCamT(o.n,2); if(!v) return; fmCamSet(v,0); const m=document.querySelector(".fm-map"); m.getBoundingClientRect(); requestAnimationFrame(()=>requestAnimationFrame(()=>fmCamSet("",FMC.T+160))); }catch(e){} }
+window.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('.fm:not(.fml) .fm-pin[data-a="coreGo"],.fm:not(.fml) .fm-pin[data-a="focGo"],.fm-pop [data-a="coreGo"],.fm-pop [data-a="focGo"]'); if(!t||t._fz){ if(t) t._fz=0; return; } if(ui.fmZ){ e.stopImmediatePropagation(); e.preventDefault(); return; } if(fmCalm()) return;
+  const pin=t.closest(".fm-pin")||document.querySelectorAll(".fm .fm-pin")[ui.fmOpen], n=pin&&pin.dataset.n, v=n&&fmCamT(n,2); if(!v) return; e.stopImmediatePropagation(); e.preventDefault(); ui.fmZ=1; const fm=document.querySelector("main.fm"); fm.classList.add("fmz-go"); fmCamSet(v,FMC.T);
+  const go=()=>{ ui.fmZ=0; ui.fmCamGo={n,t:Date.now()}; const c=FM_TH[n]; try{ sessionStorage.setItem("fmFrom","1"); sessionStorage.setItem("fmPin",(c[0]/FMAP_W*100).toFixed(2)+"%,"+(c[1]/FMAP_H*100).toFixed(2)+"%"); }catch(x){}
+    const b=t.isConnected?t:[...document.querySelectorAll(".fm [data-a='"+t.dataset.a+"']")].find(x=>x.dataset.v===t.dataset.v); if(!b){ fmCamSet("",300); fm.classList.remove("fmz-go"); return; } b._fz=1; b.click(); };
+  setTimeout(go,FMC.T-110); },true);
