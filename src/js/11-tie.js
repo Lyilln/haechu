@@ -51,11 +51,12 @@ function viewTieList(){
   let rooms=fanRooms().map(r=>({...r,st:tieSet(r.id)}));
   if(q) rooms=rooms.filter(r=>hit(q,r.st.chatName,MEMBERS[r.id].name,groupOf(MEMBERS[r.id].group).name,r.last&&r.last.text,r.last&&r.last.ko));
   const fav=rooms.filter(r=>r.st.fav), rest=rooms.filter(r=>!r.st.fav);
-  /* 12/29 她：聊天室列表土土的 → 照片整面融進卡片、最新訊息放進泡泡，顏色跟著藝人的代表色；有新訊息的泡泡才上色 */
-  const card=r=>{const m=MEMBERS[r.id], L=r.last, me=L&&L.from==="me";return `<button class="t-room tr2 ${r.active?"":"off"} ${r.unread?"un":""}" data-a="openChat" data-m="${r.id}" style="--ac:${artColor(r.id)}">
-      <span class="tr-ph" style="background:${grad(m.g)}">${mAvIn(r.id,"tie")}</span>
-      <div class="t-room-b"><div class="t-room-top"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span><span class="t-room-t">${L?ago(L.ts):""}</span></div>
-        <div class="tr-m"><p class="${me?"me":""}">${L?(me?"你：":"")+(L.recalled?"已回收的對話。":stkOf(L.ko||L.text)?"貼圖":esc((L.ko||L.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p>${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}</div></div>
+  /* 12/29 她：只優化「模塊」本身，排法不變（圓頭貼、名字、訊息、時間、數字）；曾改成照片融進卡片，她不要 */
+  const card=r=>{const m=MEMBERS[r.id], L=r.last;return `<button class="t-room tr2 ${r.active?"":"off"} ${r.unread?"un":""}" data-a="openChat" data-m="${r.id}">
+      ${tieAv(m,"lg")}
+      <div class="t-room-b"><span class="t-room-n"><b>${esc(r.st.chatName)}</b>${r.st.fav?`<span class="t-fav">${TI.star}</span>`:""}${r.st.muted?`<span class="t-mute">${TI.bellOff}</span>`:""}</span>
+        <p>${L?(L.from==="me"?"你：":"")+(L.recalled?"已回收的對話。":stkOf(L.ko||L.text)?"貼圖":esc((L.ko||L.text).split(NICK_TK).join(nickFor(r.id)))):"還沒有新訊息"}</p></div>
+      <span class="tr-s"><span class="t-room-t">${L?ago(L.ts):""}</span>${r.unread?`<span class="t-cnt">${r.unread}</span>`:""}</span>
     </button>`};
   const nlN=typeof npcTieCount==="function"?npcTieCount():0, all=fanRooms().length+nlN, nlH=typeof npcTieRows==="function"?npcTieRows(q):"";
   return `<div class="t-glow" aria-hidden="true"></div><header class="t-lh sh-head">${srchOn("tie")?srchBar("搜尋聊天室或藝人名稱..."):`
