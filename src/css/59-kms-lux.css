@@ -75,3 +75,9 @@ h1.sg span{font-size:27px;font-weight:900;line-height:1.2;letter-spacing:.06em;w
 .kms-g .kms-ray,.kms-g .kms-cw u,.kms-g .kms-cw s{display:none}.kms-g>.kms-m.kk{margin-top:18px!important}
 .kms-solo.kw{width:min(58vw,240px)}
 .kms-r2.kq .kms-m.kk,.kms-kv .kms-m.kk{margin-top:0!important}.kms-r2.kq .kms-face{width:min(52vw,27vh,220px);margin-top:min(26vw,12vh)}.kms-r2.kq .kms-who{margin-top:-20px}
+
+/* 開新的一集：選報名截止日、看日期 */
+.kms-dy{padding:16px 0 4px}.kms-dy>span{display:block;font-size:16px;font-weight:900;color:#ffe9b8}.kms-dy>div{display:-webkit-flex;display:flex;gap:6px;margin-top:10px}
+.kms-dy button{-webkit-flex:1;flex:1;min-width:0;min-height:66px;padding:0;border:11px solid transparent;border-width:10px 4px;background:none;color:#ffe9b8;font-family:inherit;text-align:center}.kms-dy button b{display:block;font-size:15px;font-weight:900;white-space:nowrap}.kms-dy button small{display:block;font-size:13px;margin-top:2px;opacity:.8}
+.kms-dy button.on{border-image:url(co/vs/kms/u_frm.webp?v=1230) 45 stretch;border-width:10px;background:rgba(240,190,90,.2);color:#fff3cf}.kms-dy button.on small{opacity:1}
+.kms-tl{margin:12px 0 18px}.kms-tl>div{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;gap:12px;padding:7px 0;font-size:14px;line-height:1.4}.kms-tl b{-webkit-flex:none;flex:none;width:112px;font-weight:900;color:#f0c878}.kms-tl span{color:#fdf0dc}

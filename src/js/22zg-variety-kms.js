@@ -172,6 +172,11 @@ function kmsRvS(){ const w=document.getElementById("kmsRv"), ep=kmsEp(); if(!w||
 
 /* ---------- 下面滑上來的單子 ---------- */
 function kmsShOpen(html,c=""){ const o=document.getElementById("kmsSh"); if(o) o.remove(); const w=document.createElement("div"); w.id="kmsSh"; w.className="kms-sh"; w.innerHTML=`<div class="kms-shc ${c}"><i class="kms-cr"></i><button class="kms-x" data-a="kmsX" aria-label="關閉">×</button>${(html.match(/^\s*<h3>[\s\S]*?<\/h3>/)||[""])[0]}<div class="kms-shs">${html.replace(/^\s*<h3>[\s\S]*?<\/h3>/,"")}</div></div>`; document.body.appendChild(w); return w; }
+/* 12/29 她：框框打開時，背後的頁面不能滑。框框裡能捲的照常捲；捲到頭、捲到底，或按在不能捲的地方，都不會帶動背後 */
+(()=>{ let y0=0, x0=0; document.addEventListener("touchstart",e=>{ const t=e.touches[0]; if(t){ y0=t.clientY; x0=t.clientX; } },{passive:true});
+  document.addEventListener("touchmove",e=>{ const t=e.target; if(!e.cancelable||!(t instanceof Element)) return; const w=t.closest(".kms-sh,.kms-rv"); if(!w) return; const dy=e.touches[0].clientY-y0, dx=e.touches[0].clientX-x0;
+    for(let el=t;el&&el!==w.parentElement;el=el.parentElement){ const cs=getComputedStyle(el); if(Math.abs(dx)>Math.abs(dy)&&/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1) return; if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1&&!(dy>0&&el.scrollTop<=0)&&!(dy<0&&el.scrollTop+el.clientHeight>=el.scrollHeight-1)) return; }
+    e.preventDefault(); },{passive:false}); })();
 function kmsShClose(){ const w=document.getElementById("kmsSh"); if(!w) return; w.id=""; w.classList.add("bye"); setTimeout(()=>w.remove(),230); }
 /* 報名（nx=1：只準備下一場的歌） */
 function kmsJoin(nx){ const ep=kmsEp(); if(!ep) return; const me=kmsMine(ep); if(me&&me.kg&&!nx) return; const used=ep.e.filter(e=>e!==me).map(e=>e.m), src=nx?(me&&me.nx):me; const F=ui.kmsF={nx:nx?1:0,ep:ep.id,m:me?me.m:(L=>L[Math.floor(Math.random()*L.length)])(KMS_MK.map((_,i)=>i+1).filter(i=>!used.includes(i)))||1,vc:src?src.vc||0:0,url:src?(nx?kmsOpen(src.x,me.id).url:kmsX(me).url):"",fn:src?"已經上傳的歌":""};
@@ -199,8 +204,12 @@ function kmsGSheet(id){ const ep=kmsEp(), e=ep&&kmsE(ep,id); if(!e||!e.x) return
   const w=kmsShOpen(`<h3>「${esc(e.nm)}」是誰</h3><input class="q" placeholder="搜尋名字"><div class="kms-ls">${L.map(x=>`<button data-a="kmsGo" data-id="${id}" data-u="${esc(x.e)}" data-q="${esc((x.n+" "+x.u).toLowerCase())}" class="${x.e===my?"on":""}">${kmsAv(x.e)}<b>${esc(x.n)}</b><small>${x.art?"藝人":"粉絲"}</small></button>`).join("")}</div>`,"tall"); w.querySelector(".q").oninput=v=>{ const q=v.target.value.trim().toLowerCase(); w.querySelectorAll(".kms-ls button").forEach(b=>{ b.style.display=!q||b.dataset.q.includes(q)?"":"none"; }); }; }
 const KMS_HOW=[["報名","選一個面具、取名字，傳一首自己唱的歌"],["對決","好幾組一起比，一組兩首都聽過就能投"],["開票","每晚 8 點，票少的摘面具，票多的進下一輪"],["猜人","猜面具下是誰，揭面前都可以改"],["歌王","下一集的冠軍會來挑戰，輸了才摘面具"]];
 const kmsNN=d=>d.cur&&d.cur.ph==="off"?d.cur.n:Math.max(0,d.cur?d.cur.n:0,...(d.old||[]).map(o=>o.n))+1;
+/* 12/29 她：看不懂「報名幾天」→ 直接選哪一天截止，下面寫出這一集的日期 */
+const kmsDt=ts=>{ const d=new Date(ts+8*36e5); return `${d.getUTCMonth()+1}/${d.getUTCDate()}`; }, kmsDyE=n=>kms20(Date.now()+(n-1)*KMS_D);
+const kmsDyN=ts=>{ const D=t=>Math.floor((t+8*36e5)/KMS_D), k=D(ts)-D(Date.now()); return k===0?"今天":k===1?"明天":k===2?"後天":`星期${"日一二三四五六"[new Date(ts+8*36e5).getUTCDay()]}`; };
+function kmsTl(days){ const d=kmsDb(), e=kmsDyE(days), K=!!(kmsHeir(d.cur)||d.hr); return [["現在",`開始報名，${KMS_MIN}～${KMS_MAX} 個人`],[`${kmsDt(e)} 晚上 8 點`,"報名截止，開始聽歌投票"],["之後每晚 8 點","開票，輸的人摘面具"],[`最晚 ${kmsDt(e+(K?4:3)*KMS_D)}`,K?"冠軍挑戰歌王，這集結束":"選出歌王，這集結束"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join(""); }
 function kmsSetSheet(){ const d=kmsDb(), ep=kmsFix(d.cur), days=ui.kmsDy||3; kmsShOpen(`<h3>節目設定</h3><button class="kms-row" data-a="kmsOnT"><span>開放給大家<small>${d.on?"大家都看得到、可以報名":"現在只有管理員看得到"}</small></span><i class="${d.on?"on":""}"></i></button>
-    ${!ep||ep.ph==="done"||ep.ph==="off"?`<div class="kms-fl"><span>報名幾天<small>最後一天晚上 8 點開演</small></span><div class="kms-vc">${[1,2,3,5].map(n=>`<button data-a="kmsDy" data-v="${n}" class="${days===n?"on":""}">${n}</button>`).join("")}</div></div><button class="kms-bt m" data-a="kmsOpenEp">開始第 ${kmsNN(d)} 集報名</button>${ep&&ep.ph==="done"&&kmsHeir(ep)?`<button class="kms-lk d" data-a="kmsRet">歌王不守了，直接摘面具</button>`:""}`
+    ${!ep||ep.ph==="done"||ep.ph==="off"?`<div class="kms-dy"><span>報名到哪一天？</span><div>${[1,2,3,5].map(n=>`<button data-a="kmsDy" data-v="${n}" class="${days===n?"on":""}"><b>${kmsDyN(kmsDyE(n))}</b><small>${kmsDt(kmsDyE(n))}</small></button>`).join("")}</div></div><div class="kms-tl" id="kmsTl">${kmsTl(days)}</div><button class="kms-bt m" data-a="kmsOpenEp">開始第 ${kmsNN(d)} 集報名</button>${ep&&ep.ph==="done"&&kmsHeir(ep)?`<button class="kms-lk d" data-a="kmsRet">歌王不守了，直接摘面具</button>`:""}`
     :`${ep.ph==="in"?`<p class="d">${kmsNo(ep)}・${kmsC(ep).length} 人報名，${kmsWhen(ep.inEnd)} 開演。滿 ${KMS_MIN} 個人就能提早。</p>${kmsC(ep).map(e=>`<div class="kms-rm">${kmsMask(e.m)}<b>${esc(e.nm)}</b><button data-a="kmsKick" data-id="${e.id}">拿掉</button></div>`).join("")}<button class="kms-bt m" data-a="kmsNow" ${kmsC(ep).length<KMS_MIN?"disabled":""}>現在就開演</button>`:`<p class="d">${kmsNo(ep)}・${kmsRdN(ep,ep.rd)}，${kmsWhen(ep.end)} 開票</p>`}<button class="kms-lk d" data-a="kmsKill">取消這一集</button>`}`); }
 
 /* ---------- 試演：只在這支手機，歌是用程式做的哼唱 ---------- */
@@ -228,7 +237,7 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest&&ev.target.clo
   else if(a==="kmsRvN") kmsRvN(); else if(a==="kmsRvS") kmsRvS();
   else if(!kmsAdm()) return;
   else if(a==="kmsDm") kmsDemo(); else if(a==="kmsDmN") kmsDmN(); else if(a==="kmsDmX"){ kmsStop(); ui.kmsDm=null; kmsRr(); window.scrollTo(0,0); }
-  else if(a==="kmsSet") kmsSetSheet(); else if(a==="kmsDy"){ ui.kmsDy=+v; pick(); }
+  else if(a==="kmsSet") kmsSetSheet(); else if(a==="kmsDy"){ ui.kmsDy=+v; pick(); const T=document.getElementById("kmsTl"); if(T) T.innerHTML=kmsTl(+v); }
   else if(a==="kmsOnT"){ const on=!kmsDb().on, go=()=>kmsDbEdit(d=>{ d.on=on; return d; }).then(()=>{ if(document.getElementById("kmsSh")) kmsSetSheet(); kmsRr(); }); if(on) ask("所有人的綜藝頁都會出現蒙面歌王。",go,{title:"要開放給大家嗎？",ok:"開放",danger:false}); else go(); }
   else if(a==="kmsOpenEp"){ const dy=ui.kmsDy||3; kmsDbEdit(d=>{ if(d.cur&&d.cur.ph!=="done"&&d.cur.ph!=="off") return false; const n=kmsNN(d), K=kmsHeir(d.cur)||d.hr; if(d.cur&&d.cur.ph==="done") d.old=[d.cur,...(d.old||[])].slice(0,30); d.cur=kmsNew(n,dy,Date.now(),K&&K.kg,K&&K.g); delete d.hr; return d; }).then(ok=>{ kmsShClose(); kmsRr(); if(ok&&kmsDb().on) feedPush({kind:"system",text:`第 ${kmsDb().cur.n} 集徵求歌手，戴上面具唱一首`,ptitle:KMS_NAME,path:"#/fan/core?p=show&s=kms"},"all"); }); }
   else if(a==="kmsNow") kmsEdit(e=>e.ph==="in"&&kmsC(e).length>=KMS_MIN?kmsStart(e,Date.now()):false).then(ok=>{ if(ok) kmsNews(kmsEp()); kmsShClose(); kmsRr(); });
