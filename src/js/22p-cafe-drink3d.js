@@ -43,12 +43,12 @@ function cfd3Liquid(mat,capMat,n){ const pos=new Float32Array((n+1)*6), uv=new F
   return g; }
 
 /* ---------- 一杯 3D ---------- */
-function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK()) return null; if(O.r&&O.r.cup!=="paper") return cfd3R(host,O,{make,onDone,onStep,onReady});   /* 12/29 自己調的特調照配方做（22r） */
+function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK()) return null; if(O.t!=="coffee") return cfd3R(host,O.r?O:cfd3Old(O),{make,onDone,onStep,onReady});   /* 12/29 自己調的特調照配方做（22r） */
   let alive=true, api={stop(){ alive=false; },finish(){}};
   loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||280, H=host.clientHeight||460, R=X3.renderer(true); R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1; CFD3.ov=(CFD3.ov||0)+1; document.body.dataset.ov="1";
     host.appendChild(R.domElement); R.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
     const sc=new THREE.Scene(); sc.environment=X3.env(R); sc.add(new THREE.AmbientLight(0xfff1e0,.25)); const key=new THREE.DirectionalLight(0xfff0dc,1.2); key.position.set(3,6,4); sc.add(key); const rim=new THREE.DirectionalLight(0xffffff,.6); rim.position.set(-3,3,-4); sc.add(rim);
-    const cam=new THREE.PerspectiveCamera(28,W/H,.05,60), col=O.col||"#E58FA8", C=X3.C, T=O.t, clear=T!=="coffee", disp=[];
+    const cam=new THREE.PerspectiveCamera(28,W/H,.05,60), full=make&&!cfd3Full(R,cam,host,W,H), col=O.col||"#E58FA8", C=X3.C, T=O.t, clear=T!=="coffee", disp=[];
     const world=new THREE.Group(), cup=new THREE.Group(); sc.add(world); world.add(cup); cup.scale.set(.9,1,.9);   /* 12/17 真實照片感：杯身瘦一點 */
     const lathe=(pts,seg=72)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg);
     /* 桌面的影子＋水漬圈 */
@@ -109,6 +109,7 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
     if(!make&&pearlMesh) for(let i=0;i<26;i++) addPearl(false);
     if(!make) F.forEach(f=>{ const a=Math.random()*Math.PI*2, q=Math.random()*(CFD3.r(1.6)-.2); f.p.set(Math.sin(a)*q,yL()-.1-Math.random()*.6,Math.cos(a)*q); f.on=1; });
     if(make) F.forEach(f=>{ f.m.visible=false; });
+    let tipT=0, tip=0; const setLv=f=>{ f=Math.max(0,Math.min(1,f)); S.lvl=Math.max(.012,f); S.cream=Math.min(1,f*1.5); const n=Math.ceil(26*Math.min(1,f*1.12)); if(pearlMesh&&P.length>n){ P.length=n; pearlMesh.count=n; } F.forEach((b,i)=>{ if(b.k==="fr"&&i/F.length>f*1.12){ b.on=0; b.m.visible=false; } }); }; if(!make&&O.lf!=null) setLv(O.lf);   /* 12/29 喝：f＝還剩多少 */
     /* 杯子的旋轉：手指左右拖＝轉杯子；上下拖＝換角度 */
     let rot=-.4, w=0, tilt=.32, drag=null, lastW=0;
     const cv=R.domElement; cv.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,r:rot,t:tilt,px:e.clientX,pt:performance.now()}; w=0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
@@ -140,8 +141,8 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
     const runMake=(t,dt)=>{ const cur=TL.find(x=>t>=x[1]&&t<x[2]); if(cur&&cur[0]!==lastStep){ lastStep=cur[0]; onStep&&onStep(cur[0]); }
       const pourK=T==="coffee"?"倒咖啡":T==="pearl"?"倒奶茶":T==="cream"?"倒茶":"倒果茶", pk=ph(pourK,t), pouring=pk>0&&pk<1;
       S.lvl=ease(pk); if(pouring&&!snd.p){ snd.p=1; CFDS.pour(TL.find(x=>x[0]===pourK)[2]-TL.find(x=>x[0]===pourK)[1]); }
-      shaker.visible=pk>0&&pk<1.0001&&t<TL.find(x=>x[0]===pourK)[2]+.2; if(shaker.visible){ const k=Math.sin(Math.min(1,pk*1.2)*Math.PI*.5); shaker.rotation.z=1.4+k*.9; shaker.position.set(1.0,3.0+Math.sin(t*16)*.01,0); }
-      stream.visible=pouring; if(pouring){ const top=3.0-.15, bot=yL(); stream.scale.set(1+Math.sin(t*40)*.08,top-bot,1); stream.position.set(.38+Math.sin(t*23)*.01,(top+bot)/2,0); vtz+=(Math.random()-.5)*.02; }
+      shaker.visible=pk>0&&pk<1.0001&&t<TL.find(x=>x[0]===pourK)[2]+.2; if(shaker.visible){ cfd3Pour(shaker,stream,Math.sin(Math.min(1,pk*1.6)*Math.PI/2),t,2.03,.12,yL()); }
+      stream.visible=pouring; if(pouring){  vtz+=(Math.random()-.5)*.02; }
       if(T==="pearl"&&!O.np){ const k=ph("加珍珠",t); while(P.length<Math.floor(k*26)) addPearl(true); }
       if(T==="cream"){ S.cream=ease(ph("加奶蓋",t)); const kk=ph("加冰塊",t); F.forEach((f,i)=>{ if(!f.on&&kk>i/F.length){ f.on=1; f.m.visible=true; f.p.set((Math.random()-.5)*.4,2.7,(Math.random()-.5)*.4); f.v.set(0,-1,0); } }); }
       if(T==="fruit"){ const kk=ph("加果肉跟冰塊",t); F.forEach((f,i)=>{ if(!f.on&&kk>i/F.length){ f.on=1; f.m.visible=true; f.p.set((Math.random()-.5)*.5,2.8,(Math.random()-.5)*.5); f.v.set(0,-1.2,0); } }); }
@@ -160,7 +161,7 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
       /* 液面：杯子突然轉／停，液面往旁邊斜，用彈簧晃回來 */
       const tgx=make?0:Math.max(-.18,Math.min(.18,Math.tan(Math.max(-.6,Math.min(.6,CFX.ga||0)))));   /* 12/17 手機斜拿：液面保持水平；搖手機：液體被甩 */
       vtx+=(-(tx-tgx)*38-vtx*2.6)*dt+Math.max(-3,Math.min(3,aw))*.012-Math.max(-8,Math.min(8,CFX.lx||0))*.9*dt; vtz+=(-tz*38-vtz*2.6)*dt; tx+=vtx*dt; tz+=vtz*dt; tx=Math.max(-.18,Math.min(.18,tx)); tz=Math.max(-.18,Math.min(.18,tz));
-      cup.rotation.y=rot; const ca=Math.cos(-rot), sa=Math.sin(-rot), ltx=tx*ca-tz*sa, ltz=tx*sa+tz*ca;
+      tip+=(tipT-tip)*Math.min(1,dt*5); world.rotation.x=tip*.42; cup.rotation.y=rot; const ca=Math.cos(-rot), sa=Math.sin(-rot), ltx=tx*ca-tz*sa, ltz=tx*sa+tz*ca;
       const y1=yL(), lv=S.lvl>.002; liq.visible=lv; if(lv) liq.userData.set(.075,T==="cream"&&S.cream>0?y1-creamH*S.cream*.15:y1,ltx*S.lvl,ltz*S.lvl,.032);
       if(cream){ cream.visible=S.cream>.01&&lv; if(cream.visible) cream.userData.set(Math.max(.075,y1-creamH*S.cream),y1+.002,ltx,ltz,.03); }
       const om2=omega-0; for(let s=0;s<3;s++){ if(P.length) stepPearls(dt/3,om2); if(F.length) stepFloat(dt/3,om2); }
@@ -173,6 +174,6 @@ function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK(
       cam.position.set(0,cy+Math.sin(tilt)*d,Math.cos(tilt)*d); cam.lookAt(0,cy-.05+(make?.25:0),0);
       R.render(sc,cam); if(!api._r){ api._r=1; onReady&&onReady(); } };
     const dispose=()=>{ if(!alive&&api._dz) return; api._dz=1; alive=false; cancelAnimationFrame(raf); CFD3.ov=Math.max(0,(CFD3.ov||1)-1); if(!CFD3.ov) delete document.body.dataset.ov; try{ sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} if(R.domElement.parentNode) R.domElement.remove(); };
-    api.stop=dispose; api.kick=k=>{ vtx+=k*2.2; vtz+=k*.8; }; api.sip=()=>{ const a=S.lvl, t0=performance.now(); const go=()=>{ const k=Math.min(1,(performance.now()-t0)/900); S.lvl=a-(a-.78)*(1-Math.pow(1-k,3)); vtx+=.02; if(k<1&&alive) requestAnimationFrame(go); }; go(); }; api.setImg=img=>{ if(img) mkSleeve(img); }; api.setSig=setSig; api.rot=()=>rot;
+    api.stop=dispose; api.kick=k=>{ vtx+=k*2.2; vtz+=k*.8; }; api.setLv=setLv; api.drink=on=>{ tipT=on&&!clear?1:0; if(on) vtx+=.05; }; api.setImg=img=>{ if(img) mkSleeve(img); }; api.setSig=setSig; api.rot=()=>rot;
     raf=requestAnimationFrame(frame); host._c3=api; }).catch(()=>{});
   return api; }
