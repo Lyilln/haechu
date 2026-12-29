@@ -43,7 +43,8 @@ function cfd3Liquid(mat,capMat,n){ const pos=new Float32Array((n+1)*6), uv=new F
   return g; }
 
 /* ---------- 一杯 3D ---------- */
-function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK()) return null; let alive=true, api={stop(){ alive=false; },finish(){}};
+function cfd3(host,O,{make=false,onDone,onStep,onReady}={}){ if(!host||!CFD3_OK()) return null; if(O.r&&O.r.cup!=="paper") return cfd3R(host,O,{make,onDone,onStep,onReady});   /* 12/29 自己調的特調照配方做（22r） */
+  let alive=true, api={stop(){ alive=false; },finish(){}};
   loadThree().then(()=>{ if(!alive||!host.isConnected) return; const W=host.clientWidth||280, H=host.clientHeight||460, R=X3.renderer(true); R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); R.setSize(W,H); R.setClearColor(0,0); R.toneMappingExposure=1; CFD3.ov=(CFD3.ov||0)+1; document.body.dataset.ov="1";
     host.appendChild(R.domElement); R.domElement.style.cssText="width:100%;height:100%;display:block;touch-action:none";
     const sc=new THREE.Scene(); sc.environment=X3.env(R); sc.add(new THREE.AmbientLight(0xfff1e0,.25)); const key=new THREE.DirectionalLight(0xfff0dc,1.2); key.position.set(3,6,4); sc.add(key); const rim=new THREE.DirectionalLight(0xffffff,.6); rim.position.set(-3,3,-4); sc.add(rim);
