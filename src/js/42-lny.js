@@ -2,14 +2,11 @@
    12/14 農曆新年活動（2027/1/21～2/10，照台灣寒假；新年地圖照舊 2/1～2/20）
    ・煮年糕湯（떡국）：一天煮一碗送給喜歡的藝人；藝人挑「今年最好吃的一碗」，
      上傳小卡照片＋親筆簽名 → 管理員審核 → 被挑中的粉絲拿到特別小卡（之前看到「等待中」）
-   ・擲柶（윷놀이）：一天 3 次，擲到윷、모再擲一次；繞一圈有獎
-   ・偶像股市：每人 3,000 壓歲錢（不是積分）買藝人股票，股價看新年期間 TIE、SNS 發文、打歌一位、粉絲留言；
-     2/10 結束後結算，賺的部分換成真積分
-   ・新年解謎：每天一題，用 App 裡的資料自動出題（SKpedia、社群頁、SNS），第一個解出的有大獎，解出的人有小獎
+   ・12/30 她：擲柶、偶像股市、新年解謎拿掉；首頁改成過年的客廳，大老二（lazy/big2.js）和年糕湯（lazy/tteok.js）都從客廳點進去
    ・活動開始前：管理員、HUSSEY 可以先預覽（預覽時的資料標 pv，正式開始後不算）
-   資料：自己的 K.lny（跟帳號走）；共用 daisuki_lny_tk（年糕湯）、daisuki_lny_pk（藝人挑的碗）、daisuki_lny_hunt（解謎名次）
+   資料：自己的 K.lny（跟帳號走）；共用 daisuki_lny_tk（年糕湯）、daisuki_lny_pk（藝人挑的碗）
    ========================================================= */
-const LNY_A=new Date(2027,0,21).getTime(), LNY_B=new Date(2027,1,11).getTime()-1, LNY_TK="daisuki_lny_tk", LNY_PK="daisuki_lny_pk", LNY_HT="daisuki_lny_hunt", LNY_CASH=3000;
+const LNY_A=new Date(2027,0,21).getTime(), LNY_B=new Date(2027,1,11).getTime()-1, LNY_TK="daisuki_lny_tk", LNY_PK="daisuki_lny_pk";
 const lnyPre=()=>{ try{ return Date.now()<LNY_A&&(isAdminAcct()||(typeof isHussey==="function"&&isHussey())); }catch(e){ return false; } };
 const lnyOn=()=>{ const n=Date.now(); return n>=LNY_A&&n<=LNY_B||lnyPre(); };
 const lnyEnded=()=>Date.now()>LNY_B;
@@ -24,48 +21,45 @@ const lnyMems=()=>{ const f=followed(); return f.flatMap(g=>grpMembers(g).filter
 const lnyAllMems=()=>Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group));
 const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)}">${mAvIn(m)}</i>`;
 
-/* ---------- 首頁 ---------- */
+/* ---------- 首頁：過年的客廳（12/30 她生的圖，天花板往上接了 300px） ----------
+   圖 1054×1792；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
+const LNR={W:1054,H:1792,big2:[450,1362,2.1],tk:[862,1015,2.5]};
+const lnrGeo=()=>{ const z=ZM(), W=innerWidth/z, H=innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.8*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
 function viewLny(id){ if(!lnyOn()&&!lnyEnded()) return coreHead("新年活動")+`<main class="page"><p class="me-none">新年活動 1/21 開始</p></main>`;
-  if(id==="tk") return coreHead("煮年糕湯")+lnyTkHtml();
-  if(id==="yut") return coreHead("擲柶")+lnyYutHtml();
-  if(id==="stock") return coreHead("偶像股市")+lnyStHtml();
-  if(id==="hunt") return coreHead("新年解謎")+lnyHtHtml();
-  const o=lnyData(), st=lnyStVal(o), ht=(o.h||{})[lnyDay()], yl=lnyYutLeft(o), tk=(o.tk||{})[lnyDayKey()];
-  const card=(k,t,s,tag)=>`<button class="ln-card ln-${k}" data-a="coreGo" data-v="lny&id=${k}"><span class="ln-ci"></span><span class="ln-ct"><b>${t}</b><small>${s}</small></span>${tag?`<em>${tag}</em>`:""}</button>`;
-  return coreHead("新年活動")+`<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・1/21 正式開始，現在玩的不算數</p>`:""}
-    <div class="ln-hero"><small>SEOLLAL · 2027</small><h1>새해 복 많이 받으세요</h1><p>新年快樂・1/21～2/10${lnyEnded()?"・活動已結束":""}</p></div>
-    <div class="ln-cards">${card("tk","煮年糕湯","一天一碗，送給喜歡的藝人",tk?"今天煮好了":"今天還沒煮")}
-    ${card("yut","擲柶","一天 3 次，繞一圈有獎",yl?`還可以擲 ${yl} 次`:"今天擲完了")}
-    ${card("stock","偶像股市",`壓歲錢 ${fmt(Math.round(st.val))}・${st.val>=LNY_CASH?"賺":"賠"} ${fmt(Math.abs(Math.round(st.val-LNY_CASH)))}`,lnyEnded()?(o.stDone?"已結算":"可以結算"):"")}
-    ${card("hunt","新年解謎","每天一題，線索藏在 App 裡",ht?"今天解出來了":"今天還沒解")}</div></main>`; }
+  if(id==="tk") return coreHead("年糕湯")+lnyTkHtml();
+  const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
+  setTimeout(lnrFx,0);
+  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-196)}${b2See()?pin("big2","大老二","邊打牌邊拍桌",-160):""}</div>
+    <button class="lnr-bk" data-a="back" aria-label="返回">${I.back}</button><div class="lnr-t"><h1>새해 복 많이 받으세요</h1><p>${lnyPv()?"預覽中・1/21 正式開始":lnyEnded()?"活動已結束":"新年快樂・到 2/10"}</p></div>
+    ${my||isAdminAcct()?`<button class="lnr-my" data-a="coreGo" data-v="lny&id=tk">${isAdminAcct()?"年糕湯紀錄・審核":`我煮過的 ${my} 碗`}</button>`:""}</main>`; }
+/* 窗外下雪、鍋子冒煙 */
+const LNX={on:0,sn:[],st:[],t:0};
+function lnrFx(){ if(LNX.on||!document.getElementById("lnrFx")) return; LNX.on=1; if(!LNX.sn.length) for(let i=0;i<70;i++) LNX.sn.push({x:350+Math.random()*385,y:708+Math.random()*336,v:16+Math.random()*34,r:1+Math.random()*2.4,p:Math.random()*6}); requestAnimationFrame(lnrTick); }
+function lnrTick(ts){ const c=document.getElementById("lnrFx"); if(!c){ LNX.on=0; return; } const dt=Math.min(.05,(ts-(LNX.t||ts))/1000); LNX.t=ts; requestAnimationFrame(lnrTick); if(document.getElementById("tk")||document.getElementById("b2")||AN.rm()) return; const g=lnrGeo(), D=Math.min(2,devicePixelRatio||1), w=Math.round(g.W*D), h=Math.round(g.H*D); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } const x=c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(g.s*D,0,0,g.s*D,g.x*D,g.y*D);
+  x.fillStyle="#fff"; LNX.sn.forEach(p=>{ p.y+=p.v*dt; p.x+=Math.sin(ts/900+p.p)*9*dt; if(p.y>1042){ p.y=708; p.x=350+Math.random()*385; } if(p.x<492&&p.y>775&&p.y<935) return; x.globalAlpha=.25+p.r*.22; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
+  if(LNX.st.length<16&&Math.random()<dt*7) LNX.st.push({x:862+(Math.random()-.5)*110,y:986,t:0,r:16+Math.random()*18,p:Math.random()*6}); LNX.st=LNX.st.filter(p=>{ p.t+=dt/3.4; if(p.t>1) return false; p.y-=52*dt; const r=p.r*(1+p.t*2.2), X=p.x+Math.sin(p.t*4+p.p)*16, q=x.createRadialGradient(X,p.y,0,X,p.y,r); q.addColorStop(0,"rgba(255,248,238,.5)"); q.addColorStop(1,"rgba(255,248,238,0)"); x.globalAlpha=Math.sin(p.t*Math.PI)*.42; x.fillStyle=q; x.fillRect(X-r,p.y-r,r*2,r*2); return true; }); x.globalAlpha=1; }
+/* 鏡頭：推近到牌桌或鍋子 */
+function lnrCam(k){ const e=document.querySelector(".lnr-in"); if(!e) return; const m=document.querySelector("main.lnr"); m.classList.toggle("go",!!k); if(!k||AN.rm()){ e.style.webkitTransform=e.style.transform="none"; return; } const g=lnrGeo(), p=LNR[k], z=p[2], cl=(v,a,b)=>Math.max(a,Math.min(b,v)), x=cl(g.W/2-(g.x+p[0]*g.s)*z,g.W-g.W*z,0), y=cl(g.H*.45-(g.y+p[1]*g.s)*z,g.H-g.H*z,0); e.style.webkitTransform=e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${z})`; }
+window.lnrBack=()=>{ const e=document.querySelector(".lnr-in"); if(!e) return; render(); const k=LNX.k; if(!k||AN.rm()){ lnrCam(""); return; } const n=document.querySelector(".lnr-in"); n.style.webkitTransition=n.style.transition="none"; lnrCam(k); n.getBoundingClientRect(); n.style.webkitTransition=n.style.transition=""; requestAnimationFrame(()=>lnrCam("")); };
+function lnrGo(k){ if(LNX.b) return; if(k==="tk"&&lnyEnded()) return; LNX.b=1; LNX.k=k; lnrCam(k); const w=new Promise(r=>setTimeout(r,AN.rm()?0:620)); Promise.all([lazy(k==="tk"?"tteok":"big2"),w]).then(()=>{ LNX.b=0; if(!document.querySelector("main.lnr")) return; if(k==="tk") tkOpen(); else { window.b2Back2=window.lnrBack; b2Open(); } }).catch(()=>{ LNX.b=0; lnrCam(""); }); }
 
 /* ============ 煮年糕湯 ============ */
 const LNY_BR=[["bone","牛骨湯"],["anch","鯷魚昆布湯"]];
 const LNY_TOP=[["rc","年糕片"],["egg","蛋絲"],["nori","海苔"],["beef","牛肉"],["onion","蔥花"],["mandu","水餃"]];
-function lnyTkHtml(){ const o=lnyData(), today=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).sort((a,b)=>b.ts-a.ts), PK=S.get(LNY_PK,{})||{};
+function lnyTkHtml(){ const my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).sort((a,b)=>b.ts-a.ts), PK=S.get(LNY_PK,{})||{};
   const stOf=x=>{ const p=PK[x.mid]; if(!p||p.bowl!==x.id) return ""; return p.st==="ok"?`<em class="ln-ok">被 ${esc(artName(x.mid,"feed"))} 選為今年最好吃的一碗・特別小卡已送到 ME 的獎品</em>`:`<em class="ln-wt">被 ${esc(artName(x.mid,"feed"))} 選為今年最好吃的一碗・特別小卡等待中</em>`; };
-  const g=ui.lnyTk;
-  const play=lnyEnded()?`<p class="me-none">活動已結束</p>`:today?`<div class="ln-done"><b>今天的年糕湯煮好了</b><small>明天可以再煮一碗</small></div>`:!g?`<button class="ln-big" data-a="lnyTkGo">開始煮</button>`:lnyTkStep(g);
-  return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・1/21 正式開始，現在煮的不算數</p>`:""}<div class="ln-sec"><p class="ln-tip">韓國過年要喝年糕湯（떡국），喝一碗就長一歲。一天煮一碗送給喜歡的藝人，藝人會挑「今年最好吃的一碗」，被挑中的人拿到藝人親筆簽名的特別小卡。</p>${play}</div>
-    ${my.length?`<div class="ln-sh">我煮過的</div>${my.map(x=>`<div class="ln-bw">${lnyAv(x.mid)}<span><b>給 ${esc(artName(x.mid,"feed"))}・${x.score} 分</b><small>${esc(lnyBrN(x.br))}・${x.tops.map(lnyTopN).join("、")}${x.msg?`・「${esc(x.msg)}」`:""}</small>${stOf(x)}</span></div>`).join("")}`:""}
+  return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・1/21 正式開始，現在煮的不算數</p>`:""}<p class="ln-tip">藝人會挑出「今年最好吃的一碗」，被挑中的人拿到她親筆簽名的特別小卡。</p>
+    <div class="ln-sh">我煮過的</div>${my.length?`${my.map(x=>`<div class="ln-bw">${lnyAv(x.mid)}<span><b>給 ${esc(artName(x.mid,"feed"))}・${x.score} 分</b><small>${esc(lnyBrN(x.br))}・${x.tops.map(lnyTopN).join("、")}${x.msg?`・「${esc(x.msg)}」`:""}</small>${stOf(x)}</span></div>`).join("")}`:`<p class="me-none">還沒有送出年糕湯</p>`}
     ${isAdminAcct()?lnyAdmHtml():""}</main>`; }
 const lnyBrN=k=>(LNY_BR.find(x=>x[0]===k)||["",""])[1];
 const lnyTopN=k=>(LNY_TOP.find(x=>x[0]===k)||["",""])[1];
-function lnyTkStep(g){
-  if(g.s===0) return `<div class="ln-step"><b>1／4　選湯底</b><div class="ln-opts">${LNY_BR.map(([k,n])=>`<button class="${g.br===k?"on":""}" data-a="lnyBr" data-v="${k}">${n}</button>`).join("")}</div><button class="ln-big" data-a="lnyNext" ${g.br?"":"disabled"}>下一步</button></div>`;
-  if(g.s===1) return `<div class="ln-step"><b>2／4　放料（最多 4 樣，年糕片一定要放）</b><div class="ln-opts">${LNY_TOP.map(([k,n])=>`<button class="${g.tops.includes(k)?"on":""}" data-a="lnyTop" data-v="${k}">${n}</button>`).join("")}</div><button class="ln-big" data-a="lnyNext" ${g.tops.includes("rc")?"":"disabled"}>下鍋</button></div>`;
-  if(g.s===2) return `<div class="ln-step"><b>3／4　看火候，指針到綠色時按「起鍋」</b><div class="ln-heat"><i class="ln-zone"></i><i class="ln-ptr" id="lnyPtr"></i></div><button class="ln-big" data-a="lnyHeat">起鍋</button></div>`;
-  const M=lnyMems(), pick=g.mid;
-  return `<div class="ln-step"><b>4／4　送給誰？・${g.score} 分</b><div class="ln-bowl">${g.tops.map(k=>`<i class="t-${k}"></i>`).join("")}</div>
-    ${M.length?`<div class="ln-mems">${M.map(m=>`<button class="${pick===m?"on":""}" data-a="lnyMid" data-v="${m}">${lnyAv(m)}<small>${esc(artName(m,"feed"))}</small></button>`).join("")}</div>`:`<p class="me-none">先追蹤藝人才能送</p>`}
-    <input id="lnyMsg" class="ln-in" maxlength="30" placeholder="想跟藝人說的一句話（選填）" value="${esc(g.msg||"")}"><button class="ln-big" data-a="lnySend" ${pick?"":"disabled"}>送出</button></div>`; }
-function lnyHeatRun(){ const el=document.getElementById("lnyPtr"); if(!el||!ui.lnyTk||ui.lnyTk.s!==2) return; const t=(Date.now()%1800)/1800, x=t<.5?t*2:2-t*2; ui.lnyTk.h=x; el.style.left=(x*100)+"%"; requestAnimationFrame(lnyHeatRun); }
-async function lnySend(){ const g=ui.lnyTk; if(!g||!g.mid) return; const msg=((document.getElementById("lnyMsg")||{}).value||"").trim().slice(0,30), me=myEmail(), gid=MEMBERS[g.mid].group;
+/* 送出（lazy/tteok.js 煮好叫這個）；成功回 true */
+async function lnySend(g){ if(!g||!g.mid||!MEMBERS[g.mid]||lnyEnded()) return false; if((lnyData().tk||{})[lnyDayKey()]&&!lnyPv()){ toast("今天已經送過一碗了"); return false; } const msg=g.msg||"", me=myEmail(), gid=MEMBERS[g.mid].group;
   const b={id:"tk"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),fan:me,fanName:(typeof fsMyName==="function"&&fsMyName(gid))||ME.name||"",mid:g.mid,br:g.br,tops:g.tops,score:g.score,msg,ts:Date.now(),...(lnyPv()?{pv:1}:{})};
-  try{ await mkEdit(LNY_TK,v=>({v:[...((v||[]).filter(y=>y&&y.id)),b].slice(-4000)})); }catch(e){ toast("沒有送出去，再試一次"); return; }
-  const o=lnyData(); (o.tk=o.tk||{})[lnyDayKey()]=b.id; lnyPut(o); lnyPts(20,"新年年糕湯"); ui.lnyTk=null;
+  try{ await mkEdit(LNY_TK,v=>({v:[...((v||[]).filter(y=>y&&y.id)),b].slice(-4000)})); }catch(e){ toast("沒有送出去，再試一次"); return false; }
+  const o=lnyData(); (o.tk=o.tk||{})[lnyDayKey()]=b.id; lnyPut(o); if(!lnyPv()) lnyPts(20,"新年年糕湯");   /* 預覽時煮的不給積分 */
   try{ if(!lnyPv()) Object.keys(ACCOUNTS).filter(e=>(ACCOUNTS[e]||{}).member===g.mid).forEach(e=>feedPush({kind:"core",self:true,text:`有粉絲煮了年糕湯給你，到「我的 SHOP → 新年年糕湯」看看`},"u:"+e)); }catch(e){}
-  render(); toast(`送給 ${artName(g.mid,"feed")} 了・+20 積分`); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} }
+  toast(lnyPv()?`送給 ${artName(g.mid,"feed")} 了（預覽，不算數）`:`送給 ${artName(g.mid,"feed")} 了・+20 積分`); return true; }
 
 /* 藝人：收到的年糕湯，挑一碗 → 上傳小卡照片並簽名 */
 const lnyArtMine=()=>{ const s=session()||{}; return s.member?lnyLive(S.get(LNY_TK,[])).filter(x=>x.mid===s.member):[]; };
@@ -105,107 +99,15 @@ function lnyTkTick(){ try{ const me=myEmail(); if(!me) return; const PK=S.get(LN
   if(n){ rwSave(L); toast("收到年糕湯特別小卡，在 ME 的獎品"); } }catch(e){} }
 setInterval(lnyTkTick,60e3); setTimeout(lnyTkTick,12e3);
 
-/* ============ 擲柶 ============ */
-/* 四根柶（一根背面有記號）：翻面數 1 도、2 개、3 걸、4 윷、0 모；只有記號那根翻面＝빽도（退一格）。윷、모再擲一次 */
-const LNY_YN=[["빽도","退 1 格",-1],["도","1 格",1],["개","2 格",2],["걸","3 格",3],["윷","4 格・再擲一次",4],["모","5 格・再擲一次",5]];
-const LNY_CELL=20;
-const LNY_SP={5:["pt",30],10:["pt",50],15:["pt",30],3:["pt",10],8:["pt",10],13:["pt",10],18:["pt",10]};   /* 停在這些格子有紅包 */
-const lnyYutLeft=o=>{ o=o||lnyData(); if(!lnyOn()) return 0; const y=o.yut||{}; return y.day===lnyDayKey()?Math.max(0,(y.left==null?3:y.left)):3; };
-function lnyThrow(){ const S4=[0,1,2,3].map(()=>Math.random()<.6), fl=S4.filter(Boolean).length; let r=fl===0?5:fl; if(fl===1&&S4[0]) r=0; return {sticks:S4,r}; }
-function lnyYutHtml(){ const o=lnyData(), y=o.yut||{}, pos=y.pos||0, left=lnyYutLeft(o), last=ui.lnyYt;
-  const xy=i=>{ i=((i%LNY_CELL)+LNY_CELL)%LNY_CELL; return i<=5?[5-i,5]:i<=10?[0,10-i]:i<=15?[i-10,0]:[5,i-15]; };   /* 右下角起點，逆時針繞 6×6 外圈 */
-  const cells=Array.from({length:LNY_CELL},(_,i)=>{ const [c,r]=xy(i), sp=LNY_SP[i]; return `<i class="ln-yc ${i===0?"st":""} ${i%5===0?"cn":""} ${sp?"sp":""}" style="grid-column:${c+1};grid-row:${r+1}">${i===0?"出發":sp?`<small>+${sp[1]}</small>`:""}</i>`; }).join("");
-  const [tc,tr]=xy(pos);
-  return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・現在擲的不算數</p>`:""}<div class="ln-sec"><p class="ln-tip">韓國過年玩的윷놀이。四根柶一起丟，看翻面幾根決定走幾格；擲到윷、모可以再擲一次。停在紅包格有積分，繞一圈回到出發 +100 積分，繞滿 3 圈再送一張小卡單抽券。</p></div>
-    <div class="ln-yb">${cells}<i class="ln-tok" style="grid-column:${tc+1};grid-row:${tr+1}"></i><div class="ln-ym"><div class="ln-sticks">${(last?last.sticks:[0,0,0,0]).map((f,i)=>`<i class="${f?"fl":""} ${i===0?"mk":""}"></i>`).join("")}</div>${last?`<b>${LNY_YN[last.r][0]}</b><small>${LNY_YN[last.r][1]}</small>`:`<b>윷놀이</b><small>已繞 ${y.lap||0} 圈</small>`}</div></div>
-    <button class="ln-big" data-a="lnyYut" ${left&&!lnyEnded()?"":"disabled"}>${lnyEnded()?"活動已結束":left?`擲柶・今天還有 ${left} 次`:"今天擲完了，明天再來"}</button></main>`; }
-function lnyYutGo(){ const o=lnyData(), y=o.yut=o.yut||{}; if(y.day!==lnyDayKey()){ y.day=lnyDayKey(); y.left=3; } if(!(y.left>0)) return;
-  const t=lnyThrow(), mv=LNY_YN[t.r][2]; ui.lnyYt=t; if(t.r<4) y.left--;
-  let p=(y.pos||0)+mv, msg=[]; if(p<0) p=0;
-  if(p>=LNY_CELL){ p-=LNY_CELL; y.lap=(y.lap||0)+1; lnyPts(100,"擲柶繞一圈"); msg.push("繞一圈 +100"); if(y.lap%3===0){ rwGive("gacha",{why:"擲柶繞 3 圈"}); msg.push("小卡單抽券 ×1"); } }
-  y.pos=p; const sp=LNY_SP[p]; if(sp&&mv>0){ lnyPts(sp[1],"擲柶紅包"); msg.push(`紅包 +${sp[1]}`); }
-  lnyPut(o); hap(12); render(); toast(`${LNY_YN[t.r][0]}・${LNY_YN[t.r][1]}${msg.length?"・"+msg.join("・"):""}`); }
-
-/* ============ 偶像股市 ============ */
-/* 股價：100 起，看新年期間（到 t 為止）這位藝人的 TIE 訊息、SNS 發文、打歌一位、粉絲留言；每天有一點小漲跌 */
-let _lnyAct=null;
-function lnyAct(){ if(_lnyAct&&Date.now()-_lnyAct.t<30e3) return _lnyAct.v; const A=lnyPv()?Date.now()-21*864e5:LNY_A, B=Math.min(Date.now(),LNY_B), V={}, add=(m,k,ts,n)=>{ if(!m||ts<A||ts>B) return; ((V[m]=V[m]||[])).push([ts,k,n||1]); };
-  try{ (S.get(K.whispers,[])||[]).forEach(w=>{ if(w&&w.from==="artist"&&!w.recalled) add(w.member,"tie",w.ts); }); }catch(e){}
-  try{ (snDB().posts||[]).forEach(p=>{ if(p&&String(p.uid||"").indexOf("m:")===0) add(p.uid.slice(2),"sns",p.ts); }); }catch(e){}
-  try{ const P={}; (S.get(K.posts,[])||[]).forEach(p=>{ if(p&&p.member) P[p.id]=p.member; }); (S.get(K.comments,[])||[]).forEach(c=>{ if(c&&P[c.postId]) add(P[c.postId],"cm",c.ts); }); }catch(e){}
-  try{ const w=getMShow().wins||{}, sg={}; promoSongs().forEach(s=>{ sg[s.id]=s.gid; }); Object.keys(w).forEach(wk=>{ const t=new Date(wk).getTime()+5*864e5; Object.values(w[wk]||{}).forEach(sid=>{ const g=sg[sid]; if(g) grpMembers(g).forEach(m=>add(m,"win",t)); }); }); }catch(e){}
-  _lnyAct={t:Date.now(),v:V}; return V; }
-const LNY_W={tie:2.5,sns:4,cm:.4,win:25};
-function lnyPrice(m,t){ t=t||Date.now(); const L=(lnyAct()[m]||[]); let sc=0; L.forEach(([ts,k,n])=>{ if(ts<=t) sc+=LNY_W[k]*n; });
-  const d=new Date(t), dk=`${d.getMonth()}-${d.getDate()}`, nz=((strHash(m+dk)%1000)/1000-.5)*.08; return Math.max(20,Math.round(100*(1+sc/100)*(1+nz))); }
-function lnyHist(m){ const A=lnyPv()?Date.now()-6*864e5:LNY_A, E=Math.min(Date.now(),LNY_B), H=[]; for(let t=A;t<E;t+=864e5) H.push(lnyPrice(m,Math.min(E,t+864e5-1))); H.push(lnyPrice(m,E)); return H.slice(-21); }
-const lnySt=o=>{ const s=o.st||{cash:LNY_CASH,h:{}}; s.h=s.h||{}; return s; };
-function lnyStVal(o){ const s=lnySt(o||lnyData()); let v=s.cash; Object.keys(s.h).forEach(m=>{ if(MEMBERS[m]) v+=s.h[m]*lnyPrice(m,Math.min(Date.now(),LNY_B)); }); return {s,val:v}; }
-function lnySpark(H){ if(H.length<2) return ""; const mn=Math.min(...H), mx=Math.max(...H), r=mx-mn||1, pts=H.map((v,i)=>`${(i/(H.length-1)*60).toFixed(1)},${(18-(v-mn)/r*16).toFixed(1)}`).join(" "); return `<svg class="ln-sp ${H[H.length-1]>=H[0]?"up":"dn"}" viewBox="0 0 60 20"><polyline points="${pts}" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
-function lnyStHtml(){ const o=lnyData(), {s,val}=lnyStVal(o), F=new Set(lnyMems()), all=lnyAllMems(), q=String(ui.lnyQ||"").toLowerCase(), end=lnyEnded();
-  const L=all.filter(m=>!q||String(artName(m,"feed")).toLowerCase().includes(q)||String((groupOf(MEMBERS[m].group)||{}).name||"").toLowerCase().includes(q)).sort((a,b)=>(F.has(b)?1:0)-(F.has(a)?1:0)||(s.h[b]||0)-(s.h[a]||0)||lnyPrice(b)-lnyPrice(a)).slice(0,ui.lnyN||30);
-  const row=m=>{ const H=lnyHist(m), p=H[H.length-1], ch=H.length>1?Math.round((p-H[H.length-2])/H[H.length-2]*1000)/10:0, n=s.h[m]||0;
-    return `<div class="ln-sr">${lnyAv(m)}<span class="ln-sn"><b>${esc(artName(m,"feed"))}</b><small>${esc((groupOf(MEMBERS[m].group)||{}).name||"")}${n?`・持有 ${n} 股`:""}</small></span>${lnySpark(H)}<span class="ln-spx"><b>${rollN("lnyp:"+m,p)}</b><small class="${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch}%</small></span>${end?"":`<span class="ln-sb"><button data-a="lnyBuy" data-v="${m}" ${s.cash>=p?"":"disabled"}>買</button><button data-a="lnySell" data-v="${m}" ${n?"":"disabled"}>賣</button></span>`}</div>`; };
-  const gain=Math.round(val-LNY_CASH);
-  return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・股價用最近 3 週的資料試算，正式開始會重來</p>`:""}
-    <div class="ln-wal"><small>壓歲錢總值</small><b>${rollN("lnyval",val)}</b><span class="${gain>=0?"up":"dn"}">${gain<0?"−":""}${rollN("lnygain",Math.abs(gain),gain>=0)}</span><small>現金 ${fmt(s.cash)}・2/10 結束後結算，賺的部分換成真積分</small>
-    ${end?(o.stDone?`<em class="ln-ok">已結算${o.stGot?`・換到 ${fmt(o.stGot)} 積分`:""}</em>`:`<button class="ln-big" data-a="lnySettle">結算</button>`):""}</div>
-    <p class="ln-tip">每人 ${fmt(LNY_CASH)} 壓歲錢（不是積分，不能拿去 SHOP）。股價看新年期間藝人傳的 TIE、SNS 發文、打歌拿一位、粉絲在貼文的留言，越熱鬧漲越多。</p>
-    <input class="ln-in" id="lnyQ" placeholder="搜尋藝人或團名" value="${esc(ui.lnyQ||"")}">
-    <div class="ln-sl">${L.map(row).join("")||`<p class="me-none">找不到</p>`}</div>${all.length>(ui.lnyN||30)&&!q?`<button class="ln-more" data-a="lnyMore">看更多</button>`:""}</main>`; }
-document.addEventListener("input",e=>{ if(!e.target||e.target.id!=="lnyQ") return; ui.lnyQ=e.target.value; clearTimeout(ui.lnyQT); ui.lnyQT=setTimeout(()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); const i=document.getElementById("lnyQ"); if(i){ i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(_){} } },350); });
-function lnyTrade(m,buy){ if(lnyEnded()||!MEMBERS[m]) return; const o=lnyData(), s=o.st=lnySt(o), p=lnyPrice(m);
-  if(buy){ if(s.cash<p){ toast("壓歲錢不夠"); return; } s.cash-=p; s.h[m]=(s.h[m]||0)+1; } else { if(!(s.h[m]>0)) return; s.cash+=p; s.h[m]--; if(!s.h[m]) delete s.h[m]; }
-  lnyPut(o); hap(8); const y=window.scrollY; render(); window.scrollTo(0,y); toast(`${buy?"買":"賣"}了 1 股 ${artName(m,"feed")}・${fmt(p)}`); }
-function lnySettle(){ if(!lnyEnded()) return; const o=lnyData(); if(o.stDone) return; const {val}=lnyStVal(o), g=Math.max(0,Math.round(val-LNY_CASH)); o.stDone=Date.now(); o.stGot=g; lnyPut(o); if(g) lnyPts(g,"偶像股市結算"); render(); toast(g?`結算完成・換到 ${fmt(g)} 積分`:"結算完成・這次沒有賺到"); }
-
-/* ============ 新年解謎 ============ */
-/* 用大家手機上都一樣的資料出題（藝人、團、生日、SNS 帳號），每天固定一題 */
-function lnyQz(day){ const seed=n=>strHash("lny27:"+day+":"+n), M=lnyAllMems().sort(), G=GROUPS.filter(g=>!g.solo&&grpMembers(g.id).filter(m=>MEMBERS[m]&&!MEMBERS[m].official).length>1).map(g=>g.id).sort(); if(!M.length) return null;
-  const bd=getBdays(), cnt={}; M.forEach(m=>{ if(bd[m]) cnt[bd[m]]=(cnt[bd[m]]||0)+1; }); const BD=M.filter(m=>bd[m]&&cnt[bd[m]]===1);
-  const T=["bd","grp","cnt","sns"].filter(k=>k!=="bd"||BD.length).filter(k=>k!=="cnt"||G.length);
-  for(let i=0;i<8;i++){ const k=T[seed("t"+i)%T.length];
-    if(k==="bd"){ const m=BD[seed("m"+i)%BD.length], [mo,da]=String(bd[m]).split("-"); return {k,where:"SKpedia",q:`生日是 ${+mo} 月 ${+da} 日的藝人是誰？`,a:[MEMBERS[m].name,artName(m,"feed")],hint:"到 SKpedia 翻翻藝人的資料"}; }
-    if(k==="grp"){ const gm=M.filter(m=>!(groupOf(MEMBERS[m].group)||{}).solo); if(!gm.length) continue; const m=gm[seed("g"+i)%gm.length], g=groupOf(MEMBERS[m].group); return {k,where:"社群頁",q:`「${artName(m,"feed")}」是哪一團的成員？`,a:[g.name],hint:"到社群頁的 About 看看"}; }
-    if(k==="cnt"){ const g=groupOf(G[seed("c"+i)%G.length]); return {k,where:"社群頁",q:`「${g.name}」有幾位成員？（填數字）`,a:[String(grpMembers(g.id).filter(m=>MEMBERS[m]&&!MEMBERS[m].official).length)],hint:"社群頁最下面有成員"}; }
-    if(k==="sns"){ const m=M[seed("s"+i)%M.length]; let u=""; try{ u=(snUser("m:"+m)||{}).u||""; }catch(e){} if(!u) continue; return {k,where:"SNS",q:`SNS 帳號 @${u} 是哪位藝人？`,a:[MEMBERS[m].name,artName(m,"feed")],hint:"在 SNS 搜尋這個帳號"}; } }
-  return null; }
-const lnyNorm=v=>String(v||"").toLowerCase().replace(/[\s・·.\-_@「」]/g,"");
-function lnyHtHtml(){ const o=lnyData(), d=lnyDay(), Q=lnyQz(d), h=(o.h||{})[d], R=((S.get(LNY_HT,{})||{})[(lnyPv()?"pv":"")+d]||[]), tries=((o.ht||{})[d]||0);
-  if(!Q) return `<main class="page ln"><p class="me-none">今天的題目還沒準備好</p></main>`;
-  return `<main class="page ln">${lnyPv()?`<p class="ln-pv">預覽中・現在解的不算數</p>`:""}<div class="ln-q"><small>第 ${d+1} 天・線索在 ${Q.where}</small><h2>${esc(Q.q)}</h2><p>${esc(Q.hint)}</p></div>
-    ${h?`<div class="ln-done"><b>答對了！${h.rk===0?"你是今天第一個解出來的":`你是今天第 ${h.rk+1} 個`}</b><small>${h.rk===0?"+500 積分・小卡單抽券 ×1":"+50 積分"}</small></div>`
-      :lnyEnded()?`<p class="me-none">活動已結束</p>`:tries>=5?`<div class="ln-done"><b>今天的 5 次機會用完了</b><small>明天還有新題目</small></div>`:`<input class="ln-in" id="lnyAns" placeholder="輸入答案" autocomplete="off"><button class="ln-big" data-a="lnyAns">送出答案・還有 ${5-tries} 次</button>`}
-    <p class="ln-tip">每天一題。第一個解出來的人 +500 積分和一張小卡單抽券，其他解出來的人 +50 積分。今天已經有 ${R.length} 人解出來。</p></main>`; }
-async function lnyAns(){ const o=lnyData(), d=lnyDay(), Q=lnyQz(d); if(!Q||(o.h||{})[d]) return; const v=lnyNorm((document.getElementById("lnyAns")||{}).value); if(!v){ toast("先輸入答案"); return; }
-  if(!Q.a.some(a=>lnyNorm(a)===v)){ o.ht=o.ht||{}; o.ht[d]=(o.ht[d]||0)+1; lnyPut(o); hap(20); render(); toast(o.ht[d]>=5?"答錯了・今天的機會用完了":"答錯了，再想想"); return; }
-  const me=myEmail(), key=(lnyPv()?"pv":"")+d; let rk=0;
-  try{ await mkEdit(LNY_HT,x=>{ const O={...(x||{})}, L=(O[key]||[]).slice(); if(!L.includes(me)) L.push(me); rk=L.indexOf(me); O[key]=L; return {v:O}; }); }catch(e){ toast("沒有送出去，再試一次"); return; }
-  const o2=lnyData(); (o2.h=o2.h||{})[d]={rk,ts:Date.now()}; lnyPut(o2);
-  if(rk===0){ lnyPts(500,"新年解謎第一名"); rwGive("gacha",{why:"新年解謎第一名"}); } else lnyPts(50,"新年解謎");
-  render(); try{ confetti(innerWidth/2,innerHeight*.35); }catch(e){} }
-
 /* ---------- 按鈕 ---------- */
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^lny[A-Z]/.test(a)) return; e.stopPropagation(); const v=t.dataset.v, y=window.scrollY, re=()=>{ render(); window.scrollTo(0,y); };
-  if(a==="lnyTkGo"){ ui.lnyTk={s:0,br:"",tops:["rc"],mid:""}; re(); }
-  else if(a==="lnyBr"){ ui.lnyTk.br=v; re(); }
-  else if(a==="lnyTop"){ const T=ui.lnyTk.tops, i=T.indexOf(v); if(i>=0){ if(v!=="rc") T.splice(i,1); } else if(T.length<4) T.push(v); else toast("最多 4 樣"); re(); }
-  else if(a==="lnyNext"){ ui.lnyTk.s++; re(); if(ui.lnyTk.s===2) requestAnimationFrame(lnyHeatRun); }
-  else if(a==="lnyHeat"){ const g=ui.lnyTk, h=g.h||0, acc=Math.max(0,1-Math.abs(h-.62)/.12); g.score=Math.round(40+acc*40+g.tops.length*5); g.s=3; hap(15); re(); toast(acc>.6?"火候剛好！":acc>0?"有一點點差":"煮過頭了…"); }
-  else if(a==="lnyMid"){ const i=document.getElementById("lnyMsg"); if(i) ui.lnyTk.msg=i.value; ui.lnyTk.mid=v; re(); }
-  else if(a==="lnySend") lnySend();
+  if(a==="lnyRoom") lnrGo(v);
   else if(a==="lnyArt") lnyArtSheet();
   else if(a==="lnyPick") lnyPad(v);
   else if(a==="lnyClr") lnyDrawImg();
   else if(a==="lnyPkOk") lnyPkOk(v);
   else if(a==="lnyAdmOk") lnyAdm(v,true);
   else if(a==="lnyAdmNo") lnyAdm(v,false);
-  else if(a==="lnyYut") lnyYutGo();
-  else if(a==="lnyBuy") lnyTrade(v,true);
-  else if(a==="lnySell") lnyTrade(v,false);
-  else if(a==="lnyMore"){ ui.lnyN=(ui.lnyN||30)+30; re(); }
-  else if(a==="lnySettle") lnySettle();
-  else if(a==="lnyAns") lnyAns();
   else if(a==="lnyCard"){ const x=rwAll().find(z=>z.id===v); if(!x) return; setLayer(`<div class="t-modal-w ln-cv" data-a="tCloseLayer"><div class="ln-cvc"><img src="${x.img}" alt="特別小卡"><b>${esc(artName(x.mid,"feed"))}・2027 新年特別小卡</b><small>今年最好吃的一碗年糕湯</small></div></div>`,"modal"); } },true);
 /* 12/14 開簽售：改開場時間時，下面的「報名截止」日期跟著變 */
 document.addEventListener("change",e=>{ if(!e.target||e.target.id!=="fsStartAt") return; const el=document.getElementById("fsCloseTxt"), t=new Date(e.target.value).getTime(); if(el) el.innerHTML=t?`報名截止並抽籤：<b>${fsWhen(t-5*864e5)}</b>（開始前 5 天）${t-5*864e5<=Date.now()?`・<em style="color:#d23c3c;font-style:normal">已經來不及，要選 5 天以後</em>`:""}`:""; });
