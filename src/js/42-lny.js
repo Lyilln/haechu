@@ -24,14 +24,18 @@ const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)
 /* ---------- 首頁：過年的客廳（12/30 她生的圖，天花板往上接了 300px） ----------
    圖 1054×1792；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
 const LNR={W:1054,H:1792,big2:[450,1362,2.1],tk:[862,1015,2.5]};
-const lnrGeo=()=>{ const z=ZM(), W=innerWidth/z, H=innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.8*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
+/* 大小直接量畫面上的框：iPhone 整頁縮放時 innerWidth 的算法不一定一樣，用算的牌子可能跑出畫面 */
+const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.8*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
 function viewLny(id){ if(!lnyOn()&&!lnyEnded()) return coreHead("新年活動")+`<main class="page"><p class="me-none">新年活動 1/21 開始</p></main>`;
   if(id==="tk") return coreHead("年糕湯")+lnyTkHtml();
-  const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
-  setTimeout(lnrFx,0);
+  const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" data-dy="${dy}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
+  setTimeout(()=>{ lnrFit(); lnrFx(); },0); setTimeout(lnrFit,400);
   return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-196)}${b2See()?pin("big2","大老二","邊打牌邊拍桌",-160):""}</div>
     <button class="lnr-bk" data-a="back" aria-label="返回">${I.back}</button><div class="lnr-t"><h1>새해 복 많이 받으세요</h1><p>${lnyPv()?"預覽中・1/21 正式開始":lnyEnded()?"活動已結束":"新年快樂・到 2/10"}</p></div>
     ${my||isAdminAcct()?`<button class="lnr-my" data-a="coreGo" data-v="lny&id=tk">${isAdminAcct()?"年糕湯紀錄・審核":`我煮過的 ${my} 碗`}</button>`:""}</main>`; }
+/* 牌子放到圖上的位置，左右一定留在畫面裡 */
+function lnrFit(){ const g=lnrGeo(); document.querySelectorAll(".lnr-p").forEach(b=>{ const k=LNR[b.dataset.v], h=b.offsetWidth/2+10; if(!k) return; b.style.left=Math.max(h,Math.min(g.W-h,g.x+k[0]*g.s)).toFixed(1)+"px"; b.style.top=(g.y+(k[1]+(+b.dataset.dy))*g.s).toFixed(1)+"px"; }); }
+window.addEventListener("resize",()=>setTimeout(lnrFit,60));
 /* 窗外下雪、鍋子冒煙 */
 const LNX={on:0,sn:[],st:[],t:0};
 function lnrFx(){ if(LNX.on||!document.getElementById("lnrFx")) return; LNX.on=1; if(!LNX.sn.length) for(let i=0;i<70;i++) LNX.sn.push({x:350+Math.random()*385,y:708+Math.random()*336,v:16+Math.random()*34,r:1+Math.random()*2.4,p:Math.random()*6}); requestAnimationFrame(lnrTick); }
