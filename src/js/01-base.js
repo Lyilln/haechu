@@ -1,3 +1,6 @@
+/* 12/31 網址鎖：整包搬到別的網址就不啟動（只認自己的網址和本機測試） */
+const hcSite=(()=>{ let h=2166136261; const n=String(location.hostname||"").toLowerCase(); for(let i=0;i<n.length;i++){ h^=n.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; })();
+if(![2183792808,22050618,144953630].includes(hcSite)){ try{ document.documentElement.innerHTML='<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f0fa;color:#3b2f48;font:16px/1.7 -apple-system,sans-serif;text-align:center">這裡不是 HAECHU 的官方網址</body>'; }catch(e){} throw new Error("HAECHU"); }
 /* HAECHU｜共用基礎：動畫、共用資料、儲存 *//* 11/25 積分紀錄寫出在哪裡用的／拿的（看當下在哪個頁面） */
 function ptWhere(){ try{ return "："+ptWhereOf(decodeURIComponent(location.hash||"")); }catch(e){ return ""; } }
 /* 網址 → 看得懂的頁面名稱；認不出來就寫「其他」，不要把網址印出來 */
