@@ -4,8 +4,13 @@
    ・打到第 2 週還一個都沒有，就保底給一個；後台隨時可以直接給
    ・紀錄：CB_KEY = { "團|發歌那週": { gid, show:{ts,why,k,st,ep,by}, ad:{ts,why,id}, mag:{…} } }，管理員的手機負責發，不會重複 */
 const CB_KEY="daisuki_comeback", CB_TH={show:1.5,ad:2,mag:3}, CB_N={show:"綜藝",ad:"廣告",mag:"雜誌"};
-const CB_AD=[["MILKDAY","牛奶廣告：早上剛睡醒，喝第一口"],["LUMÉA","唇釉廣告：出門前照鏡子的最後一眼"],["RUNDER","球鞋廣告：下雨也要跑完的那一圈"],["모카하루 MOCHA HARU","咖啡廣告：練習到半夜，便利商店門口"],["CLEARLY","洗面乳廣告：卸完妝的樣子"],["ONDO","羽絨外套廣告：等車的十分鐘"],["PING! SODA","汽水廣告：夏天、頂樓、跟團員吵架又和好"],["NUIT 27","香水廣告：聞到這個味道會想起誰"]];
-const CB_MAG=[["ELSEWHERE","一個人的房間",["回歸前一晚你在做什麼？","這張專輯裡你最捨不得哪一段？","團員不知道的你是什麼樣子？"]],["MOOD SEOUL","深夜的首爾",["半夜睡不著會去哪裡？","最近哭是因為什麼？","五年後想在哪裡醒來？"]],["PAPER BOY","學生時代",["以前上課都在想什麼？","當練習生最想放棄的是哪一天？","想對那時候的自己說什麼？"]],["VERSE","歌詞裡的人",["這首歌是唱給誰聽的？","哪一句最像你自己？","如果可以重錄一句，會是哪句？"]],["GLOSSE KOREA","後台",["上台前最後一件事是什麼？","誰最會照顧大家？舉一個例子。","最近收到最喜歡的一封信寫了什麼？"]]];
+/* 12/31 她：品牌、雜誌都要用真的。挑韓國偶像真的在代言的牌子和真的會拍偶像封面的雜誌；不放酒類（有未成年的成員） */
+const CB_AD=[["New Balance","球鞋廣告：下雨也要跑完的那一圈"],["PERIPERA","唇釉廣告：出門前照鏡子的最後一眼"],["COMPOSE COFFEE","咖啡廣告：練習到半夜，外帶一杯走回宿舍"],["Hapa Kristin","隱形眼鏡廣告：眼睛先說話"],["Matin Kim","服飾廣告：下班路上最想穿的那一件"],["Sprite","汽水廣告：夏天、頂樓、第一口"],["AMUSE","腮紅廣告：剛跑完步的臉"],["POCARI SWEAT","運動飲料廣告：跳到最後一遍"],["Gentle Monster","眼鏡廣告：不笑也很有戲"],["Dr.Althea","保養品廣告：卸完妝的樣子"],["MLB","帽子廣告：素顏出門的那天"],["MEGA MGC COFFEE","咖啡廣告：一人一杯，誰的最大杯"],["A TWOSOME PLACE","蛋糕廣告：只剩最後一塊"],["LANVIN","香水廣告：聞到這個味道會想起誰"],["Nike","運動服廣告：第一百次練習"],["CU","便利商店廣告：凌晨兩點的宵夜"],["rolarola","服飾廣告：放學後的約會"],["EIDER","羽絨外套廣告：等車的十分鐘"],["elite","校服廣告：開學第一天"],["Dyson","吹風機廣告：上台前五分鐘"]];
+const CB_MAG=[["DAZED KOREA","一個人的房間",["回歸前一晚你在做什麼？","這張專輯裡你最捨不得哪一段？","團員不知道的你是什麼樣子？"]],["W KOREA","深夜的首爾",["半夜睡不著會去哪裡？","最近哭是因為什麼？","五年後想在哪裡醒來？"]],["ELLE KOREA","學生時代",["以前上課都在想什麼？","當練習生最想放棄的是哪一天？","想對那時候的自己說什麼？"]],["VOGUE KOREA","歌詞裡的人",["這首歌是唱給誰聽的？","哪一句最像你自己？","如果可以重錄一句，會是哪句？"]],["Harper's BAZAAR KOREA","後台",["上台前最後一件事是什麼？","誰最會照顧大家？舉一個例子。","最近收到最喜歡的一封信寫了什麼？"]],["COSMOPOLITAN KOREA","放假的一天",["突然多一天假，你會怎麼過？","手機裡最後一張照片是什麼？","最近花錢買了什麼不後悔？"]],["marie claire KOREA","第一次",["第一次站上舞台，記得什麼？","第一筆收入拿去做什麼？","還有什麼第一次想試？"]],["Singles","現在的我",["最近學會拒絕什麼？","現在的你，最喜歡自己哪一點？","一個人的時候都聽誰的歌？"]]];
+/* 今天稍早那版編的名字：已經發出去的換成同一種商品的真牌子，其他都不動（管理員的手機改，到 1/14） */
+const CB_OLD={"MILKDAY":"서울우유 SEOUL MILK","LUMÉA":"PERIPERA","RUNDER":"New Balance","모카하루 MOCHA HARU":"COMPOSE COFFEE","CLEARLY":"Dr.Althea","ONDO":"EIDER","PING! SODA":"Sprite","NUIT 27":"LANVIN","ELSEWHERE":"DAZED KOREA","MOOD SEOUL":"W KOREA","PAPER BOY":"ELLE KOREA","VERSE":"VOGUE KOREA","GLOSSE KOREA":"Harper's BAZAAR KOREA"};
+async function cbRename(){ try{ if(Date.now()>new Date(2027,0,14).getTime()||!isAdminAcct()||sbxOn()||(HB_ON&&(!HB.pulled||HB.ver[BZ_KEY]==null))) return; const hit=b=>b&&b.cb&&CB_OLD[b.name]; if(!(S.get(BZ_KEY,[])||[]).some(hit)) return; await mkEdit(BZ_KEY,v=>{ if(!Array.isArray(v)||!v.some(hit)) return false; return {v:v.map(b=>hit(b)?Object.assign({},b,{name:CB_OLD[b.name]}):b)}; }); }catch(e){} }
+setTimeout(cbRename,30e3);
 const CB_SHOWS=["shout","rm","earth"];
 const cbAll=()=>S.get(CB_KEY,{})||{};
 const cbMids=gid=>Object.keys(MEMBERS).filter(m=>MEMBERS[m].group===gid&&!MEMBERS[m].official&&!MEMBERS[m].npc);
