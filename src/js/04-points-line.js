@@ -72,6 +72,8 @@ const PT_RULES_DEF=`#KISS
 ➞演唱會現場任務（粉絲）+20｜一場一次（自動）
 ➞生日咖啡廳到店（藝人）+300｜一年一次（自動）
 ➞生日咖啡廳留言卡（粉絲）+30｜一家店一次（自動）
+➞咖啡廳點飲料（粉絲）+10｜一天一次（自動）
+➞咖啡廳乾杯（粉絲）+5｜一天最多 25 分（自動）
 ➞佈置咖啡廳（粉絲）+50｜一家店最多 150 分（自動）
 ➞藝人回你的卡片（粉絲）+100｜一張（自動）
 ➞應援餐車送到（出錢的粉絲）+200｜一台一次（自動）
@@ -82,7 +84,7 @@ const PT_RULES_DEF=`#KISS
 怎麼扣⌫
 ➞專輯（寫真書版）−4,500｜最低價
 ➞專輯（平台版）−1,500｜最低價
-➞小卡單抽 −1,200｜十連 −9,600
+➞小卡卡包 −600｜隨機 3 張，2/1 開賣
 ➞官方應援棒 −3,000｜永久
 ➞TIE 券（一位藝人）−500｜7 天
 ➞TIE 券（一位藝人）−1,500｜30 天
@@ -104,7 +106,11 @@ App 外流、情節嚴重的請看 #NTK
 ≈ 每天在留言區登記，不用寫「共」和「總」 ≈
 ≈ 積分花掉低於門檻會降級 ≈`;
 const PT_DEF_TS=Date.UTC(2026,11,25,14,0,0);   /* 12/25 精簡版（她說字太多）：在這之前後台貼的積分表一律換成這份；之後再貼的照貼的 */
-const ptRulesText=()=>wpRules(((((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text)||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500"));   /* 11/14 起翻唱改成一天 2,000 分上限（存過的舊積分表也跟著換） */
+/* 12/31 後台貼過新版的話，一樣補上今天更新的幾行（只補沒有的、換掉已經不賣的單抽，其他照貼的） */
+const ptUp1231=t=>{ const add=(x,re,at,L)=>re.test(x)||!at.test(x)?x:x.replace(at,m=>m+"\n"+L); let x=String(t||"").replace(/^➞小卡單抽.*$/m,"➞小卡卡包 −600｜隨機 3 張，2/1 開賣");
+  x=add(x,/^➞咖啡廳點飲料/m,/^➞生日咖啡廳留言卡.*$/m,"➞咖啡廳點飲料（粉絲）+10｜一天一次（自動）\n➞咖啡廳乾杯（粉絲）+5｜一天最多 25 分（自動）");
+  return add(x,/^➞簽售沒到/m,/^➞TIE 連續 3 天沒發訊息.*$/m,"➞簽售沒到（藝人）−1,000｜粉絲花的積分會退她那一份（自動）\n➞簽售專輯超過 48 小時沒簽（藝人）−500｜一天，最多 7 天（自動）"); };
+const ptRulesText=()=>ptUp1231(wpRules(((((S.get(PT_RULES_K,null)||{}).ts||0)>PT_DEF_TS&&(S.get(PT_RULES_K,null)||{}).text)||PT_RULES_DEF).replace(/^➞(偶像運動會|加油第一名的團).*\n?/gm,"").replace(/➞粉絲信\s*\+100｜一封，一天最多\s*300\s*分/,"➞粉絲信 +300｜一封，一個月最多 3 封").replace("買專輯（寫真書版）−9,000","買專輯（寫真書版）−4,500").replace("買專輯（平台版）−3,000","買專輯（平台版）−1,500")));   /* 11/14 起翻唱改成一天 2,000 分上限（存過的舊積分表也跟著換） */
 const ptNz=v=>String(v||"").normalize("NFKC").toLowerCase().replace(/[\s·•・,、:;!?~\-—_|'"「」『』【】\[\]➞→➜*＊]/g,"");
 const ptNum=v=>+String(v||"").replace(/[,，\s]/g,"");
 function ptRulesParse(txt){ const out=[]; let sec="";
@@ -153,7 +159,7 @@ const PT_CAPP_FROM="2026-11-14";
 const PT_OLD=[{name:"粉絲信",before:"2026-11-15",pts:100,cap:300}];
 const ptOldRule=(r,ds)=>{ if(!r) return r; const o=PT_OLD.find(x=>x.name===r.name&&ds.length&&ds.every(d=>d<x.before)); return o?{...r,pts:o.pts,cap:o.cap}:r; };   /* 翻唱一天 2,000 分上限從這天開始算；之前登記的分數照舊 */
 /* 12/8 期間限定的登記項目：只給後台登記用，不放進公開的積分表 */
-const PT_EXTRA=()=>Date.now()<new Date(2027,0,1).getTime()?"✦ 期間限定\n➞聖誕小遊戲 +？？｜群裡的聖誕節小遊戲，管理員看結果填分數":"";
+const PT_EXTRA=()=>Date.now()<new Date(2027,0,1).getTime()?"✦ 期間限定\n➞聖誕小遊戲 +？？｜群裡的聖誕節小遊戲，管理員看結果填分數":Date.now()>=new Date(2027,0,21).getTime()&&Date.now()<new Date(2027,1,18).getTime()?"✦ 期間限定\n➞煮年糕湯（粉絲）+20｜一天一次（自動）\n➞抓石子 +10｜一天一次（自動）\n➞新年紅包｜一天開一個，抽到積分是 +20（自動）":"";   /* 12/31 新年活動：App 自己會加，登記了只對照、不重複加 */
 function ptRegCheck(email,text,day0){ const R=ptRulesParse(ptRulesText()+"\n"+PT_EXTRA()), role=(ACCOUNTS[email]||{}).member?"artist":"fan", out=[], used={}, notes=[]; let ds=[day0], total=null;
   R.forEach(r=>{ r.alias=[]; PT_ALIAS.forEach(([re,al])=>{ if(re.test(r.key)) r.alias=al.map(ptNz); }); const bare=r.key.replace(/^[a-z]+/,""); if(bare!==r.key&&bare.length>=3&&!r.alias.includes(bare)) r.alias.push(bare); });   /* 「TIE 被翻牌」寫成「被翻牌」也對得到 */
   const now=new Date(), yr=now.getFullYear();
