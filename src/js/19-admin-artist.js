@@ -60,7 +60,7 @@ function viewPointsOne(mid){ const since=ptSince(), p=pointsOf(mid,since), m=MEM
   const share=x=>x.type==="tie"?x.pts:x.pts/Math.max(1,groupArtists(x.gid).length);
   /* 不是賣東西來的：粉絲身分賺的／花的、併進來的粉絲積分、罰款、藝人自己送餐車… 也要看得到 */
   const G=ptGrants().filter(g=>g.mid===mid&&(String(g.id).startsWith("tqf2_")||g.art)&&(!since||g.ts>=since)), gp=G.reduce((s,g)=>s+Math.max(0,g.n||0),0), gm=G.reduce((s,g)=>s+Math.max(0,-(g.n||0)),0);
-  const gT=g=>/^uf/.test(g.id)?"粉絲":/^tka_/.test(g.id)?"餐車":/^tqf2_/.test(g.id)?"罰款":"調整";
+  const gT=g=>/^uf/.test(g.id)?"粉絲":/^tka_/.test(g.id)?"餐車":/^(tqf2_|fsn_|fsl_)/.test(g.id)?"罰款":/^fsr_/.test(g.id)?"退款":"調整";
   const rows=[...L.map(x=>({ts:x.ts,h:`<div class="pt-d"><span class="rev-t t-${x.type}">${PT_T[x.type]||x.type}</span><p>${esc(saleLbl(x))}<small>${ago(x.ts)}</small></p><b>+${fmt(Math.round(share(x)*sh/100))}</b></div><div class="pt-sub">售價 ${fmt(Math.round(share(x)))} → 你的分潤 ${sh}%＝+${fmt(Math.round(share(x)*sh/100))}</div>`})),
     /* 同一天、同一個原因的調整併成一行（例：「重複計算的積分更正」×7），點開才看每一筆 */
     ...Object.values(G.reduce((A,g)=>{ const k=gT(g)+"|"+(g.why||"")+"|"+new Date(g.ts).toDateString(); (A[k]=A[k]||[]).push(g); return A; },{})).map(gs=>{ const g=gs[0], n=gs.reduce((t,x)=>t+(x.n||0),0), ts=Math.max(...gs.map(x=>x.ts));

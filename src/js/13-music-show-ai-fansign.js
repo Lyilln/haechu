@@ -305,7 +305,7 @@ function fsBuy(id,mid){
   const ev=fsGet(id); if(!ev||ev.status!=="open") return false; const it={pts:FS_CH}, g=groupOf(ev.group), ent=ev.type==="solo"?ev.entries[mid]:ev.entries; if(!ent) return false;
   if(points()<it.pts){ toast("積分不夠，先補充積分吧"); return false; }
   S.set(K.points,points()-it.pts); recordSale("merch",{gid:g.id,pts:it.pts,label:`${g.name}・簽售抽籤機會（${ev.title}${mid?"・"+MEMBERS[mid].name:""}）`});   /* 12/15 這團沒上架專輯時只賣抽籤機會：不再塞一張「最新專輯」進周邊 */
-  ent[FS_ME]=(ent[FS_ME]||0)+1; fsSave(ev); return true;
+  ent[FS_ME]=(ent[FS_ME]||0)+1; fsPaidAdd(ev,mid,it.pts); fsSave(ev); return true;
 }
 /* 12/14 修：藝人在自己手機上簽，以前「收進粉絲 ME」那段只在藝人手機跑，粉絲永遠收不到。
    改成粉絲的手機自己看：這場有簽給我的（簽名 key 是我）就收進「簽名專輯」；同一場同一個 key 只收一次，重整不會重複發 */
@@ -376,7 +376,7 @@ function adminFsHtml(){
   const O=list.filter(e=>e.status==="open"), W=list.filter(e=>e.status==="drawn"||e.status==="live"), D=list.filter(e=>e.status==="done"), cur=xvSegCur("fs",W.some(e=>e.status==="live")?"wait":O.length?"open":W.length?"wait":"open"), L=cur==="open"?O:cur==="wait"?W:D;
   const rows=L.map(ev=>{ const owe=fsOwe(ev), st=ev.status==="drawn"&&!(ev.slots||[]).length?["無人報名",""]:FS_ST[ev.status]||["",""];   /* 12/15 0 人不給開場 */
     return `<section class="tr2-c">${xvRow({...xvGAv(ev.group),title:`${esc(fsName(ev))}・${esc(ev.title)}`,sub:`${fsTypeName(ev)}・${fsWhen(ev.startTs)}・${stx(ev)}`,right:xvChip(st[0],st[1])})}
-      ${ev.status==="live"?`<p class="fs-adm-now">${ev.members.map(m=>{ const c=fsCallOf(ev,m); return `${esc(artName(m,"feed"))}：${c?esc((fsSlotOf(ev,c.fk,m)||{}).name||""):fsIn(ev.mseen,m)?"等粉絲":"還沒進來"}`; }).join("・")}</p>`:""}${owe.length?`<p class="fs-adm-now">還沒簽名：${owe.map(([m,n])=>`${esc(artName(m,"feed"))} ${n} 張`).join("・")}${fsSignBy(ev)&&Date.now()>fsSignBy(ev)?"（超過 48 小時了）":""}</p>`:""}
+      ${ev.status==="live"?`<p class="fs-adm-now">${ev.members.map(m=>{ const c=fsCallOf(ev,m); return `${esc(artName(m,"feed"))}：${c?esc((fsSlotOf(ev,c.fk,m)||{}).name||""):fsIn(ev.mseen,m)?"等粉絲":"還沒進來"}`; }).join("・")}</p>`:""}${owe.length?`<p class="fs-adm-now">還沒簽名：${owe.map(([m,n])=>`${esc(artName(m,"feed"))} ${n} 張`).join("・")}${fsSignBy(ev)&&Date.now()>fsSignBy(ev)?"（超過 48 小時了）":""}</p>`:""}${(no=>no.length?`<p class="fs-adm-now">沒來：${no.map(m=>esc(artName(m,"feed"))).join("、")}（自動罰、自動退粉絲）</p>`:"")([...new Set(fsNoShow(ev).map(p=>p.mid))])}
       <div class="tr2-b">${ev.status==="open"?`<button class="xv-bt g" data-a="fsDraw" data-v="${ev.id}">立即抽籤</button>`:""}${ev.status==="drawn"&&(ev.slots||[]).length?`<button class="xv-bt" data-a="fsStartAdm" data-v="${ev.id}">現在開場</button>`:""}${ev.status==="live"?`<button class="xv-bt g" data-a="fsAdmEnd" data-v="${ev.id}">結束</button>`:""}${ev.status!=="live"?`<button class="xv-bt g" data-a="fsDel" data-v="${ev.id}">刪除</button>`:""}</div></section>`; }).join("");
   /* 12/15 統計卡跟分頁重複 → 拿掉；「開一場簽售」打開時整頁只放表單，填完按底部的預覽 */
   return `${ui.fsAddOpen?"":`<div class="xv fs2">

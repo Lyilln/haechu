@@ -61,7 +61,7 @@ const fsEta=(ev,n)=>Math.max(1,Math.round(Math.ceil(n/(ev.type==="solo"?1:Math.m
 function fsFeed(ev,k,text,fks){ if(ev.demo||ev.id==="fsshow") return; const id="ffs_"+ev.id+"_"+k, us=[...new Set(fks)].map(f=>String(f).replace(/^fan:/,"")).filter(u=>u&&u!=="me"&&!u.startsWith("demo:")); if(!us.length) return; const F=S.get(K.feed,[])||[]; if(F.some(x=>x.id===id)) return;
   const n={kind:"core",direct:true,group:ev.group,text}; F.unshift({...n,pt:fsName(ev),pb:text,id,aud:"us:"+us.join(","),ts:Date.now()}); S.set(K.feed,F.slice(0,300)); }
 const fsFks=ev=>(ev.slots||[]).map(s=>s.fk);
-function fsStart(id){ const ev=fsGet(id); if(!ev||ev.status!=="drawn"||!(ev.slots||[]).length) return; Object.assign(ev,{status:"live",curStart:Date.now(),now:ev.now||{},ack:ev.ack||{},late:ev.late||{},cvk:ev.cvk||fsCvk(ev.group)}); fsSave(ev); fsFeed(ev,"st",`${ev.title} 開始了，進簽售室等候`,fsFks(ev)); }
+function fsStart(id){ const ev=fsGet(id); if(!ev||ev.status!=="drawn"||!(ev.slots||[]).length) return; Object.assign(ev,{status:"live",rf:1,curStart:Date.now(),now:ev.now||{},ack:ev.ack||{},late:ev.late||{},cvk:ev.cvk||fsCvk(ev.group)}); fsSave(ev); fsFeed(ev,"st",`${ev.title} 開始了，進簽售室等候`,fsFks(ev)); }
 function fsLate(ev,fk){ const L=ev.late||(ev.late={}), again=L[fk]; L[fk]=Date.now(); if(again) return; const s=(ev.slots||[]).find(x=>x.fk===fk)||{}, wl=(ev.wait||{})[ev.type==="solo"?s.mid:"all"]||[]; if(!wl.length) return; const n=wl.shift(); ev.slots.push(n); fsFeed(ev,"sub_"+n.fk,`有人沒來，你從候補遞補進「${ev.title}」了，快進簽售室`,[n.fk]); }
 /* 藝人的手機：聊完就接下一位 */
 function fsDeskTick(ev,me){ const c=fsCallOf(ev,me), t=Date.now(); ev.now=ev.now||{};
@@ -92,10 +92,22 @@ const fsToSign=(ev,mid)=>ev&&!ev.demo&&(ev.status==="live"||ev.status==="done")?
 const fsSignBy=ev=>ev.status==="done"&&ev.endTs?ev.endTs+48*36e5:0;
 const fsOwe=ev=>(ev.members||[]).map(m=>[m,fsToSign(ev,m).length]).filter(x=>x[1]);
 const fsLateN=()=>{ try{ return fsAll().filter(e=>e.id!=="fsshow"&&fsSignBy(e)&&Date.now()>fsSignBy(e)&&fsOwe(e).length).length; }catch(e){ return 0; } };
+/* 12/31 她定：藝人沒來聊 → 粉絲為這場花的積分 ÷ 成員數，退一位成員的份（免費抽中的沒有錢可以退）；藝人沒來、超過 48 小時沒簽都要罰
+   「沒來」＝場次結束時還沒聊到，而且粉絲有在場、藝人比粉絲早離開（或根本沒進來）。粉絲自己沒來、先走的不算
+   由管理員的手機算一次，編號固定不會重複；只看改版後的場次（有 rf 記號的） */
+const FS_FINE_NO=1000, FS_FINE_LATE=500, FS_FINE_DAYS=7;
+function fsNoShow(ev){ if(ev.status!=="done"||!ev.rf||ev.demo||ev.id==="fsshow"||ev.cancel) return []; const st=ev.curStart||ev.startTs; return fsPairs(ev).filter(p=>{ if(fsAckT(ev,p.fk,p.mid)) return false; const f=(ev.seen||{})[p.fk]||0, a=(ev.mseen||{})[p.mid]||0; return f>=st&&a<f-30e3; }); }
+function fsSettle(){ try{ if(!isAdminAcct()||sbxOn()||(HB_ON&&(HB.ver[K.fs]==null||HB.ver[K.ptGrants]==null))) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)), now=Date.now(); let add=0; const put=g=>{ if(have.has(g.id)||!g.n) return; have.add(g.id); L.push({by:"auto",ts:now,...g}); add++; };
+    fsAll().forEach(ev=>{ if(ev.status!=="done"||!ev.rf||ev.demo||ev.id==="fsshow"||now-(ev.endTs||0)<60e3) return; const no=fsNoShow(ev), art=(mid,id,n,why)=>{ if(Object.values(ACCOUNTS).some(a=>a&&a.member===mid)) put({id,to:"art:"+mid,mid,art:1,n:-n,why}); };
+      no.forEach(p=>{ const paid=(ev.paid||{})[ev.type==="solo"?p.fk+"|"+p.mid:p.fk]||0, n=Math.round(paid/(ev.type==="solo"?1:Math.max(1,ev.members.length))), em=String(p.fk).replace(/^fan:/,""); if(n>0&&em!=="me"){ const a=ACCOUNTS[em], m=a&&a.member; put(m?{id:`fsr_${ev.id}_${p.fk}_${p.mid}`,to:"art:"+m,mid:m,art:1,n,why:`簽售退款・${artName(p.mid,"feed")} 沒來`}:{id:`fsr_${ev.id}_${p.fk}_${p.mid}`,to:em,n,why:`簽售退款・${artName(p.mid,"feed")} 沒來`}); fsFeed(ev,`rf_${p.fk}_${p.mid}`,`${artName(p.mid,"feed")} 沒來簽售，退你 ${fmt(n)} 積分`,[p.fk]); } });
+      [...new Set(no.map(p=>p.mid))].forEach(m=>art(m,`fsn_${ev.id}_${m}`,FS_FINE_NO,`簽售沒到・${ev.title}`));
+      const by=fsSignBy(ev); if(by&&now>by) fsOwe(ev).forEach(([m])=>{ for(let d=0;d<FS_FINE_DAYS&&by+d*864e5<now;d++) art(m,`fsl_${ev.id}_${m}_${d}`,FS_FINE_LATE,`簽售專輯超過 48 小時沒簽・${ev.title}`); }); });
+    if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
+setInterval(fsSettle,60e3); setTimeout(fsSettle,15e3);
 function fsArtNotes(mid){ const L=[]; fsAll().filter(e=>e.id!=="fsshow"&&(e.members||[]).includes(mid)).forEach(e=>{ const n=fsToSign(e,mid).length, by=fsSignBy(e), g=t=>({k:"pt",a:"uniGo",v:`#/artist?tab=foc&p=${t}&id=${e.id}`});
     if(e.status==="drawn"&&Date.now()>e.startTs-FS_ARRIVE&&Date.now()<e.startTs+6*36e5) L.push({ts:e.startTs-FS_ARRIVE,...g("fansign"),t:"簽售快開始了",b:`${e.title}・可以先進簽售台`});
-    if(e.status==="live"&&fsPairs(e).some(p=>p.mid===mid&&!fsAckT(e,p.fk,mid))) L.push({ts:e.curStart,...g("fansign"),t:"簽售開始了",b:"你進簽售台才會接到粉絲"});
-    if(n&&by) L.push({ts:Date.now()>by?by:e.endTs,...g("fssign"),t:Date.now()>by?`還有 ${n} 張沒簽，粉絲在等`:`還有 ${n} 張專輯等你簽`,b:e.title}); }); return L; }
+    if(e.status==="live"&&fsPairs(e).some(p=>p.mid===mid&&!fsAckT(e,p.fk,mid))) L.push({ts:e.curStart,...g("fansign"),t:"簽售開始了",b:`你進簽售台才會接到粉絲。沒來會扣 ${fmt(FS_FINE_NO)} 積分`});
+    if(n&&by) L.push({ts:Date.now()>by?by:e.endTs,...g("fssign"),t:Date.now()>by?`還有 ${n} 張沒簽，每多一天扣 ${fmt(FS_FINE_LATE)} 積分`:`還有 ${n} 張專輯等你簽`,b:e.title}); }); return L; }
 
 /* ---------- 專輯：封面＋簽名 ---------- */
 const fsCvk=gid=>{ const a=fsShopAlb(gid), v=a&&a.vers&&a.vers[0]; return v?`vc|${a.id}|${v.id}`:""; };
@@ -182,7 +194,7 @@ function viewFsFanRoom(id){ const ev=fsGet(id); if(!ev||!fsMySlots(ev).length) r
 function viewFsSign(id){ const ev=fsGet(id), me=(session()||{}).member, bk=`<header class="fsq-n"><button data-a="uniGo" data-v="#/artist?tab=foc&p=sign" aria-label="返回">${I.back}</button><b>簽名</b></header>`; if(!ev||!me) return bk+`<main class="page fsq"></main>`;
   const todo=fsToSign(ev,me), key=p=>fsSignKey(ev,p), done=fsPairs(ev).filter(p=>p.mid===me&&(((ev.signed||{})[key(p)]||{}).sigs||{})[me]), by=fsSignBy(ev);
   const row=(p,d)=>{ const s=fsSlotOf(ev,p.fk,me)||{}, ph=fsFanPh(p.fk); return `<button class="fsq-r" data-a="fsSignAt" data-v="${ev.id}" data-fk="${esc(p.fk)}"><i${ph?` style="background-image:url('${esc(ph)}')"`:""}>${ph?"":mascot(p.fk)}</i><span><b>${esc(s.name||"")}</b><small>${ev.toSign?`To. ${esc(fsToOf(s))}`:"盲簽"}${(s.greet||[]).length?`　${s.greet.map(g=>esc(g.split(" ")[0])).join("、")}`:""}</small></span><u class="${d?"":"p"}">${d?"重簽":"簽名"}</u></button>`; };
-  return bk+`<main class="page fsq fsq-sl"><h1>${todo.length?`還有 ${todo.length} 張`:done.length?"都簽好了":"還沒有要簽的"}</h1><p>${todo.length?by?Date.now()>by?"超過 48 小時了，粉絲還在等。":`${fsDay(by)} 前簽完`:"通話結束後再簽也可以":done.length?"粉絲都收到了。":""}</p>${todo.map(p=>row(p,0)).join("")}${done.map(p=>row(p,1)).join("")}</main>`; }
+  return bk+`<main class="page fsq fsq-sl"><h1>${todo.length?`還有 ${todo.length} 張`:done.length?"都簽好了":"還沒有要簽的"}</h1><p>${todo.length?by?Date.now()>by?`超過 48 小時了，每多一天扣 ${fmt(FS_FINE_LATE)} 積分。`:`${fsDay(by)} 前簽完，超過會扣積分`:"通話結束後再簽也可以":done.length?"粉絲都收到了。":""}</p>${todo.map(p=>row(p,0)).join("")}${done.map(p=>row(p,1)).join("")}</main>`; }
 function openSignPad(id,fk){ const ev=fsGet(id), me=(session()||{}).member, s=ev&&fsSlotOf(ev,fk,me); if(!s) return; const sg=(ev.signed||{})[fsSignKey(ev,s)]||{}, others={sigs:{...(sg.sigs||{})},full:sg.full||{}}; delete others.sigs[me];
   const chat=fsSubMsgs(ev,fk,me).slice(-4), msg=(sg.msgs||{})[me]||(s.greet||[]).map(g=>g.split(" ").slice(1).join(" ")||g).join(" ");
   setLayer(`<div class="tiei fsq-pad" role="dialog" aria-label="簽名"><header class="fsq-n"><button data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>${ev.toSign?`To. ${esc(fsToOf(s))}`:esc(s.name)}</b></header><div class="tiei-body">
@@ -235,9 +247,11 @@ function fsPhotoSheet(){ const me=(session()||{}).member; if(!me) return;
 /* 簽售的專輯＝SHOP 這期的專輯（最新一張） */
 const fsShopAlb=gid=>{ try{ const L=getAlbums().filter(a=>a.gid===gid&&(a.vers||[]).length&&(String(a.id).startsWith("demo_")||(a.vers[0].inc||[]).some(it=>(it.pool||[]).length)));   /* 12/7 沒放小卡的專輯不算（單曲出道沒有專輯） */ return L.sort((a,b)=>(b.rel||b.ts||0)-(a.rel||a.ts||0))[0]||null; }catch(e){ return null; } };
 /* 在 SHOP 買這團的專輯：每張＝這團報名中的簽售抽籤機會 +1（個人簽售：加在你報名的成員；從簽售頁買的就加在那位） */
-function fsAlbEntry(gid,qty,mid){ let got=0; fsAll().filter(e=>e.group===gid&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(ev=>{
-    if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:ev.members.length===1?ev.members:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; }); }
-    else { ev.entries[FS_ME]=(ev.entries[FS_ME]||0)+qty; got+=qty; } fsSave(ev); });
+/* 為了這場花的積分：記在 paid（全體＝粉絲，個人＝粉絲|成員），藝人沒來時照這個退 */
+const fsPaidAdd=(ev,mid,n)=>{ const k=ev.type==="solo"?FS_ME+"|"+mid:FS_ME; (ev.paid=ev.paid||{})[k]=(ev.paid[k]||0)+n; };
+function fsAlbEntry(gid,qty,mid,cost=0){ let got=0; fsAll().filter(e=>e.group===gid&&e.status==="open"&&e.id!=="fsshow"&&!e.demo).forEach(ev=>{
+    if(ev.type==="solo"){ const ms=mid&&ev.members.includes(mid)?[mid]:ev.members.length===1?ev.members:[]; ms.forEach(m=>{ const ent=ev.entries[m]||(ev.entries[m]={}); ent[FS_ME]=(ent[FS_ME]||0)+qty; got+=qty; if(cost) fsPaidAdd(ev,m,Math.round(cost/ms.length)); }); }
+    else { ev.entries[FS_ME]=(ev.entries[FS_ME]||0)+qty; got+=qty; if(cost) fsPaidAdd(ev,null,cost); } fsSave(ev); });
   if(got) setTimeout(()=>toast(`🎟️ 簽售抽籤機會 +${got}`),400); }
 /* 底下那條：等候時去逛別的頁面也看得到前面還有幾位；藝人沒進簽售台也會提醒 */
 function fsBar(){ let el=document.getElementById("fsBar"); const s=session(), r=route(); let h="", id="", side="f", hot=0;
