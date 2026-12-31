@@ -369,26 +369,22 @@ function viewFan(tab){
     if(ui.meSec){ const T={gift:"我的獎品",ms:"我的會員",tie:`我的 ${WHISPER_NAME} 券`,merch:"我的周邊・應援棒",buy:"購買紀錄"};
       return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="meSecBack" aria-label="返回">${I.back}</button><div class="top-title">${T[ui.meSec]||""}</div><span class="sh-sp"></span></div></header><main class="page">${meSecBody(ui.meSec,f)}</main>`; }
     return fanHeader(false)+`<main class="page">
-      <section class="card me-card">
-        <div class="av lg ${typeof rwOwnFrame==="function"&&rwOwnFrame()?rwFsCls():""}" style="margin:0 auto;background:${grad(3)}">${esc((ME.name||"棉")[0])}</div>
-        <button class="me-nm" data-a="meNickEd" aria-label="修改名稱"><h2>${esc(ME.name)}</h2>${UI_S.pen}</button><span class="muted" style="font-size:13px">粉絲帳號</span>${lvLine()}
-      </section>
-      ${secH("star","我的")}
-      <div class="me-grid">${[["ms","gem","會員",`${f.filter(isMember).length} 個`],["tie","tie",`${WHISPER_NAME} 券`,`${Object.keys(subs()).filter(isActive).length} 張運行中`],["merch","bag","周邊・應援棒",`${(()=>{const o=S.get(K.owned,{});return Object.keys(o).reduce((n,g)=>n+Object.keys(o[g]||{}).length,0)+f.filter(g=>isMember(g)&&!(o[g]&&o[g].stick)).length})()} 件`],
+      <section class="fl-me"><div class="av ${typeof rwOwnFrame==="function"&&rwOwnFrame()?rwFsCls():""}" style="background:${grad(3)}">${esc((ME.name||"棉")[0])}</div><div><button class="me-nm" data-a="meNickEd" aria-label="修改名稱"><h2>${esc(ME.name)}</h2>${UI_S.pen}</button><span>粉絲帳號</span>${lvLine()}</div></section>
+      ${debutRow().replace(/class="section-h"/,`class="fl-h"`).replace(/class="card[^"]*"/,`class="fl"`)}
+      <div class="fl-h">我的</div>
+      <section class="fl">${[["ms","gem","會員",`${f.filter(isMember).length} 個`],["tie","tie",`${WHISPER_NAME} 券`,`${Object.keys(subs()).filter(isActive).length} 張運行中`],["merch","bag","周邊・應援棒",`${(()=>{const o=S.get(K.owned,{});return Object.keys(o).reduce((n,g)=>n+Object.keys(o[g]||{}).length,0)+f.filter(g=>isMember(g)&&!(o[g]&&o[g].stick)).length})()} 件`],
         ["cards","card","小卡",(()=>{ const own=getCards()||{}, ks=Object.keys(own).filter(k=>own[k]&&k.indexOf("it|")===0), n=ks.reduce((t,k)=>t+Math.max(+own[k]||1,(getSerials()[k]||[]).length),0); return n?`${n} 張・${ks.length} 款`:"還沒有小卡"; })()],["signed","album","我的專輯",`${myAlbumItems().length} 張`],["gift","gift","獎品",`${rwAll().length+(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)).length} 個`],["buy","receipt","購買紀錄",`${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).length} 筆`]]
-        .map(([k,ic,n,sub])=>`<button class="me-g" data-a="${k==="cards"?"openCards":k==="signed"?"openSigned":"meSec"}" data-v="${k}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`).join("")}</div>
-      ${!isAdminAcct()&&canSwap()?`<div class="section-h">身分</div><section class="card"><button class="list-btn" data-a="swapRole">${I.swap}切換到藝人端（${esc(MEMBERS[session().home]?MEMBERS[session().home].name:"")}）</button></section>`:""}
-      ${debutRow()}
-      ${secH("gear","設定")}
-      <section class="card">
-        <button class="list-btn" data-a="settings">${I.bell}通知設定</button>
-        ${sbxWho()?`<button class="list-btn" data-a="sbxT">${I.star}試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
-        <button class="list-btn" data-a="acctInfo">${I.user}帳號設定<span class="r">${esc((session()||{}).email||"")}</span></button>
-        
-        <button class="list-btn" data-a="theme">${I.gear}外觀<span class="r">${themeLabel()}</span></button>
-        <button class="list-btn" data-a="coachAgain">${I.star}重看教學</button>
-        <button class="list-btn" data-a="a2h">${I.home}加到主畫面<span class="r">iPhone</span></button>
-        <button class="list-btn danger" data-a="logout">${I.out}登出</button>
+        .map(([k,ic,n,sub])=>`<button class="list-btn" data-a="${k==="cards"?"openCards":k==="signed"?"openSigned":"meSec"}" data-v="${k}">${n}<span class="r">${sub}</span></button>`).join("")}</section>
+      <div class="fl-h">設定</div>
+      <section class="fl">
+        ${!isAdminAcct()&&canSwap()?`<button class="list-btn" data-a="swapRole">切換到藝人端<span class="r">${esc(MEMBERS[session().home]?MEMBERS[session().home].name:"")}</span></button>`:""}
+        <button class="list-btn" data-a="settings">通知設定</button>
+        ${sbxWho()?`<button class="list-btn" data-a="sbxT">試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
+        <button class="list-btn" data-a="acctInfo">帳號設定<span class="r">${esc((session()||{}).email||"")}</span></button>
+        <button class="list-btn" data-a="theme">外觀<span class="r">${themeLabel()}</span></button>
+        <button class="list-btn" data-a="coachAgain">重看教學</button>
+        <button class="list-btn" data-a="a2h">加到主畫面<span class="r">iPhone</span></button>
+        <button class="list-btn danger" data-a="logout">登出</button>
       </section>
       ${isAdminAcct()&&!isUni()?`<div class="section-h">管理員工具<span class="muted">只有管理員帳號看得到</span></div>
       <section class="card">

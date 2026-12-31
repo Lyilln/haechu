@@ -19,3 +19,8 @@ html[data-theme] body .pv2-t input{width:100%;height:44px;padding:0;border:0;bor
 /* 重播：縮圖鋪滿、沒有外框；排序只留文字 */
 .prep .lvr-th{width:42%;aspect-ratio:3/2;border:0;border-radius:12px}.prep .lvr{gap:15px;margin-bottom:18px;align-items:center}.prep .lvr-i b{font-size:15px}.prep .lvr-i span{font-size:16px;font-weight:600;color:var(--ink)}.prep .lvr-i b{font-weight:600;color:var(--ink-2)}
 .prep .lvr-h{margin:0 2px 14px}.prep .lvr-sort{gap:14px}html[data-theme] .prep .lvr-sort button,html[data-theme] .prep .lvr-sort button.on{padding:6px 0;border-radius:0;background:none;box-shadow:none;color:var(--ink-3);font-size:14px;font-weight:600}html[data-theme] .prep .lvr-sort button.on{color:var(--ink)}
+/* 12/31 粉絲端 ME：同一套平鋪列表 */
+.fl-me .av{display:grid;place-items:center;font-size:32px;font-weight:700;color:#fff}.fl-me .av.rw-fr{overflow:visible}.fl-me .me-nm{margin:0;gap:8px}.fl-me .me-lv{text-align:left}.fl-me .me-lv small{flex-basis:auto}
+/* 粉絲端直播：版面不動，只把可愛的東西拿掉（膠囊按鈕、縮圖黑框和影子） */
+.meet .lvr-sort{gap:14px}html[data-theme] .meet .lvr-sort button,html[data-theme] .meet .lvr-sort button.on{padding:6px 0;border-radius:0;background:none;box-shadow:none;color:var(--ink-3);font-size:14px;font-weight:600}html[data-theme] .meet .lvr-sort button.on{color:var(--ink)}
+html[data-theme] body .meet .lvr-th{border:0!important;border-radius:10px;box-shadow:none!important}.meet .lvr-th em{right:6px;bottom:6px;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.55)!important;text-shadow:none;font-size:12px;font-weight:600}
