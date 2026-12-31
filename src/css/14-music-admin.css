@@ -1086,3 +1086,8 @@ html[data-theme="dark"] .wkg-logo.lg-dk,html[data-theme="dark"] .wkg-cap2 img.lg
 
 .lvd{padding:14px 16px}.lvd+.lvd{margin-top:12px}.lvd-h{display:flex;align-items:center;width:100%;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left}.lvd-h span{flex:1;min-width:0}.lvd-h b{display:block;font-size:16px}.lvd-h small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
 .lvd-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:10px 0 0;font-size:16px}.lvd-l i{font-style:normal;color:var(--ink-3)}.lvd-l small{font-size:12.5px;color:var(--ink-3);margin-left:auto}.lvd .btn{margin-top:10px}
+
+/* 12/31 曲目表圖片不限張數 */
+.pr-tkw{position:relative;display:block;min-width:0}.pr-tkw .db-slot{width:100%!important;height:auto;aspect-ratio:4/5;min-height:0}
+.pr-tkx{position:absolute;top:0;right:0;width:36px;height:36px;padding:0;border:0;background:none;display:grid;place-items:center;color:#fff;z-index:3}.pr-tkx svg{width:20px;height:20px;padding:4px;box-sizing:border-box;border-radius:50%;background:rgba(20,14,34,.62)}
+.cp-sw.ct .cp-img img{object-fit:contain;background:var(--s2,#f4f1f7)}

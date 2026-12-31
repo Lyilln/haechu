@@ -347,7 +347,7 @@ function promoSrcs(all){ const L=[], now=Date.now();
 function promoPlan(s){ const D=864e5, pr=s.pr||{}, tm=/^(\d{1,2}):(\d{2})$/.exec(pr.time||"")||[0,18,0], at=((+tm[1])*60+(+tm[2]))*60e3, it=[{k:"sched"}];
   [s.teaser,...(s.teasers||[])].filter(Boolean).forEach(u=>it.push({k:"teaser",imgs:[u]}));
   (pr.cv||[]).filter(v=>(v.ph||[]).some(Boolean)).forEach(v=>it.push({k:"concept",n:v.n||"",imgs:v.ph.filter(Boolean)}));
-  if((String(pr.trk||"").trim()||pr.trkImg)&&(!s.rtype||needsTrk(s.rtype))) it.push({k:"trk"});
+  if((String(pr.trk||"").trim()||trkIm(pr).length)&&(!s.rtype||needsTrk(s.rtype))) it.push({k:"trk",...(trkIm(pr).length?{imgs:trkIm(pr)}:{})});
   if(pr.vid&&pr.vid.mid) it.push({k:pr.vk==="film"?"film":"medley",vid:pr.vid});
   if(s.mvt&&s.mvt.mid) it.push({k:"mvt",vid:s.mvt});
   const st=Math.max(s.appr,s.day-PRE_ANN), d0=dayStart(st)+D, dl=dayStart(s.day)-D, nd=Math.max(1,Math.round((dl-d0)/D)+1);
@@ -389,9 +389,9 @@ const relExtra=x=>{ if(x.k!=="rel") return ""; const pr=(x.src||{}).pr||{}; if(!
   return `<div class="cp-rx">${pr.album?`<p class="cp-ra">💿 ${esc(pr.album)}</p>`:""}${pr.desc?`<p class="cp-x">${esc(pr.desc).replace(/\n/g,"<br>")}</p>`:""}${pr.credit?`<p class="cp-rc">${esc(pr.credit).replace(/\n/g,"<br>")}</p>`:""}${pr.lyr?`<details class="cp-ly"><summary>主打歌歌詞</summary><p>${esc(pr.lyr).replace(/\n/g,"<br>")}</p></details>`:""}</div>`; };
 function coBodyOf(x){ const s=x.src, pr=s.pr||{}; let body="";
   if(x.k==="sched") body=pr.sched?`<button class="cp-img" data-a="cpPh" data-v="${esc(pr.sched)}"><img src="${esc(pr.sched)}" alt=""></button>`:promoSchedCard(s);
-  else if(x.k==="trk") body=pr.trkImg?`<button class="cp-img" data-a="cpPh" data-v="${esc(pr.trkImg)}"><img src="${esc(pr.trkImg)}" alt=""></button>`:promoTrkCard(s);
+  else if(x.k==="trk"&&!(x.imgs||[]).length) body=promoTrkCard(s);
   else if(x.vid){ const pv=s.teaser||(s.teasers||[])[0]||((pr.cv||[]).flatMap(v=>v.ph||[]).filter(Boolean)[0])||""; body=`<button class="cp-vid" data-a="cpVid" data-v="${esc(x.vid.mid)}">${x.vid.thumb?`<img data-mid="${esc(x.vid.thumb)}" alt=""${pv?` src="${esc(pv)}"`:""}>`:pv?`<img src="${esc(pv)}" alt="">`:""}<i>▶</i></button>`; }
-  else if((x.imgs||[]).length) body=x.imgs.length>1?`<div class="cp-sw"><div class="cp-swr">${x.imgs.map(u=>`<button class="cp-img" data-a="cpPh" data-v="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div><div class="cp-swd">${x.imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>`:`<button class="cp-img cp-one" data-a="cpPh" data-v="${esc(x.imgs[0])}"><img src="${esc(x.imgs[0])}" alt="" loading="lazy"></button>`;   /* 很多張：左右滑 */
+  else if((x.imgs||[]).length) body=x.imgs.length>1?`<div class="cp-sw${x.k==="trk"?" ct":""}"><div class="cp-swr">${x.imgs.map(u=>`<button class="cp-img" data-a="cpPh" data-v="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div><div class="cp-swd">${x.imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>`:`<button class="cp-img cp-one" data-a="cpPh" data-v="${esc(x.imgs[0])}"><img src="${esc(x.imgs[0])}" alt="" loading="lazy"></button>`;   /* 很多張：左右滑 */
   return body; }
 /* ---------- SOLOIST／團的官方帳號：同一套出道／回歸宣傳自動發到團社群（圖在上、帳號和文字在下） ---------- */
 const ofAv=gid=>{ const g=groupOf(gid)||{}, ph=gPhoto(gid); return `<span class="av ofc-av" style="background:${grad(g.g||0)}">${ph?`<span class="av-img av-bgi" style="background-image:url('${esc(ph)}')"></span>`:esc(ini(g.name||"?"))}</span>`; };
@@ -404,7 +404,7 @@ const albName=s=>{ const pr=s.pr||{}, nm=pr.album||s.title||""; return `${s.rtyp
 const albTitle=x=>{ const s=x.src, q=s.title?`'${s.title}' `:""; if(x.nm) return q+x.nm; return x.k==="concept"&&x.n?`${q}Concept Photo・${x.n}`:x.k==="rel"?`${q}${x.vid?"M/V":"OUT NOW"}`:x.k==="sched"?`${q}${s.k==="db"?"Debut":"Comeback"} Schedule`:`${q}${PR_KIND[x.k]||""}`; };
 function albThumb(x){ const s=x.src, pr=s.pr||{}, imgs=x.imgs||[];
   if(x.vid){ const pv=s.teaser||(s.teasers||[])[0]||((pr.cv||[]).flatMap(v=>v.ph||[]).filter(Boolean)[0])||""; return {a:"cpVid",v:x.vid.mid,h:`${x.vid.thumb?`<img data-mid="${esc(x.vid.thumb)}" alt=""${pv?` src="${esc(pv)}"`:""}>`:pv?`<img src="${esc(pv)}" alt="">`:""}<i class="alb-p">▶</i>`}; }
-  if(x.k==="sched"||x.k==="trk"){ const u=x.k==="sched"?pr.sched:pr.trkImg; if(u) return {a:"cpPh",v:u,h:`<img src="${esc(u)}" alt="" loading="lazy">`};
+  if(x.k==="sched"||x.k==="trk"&&!imgs.length){ const u=x.k==="sched"?pr.sched:""; if(u) return {a:"cpPh",v:u,h:`<img src="${esc(u)}" alt="" loading="lazy">`};
     return {a:"cmAlbP",v:x.id,h:`<div class="snof-sc">${x.k==="sched"?promoSchedCard(s):promoTrkCard(s)}</div>`}; }
   if(!imgs.length) return null;
   return imgs.length>1?{a:"cmAlbP",v:x.id,h:`<img src="${esc(imgs[0])}" alt="" loading="lazy"><i class="alb-n">${si("carousel","sm")}${imgs.length}</i>`}:{a:"cpPh",v:imgs[0],h:`<img src="${esc(imgs[0])}" alt="" loading="lazy">`}; }
@@ -433,7 +433,7 @@ function ofMix(posts,ofs,more){ const L=[...posts.map(p=>({ts:p.ts||0,h:()=>post
 function ofOpen(id){ const all=coPosts(), x=all.find(y=>y.id===id); if(!x) return; const s=x.src, pr=s.pr||{}, gid=s.gid, cap=coCap(s.co,x.k,s,x), imgs=x.imgs||[];
   let med="";
   if(x.vid) med=`<div class="ofd-v"><video playsinline controls preload="metadata" data-vmid="${esc(x.vid.mid)}"${x.vid.thumb?` data-pmid="${esc(x.vid.thumb)}"`:""}></video></div>`;
-  else if(x.k==="sched"||x.k==="trk") med=`<div class="ofd-ph">${coBodyOf(x)}</div>`;
+  else if(x.k==="sched"||x.k==="trk"&&!imgs.length) med=`<div class="ofd-ph">${coBodyOf(x)}</div>`;
   else if(imgs.length) med=`<div class="ofd-ph">${imgs.map(u=>`<button class="cp-img" data-a="cpPh" data-v="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`;
   const info=`<div class="ofd-i">${albName(s)?`<span class="ofd-tag">${esc(String(albName(s)).replace(/&lt;/g,"<").replace(/&gt;/g,">"))}</span>`:""}<h2>${esc(albTitle(x))}</h2><span class="ofm-h"><button class="ofm-go" data-a="ofGrp" data-v="${esc(gid)}">${ofAv(gid)}</button><span><button class="ofm-go" data-a="ofGrp" data-v="${esc(gid)}">${ofAcct(gid)}</button></span></span><small class="ofd-d">${ofWhen(x.ts)}</small>${cap&&cap.b?`<p class="ofd-x">${capRich(cap.b)}</p>`:""}${relExtra(x)}</div>`;
   const rel=all.filter(y=>y.src&&y.src.id===s.id&&y.id!==id&&albThumb(y)), now=Date.now();
@@ -541,11 +541,13 @@ const coPinList=()=>{ const now=Date.now(); return coFeed("",false).filter(x=>x.
 
 /* ---------- 申請表裡的欄位 ---------- */
 /* 不是單曲／數位單曲 → 要填曲目表 */
+/* 12/31 曲目表圖片不限張數：第一張在 trkImg（舊資料），其他在 trkX */
+const trkIm=pr=>[(pr||{}).trkImg,...((pr||{}).trkX||[])].filter(Boolean);
 const needsTrk=rt=>!!rt&&!!relCfg(rt).trk;
 const promoCheck=f=>needsTrk(f.rtype)&&!String((f.pr||{}).trk||"").split("\n").some(x=>x.trim())?"請填曲目表（一行一首）":"";
 /* 曲目表：選了發行型態就接在下面（單曲、數位單曲不用填） */
 function promoTrk(f){ const pr=f.pr||(f.pr={time:"18:00",cv:[],vk:"",trk:""}); const img=(u,ex)=>`<button class="db-slot t sm" data-a="prImg" ${ex}>${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}</button>`;
-  return `${needsTrk(f.rtype)?`<span class="fs-f-lab">曲目表</span><textarea id="prTrk" class="a-nick-in pr-trk" rows="4" placeholder="輸入文字">${esc(pr.trk||"")}</textarea><div class="db-up4 one">${img(pr.trkP||pr.trkImg,'data-k="trk"',"")}</div>`:""}`; }
+  return `${needsTrk(f.rtype)?`<span class="fs-f-lab">曲目表</span><textarea id="prTrk" class="a-nick-in pr-trk" rows="4" placeholder="輸入文字">${esc(pr.trk||"")}</textarea><div class="db-up4 pr-trks">${trkIm(pr).map((u,i)=>`<span class="pr-tkw">${img((typeof pr.trkP==="object"&&pr.trkP||{})[u]||u,`data-k="trk" data-i="${i}"`)}<button class="pr-tkx" data-a="prTrkDel" data-i="${i}" aria-label="刪除第 ${i+1} 張">${XI}</button></span>`).join("")}${img("",'data-k="trk" aria-label="加曲目表圖片"')}</div>`:""}`; }
 const prImgSlot=(u,ex,lab)=>`<button class="db-slot t sm" data-a="prImg" ${ex}>${u?`<img src="${esc(u)}" alt="">`:`<b>＋</b>`}${lab?`<small>${lab}</small>`:""}</button>`;
 const prOf=f=>{ const pr=f.pr||(f.pr={time:"18:00",cv:[],vk:"",trk:""}); pr.cv=pr.cv||[]; return pr; };
 const prTimeF=f=>`<input id="prTime" class="a-nick-in" type="time" value="${esc(prOf(f).time||"18:00")}">`;
@@ -557,7 +559,7 @@ const prVidF=f=>{ const pr=prOf(f); return `<div class="chips"><button class="ch
 function promoKeep(f){ const pr=f.pr||(f.pr={time:"18:00",cv:[],vk:"",trk:""}); const v=id=>{ const e=document.getElementById(id); return e?e.value:null; }; const tm=v("prTime"), tk=v("prTrk"); if(tm!=null) pr.time=tm||"18:00"; if(tk!=null) pr.trk=tk; PR_EX.forEach(k=>{ const x=v("prX_"+k); if(x!=null) pr[k]=x; }); (pr.cv||[]).forEach((c,i)=>{ const n=v("prCv"+i); if(n!=null) c.n=n; }); { const n0=v("prAv0"); if(n0!=null&&!(pr.av&&pr.av.length)) pr.av=[{n:""}]; } (pr.av||[]).forEach((c,i)=>{ const n=v("prAv"+i); if(n!=null) c.n=n; }); }
 /* 存進申請：預覽用的 blob 網址不存 */
 const PR_EX=["album","desc","credit","lyr","sc","fan","intro","t2","spk"];
-const promoClean=pr=>pr?{...(pr.fy&&Object.keys(pr.fy).length?{fy:Object.fromEntries(Object.entries(pr.fy).filter(([k,v])=>v&&v.m).map(([k,v])=>{ const r={...v}; delete r._pv; return [k,r]; }))}:{}),...(pr.mv2&&pr.mv2.mid&&String(pr.t2||"").trim()?{mv2:pr.mv2}:{}),...Object.fromEntries(PR_EX.filter(k=>String(pr[k]||"").trim()).map(k=>[k,String(pr[k]).trim()])),time:pr.time||"18:00",sched:pr.sched||"",...(pr.cov?{cov:pr.cov}:{}),...(pr.av&&pr.av.some(x=>String(x.n||"").trim()||x.cov)?{av:pr.av.map(x=>({n:String(x.n||"").trim(),...(x.cov&&!/^blob:/.test(x.cov)?{cov:x.cov}:{})}))}:{}),trk:pr.trk||"",trkImg:pr.trkImg||"",cv:(pr.cv||[]).map(c=>({n:c.n||"",ph:(c.ph||[]).filter(Boolean)})).filter(c=>c.ph.length||c.n),vk:pr.vid?pr.vk:"",vid:pr.vk&&pr.vid?pr.vid:null,...(pr.at&&Object.keys(pr.at).length?{at:{...pr.at}}:{}),...(pr.nm&&Object.keys(pr.nm).length?{nm:{...pr.nm}}:{}),...(pr.pc&&Object.keys(pr.pc).length?{pc:Object.fromEntries(Object.entries(pr.pc).filter(([k,v])=>v&&!/^blob:/.test(v)))}:{}),...(pr.pcb&&!/^blob:/.test(pr.pcb)?{pcb:pr.pcb}:{}),...Object.fromEntries(["pcbs","mcf","mcb"].map(k=>[k,Object.fromEntries(Object.entries(pr[k]||{}).filter(([x,v])=>v&&!/^blob:/.test(v)))]).filter(([k,o])=>Object.keys(o).length)),...(pr.stk&&!/^blob:/.test(pr.stk)?{stk:pr.stk}:{})}:null;   /* 12/2 修：小卡卡面以前存申請時被丟掉；加上卡背 */
+const promoClean=pr=>pr?{...(pr.fy&&Object.keys(pr.fy).length?{fy:Object.fromEntries(Object.entries(pr.fy).filter(([k,v])=>v&&v.m).map(([k,v])=>{ const r={...v}; delete r._pv; return [k,r]; }))}:{}),...(pr.mv2&&pr.mv2.mid&&String(pr.t2||"").trim()?{mv2:pr.mv2}:{}),...Object.fromEntries(PR_EX.filter(k=>String(pr[k]||"").trim()).map(k=>[k,String(pr[k]).trim()])),time:pr.time||"18:00",sched:pr.sched||"",...(pr.cov?{cov:pr.cov}:{}),...(pr.av&&pr.av.some(x=>String(x.n||"").trim()||x.cov)?{av:pr.av.map(x=>({n:String(x.n||"").trim(),...(x.cov&&!/^blob:/.test(x.cov)?{cov:x.cov}:{})}))}:{}),trk:pr.trk||"",trkImg:trkIm(pr)[0]||"",...(trkIm(pr).length>1?{trkX:trkIm(pr).slice(1)}:{}),cv:(pr.cv||[]).map(c=>({n:c.n||"",ph:(c.ph||[]).filter(Boolean)})).filter(c=>c.ph.length||c.n),vk:pr.vid?pr.vk:"",vid:pr.vk&&pr.vid?pr.vid:null,...(pr.at&&Object.keys(pr.at).length?{at:{...pr.at}}:{}),...(pr.nm&&Object.keys(pr.nm).length?{nm:{...pr.nm}}:{}),...(pr.pc&&Object.keys(pr.pc).length?{pc:Object.fromEntries(Object.entries(pr.pc).filter(([k,v])=>v&&!/^blob:/.test(v)))}:{}),...(pr.pcb&&!/^blob:/.test(pr.pcb)?{pcb:pr.pcb}:{}),...Object.fromEntries(["pcbs","mcf","mcb"].map(k=>[k,Object.fromEntries(Object.entries(pr[k]||{}).filter(([x,v])=>v&&!/^blob:/.test(v)))]).filter(([k,o])=>Object.keys(o).length)),...(pr.stk&&!/^blob:/.test(pr.stk)?{stk:pr.stk}:{})}:null;   /* 12/2 修：小卡卡面以前存申請時被丟掉；加上卡背 */
 const promoLoad=pr=>pr?{...JSON.parse(JSON.stringify(pr)),cv:(pr.cv||[]).map(c=>({n:c.n,ph:[...(c.ph||[])]}))}:{time:"18:00",cv:[],vk:"",trk:""};
 async function prImgUp(file,mx){ const b=await shrinkImg(file,mx||1600), prev=URL.createObjectURL(b);
   const url=(HB_ON&&await hbImgUrl("promo_"+Date.now().toString(36)+".jpg",b))||await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.readAsDataURL(b); }); return {url,prev}; }
@@ -572,13 +574,19 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
   if(a==="prCvAdd"){ pr.cv.push({n:"",ph:[],phP:[]}); dbReform(); return; }
   if(a==="prAvAdd"){ pr.av=pr.av&&pr.av.length?pr.av:[{n:""}]; if(pr.av.length>=6){ toast("最多 6 個版本"); return; } pr.av.push({n:""}); dbReform(); return; }
   if(a==="prAvDel"){ (pr.av||[]).splice(+t.dataset.i,1); dbReform(); return; }
+  if(a==="prTrkDel"){ const L=trkIm(pr); L.splice(+t.dataset.i,1); pr.trkImg=L[0]||""; pr.trkX=L.slice(1); dbReform(); return; }
   if(a==="prCvDel"){ pr.cv.splice(+t.dataset.i,1); dbReform(); return; }
   if(a==="prVk"){ if(pr.vk!==t.dataset.v){ pr.vk=t.dataset.v; pr.vid=null; pr.vidP=""; } dbReform(); return; }
   if(f.busy) return;
+  if(a==="prImg"&&t.dataset.k==="trk"){ const at=t.dataset.i==null?-1:+t.dataset.i, inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; if(at<0) inp.multiple=true;
+    inp.onchange=async()=>{ const F=[...(inp.files||[])]; if(!F.length) return; let bad=0;
+      for(let i=0;i<F.length;i++){ f.busy=F.length>1?`上傳中… ${i+1}／${F.length}`:"上傳中…"; dbReform();
+        try{ const {url,prev}=await prImgUp(F[i],0), L=trkIm(pr); if(at>=0&&at<L.length) L[at]=url; else L.push(url); pr.trkImg=L[0]; pr.trkX=L.slice(1); pr.trkP={...(typeof pr.trkP==="object"&&pr.trkP||{}),[url]:prev}; }catch(err){ bad++; } }
+      f.busy=""; dbReform(); if(bad) toast(bad===1&&F.length===1?"這張圖讀不出來":`有 ${bad} 張圖讀不出來`); }; pickClick(inp); return; }
   if(a==="prImg"){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
     inp.onchange=async()=>{ const f0=inp.files&&inp.files[0]; if(!f0) return; f.busy="上傳中…"; dbReform();
       try{ const k=t.dataset.k, {url,prev}=await prImgUp(f0,k==="stk"?2400:0);
-        if(k==="stk"){ pr.stk=url; pr.stkP=prev; } else if(k==="sched"){ pr.sched=url; pr.schedP=prev; } else if(k==="trk"){ pr.trkImg=url; pr.trkP=prev; } else if(k==="cov"){ pr.cov=url; pr.covP=prev; } else if(k==="avc"){ const x=(pr.av||[])[+t.dataset.i]; if(x){ x.cov=url; x.covP=prev; } } else if(k==="pc"){ pr.pc=pr.pc||{}; pr.pcP=pr.pcP||{}; pr.pc[t.dataset.m]=url; pr.pcP[t.dataset.m]=prev; } else if(k==="pcb"){ pr.pcb=url; pr.pcbP=prev; } else if(k==="pcbs"||k==="mcf"||k==="mcb"){ pr[k]={...(pr[k]||{}),[t.dataset.m]:url}; pr[k+"P"]={...(pr[k+"P"]||{}),[t.dataset.m]:prev}; }
+        if(k==="stk"){ pr.stk=url; pr.stkP=prev; } else if(k==="sched"){ pr.sched=url; pr.schedP=prev; } else if(k==="cov"){ pr.cov=url; pr.covP=prev; } else if(k==="avc"){ const x=(pr.av||[])[+t.dataset.i]; if(x){ x.cov=url; x.covP=prev; } } else if(k==="pc"){ pr.pc=pr.pc||{}; pr.pcP=pr.pcP||{}; pr.pc[t.dataset.m]=url; pr.pcP[t.dataset.m]=prev; } else if(k==="pcb"){ pr.pcb=url; pr.pcbP=prev; } else if(k==="pcbs"||k==="mcf"||k==="mcb"){ pr[k]={...(pr[k]||{}),[t.dataset.m]:url}; pr[k+"P"]={...(pr[k+"P"]||{}),[t.dataset.m]:prev}; }
         else { const c=pr.cv[+t.dataset.i]; if(c){ const j=+t.dataset.j; c.ph=c.ph||[]; c.phP=c.phP||[]; c.ph[j]=url; c.phP[j]=prev; } }
         f.busy=""; dbReform(); }catch(err){ f.busy=""; dbReform(); toast("這張圖讀不出來"); } }; pickClick(inp); return; }
   if(a==="prVid"){ const inp=document.createElement("input"); inp.type="file"; inp.accept="video/*";

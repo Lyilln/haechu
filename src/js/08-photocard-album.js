@@ -123,7 +123,7 @@ function dbCheck(f){ const pr=prOf(f), cv=(pr.cv||[]).filter(v=>(v.ph||[]).some(
   const rc=relCfg(f.rtype);
   return [["Teaser 照片",!!(f.teaser||(f.tx||[]).some(Boolean))],[`概念照（至少 ${rc.cv} 個版本）`,cv>=rc.cv],...(rc.trk?[["曲目表",!!String(pr.trk||"").trim()]]:[]),...(rc.hl?[["Highlight Medley／概念影片",!!pr.vid]]:[]),["MV Teaser",!!f.mvt],["MV",!!f.mv],...(rc.alb?[["專輯名稱",!!String(pr.album||"").trim()],["專輯介紹",!!String(pr.desc||"").trim()]]:[]),["製作人員",!!String(pr.credit||"").trim()],["結尾妖精",Object.values(pr.fy||{}).some(v=>v&&v.m)],...(db?[["粉絲名",!!String(pr.fan||"").trim()]]:[])]; }
 /* 排程每一則放的是什麼：照片縮圖／影片（▶）／排程表、曲目表 */
-function dbPlanTh(f,x){ const pr=prOf(f), v=x.vid, im=(x.imgs||[])[0]||(x.k==="sched"?(pr.schedP||pr.sched):x.k==="trk"?pr.trkImg:x.k==="mvt"?f.mtPrev:(x.k==="medley"||x.k==="film")?pr.vidP:"")||(v&&v.thumb)||"";
+function dbPlanTh(f,x){ const pr=prOf(f), v=x.vid, im=(x.imgs||[])[0]||(x.k==="sched"?(pr.schedP||pr.sched):x.k==="mvt"?f.mtPrev:(x.k==="medley"||x.k==="film")?pr.vidP:"")||(v&&v.thumb)||"";
   const vd=!!(v&&v.mid&&x.k!=="rel"), tag=vd?"影片":x.k==="trk"&&!im?"曲目":x.k==="sched"&&!im?"自動":"照片";
   return `<i class="dbx-th">${im?`<img src="${esc(im)}" alt="">`:""}${vd?"<u>▶</u>":""}<em>${tag}</em></i>`; }
 function dbPlanPv(f){ const day=ymdTs(f.date); if(!day) return ""; const sv={k:f.cb?"cb":"db",id:"pv",name:f.cb?((groupOf(f.gid)||{}).name||""):(f.kind==="group"?f.gname:f.name)||"",title:f.cb?f.title:f.song,day,appr:f.editId||f.pre?Math.min(Date.now(),day-PRE_MIN):Date.now(),teaser:f.teaser||f.tPrev||"",teasers:(f.tx||[]).filter(Boolean),mvt:f.mvt,pr:{...prOf(f),vid:prOf(f).vid},rtype:f.rtype||""};

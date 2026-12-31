@@ -25,7 +25,7 @@ function snOfFill(p){ if(p._ofT===OFM.t&&OFM.m) return; const o=p.of, M=snOfMap(
   try{
     if(o.t==="cp"){ const x=M["cp:"+o.id]; if(!x) gone=true; else { const s0=x.src, pr=s0.pr||{}; cap=ofCap(coCap(s0.co,x.k,s0,x));
       if(x.k==="sched") media=pr.sched?[{type:"image",url:pr.sched}]:[{type:"html",h:promoSchedCard(s0),t:"SCHEDULE"}];
-      else if(x.k==="trk") media=pr.trkImg?[{type:"image",url:pr.trkImg}]:[{type:"html",h:promoTrkCard(s0),t:"TRACK LIST"}];
+      else if(x.k==="trk") media=(x.imgs||[]).length?x.imgs.map(u=>({type:"image",url:u})):[{type:"html",h:promoTrkCard(s0),t:"TRACK LIST"}];
       else if(x.vid&&x.vid.mid&&x.k!=="rel") media=[{type:"video",mid:x.vid.mid,poster:x.vid.thumb||""}];   /* 完整 MV 不放 SNS：只放 MV Teaser、Highlight Medley 這些預告 */
       else if((x.imgs||[]).length) media=x.imgs.map(u=>({type:"image",url:u}));
       else media=[{type:"html",h:ofCard(x.k==="sc"?"SHOWCASE":x.nm||PR_KIND[x.k]||"NOTICE",s0.name,s0.title?`《${s0.title}》`:"",s0.g,s0.teaser),t:x.nm||PR_KIND[x.k]||""}]; } }
