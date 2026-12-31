@@ -89,17 +89,26 @@ const canModerate=()=>isAdminAcct()&&!sbxOn();   /* 管理員帳號在哪一端�
 /* ===== 確認視窗（App 內建，取代瀏覽器的 confirm） ===== */
 function ask(text,fn,{title="確認一下",ok="確定",danger=true}={}){
   ui.askFn=fn; let box=document.getElementById("askLayer"); if(!box){ box=document.createElement("div"); box.id="askLayer"; document.body.appendChild(box); }
-  box.innerHTML=`<div class="t-modal-w" data-a="askX"><div class="t-modal${typeof vtoCls==="function"?vtoCls():""}" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p>
+  const vc=typeof vtoCls==="function"?vtoCls():""; text=String(text==null?"":text);
+  if(!vc&&title==="確認一下"){ const q=/^([^？?\n]{2,24}[？?])\s*([\s\S]*)$/.exec(text); if(q){ title=q[1]; text=q[2]; } }   /* 12/31 問句直接當標題，不要每次都是「確認一下」 */
+  box.innerHTML=`<div class="t-modal-w${vc?"":" btsh"}" data-a="askX"><div class="t-modal${vc}" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:""}
     <div class="t-mb"><button class="t-mbtn ${danger?"danger":"main"}" data-a="askOk">${esc(ok)}</button><button class="t-mbtn" data-a="askX">取消</button></div></div></div>`;
 }
 const askClose=()=>{ const b=document.getElementById("askLayer"); if(b) b.innerHTML=""; };
 /* 12/21 取代系統的 prompt() 框（iPhone 那個灰框很醜）：跟 ask 同一個樣子，多一格輸入；回傳 Promise，按取消是 null */
 function askText(title,def="",{ph="",max=60,ok="好"}={}){ return new Promise(res=>{ let box=document.getElementById("askTLayer"); if(!box){ box=document.createElement("div"); box.id="askTLayer"; document.body.appendChild(box); }
-  box.innerHTML=`<div class="t-modal-w" data-at="x"><div class="t-modal at-m" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3><input class="at-in" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(def||"")}" enterkeyhint="done"><div class="t-mb"><button class="t-mbtn main" data-at="ok">${esc(ok)}</button><button class="t-mbtn" data-at="x">取消</button></div></div></div>`;
+  box.innerHTML=`<div class="t-modal-w btsh" data-at="x"><div class="t-modal at-m" role="dialog" aria-label="${esc(title)}"><header class="at-h"><button data-at="x">取消</button><b>${esc(title)}</b><button class="ok" data-at="ok">${esc(ok==="好"?"完成":ok)}</button></header><label class="at-l"><input class="at-in" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(def||"")}" enterkeyhint="done"><small><i>${String(def||"").length}</i>/${max}</small></label></div></div>`;
   const inp=box.querySelector(".at-in"), done=v=>{ box.innerHTML=""; res(v); };
   box.onclick=e=>{ const t=e.target.closest("[data-at]"); if(!t) return; if(t.dataset.at==="x"&&t!==e.target&&t.classList.contains("t-modal-w")) return; e.stopPropagation(); done(t.dataset.at==="ok"?inp.value:null); };
-  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); done(inp.value); } });
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); done(inp.value); } });
+  inp.addEventListener("input",()=>{ const c=box.querySelector(".at-l i"); if(c) c.textContent=inp.value.length; });
   setTimeout(()=>{ try{ inp.focus(); inp.setSelectionRange(0,inp.value.length); }catch(e){} },60); }); }
+
+/* 12/31 從底下滑上來的視窗（.btsh）：打字時整塊跟著鍵盤往上，不會被蓋住。直接量「視窗底」和「看得到的底」差多少，縮放過的頁面也不會算錯 */
+{ const vv=window.visualViewport; let q=0; const fit=()=>{ q=0; const L=[...document.querySelectorAll(".btsh,.eds-w")], w=L[L.length-1]; if(!w) return; const m=w.firstElementChild, a=document.activeElement; if(!m) return;
+    const cur=parseFloat(w.style.paddingBottom)||0; if(!a||!w.contains(a)||!/^(INPUT|TEXTAREA)$/.test(a.tagName)){ if(cur) w.style.paddingBottom=""; m.style.maxHeight=""; return; }
+    const r=m.getBoundingClientRect(), k=r.width/(m.offsetWidth||1)||1, nx=Math.max(0,cur+(r.bottom-(vv.offsetTop+vv.height))/k); if(Math.abs(nx-cur)>1) w.style.paddingBottom=nx.toFixed(1)+"px"; m.style.maxHeight=nx>60?(vv.height*.94/k).toFixed(0)+"px":""; };
+  const go=()=>{ if(!q) q=requestAnimationFrame(fit); }; if(vv){ vv.addEventListener("resize",go); vv.addEventListener("scroll",go); document.addEventListener("focusin",()=>setTimeout(go,320)); document.addEventListener("focusout",()=>setTimeout(go,120)); } }
 
 /* ===== TIE 未讀：紅色小月亮 ===== */
 const MOON='<svg viewBox="0 0 24 24"><path d="M15 3.4A8.8 8.8 0 1 0 20.6 15.6 6.4 6.4 0 0 1 15 3.4z" fill="#F43F5E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="18.6" cy="6.6" r="1.4" fill="#F9A8D4"/></svg>';
@@ -150,7 +159,7 @@ document.addEventListener("touchend",()=>{
 /* ===== 加到主畫面 ===== */
 function openA2H(){
   tieModal("加到主畫面",`<ol class="a2h"><li><b>1</b><span>用 Safari 打開這個 App 的連結</span></li><li><b>2</b><span>點下方的「分享」按鈕（方框加向上箭頭）</span></li><li><b>3</b><span>往下找「加入主畫面」，名稱填「HAECHU」後按「新增」</span></li></ol>
-    <p class="a2h-n">之後從主畫面的圖示就能直接打開。現在這個版本放在 Claude 的頁面裡，打開時上方還會看到瀏覽器的列；要變成完全全螢幕的 App，需要把它放到自己的網址上。</p>`,`<button class="t-mbtn main" data-a="tCloseLayer">知道了</button>`);
+    <p class="a2h-n">之後從主畫面的圖示就能直接打開。</p>`,`<button class="t-mbtn main" data-a="tCloseLayer">知道了</button>`);
 }
 
 /* ===== TIE BOX：照片、語音（存在這支手機的 IndexedDB） ===== */

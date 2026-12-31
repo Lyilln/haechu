@@ -133,7 +133,7 @@ function openTieDrawer(member){
   const dw=layer.querySelector(".t-drawer-w"); if(dw&&dw.classList.contains("static")) dw.classList.add("open"); else requestAnimationFrame(()=>{const d=layer.querySelector(".t-drawer-w"); if(d) d.classList.add("open");});
 }
 function tieModal(title,text,buttons,cls=""){ cls=String(cls).replace(/\brow\b/,"mrow");   /* 「row」會撞到全域的 .row 樣式 */
-  setLayer(`<div class="t-modal-w" data-a="tCloseLayer"><div class="t-modal ${cls}" role="dialog" aria-label="${esc(title||"提示")}">
+  setLayer(`<div class="t-modal-w btsh" data-a="tCloseLayer"><div class="t-modal ${cls}" role="dialog" aria-label="${esc(title||"提示")}">
     ${title?`<h3>${title}</h3>`:""}${text?`<p>${text}</p>`:""}<div class="t-mb">${buttons}</div></div></div>`,"modal");
 }
 /* 編輯文字的小視窗（說明、影片標題、分區名稱共用）：上面一排「取消｜標題｜完成」、下面輸入框＋字數 */

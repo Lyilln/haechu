@@ -277,7 +277,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "lpPick": { const i=document.getElementById("ltitle"), cur=i?i.value:(ui.lTitle||""); ui.lpT=ui.lpT||{}; ui.lpT[ui.lPlan||""]=cur;   /* 12/15 臨時標題、各場次標題各自記住，切來切去不會互相蓋掉 */
       ui.lPlan=t.dataset.v||null; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan); const k=ui.lPlan||""; ui.lTitle=k in ui.lpT?ui.lpT[k]:p?(p.title||""):""; const y=window.scrollY; render(); window.scrollTo(0,y); break; }
     case "startLive": { const title=(document.getElementById("ltitle")||{value:""}).value.trim(); ui.lTitle=title; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan);
-      tieModal("現在開播？",`${title?`<b>${esc(title)}</b>`:"沒有寫標題，會用預設標題。"}${p?"排好的這一場現在開始，預告會收掉。":""}粉絲會收到開播通知。`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
+      tieModal("現在開播？",`${title?`<b>${esc(title)}</b><br>`:"沒有寫標題，會用預設標題。<br>"}${p?"排好的這一場現在開始，預告會收掉。":""}粉絲會收到開播通知。`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
     case "startLiveGo": { layer.innerHTML=""; const title=String(ui.lTitle||"").trim(); ui.hostReply=null; const pid=ui.lPlan; ui.lPlan=null; const {l:nl,reached}=startLive(session().member,title,pid); ui.lTitle=""; ui.lDraft=""; render(); window.scrollTo(0,0);
       toast(reached?"開播了！粉絲收到通知了":"開播了！"); break; }
     case "delEvent": ask("確定要刪除這個活動嗎？",()=>{ deleteEvent(t.dataset.id); render(); toast("已刪除"); }); break;
@@ -849,7 +849,8 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsPadClear": { if(ui.kp&&ui.kp.alive()) ui.kp.clear(); const cv=document.getElementById("fsCanvas"); if(cv){ cv.getContext("2d").clearRect(0,0,cv.width,cv.height); ui.fsInk=false; } break; }
     case "fsPadDone": { const cv=document.getElementById("fsCanvas"), ev=fsGet(t.dataset.v); if(!cv||!ev) break; if(ui.kp&&ui.kp.alive()){ ui.fsInk=ui.kp.has(); if(ui.fsInk) ui.kp.exportTo(cv); } if(!ui.fsInk){ toast("還沒有簽名喔"); break; }
       const o=document.createElement("canvas"); o.width=300; o.height=300; o.getContext("2d").drawImage(cv,0,0,300,300);
-      const pi=fsPairIdx(ev,session().member); if(pi<0){ layer.innerHTML=""; break; } const s2=ev.slots[pi], m0=((document.getElementById("fsPadMsg")||{}).value||"").trim(); fsSign(ev.id,fsSignKey(ev,s2),session().member,{sig:o.toDataURL("image/png"),msg:m0}); layer.innerHTML=""; toast(`簽好了，${s2.name} 會收到簽名專輯`); break; }
+      const pi=t.dataset.i==null?-1:+t.dataset.i, s2=ev.slots[pi]; if(!s2){ layer.innerHTML=""; break; }   /* 12/31 打開簽名板時是誰就簽給誰（以前時間到換下一位，會簽到下一位的專輯、或直接不見） */
+      const m0=((document.getElementById("fsPadMsg")||{}).value||"").trim(); fsSign(ev.id,fsSignKey(ev,s2),session().member,{sig:o.toDataURL("image/png"),msg:m0}); layer.innerHTML=""; toast(`簽好了，${s2.name} 會收到簽名專輯`); break; }
     case "demoToggle": S.set(K.demoOn,!demoOn()); lsRerender(); toast(demoOn()?"示範按鈕顯示中":"示範按鈕已隱藏，成員看不到了"); break;
     default: return CLICK_NO;
   } }

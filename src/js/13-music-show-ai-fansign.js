@@ -594,7 +594,7 @@ function openSignPad(id){
     <div class="fs-pad-c" style="--c1:${c[0]};--c2:${c[1]}"><canvas id="fsCanvas" width="600" height="600"></canvas></div>
     <div class="fs-pens">${["#111827","#FFFFFF","#EC4899","#6F2FE6","#F59E0B"].map((p,i)=>`<button class="${i===0?"on":""}" style="background:${p}" data-a="fsPen" data-v="${p}" aria-label="筆的顏色"></button>`).join("")}</div>
     ${ev.toSign?`<p class="fs-pad-to">這場有 To 簽：簽名上方會自動寫「To. ${esc(fsToOf(s))}」和日期</p><input id="fsPadMsg" class="fs-pad-msg" maxlength="20" placeholder="輸入文字" value="${esc(oldMsg||(s.greet||[]).map(g=>g.split(" ")[1]||g).join(" "))}">`:`<p class="fs-pad-to">這場是盲簽：只簽名字，不寫粉絲的名字</p>`}
-    <div class="ls-btns"><button class="btn btn-soft" data-a="fsPadClear">清掉</button><button class="btn btn-soft" data-a="tCloseLayer">取消</button><button class="btn btn-main" data-a="fsPadDone" data-v="${id}">簽好了</button></div></div></div>`,"signpad");
+    <div class="ls-btns"><button class="btn btn-soft" data-a="fsPadClear">清掉</button><button class="btn btn-soft" data-a="tCloseLayer">取消</button><button class="btn btn-main" data-a="fsPadDone" data-v="${id}" data-i="${pi}">簽好了</button></div></div></div>`,"signpad");
   const cv=document.getElementById("fsCanvas"), x=cv.getContext("2d"); ui.fsPen="#111827"; ui.fsInk=false;
   x.lineCap="round"; x.lineJoin="round"; let last=null; cv.style.touchAction="none";
   const pt=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; };

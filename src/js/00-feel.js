@@ -61,12 +61,12 @@ var AN={
         onComplete:()=>{ L.style.removeProperty("transform"); L.style.transition=""; L.classList.remove("mo-run"); } });
       return true; }catch(e){ L.style.transition=""; return false; } },
   /* 彈窗、底部選單 */
-  SH:".ios-sh,.pv-s,.sheet,.t-sheet,.cmx-sh",
+  SH:".ios-sh,.pv-s,.sheet,.t-sheet,.cmx-sh,.btsh>.t-modal,.eds",
   AL:".ios-al,.pv-d,.t-modal",
   pop(n){ if(!AN.ok()||!n||n.nodeType!==1||n.closest(".static")) return;
     const sh=n.matches(AN.SH)?[n]:[...n.querySelectorAll(AN.SH)], al=n.matches(AN.AL)?[n]:[...n.querySelectorAll(AN.AL)];
     sh.forEach(el=>{ el.style.animation="none"; AN.run(el,{y:{from:"100%",to:0,ease:AN.sp(.14,480)}},["transform"]); });
-    al.forEach(el=>{ el.style.animation="none"; AN.run(el,{scale:{from:.86,to:1,ease:AN.sp(.38,420)},opacity:{from:0,to:1,duration:160,ease:"outQuad"}}); });
+    al.forEach(el=>{ if(el.parentNode&&el.parentNode.classList.contains("btsh")) return; el.style.animation="none"; AN.run(el,{scale:{from:.86,to:1,ease:AN.sp(.38,420)},opacity:{from:0,to:1,duration:160,ease:"outQuad"}}); });
   },
   toastIn(el){ if(!AN.ok()) return; el.style.animation="none"; AN.run(el,{y:{from:18,to:0,ease:AN.sp(.4,460)},scale:{from:.88,to:1,ease:AN.sp(.4,460)},opacity:{from:0,to:1,duration:180,ease:"outQuad"}}); },
   toastOut(el){ if(!AN.ok()){ el.classList.add("out"); setTimeout(()=>el.remove(),260); return; }
