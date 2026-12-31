@@ -55,7 +55,7 @@ function mcRemind(){ try{ const s=session(); if(!s||s.role!=="artist"||layer.inn
   const so=getMShow().songs.find(x=>x.gid===m.group&&songRel(x)<MS_NEW&&songPhase(x)!=="end"); if(!so||mcDone(m.group)) return;
   const k="hc_mcrem_"+m.group, d=new Date().toDateString(); if(localStorage.getItem(k)===d) return; localStorage.setItem(k,d);
   tieModal("請補上公放卡",`《${esc(so.title)}》的公放卡會在<b>${mcWeek(so)==="2026-11-16"?"這一週（11/16～11/22）":"11/23 那一週"}</b>發給投票的粉絲。<br><br>在那之前，請到 ME → 專輯・小卡，幫每位成員上傳公放卡的正面（必放）。`,`<button class="t-mbtn main" data-a="artAlb">去上傳</button><button class="t-mbtn" data-a="tCloseLayer">晚點</button>`); }catch(e){} }   /* 公放卡：發歌後的第一個打歌週 */
-const songOf=id=>{ if(String(id).startsWith("demo_")) return MUS_DEMO().find(s=>s.id===id); const m=getMShow(); return m.songs.find(s=>s.id===id)||(m.ended||[]).find(s=>s.id===id); };
+const songOf=id=>{ if(String(id).startsWith("demo_")) return MUS_DEMO().find(s=>s.id===id); const m=getMShow(); return m.songs.find(s=>s.id===id)||(m.ended||[]).find(s=>s.id===id)||ccXSong(id); };
 /* 示範（只有 HUSSEY 的粉絲身分看得到）：沒有打歌中的歌時，放 3 首示範歌，投票只記在這支手機的這次打開，不存、不上雲端 */
 const musDemo=()=>{ try{ if(ui.tourDemo) return true; const s=session(); if(s&&s.role==="artist") return typeof demoOn==="function"&&demoOn(); if(!s||s.role!=="fan") return false; const a=ACCOUNTS[s.email]||{}, m=MEMBERS[a.member||s.home||""], g=m&&groupOf(m.group), U=x=>String(x||"").toUpperCase()==="HUSSEY"; return U(a.name)||U(m&&m.name)||!!(g&&U(g.name)); }catch(e){ return false; } };
 const mvSongTitle=gid=>{ const mv=(S.get(K.vods,[])||[]).filter(v=>v.gid===gid&&typeof vodIsMV==="function"&&vodIsMV(v)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]; return mv?mvTitleOf(mv.title):""; };

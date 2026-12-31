@@ -20,14 +20,8 @@ const activeCmd=()=>{ const ls=lightsea(), c=ls&&ls.cmd; return c&&c.until>Date.
 const curConcert=()=>liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null);
 const canCtl=(c,mid)=>!c||c.demo||!c.host||c.host===mid||c.co===mid;
 function ccTimeline(c){ if(!c||!c.setlist||!c.setlist.length) return null; const n=Date.now(); let t=c.startTs;
-  for(let i=0;i<c.setlist.length;i++){ const it=c.setlist[i], tr=trackOf(it.sid), d=(tr?tr.dur:180)*1000; if(n<t+d) return {i,cur:{sid:it.sid,at:t},ia:i<(c.nIa||0),total:c.setlist.length,next:c.setlist[i+1]||null}; t+=d; }
+  for(let i=0;i<c.setlist.length;i++){ const it=c.setlist[i], tr=trackOf(it.sid), d=(tr?tr.dur:180)*1000; if(n<t+d) return {i,cur:{sid:it.sid,at:t},ia:i<(c.nIa||0),ch:it.ch!==0,total:c.setlist.length,next:c.setlist[i+1]||null}; t+=d; }
   return {i:c.setlist.length,cur:null,ia:false,total:c.setlist.length,done:true,next:null}; }
-
-function acOpenCard(mid){ const gid=MEMBERS[mid].group, T=getTracks(), ms=getMShow(), songs0=[...ms.songs,...(ms.ended||[])].filter(x=>x.gid===gid&&T[x.id]).map(x=>({id:x.id,title:x.title})), songs=songs0.length?songs0:[{id:"demo",title:mvSongTitle(gid)||((grpSong(gid)||{}).title)||"出道曲"}], set=ui.acSet||[], n=Math.min(ui.acIa==null?Math.min(2,set.length):ui.acIa,set.length), iaMin=Math.round(set.slice(0,n).reduce((a,sid)=>{ const tr=trackOf(sid); return a+(tr?tr.dur:180); },0)/60);
-  return `<div class="lsp"><div class="lsp-h"><b>開演唱會</b><span>${esc(groupOf(gid).name)}・2 小時</span></div><label class="field" style="margin-top:8px"><input id="acTitle" placeholder="演唱會名稱" value="${esc(ui.acTitle||"")}"></label>
-    <span class="lsp-l">歌單</span><div class="lsp-songs">${songs.map(x=>{ const k=set.indexOf(x.id); return `<button class="${k>=0?"on":""}" data-a="acSong" data-v="${x.id}">${k>=0?`${k+1}. `:""}《${esc(x.title)}》</button>`; }).join("")}</div>
-    <span class="lsp-l">互動歌</span><div class="ls-seg"><button data-a="acIa" data-v="-1" ${n<=0?"disabled":""}>－</button><button class="on">${set.length?`前 ${n} 首`:"先選歌單"}</button><button data-a="acIa" data-v="1" ${n>=set.length?"disabled":""}>＋</button></div>
-    <button class="btn btn-main btn-block" style="margin-top:10px" data-a="acLater">10 分鐘後開演</button><button class="btn btn-soft btn-block" style="margin-top:8px" data-a="acNow">現在開演</button></div>`; }
 
 /* 燈海 3D：從舞台看出去的整個場館，幾千支應援棒一階一階排上去
    ・顏色、呼吸／閃爍／波浪／彩虹、亮白燈、排字、揮棒熱度（SEA.boost）、燈暗（dim）全部跟著燈控台
@@ -441,19 +435,6 @@ function rgSync(){
 /* ---------- 藝人燈控台：播放音樂 ---------- */
 
 /* ---------- 管理員：音樂與應援詞 ---------- */
-function concertMusicHtml(){
-  const gid=ui.cmGid&&groupOf(ui.cmGid)?ui.cmGid:GROUPS[0].id, ms=getMShow(), T=getTracks();
-  const songs=[...ms.songs,...(ms.ended||[])].filter(s=>s.gid===gid);
-  return `<section class="card studio"><div class="foc-cfg-h"><h3>演唱會音樂・應援詞</h3><span class="badge">節奏遊戲</span></div>
-    
-    <div class="chips wrap">${GROUPS.filter(x=>!x.npc).map(x=>`<button class="chip ${x.id===gid?"on":""}" data-a="cmGroup" data-v="${x.id}">${esc(x.name)}</button>`).join("")}</div>
-    ${songs.length?songs.map(s=>{ const t=T[s.id]; return `<div class="cm-row"><div class="cm-i"><b>《${esc(s.title)}》</b><small>${t?`${fmtDur(t.dur)}・${t.bpm?"BPM "+t.bpm:"<em class='cm-warn'>還沒對拍子</em>"}・應援詞 ${(t.chant||[]).length} 句`:"還沒有音樂"}</small></div>
-      <div class="cm-b"><label class="btn btn-soft btn-sm cm-up">${t?"換音樂":"上傳音樂"}<input type="file" class="cm-file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov" data-sid="${s.id}"></label><label class="btn btn-soft btn-sm cm-up">從相簿選影片<input type="file" class="cm-file" accept="video/*" data-sid="${s.id}"></label>${t?`<button class="btn btn-soft btn-sm" data-a="cmTap" data-v="${s.id}">對拍子</button><button class="btn btn-soft btn-sm" data-a="cmChant" data-v="${s.id}">錄應援詞</button><button class="btn btn-soft btn-sm" data-a="secOpen" data-v="${s.id}">燈光段落</button><button class="btn btn-main btn-sm" data-a="cmTry" data-v="${s.id}">試玩</button>`:""}</div>
-      ${t&&t.bpm?`<div class="cm-adj"><span>拍子速度</span><button data-a="cmBpm" data-v="${s.id}" data-d="-0.5">−</button><b>${t.bpm}</b><button data-a="cmBpm" data-v="${s.id}" data-d="0.5">＋</button><span>拍子位置</span><button data-a="cmOff" data-v="${s.id}" data-d="-0.03">提早</button><button data-a="cmOff" data-v="${s.id}" data-d="0.03">延後</button></div>`:""}</div>`; }).join("")
-      :`<p class="me-none">這團還沒有歌。先在上面「打歌中的歌曲」新增歌名。</p>`}
-    
-    <div class="ls-btns"><button class="btn btn-soft" data-a="cmTry" data-v="demo">試玩示範曲</button><button class="btn btn-soft" data-a="sndTest" data-v="${songs.find(x=>T[x.id])?songs.find(x=>T[x.id]).id:""}">聲音測試</button></div></section>`;
-}
 /* 錄應援詞：一行一句 → 播歌 → 在該喊的地方點一下 */
 function rcOpen(sid){
   const tr=trackOf(sid), g=groupOf(songOf(sid).gid), ms=Object.keys(MEMBERS).filter(id=>MEMBERS[id].group===g.id&&!MEMBERS[id].official).map(id=>MEMBERS[id].name);

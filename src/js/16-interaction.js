@@ -149,13 +149,13 @@ document.addEventListener("change",async e=>{
       let buf; try{ buf=await decodeAu(c,ab); }catch(err){ if(!isVid) throw err; step="從影片取出聲音"; const a=await MB.audio(f); if(!a) throw err; buf=await decodeAu(c,await a.blob.arrayBuffer()); }   /* iPhone .MOV 解不出來：用 mediabunny 先取出聲音 */
       step="抓節拍"; const an=analyzeBeats(buf); step="存到手機";
       step="存到手機"; const keep=isVid||f.size>12*1024*1024?await compactWav(buf):f; try{ await MDB.put("au_"+sid,keep,true); }catch(err){} auBuf[sid]=buf; const kept=await idbHas("au_"+sid);
-      const T=getTracks(); T[sid]={...(T[sid]||{}),name:songName(sg),file:f.name||"",bpm:an.bpm,offset:an.offset,dur:an.dur,sec:analyzeSections(buf,an.bpm),chant:(T[sid]||{}).chant||[]}; delete T[sid].url; S.set(K.tracks,T); try{ localStorage.setItem("au_u_"+sid,""); }catch(e){} auShare(sid,keep);
+      const T=getTracks(); T[sid]={...(T[sid]||{}),name:songName(sg),file:f.name||"",bpm:an.bpm,offset:an.offset,dur:an.dur,sec:analyzeSections(buf,an.bpm),chant:(T[sid]||{}).chant||[]}; delete T[sid].url; delete T[sid].nu; S.set(K.tracks,T); try{ localStorage.setItem("au_u_"+sid,""); }catch(e){} auShare(sid,keep);
       inp.value=""; ui.cmGid=sg?sg.gid:ui.cmGid; lsRerender();
       tieModal("上傳好了 🎵",`《${title}》<br>${fmtDur(an.dur)}・BPM ${an.bpm}<br><br>下一步：按「試玩」聽聽看音符有沒有對上拍子，再去「錄應援詞」。${kept?"":"<br><br><b>注意：這裡沒辦法把音樂長期存在手機上，關掉 App 再打開要重新上傳。</b>"}`,`<button class="t-mbtn main" data-a="cmTryM" data-v="${sid}">試玩</button><button class="t-mbtn" data-a="tCloseLayer">晚點再說</button>`);
     }catch(err){
       if(step==="解碼音樂"){ const dur=await mediaDur(f);   // 讀不出聲音（例如 iPhone 照片裡的 .MOV）→ 改用影片元件播放，拍子用手動對
         if(dur>0){ try{ await MDB.put("au_"+sid,f,true); }catch(e2){}
-          const T=getTracks(); T[sid]={...(T[sid]||{}),name:songName(sg),file:f.name||"",media:true,bpm:null,offset:0,dur,chant:(T[sid]||{}).chant||[]}; delete T[sid].url; S.set(K.tracks,T); auShare(sid,f);
+          const T=getTracks(); T[sid]={...(T[sid]||{}),name:songName(sg),file:f.name||"",media:true,bpm:null,offset:0,dur,chant:(T[sid]||{}).chant||[]}; delete T[sid].url; delete T[sid].nu; S.set(K.tracks,T); auShare(sid,f);
           inp.value=""; ui.cmGid=sg?sg.gid:ui.cmGid; lsRerender();
           tieModal("上傳好了，還差一步 🎵",`《${title}》${fmtDur(dur)}<br><br>這個檔案 App 沒辦法自己抓拍子，請你手動對一次：按「對拍子」，音樂開始後跟著鼓聲點 8 下以上就好。`,`<button class="t-mbtn main" data-a="cmTap" data-v="${sid}">對拍子</button><button class="t-mbtn" data-a="tCloseLayer">晚點再說</button>`);
           return; } }
