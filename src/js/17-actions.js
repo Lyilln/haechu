@@ -805,7 +805,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "themeSet": S.set(K.theme,t.dataset.v); applyTheme(); layer.innerHTML=""; render(); break;
     case "fsView": openSignedView(t.dataset.v); break;
     case "fsDemoFan": fsDemoLive(false); navTo("#/fan/core?p=fansign&id=fsshow"); window.scrollTo(0,0); break;
-    case "fsDemoSkip": { const ev=fsGet(t.dataset.v); if(!ev||!ev.demo||ev.status!=="live") break; const me=(ev.slots||[]).findIndex(x=>x.fk===FS_ME); if((ev.step||0)<me){ ev.step=me; ev.cur=Math.max(0,me-(ev.members.length-1)); ev.curStart=Date.now(); } else ev.curStart=Date.now()-99e3; fsSave(ev); render(); break; }
+    case "fsDemoSkip": fsDemoSkip(t.dataset.v); break;
     case "fsDemoDesk": fsDemoLive(true); navTo("#/artist?tab=foc&p=fansign&id=fsshow"); window.scrollTo(0,0); break;
     case "fsJoin": { const ev=fsGet(t.dataset.v); if(!ev) break; const go=()=>{ if(fsJoin(t.dataset.v,t.dataset.m)){ const y=window.scrollY; render(); window.scrollTo(0,y); toast(`報名成功${t.dataset.m?"（"+artName(t.dataset.m,"feed")+"）":""}！抽籤結果出來會通知你`); } };
       ask(`${esc(ev.title)}${t.dataset.m?"・"+esc(artName(t.dataset.m,"feed")):""}\n免費報名 1 次機會，報名後不能取消。\n${fsWhen(ev.closeTs)} 截止抽籤，抽中、候補都會通知你；${fsWhen(ev.startTs)} 開場。`,go,{title:"報名簽售",ok:"免費報名",danger:false}); break; }
@@ -833,12 +833,9 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsCreateOk": { layer.innerHTML=""; const cr=ui.fsCreate||{}, st=new Date(cr.start).getTime(); if(!cr.gid||!cr.title||!(st-5*864e5>Date.now())) break;
       fsCreate({gid:cr.gid,type:cr.type||"all",title:cr.title,startTs:st,quota:cr.quota||10,specials:cr.specials??3,toSign:cr.toSign!==false}); ui.fsCreate=null; lsRerender(); toast("簽售開放報名，粉絲收到通知"); break; }
     case "fsDraw": { const e0=fsGet(t.dataset.v); if(!e0) break; const nIn=e0.type==="solo"?e0.members.map(m=>`${artName(m,"feed")} ${Object.keys(fsEntries(e0,m)).length} 人`).join("・"):Object.keys(e0.entries||{}).length+" 人"; ask(`現在就截止報名並抽籤嗎？\n${fsName(e0)}・${e0.title}\n目前報名：${nIn}・名額 ${e0.quota} 名`,()=>{ const ev=fsDraw(fsGet(t.dataset.v)); lsRerender(); toast(ev.slots.length?`抽出 ${ev.slots.length} 位 🎉`:"沒有人報名，這場不能開場"); },{ok:"抽籤",danger:false}); break; }
-    case "fsStartAdm": { const ev=fsGet(t.dataset.v); if(!ev) break; if(!(ev.slots||[]).length){ toast("沒有人中籤，這場不能開場"); break; } ask(`現在正式開場？\n${fsName(ev)}・${ev.title}\n抽中 ${ev.slots.length} 位・粉絲和藝人會收到開場通知`,()=>{ fsStart(t.dataset.v); lsRerender(); const e1=fsGet(t.dataset.v); toast(e1&&e1.status==="live"?"簽售開始了，藝人可以進簽售台":"沒有開成功，重新整理再試一次"); },{ok:"開場",danger:false}); break; }
-    case "fsAdmSkip": ask("這位粉絲缺席了嗎？會由候補遞補到最後面。",()=>{ const sub=fsSkip(t.dataset.v); lsRerender(); toast(sub?`由候補 ${sub.name} 遞補`:"沒有候補了，直接換下一位"); },{ok:"缺席",danger:false}); break;
-    case "fsAdmNext": fsNext(t.dataset.v,{wholeFan:true}); lsRerender(); break;
-    case "fsAdmEnd": ask("要提早結束這場簽售嗎？還沒輪到的粉絲就簽不到了。",()=>{ const ev=fsGet(t.dataset.v); if(ev){ ev.status="done"; fsSave(ev); } lsRerender(); },{ok:"結束簽售"}); break;
+    case "fsStartAdm": { const ev=fsGet(t.dataset.v); if(!ev) break; if(!(ev.slots||[]).length){ toast("沒有人中籤，這場不能開場"); break; } ask(`現在正式開場？\n${fsName(ev)}・${ev.title}\n抽中 ${ev.slots.length} 位・粉絲和藝人會收到開場通知`,()=>{ fsStart(t.dataset.v); lsRerender(); const e1=fsGet(t.dataset.v); toast(e1&&e1.status==="live"?"簽售開始了":"沒有開成功，重新整理再試一次"); },{ok:"開場",danger:false}); break; }
+    case "fsAdmEnd": ask("要提早結束這場簽售嗎？還沒輪到的粉絲就聊不到了。",()=>{ const ev=fsGet(t.dataset.v); if(ev){ ev.status="done"; ev.endTs=Date.now(); fsSave(ev); } lsRerender(); },{ok:"結束簽售"}); break;
     case "fsDel": ask("確定要刪除這場簽售嗎？",()=>{ S.set(K.fs,fsAll().filter(e=>e.id!==t.dataset.v)); lsRerender(); }); break;
-    case "fsPad": openSignPad(t.dataset.v); break;
     case "fsMv": case "fsRq": fsMvSheet(t.dataset.v,a==="fsRq"); break;
     case "fsMvPick": fsMvSend(t.dataset.v,t.dataset.m,t.dataset.r==="1"); break;
     case "fsSwap": fsSwap(t.dataset.v); break;
@@ -847,10 +844,9 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsPhotos": fsPhotoSheet(); break;
     case "fsPen": ui.fsPen=t.dataset.v; layer.querySelectorAll('[data-a="fsPen"]').forEach(b=>b.classList.toggle("on",b===t)); break;
     case "fsPadClear": { if(ui.kp&&ui.kp.alive()) ui.kp.clear(); const cv=document.getElementById("fsCanvas"); if(cv){ cv.getContext("2d").clearRect(0,0,cv.width,cv.height); ui.fsInk=false; } break; }
-    case "fsPadDone": { const cv=document.getElementById("fsCanvas"), ev=fsGet(t.dataset.v); if(!cv||!ev) break; if(ui.kp&&ui.kp.alive()){ ui.fsInk=ui.kp.has(); if(ui.fsInk) ui.kp.exportTo(cv); } if(!ui.fsInk){ toast("還沒有簽名喔"); break; }
-      const o=document.createElement("canvas"); o.width=300; o.height=300; o.getContext("2d").drawImage(cv,0,0,300,300);
-      const pi=t.dataset.i==null?-1:+t.dataset.i, s2=ev.slots[pi]; if(!s2){ layer.innerHTML=""; break; }   /* 12/31 打開簽名板時是誰就簽給誰（以前時間到換下一位，會簽到下一位的專輯、或直接不見） */
-      const m0=((document.getElementById("fsPadMsg")||{}).value||"").trim(); fsSign(ev.id,fsSignKey(ev,s2),session().member,{sig:o.toDataURL("image/png"),msg:m0}); layer.innerHTML=""; toast(`簽好了，${s2.name} 會收到簽名專輯`); break; }
+    case "fsPadDone": { const cv=document.getElementById("fsCanvas"), ev=fsGet(t.dataset.v), fk=t.dataset.fk, me=session().member; if(!cv||!ev) break; if(ui.kp&&ui.kp.alive()){ ui.fsInk=ui.kp.has(); if(ui.fsInk) ui.kp.exportTo(cv); } if(!ui.fsInk){ toast("還沒有簽名喔"); break; }
+      const s2=fsSlotOf(ev,fk,me); if(!s2) break; const o=document.createElement("canvas"); o.width=480; o.height=480; o.getContext("2d").drawImage(cv,0,0,480,480);   /* 打開時是誰就簽給誰 */
+      fsSign(ev.id,fsSignKey(ev,s2),me,{sig:o.toDataURL("image/png"),msg:((document.getElementById("fsPadMsg")||{}).value||"").trim()}); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast(`簽好了，已經通知 ${s2.name}`); break; }
     case "demoToggle": S.set(K.demoOn,!demoOn()); lsRerender(); toast(demoOn()?"示範按鈕顯示中":"示範按鈕已隱藏，成員看不到了"); break;
     default: return CLICK_NO;
   } }
