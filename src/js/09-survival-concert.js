@@ -19,9 +19,10 @@ const activeCmd=()=>{ const ls=lightsea(), c=ls&&ls.cmd; return c&&c.until>Date.
 
 const curConcert=()=>liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null);
 const canCtl=(c,mid)=>!c||c.demo||!c.host||c.host===mid||c.co===mid;
-function ccTimeline(c){ if(!c||!c.setlist||!c.setlist.length) return null; const n=Date.now(); let t=c.startTs;
-  for(let i=0;i<c.setlist.length;i++){ const it=c.setlist[i], tr=trackOf(it.sid), d=(tr?tr.dur:180)*1000; if(n<t+d) return {i,cur:{sid:it.sid,at:t},ia:i<(c.nIa||0),ch:it.ch!==0,total:c.setlist.length,next:c.setlist[i+1]||null}; t+=d; }
-  return {i:c.setlist.length,cur:null,ia:false,total:c.setlist.length,done:true,next:null}; }
+const ccItDur=x=>x.tk?x.tk*1000:((trackOf(x.sid)||{dur:180}).dur||180)*1000;   /* 歌單一項多長（tk＝說話時間，09c） */
+function ccTimeline(c){ if(!c||!c.setlist||!c.setlist.length) return null; const n=Date.now(), L=c.setlist, tot=L.filter(x=>x.sid).length; let t=c.startTs, sn=0;
+  for(let i=0;i<L.length;i++){ const it=L[i], d=ccItDur(it); if(it.sid) sn++; if(n<t+d) return {i,it,sn,cur:it.tk?null:{sid:it.sid,at:t},talk:it.tk&&n>=t?{at:t,end:t+d}:null,ia:i<(c.nIa||0),ch:it.ch!==0,total:tot,next:L.slice(i+1).find(x=>x.sid)||null}; t+=d; }
+  return {i:L.length,it:null,sn,cur:null,talk:null,ia:false,total:tot,ch:true,done:true,next:null}; }
 
 /* 燈海 3D：從舞台看出去的整個場館，幾千支應援棒一階一階排上去
    ・顏色、呼吸／閃爍／波浪／彩虹、亮白燈、排字、揮棒熱度（SEA.boost）、燈暗（dim）全部跟著燈控台
@@ -199,7 +200,7 @@ function stDockHtml(){ const ls=lightsea(); if(!ls) return ""; if(!stCan()) retu
     ${ia?`<div class="st-cmd">${[["wave","🙌","一起揮"],["white","🤍","亮白燈"],["mission","🔥","全場任務"]].map(([k,e,l])=>`<button class="${c&&c.type===k?"on":""}" data-a="stCmd" data-v="${k}"><i>${e}</i><span>${l}</span></button>`).join("")}</div>`:`<div class="st-rest">♪ 純放中，休息一下吧</div>`}`; }
 function stRefresh(){ const d=document.getElementById("stDock"); if(d) d.innerHTML=stDockHtml(); }
 function stTick(){ const st=layer.querySelector(".concert2.stage"); if(!st) return; const ls=lightsea(); if(!ls){ stOff(); toast("演唱會結束了，辛苦了"); return; }
-  const k=JSON.stringify([ls.color,ls.fx,(activeCmd()||{}).type,(curConcert()&&ccTimeline(curConcert())||{}).ia,stCan()]); if(ui.stK!==k){ ui.stK=k; stRefresh(); } }
+  const k=JSON.stringify([ls.color,ls.fx,(activeCmd()||{}).type,(curConcert()&&ccTimeline(curConcert())||{}).ia,(curConcert()&&ccTimeline(curConcert())||{}).i,stCan()]); if(ui.stK!==k){ ui.stK=k; stRefresh(); } }
 function stBoardPop(){ const host=document.getElementById("stBds"); if(!host){ clearInterval(ui.stBdT); return; }
   const cc=curConcert(); if(!cc) return; if(!cc.id) cc.id="demo-cc"; const tl=ccTimeline(cc); if(tl&&!tl.ia) return; bdSim(cc);
   const mid=ui.stMid, shown=new Set([...host.children].map(x=>x.dataset.v)), L=bdAll().filter(x=>x.cid===cc.id&&x.up&&!x.ans&&(x.tg===mid||x.tg==="all")&&!shown.has(x.id)); if(!L.length||host.children.length>=3) return;
@@ -241,7 +242,7 @@ function trackOf(sid){
     return {...DEMO_TRACK,chant}; }
   return getTracks()[sid]||null;
 }
-const trackName=sid=>sid==="demo"?DEMO_TRACK.name:songName(songOf(sid));
+const trackName=sid=>{ if(sid==="demo") return DEMO_TRACK.name; const s=songOf(sid); return (s&&s.title)||songName(s); };   /* 只給歌名，不帶團名（畫面上都會自己加《》） */
 let auCtx=null; const auBuf={};
 function audioCtx(){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
   try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}   // iPhone 靜音開關打開也能聽到

@@ -296,7 +296,7 @@ const getConcerts=()=>S.get(K.concerts,[]).filter(c=>groupOf(c.gid)).sort((a,b)=
 const liveConcert=()=>{ const n=Date.now(); return getConcerts().find(c=>!c.ended&&c.startTs<=n&&c.endTs>n)||null; };
 const nextConcert=gid=>{ const n=Date.now(); return getConcerts().find(c=>!c.ended&&c.startTs>n&&(!gid||c.gid===gid))||null; };
 const lightsea=()=>{ const c=liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null); if(!c) return null;
-  const ctl=S.get(K.lightsea,null); return {...(ctl&&ctl.cid===c.id?ctl:{}),...(c.setlist&&c.setlist.length?(()=>{ const tl=ccTimeline(c); return {play:tl&&tl.cur?{...tl.cur,ia:tl.ia,ch:tl.ch}:null,tl}; })():{}),cid:c.id,gid:c.gid,title:c.title,size:ccSize(c),tour:c.tour||"",stop:c.stop||"",ts:c.startTs,endTs:c.endTs,demo:!!c.demo}; };
+  const ctl=S.get(K.lightsea,null); return {...(c.re?ccReCtl(c):ctl&&ctl.cid===c.id?ctl:{}),...(c.setlist&&c.setlist.length?(()=>{ const tl=ccTimeline(c); return {play:tl&&tl.cur?{...tl.cur,ia:tl.ia,ch:tl.ch}:null,tl}; })():{}),cid:c.id,gid:c.gid,title:c.title,size:ccSize(c),tour:c.tour||"",stop:c.stop||"",ts:c.startTs,endTs:c.endTs,demo:!!c.demo}; };
 const hasStick=gid=>owns(gid,"stick")||isMember(gid);
 function saveConcerts(list){ S.set(K.concerts,list); }
 function concertCreate({gid,title,startTs,mins,host,setlist,nIa}){

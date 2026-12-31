@@ -28,10 +28,10 @@ concertOff=function(){ try{ const g=ui.ccGroup, t0=ui.ccStart, ls=typeof lightse
 
 /* ---------- 黑膠 ---------- */
 const laRec=(lab,cls="")=>`<div class="la-rec ${cls}" style="--lab:${lab}"><div class="lb"></div></div>`;
-function laConcertBlock({gids,head,sub,hero,stats,crate}){
+function laConcertBlock({gids,head,sub,hero,stats,crate,re}){
   return `<section class="la-a"><div class="la-hd"><div><div class="la-k">${head}</div><h2>${sub}</h2></div></div><i class="la-rule"></i>
     ${hero}${stats?`<div class="la-st">${stats.map(([v,k])=>`<div><b>${v}</b><span class="la-k">${k}</span></div>`).join("")}</div>`:""}
-    ${crate&&crate.length?`<div class="la-cr"><div class="la-k">Collection</div><div class="la-row">${crate.join("")}</div></div>`:""}</section>`; }
+    ${crate&&crate.length?`<div class="la-cr"><div class="la-k">Collection</div><div class="la-row">${crate.join("")}</div></div>`:""}${re||""}</section>`; }
 function laHero(gid,cap,right){ const g=groupOf(gid), p=laPh(gid);
   return `<div class="la-hero ${ui.laStk?"la-in la-lk":""}"><div class="la-slv" style="${p?`background-image:url('${p}')`:`background:linear-gradient(150deg,${laCol(gid)},#1a1420)`}"><b>${esc(g?g.name:"")}</b><small>LIVE ARCHIVE</small></div><button class="la-rb" data-a="laStick" data-v="${gid}" aria-label="看 ${esc(g?g.name:"")} 的應援棒">${laRec(laLab(gid))}</button><div class="la-sk">${ui.laStk?`<div class="ls-box" data-ls="${gid}"></div>`:""}</div>
     <div class="la-cap"><h3>${cap}</h3><span>${right||""}</span></div><div class="la-cap la-c2"><h3>${(getSticks()||{})[gid]?"官方應援棒":"應援棒（還沒設計）"}</h3>${hasStick(gid)||(session()||{}).role!=="fan"?`<span>點封面，黑膠會回來</span>`:`<button data-a="tab" data-v="shop">到 SHOP 買</button>`}</div></div>`; }
@@ -50,13 +50,13 @@ function laFanConcert(){ const st=laStubs().sort((a,b)=>b.ts-a.ts), fg=followed(
   try{ rwVinyls().forEach(v=>crate.unshift(`<div class="la-it">${laRec("radial-gradient(circle,#fff3c8,#d9a648 60%,#7a5412)","sm gold")}<h4 style="--c:#e2bd73"><i></i>XMAS ${XM_Y}</h4><p>LIMITED GOLD</p></div>`)); }catch(e){}
   return laConcertBlock({head:"Live Archive · "+new Date().getFullYear(),sub:"我的演唱會",
     hero:laHero(top,last?`最近一場・${new Date(last.ts).getMonth()+1} 月 ${new Date(last.ts).getDate()} 日`:"還沒去過演唱會",last?esc(last.title||""):"進場待滿 20 秒就會留下紀錄"),
-    stats:[[L.length,"Nights"],[fmt(L.reduce((s,x)=>s+(x.swings||0),0)),"Cheers"],[L.length?fmt(Math.max(...L.map(x=>x.score||0))):"—","Best"]],crate}); }
+    stats:[[L.length,"Nights"],[fmt(L.reduce((s,x)=>s+(x.swings||0),0)),"Cheers"],[L.length?fmt(Math.max(...L.map(x=>x.score||0))):"—","Best"]],crate,re:ccReHtml(top,true)}); }
 /* 藝人：我辦過的演唱會 */
 function laArtConcert(gid){ if(!groupOf(gid)) return ""; const n=Date.now(), done=getConcerts().filter(c=>c.gid===gid&&(c.ended||c.endTs<=n)).sort((a,b)=>b.startTs-a.startTs), last=done[0];
   const tours=(typeof toursShown==="function"?toursShown():[]).filter(t=>t.gid===gid&&t.status==="approved"&&!t.demo);
   const crate=done.slice(1,7).map(c=>`<div class="la-it">${laRec(laLab(gid),"sm")}<h4 style="--c:${laCol(gid)}"><i></i>${esc(String(c.title||"LIVE").slice(0,10))}</h4><p>${laDay(c.startTs)}</p></div>`);
   return laConcertBlock({head:"Live Archive",sub:"我辦過的演唱會",hero:laHero(gid,last?`上一場・${esc(last.title||"")}`:"還沒辦過演唱會",last?laDay(last.startTs):""),
-    stats:[[done.length,"Nights"],[done.filter(c=>c.tour).length,"Tour Stops"],[tours.length,"Tours"]],crate}); }
+    stats:[[done.length,"Nights"],[done.filter(c=>c.tour).length,"Tour Stops"],[tours.length,"Tours"]],crate,re:ccReHtml(gid,false)}); }
 
 /* ---------- 世巡資料夾 ---------- */
 function laTour(t,{artist=false}={}){ if(!t) return ""; const g=groupOf(t.gid); if(!g) return ""; const L=tourStops(t), tix=myTix(), stp=myStamps(), sb=laStubs(), ph=laPh(t.gid);

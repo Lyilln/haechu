@@ -92,7 +92,7 @@ window.addEventListener("resize",()=>{ if(ui.coach&&ui.coach.i>=0) coachShow(); 
 
 /* ---------- 藝人：FOC ---------- */
 /* 藝人 FOC：上面是這週的狀況，下面分成「現場／舞台／社群」三區，每一格點進去是自己的頁面（跟粉絲的 CORE 一樣） */
-const FOC_PAGES={survival:"選秀",awards:"年末大賞",cafe:"生日咖啡廳",show:"綜藝",biz:"代言・雜誌",tour:"世巡",truck:"應援餐車",news:"新聞",concert:"演唱會",sign:"簽售",honor:"打歌戰況",stick:"官方應援棒",wiki:"SKpedia"};
+const FOC_PAGES={cb:"回歸行程",survival:"選秀",awards:"年末大賞",cafe:"生日咖啡廳",show:"綜藝",biz:"代言・雜誌",tour:"世巡",truck:"應援餐車",news:"新聞",concert:"演唱會",sign:"簽售",honor:"打歌戰況",stick:"官方應援棒",wiki:"SKpedia"};
 function focHead(t,info){ return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title${/[\u3400-\u9FFF\uAC00-\uD7AF]/.test(t)?" cjk":""}">${t}</div>${info?`<button class="icon-btn" data-a="pgInfo" data-v="${info}" aria-label="玩法說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg></button>`:`<span class="sh-sp"></span>`}</div></header>`; }
 function viewArtistFoc(mid,p){
   const sc=getSched(), ls=lightsea(), gid=artGid(mid), mine=ls&&ls.gid===gid, nc=nextConcert(gid), g=groupOf(gid);
@@ -104,11 +104,12 @@ function viewArtistFoc(mid,p){
       :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"下一場",small:"下一場演唱會",title:esc(nc.title),meta:`${evWhen(nc.startTs)} 開始${monN?"":`・這個月第 1 場（+3,000）`}`,cd:xvCd(nc.startTs),btns:canCtl(nc,mid)?[["現在開始演唱會",`data-a="ccNow" data-id="${nc.id}" class="cc-ctl"`]]:[]})
       :xvHero({tone:"k",small:"LIVE SYNC",title:"開一場演唱會",meta:`這次的場館：${CC_VN[ccSizeNow(gid)][0]}${monN?"":"・這個月第 1 場 +3,000"}`});
     return focHead("演唱會")+`<main class="page foc foc-conc xv cc2">${laArtConcert(gid)}${hero}${xvStats([[done.length,"辦過"],[monN,"這個月"],[getConcerts().filter(c=>c.gid===gid&&!c.ended&&c.startTs>Date.now()).length,"排好的"]])}
-      ${mine||nc?"":xvSh("開一場")+acOpenCard(mid)}
+      ${mine?"":nc?canCtl(nc,mid)?xvSh("這場的歌單")+acOpenCard(mid,nc):"":xvSh("開一場")+acOpenCard(mid)}
       ${xvSh("歌曲和應援")}${ccSongsHtml(gid)}
       ${!mine&&demoOn()?`<button class="foc-demo" data-a="lsDemo">先看看燈控台長怎樣 ›</button>`:""}
       <p class="xv-note">演唱會積分一個月算一場（世巡的站另外算），再開不會多加分</p></main>`; }
   if(p==="truck") return focHead("應援餐車")+viewTruckArtist(mid);
+  if(p==="cb") return viewComeback(mid);
   if(p==="biz") return focHead("代言・雜誌")+viewBizArtist(mid,route().id);
   if(p==="cafe") return viewCafe(route().id||mid);
   if(p==="wiki") return focHead("SKpedia")+viewWiki(route().id||("m:"+mid));

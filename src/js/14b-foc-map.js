@@ -30,8 +30,8 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
   /* [x,y,地點,[[p,名稱,小字,有事]]]；座標是原圖像素 */
   const P=[
     [330,228,"機場",[["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
-    [240,382,"公司大樓",[["honor","打歌戰況",wins?`一位 × ${wins}`:"還沒拿到一位",0]],1],
-    [945,236,"SCS 電視台",[["honor","打歌舞台","各台成績",0],["show","綜藝",vsArtSub(mid),vsArtTodo(mid)],...(sv?[["survival","選秀",sv,0]]:[])]],
+    [240,382,"公司大樓",[["cb","回歸行程",cbSub(mid),0],["honor","打歌戰況",wins?`一位 × ${wins}`:"還沒拿到一位",0]],1],
+    [945,236,"SCS 電視台",[["honor","打歌舞台","各台成績",0],["show","綜藝",cbTodo(mid)?"● 有節目邀約":vsArtSub(mid),cbTodo(mid)||vsArtTodo(mid)],...(sv?[["survival","選秀",sv,0]]:[])]],
     [1335,246,"小劇場",[["sign","簽售",fsLive?"● 簽售中":fsSubArt(fsOn),!!fsLive]]],
     [1720,246,"攝影棚",[["biz","代言・雜誌",bzArtSub(mid),bzArtTodo(mid)]]],
     [2085,214,"報社",[["news","新聞",newsSub(),0],["wiki","SKpedia","我的百科",0]]],
@@ -40,7 +40,7 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
     [1500,770,"生日咖啡廳",[["cafe","生日咖啡廳",!cf?"還沒設定生日":cf.open?"● 營業中":`${cf.diff-CF_DAYS} 天後開店`,!!(cf&&cf.open)]]],
     [1965,412,"體育館",[["concert","演唱會",mine?"● 進行中":nc?evWhen(nc.startTs):"開一場",!!mine],...(aw?[["awards","年末大賞",aw,0]]:[])]]
   ].filter(p=>p[3].length);
-  const todo=mine?[`data-a="stOn"`,"演唱會進行中・進入現場",1]:fsLive?[`data-a="focGo" data-v="sign"`,"簽售進行中",1]:vsArtTodo(mid)?[`data-a="focGo" data-v="show"`,"綜藝：輪到你了",1]:bzArtTodo(mid)?[`data-a="focGo" data-v="biz"`,"代言・雜誌：有新邀約",1]:aw?[`data-a="focGo" data-v="awards"`,"年末大賞 "+aw,1]:sv?[`data-a="focGo" data-v="survival"`,"選秀・"+sv,0]:[`data-a="focGo" data-v="honor"`,"暫時沒有待辦行程",0];
+  const todo=mine?[`data-a="stOn"`,"演唱會進行中・進入現場",1]:fsLive?[`data-a="focGo" data-v="sign"`,"簽售進行中",1]:cbTodo(mid)?[`data-a="focGo" data-v="show"`,"綜藝：有節目找你們",1]:vsArtTodo(mid)?[`data-a="focGo" data-v="show"`,"綜藝：輪到你了",1]:bzArtTodo(mid)?[`data-a="focGo" data-v="biz"`,"代言・雜誌：有新邀約",1]:aw?[`data-a="focGo" data-v="awards"`,"年末大賞 "+aw,1]:sv?[`data-a="focGo" data-v="survival"`,"選秀・"+sv,0]:[`data-a="focGo" data-v="honor"`,"暫時沒有待辦行程",0];
   const tro=[[wins?`一位 × ${wins}`:"一位",!!wins],["五台冠軍",hasFive],["AK",hasAK],["PAK",hasPAK]];
   return fmShell("foc",P,todo,`<b>${esc(artName(mid,"feed"))}</b><small>${esc(g&&!g.solo?g.name:"")}</small><div class="fm-tro">${tro.map(([t,on])=>`<span class="${on?"on":""}">${esc(t)}</span>`).join("")}</div>`); }
 /* 12/29 列表：跟地圖同一份地點，兩排、一個畫面看完不用滑；一個地點好幾個功能就分格直接點 */
