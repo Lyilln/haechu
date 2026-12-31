@@ -19,7 +19,7 @@ const fsSubArt=L=>{ const o=L.filter(e=>e.status==="open").length, d=L.filter(e=
 /* 12/29 她：AFTER PARTY（還有之後的大老二）不是綜藝 → 放在 HOTEL */
 const FM_HT=a=>{ const L=[]; try{ if(wwSee()) L.push(["show&s=ww",WW_NAME,"派對狼人殺",0,a]); }catch(e){} if(b2See()) L.push(["big2","SLAP 2","大老二＋拍桌",0,"b2Go"]); return L; };
 /* 12/30 大老二×心臟病：先只有 HUSSEY 看得到；畫面在 lazy/big2.js，蓋在地圖上面開（不換頁） */
-const b2See=()=>{ try{ return isAdminAcct()||String(myEmail()||"").toLowerCase()==="husay"; }catch(e){ return false; } };
+const B2OP="daisuki_b2_open", b2See=()=>{ try{ return !!(S.get(B2OP,null)||{}).on||isAdminAcct()||String(myEmail()||"").toLowerCase()==="husay"; }catch(e){ return false; } };
 function b2Go(){ if(!b2See()) return; const o=ui.fmCamGo; ui.fmCamGo=null; lazy("big2").then(()=>{ b2Open(); setTimeout(()=>{ ui.fmOpen=null; render(); },320); window.b2Back2=()=>{ if(o){ ui.fmCamGo={n:o.n,t:Date.now()}; fmCamBack2(); } }; }).catch(()=>{ fmCamSet("",300); const fm=document.querySelector("main.fm"); fm&&fm.classList.remove("fmz-go"); }); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="b2Go"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); b2Go(); },true);
 function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK}=c;

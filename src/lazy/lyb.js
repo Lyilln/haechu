@@ -1,5 +1,6 @@
 /* ===== 新年・每天一個紅包（12/31）點桌上的紅包才載入 =====
    三個選一個，每天開一次，沒開的不能補。機率和數量都在 LYB_P（% 加起來 100），改數字就好。
+   12/31 她不知道一天幾個人上線 → 大獎的機率自己算（lybWt）：剩的大獎 ÷（平常一天幾個人開 × 還剩幾天），最低 1%、最高 20%；每天幾個人開記在共用的 daisuki_lny_hbn。第一天還沒有人數，照 LYB_P 的 2%
    全站限量的大獎（金色應援棒 3、趴欄保留券 2）：用 mkEdit 在共用的 daisuki_lny_hb 搶，搶到才算；一個人最多一個大獎，發完或拿過 → 改發小卡單抽券
    活動開始前（預覽）：輪流給看每一種，不記錄、不發東西、不動到限量 */
 const LYB_P=[["pts",45],["gacha",22],["tv1",15],["cp90",10],["fsLot",4],["albTk",2],["gstk",1,3],["ccrl",1,2]];
@@ -27,13 +28,16 @@ const LYBCSS=`
 const LYB={};
 const lybQ=s=>document.querySelector("#lyb "+s), lybU=t=>{ let h=strHash(t); h=Math.imul(h^h>>>15,2246822507); h=Math.imul(h^h>>>13,3266489909); return ((h^h>>>16)>>>0)/4294967296; };
 const lybLeft=k=>{ const p=LYB_P.find(x=>x[0]===k), L=lnyPv()?[]:S.get(LNY_HB,[])||[]; return Math.max(0,p[2]-L.filter(x=>x&&x.t===k).length); };
-function lybRoll(i){ let r=lybU("hb|"+String(myEmail()).toLowerCase()+"|"+lnyDayKey()+"|"+i)*LYB_P.reduce((a,b)=>a+b[1],0); for(const p of LYB_P){ if((r-=p[1])<0) return p[0]; } return "pts"; }
+function lybWt(){ const L=LYB_P.map(p=>[p[0],p[1],p[2]?lybLeft(p[0]):-1]), G=L.filter(x=>x[2]>0).reduce((a,x)=>a+x[2],0), C=lnyPv()?{}:S.get(LNY_HBN,{})||{}, day=lnyDayKey(), old=Object.keys(C).filter(k=>k!==day), gone=Math.max(old.length,Math.floor((Date.now()-LNY_A)/864e5)), left=Math.max(1,Math.ceil((LNY_B-Date.now())/864e5));
+  let g=2; if(old.length&&gone>0&&!lnyPv()){ const av=Math.max(1,old.reduce((a,k)=>a+(+C[k]||0),0)/gone,(+C[day]||0)); g=Math.max(1,Math.min(20,G/(av*left)*100)); } if(!G) g=0; const n=L.filter(x=>x[2]<0).reduce((a,x)=>a+x[1],0);
+  return L.map(x=>[x[0],x[2]<0?x[1]/n*(100-g):x[2]/(G||1)*g]); }
+function lybRoll(i){ const W=lybWt(); let r=lybU("hb|"+String(myEmail()).toLowerCase()+"|"+lnyDayKey()+"|"+i)*W.reduce((a,b)=>a+b[1],0); for(const p of W){ if((r-=p[1])<0) return p[0]; } return "pts"; }
 /* 決定拿到什麼：先把「今天開過」記起來，再發獎 */
 async function lybTake(i){ if(lnyPv()){ LYB.pv=((LYB.pv==null?-1:LYB.pv)+1)%8; return ["gstk","pts","ccrl","gacha","fsLot","tv1","albTk","cp90"][LYB.pv]; }
   if(HB_ON&&!HB.pulled) throw new Error("load"); const me=String(myEmail()||"").toLowerCase(), day=lnyDayKey(); if(!me||(lnyData().hb||{})[day]) return "";
   let t=lybRoll(i); const p=LYB_P.find(x=>x[0]===t);
   if(p[2]){ const ok=await mkEdit(LNY_HB,v=>{ const L=Array.isArray(v)?v:[]; if(L.some(x=>x&&x.e===me)||L.filter(x=>x&&x.t===t).length>=p[2]) return false; return {v:[...L,{e:me,n:ME.name||"",t,ts:Date.now()}]}; }); if(!ok) t="gacha"; }
-  const o=lnyData(); if((o.hb||{})[day]) return o.hb[day]; (o.hb=o.hb||{})[day]=t; lnyPut(o); if(t==="pts") lnyPts(20,"新年紅包"); else rwGive(t,{why:"新年紅包"}); return t; }
+  const o=lnyData(); if((o.hb||{})[day]) return o.hb[day]; (o.hb=o.hb||{})[day]=t; lnyPut(o); try{ Promise.resolve(mkEdit(LNY_HBN,v=>{ const c={...(v||{})}; c[day]=(+c[day]||0)+1; return {v:c}; })).catch(()=>{}); }catch(e){} if(t==="pts") lnyPts(20,"新年紅包"); else rwGive(t,{why:"新年紅包"}); return t; }
 function lybOpen(){ if(document.getElementById("lyb")||lnyEnded()) return; if(!document.getElementById("lybcss")){ const e=document.createElement("style"); e.id="lybcss"; e.textContent=LYBCSS; document.head.appendChild(e); }
   const o=document.createElement("div"); o.id="lyb"; o.innerHTML=`<div class="lyb-t"><button data-y="back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button data-y="info" aria-label="裡面有什麼"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></div><div class="lyb-h"></div><div class="lyb-s"></div><div class="lyb-b"></div>`; document.body.appendChild(o); o.addEventListener("click",lybClick);
   lybLay(); requestAnimationFrame(()=>o.classList.add("on")); }
@@ -55,5 +59,5 @@ async function lybPick(i){ if(LYB.busy||lybQ(".lyb-b.on")) return; LYB.busy=1; c
   if(t==="gstk"||t==="ccrl"){ try{ confetti(innerWidth/2,innerHeight*.32); }catch(_){} } LYB.busy=0; lybEnd(lnyPv()?"預覽，沒有真的發":t==="pts"?"已經加進積分，明天還有一個":"放在 ME 的「獎品」，明天還有一個"); }
 /* 紙的聲音 */
 function lybSnd(k){ try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; const a=LYB.ac||(LYB.ac=new A()); if(a.state==="suspended") a.resume(); const d=k?.34:.16, b=a.createBuffer(1,a.sampleRate*d|0,a.sampleRate), z=b.getChannelData(0); for(let i=0;i<z.length;i++) z[i]=(Math.random()*2-1)*Math.sin(i/z.length*Math.PI)*(.4+.6*Math.random()); const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=b; f.type="bandpass"; f.frequency.value=k?3400:2100; f.Q.value=.7; g.gain.value=.16; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); }catch(e){} }
-function lybInfo(){ const o=document.getElementById("lyb"), x=lybQ(".lyb-i"); if(x){ x.remove(); return; } const ad=isAdminAcct(), d=document.createElement("div"); d.className="lyb-i"; d.innerHTML=`<h1>紅包裡有什麼</h1>${LYB_P.slice().reverse().map(p=>`<p><b>${LYB_N[p[0]][0]}</b><span>${p[2]?`全站 ${p[2]}，還剩 ${lybLeft(p[0])}`:LYB_N[p[0]][1]}${ad?`・${p[1]}%`:""}</span></p>`).join("")}<small>一天開一個，到 2/10。沒開的不能補開。全站限量的大獎，一個人最多拿一個。${ad?"（% 只有管理員看得到）":""}</small>`; o.appendChild(d); }
+function lybInfo(){ const o=document.getElementById("lyb"), x=lybQ(".lyb-i"); if(x){ x.remove(); return; } const ad=isAdminAcct(), W=lybWt(), d=document.createElement("div"); d.className="lyb-i"; d.innerHTML=`<h1>紅包裡有什麼</h1>${LYB_P.slice().reverse().map(p=>`<p><b>${LYB_N[p[0]][0]}</b><span>${p[2]?`全站 ${p[2]}，還剩 ${lybLeft(p[0])}`:LYB_N[p[0]][1]}${ad?`・${+(W.find(x=>x[0]===p[0])[1]).toFixed(1)}%`:""}</span></p>`).join("")}<small>一天開一個，到 2/10。沒開的不能補開。全站限量的大獎，一個人最多拿一個。${ad?"（% 只有管理員看得到；大獎的 % 會照每天開的人數自動調）":""}</small>`; o.appendChild(d); }
 function lybClick(e){ const t=e.target.closest("[data-y]"); if(!t) return; const y=t.dataset.y; if(y==="back"){ if(lybQ(".lyb-i")) lybInfo(); else lybClose(); } else if(y==="info") lybInfo(); else if(y==="again") lybLay(); else if(y==="pick"&&+t.dataset.i<3) lybPick(+t.dataset.i); }
