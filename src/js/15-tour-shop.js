@@ -147,6 +147,7 @@ function viewCoreSub(page,id){
   if(page==="dbteam") return viewDbTeam();
   if(page==="tour") return viewTourFan(id);
   if(page==="truck") return viewTruckFan();
+  if(page==="cbs") return viewCbsFan(id);
   if(page==="biz") return (id?coreHead("代言・雜誌"):watchHead("biz"))+viewBizFan(id);
   if(page==="cafe") return viewCafe(id);
   if(page==="wiki") return (id?coreHead("SKpedia"):watchHead("wiki"))+viewWiki(id);

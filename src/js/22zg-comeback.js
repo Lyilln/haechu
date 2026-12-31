@@ -50,20 +50,10 @@ async function cbAns(ok){ const mid=(session()||{}).member, v=cbInv((MEMBERS[mid
   try{ r=await mkEdit(CB_KEY,o=>{ o=Object.assign({},o||{}); const c=o[v.cb.id]; if(!c||!c.show||c.show.st!=="wait") return false; o[v.cb.id]=Object.assign({},c,{show:Object.assign({},c.show,{st:ok?"ok":"no",by:mid},ep?{ep:ep.id}:{})}); return {v:o}; }); }catch(e){ toast("沒送出去，再試一次"); return; }
   if(r&&ep){ vsPut(ep); mids.filter(m=>m!==mid).forEach(m=>vsPushMid(ep,m,`${artName(mid,"feed")} 接了「${VSHOW[ep.show].name}」，你也在來賓名單裡`)); } ui.cbC=null; layer.innerHTML=""; if(!r) toast("團員已經回覆過了"); else if(ep) navTo("#/artist?tab=foc&p=show&id="+ep.id); lsRerender(); }
 
-/* ---------- 藝人：回歸行程 ---------- */
+/* ---------- 回歸行程的畫面在 22zi-cb-link.js ---------- */
 const cbD=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; };
 const cbWkN=w=>w?`打歌第 ${w} 週`:"宣傳週";
 const cbSub=mid=>{ const cb=cbNow((MEMBERS[mid]||{}).group); return cb?cbWkN(cb.wk):"等下一首新歌"; };
-function cbHeatHtml(gid,got){ const h=ccHeat(gid), x=h.x, MX=3.4, p=v=>Math.min(100,v/MX*100);
-  return `<section class="cbh"><h3>這週熱度${x!=null?`<b>${x.toFixed(1)} 倍</b>`:""}</h3><div class="cbh-b"><i style="width:${x==null?0:p(x)}%"></i>${["show","ad","mag"].map(k=>`<span class="${got&&got[k]?"on":""}" style="left:${p(CB_TH[k])}%"><em></em>${CB_N[k]}</span>`).join("")}</div><p>${x==null?"還在記錄平常的熱度，滿兩週才比得出來。":"跟你們前四週的平均比。碰到線就會有邀約找上門。"}投票、買專輯、播 MV、按愛心、追蹤都算。</p></section>`; }
-function viewComeback(mid){ const gid=MEMBERS[mid].group, cb=cbNow(gid); if(!cb) return focHead("回歸行程")+`<main class="page foc cb"><section class="cb-top"><small>沒有打歌中的歌</small><h2>下一次回歸</h2><p>新歌的 MV 公開那天開始算，宣傳一週、打歌四週。</p></section>${cbHeatHtml(gid,null)}</main>`;
-  const got=cbGot(cb), n=Date.now(), wks=[0,1,2,3,4].map(i=>{ const a=i?cb.pe+(i-1)*6048e5:cb.rel; return `<li class="${i<cb.wk?"ok":i===cb.wk?"on":""}"><b>${i?i:"宣"}</b><span>${cbD(a)}</span></li>`; }).join("");
-  const fs=fsAll().filter(e=>e.group===gid&&(e.startTs||e.ts||0)>=cb.rel&&(e.startTs||e.ts||0)<=cb.end), cc=getConcerts().filter(c=>c.gid===gid&&c.startTs>=cb.rel&&c.startTs<=cb.end), wins=SHOWS.reduce((a,x)=>{ const W=getMShow().wins||{}; for(const w in W) if(W[w]&&W[w][x.id]===cb.s.id) a++; return a; },0);
-  const inv=k=>{ const g=got[k]; if(!g) return ["還沒有邀約",0]; if(k==="show") return g.st==="wait"?["等你們回覆",1]:g.st==="no"?["這次婉拒了",0]:[(vsGet(g.ep)||{}).st==="on"?"錄影中":"播出了",0]; const b=bzGet(g.id); if(!b) return ["已結束",0]; const s=bzSubs(b).length; return bzOpen(b)?[s?`${s} 位交件了`:"等你們回覆",bzArtTodo(mid)?1:0]:[s?"上架了":"沒有交件",0]; };
-  const R=[["honor","打歌",cb.wk?(wins?`拿了 ${wins} 個一位`:"還沒拿到一位"):`${cbD(cb.pe)} 開始排名`,0],["sign","簽售",fs.length?`${fs.length} 場`:"還沒有場次",0],["show","綜藝",...inv("show")],["biz","廣告",...inv("ad")],["biz","雜誌",...inv("mag")],["concert","演唱會",cc.length?(cc.some(c=>!c.ended&&c.endTs>n)?`${cbD(cc.find(c=>!c.ended&&c.endTs>n).startTs)} 開演`:`開了 ${cc.length} 場`):"可以開一場",0]];
-  return focHead("回歸行程")+`<main class="page foc cb"><section class="cb-top"><small>${cbWkN(cb.wk)}　到 ${cbD(cb.end-1)}</small><h2>${esc(cb.s.title||songName(cb.s))}</h2><ol>${wks}</ol></section>
-    ${cbHeatHtml(gid,got)}<section class="cb-l">${R.map(([p,t,s,on])=>`<button data-a="focGo" data-v="${p}"><b>${t}</b><span class="${on?"on":""}">${esc(s)}</span></button>`).join("")}</section>${got.show||got.ad||got.mag?"":`<p class="cb-n">打歌第 2 週開始，如果還沒有任何邀約，公司會先幫你們談一個。</p>`}</main>`; }
-
 /* ---------- 後台 → 賽程：每團的回歸、熱度、直接給 ---------- */
 function cbAdminHtml(){ const L=GROUPS.filter(g=>!g.npc&&!isNpcG(g.id)).map(g=>cbNow(g.id)).filter(Boolean); if(!L.length) return "";
   return `<section class="card studio cb-a"><div class="foc-cfg-h"><h3>回歸行程</h3></div>${L.map(cb=>{ const got=cbGot(cb), h=ccHeat(cb.gid); return `<div class="cb-ar"><b>${esc(groupOf(cb.gid).name)}</b><small>${cbWkN(cb.wk)}・${h.x==null?"熱度記錄中":`熱度 ${h.x.toFixed(1)} 倍`}</small><nav>${["show","ad","mag"].map(k=>got[k]?`<span>${CB_N[k]}${got[k].st==="wait"?"等回覆":got[k].st==="no"?"婉拒":"有了"}</span>`:`<button data-a="cbA" data-id="${esc(cb.gid)}" data-v="${k}">給${CB_N[k]}</button>`).join("")}</nav></div>`; }).join("")}<p class="reach">熱度到 ${CB_TH.show} 倍來綜藝、${CB_TH.ad} 倍來廣告、${CB_TH.mag} 倍來雜誌，一次回歸各一個。打歌第 2 週還沒有就保底給一個。</p></section>`; }

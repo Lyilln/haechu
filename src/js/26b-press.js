@@ -1,0 +1,61 @@
+/* HAECHU｜報社版面（1/1 重做，照韓國娛樂新聞網站的手機版）
+   ・清單：報頭 → 分類文字列 → 頭條大圖 → 兩則並排 → 文字在左小圖在右 → PHOTO → 主要新聞排行
+   ・內文：標題 → 副標 → 記者・輸入時間 → 照片和「▲」圖說 → [HAECHU＝記者] 開頭 → 中間插關聯新聞 → 著作權行 → 同一團的新聞
+   ・沒放圖的快訊自動用那一團自己的照片（同一團輪著用，不會每則都一樣） */
+const NW_SEC=[["all","最新"],["mine",""],["cb","出道・回歸"],["win","打歌"],["ent","畫報・綜藝"]];
+const NW_IN={cb:["debut","cb"],win:["win","crown","ak","pak"],ent:["md","biz","tour"]};
+const NW_K={hr:"人事",tour:"世巡",debut:"出道",cb:"回歸",win:"打歌",crown:"打歌",ak:"打歌",pak:"打歌",off:"K-POP",md:"周邊",biz:"畫報・綜藝"};
+const nwT=n=>String(n.title||"").replace(/【公式】/g,"[官方] ").replace(/【([^】]*)】\s*/g,"[$1] ");
+const newsTag=n=>`<em class="nw-k">${NW_K[n.tag]||"K-POP"}</em>`;
+/* 圖：自己放的 → 那一團的照片 */
+function nwShots(gid){ const L=[]; try{ ccShots(gid,"").forEach(x=>{ if(x&&x.u) L.push(x); }); }catch(e){} const p=gPhoto(gid); if(p&&!L.some(x=>x.u===p)) L.push({u:p,y:.3}); return L; }
+function nwPic(n,k){ const g=(n.gids||[])[0]; if(n.img&&!k) return {u:n.img,y:.3}; const L=g?nwShots(g).filter(x=>x.u!==n.img):[]; if(!L.length) return null; return L[(strHash(n.id)+(k||0))%L.length]; }
+const newsThumb=n=>{ const p=nwPic(n), g=groupOf((n.gids||[])[0]); return p?`<img src="${esc(p.u)}" alt="" loading="lazy" style="object-position:50% ${Math.round((p.y==null?.3:p.y)*100)}%">`:`<span class="nw-ph" style="--gt:${g?gTheme(g.id):"#3a3a42"}"><b>${esc(g?g.name:"HAECHU")}</b></span>`; };
+const nwPara=n=>String(n.body||"").replace(/^【[^】]*】\s*/,"").split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+const nwAgo=ts=>{ const m=Math.floor((Date.now()-ts)/6e4); if(m<60) return `${Math.max(1,m)} 分鐘前`; if(m<1440) return `${Math.floor(m/60)} 小時前`; const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
+/* 主要新聞：這 10 天裡先放大事（出道、三冠王、AK、管理員發的），再放一位、回歸 */
+const NW_W={pak:9,ak:8,crown:7,debut:6,off:6,tour:5,cb:4,win:3,biz:2,hr:2,md:1};
+function nwTop(){ const c=Date.now()-10*864e5, by={}; return newsAll().filter(n=>n.ts>c).sort((a,b)=>(NW_W[b.tag]||0)-(NW_W[a.tag]||0)||b.ts-a.ts).filter(n=>{ const k=(n.gids||[])[0]||n.id; return (by[k]=(by[k]||0)+1)<=2; }).slice(0,5); }
+const nwAt=(n,b)=>`data-a="newsOpen" data-v="${esc(n.id)}" data-b="${b}"`;
+const nwRow=(n,b)=>`<button class="nw-row" ${nwAt(n,b)}><span class="nw-i"><b>${esc(nwT(n))}</b><small>${NW_K[n.tag]||"K-POP"}<i></i>${nwAgo(n.ts)}</small></span>${nwPic(n)?`<span class="nw-th sm">${newsThumb(n)}</span>`:""}</button>`;
+const nwRank=b=>{ const T=nwTop(); return T.length>2?`<section class="nw-top5"><h3>主要新聞</h3><ol>${T.map((n,i)=>`<li><button ${nwAt(n,b)}><b>${i+1}</b><span>${esc(nwT(n))}</span></button></li>`).join("")}</ol></section>`:""; };
+function newsListHtml(base,mine,mineLab){ const f=ui.newsF==="mine"||NW_IN[ui.newsF]?ui.newsF:"all", all=newsAll(), L=f==="all"?all:f==="mine"?all.filter(n=>!(n.gids||[]).length||n.gids.some(g=>mine.includes(g))):all.filter(n=>NW_IN[f].includes(n.tag)), N=ui.nwN||14, d=new Date();
+  const top=L.slice(0,6).find(n=>nwPic(n))||L[0], r=L.filter(n=>n!==top), h=top, two=r.filter(n=>nwPic(n)).slice(0,2), rest=r.filter(n=>!two.includes(n)).slice(0,N), ph=L.filter(n=>n.img&&n!==h&&!two.includes(n)).slice(0,8);
+  return `<main class="page nw"><header class="nw-mast"><b>HAECHU</b><span>娛樂新聞</span><time>${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${"日一二三四五六"[d.getDay()]}</time></header>
+    <nav class="nw-nav">${NW_SEC.map(([k,l])=>`<button class="${f===k?"on":""}" data-a="newsF" data-v="${k}">${l||mineLab}</button>`).join("")}</nav>
+    ${h&&!nwPic(h)?nwRow(h,base):h?`<button class="nw-hero" ${nwAt(h,base)}><span class="nw-th">${newsThumb(h)}</span><span class="nw-i"><b>${esc(nwT(h))}</b><p>${esc(nwPara(h).join(" ").slice(0,90))}</p><small>${NW_K[h.tag]||"K-POP"}<i></i>${nwAgo(h.ts)}</small></span></button>`:`<p class="nw-non">這裡還沒有新聞</p>`}
+    ${two.length===2?`<div class="nw-two">${two.map(n=>`<button ${nwAt(n,base)}><span class="nw-th">${newsThumb(n)}</span><b>${esc(nwT(n))}</b><small>${nwAgo(n.ts)}</small></button>`).join("")}</div>`:two.map(n=>nwRow(n,base)).join("")}
+    ${rest.length?`<section class="nw-list">${rest.slice(0,5).map(n=>nwRow(n,base)).join("")}</section>`:""}
+    ${ph.length>2?`<section class="nw-pho"><h3>PHOTO</h3><div>${ph.map(n=>`<button ${nwAt(n,base)}><span>${newsThumb(n)}</span><b>${esc(nwT(n))}</b></button>`).join("")}</div></section>`:""}
+    ${f==="all"?nwRank(base):""}
+    ${rest.length>5?`<section class="nw-list">${rest.slice(5).map(n=>nwRow(n,base)).join("")}</section>`:""}
+    ${r.length-two.length>N?`<button class="nw-more" data-a="nwMore">更多新聞</button>`:""}</main>`; }
+/* 副標：從內文挑一兩個重點 */
+function nwDeck(n){ const g=groupOf((n.gids||[])[0]), s=n.sid&&songOf(n.sid); if(s&&g){ const st=songStats(s.id), D=[]; if(["win","crown","ak","pak"].includes(n.tag)){ const k=st.wins.length; D.push(`《${s.title}》到現在 ${k} 座一位`); if(st.five) D.push("五個音樂節目都拿過一位"); } else D.push(`主打曲《${s.title}》MV 同步公開`); const cb=cbAt(g.id,songRel(s)||n.ts); if(cb) D.push(`打歌活動到 ${cbD(cb.end-1)}`); return D; }
+  const P=nwPara(n).slice(1).join("").split(/[。！？]/).map(x=>x.trim()).filter(x=>x.length>=8&&x.length<=30); return P.slice(0,2); }
+/* 快訊太短：補上同一次回歸的其他活動（都是 App 裡真的有的） */
+function nwMoreP(n){ if(!n.sid||!n.auto) return []; const s=songOf(n.sid), g=s&&groupOf(s.gid), cb=g&&cbAt(g.id,n.ts); if(!cb) return []; const E=cbEvs(cb,false), P=[], W=E.filter(e=>e.k==="win"&&e.ts<=n.ts+36e5), M=E.filter(e=>["mag","ad","show"].includes(e.k)&&e.ts<=n.ts+864e5), C=E.find(e=>e.k==="concert"&&e.ts>n.ts);
+  if(["win","crown"].includes(n.tag)&&W.length>1) P.push(`《${s.title}》這次回歸已經拿下 ${W.map(e=>`${new Date(e.ts).getDate()}日 ${e.t.replace(" 一位","")}`).slice(-5).join("、")}，一共 ${W.length} 座一位。`);
+  if(M.length) P.push(`打歌之外的行程也沒停。${g.name} 在這次回歸期間${M.map(e=>e.k==="show"?`登上綜藝《${e.t}》`:e.k==="mag"?`拍了《${e.t.trim()}》的畫報`:`拍了 ${e.t}`).join("，")}。`);
+  if(C) P.push(`${g.name} 還會在 ${nwMD(C.ts)} 舉行演唱會「${C.t}」。`);
+  P.push(`《${s.title}》的打歌活動會進行到 ${nwMD(cb.end-1)}。`); return P; }
+const NW_FS=["","m","l"], nwFs=()=>{ try{ return +(localStorage.getItem("hc_nw_fs")||0)%3; }catch(e){ return 0; } };
+function newsDetailHtml(id){ const n=newsOf(id), H=S.get(K.newsHide,{})||{}; if(!n||H[n.id]) return `<main class="page"><p class="me-none">這則新聞已經撤下</p></main>`;
+  const g=groupOf((n.gids||[])[0]), base=route().role==="artist"||/^#\/artist/.test(location.hash)?"#/artist?tab=foc&p=news":"#/fan/core?p=news", art=base[2]==="a", gs=(n.gids||[]).map(groupOf).filter(Boolean), co=g?coInfo(coOfGid(g.id)).n||"":"", d=new Date(n.ts), ap=d.getHours()<12?"上午":"下午", hh=d.getHours()%12||12;
+  const P=nwPara(n), X=nwMoreP(n), B=X.length?[...P.slice(0,-1),...X,...P.slice(-1)]:P, p0=nwPic(n), p1=B.length>3?nwPic(n,1):null, all=newsAll().filter(x=>x.id!==n.id), rel=g?all.filter(x=>(x.gids||[]).includes(g.id)).slice(0,4):[], mid=rel[0], dk=nwDeck(n);
+  const fig=(p,cap)=>`<figure><img src="${esc(p.u)}" alt=""><figcaption>▲ ${esc(cap)}${co?`　照片提供＝${esc(co)}`:""}</figcaption></figure>`, one=p1&&p0&&p1.u!==p0.u;
+  return `<main class="page nw nw-d fs-${NW_FS[nwFs()]||"s"}"><header class="nw-mast"><b>HAECHU</b><span>娛樂新聞</span></header>
+    ${newsTag(n)}<h1>${esc(nwT(n))}</h1>${dk.length?`<div class="nw-dk">${dk.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}
+    <div class="nw-by"><span><b>娛樂新聞部 記者</b><small>輸入 ${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}. ${ap} ${hh}:${pad(d.getMinutes())}</small></span><button data-a="nwFs" aria-label="文字大小">가<i>가</i></button></div>
+    <article class="nw-body">${p0?fig(p0,g?g.name:"HAECHU"):""}${B.map((x,i)=>`${i===2&&one?fig(p1,g?g.name:""):""}${i===Math.min(3,B.length-1)&&i>0&&mid?`<button class="nw-in" ${nwAt(mid,base)}><i>關聯新聞</i><b>${esc(nwT(mid))}</b></button>`:""}<p>${i?"":`<b class="nw-dl">[HAECHU＝娛樂新聞部 記者]</b> `}${esc(x).replace(/\n/g,"<br>")}</p>`).join("")}
+      <p class="nw-cp">＜著作權者 ⓒ HAECHU 娛樂新聞部　禁止擅自轉載、散布＞</p></article>
+    ${gs.length?`<div class="nw-gs">${gs.map(x=>`<button data-a="uniGo" data-v="${art?base:grpHash(x.id)}"># ${esc(x.name)}</button>`).join("")}</div>`:""}
+    ${g?cbTag(g.id,n.ts,art&&artGid((session()||{}).member)===g.id):""}
+    ${rel.length?`<section class="nw-rel"><h3>${esc(g.name)} 的其他新聞</h3>${rel.map(x=>nwRow(x,base)).join("")}</section>`:""}${nwRank(base)}</main>`; }
+/* 廣告、雜誌公開也會上新聞（1/1 之後公開的才寫，舊的不補） */
+const NWB0=+new Date(2027,0,1);
+function nwBiz(){ return bzAll().filter(b=>!String(b.id).startsWith("demo_")&&b.ts>=NWB0&&bzSubs(b).length&&bzOut(b)).map(b=>{ const sub=bzSubs(b), m=sub[0], gid=(MEMBERS[m]||{}).group, g=groupOf(gid); if(!g) return null; const who=g.solo||sub.length>1&&sub.length===cbMids(gid).length?g.name:`${g.name} ${nwList(sub.map(vsName))}`, id="au_bz_"+b.id, ts=b.type==="mag"?b.end:Math.max(b.ts,...sub.map(x=>+((b.ans[x]||{}).ts)||b.ts)), cb=cbAt(gid,b.ts), mo=b.issue?+String(b.issue).split(".")[1]:0;
+    const q=((b.ans[m]||{}).qa||[]).find(x=>String(x||"").trim()), qs=String(q||"").split(/[。！？\n]/)[0].trim().slice(0,26), song=cb?`《${cb.s.title}》`:"";
+    if(b.type==="mag") return {id,tag:"biz",ts,gids:[gid],title:qs&&qs.length>5?`${who}「${qs}」…${b.name} 畫報`:`${who}，${b.name}${mo?` ${mo} 月號`:""}畫報公開`,body:`${who} 登上時尚雜誌《${b.name}》${mo?` ${mo} 月號`:""}。\n\n這次的主題是「${b.concept||"畫報"}」。${song?`正在進行${song}回歸活動的 ${g.name}，在打歌行程之間抽空走進攝影棚。`:""}\n\n${(b.qs||[]).map((x,i)=>{ const a=((b.ans[m]||{}).qa||[])[i]; return a?`被問到「${x}」，${vsName(m)} 回答：「${String(a).trim().replace(/[。\s]+$/,"")}。」`:""; }).filter(Boolean).slice(0,1).join("")}\n\n完整的照片和專訪收錄在《${b.name}》${mo?` ${mo} 月號`:""}，可以在「代言・雜誌」看到。`};
+    const tx=String((b.ans[m]||{}).text||"").trim(); return {id,tag:"biz",ts,gids:[gid],title:`${who}，${b.name} 廣告公開${tx&&tx.length<=16?`…「${tx}」`:""}`,body:`${who} 拍攝的 ${b.name} 廣告公開了。\n\n${b.concept?`${b.concept}。`:""}${tx?`廣告文案寫著「${tx}」。`:""}\n\n${song?`${g.name} 目前正在進行${song}的回歸活動。`:""}廣告可以在「代言・雜誌」看到，粉絲點兩下海報就能按讚。`}; }).filter(Boolean); }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; if(t.dataset.a==="nwMore"){ ui.nwN=(ui.nwN||14)+14; lsRerender(); } else if(t.dataset.a==="nwFs"){ const k=(nwFs()+1)%3; try{ localStorage.setItem("hc_nw_fs",k); }catch(x){} const m=document.querySelector(".nw-d"); if(m) m.className=m.className.replace(/fs-\w/,"fs-"+(NW_FS[k]||"s")); } else if(t.dataset.a==="newsF") ui.nwN=14; },true);

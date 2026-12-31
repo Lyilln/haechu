@@ -103,7 +103,7 @@ function viewArtistFoc(mid,p){
     const hero=mine?xvHero({tone:"k",tag:"● 進行中",small:"演唱會現場",title:esc(ls.title),meta:`到 ${fsWhen(ls.endTs).split(" ")[1]} 結束`,btns:[["🎤 進入演唱會現場",`data-a="stOn" class="st-enter"`]]})
       :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"下一場",small:"下一場演唱會",title:esc(nc.title),meta:`${evWhen(nc.startTs)} 開始${monN?"":`・這個月第 1 場（+3,000）`}`,cd:xvCd(nc.startTs),btns:canCtl(nc,mid)?[["現在開始演唱會",`data-a="ccNow" data-id="${nc.id}" class="cc-ctl"`]]:[]})
       :xvHero({tone:"k",small:"LIVE SYNC",title:"開一場演唱會",meta:`這次的場館：${CC_VN[ccSizeNow(gid)][0]}${monN?"":"・這個月第 1 場 +3,000"}`});
-    return focHead("演唱會")+`<main class="page foc foc-conc xv cc2">${laArtConcert(gid)}${hero}${xvStats([[done.length,"辦過"],[monN,"這個月"],[getConcerts().filter(c=>c.gid===gid&&!c.ended&&c.startTs>Date.now()).length,"排好的"]])}
+    return focHead("演唱會")+`<main class="page foc foc-conc xv cc2">${cbTag(gid,(nc||{}).startTs||Date.now(),true)||cbTag(gid,Date.now(),true)}${laArtConcert(gid)}${hero}${xvStats([[done.length,"辦過"],[monN,"這個月"],[getConcerts().filter(c=>c.gid===gid&&!c.ended&&c.startTs>Date.now()).length,"排好的"]])}
       ${mine?"":nc?canCtl(nc,mid)?xvSh("這場的歌單")+acOpenCard(mid,nc):"":xvSh("開一場")+acOpenCard(mid)}
       ${xvSh("歌曲和應援")}${ccSongsHtml(gid)}
       ${!mine&&demoOn()?`<button class="foc-demo" data-a="lsDemo">先看看燈控台長怎樣 ›</button>`:""}
@@ -148,7 +148,7 @@ function ccFanPage(){ const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickG
   const hero=ls?xvHero({tone:"k",tag:"● LIVE",small:`${esc(lg.name)} LIVE`,title:esc(ls.title),meta:`進行到 ${fsWhen(ls.endTs).split(" ")[1]}・藝人正在控燈`,btns:[["進入演唱會・舉起應援棒",`data-a="concertOn"`]]})
     :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"即將開演",small:`${esc(groupOf(nc.gid).name)} LIVE`,title:esc(nc.title),meta:`${evWhen(nc.startTs)}　${ccVenue(nc)}`,cd:xvCd(nc.startTs),btns:!nc.stop||myTix()[nc.stop]?[[ccMySeat(nc)?`${CC_Z[ccMySeat(nc)][0]}　換座位`:"選座位",`data-a="ccSeat" data-id="${nc.id}"`]]:[]})
     :xvHero({tone:"k",small:"LIVE SYNC 演唱會燈海",title:"目前沒有排定的演唱會",meta:"藝人開演唱會時這裡會通知你，進場就能一起變成燈海"});
-  return `<div class="xv cc2">${hero}${!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看演唱會</button>`:""}
+  return `<div class="xv cc2">${ls?cbTag(ls.gid,Date.now()):nc?cbTag(nc.gid,nc.startTs):""}${hero}${!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看演唱會</button>`:""}
     ${bdConcert()?xvRow({av:"🪧",sq:1,avStyle:"background:var(--s2)",title:"我的應援板",sub:"演唱會時舉起來，被藝人回應 +30",right:xvBtn("製作",`data-a="bdOpen"`)}):""}
     ${xvSh("怎麼玩")}${xvHow([["🔦","進場<br>舉應援棒"],["🌈","燈色跟著<br>藝人變"],["🪧","舉應援板<br>被回應 +30"],["🥁","喊得準<br>S 級 +300"]])}
     ${nx.length>(ls?0:1)?xvSh("接下來",`${nx.length-(ls?0:1)} 場`)+nx.filter(c=>c!==nc||ls).slice(0,4).map(c=>xvRow({...xvGAv(c.gid),title:`${esc(groupOf(c.gid).name)}・${esc(c.title)}`,sub:evWhen(c.startTs),right:c.tour?xvChip("世巡","on"):""})).join(""):""}
@@ -292,18 +292,18 @@ function newsAuto(raw){ const L=[], D=864e5, m=getMShow(), songs=[...m.songs,...
   (m.pre||[]).filter(p=>p.annId&&p.day).forEach(p=>{ const g=groupOf(p.gid), t=annT(p.annId); if(!g||!t) return; const id="au_cbp_"+(p.id||p.annId); const n=1+songs.filter(x=>x.gid===p.gid&&!x.debut).length, prev=Math.max(0,...grpOccs(p.gid).filter(x=>x<t)); L.push({id,tag:"cb",ts:t,gids:[p.gid],...nwCbPre(id,{g:g.name,s:p.title||"新曲",day:p.day,t,co:g.co||"",n,gap:prev?Math.round((p.day-prev)/D):0}),...(p.teaser?{img:p.teaser}:{})}); });
   const cbN={}; songs.slice().sort((a,b)=>idTs(a.id,/^s/)-idTs(b.id,/^s/)).forEach(s=>{ const t=idTs(s.id,/^s/), g=groupOf(s.gid); if(!t||!g||s.debut) return; cbN[s.gid]=(cbN[s.gid]||0)+1; const n=cbN[s.gid], id="au_cb_"+s.id;
     const prev=Math.max(gT0[s.gid]||0,...songs.filter(x=>x.gid===s.gid&&idTs(x.id,/^s/)<t).map(x=>idTs(x.id,/^s/))), gap=prev?Math.round((t-prev)/D):0;
-    const nb=nwCb(id,{g:g.name,s:s.title,n,t,gap,today:today(t),co:g.co||""}); const cimg=(getCbr().find(r=>r.gid===s.gid&&r.title===s.title&&r.teaser)||{}).teaser||""; L.push({id,tag:"cb",ts:t,gids:[s.gid],...(cimg?{img:cimg}:{}),title:nb.title,body:nb.body+tail(id,g)}); });
+    const nb=nwCb(id,{g:g.name,s:s.title,n,t,gap,today:today(t),co:g.co||""}); const cimg=(getCbr().find(r=>r.gid===s.gid&&r.title===s.title&&r.teaser)||{}).teaser||""; L.push({id,tag:"cb",ts:t,gids:[s.gid],sid:s.id,...(cimg?{img:cimg}:{}),title:nb.title,body:nb.body+tail(id,g)}); });
   const wk=Object.keys(m.wins).sort(), sN={}, gN={}, ord=SHOWS.slice().sort((a,b)=>((a.day+6)%7)-((b.day+6)%7));
   wk.forEach(w=>{ const ws=m.wins[w]||{}; ord.forEach(sh=>{ const sid=ws[sh.id], so=songOf(sid), g=so&&groupOf(so.gid); if(!g) return;
     sN[sid]=(sN[sid]||0)+1; gN[so.gid]=(gN[so.gid]||0)+1; const k=sN[sid], n=gN[so.gid], id=`au_w_${w}_${sh.id}`;
     const cr=crowned(sid,sh.id,shiftWeek(w,1))&&!crowned(sid,sh.id,w), t=wkDate(w).getTime()+((sh.day+6)%7)*D+20*36e5;
     const nb=nwWin(id,{g:g.name,s:so.title,show:sh.name,k,n,cr,t,days:gT0[so.gid]?Math.max(1,Math.round((t-gT0[so.gid])/D)):0});
-    L.push({id,tag:cr?"crown":"win",ts:t,gids:[so.gid],title:nb.title,body:nb.body+"\n\n"+tail(id,g)}); }); });
+    L.push({id,tag:cr?"crown":"win",ts:t,gids:[so.gid],sid,title:nb.title,body:nb.body+"\n\n"+tail(id,g)}); }); });
   songs.forEach(s=>{ const g=groupOf(s.gid); if(!g) return; const st=songStats(s.id), end=w=>wkDate(w).getTime()+6*D+21*36e5;
     st.aks.forEach(w=>{ const id=`au_ak_${s.id}_${w}`; L.push({id,tag:"ak",ts:end(w),gids:[s.gid],title:`${g.name}《${s.title}》橫掃一週 ${SHOWS.length} 大音樂節目…達成 All-Kill`,
-      body:`【${NW_BY}】${g.name} 的《${s.title}》在 ${nwMD(wkDate(w).getTime())} 這一週，拿下 ${SHOWS.map(x=>x.name).join("、")} 全部 ${SHOWS.length} 個音樂節目的一位，達成 All-Kill（AK）。\n\n${g.name} 因此獲得 ${fmt(MSP.ak)} 打歌積分。\n\n${tail(id,g)}`}); });
+      body:`【${NW_BY}】${g.name} 的《${s.title}》在 ${nwMD(wkDate(w).getTime())} 這一週，拿下 ${SHOWS.map(x=>x.name).join("、")} 全部 ${SHOWS.length} 個音樂節目的一位，達成 All-Kill（AK）。\n\n${tail(id,g)}`}); });
     if(st.pak){ const id=`au_pak_${s.id}`; L.push({id,tag:"pak",ts:end(st.pak),gids:[s.gid],title:`${g.name}《${s.title}》4 個打歌週都拿下一位…達成 Perfect All-Kill`,
-      body:`【${NW_BY}】${g.name} 的《${s.title}》4 個打歌週都拿下音樂節目一位，達成 Perfect All-Kill（PAK）。\n\n${g.name} 因此獲得 ${fmt(MSP.pak)} 打歌積分。\n\n${tail(id,g)}`}); } });
+      body:`【${NW_BY}】${g.name} 的《${s.title}》4 個打歌週都拿下音樂節目一位，達成 Perfect All-Kill（PAK）。\n\n${tail(id,g)}`}); } });
   getTours().filter(t=>t.status==="approved").forEach(t=>{ const g=groupOf(t.gid), Ls=tourStops(t).filter(st=>stopState(st)!=="off"); if(!g||!Ls.length) return; const id0="au_tr_"+t.id;
     L.push({id:id0,tag:"tour",ts:t.okTs||t.ts,gids:[t.gid],title:`${g.name} 世界巡演「${t.title}」確定…${Ls.length} 個城市`,
       body:`【${NW_BY}】${g.name} 的世界巡演「${t.title}」正式確定，將從 ${nwMD(Ls[0].startTs)} 的${Ls[0].city}站開始，走訪 ${Ls.map(x=>x.city).join("、")} 共 ${Ls.length} 個城市。\n\n每一站都是一場演唱會燈海，粉絲可以到 FEST →「世巡」用 ${fmt(TOUR_TIX)} 積分購票，進場後就能在巡演地圖上蓋章。\n\n${tail(id0,g)}`});
@@ -312,6 +312,7 @@ function newsAuto(raw){ const L=[], D=864e5, m=getMShow(), songs=[...m.songs,...
     if(wtDone(t)){ const last=stopCC(Ls[Ls.length-1]), id=`au_trd_${t.id}`; L.push({id,tag:"tour",ts:last.endTs+60e3,gids:[t.gid],title:`${g.name}「${t.title}」全 ${Ls.length} 站巡演圓滿落幕`,
       body:`【${NW_BY}】${g.name} 的世界巡演「${t.title}」在${Ls[Ls.length-1].city}站畫下句點，全 ${Ls.length} 站圓滿落幕。\n\n${g.name} 因這次巡演共獲得 ${fmt(Ls.length*TOUR_STOP_PTS+TOUR_DONE_PTS)} 積分。\n\n${tail(id,g)}`}); } });
   try{ if(typeof pkNews==="function") L.push(...pkNews()); }catch(e){}
+  try{ L.push(...nwBiz()); }catch(e){}
   try{ coNotes().filter(n=>!n.noNews).forEach(n=>L.push({id:"nwhr_"+n.id,tag:"hr",ts:n.ts,gids:n.gid&&groupOf(n.gid)?[n.gid]:[],co:n.co,title:n.newsTitle||n.title,body:n.newsBody||n.body})); }catch(e){}
   /* 有公司的團：公司先發，新聞晚 10 分鐘 */
   const now=Date.now(); return L.map(x=>{ const co=x.co||(x.gids||[]).map(g=>(groupOf(g)||{}).co).find(Boolean)||""; const late=co&&x.ts<=now; return {...x,auto:true,co,ts0:Math.min(x.ts,now),ts:late?x.ts+600e3:Math.min(x.ts,now)}; }).filter(x=>raw||x.ts<=now); }
@@ -319,19 +320,8 @@ const getNewsM=()=>S.get(K.news,[])||[];
 function newsAll(withHidden){ const H=S.get(K.newsHide,{})||{}, cut=Date.now()-120*864e5;
   return [...getNewsM().map(x=>({...x,tag:"off"})),...newsAuto().filter(x=>x.ts>cut).map(x=>{ const e=(S.get(K.newsEd,{})||{})[x.id]; return e?{...x,...e,auto:true}:x; })].filter(x=>withHidden||!H[x.id]).sort((a,b)=>b.ts-a.ts); }
 const newsOf=id=>newsAll(true).find(x=>x.id===id);
-const newsTag=n=>{ const [l,c]=NEWS_TAG[n.tag]||NEWS_TAG.off; return `<em class="nw-tag" style="--c:${c}">${n.auto?"快訊・":""}${l}</em>`; };
-const newsThumb=n=>{ const g=groupOf((n.gids||[])[0]); return n.img?`<img src="${esc(n.img)}" alt="">`:`<span class="nw-ph" style="--gt:${g?gTheme(g.id):"#8843FB"}"><b>${esc(g?g.name:"HAECHU")}</b></span>`; };
-function newsListHtml(base,mine,mineLab){ const f=ui.newsF==="mine"?"mine":"all", all=newsAll(), L=f==="mine"?all.filter(n=>!(n.gids||[]).length||n.gids.some(g=>mine.includes(g))):all, [h,...rest]=L;
-  const row=n=>`<button class="nw-row" data-a="newsOpen" data-v="${esc(n.id)}" data-b="${base}"><span class="nw-i">${newsTag(n)}<b>${esc(n.title)}</b><small>${relDay(n.ts)}</small></span><span class="nw-th sm">${newsThumb(n)}</span></button>`;
-  return `<main class="page nw"><div class="chips"><button class="chip ${f==="all"?"on":""}" data-a="newsF" data-v="all">全部</button><button class="chip ${f==="mine"?"on":""}" data-a="newsF" data-v="mine">${mineLab}</button></div>
-    ${h?`<button class="nw-hero" data-a="newsOpen" data-v="${esc(h.id)}" data-b="${base}"><span class="nw-th">${newsThumb(h)}</span><span class="nw-i">${newsTag(h)}<b>${esc(h.title)}</b><small>${relDay(h.ts)}</small></span></button>`:`<div class="ux-empty"><span>📰</span><b>還沒有新聞</b></div>`}
-    ${rest.length?`<section class="card nw-list">${rest.map(row).join("")}</section>`:""}</main>`; }
-function newsDetailHtml(id){ const n=newsOf(id), H=S.get(K.newsHide,{})||{}; if(!n||H[n.id]) return `<main class="page"><p class="me-none">這則新聞已經撤下</p></main>`;
-  const gs=(n.gids||[]).map(groupOf).filter(Boolean);
-  return `<main class="page nw-d">${n.img?`<img class="nw-dimg" src="${esc(n.img)}" alt="">`:""}${newsTag(n)}<h2>${esc(n.title)}</h2><small class="nw-dt">${NW_BY}・${ymdhm(n.ts)}</small>
-    ${gs.length?`<div class="nw-gs">${gs.map(g=>`<span style="--gt:${gTheme(g.id)}">${esc(g.name)}</span>`).join("")}</div>`:""}
-    <div class="nw-body">${esc(n.body||"").split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("")}</div></main>`; }
-const newsSub=()=>{ const n=newsAll()[0]; return n?esc(n.title):"還沒有新聞"; };
+/* 清單和內文的版面在 26b-press.js */
+const newsSub=()=>{ const n=newsAll()[0]; return n?esc(nwT(n)):"還沒有新聞"; };
 function newsAdminHtml(){ const d=ui.nwDraft||(ui.nwDraft={title:"",body:"",gids:[],img:""}), H=S.get(K.newsHide,{})||{}, L=newsAll(true);
   return `<section class="card studio" id="nwForm"><div class="foc-cfg-h"><h3>${d.editId?"編輯新聞":"發新聞"}</h3></div>
     <span class="fld-lab">標題</span><label class="field"><input id="nwTi" maxlength="60" placeholder="輸入文字" value="${esc(d.title)}"></label>
