@@ -23,19 +23,20 @@ const lnyAllMems=()=>Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupO
 const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)}">${mAvIn(m)}</i>`;
 
 /* ---------- 首頁：過年的客廳（12/31 她生的圖，天花板往上接了 110px、地毯往下接 40px） ----------
-   圖 1051×1646；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
-const LNR={W:1051,H:1646,tk:[901,858,2.5],gg:[506,1224,2.5],hb:[815,1262,2.3]}, LNR_L={tk:["tteok",()=>tkOpen()],gg:["gng",()=>gngOpen()],hb:["lyb",()=>lybOpen()]};
+   圖 1051×2060，座標從第 414 列算起（上面 414 列是接出來的天花板，手機越長露出越多）；左右一定看得到 108～1020（福袋到鍋子的把手），不能再裁掉東西；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
+const LNR={W:1051,H:1646,up:414,L:108,R:1020,tk:[901,858,2.5],gg:[506,1224,2.5],hb:[815,1262,2.3]}, LNR_L={tk:["tteok",()=>tkOpen()],gg:["gng",()=>gngOpen()],hb:["lyb",()=>lybOpen()]};
 /* 大小直接量畫面上的框：iPhone 整頁縮放時 innerWidth 的算法不一定一樣，用算的牌子可能跑出畫面 */
-const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.84*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
+const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, A=LNR.H+LNR.up, s=Math.max(W/LNR.W,H/A,Math.min(W/(LNR.R-LNR.L),H/1250)); return {W,H,s,x:Math.max(W-LNR.W*s,Math.min(0,W/2-(LNR.L+LNR.R)/2*s)),y:H-LNR.H*s}; };
+const lnrBg=g=>`${(LNR.W*g.s).toFixed(1)}px ${((LNR.H+LNR.up)*g.s).toFixed(1)}px|${g.x.toFixed(1)}px ${(g.y-LNR.up*g.s).toFixed(1)}px`.split("|");
 function viewLny(id){ if(!lnyOn()&&!lnyEnded()) return coreHead("新年活動")+`<main class="page"><p class="me-none">新年活動 1/21 開始</p></main>`;
   if(id==="tk") return coreHead("年糕湯")+lnyTkHtml();
   const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" data-dy="${dy}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
   setTimeout(()=>{ lnrFit(); lnrFx(); },0); setTimeout(lnrFit,400);
-  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-150)+pin("gg","抓石子",(o.gg||{}).best?`最高 ${o.gg.best} 歲`:"공기놀이",-140)+pin("hb","今天的紅包",(o.hb||{})[lnyDayKey()]&&!lnyPv()?"開過了":"三個選一個",-172)}</div>
+  return `<main class="page lnr"><div class="lnr-in" style="background-size:${lnrBg(g)[0]};background-position:${lnrBg(g)[1]}"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-150)+pin("gg","抓石子",(o.gg||{}).best?`最高 ${o.gg.best} 歲`:"공기놀이",-140)+pin("hb","今天的紅包",(o.hb||{})[lnyDayKey()]&&!lnyPv()?"開過了":"三個選一個",-172)}</div>
     <button class="lnr-bk" data-a="back" aria-label="返回">${I.back}</button><div class="lnr-t"><h1>새해 복 많이 받으세요</h1><p>${lnyPv()?"預覽中・1/21 正式開始":lnyEnded()?"活動已結束":"新年快樂・到 2/10"}</p></div>
     ${my||isAdminAcct()?`<button class="lnr-my" data-a="coreGo" data-v="lny&id=tk">${isAdminAcct()?"年糕湯紀錄・審核":`我煮過的 ${my} 碗`}</button>`:""}</main>`; }
 /* 牌子放到圖上的位置，左右一定留在畫面裡 */
-function lnrFit(){ const g=lnrGeo(); document.querySelectorAll(".lnr-p").forEach(b=>{ const k=LNR[b.dataset.v], h=b.offsetWidth/2+10; if(!k) return; b.style.left=Math.max(h,Math.min(g.W-h,g.x+k[0]*g.s)).toFixed(1)+"px"; b.style.top=(g.y+(k[1]+(+b.dataset.dy))*g.s).toFixed(1)+"px"; }); }
+function lnrFit(){ const g=lnrGeo(), q=document.querySelector(".lnr-in"); if(q){ const b=lnrBg(g); q.style.backgroundSize=b[0]; q.style.backgroundPosition=b[1]; } document.querySelectorAll(".lnr-p").forEach(b=>{ const k=LNR[b.dataset.v], h=b.offsetWidth/2+10; if(!k) return; b.style.left=Math.max(h,Math.min(g.W-h,g.x+k[0]*g.s)).toFixed(1)+"px"; b.style.top=(g.y+(k[1]+(+b.dataset.dy))*g.s).toFixed(1)+"px"; }); }
 window.addEventListener("resize",()=>setTimeout(lnrFit,60));
 /* 窗外下雪、鍋子冒煙 */
 const LNX={on:0,sn:[],st:[],t:0};
