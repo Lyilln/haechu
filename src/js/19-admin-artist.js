@@ -353,13 +353,13 @@ function artNotifList(mid){ const m=MEMBERS[mid]; if(!m) return []; const L=[], 
   ptGrants().filter(g=>g.mid===mid&&g.art&&!/^uf[_m]/.test(g.id)&&!/^tka_/.test(g.id)).slice(-20).forEach(g=>L.push({ts:g.ts,k:"pt",t:`${g.n>=0?"獲得":"扣除"} ${fmt(Math.abs(g.n||0))} 積分${g.why?"・"+g.why:""}`,b:"",a:"tab",v:"points"}));
   { const q=tieQuiet().find(x=>x.mid===mid); if(q) L.push({ts:q.at,k:"tie",t:`${WHISPER_NAME} 提醒`,b:q.days>=4?`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，每多一天扣一次${TIE_QUIET_FINE()}。`:`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，明天再沒傳會扣${TIE_QUIET_FINE()}。`,a:"tab",v:"whisper"}); }
   return L.sort((a,b)=>b.ts-a.ts).slice(0,40); }
-const artBell=(mid,c)=>{ const u=artNUnread(mid); return `<button class="${c} bl ${u?"on":""}" data-a="artNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`; };
+const artBell=(mid,c)=>{ const u=artNUnread(mid); return `<button class="${c} nbell ${u?"on":""}" data-a="artNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`; };
 const artNUnread=mid=>{ const seen=(S.get(K.artNSeen,{})[mid])||0; return artNotifList(mid).some(x=>x.ts>seen); };
 function openArtNotifs(){ const mid=session().member; if(!mid) return; const L=artNotifList(mid), seen=(S.get(K.artNSeen,{})[mid])||0, IC={ann:I.bell,gn:I.bell,cm:I.chat,tie:TI.send,pt:I.star,sns:I.bell};
   setLayer(`<div class="tiei"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>通知</b><span class="sh-sp"></span></header>
     <div class="tiei-body an-list"><div class="artn-pin">${pinnedHtml()}</div>${L.length?L.map(x=>`<button class="an-it ${x.ts>seen?"new":""}" ${x.a?`data-a="${x.a}" data-v="${esc(x.v)}" data-id="${esc(x.v)}"`:""}><span class="an-ic">${IC[x.k]||I.bell}</span><span class="an-b"><b>${esc(x.t)}</b>${x.b?`<span>${esc(x.b)}</span>`:""}<small>${ago(x.ts)}</small></span></button>`).join(""):`<p class="me-none">還沒有通知</p>`}</div></div>`,"artn");
   const A=S.get(K.artNSeen,{}); A[mid]=Math.max(Date.now(),...L.map(x=>x.ts||0)); S.set(K.artNSeen,A);   /* 有些手機時間比較快，留言的時間會在「未來」→ 用最新那則的時間，紅點才不會一直亮 */
-  document.querySelectorAll('.bl.on[data-a="artNotifs"]').forEach(b=>{ b.classList.remove("on"); const d=b.querySelector(".dot"); if(d) d.remove(); }); }   /* 12/31 打開就馬上熄掉，不用等換頁 */
+  document.querySelectorAll('.nbell.on[data-a="artNotifs"]').forEach(b=>{ b.classList.remove("on"); const d=b.querySelector(".dot"); if(d) d.remove(); }); }   /* 12/31 打開就馬上熄掉，不用等換頁 */
 
 /* SNS：輪播滑動時更新 1/3 和下面的點點 */
 document.addEventListener("scroll",e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains("sn-car")) return; const n=c.children.length, i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); const m=c.parentElement, cnt=m&&m.querySelector(".sn-cnt"); if(cnt) cnt.textContent=`${i+1}/${n}`; const dots=m&&m.nextElementSibling; if(dots&&dots.classList.contains("sn-dots")) snDotsSet(dots,i); },true);

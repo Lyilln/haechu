@@ -1,12 +1,12 @@
 /* 12/31 鈴鐺：沒有底；有新通知時底下的鈴舌會晃，晃幾下停一下 */
-html[data-theme] body .icon-btn.bl,html[data-theme] body .sh-head .icon-btn.sh-btn,.ap2-ib.bl{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.icon-btn.bl svg{width:25px;height:25px}.ap2-ib.bl svg{width:25px;height:25px;-webkit-filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}.sh-head .sh-btn svg{width:24px;height:24px}
-.bl svg{overflow:visible}.bl.on svg{-webkit-transform-origin:50% 12%;transform-origin:50% 12%;-webkit-animation:blB 3.6s ease-in-out infinite;animation:blB 3.6s ease-in-out infinite}.bl.on .bl-c{-webkit-transform-origin:12px 5px;transform-origin:12px 5px;-webkit-animation:blC 3.6s ease-in-out infinite;animation:blC 3.6s ease-in-out infinite}
+html[data-theme] body .icon-btn.nbell,html[data-theme] body .sh-head .icon-btn.sh-btn,.ap2-ib.nbell{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.icon-btn.nbell svg{width:25px;height:25px}.ap2-ib.nbell svg{width:25px;height:25px;-webkit-filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}.sh-head .sh-btn svg{width:24px;height:24px}
+.nbell svg{overflow:visible}.nbell.on svg{-webkit-transform-origin:50% 12%;transform-origin:50% 12%;-webkit-animation:blB 3.6s ease-in-out infinite;animation:blB 3.6s ease-in-out infinite}.nbell.on .nbell-c{-webkit-transform-origin:12px 5px;transform-origin:12px 5px;-webkit-animation:blC 3.6s ease-in-out infinite;animation:blC 3.6s ease-in-out infinite}
 @-webkit-keyframes blC{0%,46%,100%{-webkit-transform:rotate(0)}6%{-webkit-transform:rotate(15deg)}13%{-webkit-transform:rotate(-14deg)}20%{-webkit-transform:rotate(11deg)}27%{-webkit-transform:rotate(-8deg)}34%{-webkit-transform:rotate(5deg)}40%{-webkit-transform:rotate(-2deg)}}
 @keyframes blC{0%,46%,100%{transform:rotate(0)}6%{transform:rotate(15deg)}13%{transform:rotate(-14deg)}20%{transform:rotate(11deg)}27%{transform:rotate(-8deg)}34%{transform:rotate(5deg)}40%{transform:rotate(-2deg)}}
 @-webkit-keyframes blB{0%,42%,100%{-webkit-transform:rotate(0)}4%{-webkit-transform:rotate(-5deg)}11%{-webkit-transform:rotate(5deg)}18%{-webkit-transform:rotate(-4deg)}25%{-webkit-transform:rotate(2.5deg)}33%{-webkit-transform:rotate(-1deg)}}
 @keyframes blB{0%,42%,100%{transform:rotate(0)}4%{transform:rotate(-5deg)}11%{transform:rotate(5deg)}18%{transform:rotate(-4deg)}25%{transform:rotate(2.5deg)}33%{transform:rotate(-1deg)}}
-html[data-theme] body .bl .dot{top:7px;right:8px;width:8px;height:8px;border:0;background:#FF3B5C;box-shadow:none}
+html[data-theme] body .nbell .dot{top:7px;right:8px;width:8px;height:8px;border:0;background:#FF3B5C;box-shadow:none}
 /* 12/31 確認視窗：不要大圓角、灰底按鈕、整片霧掉的背景；標題靠左、字放大，取消只留文字。綜藝各自的樣式（.vto）和表單（.acm）不動 */
 html[data-theme] body .t-modal-w{padding:28px;background:rgba(10,8,14,.52);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-theme] body .t-modal:not(.vto):not(.acm):not(.sv3-tm):not(.pre-m){max-width:330px;padding:26px 24px 18px;border:0;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28)}

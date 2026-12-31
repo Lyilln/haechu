@@ -328,7 +328,7 @@ function fanHeader(withTabs,sk=null,ph=""){
   return `<header class="top sh-head"><div class="top-row">
     ${sk&&srchOn(sk)?srchBar(ph):`${sk&&!(withTabs&&ui.feedTab==="discover")?srchBtn(sk):'<span class="sh-sp"></span>'}
     <div class="logo center">${APP_NAME}</div>
-    ${(u=>`<button class="icon-btn bl ${u?"on":""}" data-a="openNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`)(hasUnread())}`}
+    ${(u=>`<button class="icon-btn nbell ${u?"on":""}" data-a="openNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`)(hasUnread())}`}
   </div>
   ${withTabs?`<nav class="subtabs">${[["feed","動態"],["discover","探索"],["live","直播"]].map(([k,l])=>`<button class="subtab ${ui.feedTab===k?"on":""}" data-a="ft" data-v="${k}">${l}</button>`).join("")}</nav>`:""}
   </header>`;
