@@ -81,3 +81,7 @@ html:not([data-theme="dark"]) .bdc-bar .bdc-nm{color:#2a2027;opacity:.8}.bdc-bar
 .ph-view .ph-x{position:absolute;z-index:60}
 /* 12/21 修改清單：淺色卡冊的小字不要再淡（opacity 會把字壓到 4.5:1 以下） */
 html:not([data-theme="dark"]) .bnd-o .bnd-tip,html:not([data-theme="dark"]) .bnd-o .bnd-top span{opacity:.85!important}
+
+/* 12/31 實物素材 */
+.bdc-im{display:block;width:100%;height:auto;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none}
+.bdc-ti>img.bdc-im{width:44px;height:44px;-o-object-fit:contain;object-fit:contain}
