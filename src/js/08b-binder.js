@@ -24,7 +24,7 @@ function bndPages(b){ const P=[]; b.secs.forEach((s,si)=>{ for(let i=0;i<s.slots
 const bndCol=b=>{ const C=GRADS[(b.g.g||0)%GRADS.length]; return {c0:C[0],c1:C[1],lea:bndDk(C[1],.42),bg:bndDk(C[0],.3)}; };
 function bndCoverImg(b){ for(const s of b.secs) for(const x of s.slots) if(!x.e){ const o=parseIt(x.cid); const u=o&&pcImg(o.a,o.p,"f"); if(u) return u; } return ""; }
 /* 12/10 封面自己選：材質、顏色、照片（從自己的卡裡挑）、燙金色、書背色、裝飾（燙金字、包角、綁帶、縫線） */
-const BND_COL=["#4a2140","#5b1f2e","#2b2d52","#1f3d3a","#3a2a1e","#1c1c22","#6b4a7a","#8a5a6a","#2f4f6f","#c9b8a6","#e8dccf","#9a3b3b"];
+const BND_COL=["#4a2140","#5b1f2e","#2b2d52","#1f3d3a","#3a2a1e","#1c1c22","#6b4a7a","#8a5a6a","#2f4f6f","#c9b8a6","#e8dccf","#9a3b3b","#ffffff","#f7b9cd","#ffd7c2","#f8e59a","#bfe6cf","#b9dcf5","#d3c2f5","#f08a8a"];
 const BND_FOIL={g:["#fff4d6","#dcb46c","#9f793a"],s:["#ffffff","#c9ced8","#7d8594"],r:["#ffe6e0","#e4a99a","#a8665a"]};
 function bndCfg(gid){ const v=bndCvGet()[gid]; const d={st:"lea",mat:"pp",col:"",sp:"",pic:"",foil:"g",nm:1,cn:1,band:1,sti:1,txt:"",font:"serif",tpos:"m",tc:"f",stk:[]}; if(v==="pic") return {...d,st:"pic"}; return v&&typeof v==="object"?{...d,...v,stk:Array.isArray(v.stk)?v.stk:[]}:d; }
 const bndLum=h=>{ const n=parseInt(String(h).slice(1),16); return isNaN(n)?0:((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255; };
