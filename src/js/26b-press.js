@@ -2,11 +2,11 @@
    ・清單：報頭 → 分類文字列 → 頭條大圖 → 兩則並排 → 文字在左小圖在右 → PHOTO → 主要新聞排行
    ・內文：標題 → 副標 → 記者・輸入時間 → 照片和「▲」圖說 → [HAECHU＝記者] 開頭 → 中間插關聯新聞 → 著作權行 → 同一團的新聞
    ・沒放圖的快訊自動用那一團自己的照片（同一團輪著用，不會每則都一樣） */
-const NW_SEC=[["all","最新"],["d","D社"],["mine",""],["cb","出道・回歸"],["win","打歌"],["ent","畫報・綜藝"]];
+const NW_SEC=[["all","最新"],["d","Dispatcher"],["mine",""],["cb","出道・回歸"],["win","打歌"],["ent","畫報・綜藝"]];
 const NW_IN={cb:["debut","cb"],win:["win","crown","ak","pak"],ent:["md","biz","tour"]};
 const NW_K={hr:"人事",tour:"世巡",debut:"出道",cb:"回歸",win:"打歌",crown:"打歌",ak:"打歌",pak:"打歌",off:"K-POP",md:"周邊",biz:"畫報・綜藝"};
-/* 1/1 報社：用韓國大家講的代號（D社、S社…），不掛真的報社名字，因為文章是編的。後台發新聞可以自己選 */
-const NW_P={d:["D社","獨家・現場"],s:["S社","體育報"],o:["O社","娛樂快訊"],t:["T社","K-POP"],m:["M社","畫報・綜藝"],h:["HAECHU","娛樂新聞"]};
+/* 1/1 報社：Dispatcher 是 HAECHU 自己的報社（她取的名字），其他是 HAECHU 的各版。文章是編的，所以不掛真的報社，每篇最下面和照片上都看得出是 HAECHU 的。後台發新聞可以自己選 */
+const NW_P={d:["Dispatcher","獨家"],s:["HAECHU SPORTS","打歌"],o:["HAECHU NEWS","快訊"],t:["HAECHU MUSIC","K-POP"],m:["HAECHU STYLE","畫報"],h:["HAECHU","娛樂新聞"]};
 function nwOut(n){ if(NW_P[n.out]) return n.out; const id=String(n.id||""), k=strHash(id); if(!n.auto&&n.tag==="off") return "h"; if(/^au_(dbp|cbp)_/.test(id)||["crown","ak","pak"].includes(n.tag)) return "d"; if(n.tag==="win") return ["s","o","s","d"][k%4]; if(n.tag==="debut"||n.tag==="cb") return ["o","t","s"][k%3]; if(n.tag==="biz") return "m"; if(n.tag==="hr") return "h"; return "t"; }
 const nwPn=n=>NW_P[nwOut(n)][0], nwSrc=n=>`<b class="nw-s p-${nwOut(n)}">${nwPn(n)}</b>`;
 const nwT0=n=>String(n.title||"").replace(/【公式】/g,"[官方] ").replace(/【([^】]*)】\s*/g,"[$1] ");
@@ -48,12 +48,12 @@ const NW_FS=["","m","l"], nwFs=()=>{ try{ return +(localStorage.getItem("hc_nw_f
 function newsDetailHtml(id){ const n=newsOf(id), H=S.get(K.newsHide,{})||{}; if(!n||H[n.id]) return `<main class="page"><p class="me-none">這則新聞已經撤下</p></main>`;
   const g=groupOf((n.gids||[])[0]), base=route().role==="artist"||/^#\/artist/.test(location.hash)?"#/artist?tab=foc&p=news":"#/fan/core?p=news", art=base[2]==="a", gs=(n.gids||[]).map(groupOf).filter(Boolean), co=g?coInfo(coOfGid(g.id)).n||"":"", d=new Date(n.ts), ap=d.getHours()<12?"上午":"下午", hh=d.getHours()%12||12;
   const P=nwPara(n), X=nwMoreP(n), B=X.length?[...P.slice(0,-1),...X,...P.slice(-1)]:P, p0=nwPic(n), p1=B.length>3?nwPic(n,1):null, all=newsAll().filter(x=>x.id!==n.id), rel=g?all.filter(x=>(x.gids||[]).includes(g.id)).slice(0,4):[], mid=rel[0], dk=nwDeck(n);
-  const fig=(p,cap)=>`<figure><img src="${esc(p.u)}" alt=""><figcaption>▲ ${esc(cap)}${nwOut(n)==="d"?"　照片＝D社":co?`　照片提供＝${esc(co)}`:""}</figcaption></figure>`, one=p1&&p0&&p1.u!==p0.u;
+  const fig=(p,cap)=>`<figure><img src="${esc(p.u)}" alt=""><figcaption>▲ ${esc(cap)}${nwOut(n)==="d"?"　照片＝Dispatcher":co?`　照片提供＝${esc(co)}`:""}</figcaption></figure>`, one=p1&&p0&&p1.u!==p0.u;
   return `<main class="page nw nw-d fs-${NW_FS[nwFs()]||"s"} out-${nwOut(n)}"><header class="nw-mast"><b>${nwPn(n)}</b><span>${NW_P[nwOut(n)][1]}</span></header>
     ${newsTag(n)}<h1>${esc(nwT(n))}</h1>${dk.length?`<div class="nw-dk">${dk.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}
-    <div class="nw-by"><span><b>${nwOut(n)==="d"?"D社 採訪組":nwPn(n)+" 娛樂新聞部 記者"}</b><small>輸入 ${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}. ${ap} ${hh}:${pad(d.getMinutes())}</small></span><button data-a="nwFs" aria-label="文字大小">가<i>가</i></button></div>
+    <div class="nw-by"><span><b>${nwOut(n)==="d"?"Dispatcher 採訪組":nwPn(n)+" 娛樂新聞部 記者"}</b><small>輸入 ${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}. ${ap} ${hh}:${pad(d.getMinutes())}</small></span><button data-a="nwFs" aria-label="文字大小">가<i>가</i></button></div>
     <article class="nw-body">${p0?fig(p0,g?g.name:"HAECHU"):""}${B.map((x,i)=>`${i===2&&one?fig(p1,g?g.name:""):""}${i===Math.min(3,B.length-1)&&i>0&&mid?`<button class="nw-in" ${nwAt(mid,base)}><i>關聯新聞</i><b>${esc(nwT(mid))}</b></button>`:""}<p>${i?"":`<b class="nw-dl">[${nwPn(n)}＝${nwOut(n)==="d"?"採訪組":"娛樂新聞部 記者"}]</b> `}${esc(x).replace(/\n/g,"<br>")}</p>`).join("")}
-      <p class="nw-cp">＜著作權者 ⓒ ${nwPn(n)}　禁止擅自轉載、散布＞</p></article>
+      <p class="nw-cp">＜著作權者 ⓒ ${nwPn(n)}　禁止擅自轉載、散布＞<br>HAECHU 角色扮演裡的報導，內容都是虛構的</p></article>
     ${gs.length?`<div class="nw-gs">${gs.map(x=>`<button data-a="uniGo" data-v="${art?base:grpHash(x.id)}"># ${esc(x.name)}</button>`).join("")}</div>`:""}
     ${g?cbTag(g.id,n.ts,art&&artGid((session()||{}).member)===g.id):""}
     ${rel.length?`<section class="nw-rel"><h3>${esc(g.name)} 的其他新聞</h3>${rel.map(x=>nwRow(x,base)).join("")}</section>`:""}${nwRank(base)}</main>`; }
