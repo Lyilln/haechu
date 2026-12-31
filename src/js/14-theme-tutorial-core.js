@@ -148,9 +148,6 @@ function ccFanPage(){ const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickG
     :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"即將開演",small:`${esc(groupOf(nc.gid).name)} LIVE`,title:esc(nc.title),meta:`${evWhen(nc.startTs)}　${ccVenue(nc)}`,cd:xvCd(nc.startTs),btns:!nc.stop||myTix()[nc.stop]?[[ccMySeat(nc)?`${CC_Z[ccMySeat(nc)][0]}　換座位`:"選座位",`data-a="ccSeat" data-id="${nc.id}"`]]:[]})
     :xvHero({tone:"k",small:"LIVE SYNC 演唱會燈海",title:"目前沒有排定的演唱會",meta:"藝人開演唱會時這裡會通知你，進場就能一起變成燈海"});
   return `<div class="xv cc2">${hero}${!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看演唱會</button>`:""}
-    ${xvSh("我的應援棒",hs?"官方款":"通用款")}
-    ${!ls&&fg.length>1?`<div class="cl-gs">${fg.map(id=>`<button class="${id===sg?"on":""}" data-a="coreStick" data-v="${id}">${esc(groupOf(id).name)}</button>`).join("")}</div>`:""}
-    <div class="card core-live cc2-stick"><div class="ls-stage"><span class="ls-tag">${hs?esc(groupOf(sg).name)+" 官方應援棒":"通用應援棒"}</span><div class="ls-box" data-ls="${hs?sg:"generic"}"></div>${hs?"":`<button class="ls-buy" data-a="tab" data-v="shop">到 SHOP 買 ${esc(groupOf(sg).name)} 官方應援棒，或加入 Membership 直接擁有</button>`}</div></div>
     ${bdConcert()?xvRow({av:"🪧",sq:1,avStyle:"background:var(--s2)",title:"我的應援板",sub:"演唱會時舉起來，被藝人回應 +30",right:xvBtn("製作",`data-a="bdOpen"`)}):""}
     ${xvSh("怎麼玩")}${xvHow([["🔦","進場<br>舉應援棒"],["🌈","燈色跟著<br>藝人變"],["🪧","舉應援板<br>被回應 +30"],["🥁","喊得準<br>S 級 +300"]])}
     ${nx.length>(ls?0:1)?xvSh("接下來",`${nx.length-(ls?0:1)} 場`)+nx.filter(c=>c!==nc||ls).slice(0,4).map(c=>xvRow({...xvGAv(c.gid),title:`${esc(groupOf(c.gid).name)}・${esc(c.title)}`,sub:evWhen(c.startTs),right:c.tour?xvChip("世巡","on"):""})).join(""):""}

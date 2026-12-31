@@ -33,15 +33,20 @@ function laConcertBlock({gids,head,sub,hero,stats,crate}){
     ${hero}${stats?`<div class="la-st">${stats.map(([v,k])=>`<div><b>${v}</b><span class="la-k">${k}</span></div>`).join("")}</div>`:""}
     ${crate&&crate.length?`<div class="la-cr"><div class="la-k">Collection</div><div class="la-row">${crate.join("")}</div></div>`:""}</section>`; }
 function laHero(gid,cap,right){ const g=groupOf(gid), p=laPh(gid);
-  return `<div class="la-hero"><div class="la-slv" style="${p?`background-image:url('${p}')`:`background:linear-gradient(150deg,${laCol(gid)},#1a1420)`}"><b>${esc(g?g.name:"")}</b><small>LIVE ARCHIVE</small></div>${laRec(laLab(gid))}
-    <div class="la-cap"><h3>${cap}</h3><span>${right||""}</span></div></div>`; }
+  return `<div class="la-hero ${ui.laStk?"la-in la-lk":""}"><div class="la-slv" style="${p?`background-image:url('${p}')`:`background:linear-gradient(150deg,${laCol(gid)},#1a1420)`}"><b>${esc(g?g.name:"")}</b><small>LIVE ARCHIVE</small></div><button class="la-rb" data-a="laStick" data-v="${gid}" aria-label="看 ${esc(g?g.name:"")} 的應援棒">${laRec(laLab(gid))}</button><div class="la-sk">${ui.laStk?`<div class="ls-box" data-ls="${gid}"></div>`:""}</div>
+    <div class="la-cap"><h3>${cap}</h3><span>${right||""}</span></div><div class="la-cap la-c2"><h3>${(getSticks()||{})[gid]?"官方應援棒":"應援棒（還沒設計）"}</h3>${hasStick(gid)||(session()||{}).role!=="fan"?`<span>點封面，黑膠會回來</span>`:`<button data-a="tab" data-v="shop">到 SHOP 買</button>`}</div></div>`; }
+/* 點黑膠：收進封套，應援棒浮出來；點封面：應援棒收起來，黑膠滑回來。點下面的收藏：換成那一團（正在看應援棒就直接換那一團的） */
+function laStickOn(h,gid,on){ if(!h) return; const k=h.querySelector(".la-sk"); ui.laStk=on; clearTimeout(h._t); if(on){ h.classList.add("la-in"); h._t=setTimeout(()=>{ if(!h.isConnected) return; k.innerHTML=`<div class="ls-box" data-ls="${gid}"></div>`; mountSticks(k); h.classList.add("la-lk"); },480); } else { h.classList.remove("la-lk"); h._t=setTimeout(()=>{ k.innerHTML=""; h.classList.remove("la-in"); },300); } }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"), sl=e.target.closest(".la-slv"), h=e.target.closest(".la-hero"); if(sl&&h){ const b=h.querySelector(".la-rb"); laStickOn(h,b.dataset.v,!h.classList.contains("la-in")); return; } if(!t) return;
+  if(t.dataset.a==="laStick") laStickOn(h,t.dataset.v,true);
+  else if(t.dataset.a==="laPick"){ const a=t.closest(".la-a"), x=t.closest(".la-row"), sx=x?x.scrollLeft:0, on=ui.laStk; if(!a||ui.laSel===t.dataset.v) return; ui.laSel=t.dataset.v; ui.coreStick=t.dataset.v; const d=document.createElement("div"); d.innerHTML=laFanConcert(); const n=d.firstElementChild; if(!n) return; a.replaceWith(n); const r=n.querySelector(".la-row"); if(r) r.scrollLeft=sx; const nh=n.querySelector(".la-hero"); nh.classList.add("la-sw"); if(on) mountSticks(nh); } });
 /* 粉絲：我去過的演唱會 */
 function laFanConcert(){ const st=laStubs().sort((a,b)=>b.ts-a.ts), fg=followed(), by={};
   st.forEach(x=>{ (by[x.group]=by[x.group]||[]).push(x); });
-  const gs=Object.keys(by), top=gs[0]||fg[0]; if(!top||!groupOf(top)) return "";
+  const gs=Object.keys(by), all=[...new Set([...gs,...fg])].filter(g=>groupOf(g)), top=ui.laSel&&all.includes(ui.laSel)?ui.laSel:all[0]||(GROUPS.find(g=>!g.npc)||GROUPS[0]||{}).id; if(!top||!groupOf(top)) return "";
   const L=by[top]||[], last=L[0];
-  const crate=[...gs.slice(1),...fg.filter(g=>!by[g]&&g!==top&&groupOf(g))].slice(0,6).map(g=>{ const n=(by[g]||[]).length;
-    return `<div class="la-it">${laRec(laLab(g),"sm")}<h4 style="--c:${laCol(g)}"><i></i>${esc(groupOf(g).name)}</h4><p>${n?`${n} NIGHT${n>1?"S":""}`:"NOT YET"}</p></div>`; });
+  const crate=(all.length>1?all:[]).slice(0,24).map(g=>{ const n=(by[g]||[]).length;
+    return `<button class="la-it ${g===top?"on":""}" data-a="laPick" data-v="${g}">${laRec(laLab(g),"sm")}<h4 style="--c:${laCol(g)}"><i></i>${esc(groupOf(g).name)}</h4><p>${n?`${n} NIGHT${n>1?"S":""}`:"NOT YET"}</p></button>`; });
   try{ rwVinyls().forEach(v=>crate.unshift(`<div class="la-it">${laRec("radial-gradient(circle,#fff3c8,#d9a648 60%,#7a5412)","sm gold")}<h4 style="--c:#e2bd73"><i></i>XMAS ${XM_Y}</h4><p>LIMITED GOLD</p></div>`)); }catch(e){}
   return laConcertBlock({head:"Live Archive · "+new Date().getFullYear(),sub:"我的演唱會",
     hero:laHero(top,last?`最近一場・${new Date(last.ts).getMonth()+1} 月 ${new Date(last.ts).getDate()} 日`:"還沒去過演唱會",last?esc(last.title||""):"進場待滿 20 秒就會留下紀錄"),

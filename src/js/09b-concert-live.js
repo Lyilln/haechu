@@ -65,16 +65,23 @@ function ccSub(){ const ls=lightsea(), s=ls&&ls.say, e=document.getElementById("
 function ccShots(gid,by){ const L=[], add=(u,y)=>{ if(u&&typeof u==="string"&&!L.some(x=>x.u===u)) L.push({u,y}); }, ms=grpMembers(gid).filter(x=>!MEMBERS[x].official); if(by&&MEMBERS[by]){ add(mPhoto(by),.28); add((artProf(by)||{}).avatar,.35); if(L.length) return L; }
   add(gPhoto(gid),.35); ms.forEach(m=>add(mPhoto(m),.28)); try{ getPosts().filter(p=>p.group===gid&&!p.hidden&&(!p.vis||p.vis==="all")).slice(0,30).forEach(p=>{ [].concat(p.img||[],p.imgs||[]).slice(0,1).forEach(u=>{ if(L.length<14) add(u,.35); }); }); }catch(e){} if(!L.length) ms.forEach(m=>add((artProf(m)||{}).avatar,.35)); return L; }
 
+/* ---------- 排字：主辦方（後台）先排好哪首歌開場、散場前排什麼字，時間到全場手燈一起亮；沒排的話，散場前排團名 ---------- */
+function ccWord(ls){ ls=ls||lightsea(); if(!ls) return ""; const cmd=activeCmd(); if(cmd&&cmd.type==="text") return String(cmd.text||""); const c=curConcert(); if(!c) return ""; const W=c.words||{}, tl=ls.tl, n=Date.now(), nm=String((groupOf(ls.gid)||{}).name||"").slice(0,12);
+  if(tl&&tl.cur){ const w=W[tl.i]!=null?W[tl.i]:c.demo&&!tl.i?nm:"", d=n-tl.cur.at; return w&&d>-4900&&d<8500?w:""; }
+  if(tl&&tl.done){ let e=c.startTs; c.setlist.forEach(x=>{ e+=(trackOf(x.sid)||{dur:180}).dur*1000; }); const d=n-e; return d>1500&&d<16e3?(W.end!=null?W.end:nm):""; } return ""; }
+/* 粉絲：你手上這支在哪個字裡 */
+function ccWordBan(ls,art){ const e=document.getElementById("ccCmd"); if(!e||art) return; const w=ccWord(ls); if((e.dataset.w||"")===w) return; e.dataset.w=w; if(!w){ if(!activeCmd()) e.className="cc3-cmd"; return; } const L=[...w.replace(/\s/g,"")], me=L[strHash(ls.cid+"|"+ccMe())%L.length]; e.className="cc3-cmd on"; e.innerHTML=`全場排字<small>你的手燈在「${esc(me)}」裡</small>`; }
+
 /* ---------- 每 0.4 秒看一次：現在哪首、要不要換鏡頭 ---------- */
 function ccBeat(){ const box=ccOn(); if(!box){ ccEnd(); return; } const ls=lightsea(); if(!ls) return; const art=box.classList.contains("stage"), p=ls.play, tl=ls.tl;
   if(CC.net&&CC.net.cid!==ls.cid) ccNetOn(ls.cid);
   if(p&&p.sid){ const k=p.sid+"@"+p.at, tr=trackOf(p.sid), left=tr?p.at+tr.dur*1000-Date.now():0; if(!CC.au||CC.au.key!==k){ if(CC.au) ccSongEnd(CC.au,art); if(left>0) ccAudio(p.sid,p.at,ls.gid,p.ch); else ccAudioStop(); } } else if(CC.au){ ccSongEnd(CC.au,art); ccAudioStop(); }
   const a=CC.au, t=ccT(); if(a&&t>a.tr.dur+.4&&!a.done){ a.done=true; ccSongEnd(a,art); }
   ccSub(); const st=CC.st, cmd=activeCmd(), cue=lsCue(), glow=box.dataset.glow, S2=st&&st.st;
-  if(tl&&tl.done&&!CC.fin&&Date.now()-(CC.sumT||0)>7000){ CC.fin=1; if(CC.st){ CC.st.confetti(); CC.st.sparks(5); } setTimeout(()=>{ const l=lightsea(); if(l&&ccOn()) ccFinal(l); },1500); } const n=document.getElementById("ccNow"); if(n) n.textContent=a&&!a.done&&t>-4?`《${trackName(a.sid)}》${tl?`　${tl.i+1}／${tl.total}`:""}`:tl&&tl.done?"謝謝大家":"";
-  const live=!!(a&&!a.done&&t>-4), cheer=!art&&ccCheerOn()&&live&&a.notes.some(x=>x.t>t-2&&x.t<t+7);
+  if(tl&&tl.done&&!CC.fin&&Date.now()-(CC.sumT||0)>7000&&!ccWord(ls)&&(CC.fin0=CC.fin0||Date.now())<Date.now()-2500){ CC.fin=1; if(CC.st){ CC.st.confetti(); CC.st.sparks(5); } setTimeout(()=>{ const l=lightsea(); if(l&&ccOn()) ccFinal(l); },1500); } const n=document.getElementById("ccNow"); if(n) n.textContent=a&&!a.done&&t>-4?`《${trackName(a.sid)}》${tl?`　${tl.i+1}／${tl.total}`:""}`:tl&&tl.done?"謝謝大家":"";
+  ccWordBan(ls,art); { const w=ccWord(ls), l=!art&&layer.querySelector(".concert-ls"); if(l&&l._ls&&!!w!==!!CC.wd){ CC.wd=!!w; l._ls._col=""; if(w){ l._ls._dk=0; l._ls.set("glow","#FFFFFF"); l._ls._col=SEA.color; } } } const live=!!(a&&!a.done&&t>-4), cheer=!art&&ccCheerOn()&&live&&!(ccWord(ls)&&!a.notes.some(x=>x.t>t-.5&&x.t<t+2.6))&&a.notes.some(x=>x.t>t-2&&x.t<t+7);
   box.classList.toggle("cheer",cheer); if(!S2) return;
-  S2.col=ls.color?(ls.color.toUpperCase()==="#FFFFFF"?"#FFFFFF":ccVivid(ls.color)):box.dataset.lit; S2.col2=ls.color?ccMix(ls.color):box.dataset.glow2; S2.fx=cue&&!(ls.fxTs&&a&&ls.fxTs>a.at)?(cue.fx==="flash"?"wave":cue.fx):ls.fx||"breath"; S2.dim=cue?Math.max(.12,cue.dim):live?1:.78; S2.white=cmd&&cmd.type==="white"?1:0; S2.wave=cmd&&(cmd.type==="wave"||cmd.type==="mission"&&ui.misHide!==cmd.ts)?1:0; S2.text=cmd&&cmd.type==="text"?cmd.text:""; const ch=!!(cue&&cue.ph==="副歌"); if(ch&&!S2.chorus&&st){ st.sparks(2.6); st.ripple(1); } S2.chorus=ch;
+  S2.col=ls.color?(ls.color.toUpperCase()==="#FFFFFF"?"#FFFFFF":ccVivid(ls.color)):box.dataset.lit; S2.col2=ls.color?ccMix(ls.color):box.dataset.glow2; S2.fx=cue&&!(ls.fxTs&&a&&ls.fxTs>a.at)?(cue.fx==="flash"?"wave":cue.fx):ls.fx||"breath"; S2.dim=cue?Math.max(.12,cue.dim):live?1:.78; S2.white=cmd&&cmd.type==="white"?1:0; S2.wave=cmd&&(cmd.type==="wave"||cmd.type==="mission"&&ui.misHide!==cmd.ts)?1:0; S2.text=ccWord(ls); const ch=!!(cue&&cue.ph==="副歌"); if(ch&&!S2.chorus&&st){ st.sparks(2.6); st.ripple(1); } S2.chorus=ch;
   S2.title=!art&&!live&&!CC.talk&&!CC.fin&&Date.now()-(CC.sumT||0)>7500?String(ls.title||""):live&&t<5&&Date.now()-(CC.sumT||0)>6500?trackName(a.sid):""; S2.sub=S2.title&&!live?(groupOf(ls.gid)||{}).name||"":"";
   const v=art?"stage":cheer?"cheer":CC.talk?"close":"seat"; if(v!==S2.view) S2.view=v;
   const sk=ls.gid+"|"+(CC.talk?CC.talkBy:""); if(!art&&CC.sk!==sk){ CC.sk=sk; st.shots(ccShots(ls.gid,CC.talk?CC.talkBy:"")); }
@@ -93,7 +100,7 @@ function ccDo(kind,tp,x){ const a=CC.au, st=CC.st; if(!a||a.done||!ccOn()||!ccOn
   const pf=bd<=.095; best.r=pf?"p":"g"; best.rt=performance.now(); a.hits++; a[best.r]++; a.combo++; a.max=Math.max(a.max,a.combo); a.score+=(pf?100:50)+Math.min(a.combo,50)*2; CC.tot[a.key]=a.score; ccJudge(pf?"Perfect":"Good",a.combo); ccHud(); if(st){ st.hit(best); if(best.type==="c") st.say(best.text); } ccHitBy(best.i,ccMe()); ccPush(best.i); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} return true; }
 function ccInput(box){ let p=null; const stick=()=>{ const e=box.querySelector(".concert-ls"); return e&&e._ls; };
   const zx=e=>{ const r=box.getBoundingClientRect(); return (e.clientX-r.left)/r.width*box.clientWidth; }; box.addEventListener("pointerdown",e=>{ if(e.target.closest("button,.st-shw,.st-bd")) return; const a=CC.au; if(a&&a.go){ const g=a.go; a.go=null; audioUnlock(); g(); } p={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),d:0,u:ccDo("down",performance.now(),zx(e))}; });
-  box.addEventListener("pointermove",e=>{ if(!p) return; const dx=e.clientX-p.lx, dy=e.clientY-p.ly; p.lx=e.clientX; p.ly=e.clientY; const v=Math.abs(dx)+Math.abs(dy), l=stick(); if(l){ l.set("rv",dx*.0042); if(l.st) l.st.sv+=dy*.0024; } onSwingMove(v); if(CC.st) CC.st.st.boost=Math.min(1.2,CC.st.st.boost+v*.0025); p.d+=dx; if(Math.abs(p.d)>26){ p.d=0; ccDo("swing",performance.now()-30); } });
+  box.addEventListener("pointermove",e=>{ if(!p) return; const dx=e.clientX-p.lx, dy=e.clientY-p.ly; p.lx=e.clientX; p.ly=e.clientY; if(box.classList.contains("stage")){ if(CC.st&&CC.st.turn) CC.st.turn(dx,dy); return; } const v=Math.abs(dx)+Math.abs(dy), l=stick(); if(l){ l.set("rv",dx*.0042); if(l.st) l.st.sv+=dy*.0024; } onSwingMove(v); if(CC.st) CC.st.st.boost=Math.min(1.2,CC.st.st.boost+v*.0025); p.d+=dx; if(Math.abs(p.d)>26){ p.d=0; ccDo("swing",performance.now()-30); } });
   const up=()=>{ if(p&&!p.u&&performance.now()-p.t<260&&Math.abs(p.lx-p.x)<20) ccDo("tap",p.t); p=null; }; box.addEventListener("pointerup",up); box.addEventListener("pointercancel",()=>{ p=null; }); }
 /* 一首歌結束：等級、分數、名次；整場結束再出前五名（S 級照原本的積分規則） */
 function ccSongEnd(a,art){ if(!a||a.sum) return; a.sum=true; const tot=a.notes.length; if(art||!a.hits||!tot) return; const acc=(a.p+a.g*.6)/tot, gr=acc>=.95?"S":acc>=.85?"A":acc>=.7?"B":"C"; ui.chantBest=Math.max(ui.chantBest||0,ccTotal());
@@ -107,7 +114,7 @@ function ccFinal(ls){ const A=(S.get(K.ccCheer,{})||{})[ls.cid]||{}, by={}; ccRa
 /* ---------- 畫面 ---------- */
 function ccMount(box,view){ const host=box.querySelector(".cc-3d"), cv=box.querySelector(".cc-sea"), glow=box.dataset.glow; seaRun2D(cv,glow); if(!C3.gl()) return;
   loadThree().then(()=>lazy("stage3d")).then(()=>{ if(!box.isConnected) return; const go=q=>{ try{ const s=STG.mount(host,{view,tick:ccTickF,size:CC.size,seat:CC.seat}); CC.st=s; CC.sk=""; s.st.col=box.dataset.lit; s.st.col2=box.dataset.glow2; s.onlevel=()=>{ if(!box.isConnected) return; const o=s; go(); setTimeout(()=>o.destroy(),60); }; box.classList.add("is3d"); if(cv.isConnected) cv.remove(); ccBeat(); }catch(e){ console.warn("stage3d",e); if(cv.isConnected) seaRun(cv,glow); } }; go(); }).catch(()=>{ if(cv.isConnected) seaRun(cv,glow); }); }
-function ccEnd(){ clearInterval(CC.iv); CC.iv=null; ccAudioStop(); ccNetOff(); if(CC.st){ CC.st.destroy(); CC.st=null; } CC.sk=""; CC.talk=false; CC.hit=new Map(); CC.fin=0; CC.sumT=0; ui.ccRank=0; }
+function ccEnd(){ clearInterval(CC.iv); CC.iv=null; ccAudioStop(); ccNetOff(); if(CC.st){ CC.st.destroy(); CC.st=null; } CC.sk=""; CC.talk=false; CC.hit=new Map(); CC.fin=0; CC.fin0=0; CC.wd=false; CC.sumT=0; ui.ccRank=0; }
 function ccStart(box,view){ ccEnd(); const ls=lightsea(); if(CC.cid!==ls.cid+"|"+ls.ts){ CC.cid=ls.cid+"|"+ls.ts; CC.tot={}; } CC.size=ls.size||3; setTimeout(ccHud,0); CC.seat=CC.seatN||"floor"; ccMount(box,view); if(!ls.demo||window.__ccWs) ccNetOn(ls.cid); ccInput(box); CC.iv=setInterval(ccBeat,400); ccBeat(); ccWho(); }
 const ccShell=(ls,g,glow,cls,x,inner)=>`<div class="concert2 cc3 ${cls}" role="dialog" aria-label="演唱會" data-glow="${glow}" data-lit="${ccVivid(glow)}" data-glow2="${ccMix(glow)}"><canvas class="cc-sea"></canvas><div class="cc-3d"></div><i class="cc-shade"></i>
     <header class="cc3-top"><button class="cc3-x" data-a="${x}" aria-label="離開"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div><b>${esc(ls.title||"")}</b><small id="ccNow"></small></div><span class="r"><i id="ccScore"></i><i id="ccCount"></i></span></header>
@@ -130,11 +137,11 @@ const ccReLight=()=>{ if(layer.querySelector(".st-shw .st-cols")){ layer.querySe
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t||!ccOn()) return; const a=t.dataset.a;
   if(a==="ccCheer"){ const v=!ccCheerOn(); try{ localStorage.setItem("hc_cc_cheer",v?"1":"0"); }catch(x){} t.classList.toggle("on",v); toast(v?"跟著喊":"只看表演"); ccBeat(); }
   else if(a==="ccChat") ccChat(); else if(a==="ccChg"){ const c=curConcert(); if(c){ ccEnd(); ccPick(c,()=>concertOn()); } } else if(a==="ccSay") ccSay(); else if(a==="ccLight") ccLight();
-  else if(a==="ccCmds") stSheet(`<div class="cc3-ls">${[["wave","一起揮"],["white","亮白燈"],["text","排字"],["mission","全場任務"]].map(([k,l])=>`<button data-a="stCmd" data-v="${k}">${l}</button>`).join("")}</div>`);
+  else if(a==="ccCmds") stSheet(`<div class="cc3-ls">${[["wave","一起揮"],["white","亮白燈"],["mission","全場任務"]].map(([k,l])=>`<button data-a="stCmd" data-v="${k}">${l}</button>`).join("")}</div>`);
   else if(a==="ccPop"){ lsCmd("pop"); ccBeat(); ccNudge(); }
   else if(a==="ccSnd"){ audioUnlock(); const u=CC.au; if(u&&u.go){ const g=u.go; u.go=null; g(); } else ccTap(false); }
   else if(a==="stColor"||a==="stFx"){ ccNudge(); setTimeout(()=>{ ccReLight(); ccBeat(); },0); }
-  else if(a==="stCmd"||a==="stTextOk"){ ccNudge(); if(t.dataset.v!=="text") setTimeout(()=>{ const w=layer.querySelector(".st-shw"); if(w) w.remove(); ccBeat(); },0); }
+  else if(a==="stCmd"){ ccNudge(); if(t.dataset.v!=="text") setTimeout(()=>{ const w=layer.querySelector(".st-shw"); if(w) w.remove(); ccBeat(); },0); }
   else if(a==="stPlay"||a==="stEnd") ccNudge(); });
 /* 離開：關掉聲音、通道、3D */
 const _ccOff=concertOff; concertOff=function(){ const a=CC.au; if(a) ccSongEnd(a,true); ccEnd(); const d=!!ui.lsDemo; ui.lsDemo=null; ui.ccDemoSeat=""; _ccOff.apply(this,arguments); if(d) try{ render(); }catch(e){} };

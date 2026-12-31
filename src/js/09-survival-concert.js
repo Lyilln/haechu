@@ -137,10 +137,11 @@ function ccTick(){
   { const nw=document.getElementById("ccNow"); if(nw&&!box.classList.contains("cc3")){ const tl=ls&&ls.tl; nw.textContent=tl?(tl.done?"演出結束，謝謝大家":`${tl.ia?"互動中":"純放中"}・現在播放《${trackName(tl.cur.sid)}》`):""; } }
   { const bb=document.getElementById("ccBd"); if(bb){ const tl=ls&&ls.tl; bb.hidden=!(!tl||tl.ia); } }
   const ban=document.getElementById("ccCmd"), k=cmd?cmd.ts:"";
-  if(ban&&ban.dataset.k!==String(k)){ ban.dataset.k=k; const tx=!cmd?"":cmd.type==="wave"?"一起揮，手燈舉高":cmd.type==="white"?"全場亮白燈":cmd.type==="text"?`全場排字「<span class="cc-tx">${esc(cmd.text)}</span>」`:cmd.type==="mission"?"30 秒，一起把這條揮滿":""; ban.className="cc3-cmd"+(tx?" on":""); if(tx) ban.innerHTML=tx;
-    if(cmd&&cmd.type==="text") AN.chars(ban.querySelector(".cc-tx"));   /* 排字的字一個一個亮出來，跟燈海同步 */
+  if(ban&&ban.dataset.k!==String(k)){ ban.dataset.k=k; const tx=!cmd?"":cmd.type==="wave"?"一起揮，手燈舉高":cmd.type==="white"?"全場亮白燈":cmd.type==="mission"?"30 秒，一起把這條揮滿":""; if(cmd&&cmd.type==="text"||!cmd&&ban.dataset.w) return ccTickMis(cmd,ban); ban.className="cc3-cmd"+(tx?" on":""); if(tx) ban.innerHTML=tx;
     if(cmd&&cmd.type==="mission"){ ui.misBase=ui.swings||0; ui.misDone=false; } }
-  const mb=document.getElementById("ccMis");
+  ccTickMis(cmd,ban);
+}
+function ccTickMis(cmd,ban){ const mb=document.getElementById("ccMis");
   if(mb){ if(cmd&&cmd.type==="mission"&&ui.misHide!==cmd.ts){ const st0=!!layer.querySelector(".concert2.stage"), mine=st0?0:(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine)+(lightsea()||{demo:0}).demo*Math.floor(cmd.target*Math.min(1,(Date.now()-cmd.ts)/16e3)));   /* 真的加總在場每個人揮的，不灌水 */
       mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)}／${fmt(cmd.target)}${st0?"":`　你揮了 ${mine} 下`}`;
       if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); CC.st.ripple(1.4); } if(ban) ban.innerHTML=got?"揮滿了，+20 積分":"揮滿了"; setTimeout(()=>{ const c=activeCmd(); if(c&&c.ts===cmd.ts&&ban){ ban.classList.remove("on"); mb.hidden=true; ui.misHide=cmd.ts; } },3500); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
@@ -195,7 +196,7 @@ function stDockHtml(){ const ls=lightsea(); if(!ls) return ""; if(!stCan()) retu
   const cc=curConcert(), tl=cc&&ccTimeline(cc), ia=!tl||tl.ia, col=ls.color||"", fx=ls.fx||"breath", c=activeCmd(), mid=ui.stMid;
   return `<div class="st-cols">${[["",grad(MEMBERS[mid].g)],...LS_COLORS.map(h=>[h,h])].map(([v,bg])=>`<button class="${col===v?"on":""}" data-a="stColor" data-v="${v}" style="background:${bg}" aria-label="燈色"></button>`).join("")}</div>
     <div class="st-fx">${Object.entries(LS_FX).map(([k,l])=>`<button class="${fx===k?"on":""}" data-a="stFx" data-v="${k}">${l}</button>`).join("")}</div>
-    ${ia?`<div class="st-cmd">${[["wave","🙌","一起揮"],["white","🤍","亮白燈"],["text","🔤","排字"],["mission","🔥","全場任務"]].map(([k,e,l])=>`<button class="${c&&c.type===k?"on":""}" data-a="stCmd" data-v="${k}"><i>${e}</i><span>${l}</span></button>`).join("")}</div>`:`<div class="st-rest">♪ 純放中，休息一下吧</div>`}`; }
+    ${ia?`<div class="st-cmd">${[["wave","🙌","一起揮"],["white","🤍","亮白燈"],["mission","🔥","全場任務"]].map(([k,e,l])=>`<button class="${c&&c.type===k?"on":""}" data-a="stCmd" data-v="${k}"><i>${e}</i><span>${l}</span></button>`).join("")}</div>`:`<div class="st-rest">♪ 純放中，休息一下吧</div>`}`; }
 function stRefresh(){ const d=document.getElementById("stDock"); if(d) d.innerHTML=stDockHtml(); }
 function stTick(){ const st=layer.querySelector(".concert2.stage"); if(!st) return; const ls=lightsea(); if(!ls){ stOff(); toast("演唱會結束了，辛苦了"); return; }
   const k=JSON.stringify([ls.color,ls.fx,(activeCmd()||{}).type,(curConcert()&&ccTimeline(curConcert())||{}).ia,stCan()]); if(ui.stK!==k){ ui.stK=k; stRefresh(); } }

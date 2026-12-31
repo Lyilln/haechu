@@ -896,9 +896,7 @@ function clickLive(a,t,e,r){ switch(a){
     case "stShX": { const w=layer.querySelector(".st-shw"); if(w){ w.classList.remove("open"); setTimeout(()=>w.remove(),220); } break; }
     case "stColor": lsCtl({color:t.dataset.v||null}); stRefresh(); break;
     case "stFx": lsCtl({fx:t.dataset.v}); stRefresh(); break;
-    case "stCmd": { const v=t.dataset.v; if(v==="text"){ layer.querySelector(".st-shw")?.remove(); askText("全場排字","",{ph:"例如 LUNA ♡",max:6,ok:"開始"}).then(x=>{ x=(x||"").trim(); if(!x||!ccOn()) return; if(!isAdminAcct()&&banBlock(x)) return; lsCmd("text",{text:x}); ccBeat(); ccNudge(); }); break; }
-      if(v==="mission"&&!(curConcert()||{}).demo&&ccWho()<2){ toast("現在還沒有粉絲進場"); break; } if(v==="mission") lsCmd("mission",{target:Math.max(40,40*Math.max(1,ccWho()-1))}); else lsCmd(v); stRefresh(); break; }
-    case "stTextOk": { const v=(document.getElementById("stTxt")||{value:""}).value.trim(); if(!v) break; lsCmd("text",{text:v}); layer.querySelector(".st-shw")?.remove(); stRefresh(); break; }
+    case "stCmd": { const v=t.dataset.v; if(v==="mission"&&!(curConcert()||{}).demo&&ccWho()<2){ toast("現在還沒有粉絲進場"); break; } if(v==="mission") lsCmd("mission",{target:Math.max(40,40*Math.max(1,ccWho()-1))}); else lsCmd(v); stRefresh(); break; }
     case "stBd": { const id=t.dataset.v, x=bdAll().find(y=>y.id===id); if(!x||x.ans) break; const a=BD_ACTS.find(y=>y[0]===x.act); if(a){ stReply(id,a[2]); break; }
       askText(`回應「${x.text||"板子"}」`,"",{max:30,ok:"送出"}).then(v=>{ v=(v||"").trim(); if(!v||(!isAdminAcct()&&banBlock(v))) return; stReply(id,v); }); break; }
     case "stRepOk": { const v=(document.getElementById("stRep")||{value:""}).value.trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; stReply(t.dataset.v,v); layer.querySelector(".st-shw")?.remove(); break; }
