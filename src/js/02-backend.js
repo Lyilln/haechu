@@ -185,14 +185,18 @@ function sbxWho(){ try{ const s=session(); if(!s) return false; if(localStorage.
 function sbxOn(){ try{ return localStorage.getItem("hc_sandbox")==="1"&&sbxWho(); }catch(e){ return false; } }
 /* 試玩開始：先把「只在這支手機、不上雲端」的設定備份起來（積分顯示、各種本機狀態）；雲端那些結束時直接重新抓 */
 function sbxStart(){ try{ if(localStorage.getItem("hc_sandbox")==="1"&&localStorage.getItem("hc_sbx_bak")) return;   /* 12/31 已經在試玩：不要再備份一次（會把試玩的東西備份成真的） */ const bak={}; Object.keys(localStorage).forEach(k=>{ if(k==="hc_sandbox"||k==="hc_sbx_bak"||hbSyncable(k)) return; bak[k]=localStorage.getItem(k); }); localStorage.setItem("hc_sbx_bak",JSON.stringify(bak)); localStorage.setItem("hc_sandbox","1"); }catch(e){} }
-async function sbxOff(){ if(!(HB_ON&&HB.tok)){ toast("要連上網路才能還原，等一下再按結束"); return; }
-  toast("試玩結束，正在還原…"); document.getElementById("sbxPill")?.remove();
+/* 試玩送的積分有沒有跑進真的紀錄：一次加三十萬以上、寫著「粉絲身分獲得」的只可能是試玩（正常一次最多幾百） */
+function sbxLeak(){ try{ const m=uniArt(); if(!m) return []; const L=S.get(K.ptGrants,[])||[], id=new Set(L.map(g=>g&&g.id)); return L.filter(g=>g&&g.mid===m&&/^uf_/.test(g.id)&&+g.n>=3e5&&/^粉絲身分獲得/.test(g.why||"")&&!id.has("sbxfix_"+g.id)); }catch(e){ return []; } }
+/* fix＝她自己按「清掉試玩留下的東西」：照雲端還原，再把跑進紀錄的試玩積分扣回來（只加一筆扣回，不刪原本的） */
+async function sbxOff(fix){ const was=localStorage.getItem("hc_sandbox")==="1"; if(!(HB_ON&&HB.tok)){ toast("要連上網路才能還原，等一下再按結束"); return; }
+  if(fix){ try{ await hbFlush(); }catch(e){} } toast(fix?"正在清…":"試玩結束，正在還原…"); document.getElementById("sbxPill")?.remove();
   try{ const raw=localStorage.getItem("hc_sbx_bak"), bak=JSON.parse(raw||"{}");
     const keepK=k=>k==="daisuki_hb_auth"||k==="daisuki_session";   /* 11/30 登入狀態不還原：試玩中登入憑證會換新，還原成舊的會被登出 */
     if(raw) Object.keys(localStorage).forEach(k=>{ if(k==="hc_sbx_bak"||hbSyncable(k)||keepK(k)) return; if(!(k in bak)) localStorage.removeItem(k); });   // 試玩時才出現的本機資料：刪掉
     Object.entries(bak).forEach(([k,v])=>{ if(keepK(k)) return; try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); }catch(e){}
   /* 雲端上的：完全照雲端（試玩時沒有上傳任何東西）。12/31 抓不到就不算結束：留在試玩，不然試玩的積分會被當成真的 */
-  try{ await hbPullAll({clean:1}); }catch(e){ try{ localStorage.setItem("hc_sandbox","1"); }catch(x){} toast("網路不穩，還沒還原。等一下再按一次結束"); if(typeof sbxPill==="function") sbxPill(); return; }
+  try{ await hbPullAll({clean:1}); }catch(e){ try{ if(was) localStorage.setItem("hc_sandbox","1"); }catch(x){} toast(was?"網路不穩，還沒還原。等一下再關一次":"網路不穩，還沒清完。等一下再按一次"); if(typeof sbxPill==="function") sbxPill(); return; }
+  if(fix){ try{ const B=sbxLeak(); if(B.length){ const L=S.get(K.ptGrants,[])||[]; B.forEach(g=>L.push({id:"sbxfix_"+g.id,to:g.to,mid:g.mid,n:-g.n,art:1,why:"試玩送的積分收回",by:"auto",ts:Date.now()})); S.set(K.ptGrants,L); await hbFlush(); } localStorage.setItem("hc_sbx_clr","1"); sessionStorage.setItem("hc_sbx_msg",(B.length?"清好了，試玩的積分也收回了。":"清好了，沒有試玩積分跑進真的紀錄。")+"現在是 "+fmt(points())+" 積分"); }catch(e){} }
   try{ localStorage.removeItem("hc_sbx_bak"); }catch(e){} location.reload(); }
 function hbMark(k){ try{ if(sbxOn()) return; if(!HB_ON||!(HB.tok||HB.ref)||HB.applying||!hbSyncable(k)) return; HB.dirty.add(k);
   const p=hbPendGet(); if(!(k in p)){ p[k]=HB.base[k]!=null?HB.base[k]:null; hbPendSet(p); }

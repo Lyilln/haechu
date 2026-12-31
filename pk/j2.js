@@ -249,7 +249,7 @@ const LS_FX={breath:"呼吸",wave:"波浪",flash:"閃爍",rainbow:"彩虹"},LS_C
       <section class="fl">
         ${!isAdminAcct()&&canSwap()?`<button class="list-btn" data-a="swapRole">切換到藝人端<span class="r">${esc(MEMBERS[session().home]?MEMBERS[session().home].name:"")}</span></button>`:""}
         <button class="list-btn" data-a="settings">通知設定</button>
-        ${sbxWho()?`<button class="list-btn" data-a="sbxT">試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
+        ${sbxRow()}
         <button class="list-btn" data-a="acctInfo">帳號設定<span class="r">${esc((session()||{}).email||"")}</span></button>
         <button class="list-btn" data-a="theme">外觀<span class="r">${themeLabel()}</span></button>
         <button class="list-btn" data-a="coachAgain">重看教學</button>
@@ -306,7 +306,7 @@ const LS_FX={breath:"呼吸",wave:"波浪",flash:"閃爍",rainbow:"彩虹"},LS_C
       <div class="fl-h">App</div>
       <section class="fl">
         ${isAdminAcct()?"":'<button class="list-btn" data-a="swapRole">切換到粉絲端<span class="r">追其他藝人、互串</span></button>'}
-        ${sbxWho()?`<button class="list-btn" data-a="sbxT">試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
+        ${sbxRow()}
         <button class="list-btn" data-a="theme">外觀<span class="r">${themeLabel()}</span></button>
         <button class="list-btn" data-a="coachAgain">重看教學</button>
         <button class="list-btn" data-a="a2h">加到主畫面<span class="r">iPhone</span></button>
