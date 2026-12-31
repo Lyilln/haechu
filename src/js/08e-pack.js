@@ -17,12 +17,20 @@ function pkPool(gid,v){ const L=[]; try{ const n=v||clVolNow(), ca=clAlb(gid), i
   const ha=n===clVolNow()&&chAlb(gid); if(ha) ha.ex.filter(e=>e.open).forEach(e=>e.pool.forEach(p=>{ if(pcImg(ha,p,"f")) L.push(`it|${ha.id}|${e.id}|${p.id}`); }));
   /* 12/21 她：SEASON（現在這一季的季節限定）也放進卡包 */
   if(n===clVolNow()){ const k=ssNow(), sa=k==="2026wi"?xmAlb(gid):ssAlb(gid), se=sa&&sa.ex.find(e=>k==="2026wi"||e.ss===k); if(se) se.pool.forEach(p=>{ if(pcImg(sa,p,"f")) L.push(`it|${sa.id}|${se.id}|${p.id}`); }); } }catch(e){} return L; }
+/* 12/31 她同意：Vol.1、Vol.2 沒有卡包可以買 → 關掉時還沒有人抽到的 HIDDEN，在 Vol.3（2 月號，第一次開賣）的卡包返場一次；之後照舊，月底關就是關
+   2/1 零點過後，第一支資料載好的手機對照抽卡紀錄（daisuki_rwpc_log）把名單定下來，存在共用的 daisuki_pk_back，只寫一次；不算進「放滿 3 張」 */
+const PKB="daisuki_pk_back", PKB_V=3;
+function pkBackSet(){ try{ const now=Date.now(); if(clVolNow()!==PKB_V||PKB_V_ING||S.get(PKB,null)||sbxOn()) return; if(HB_ON&&(!HB.pulled||HB.ver[RWLOG]==null||HB.ver[COLL]==null)) return; const G=S.get(RWLOG,[]); if(!Array.isArray(G)||!G.length) return; const got=new Set(G.filter(x=>x&&x.c).map(x=>x.c)), ids=[];
+  Object.keys(S.get(COLL,{})||{}).forEach(gid=>clList(gid).forEach(x=>{ if(x&&x.rar==="hd"&&x.vol<PKB_V){ const c=`it|cl_${gid}|v${x.vol}|${x.id}`; if(!got.has(c)) ids.push(c); } }));
+  PKB_V_ING=1; Promise.resolve(mkEdit(PKB,o=>o&&o.ids?false:{v:{ids,ts:now},out:1})).catch(()=>{ PKB_V_ING=0; }); }catch(e){} }
+let PKB_V_ING=0; setInterval(pkBackSet,15e3); setTimeout(pkBackSet,6e3);
+const pkBack=(gid,v)=>{ if((v||clVolNow())!==PKB_V) return []; const B=S.get(PKB,null); return ((B&&B.ids)||[]).filter(c=>{ if(!c.startsWith(`it|cl_${gid}|`)) return false; const o=parseIt(c); return !!(o&&pcImg(o.a,o.p,"f")); }); };
 /* 這團現在有沒有在賣：{v,pre} */
 function pkSale(gid){ const g=groupOf(gid); if(!g) return null; const v=clVolNow(), now=Date.now(); if(now>=clVolEnd(v)) return null;
   const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=isHussey(); }catch(e){} } if(!real&&!pre) return null; if(new Set(pkPool(gid)).size<PK_MIN) return null; return {v,pre:!real}; }   /* 12/21 卡池不到 3 款就鎖住（試拆也一樣），一包不會出現同款 */
 const pkSer=c=>/^it\|(xm_|ss_)/.test(c||"")?"SEASON":/^it\|ch_/.test(c||"")?"CHAPTER":"COLLECTION";
 const pkRar=c=>{ const o=parseIt(c); return o&&o.p.rar==="hd"?"hd":o&&o.p.rar==="sp"?"sp":"n"; };
-function pkDraw(gid){ const P=[...new Set(pkPool(gid))], out=[]; if(P.length<PK_MIN) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c));
+function pkDraw(gid){ const P=[...new Set(pkPool(gid))], out=[]; if(P.length<PK_MIN) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c)); pkBack(gid).forEach(c=>{ if(!T.hd.includes(c)) T.hd.push(c); });
   for(let i=0;i<PK_N;i++){ const left=k=>T[k].filter(c=>!out.includes(c)), R=[["n",80],["sp",17],["hd",3]].filter(([k])=>left(k).length); if(!R.length) break;
     let q=Math.random()*R.reduce((a,b)=>a+b[1],0); for(const [k,w] of R){ if((q-=w)<0){ const L=left(k); out.push(L[Math.random()*L.length|0]); break; } } }
   return out; }
@@ -35,14 +43,14 @@ const pkCol=gid=>{ const g=groupOf(gid)||{}, C=GRADS[(g.g||0)%GRADS.length]||["#
 function pkPackArt(gid,v,sm){ const g=groupOf(gid)||{}, C=pkCol(gid);
   return `<span class="pk-pack${sm?" sm":""}" style="--p1:${C[0]};--p2:${C[1]}"><i class="pk-cr t"></i><i class="pk-cr b"></i><i class="pk-foil"></i><span class="pk-lb"><small>PHOTOCARD</small><b>${esc(g.name||"")}</b><em>COLLECTION Vol.${v}</em></span><i class="pk-tear"></i></span>`; }
 /* 公告圖：照實體公司 RANDOM TRADING CARD 公告的排法（商品名、預覽、開賣／價錢／內容一行一行、注意事項、公司名） */
-function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), P=pkPool(gid,v).map(c=>({c,r:pkRar(c)})), show=P.filter(x=>x.r!=="hd").slice(0,3), hd=P.some(x=>x.r==="hd"), n=P.length;
+function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), bk=pkBack(gid,v), P=[...pkPool(gid,v),...bk].map(c=>({c,r:pkRar(c)})), show=P.filter(x=>x.r!=="hd").slice(0,3), hd=P.some(x=>x.r==="hd"), n=P.length;
   const im=c=>{ const o=parseIt(c); return o?pcImg(o.a,o.p,"f"):""; };
   const cards=[...show.map(x=>`<i class="pkn-c"${im(x.c)?` style="background-image:url('${esc(im(x.c))}')"`:""}></i>`),...(hd||!show.length?[`<i class="pkn-c hd"><b>HIDDEN</b></i>`]:[])].slice(0,4);
   return `<div class="pkn" style="--p1:${pkCol(gid)[0]}"><div class="pkn-top"><span>NOTICE</span><span>${esc(coInfo(co).n||APP_NAME)}</span></div>
     <div class="pkn-h"><small>${esc(g.name||"")}</small><b>PHOTOCARD COLLECTION</b><em>Vol.${v}　${PK_MON[(new Date(2026,10+v,1)).getMonth()]} ${pkYear(v)}　RANDOM PACK</em></div>
     <div class="pkn-art">${pkPackArt(gid,v,1)}<span class="pkn-cs n${cards.length}">${cards.join("")}</span></div>
     <dl class="pkn-t"><div><dt>開賣</dt><dd>${pkStart(gid,v)?pkD(pkStart(gid,v))+" 20:00":"準備中"}</dd></div><div><dt>價錢</dt><dd>1 包 ${fmt(PK_P)} 積分</dd></div><div><dt>內容</dt><dd>1 包隨機 ${PK_N} 張${n?`（共 ${n} 款）`:""}</dd></div><div><dt>販售到</dt><dd>${pkD(clVolEnd(v)-1)}</dd></div></dl>
-    <p class="pkn-f">＊隨機出貨，不能挑成員、款式　＊HIDDEN 卡面不公開　＊在 ${esc(g.name||"")} 的 SHOP 購買</p></div>`; }
+    <p class="pkn-f">＊隨機出貨，不能挑成員、款式　＊HIDDEN 卡面不公開　${bk.length?`＊Vol.1、Vol.2 還沒有人抽到的 HIDDEN 返場 ${bk.length} 款，只有這一期　`:""}＊在 ${esc(g.name||"")} 的 SHOP 購買</p></div>`; }
 
 /* ---------- SHOP ---------- */
 function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&isHussey()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
@@ -213,10 +221,10 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
 /* ---------- 官方公告（官方 SNS） ---------- */
 function pkNotes(){ const now=Date.now(), L=[], v1=clVolNow(); for(let v=PK_V0;v<=v1;v++){ if(now<pkNote0(v)) continue; GROUPS.forEach(g=>{ if(!g||g.npc) return; const ts=pkNote(g.id,v); if(ts&&ts<=now) L.push({gid:g.id,v,ts}); }); } return L; }
 /* 新聞：公告那天，跟官方 SNS 同一時間（新聞會再晚 10 分鐘） */
-function pkNews(){ const L=[]; try{ pkNotes().forEach(({gid,v,ts})=>{ const g=groupOf(gid); if(!g) return; const id=`au_pk_${gid}_${v}`, co=coInfo(coOfGid(gid)).n||"", P=pkPool(gid,v), sp=P.filter(c=>pkRar(c)==="sp").length, hd=P.some(c=>pkRar(c)==="hd"), M=PK_MON[new Date(2026,10+v,1).getMonth()], mo=clVolMonth(v);
+function pkNews(){ const L=[]; try{ pkNotes().forEach(({gid,v,ts})=>{ const g=groupOf(gid); if(!g) return; const id=`au_pk_${gid}_${v}`, co=coInfo(coOfGid(gid)).n||"", bk=pkBack(gid,v), P=[...pkPool(gid,v),...bk], sp=P.filter(c=>pkRar(c)==="sp").length, hd=P.some(c=>pkRar(c)==="hd"), M=PK_MON[new Date(2026,10+v,1).getMonth()], mo=clVolMonth(v);
     const first=P.find(c=>pkRar(c)!=="hd"), o=first&&parseIt(first), img=o?pcImg(o.a,o.p,"f"):"", st=pkStart(gid,v);
     const title=nwP(id,"t",[`${g.name}，${mo} 月號 PHOTOCARD COLLECTION 卡包今晚開賣…隨機 ${PK_N} 張`,`【周邊】${g.name} PHOTOCARD COLLECTION Vol.${v} 公開…${hd?"這期也有 HIDDEN 卡":"一包隨機 "+PK_N+" 張"}`,`${g.name} ${mo} 月號小卡卡包今晚 8 點開賣`]);
-    const body=`【${NW_BY}】${co?co+"今天":"今天"}透過 ${g.name} 的官方 SNS 公開了 PHOTOCARD COLLECTION Vol.${v}（${M} ${pkYear(v)}）卡包的販售消息。\n\n卡包將在 ${pkD(st)} 晚上 8 點在 ${g.name} 的 SHOP 開賣，一包 ${fmt(PK_P)} 積分，隨機放入 ${PK_N} 張小卡，販售到 ${pkD(clVolEnd(v)-1)}。這一期目前共有 ${P.length} 款${sp?`，其中 ${sp} 款是比較難抽到的 SPECIAL EDITION`:""}${hd?"，另外還藏了卡面不公開的 HIDDEN CARD":""}。\n\n隨機出貨，不能挑選成員和款式。`;
+    const body=`【${NW_BY}】${co?co+"今天":"今天"}透過 ${g.name} 的官方 SNS 公開了 PHOTOCARD COLLECTION Vol.${v}（${M} ${pkYear(v)}）卡包的販售消息。\n\n卡包將在 ${pkD(st)} 晚上 8 點在 ${g.name} 的 SHOP 開賣，一包 ${fmt(PK_P)} 積分，隨機放入 ${PK_N} 張小卡，販售到 ${pkD(clVolEnd(v)-1)}。這一期目前共有 ${P.length} 款${sp?`，其中 ${sp} 款是比較難抽到的 SPECIAL EDITION`:""}${hd?"，另外還藏了卡面不公開的 HIDDEN CARD":""}。${bk.length?`Vol.1、Vol.2 沒有任何人抽到過的 HIDDEN 也會返場 ${bk.length} 款，只在這一期的卡包裡。`:""}\n\n隨機出貨，不能挑選成員和款式。`;
     L.push({id,tag:"md",ts,gids:[gid],...(img?{img}:{}),title,body}); }); }catch(e){} return L; }
 /* 12/21 退積分：試拆改好以前（12/19～12/21 早上），預覽期的卡包（Vol.1、Vol.2，正式從 Vol.3 才開賣）有真的扣 600 積分
    ・每一筆用購買紀錄的 id 做一張「退回」積分（pkrf_<紀錄 id>），同一筆只會退一次（只補不蓋），拿到的卡不收回
