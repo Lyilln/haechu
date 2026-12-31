@@ -485,6 +485,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "bdCv": bndCvTg(); break;
     case "bndCf": bndCfSet(t.dataset.k,t.dataset.v); break;
     case "bndCsT": ui.bcsT=t.dataset.v; bndCvRe(); break;
+    case "bndColT": ui.bcsCol=t.dataset.v; bndCvRe(); break;
     case "bndSkAdd": bndSkAct("add",t.dataset.v); break;
     case "bndSkC": bndSkAct("c",t.dataset.v); break;
     case "bndSkOp": bndSkAct("op",t.dataset.v); break;
