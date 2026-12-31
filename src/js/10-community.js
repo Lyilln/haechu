@@ -533,28 +533,22 @@ function viewArtist(tab){
   if(tab==="me"){
     return head+`<main class="page">
       ${mcDone(m.group)?"":`<button class="mc-warn" data-a="artAlb"><b>公放卡還沒上傳（必放）</b><span>粉絲投票拿到的卡要用你的照片，點這裡上傳</span></button>`}
-      <section class="card me-card"><div class="av lg" style="margin:0 auto;background:${grad(m.g)}">${mAvIn(mid)}</div>
-        <h2>${esc(artName(mid,"feed"))}</h2><span class="muted" style="font-size:13px">${g.solo?"SOLOIST":esc(g.name)}・藝人帳號</span>${lvLine()}</section>
-      <div class="section-h">${WHISPER_NAME} 設定</div>
-      <section class="card">
-        <button class="list-btn" data-a="aNick">${I.star}Membership 粉絲的愛稱<span class="r">${esc(artistNick(mid)||"還沒設定")}</span></button>
-      </section>
-      <div class="section-h">收入</div>
-      <section class="card"><button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">${I.star}積分收入<span class="r">分潤和帳戶明細</span></button></section>
-      <div class="section-h">外觀</div>
-      <section class="card"><button class="list-btn" data-a="thMine">${I.star}申請主題<span class="r">${TH_STORE}</span></button></section>
-      <div class="section-h">團體</div>
-      <section class="card">
+      ${/* 12/31：不要一個項目一塊方塊、不要整排一樣的星星 → 平鋪列表（跟 TIE 聊天室同一個方向） */""}<section class="fl-me"><div class="av" style="background:${grad(m.g)}">${mAvIn(mid)}</div><div><h2>${esc(artName(mid,"feed"))}</h2><span>${g.solo?"SOLOIST":esc(g.name)}</span>${lvLine()}</div></section>
+      <div class="fl-h">藝人</div>
+      <section class="fl">
+        <button class="list-btn" data-a="aNick">Membership 粉絲的愛稱<span class="r">${esc(artistNick(mid)||"還沒設定")}</span></button>
+        <button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">積分收入<span class="r">分潤和帳戶明細</span></button>
+        <button class="list-btn" data-a="thMine">申請主題<span class="r">${TH_STORE}</span></button>
         ${cbrRow(mid)}
       </section>
-      <div class="section-h">App</div>
-      <section class="card">
-        ${!isAdminAcct()?`<button class="list-btn" data-a="swapRole">${I.swap}切換到粉絲端<span class="r">追其他藝人、互串</span></button>`:""}
-        ${sbxWho()?`<button class="list-btn" data-a="sbxT">${I.star}試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
-        <button class="list-btn" data-a="theme">${I.gear}外觀<span class="r">${themeLabel()}</span></button>
-        <button class="list-btn" data-a="coachAgain">${I.star}重看教學</button>
-        <button class="list-btn" data-a="a2h">${I.home}加到主畫面<span class="r">iPhone</span></button>
-        <button class="list-btn danger" data-a="logout">${I.out}登出</button>
+      <div class="fl-h">App</div>
+      <section class="fl">
+        ${!isAdminAcct()?`<button class="list-btn" data-a="swapRole">切換到粉絲端<span class="r">追其他藝人、互串</span></button>`:""}
+        ${sbxWho()?`<button class="list-btn" data-a="sbxT">試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
+        <button class="list-btn" data-a="theme">外觀<span class="r">${themeLabel()}</span></button>
+        <button class="list-btn" data-a="coachAgain">重看教學</button>
+        <button class="list-btn" data-a="a2h">加到主畫面<span class="r">iPhone</span></button>
+        <button class="list-btn danger" data-a="logout">登出</button>
       </section>
       ${isAdminAcct()&&!isUni()?`<div class="section-h">管理員工具<span class="muted">只有管理員帳號看得到</span></div>
       <section class="card">

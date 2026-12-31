@@ -154,13 +154,11 @@ App 外流、情節嚴重的請看 #NTK
     <h2 class="ob-t">${WHISPER_NAME} BOX</h2><div class="ob-n"><b>${s.length}</b> / ${BOX_MAX}</div>
     ${s.length?`<div class="ob-list">${s.map(o).join("")}</div>`:'<p class="ob-empty">沒有收藏的訊息<br>請自由收藏聊天室裡的訊息:)</p>'}</div>`}function viewStudio(t){const e=MEMBERS[t],a=groupOf(e.group),s=followed().includes(a.id),n=GRADS[e.g%GRADS.length],o=getPlans().filter(l=>l.member===t),i=getLives().filter(l=>l.member===t&&l.endTs);return`<main class="page prep">
     ${coInvites(t).map(l=>{const c=MEMBERS[l.member],d=groupOf(c.group);return`<section class="card co-inv"><i class="dl-av" style="background:${grad(c.g)}">${mAvIn(l.member)}</i><div><b>${esc(c.name)}${d&&!d.solo?`（${esc(d.name)}）`:""} 邀請你連線直播</b><small>${esc(l.title||"")}</small></div><span class="co-btns"><button class="btn btn-soft btn-sm" data-a="coNo" data-id="${l.id}">拒絕</button><button class="btn btn-main btn-sm" data-a="coYes" data-id="${l.id}">接受</button></span></section>`}).join("")}
-    <section class="prep-card lvh-prep cv-fit" style="${lvCoverFit(t)}"><span class="lvh-shade"></span>
-      <span class="lvh-live off">LIVE<i></i></span>
-      <h2>準備開播</h2>
-      ${(()=>{const l=o.filter(c=>c.ts>Date.now()-18e5);return l.length?(ui.lPlan&&!l.some(c=>c.id===ui.lPlan)&&(ui.lPlan=null),`<span class="fld-lab">排好的場次</span><div class="lp-l">${[["","臨時開播","不動排好的場次"],...l.map(c=>[c.id,c.title||"（沒有標題）",evWhen(c.ts)])].map(([c,d,u])=>`<button class="lp-c ${(ui.lPlan||"")===c?"on":""}" data-a="lpPick" data-v="${c}"><b>${esc(d)}</b><small>${esc(u)}</small></button>`).join("")}</div>`):""})()}
-      <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ltitle" placeholder="輸入文字" aria-label="直播標題" value="${esc(ui.lTitle||"")}"><button type="button" class="bgm-open ${(S.get(K.bgm,{})[t]||[]).length?"on":""}" data-a="bgmOpen" aria-label="選直播背景音樂">${BGM_IC}${(S.get(K.bgm,{})[t]||[]).length?`<b>${(S.get(K.bgm,{})[t]||[]).length}</b>`:""}</button></label>
-      <button class="btn btn-main btn-block prep-go" data-a="startLive">開始直播</button><button class="btn btn-block prep-plan" data-a="planOpen">預告下一場直播${o.length?`・已排 ${o.length} 場`:""}</button>
+    <section class="prep-card pv2 cv-fit" style="${lvCoverFit(t)}">
+      <label class="pv2-t"><input id="ltitle" placeholder="寫下直播標題" aria-label="直播標題" value="${esc(ui.lTitle||"")}"></label>
     </section>
+    ${(()=>{const l=o.filter(c=>c.ts>Date.now()-18e5);return l.length?(ui.lPlan&&!l.some(c=>c.id===ui.lPlan)&&(ui.lPlan=null),`<div class="lp-l pv2-p">${[["","臨時開播","不動排好的場次"],...l.map(c=>[c.id,c.title||"（沒有標題）",evWhen(c.ts)])].map(([c,d,u])=>`<button class="lp-c ${(ui.lPlan||"")===c?"on":""}" data-a="lpPick" data-v="${c}"><b>${esc(d)}</b><small>${esc(u)}</small></button>`).join("")}</div>`):""})()}
+    <div class="pv2-b"><button class="btn btn-main prep-go" data-a="startLive">開始直播</button><button type="button" class="pv2-i" data-a="bgmOpen"><span>${BGM_IC}${(S.get(K.bgm,{})[t]||[]).length?`<b>${(S.get(K.bgm,{})[t]||[]).length}</b>`:""}</span>音樂</button><button class="pv2-i" data-a="planOpen"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></svg>${o.length?`<b>${o.length}</b>`:""}</span>預告</button></div>
     ${i.length>1?rpHead():'<div class="lvr-h"><h2>重播</h2></div>'}
     ${i.length?rpSorted(i).map(replayRow).join(""):'<p class="meet-empty">尚無重播</p>'}
   </main>`}function openPlanSheet(){const t=session().member,e=getPlans().filter(a=>a.member===t);setLayer(`<div class="scrim" data-a="closeSheet"><div class="sheet plan-sheet" role="dialog" aria-label="預告下一場直播"><div class="grab"></div>
@@ -692,28 +690,22 @@ App 外流、情節嚴重的請看 #NTK
     <button class="btn btn-soft btn-block" style="margin-top:14px" data-a="closeLayer">完成</button>
   </div></div>`,"nset")}function viewArtist(t){const e=session(),a=e.member,s=MEMBERS[a],n=groupOf(s.group),o=getSched(),i=t==="foc"?`<header class="top"><div class="top-row"><span class="sh-sp"></span><div class="foc-title"><b>FOC</b><small>本週：${esc(o.stage)}</small></div><button class="icon-btn" data-a="focInfo" aria-label="資訊面板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg></button></div></header>`:`<header class="top"><div class="top-row"><div class="logo">${APP_NAME}<small>藝人端</small></div><div class="spacer"></div><span class="art-sub">本週：${esc(o.stage)}</span><button class="icon-btn art-bell" data-a="artNotifs" aria-label="通知">${I.bell}${artNUnread(a)?'<span class="dot"></span>':""}</button></div></header>`;if(isUni()&&t==="points"){const r=route().id&&MEMBERS[route().id]?route().id:a;return uniHead(r===a?"我的積分收入":esc(artName(r,"feed"))+" 的積分")+viewPointsOne(r)}if(t==="points")return i+viewPointsOne(a);if(t==="letters")return(isUni()?uniHead("收到的粉絲信"):i)+viewArtLetters(a);if(t==="foc"){const r=route().p;return FOC_PAGES[r]?viewArtistFoc(a,r):viewArtistFoc(a)}return t==="home"?(setTimeout(apBarSync,0),`<div class="ap2 own">${artProfileHtml(a,!0)}</div><button class="cmx-fab art-fab" data-a="aFab" aria-label="發表">${I3.plus}</button>`):t==="me"?i+`<main class="page">
       ${mcDone(s.group)?"":'<button class="mc-warn" data-a="artAlb"><b>公放卡還沒上傳（必放）</b><span>粉絲投票拿到的卡要用你的照片，點這裡上傳</span></button>'}
-      <section class="card me-card"><div class="av lg" style="margin:0 auto;background:${grad(s.g)}">${mAvIn(a)}</div>
-        <h2>${esc(artName(a,"feed"))}</h2><span class="muted" style="font-size:13px">${n.solo?"SOLOIST":esc(n.name)}・藝人帳號</span>${lvLine()}</section>
-      <div class="section-h">${WHISPER_NAME} 設定</div>
-      <section class="card">
-        <button class="list-btn" data-a="aNick">${I.star}Membership 粉絲的愛稱<span class="r">${esc(artistNick(a)||"還沒設定")}</span></button>
-      </section>
-      <div class="section-h">收入</div>
-      <section class="card"><button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">${I.star}積分收入<span class="r">分潤和帳戶明細</span></button></section>
-      <div class="section-h">外觀</div>
-      <section class="card"><button class="list-btn" data-a="thMine">${I.star}申請主題<span class="r">${TH_STORE}</span></button></section>
-      <div class="section-h">團體</div>
-      <section class="card">
+      <section class="fl-me"><div class="av" style="background:${grad(s.g)}">${mAvIn(a)}</div><div><h2>${esc(artName(a,"feed"))}</h2><span>${n.solo?"SOLOIST":esc(n.name)}</span>${lvLine()}</div></section>
+      <div class="fl-h">藝人</div>
+      <section class="fl">
+        <button class="list-btn" data-a="aNick">Membership 粉絲的愛稱<span class="r">${esc(artistNick(a)||"還沒設定")}</span></button>
+        <button class="list-btn" data-a="uniGo" data-v="#/artist?tab=points">積分收入<span class="r">分潤和帳戶明細</span></button>
+        <button class="list-btn" data-a="thMine">申請主題<span class="r">${TH_STORE}</span></button>
         ${cbrRow(a)}
       </section>
-      <div class="section-h">App</div>
-      <section class="card">
-        ${isAdminAcct()?"":`<button class="list-btn" data-a="swapRole">${I.swap}切換到粉絲端<span class="r">追其他藝人、互串</span></button>`}
-        ${sbxWho()?`<button class="list-btn" data-a="sbxT">${I.star}試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
-        <button class="list-btn" data-a="theme">${I.gear}外觀<span class="r">${themeLabel()}</span></button>
-        <button class="list-btn" data-a="coachAgain">${I.star}重看教學</button>
-        <button class="list-btn" data-a="a2h">${I.home}加到主畫面<span class="r">iPhone</span></button>
-        <button class="list-btn danger" data-a="logout">${I.out}登出</button>
+      <div class="fl-h">App</div>
+      <section class="fl">
+        ${isAdminAcct()?"":'<button class="list-btn" data-a="swapRole">切換到粉絲端<span class="r">追其他藝人、互串</span></button>'}
+        ${sbxWho()?`<button class="list-btn" data-a="sbxT">試玩模式<span class="r">${sbxOn()?"試玩中":"關閉"}</span></button>`:""}
+        <button class="list-btn" data-a="theme">外觀<span class="r">${themeLabel()}</span></button>
+        <button class="list-btn" data-a="coachAgain">重看教學</button>
+        <button class="list-btn" data-a="a2h">加到主畫面<span class="r">iPhone</span></button>
+        <button class="list-btn danger" data-a="logout">登出</button>
       </section>
       ${isAdminAcct()&&!isUni()?`<div class="section-h">管理員工具<span class="muted">只有管理員帳號看得到</span></div>
       <section class="card">

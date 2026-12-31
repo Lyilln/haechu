@@ -1,0 +1,21 @@
+/* 12/31 藝人端 ME：平鋪列表，沒有方塊、沒有圖示 */
+.fl-me{display:flex;align-items:center;gap:18px;padding:14px 4px 10px}.fl-me .av{flex:none;width:84px;height:84px;border-radius:50%;overflow:hidden}.fl-me>div:last-child{min-width:0}
+.fl-me h2{margin:0;font-size:24px;font-weight:800;line-height:1.2;color:var(--ink)}.fl-me>div>span{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--ink-3)}
+.fl-me .me-lv{justify-content:flex-start;margin-top:9px;gap:2px 6px}.fl-me .me-lv b{font-size:19px}.fl-me .me-lv small{font-size:13px}
+.fl-h{margin:26px 4px 2px;font-size:13px;font-weight:700;color:var(--ink-3)}
+html[data-theme] body .fl .list-btn{min-height:54px;padding:8px 4px;gap:12px;border:0;font-size:16.5px;font-weight:600;color:var(--ink);background:none;-webkit-transition:opacity .15s;transition:opacity .15s}html[data-theme] body .fl .list-btn:active{opacity:.5}
+.fl .list-btn>svg{display:none}.fl .list-btn .r{display:block;min-width:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.fl .list-btn::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 0 -2px;border:solid var(--ink-3);border-width:1.7px 1.7px 0 0;-webkit-transform:rotate(45deg);transform:rotate(45deg);opacity:.6}.fl .list-btn:not(:has(.r))::after{margin-left:auto}
+html[data-theme] body .fl .list-btn.danger{color:var(--red)}.fl .list-btn.danger::after{display:none}
+/* 12/31 藝人端 MEET：開播準備 */
+.prep-card.pv2{display:flex;align-items:stretch;justify-content:flex-end;height:min(112vw,54vh);max-height:460px;padding:0;margin:4px 0 14px;border:0;border-radius:22px;text-align:left}
+.pv2.cv-fit::before,.prep .lvr-th.cv-fit::before{display:none}.pv2.cv-fit::after{background-size:cover;background-position:50% 22%}.prep .lvr-th.cv-fit::after{background-size:cover;background-position:50% 24%}
+.pv2::selection{color:inherit}.pv2-p{gap:8px;margin:0 0 14px;scrollbar-width:none}.pv2-p::-webkit-scrollbar{display:none}
+html[data-theme] .pv2-p .lp-c{padding:10px 14px;border:0;border-radius:13px;background:var(--s2);color:var(--ink)}html[data-theme] .pv2-p .lp-c small{color:var(--ink-3);opacity:1}html[data-theme] .pv2-p .lp-c.on{background:var(--ink);color:var(--bg,#fff)}html[data-theme] .pv2-p .lp-c.on small{color:inherit;opacity:.72}
+.pv2-t{position:relative;display:block;padding:64px 18px 18px;background:linear-gradient(rgba(16,8,14,0),rgba(16,8,14,.66))}
+html[data-theme] body .pv2-t input{width:100%;height:44px;padding:0;border:0;border-radius:0;outline:0;background:none;box-shadow:none;color:#fff;font:inherit;font-size:23px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.4)}html[data-theme] body .pv2-t input::placeholder{color:rgba(255,255,255,.82);opacity:1}
+.pv2-b{display:flex;align-items:center;gap:6px;margin-bottom:30px}.pv2-b .prep-go{flex:1;height:54px;margin:0 8px 0 0;border-radius:15px;font-size:17px}
+.pv2-i{flex:none;width:56px;padding:0;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:600;text-align:center}.pv2-i span{position:relative;display:grid;place-items:center;height:32px}.pv2-i svg{width:25px;height:25px}.pv2-i b{position:absolute;left:50%;top:-3px;margin-left:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--violet);color:#fff;font-size:11px;font-weight:700;line-height:17px}
+/* 重播：縮圖鋪滿、沒有外框；排序只留文字 */
+.prep .lvr-th{width:42%;aspect-ratio:3/2;border:0;border-radius:12px}.prep .lvr{gap:15px;margin-bottom:18px;align-items:center}.prep .lvr-i b{font-size:15px}.prep .lvr-i span{font-size:16px;font-weight:600;color:var(--ink)}.prep .lvr-i b{font-weight:600;color:var(--ink-2)}
+.prep .lvr-h{margin:0 2px 14px}.prep .lvr-sort{gap:14px}html[data-theme] .prep .lvr-sort button,html[data-theme] .prep .lvr-sort button.on{padding:6px 0;border-radius:0;background:none;box-shadow:none;color:var(--ink-3);font-size:14px;font-weight:600}html[data-theme] .prep .lvr-sort button.on{color:var(--ink)}

@@ -10,13 +10,11 @@ function viewStudio(mid){
   const inv=coInvites(mid);
   return `<main class="page prep">
     ${inv.map(l=>{ const hm=MEMBERS[l.member], hg=groupOf(hm.group); return `<section class="card co-inv"><i class="dl-av" style="background:${grad(hm.g)}">${mAvIn(l.member)}</i><div><b>${esc(hm.name)}${hg&&!hg.solo?`（${esc(hg.name)}）`:""} 邀請你連線直播</b><small>${esc(l.title||"")}</small></div><span class="co-btns"><button class="btn btn-soft btn-sm" data-a="coNo" data-id="${l.id}">拒絕</button><button class="btn btn-main btn-sm" data-a="coYes" data-id="${l.id}">接受</button></span></section>`; }).join("")}
-    <section class="prep-card lvh-prep cv-fit" style="${lvCoverFit(mid)}"><span class="lvh-shade"></span>
-      <span class="lvh-live off">LIVE<i></i></span>
-      <h2>準備開播</h2>
-      ${(()=>{ const P=myPlans.filter(p=>p.ts>Date.now()-30*60e3); if(!P.length) return ""; if(ui.lPlan&&!P.some(p=>p.id===ui.lPlan)) ui.lPlan=null; return `<span class="fld-lab">排好的場次</span><div class="lp-l">${[["","臨時開播","不動排好的場次"],...P.map(p=>[p.id,p.title||"（沒有標題）",evWhen(p.ts)])].map(([id,t,s])=>`<button class="lp-c ${(ui.lPlan||"")===id?"on":""}" data-a="lpPick" data-v="${id}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</div>`; })()}
-      <span class="fld-lab">直播標題</span><label class="field">${I.live}<input id="ltitle" placeholder="輸入文字" aria-label="直播標題" value="${esc(ui.lTitle||"")}"><button type="button" class="bgm-open ${(S.get(K.bgm,{})[mid]||[]).length?"on":""}" data-a="bgmOpen" aria-label="選直播背景音樂">${BGM_IC}${(S.get(K.bgm,{})[mid]||[]).length?`<b>${(S.get(K.bgm,{})[mid]||[]).length}</b>`:""}</button></label>
-      <button class="btn btn-main btn-block prep-go" data-a="startLive">開始直播</button><button class="btn btn-block prep-plan" data-a="planOpen">預告下一場直播${myPlans.length?`・已排 ${myPlans.length} 場`:""}</button>
+    ${/* 12/31：臉完整露出來，標題直接寫在照片下緣，按鈕移到照片外面 */""}<section class="prep-card pv2 cv-fit" style="${lvCoverFit(mid)}">
+      <label class="pv2-t"><input id="ltitle" placeholder="寫下直播標題" aria-label="直播標題" value="${esc(ui.lTitle||"")}"></label>
     </section>
+    ${(()=>{ const P=myPlans.filter(p=>p.ts>Date.now()-30*60e3); if(!P.length) return ""; if(ui.lPlan&&!P.some(p=>p.id===ui.lPlan)) ui.lPlan=null; return `<div class="lp-l pv2-p">${[["","臨時開播","不動排好的場次"],...P.map(p=>[p.id,p.title||"（沒有標題）",evWhen(p.ts)])].map(([id,t,s])=>`<button class="lp-c ${(ui.lPlan||"")===id?"on":""}" data-a="lpPick" data-v="${id}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</div>`; })()}
+    <div class="pv2-b"><button class="btn btn-main prep-go" data-a="startLive">開始直播</button><button type="button" class="pv2-i" data-a="bgmOpen"><span>${BGM_IC}${(S.get(K.bgm,{})[mid]||[]).length?`<b>${(S.get(K.bgm,{})[mid]||[]).length}</b>`:""}</span>音樂</button><button class="pv2-i" data-a="planOpen"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></svg>${myPlans.length?`<b>${myPlans.length}</b>`:""}</span>預告</button></div>
     ${past.length>1?rpHead():`<div class="lvr-h"><h2>重播</h2></div>`}
     ${past.length?rpSorted(past).map(replayRow).join(""):`<p class="meet-empty">尚無重播</p>`}
   </main>`;
