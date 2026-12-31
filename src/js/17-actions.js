@@ -847,7 +847,6 @@ function clickTheme(a,t,e,r){ switch(a){
     case "fsPadDone": { const cv=document.getElementById("fsCanvas"), ev=fsGet(t.dataset.v), fk=t.dataset.fk, me=session().member; if(!cv||!ev) break; if(ui.kp&&ui.kp.alive()){ ui.fsInk=ui.kp.has(); if(ui.fsInk) ui.kp.exportTo(cv); } if(!ui.fsInk){ toast("還沒有簽名喔"); break; }
       const s2=fsSlotOf(ev,fk,me); if(!s2) break; const o=document.createElement("canvas"); o.width=480; o.height=480; o.getContext("2d").drawImage(cv,0,0,480,480);   /* 打開時是誰就簽給誰 */
       fsSign(ev.id,fsSignKey(ev,s2),me,{sig:o.toDataURL("image/png"),msg:((document.getElementById("fsPadMsg")||{}).value||"").trim()}); layer.innerHTML=""; const y=window.scrollY; render(); window.scrollTo(0,y); toast(`簽好了，已經通知 ${s2.name}`); break; }
-    case "demoToggle": S.set(K.demoOn,!demoOn()); lsRerender(); toast(demoOn()?"示範按鈕顯示中":"示範按鈕已隱藏，成員看不到了"); break;
     default: return CLICK_NO;
   } }
 
@@ -897,11 +896,11 @@ function clickLive(a,t,e,r){ switch(a){
     case "stShX": { const w=layer.querySelector(".st-shw"); if(w){ w.classList.remove("open"); setTimeout(()=>w.remove(),220); } break; }
     case "stColor": lsCtl({color:t.dataset.v||null}); stRefresh(); break;
     case "stFx": lsCtl({fx:t.dataset.v}); stRefresh(); break;
-    case "stCmd": { const v=t.dataset.v; if(v==="text"){ stSheet(`<b class="st-sht">全場排字</b><input id="stTxt" class="st-in" maxlength="6" placeholder="例如：LUNA ♡"><button class="st-ok" data-a="stTextOk">開始排字</button><button class="st-cancel" data-a="stShX">取消</button>`); setTimeout(()=>{ const i=document.getElementById("stTxt"); if(i) i.focus(); },250); break; }
-      if(v==="mission") lsCmd("mission",{target:Math.max(40,40*Math.max(1,ccWho()-1))}); else lsCmd(v); stRefresh(); break; }
+    case "stCmd": { const v=t.dataset.v; if(v==="text"){ layer.querySelector(".st-shw")?.remove(); askText("全場排字","",{ph:"例如 LUNA ♡",max:6,ok:"開始"}).then(x=>{ x=(x||"").trim(); if(!x||!ccOn()) return; if(!isAdminAcct()&&banBlock(x)) return; lsCmd("text",{text:x}); ccBeat(); ccNudge(); }); break; }
+      if(v==="mission"&&!(curConcert()||{}).demo&&ccWho()<2){ toast("現在還沒有粉絲進場"); break; } if(v==="mission") lsCmd("mission",{target:Math.max(40,40*Math.max(1,ccWho()-1))}); else lsCmd(v); stRefresh(); break; }
     case "stTextOk": { const v=(document.getElementById("stTxt")||{value:""}).value.trim(); if(!v) break; lsCmd("text",{text:v}); layer.querySelector(".st-shw")?.remove(); stRefresh(); break; }
     case "stBd": { const id=t.dataset.v, x=bdAll().find(y=>y.id===id); if(!x||x.ans) break; const a=BD_ACTS.find(y=>y[0]===x.act); if(a){ stReply(id,a[2]); break; }
-      stSheet(`<div class="st-bdq">${bdHtml(x,(curConcert()||{}).gid,true)}</div><input id="stRep" class="st-in" maxlength="30" placeholder="回應這塊板子"><button class="st-ok" data-a="stRepOk" data-v="${id}">送出</button><button class="st-cancel" data-a="stShX">取消</button>`); break; }
+      askText(`回應「${x.text||"板子"}」`,"",{max:30,ok:"送出"}).then(v=>{ v=(v||"").trim(); if(!v||(!isAdminAcct()&&banBlock(v))) return; stReply(id,v); }); break; }
     case "stRepOk": { const v=(document.getElementById("stRep")||{value:""}).value.trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; stReply(t.dataset.v,v); layer.querySelector(".st-shw")?.remove(); break; }
     case "stCo": { const c=curConcert(); if(!c||c.demo) break; const L=S.get(K.concerts,[]), x=L.find(y=>y.id===c.id); if(!x) break; x.co=x.co===t.dataset.v?null:t.dataset.v; saveConcerts(L); layer.querySelector(".st-shw")?.remove(); toast(x.co?`${artName(x.co,"feed")} 會跟你一起控燈`:"已取消"); break; }
     case "stPlay": { const sid=t.dataset.v; if(!sid){ lsCtl({play:null}); } else { if(sid==="demo"){ ui.rgDemoG=MEMBERS[ui.stMid].group; trackBuffer("demo"); } lsCtl({play:{sid,at:Date.now()+3000}}); } layer.querySelector(".st-shw")?.remove(); toast(sid?"3 秒後開始":"已停止"); break; }

@@ -36,3 +36,6 @@
 .cc3-all,.cc3-tx2,.cc3-add{height:48px;padding:0;background:none;border:0;font-size:16px;font-weight:700;color:var(--violet)}.cc3-tx2{display:block;width:100%;margin-top:4px;color:var(--ink-2)}.cc3-vn{margin:12px 0 18px;font-size:15.5px;color:var(--ink-2)}.cc3-vn b{color:var(--ink)}
 .cc3-si{display:flex;align-items:center;gap:12px;min-height:72px}.cc3-si>div{flex:1;min-width:0}.cc3-si b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.cc3-si small{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--ink-3)}.cc3-si nav{display:flex;flex:none}.cc3-si nav button,.cc3-si nav label{display:grid;place-items:center;height:48px;padding:0 8px;background:none;border:0;font-size:15.5px;font-weight:700;color:var(--violet)}.cc3-si nav input{display:none}
 .cc3.cheer .cc3-ft [data-a="ccChg"],.cc3.cheer .cc3-ft #ccBd{display:none}.cc3-ft{z-index:6}.cc3-sum.on~.concert-ls{opacity:0;transition:opacity .4s}
+.st-shw.clr.open{background:none}
+body:has(.cc3) .toast{top:calc(env(safe-area-inset-top,0px) + 124px)!important;bottom:auto!important}
+body:has(.cc3) #sbxPill{display:none}

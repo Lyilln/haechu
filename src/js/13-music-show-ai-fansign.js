@@ -326,7 +326,7 @@ function fsSign(id,key,mid,{sig,msg}){ const ev=fsGet(id); if(!ev) return; const
 /* 示範：直接看簽售進行中的樣子（測試期間大家都看得到，正式給成員玩之前，管理員可以在 ME 關掉） */
 /* 正式版：示範按鈕全部不顯示。只有 HUSSEY 這個藝人帳號在藝人端（FOC）時打開，讓她看每一個模塊長怎樣 */
 const demoMid=()=>{ try{ const s=session(); if(!s) return ""; return s.member||uniMe()||""; }catch(e){ return ""; } };
-const demoOn=()=>{ try{ if(sbxOn()) return true; const r=route(), m=MEMBERS[demoMid()]; if(r.role!=="artist"||!m) return false; const g=groupOf(m.group); return String(m.name).toUpperCase()==="HUSSEY"||!!(g&&String(g.name).toUpperCase()==="HUSSEY"); }catch(e){ return false; } };
+const demoOn=()=>{ try{ return sbxOn(); }catch(e){ return false; } };   /* 12/31 她：關掉試玩還是看得到示範 → 示範只在「試玩模式」打開時出現，關掉就全部不見 */
 function fsDemoSig(seed){ const c=document.createElement("canvas"); c.width=480; c.height=480; const x=c.getContext("2d"), y=250+seed*68; x.strokeStyle="#fff"; x.lineWidth=7; x.lineCap="round"; x.lineJoin="round"; x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=4;
   x.beginPath(); x.moveTo(70+seed*70,y); x.bezierCurveTo(100+seed*70,y-90,130+seed*70,y-80,125+seed*70,y-10); x.bezierCurveTo(125+seed*70,y+40,165+seed*70,y-60,185+seed*70,y-30); x.bezierCurveTo(205+seed*70,y,205+seed*70,y+30,235+seed*70,y-20); x.bezierCurveTo(250+seed*70,y-50,270+seed*70,y-30,275+seed*70,y); x.stroke();
   x.beginPath(); x.moveTo(100+seed*70,y+40); x.quadraticCurveTo(180+seed*70,y+22,275+seed*70,y+30); x.stroke(); return c.toDataURL("image/png"); }

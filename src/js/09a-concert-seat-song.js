@@ -10,15 +10,17 @@ const ccOld=k=>{ const t=+String(k).replace(/\D/g,"").slice(0,13); return t>1.5e
 
 /* ---------- 出道多久、熱度 ---------- */
 function ccDebutTs(gid){ try{ const x=getDebut().filter(y=>y.gid===gid&&y.day&&y.status!=="no").sort((a,b)=>a.day-b.day)[0]; if(x) return dbRelAt(x)||x.day; }catch(e){} const g=idTs(gid,/^g/); if(g) return g; const m=getMShow(), L=[...m.songs,...(m.ended||[])].filter(s=>s.gid===gid&&s.rel).map(s=>s.rel); return L.length?Math.min(...L):0; }
-function ccUnlock(gid){ let mo=null; try{ const x=getDebut().filter(y=>y.gid===gid)[0]; mo=x&&SNS_UNLOCK_MO[x.co]; }catch(e){} return (mo==null?2:mo)*30*864e5; }
+/* App 的時間流速：她訂的 SNS 開通時間 ÷ 現實。YG 1.5 個月＝BLACKPINK 出道 22 個月開 IG、JYP 5 個月＝TWICE 出道 79 個月開 IG → 都是 15 倍左右
+   現實的場館（出道幾個月）：體育館 27（aespa 蠶室室內）、巨蛋 27～52（BLACKPINK、aespa 的 KSPO DOME，取中間 39）、體育場 107（BLACKPINK 高陽） */
+const CC_FLOW=15, CC_REAL=[27,39,107], ccDays=i=>Math.round(CC_REAL[i]/CC_FLOW*30.4);
 /* 這週的量：投票、專輯、MV 播放、愛心、追蹤；播放、愛心、追蹤只有總數，所以每週留一次底 */
 function ccHeatSnap(){ try{ if(!isAdminAcct()||(HB_ON&&!HB.pulled)||sbxOn()) return; const H=S.get(K.ccHeat,{})||{}, wk=curWeek(), m=getMShow(); let ch=false; GROUPS.filter(g=>!g.npc&&!isNpcG(g.id)).forEach(g=>{ const o=H[g.id]=H[g.id]||{}, ss=[...m.songs,...(m.ended||[])].filter(s=>s.gid===g.id), n={v:ss.reduce((a,s)=>a+songViews(s),0),l:ss.reduce((a,s)=>a+songMvLikes(s),0),f:gFans(g.id)}, c=o[wk]; if(!c||n.v>c.v+20||n.l>c.l+5||n.f>c.f){ o[wk]={v:Math.max(n.v,(c||{}).v||0),l:Math.max(n.l,(c||{}).l||0),f:Math.max(n.f,(c||{}).f||0)}; ch=true; } const ks=Object.keys(o).sort(); while(ks.length>12) delete o[ks.shift()]; }); if(ch) S.set(K.ccHeat,H); }catch(e){} }
 setTimeout(ccHeatSnap,20e3); setInterval(()=>{ if(!document.hidden) ccHeatSnap(); },6*3600e3);
 function ccHeat(gid){ const wk0=curWeek(), H=(S.get(K.ccHeat,{})||{})[gid]||{}, V=S.get(MSV2,{})||{}, m=getMShow(), sid=new Set([...m.songs,...(m.ended||[])].filter(s=>s.gid===gid).map(s=>s.id)), sales=S.get(K.sales,[])||[];
   const of=wk=>{ const a=wkDate(wk).getTime(), b=a+7*864e5, p=H[shiftWeek(wk,-1)], c=H[wk]; let v=0; Object.values(V[wk]||{}).forEach(o=>{ for(const k in o) if(sid.has(k)) v+=o[k]; }); const al=sales.filter(x=>x.type==="merch"&&x.gid===gid&&x.ts>=a&&x.ts<b&&/專輯/.test(x.label)).length, d=k=>p&&c?Math.max(0,(c[k]||0)-(p[k]||0)):0; return v*2+al*5+d("v")*.2+d("l")+d("f")*5; };
   const now=of(wk0), old=[1,2,3,4].map(i=>of(shiftWeek(wk0,-i))).filter(x=>x>0); if(old.length<2) return {now,x:null}; return {now,x:now/(old.reduce((a,b)=>a+b,0)/old.length)}; }
-/* SNS 還沒開通＝展演廳；開通後體育館；出道時間到 2 倍＝巨蛋；3.5 倍＝體育場。這週熱度是平常 2 倍以上，往上一級 */
-function ccSizeNow(gid){ try{ const g=groupOf(gid); if(!g) return 1; if(g.npc||isNpcG(gid)) return 3; const t0=ccDebutTs(gid), r=t0?(Date.now()-t0)/ccUnlock(gid):1; let z=r<1?1:r<2?2:r<3.5?3:4; const h=ccHeat(gid); if(h.x!=null&&h.x>=2) z++; return Math.max(1,Math.min(4,z)); }catch(e){ return 2; } }
+/* 出道不到 55 天＝展演廳，55 天體育館，79 天巨蛋，217 天體育場（現實的時間除以流速）。這週熱度是平常 2 倍以上，往上一級 */
+function ccSizeNow(gid){ try{ const g=groupOf(gid); if(!g) return 1; if(g.npc||isNpcG(gid)) return 3; const t0=ccDebutTs(gid), d=t0?(Date.now()-t0)/864e5:60; let z=d<ccDays(0)?1:d<ccDays(1)?2:d<ccDays(2)?3:4; const h=ccHeat(gid); if(h.x!=null&&h.x>=2) z++; return Math.max(1,Math.min(4,z)); }catch(e){ return 2; } }
 const ccSize=c=>c&&c.size>=1&&c.size<=4?+c.size:c&&(c.tour||c.stop)?Math.max(3,ccSizeNow(c.gid)):ccSizeNow((c||{}).gid);
 function ccVenue(c){ const z=ccSize(c); if(c.stop){ try{ const t=tourOf(c.tour), st=t&&t.stops.find(x=>x.id===c.stop); if(st) return laVenue(st.city); }catch(e){} } return CC_VN[z][0]; }
 

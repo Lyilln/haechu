@@ -141,9 +141,9 @@ function ccTick(){
     if(cmd&&cmd.type==="text") AN.chars(ban.querySelector(".cc-tx"));   /* 排字的字一個一個亮出來，跟燈海同步 */
     if(cmd&&cmd.type==="mission"){ ui.misBase=ui.swings||0; ui.misDone=false; } }
   const mb=document.getElementById("ccMis");
-  if(mb){ if(cmd&&cmd.type==="mission"){ const mine=(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine));   /* 真的加總在場每個人揮的，不灌水 */
-      mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)}／${fmt(cmd.target)}${ui.stMid&&layer.querySelector(".concert2.stage")?"":`　你揮了 ${mine} 下`}`;
-      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); } toast(got?"任務達成，獲得 20 積分":"任務達成"); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
+  if(mb){ if(cmd&&cmd.type==="mission"&&ui.misHide!==cmd.ts){ const st0=!!layer.querySelector(".concert2.stage"), mine=st0?0:(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine)+(lightsea()||{demo:0}).demo*Math.floor(cmd.target*Math.min(1,(Date.now()-cmd.ts)/16e3)));   /* 真的加總在場每個人揮的，不灌水 */
+      mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)}／${fmt(cmd.target)}${st0?"":`　你揮了 ${mine} 下`}`;
+      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); CC.st.ripple(1.4); } if(ban) ban.innerHTML=got?"揮滿了，+20 積分":"揮滿了"; setTimeout(()=>{ const c=activeCmd(); if(c&&c.ts===cmd.ts&&ban){ ban.classList.remove("on"); mb.hidden=true; ui.misHide=cmd.ts; } },3500); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
     else mb.hidden=true; }
 }
 function concertOn(){

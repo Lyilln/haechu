@@ -147,7 +147,7 @@ function ccFanPage(){ const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickG
   const hero=ls?xvHero({tone:"k",tag:"● LIVE",small:`${esc(lg.name)} LIVE`,title:esc(ls.title),meta:`進行到 ${fsWhen(ls.endTs).split(" ")[1]}・藝人正在控燈`,btns:[["進入演唱會・舉起應援棒",`data-a="concertOn"`]]})
     :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"即將開演",small:`${esc(groupOf(nc.gid).name)} LIVE`,title:esc(nc.title),meta:`${evWhen(nc.startTs)}　${ccVenue(nc)}`,cd:xvCd(nc.startTs),btns:!nc.stop||myTix()[nc.stop]?[[ccMySeat(nc)?`${CC_Z[ccMySeat(nc)][0]}　換座位`:"選座位",`data-a="ccSeat" data-id="${nc.id}"`]]:[]})
     :xvHero({tone:"k",small:"LIVE SYNC 演唱會燈海",title:"目前沒有排定的演唱會",meta:"藝人開演唱會時這裡會通知你，進場就能一起變成燈海"});
-  return `<div class="xv cc2">${hero}${!ls&&isAdminAcct()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看新的演唱會（只有你看得到）</button>`:!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="lsDemo">示範：直接進演唱會看看</button>`:""}
+  return `<div class="xv cc2">${hero}${!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看演唱會</button>`:""}
     ${xvSh("我的應援棒",hs?"官方款":"通用款")}
     ${!ls&&fg.length>1?`<div class="cl-gs">${fg.map(id=>`<button class="${id===sg?"on":""}" data-a="coreStick" data-v="${id}">${esc(groupOf(id).name)}</button>`).join("")}</div>`:""}
     <div class="card core-live cc2-stick"><div class="ls-stage"><span class="ls-tag">${hs?esc(groupOf(sg).name)+" 官方應援棒":"通用應援棒"}</span><div class="ls-box" data-ls="${hs?sg:"generic"}"></div>${hs?"":`<button class="ls-buy" data-a="tab" data-v="shop">到 SHOP 買 ${esc(groupOf(sg).name)} 官方應援棒，或加入 Membership 直接擁有</button>`}</div></div>
