@@ -28,3 +28,5 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
     const m=v==="done"||ui.bdMode===v?"turn":v; BK3.mode(m); T.forEach(x=>{ if(x.dataset.v==="spread"){ if(m==="stick"){ x.classList.remove("on"); x.lastElementChild.textContent="攤開"; } } else x.classList.toggle("on",x.dataset.v===m); }); }
   else if(a==="closeSheet"&&document.body.classList.contains("bk-edit")) setTimeout(()=>{ if(!layer.querySelector(".bcs")){ document.body.classList.remove("bk-edit"); if(bkOn()) BK3.edit(false); } },0); });
 document.addEventListener("click",e=>{ if(document.getElementById("bkHost")&&e.target.closest&&e.target.closest('[data-a="bndMg"]')) layer.innerHTML=""; },true);
+/* 1/1 佈置表單不管怎麼關（完成、往下拉、返回）都把書櫃的按鈕放回來；以前往下拉關掉會整排不見 */
+new MutationObserver(()=>{ if(document.body.classList.contains("bk-edit")&&!layer.querySelector(".bcs")){ document.body.classList.remove("bk-edit"); if(bkOn()) BK3.edit(false); } }).observe(layer,{childList:true});

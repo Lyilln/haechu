@@ -241,9 +241,11 @@ window.addEventListener("storage",render); // 同一台裝置開兩個分頁時�
 
 /* ===== 底部選單：背景不跟著動；按住上方（灰色短線）往下拉可以關掉 ===== */
 (function sheetDrag(){ const SH=".t-sheet,.sheet,.ios-sh,.cmx-sh"; let d=null;
+  /* 1/1 面板裡面自己會捲的那塊（例如卡冊佈置）：讓它捲，不要當成在拉面板 */
+  const inSc=(el,top)=>{ for(;el&&el!==top&&el.nodeType===1;el=el.parentElement){ const y=el.scrollHeight>el.clientHeight+1, x=el.scrollWidth>el.clientWidth+1; if(!y&&!x) continue; const c=getComputedStyle(el); if(y&&/auto|scroll/.test(c.overflowY)) return {el,y:1}; if(x&&/auto|scroll/.test(c.overflowX)) return {el,y:0}; } return null; };
   document.addEventListener("touchmove",e=>{ const w=e.target.closest(".t-sheet-w,.scrim,.ios-w,.cmx-shw,.cmx-fabw,.t-modal-w,.fg-w,.t-drawer-w"); if(!w) return; const sc=e.target.closest(".t-sheet,.sheet,.t-modal,.ios-sh,.cmx-sh,.t-drawer");
-    if(!sc||(sc.scrollHeight<=sc.clientHeight+1&&!d)) { if(e.cancelable) e.preventDefault(); } },{passive:false});
-  document.addEventListener("touchstart",e=>{ const sh=e.target.closest(SH); if(!sh) return; const handle=e.target.closest(".grab,.mu2-grab"); if(!handle&&sh.scrollTop>0) return; const t=e.touches[0]; d={sh,y0:t.clientY,t:performance.now(),dy:0,h:!!handle}; },{passive:true});
+    if(!sc||(sc.scrollHeight<=sc.clientHeight+1&&!d&&!inSc(e.target,sc))) { if(e.cancelable) e.preventDefault(); } },{passive:false});
+  document.addEventListener("touchstart",e=>{ const sh=e.target.closest(SH); if(!sh) return; const handle=e.target.closest(".grab,.mu2-grab"); if(!handle&&(sh.scrollTop>0||e.target.closest(".bcx-b"))) return; if(!handle){ for(let q=e.target;q&&q!==sh;q=q.parentElement) if(q.scrollTop>0) return; } const t=e.touches[0]; d={sh,y0:t.clientY,t:performance.now(),dy:0,h:!!handle}; },{passive:true});
   document.addEventListener("touchmove",e=>{ if(!d) return; const dy=e.touches[0].clientY-d.y0; if(dy<0&&!d.on){ d=null; return; } if(!d.on&&dy<6) return; d.on=true; d.dy=Math.max(0,dy); d.sh.style.transition="none"; d.sh.style.transform=`translateY(${d.dy}px)`; if(e.cancelable) e.preventDefault(); },{passive:false});
   document.addEventListener("touchend",()=>{ if(!d) return; const x=d; d=null; if(!x.on) return; const v=x.dy/Math.max(1,performance.now()-x.t), close=x.dy>x.sh.offsetHeight*.3||v>.6&&x.dy>40;
     x.sh.style.transition="transform .25s cubic-bezier(.2,.8,.3,1)"; x.sh.style.transform=close?"translateY(110%)":"";
