@@ -65,7 +65,7 @@ const rwVinyls=()=>rwAll().filter(x=>x.type==="vinyl");
    ・小卡單抽券合成最上面一張大卡：剩幾張、抽一張、連抽 5 張；用過的券不再一行一行列，改成「最近抽到的」卡面縮圖
    ・其他獎品：能用的在上面（右邊直接寫怎麼用），用過／到期的收在最下面「用過的」 */
 const rwIco={cp:"％",alb:"CD",xcard:"✦",ms7:"M",frame:"◎",nameFx:"✧",vinyl:"◉",fsPri:"FS",fsLot:"FS",gstk:"✦",ccrl:"趴",sign:"✍",tie:"TIE",lnyc:"✦"};
-function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm/.test(v.id));
+function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_(rw|lt)/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm|^tv_lot/.test(v.id));
   const G=L.filter(x=>x.type==="gacha"), left=G.filter(x=>!x.used), got=G.filter(x=>x.used&&x.got).sort((a,b)=>b.used-a.used), P=left.length?rwPcPool():null, nP=P?Object.values(P).reduce((n,q)=>n+q.length,0):0;
   const thumb=c=>{ const o=parseIt(c); if(!o) return ""; const k=rwPcCat(c); return `<button class="rw-th" data-a="rwSee" data-v="${esc(c)}" aria-label="${esc(RW_NM[k]||"")}">${itemFace(c)}<i class="rw-k k-${k}"></i></button>`; };
   const hero=(left.length||got.length)?`<section class="rw-hero">
