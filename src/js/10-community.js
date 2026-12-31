@@ -469,35 +469,31 @@ function nfAttrs(n){ if(/^等級下降：/.test(n.text||"")) return `data-a="uni
   const act=n.kind==="tour"?"openTour":n.kind==="news"?"openNews":n.kind==="core"?"goCore":n.kind==="whisper"?"openChat":n.kind==="live"?"openLive":n.kind==="event"?"openEvent":"openPost";
   const go=n.kind==="bday"||n.kind==="letter";   /* 粉絲信被藝人讀了：點了回那個團的社群 */
   return `data-a="${go?"gOpen":act}" data-v="${go?esc(n.group||""):""}" data-ek="${esc(n.evKind||"")}" data-ev="${esc(n.eventId||"")}" data-lv="${esc(n.liveId||"")}" data-m="${esc(n.member||"")}" data-id="${esc(n.postId||n.newsId||n.tourId||"")}" data-c="${esc(n.commentId||"")}"`; }
-function viewNotifs(){
-  const f=followed();
-  const all=notifShown(); if(hasUnread()) setTimeout(markAllRead,0);   /* 人就在通知頁時進來的，也算看過 */   /* 12/11 TIE 通知：只顯示「TIE 券有效期間」收到的（過期後、沒買的都不顯示；真人、虛擬歌手一樣）。12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
-  const list=ui.notifFilter==="all"?all:all.filter(n=>n.group===ui.notifFilter);
-  const groups=f.map(groupOf).filter(Boolean);
-  const card=n=>{const [lab,col]=NK[n.kind]||["NEWS","#D1D5DB"];
-    const m=MEMBERS[n.member], g=groupOf(n.group||(m&&m.group)), p0=n.postId&&getPosts().find(x=>x.id===n.postId), th=p0&&!postLocked(p0)&&(p0.media||[])[0];   /* 私密／Membership 沒解鎖：通知不露照片 */
-    const vf=`<span class="nz-vf">${I.verified}</span>`, nm=m?esc((n.kind==="whisper"&&(()=>{ try{ return (tieSet(n.member)||{}).chatName; }catch(e){ return ""; } })())||artName(n.member,n.kind==="live"?"live":n.kind==="whisper"?"tie":"feed")):"";   /* 12/12 TIE 自己改過聊天室名字的，名字後面也要有藍勾勾 */
-    let tx=esc(notifMsg(n)); if(nm) tx=tx.split(nm).join(nm+vf);
-    return `<button class="nz-card nz2 ${n.self?"self":""}" ${nfAttrs(n)}>
-      <span class="nz-av" style="background:${m?grad(m.g):"var(--s3)"}">${m?mAvIn(n.member):`<b>H</b>`}</span>
-      <span class="nz-tx"><p>${tx}</p><small>${esc(g?g.name:APP_NAME)} · ${ymdhm(n.ts)}</small></span>
-      ${th?`<span class="nz-th"><img data-mid="${esc(th.kind==="video"?th.thumb||"":th.mid)}" alt=""></span>`:""}</button>`};
-  return `<header class="top"><div class="top-row">
-      <button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button>
-      <div class="top-title">通知</div>
-      <button class="icon-btn" data-a="settings" aria-label="通知設定">${I.gear}</button></div></header>
-    <main class="page">
-      <div class="chips">
-        <button class="chip ${ui.notifFilter==="all"?"on":""}" data-a="nf" data-v="all">全部</button>
-        ${groups.map(g=>`<button class="chip ${ui.notifFilter===g.id?"on":""}" data-a="nf" data-v="${g.id}">${g.name}</button>`).join("")}
-      </div>
+/* 1/1 重做：不要一則一個大框。分「新的／今天／昨天／之前」，誰＋做了什麼＋內容分開；同一個人連續傳的 TIE 收成一列 */
+const NF_I={tie:'<path d="M12 4c5 0 8.5 3 8.5 7S17 18 12 18c-.9 0-1.8-.1-2.6-.3L5 20l1-3.7C4.400 15 3.500 13.100 3.500 11 3.500 7 7 4 12 4z"/>',post:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',cm:'<path d="M5 5h14v10H11l-4 4v-4H5z"/>',live:'<circle cx="12" cy="12" r="3.500"/><path d="M6.500 6.500a8 8 0 0 0 0 11M17.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.900 1 5.500L12 16.400 7.100 19.100l1-5.500L4 9.700 9.600 9z"/>',news:'<path d="M5 5h14v14H5z"/>'};
+const NF_K={whisper:["tie","#8B5CF6"],post:["post","#3B82F6"],comment:["cm","#14A06F"],acomment:["cm","#14A06F"],live:["live","#E5484D"],event:["star","#E08A00"],tour:["star","#0E9F8A"],bday:["star","#E0559A"],news:["news","#444A57"],core:["star","#6B7280"]};
+function nfPart(n){ const m=MEMBERS[n.member], cut=x=>String(x||"").replace(/^[^\p{L}\p{N}「《【(（]+/u,"").trim()||String(x||""), nm=m?artName(n.member,n.kind==="live"?"live":n.kind==="whisper"?"tie":["acomment","post","comment"].includes(n.kind)?"cm":"feed"):"";
+  if(n.kind==="whisper"){ let w=nm; try{ w=(tieSet(n.member)||{}).chatName||nm; }catch(e){} return [w,"",String(n.text||"").split(NICK_TK).join(nickFor(n.member)).split("{愛稱}").join(nickFor(n.member))]; }
+  const g=groupOf(n.group); if(n.self||(n.kind==="core"&&!nm)) return [g?g.name:APP_NAME,"",cut(n.text)];
+  if(n.kind==="core") return [nm,"",cut(n.text).split(nm).join("").trim()||n.text]; if(n.kind==="news") return [g?g.name:APP_NAME,"新聞",n.text]; if(n.kind==="tour") return [nm||(g&&g.name)||APP_NAME,"世巡",n.text]; if(n.kind==="bday") return [nm,"今天生日","留下生日祝福吧"];
+  if(n.kind==="acomment"){ const h=MEMBERS[n.host]?artName(n.host,"cm"):""; return [nm,h&&n.host!==n.member?`在 ${h} 的貼文留言`:"留言了",n.text]; }
+  if(n.kind==="live"){ if(n.guest) return [MEMBERS[n.guest]?artName(n.guest,"live"):nm,`加入 ${nm} 的直播`,n.text]; return n.liveReply?[nm,"在直播回覆了你",(String(n.text||"").match(/「([\s\S]*)」/)||[0,n.text])[1]]:[nm,"開始直播了",n.text]; }
+  return [nm||(g&&g.name)||APP_NAME,{post:"發了貼文",comment:"回覆了你的留言",event:"公布了新活動"}[n.kind]||"",n.text||""]; }
+const nfTime=ts=>{ const s=(Date.now()-ts)/1000, d=new Date(ts); return s<60?"剛剛":s<3600?`${Math.floor(s/60)} 分鐘前`:dayStart(ts)>=dayStart(Date.now())-864e5?timeHM(ts):`${d.getMonth()+1}/${d.getDate()}`; };
+function nfRow(L){ const n=L[0], m=MEMBERS[n.kind==="live"&&n.guest?n.guest:n.member], g=groupOf(n.group||(m&&m.group)), p0=n.postId&&getPosts().find(x=>x.id===n.postId), th=p0&&!postLocked(p0)&&(p0.media||[])[0], [who,act,tx]=nfPart(n), [ic,co]=NF_K[n.kind]||NF_K.core;   /* 私密／Membership 沒解鎖：通知不露照片 */
+  return `<button class="nf" ${nfAttrs(n)}><span class="nf-av"><i style="background:${m?grad(m.g):g?grad(g.g):"var(--ink)"}">${m?mAvIn(n.kind==="live"&&n.guest?n.guest:n.member):esc(ini(g?g.name:APP_NAME))}</i><em style="background:${co}"><svg viewBox="0 0 24 24" fill="currentColor">${NF_I[ic]}</svg></em></span>
+    <span class="nf-x"><span class="nf-h"><b>${esc(who)}</b>${m&&!n.self?`<i class="nf-v">${I.verified}</i>`:""}<time>${nfTime(n.ts)}</time></span>${act?`<small>${esc(act)}</small>`:""}<p>${esc(tx)}</p>${L.length>1?`<small class="nf-n">還有 ${L.length-1} 則</small>`:""}</span>${th?`<span class="nf-th"><img data-mid="${esc(th.kind==="video"?th.thumb||"":th.mid)}" alt=""></span>`:""}</button>`; }
+function viewNotifs(){ const f=followed(), all=notifShown();
+  /* 進來那一刻還沒看過的，先記下來放在「新的」；記完才標成已讀 */
+  if(!ui.nfNew||Date.now()-(ui.nfNewT||0)>3e5) ui.nfNew=new Set(); if(hasUnread()){ const sn=S.get(K.ntSeen,null); if(Array.isArray(sn)){ const q=new Set(sn); all.forEach((n,i)=>{ if(i<100&&!q.has(n.id)) ui.nfNew.add(n.id); }); } ui.nfNewT=Date.now(); setTimeout(markAllRead,0); }
+  const list=(ui.notifFilter==="all"?all:all.filter(n=>n.group===ui.notifFilter)).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)), groups=f.map(groupOf).filter(Boolean), D0=dayStart(Date.now()), sec=n=>ui.nfNew.has(n.id)?0:n.ts>=D0?1:n.ts>=D0-864e5?2:3, S0=[[],[],[],[]];
+  list.forEach(n=>{ const A=S0[sec(n)], l=A[A.length-1]; if(l&&n.kind==="whisper"&&l[0].kind==="whisper"&&l[0].member===n.member&&l[l.length-1].ts-n.ts<6*36e5) l.push(n); else A.push([n]); });
+  return `<header class="top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title">通知</div><button class="icon-btn" data-a="settings" aria-label="通知設定">${I.gear}</button></div></header>
+    <main class="page nfp">${groups.length>1?`<nav class="nf-tabs"><button class="${ui.notifFilter==="all"?"on":""}" data-a="nf" data-v="all">全部</button>${groups.map(g=>`<button class="${ui.notifFilter===g.id?"on":""}" data-a="nf" data-v="${g.id}">${esc(g.name)}</button>`).join("")}</nav>`:""}
       ${pinnedHtml()}
       ${HB_ON&&ui.pushChk&&!ui.pushOn&&!(typeof pushSupported==="function"&&pushSupported()&&Notification.permission==="granted")?`<button class="btn btn-soft btn-block" style="margin:0 0 12px" data-a="pushToggle">開啟手機通知</button>`:""}
-      <span class="nz-pill soft">一般粉絲專屬動態</span>
-      ${list.length?`<div class="nz-list">${list.map(card).join("")}</div>`:`<p class="nz-empty">尚無一般互動訊息 🔮</p>`}
-      ${list.length?`<div class="nz-foot"><button data-a="notifClear">清除所有通知</button></div>`:""}
-    </main>`;
-}
+      ${S0.map((L,i)=>L.length?`<section class="nf-s${i?"":" new"}"><h3>${["新的","今天","昨天","之前"][i]}</h3>${L.map(nfRow).join("")}</section>`:"").join("")||`<p class="nf-no">還沒有通知</p>`}
+      ${list.length?`<button class="nf-clr" data-a="notifClear">清除所有通知</button>`:""}</main>`; }
 function openSettings(){
   const s=getSettings();
   const row=(k,t,d)=>`<div class="row"><div class="lbl"><b>${t}</b><span>${d}</span></div><button class="sw" role="switch" aria-checked="${s[k]}" aria-label="${t}" data-a="toggleSet" data-k="${k}"></button></div>`;

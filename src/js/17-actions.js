@@ -1023,7 +1023,8 @@ function clickTie(a,t,e,r){ switch(a){
     case "tEditSave": { const v=(ui.tieEditVal||"").trim(); if(!v){ toast("名稱不能空白"); break; } if(nameBlock(v)) break;
       saveTieSet(t.dataset.m,t.dataset.w==="name"?{chatName:v}:{nickname:v}); ui.tieEditVal=null; navBack(); toast("已儲存"); break; }
     case "tBgMenu": { const m2=t.dataset.m; if(!document.getElementById("tbgAlbum")){ const d=document.createElement("div"); d.innerHTML=`<input type="file" id="tbgAlbum" accept="image/*" hidden data-m="${m2}"><input type="file" id="tbgCam" accept="image/*" capture="environment" hidden data-m="${m2}">`; root.querySelector(".app").appendChild(d); }
-      iosSheet([["選擇照片","tPickAlbum"],["變更背景顏色","tBgColor",`data-m="${m2}"`]]); break; }
+      iosSheet([["選擇照片","tPickAlbum"],["變更背景顏色","tBgColor",`data-m="${m2}"`],["改回預設背景","tBgDef",`data-m="${m2}"`]]); break; }
+    case "tBgDef": { const m2=t.dataset.m; layer.innerHTML=""; saveTieSet(m2,{bgMode:"default"}); render(); toast("已改回預設背景"); break; }
     case "tBgColor": layer.innerHTML=""; ui.bgPick=null; ui.bgcTab="color"; navTo("#/fan/chat?m="+t.dataset.m+"&p=bgc"); break;
     case "bgcTab": ui.bgcTab=t.dataset.v; render(); break;
     case "bgcPick": ui.bgPick={mode:t.dataset.mode,v:t.dataset.v}; render(); break;

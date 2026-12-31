@@ -3,7 +3,7 @@
    ・每個月 1 號：那團的官方 SNS（＋公司帳號）12:00 發公告（公告圖照實體公司的 RANDOM TRADING CARD 公告做），20:00 在那團的 SHOP 開賣，月底停賣
    ・1 包 600 積分、隨機 3 張：這一期 COLLECTION ＋回歸中的 CHAPTER＋這一季的 SEASON（12/21 加）；每張一般 80%、SPECIAL 17%、HIDDEN 3%；同一包不重複
    ・單抽券活動（1/31）結束後才開始：Vol.3（2027 年 2 月號）是第一期；HUSSEY 帳號先看得到（預覽，買是真的買）
-   ・撕卡包是 3D：鋁箔卡包（枕頭形＋上下壓紋）、手指往旁邊劃撕開（撕的聲音、撕下來那條照重力飛走）、卡滑出來、點一下翻一張 */
+   ・撕卡包是 3D：鋁箔卡包，四個邊都能撕，卡自己拉出來、自己翻 */
 const PK_P=600, PK_N=3, PK_V0=3;
 /* 12/19 她：藝人忘了放或沒放 → 那團這一期放滿 3 張（有圖的）才發公告、開賣。
    第一次有人看到「滿 3 張」就記下那個時間（存在共用資料 daisuki_pk_rdy，只補不蓋）；公告＝那天 12:00（已經過 12:00 就隔天 12:00），但不會早於 1 號 12:00；開賣＝公告當天 20:00 */
@@ -40,10 +40,9 @@ const pkD=t=>{ const d=new Date(t); return `${d.getFullYear()}.${String(d.getMon
 const pkCol=gid=>{ const g=groupOf(gid)||{}, C=GRADS[(g.g||0)%GRADS.length]||["#8b5cf6","#ec4899"]; return C; };
 
 /* ---------- 卡包的樣子（2D：SHOP、公告圖） ---------- */
-/* 1/1 重做：正面是那一團的照片，上面銀色封口、下面一塊團色印團名（以前只有斜紋和字，看不出是誰的） */
-const pkPh=gid=>{ try{ return gPhoto(gid)||(ccShots(gid,"")[0]||{}).u||""; }catch(e){ return ""; } };
-function pkPackArt(gid,v,sm){ const g=groupOf(gid)||{}, C=pkCol(gid), u=pkPh(gid), n=[...String(g.name||"")].reduce((k,c)=>k+(/[\x20-\x7e]/.test(c)?.74:1),0)||1;
-  return `<span class="pk-pack${sm?" sm":""}" style="--p1:${C[0]};--p2:${C[1]}">${u?`<img src="${esc(u)}" alt="">`:`<i class="pk-np"></i>`}<i class="pk-cr t"></i><span class="pk-lb"><b style="font-size:${Math.min(1.45,8.2/n).toFixed(2)}em">${esc(g.name||"")}</b><small>PHOTOCARD COLLECTION</small><em>Vol.${v}</em></span><i class="pk-cr b"></i><i class="pk-foil"></i></span>`; }
+/* 1/1 重做：團色的鐳射鋁箔＋直排大團名，不放藝人照片（她的要求） */
+function pkPackArt(gid,v,sm){ const g=groupOf(gid)||{}, C=pkCol(gid), nm=String(g.name||""), cj=/[^\x20-\x7e]/.test(nm), n=[...nm].reduce((k,c)=>k+(/[\x20-\x7e]/.test(c)?.8:1.02),0)||1;
+  return `<span class="pk-pack${sm?" sm":""}" style="--p1:${C[0]};--p2:${C[1]}"><i class="pk-foil"></i><b class="pk-nm${cj?" cj":""}" style="font-size:${Math.min(4.7,12/n).toFixed(2)}em">${esc(nm.toUpperCase())}</b><span class="pk-lb"><b>PHOTOCARD COLLECTION</b><em>Vol.${v}</em></span><i class="pk-cr t"></i><i class="pk-cr b"></i></span>`; }
 /* 公告圖：照實體公司 RANDOM TRADING CARD 公告的排法（商品名、預覽、開賣／價錢／內容一行一行、注意事項、公司名） */
 function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), bk=pkBack(gid,v), P=[...pkPool(gid,v),...bk].map(c=>({c,r:pkRar(c)})), show=P.filter(x=>x.r!=="hd").slice(0,3), hd=P.some(x=>x.r==="hd"), n=P.length;
   const im=c=>{ const o=parseIt(c); return o?pcImg(o.a,o.p,"f"):""; };
@@ -79,7 +78,7 @@ function pkSum(gid,C){ const box=document.getElementById("pkO"); if(!box) return
   s.innerHTML=`<b>${PKO.trial?"試拆結果（不扣點、不會放進卡冊）":"這包抽到"}</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" ${PKO.trial?"":`data-a="pkSee"`} data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(c)}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">${PKO.trial?"關閉":"收進卡冊"}</button>`;
   s.classList.add("on"); }
 function pkOpen(gid,v,C,prev,trial){ PKO.prev=prev||{}; PKO.trial=!!trial; const old=document.getElementById("pkO"); if(old) old.remove();
-  const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.style.setProperty("--p1",pkCol(gid)[0]); o.innerHTML=`<canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">手指往旁邊劃，撕開卡包</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
+  const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.style.setProperty("--p1",pkCol(gid)[0]); o.innerHTML=`<canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">按住邊邊撕開，哪一邊都可以</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
   document.body.appendChild(o); o.addEventListener("touchmove",ev=>{ if(ev.cancelable) ev.preventDefault(); },{passive:false}); const hint=o.querySelector(".pk-hint");
   if(!(typeof C3!=="undefined"&&C3.gl())){ hint.textContent=""; pkSum(gid,C); return; }
   loadThree().then(T=>pkScene(T,o,gid,v,C)).catch(()=>{ hint.textContent=""; pkSum(gid,C); }); }
@@ -95,130 +94,139 @@ function pkAudio(){ try{ const A=window.AudioContext||window.webkitAudioContext;
       crk(v){ try{ const t=ac.currentTime, n=ac.createBufferSource(); n.buffer=b; const f=ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=3200+Math.random()*2500; const gg=ac.createGain(); gg.gain.setValueAtTime(Math.min(.22,v),t); gg.gain.exponentialRampToValueAtTime(.001,t+.05+Math.random()*.06); n.connect(f); f.connect(gg); gg.connect(ac.destination); n.start(t,Math.random()*1.5,.12); }catch(e){} },   /* 12/21 包裝袋翻動時一下一下的沙沙聲 */
       stop(){ try{ src.stop(); ac.close(); }catch(e){} } }; }catch(e){ return null; } }
 
-function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.querySelector(".pk-hint"), lab=box.querySelector(".pk-lab"), g=groupOf(gid)||{}, COL=pkCol(gid);
+/* 1/1 重做（她：不要放藝人照片，要的是外包裝、手感、撕掉的動畫）
+   ・哪一邊都能撕：在上半部橫著撕上緣、下半部橫著撕下緣、左右兩邊直著撕側邊，從手指開始的那一頭裂開
+   ・撕下來的那條會跟著手指往外、往前捲；裂開的地方袋口會張開，看得到裡面銀色的鋁箔
+   ・撕到一半放手會停在那裡，再撕就接著裂；撕開後自己把卡拉出來，翻面也是跟著手指轉 */
+function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.querySelector(".pk-hint"), lab=box.querySelector(".pk-lab"), g=groupOf(gid)||{}, COL=pkCol(gid), NM=String(g.name||"");
   const R=X3.renderer(true); R.domElement.className="pk-cv"; cv.replaceWith(R.domElement); const el=R.domElement;
-  const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,1,.1,200); cam.position.set(0,0,30); scene.environment=X3.env(R);
-  scene.add(new T.HemisphereLight(0xffffff,0x332244,.55)); const key=new T.DirectionalLight(0xffffff,1.1); key.position.set(4,8,10); scene.add(key); const rim=new T.DirectionalLight(new T.Color(COL[1]),.8); rim.position.set(-8,-2,-6); scene.add(rim);
-  const W=6.4, H=10, TOP=H/2-1.15;   /* 卡包寬高；TOP＝撕開的那條線 */
-  /* 鋁箔印刷 */
-  const NM=String(g.name||""), drawF=(x,w,h,im)=>{ const cj=/[^\x20-\x7e]/.test(NM), sil=(y,H0)=>{ const q=x.createLinearGradient(0,0,w,0); [[0,"#b9bcc4"],[.18,"#f4f5f7"],[.34,"#c6c9d0"],[.55,"#ffffff"],[.72,"#c2c5cd"],[.88,"#eef0f3"],[1,"#b4b7c0"]].forEach(([a,c])=>q.addColorStop(a,c)); x.fillStyle=q; x.fillRect(0,y,w,H0); };
-    const ty=h*(1.15/H), by=h*.735; if(im){ const H0=by-ty+4, s=Math.max(w/im.width,H0/im.height), iw=im.width*s, ih=im.height*s; x.save(); x.beginPath(); x.rect(0,ty-2,w,H0); x.clip(); x.drawImage(im,(w-iw)/2,ty+(H0-ih)*.25,iw,ih); x.restore(); }
-    else { const q=x.createLinearGradient(0,ty,w,by); q.addColorStop(0,COL[0]); q.addColorStop(1,COL[1]); x.fillStyle=q; x.fillRect(0,ty-2,w,by-ty+4); C3.txt(x,NM,w/2,(ty+by)/2,`800 200px ${SANS}`,"rgba(255,255,255,.28)",w*.92); }
-    sil(0,ty); x.strokeStyle="rgba(20,20,26,.5)"; x.lineWidth=3; x.setLineDash([12,12]); x.beginPath(); x.moveTo(0,ty); x.lineTo(w,ty); x.stroke(); x.setLineDash([]); C3.txt(x,"TEAR  ›",w-46,ty-34,`600 24px ${SANS}`,"#2a2a32",200,"right");
-    x.fillStyle=COL[0]; x.fillRect(0,by,w,h-by); x.fillStyle="rgba(12,10,18,.32)"; x.fillRect(0,by,w,h-by);
-    C3.txt(x,NM,56,by+112,`${cj?800:400} ${cj?128:150}px ${cj?SANS:'"HcArchivo","Arial Black",sans-serif'}`,"#fff",w-112,"left");
-    C3.txt(x,"PHOTOCARD COLLECTION",58,by+212,`700 38px ${SANS}`,"#fff",w*.62,"left"); C3.txt(x,`Vol.${v}   ${PK_MON[new Date(2026,10+v,1).getMonth()]} ${pkYear(v)}`,58,by+264,`500 32px ${SANS}`,"rgba(255,255,255,.8)",w*.6,"left");
-    C3.txt(x,String(PK_N),w-56,by+206,`400 104px "HcArchivo","Arial Black",sans-serif`,"#fff",120,"right"); C3.txt(x,"CARDS",w-56,by+264,`700 30px ${SANS}`,"#fff",100,"right"); sil(h-88,88); };
-  const front=X3.ctex(1024,1600,(x,w,h)=>drawF(x,w,h,null));
-  { const u=pkPh(gid), go=im=>{ try{ if(!alive) return; const c=front.image, x=c.getContext("2d"); x.clearRect(0,0,c.width,c.height); x.save(); x.scale(c.width/1024,c.height/1600); drawF(x,1024,1600,im); x.restore(); front.needsUpdate=true; }catch(e){} }, ft=()=>{ try{ return document.fonts.load('40px "HcArchivo"').catch(()=>{}); }catch(e){ return Promise.resolve(); } };
-    if(u){ const im=new Image(); im.crossOrigin="anonymous"; im.onload=()=>ft().then(()=>go(im)); im.onerror=()=>ft().then(()=>go(null)); im.src=u; } else ft().then(()=>go(null)); }
-  const back=X3.ctex(1024,1600,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#d9dbe0"); gr.addColorStop(.12,"#f5f6f8"); gr.addColorStop(1,"#cfd2d8"); x.fillStyle=gr; x.fillRect(0,0,w,h);
-    C3.txt(x,`${String(g.name||"").toUpperCase()} PHOTOCARD COLLECTION Vol.${v}`,w/2,h*.3,`700 40px ${SANS}`,"#16161c",w*.85); C3.txt(x,`內含隨機小卡 ${PK_N} 張・隨機出貨，不能挑選`,w/2,h*.36,`500 32px ${SANS}`,"#44444e",w*.85);
-    x.fillStyle="#fff"; x.fillRect(w/2-200,h*.72,400,150); x.fillStyle="#111"; let bx=w/2-180; for(let i=0;i<46;i++){ const bw=2+((i*7919)%5); x.fillRect(bx,h*.72+18,bw,100); bx+=bw+3; if(bx>w/2+180) break; }
-    C3.txt(x,`8 8${String(1000+gid.length*37).slice(0,4)} ${String(v).padStart(2,"0")}2027 1`,w/2,h*.72+136,`500 20px ${SANS}`,"#111",380);
-    const fs=x.createLinearGradient(w/2-46,0,w/2+46,0); fs.addColorStop(0,"rgba(0,0,0,0)"); fs.addColorStop(.5,"rgba(255,255,255,.18)"); fs.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=fs; x.fillRect(w/2-46,0,92,h);   /* 12/21 背面中間的封口 */
-    x.fillStyle="rgba(255,255,255,.08)"; for(let yy=0;yy<h;yy+=10) x.fillRect(w/2-30,yy,60,3); });
-  /* 皺紋（凹凸貼圖） */
-  /* 12/21 凹凸：細碎皺褶＋從四個角往內的摺痕（封口拉扯出來的）＋壓印字（PHOTOCARD、團名會凸起來，轉動時看得到） */
-  const bump=X3.ctex(1024,1600,(x,w,h)=>{ x.fillStyle="#808080"; x.fillRect(0,0,w,h);
-    for(let i=0;i<900;i++){ const X=Math.random()*w, Y=Math.random()*h, L=8+Math.random()*60, a=Math.random()*Math.PI; x.strokeStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.06)`; x.lineWidth=.6+Math.random()*1.6; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); x.stroke(); }
-    [[0,0],[w,0],[0,h],[w,h]].forEach(([cx,cy])=>{ for(let i=0;i<16;i++){ const a=Math.atan2(h/2-cy,w/2-cx)+(Math.random()-.5)*1.3, L=60+Math.random()*240; x.strokeStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},.13)`; x.lineWidth=1.2+Math.random()*2.4; x.beginPath(); x.moveTo(cx+Math.cos(a)*30,cy+Math.sin(a)*90); x.quadraticCurveTo(cx+Math.cos(a+.2)*L*.5,cy+Math.sin(a+.2)*L*.6,cx+Math.cos(a)*L,cy+Math.sin(a)*L*1.4); x.stroke(); } });
-    x.globalAlpha=.5; C3.txt(x,NM,56,h*.735+112,`400 150px "HcArchivo","Arial Black",sans-serif`,"#e6e6e6",w-112,"left"); x.globalAlpha=1; });
-  front.encoding=back.encoding=T.sRGBEncoding;
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(30,1,.1,200); scene.environment=X3.env(R);
+  scene.add(new T.HemisphereLight(0xffffff,0x2a2632,.5)); const key=new T.DirectionalLight(0xffffff,.95); key.position.set(4,8,10); scene.add(key); const rim=new T.DirectionalLight(new T.Color(COL[1]),.7); rim.position.set(-8,-2,-6); scene.add(rim);
+  const W=6.6, H=10.4, LX=2.84, LY=4.2;   /* 包裝寬高；LX、LY＝左右、上下會裂開的那條線（卡在這範圍裡面） */
+  const hex=(h,k)=>{ const c=new T.Color(h), w=new T.Color(0xffffff); c.lerp(w,k); return "#"+c.getHexString(); };
+  const foil=(x,w,h)=>{ const q=x.createLinearGradient(0,0,w,h); q.addColorStop(0,hex(COL[0],.62)); q.addColorStop(.32,"#eff0f4"); q.addColorStop(.6,hex(COL[1],.66)); q.addColorStop(1,"#e3e5ec"); x.fillStyle=q; x.fillRect(0,0,w,h);
+    [[.12,.2,.7,COL[1],.34],[.92,.36,.6,COL[0],.36],[.2,.86,.7,COL[0],.3],[.86,.92,.55,COL[1],.32]].forEach(([a,b,r,c,k])=>{ const z=x.createRadialGradient(w*a,h*b,0,w*a,h*b,w*r), m=new T.Color(c), s=`${m.r*255|0},${m.g*255|0},${m.b*255|0}`; z.addColorStop(0,`rgba(${s},${k})`); z.addColorStop(1,`rgba(${s},0)`); x.fillStyle=z; x.fillRect(0,0,w,h); }); };
+  const seal=(x,w,y,h)=>{ const q=x.createLinearGradient(0,0,w,0); [[0,"#b3b7c1"],[.2,"#f3f4f7"],[.36,"#c3c7d0"],[.56,"#fff"],[.74,"#bfc3cd"],[1,"#e2e5ea"]].forEach(([a,c])=>q.addColorStop(a,c)); x.fillStyle=q; x.fillRect(0,y,w,h); };
+  const ARC='"HcArchivo","Arial Black",sans-serif', cj=/[^\x20-\x7e]/.test(NM), big=(x,w,h,col,dx=0)=>{ x.save(); x.translate(w*.41+dx,h/2); x.rotate(-Math.PI/2); let fs=560; const f=()=>`${cj?900:400} ${fs}px ${cj?SANS:ARC}`; x.font=f(); const L=x.measureText(NM.toUpperCase()).width||1; fs=Math.min(500,fs*(h-420)/L); x.font=f(); x.fillStyle=col; x.textAlign="center"; x.textBaseline="middle"; x.fillText(NM.toUpperCase(),0,fs*.03); x.restore(); };
+  const mon=PK_MON[new Date(2026,10+v,1).getMonth()], ink="#17161c";
+  const drawF=(x,w,h)=>{ foil(x,w,h);
+    x.save(); x.globalAlpha=.09; x.fillStyle=ink; x.font=`700 17px ${SANS}`; x.textAlign="left"; x.rotate(-.42); for(let y=-200;y<h+700;y+=46) for(let X=-900+(y/46%2)*70;X<w+200;X+=250) x.fillText(`${NM}  PHOTOCARD`,X,y); x.restore();   /* 防偽細字 */
+    big(x,w,h,ink); x.save(); x.translate(w-158,h/2); x.rotate(-Math.PI/2); x.textBaseline="middle"; x.fillStyle=ink; x.font=`700 40px ${SANS}`; x.textAlign="left"; x.fillText("PHOTOCARD COLLECTION",-(h-420)/2,-26); x.font=`500 36px ${SANS}`; x.fillText(`Vol.${v}   ${mon} ${pkYear(v)}`,-(h-420)/2,30); x.font=`400 76px ${ARC}`; x.textAlign="right"; x.fillText(`${PK_N} CARDS`,(h-420)/2,2); x.restore();
+    seal(x,w,0,92); seal(x,w,h-92,92); };
+  const front=X3.ctex(1024,1614,drawF);
+  const back=X3.ctex(1024,1614,(x,w,h)=>{ const q=x.createLinearGradient(0,0,w,h); q.addColorStop(0,"#d3d6dd"); q.addColorStop(.4,"#f3f4f6"); q.addColorStop(1,"#c9ccd5"); x.fillStyle=q; x.fillRect(0,0,w,h);
+    C3.txt(x,`${NM} PHOTOCARD COLLECTION Vol.${v}`,w/2,h*.3,`700 40px ${SANS}`,ink,w*.85); C3.txt(x,`內含隨機小卡 ${PK_N} 張・隨機出貨，不能挑選`,w/2,h*.345,`500 32px ${SANS}`,"#44444e",w*.85); C3.txt(x,coInfo(coOfGid(gid)).n||APP_NAME,w/2,h*.64,`600 30px ${SANS}`,"#44444e",w*.8);
+    x.fillStyle="#fff"; x.fillRect(w/2-200,h*.72,400,150); x.fillStyle="#111"; let bx=w/2-180; for(let i=0;i<46;i++){ const bw=2+((i*7919)%5); x.fillRect(bx,h*.72+18,bw,100); bx+=bw+3; if(bx>w/2+180) break; } C3.txt(x,`8 8${String(1000+gid.length*37).slice(0,4)} ${String(v).padStart(2,"0")}2027 1`,w/2,h*.72+136,`500 20px ${SANS}`,"#111",380);
+    const fs=x.createLinearGradient(w/2-46,0,w/2+46,0); fs.addColorStop(0,"rgba(0,0,0,0)"); fs.addColorStop(.5,"rgba(60,60,80,.2)"); fs.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=fs; x.fillRect(w/2-46,0,92,h); seal(x,w,0,92); seal(x,w,h-92,92); });
+  /* 凹凸：細皺褶、從四個角拉出來的摺痕、封口的直條、團名壓印 */
+  const drawB=(x,w,h)=>{ x.fillStyle="#808080"; x.fillRect(0,0,w,h); const gy=()=>Math.random()<.5?255:0;
+    for(let i=0;i<700;i++){ const X=Math.random()*w, Y=Math.random()*h, L=10+Math.random()*80, a=Math.random()*Math.PI, c=gy(); x.strokeStyle=`rgba(${c},${c},${c},.07)`; x.lineWidth=.6+Math.random()*2; x.beginPath(); x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); x.stroke(); }
+    [[0,0],[w,0],[0,h],[w,h]].forEach(([cx,cy])=>{ for(let i=0;i<20;i++){ const a=Math.atan2(h/2-cy,w/2-cx)+(Math.random()-.5)*1.4, L=80+Math.random()*300, c=i%2?255:0; x.strokeStyle=`rgba(${c},${c},${c},.16)`; x.lineWidth=1.5+Math.random()*4; x.beginPath(); x.moveTo(cx+Math.cos(a)*30,cy+Math.sin(a)*80); x.quadraticCurveTo(cx+Math.cos(a+.2)*L*.5,cy+Math.sin(a+.2)*L*.6,cx+Math.cos(a)*L,cy+Math.sin(a)*L*1.3); x.stroke(); } });
+    x.globalAlpha=.6; big(x,w,h,"#e8e8e8"); x.globalAlpha=1; for(const y of [0,h-92]){ x.fillStyle="#808080"; x.fillRect(0,y,w,92); for(let i=0;i<w;i+=16){ x.fillStyle=i/16%2?"#e4e4e4":"#2c2c2c"; x.fillRect(i,y,8,92); } } }, bump=X3.ctex(1024,1614,drawB);
+  bump.encoding=T.LinearEncoding;
+  try{ document.fonts.load('40px "HcArchivo"').then(()=>{ if(!alive) return; const c=front.image; drawF(c.getContext("2d"),c.width,c.height); front.needsUpdate=true; const b=bump.image; drawB(b.getContext("2d"),b.width,b.height); bump.needsUpdate=true; }).catch(()=>{}); }catch(e){}
   const holo={value:0};
-  const mat=(t)=>{ const m=new T.MeshStandardMaterial({map:t,metalness:.38,roughness:.27,bumpMap:bump,bumpScale:.05,envMapIntensity:.72});
-    /* 12/21 鐳射膜：照角度跟位置疊一層彩虹（three r128 沒有 iridescence，自己加在 shader 裡） */
+  const mat=(t,side)=>{ const m=new T.MeshStandardMaterial({map:t,side,metalness:.5,roughness:.24,bumpMap:bump,bumpScale:.06,envMapIntensity:.95});
     m.onBeforeCompile=sh=>{ sh.uniforms.uHolo=holo; sh.fragmentShader="uniform float uHolo;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-      { vec3 vd=normalize(vViewPosition); float fr=pow(1.0-abs(dot(normal,vd)),1.35); float ph=fr*2.2+uHolo+dot(normal.xy,vec2(1.7,1.1));
+      { vec3 vd=normalize(vViewPosition); float fr=pow(1.0-abs(dot(normal,vd)),1.2); float ph=fr*2.6+uHolo+dot(normal.xy,vec2(1.9,1.3));
         #ifdef USE_MAP
-        ph+=vUv.x*1.6+vUv.y*.9;
+        ph+=vUv.x*1.1+vUv.y*.8; float band=.5+.5*sin((vUv.x*1.4+vUv.y)*9.0+uHolo*5.0);
+        #else
+        float band=.5;
         #endif
-        vec3 rb=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+ph)); totalEmissiveRadiance+=rb*(.03+.24*fr); }`); };
+        vec3 rb=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+ph)); diffuseColor.rgb*=mix(vec3(1.),rb*1.25+.25,.2+.12*band); totalEmissiveRadiance+=rb*(.02+.2*fr); }`); };
     return m; };
-  /* 枕頭形＋上下壓紋；y 範圍 [y0,y1]（整包的座標） */
-  const pillow=(y0,y1,sgn)=>{ const sx=96, sy=Math.max(4,Math.round((y1-y0)/H*48)), G=new T.PlaneGeometry(W,y1-y0,sx,sy); G.translate(0,(y0+y1)/2,0); const P=G.attributes.position, UV=G.attributes.uv;
-    for(let i=0;i<P.count;i++){ const X=P.getX(i), Y=P.getY(i), u=(X+W/2)/W, vv=(Y+H/2)/H; UV.setXY(i,sgn>0?u:1-u,vv);
-      const cr=.55, inT=Y>H/2-cr, inB=Y<-H/2+cr, ey=Math.min(1,Math.max(0,(H/2-cr-Math.abs(Y))/1.4)), ex=Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,u)))),.55);
-      let z=.55*ex*Math.pow(ey,.8)*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(Y+H/2-cr)/(H-2*cr))))),.35); if(inT||inB) z=.03*Math.abs(Math.sin(X*42))+.015;   /* 12/21 封口的直條壓紋（熱封機壓出來的） */
-      z+=.018*Math.sin(X*7+Y*3)*ex;   /* 一點點不平 */
-      if(sgn<0&&Math.abs(X)<.28&&!inT&&!inB) z+=.07*(1-Math.abs(X)/.28)+.012*Math.abs(Math.sin(Y*40));   /* 背面中間那條直的封口 */
-      const tooth=k=>{ const ph=((X+W/2)/.22)%1; return .1*Math.abs(ph*2-1); };   /* 上下邊緣剪成鋸齒（像真的卡包） */
-      if(Math.abs(Y-H/2)<1e-4) P.setY(i,H/2-tooth()); if(Math.abs(Y+H/2)<1e-4) P.setY(i,-H/2+tooth());
-      P.setZ(i,z*sgn); }
-    G.computeVertexNormals(); return G; };
-  const pack=new T.Group(); scene.add(pack); const mF=mat(front), mB=mat(back);
-  /* 12/21 下面的影子（跟著卡包高度變淡變大） */
-  const shT=X3.ctex(256,256,(x,w,h)=>{ const r=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); r.addColorStop(0,"rgba(0,0,0,.55)"); r.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=r; x.fillRect(0,0,w,h); });
-  const shadow=new T.Mesh(new T.PlaneGeometry(W*1.3,2.2),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})); shadow.rotation.x=-Math.PI/2.4; shadow.position.set(0,-H/2-1.3,-1); scene.add(shadow);
+  const inner=side=>new T.MeshStandardMaterial({color:0xc9ccd4,metalness:.75,roughness:.36,side,envMapIntensity:.9});
+  const mF=mat(front,T.FrontSide), mB=mat(back,T.BackSide), iF=inner(T.BackSide), iB=inner(T.FrontSide);
+  /* 枕頭形：每個點的厚度只看它在整包的位置，所以裂開前後形狀接得上 */
+  const zAt=(X,Y,sgn)=>{ const u=Math.min(1,Math.max(0,(X+W/2)/W)), cr=.58, sealed=Math.abs(Y)>H/2-cr; if(sealed) return sgn*(.02+.018*Math.abs(Math.sin(X*31))); const ex=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.5), ey=Math.min(1,(H/2-cr-Math.abs(Y))/1.5);
+    let z=.6*ex*Math.pow(ey,.75)*Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(Y+H/2-cr)/(H-2*cr))))),.3)+.02*Math.sin(X*6+Y*2.6)*ex+.02; if(sgn<0&&Math.abs(X)<.28) z+=.07*(1-Math.abs(X)/.28); return z*sgn; };
+  const jag=s=>.045*Math.sin(s*33)+.035*Math.sin(s*14.3+1)+.025*Math.sin(s*71+2);
+  /* 一片：在 (s 沿著裂線, d 往外) 座標裡切格子。e＝哪一邊（null＝整包還沒裂） */
+  const E={top:{o:[0,1],L:W,ln:LY,far:H/2},bottom:{o:[0,-1],L:W,ln:LY,far:H/2},right:{o:[1,0],L:H,ln:LX,far:W/2},left:{o:[-1,0],L:H,ln:LX,far:W/2}};
+  const patch=(e,part,sgn)=>{ const K=e?E[e]:E.top, vert=!!(e&&K.o[0]), ns=e?(vert?120:96):64, nd=!e?84:part==="strip"?5:(vert?48:72), d0=part==="strip"?K.ln:-K.far, d1=!e?K.far:part==="strip"?K.far:K.ln, G=new T.PlaneGeometry(1,1,ns,nd), P=G.attributes.position, U=G.attributes.uv, Q=[]; let k=0; const flip=e&&(K.o[0]>0||K.o[1]<0);
+    for(let j=0;j<=nd;j++) for(let i=0;i<=ns;i++,k++){ const s0=(i/ns-.5)*K.L, dd=d1-(d1-d0)*j/nd, line=e&&((part==="strip"&&j===nd)||(part==="body"&&j===0)), d=line?dd+jag(s0):dd; let X=vert?K.o[0]*d:s0, Y=vert?s0:(e?K.o[1]*d:d);
+      if(Math.abs(Math.abs(Y)-H/2)<1e-3) Y=Math.sign(Y)*(H/2-.1*Math.abs((((X+W/2)/.24)%1)*2-1)); const z=zAt(X,Y,sgn); P.setXYZ(k,X,Y,z); U.setXY(k,sgn>0?(X+W/2)/W:1-(X+W/2)/W,(Y+H/2)/H); Q.push([s0,d,z]); }
+    if(flip){ const I=G.index; for(let i=0;i<I.count;i+=3){ const a=I.getX(i); I.setX(i,I.getX(i+1)); I.setX(i+1,a); } } G.computeVertexNormals(); G.boundingSphere=new T.Sphere(new T.Vector3(),40); return {G,Q,K,vert,sgn,ns,nd}; };
+  const film=(p)=>{ const gr=new T.Group(); gr.add(new T.Mesh(p.G,p.sgn>0?mF:mB),new T.Mesh(p.G,p.sgn>0?iF:iB)); return gr; };
+  const pack=new T.Group(); scene.add(pack); let whole=[patch(null,"body",1),patch(null,"body",-1)], wg=new T.Group(); whole.forEach(p=>wg.add(film(p))); pack.add(wg);
+  let ed=null, dir=1, body=[], strip=[], sg=null, bg=null;
+  const split=(e)=>{ ed=e; pack.remove(wg); body=[patch(e,"body",1),patch(e,"body",-1)]; strip=[patch(e,"strip",1),patch(e,"strip",-1)]; bg=new T.Group(); sg=new T.Group(); body.forEach(p=>bg.add(film(p))); strip.forEach(p=>sg.add(film(p))); pack.add(bg,sg); };
+  /* 變形：f＝裂到哪裡（0～L），lift＝手指把那條往外拉多少，gape＝袋口張多開 */
+  const bend=(f,lift,gape)=>{ const L=E[ed].L, fr=-L/2+f, th=(.35+1.35*Math.min(1,f/2.6))*(1+lift*.35), a=2.1, go=.5+lift*.25, gz=.82;
+    strip.forEach(p=>{ const P=p.G.attributes.position; p.Q.forEach(([s,d,z],i)=>{ const q=s*dir, t=Math.max(0,fr-q), b=Math.min(t,a), ph=th*b/a, Ic=t?a/th*Math.sin(ph)+Math.max(0,t-a)*Math.cos(th):0, Is=t?a/th*(1-Math.cos(ph))+Math.max(0,t-a)*Math.sin(th):0, dl=d-p.K.ln, ps=ph*.75, sN=(t?fr-Ic:q)*dir, dN=p.K.ln+dl*Math.cos(ps*.6)+Is*go, zN=z+dl*Math.sin(ps*.6)+Is*gz; if(p.vert) P.setXYZ(i,p.K.o[0]*dN,sN,zN); else P.setXYZ(i,sN,p.K.o[1]*dN,zN); }); P.needsUpdate=true; p.G.computeVertexNormals(); });
+    body.forEach(p=>{ const P=p.G.attributes.position; p.Q.forEach(([s,d,z],i)=>{ const w0=p.K.ln-d; if(w0>3.2) return; const q=s*dir, op=Math.max(0,Math.min(1,(fr-q)/1.7)), w=1-w0/3.2, ends=Math.pow(Math.max(0,1-Math.pow(Math.abs(s)/(p.K.L/2),4)),.6), k=op*w*w*(3-2*w)*ends; P.setZ(i,z+p.sgn*k*(.24+gape*.55)); }); P.needsUpdate=true; p.G.computeVertexNormals(); }); };
+  /* 下面的影子 */
+  const shT=X3.ctex(256,256,(x,w,h)=>{ const r=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); r.addColorStop(0,"rgba(0,0,0,.6)"); r.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=r; x.fillRect(0,0,w,h); });
+  const shadow=new T.Mesh(new T.PlaneGeometry(W*1.35,2),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})); shadow.rotation.x=-Math.PI/2.4; shadow.position.set(0,-H/2-1.2,-1); scene.add(shadow);
   let gyro=null; const onOri=e=>{ if(e.gamma==null) return; gyro={x:Math.max(-.45,Math.min(.45,e.gamma/60)),y:Math.max(-.3,Math.min(.3,((e.beta||45)-45)/90))}; };
-  const askGyro=()=>{ try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&!PKO.gyroAsked){ PKO.gyroAsked=1; DeviceOrientationEvent.requestPermission().then(r=>{ if(r==="granted") addEventListener("deviceorientation",onOri); }).catch(()=>{}); } else addEventListener("deviceorientation",onOri); }catch(e){} };
-  askGyro(); let lastRot=0;
-  const body=new T.Mesh(pillow(-H/2,TOP,1),mF), bodyB=new T.Mesh(pillow(-H/2,TOP,-1),mB); bodyB.rotation.y=0; mB.side=T.BackSide; pack.add(body,bodyB);
-  const strip=new T.Group(), sG=pillow(TOP,H/2,1), sGB=pillow(TOP,H/2,-1), sF=new T.Mesh(sG,mF), sB=new T.Mesh(sGB,mB); strip.add(sF,sB); pack.add(strip);
-  const s0=sG.attributes.position.array.slice(), s0B=sGB.attributes.position.array.slice();
-  /* 撕開的那條邊鋸齒 */ [sG,sGB].forEach((G,k)=>{ const P=G.attributes.position; for(let i=0;i<P.count;i++) if(Math.abs(P.getY(i)-TOP)<1e-4){ const j=Math.sin(P.getX(i)*31)*.06; P.setY(i,TOP+Math.abs(j)); } P.needsUpdate=true; (k?s0B:s0).set(P.array); });
-  /* 小卡：正面＋背面兩片圓角平面，邊是白色 */
+  const askGyro=()=>{ try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){ if(!PKO.gyroAsked){ PKO.gyroAsked=1; DeviceOrientationEvent.requestPermission().then(r=>{ if(r==="granted") addEventListener("deviceorientation",onOri); }).catch(()=>{}); } } else addEventListener("deviceorientation",onOri); }catch(e){} };
+  askGyro();
+  /* 小卡 */
   const CW=5.5*.98, CH=8.5*.98, shp=C3.shape(CW,CH,.32), sgeo=()=>{ const G=new T.ShapeGeometry(shp,8), P=G.attributes.position, UV=G.attributes.uv; for(let i=0;i<P.count;i++) UV.setXY(i,(P.getX(i)+CW/2)/CW,(P.getY(i)+CH/2)/CH); return G; };
-  const eg=new T.ExtrudeGeometry(shp,{depth:.034,bevelEnabled:false,curveSegments:8}); eg.center(); const edge=new T.Mesh(eg,new T.MeshStandardMaterial({color:0xf1eee8,roughness:.6,envMapIntensity:.3}));
-  const cards=C.map((c,i)=>{ const o=parseIt(c), gr=new T.Group(), r=pkRar(c); const fm=new T.MeshStandardMaterial({color:0x222222,roughness:r==="n"?.42:.25,metalness:r==="n"?0:.25,envMapIntensity:r==="n"?.28:.6}), bm=new T.MeshStandardMaterial({color:0x333333,roughness:.5,envMapIntensity:.25});
+  const eg=new T.ExtrudeGeometry(shp,{depth:.034,bevelEnabled:false,curveSegments:8}); eg.center(); const edge=new T.Mesh(eg,new T.MeshStandardMaterial({color:0xf1eee8,roughness:.6,envMapIntensity:.3})), glT=X3.glowTex();
+  const cards=C.map((c,i)=>{ const o=parseIt(c), gr=new T.Group(), r=pkRar(c); const fm=new T.MeshStandardMaterial({color:0x222222,roughness:r==="n"?.42:.25,metalness:r==="n"?0:.2,envMapIntensity:r==="n"?.28:.55}), bm=new T.MeshStandardMaterial({color:0x333333,roughness:.5,envMapIntensity:.25});
     const f=new T.Mesh(sgeo(),fm); f.position.z=-.02; f.rotation.y=Math.PI; const b=new T.Mesh(sgeo(),bm); b.position.z=.02; gr.add(edge.clone(),f,b);
     const fb=(x,w,h)=>C3.grad(x,w,h,COL[0],COL[1]);
     C3.pic(o?pcImg(o.a,o.p,"f"):"",640,990,fb).then(t=>{ fm.map=t; fm.color.set(0xffffff); fm.needsUpdate=true; });
-    const bu=o?(pcImg(o.a,o.p,"b")||PCI[`ib|${o.a.id}|${o.it.id}`]):""; C3.pic(bu,640,990,(x,w,h)=>{ fb(x,w,h); C3.txt(x,String(g.name||"").toUpperCase(),w/2,h/2,`800 70px ${SANS}`,"rgba(255,255,255,.9)",w*.8); C3.txt(x,"PHOTOCARD",w/2,h/2+70,`500 30px ${SERIF}`,"rgba(255,255,255,.7)",w*.8); }).then(t=>{ bm.map=t; bm.color.set(0xffffff); bm.needsUpdate=true; });
-    gr.position.set((i-1)*.12,-.45-i*.1,-.1+i*.03); pack.add(gr); return {g:gr,c,r,ph:"in",vel:new T.Vector3(),av:new T.Vector3(),flip:0,ft:0}; });
-  /* 閃光粒子（SPECIAL／HIDDEN 翻開時） */
-  const spark=[], sMat=new T.SpriteMaterial({map:X3.glowTex(),blending:T.AdditiveBlending,transparent:true,depthWrite:false});
-  const burst=(pos,col,n)=>{ for(let i=0;i<n;i++){ const s=new T.Sprite(sMat.clone()); s.material.color=new T.Color(col); const k=.25+Math.random()*.5; s.scale.set(k,k,k); s.position.copy(pos); const a=Math.random()*Math.PI*2, sp=4+Math.random()*9; scene.add(s); spark.push({s,v:new T.Vector3(Math.cos(a)*sp,Math.sin(a)*sp+3,(Math.random()-.5)*6),life:1}); } };
-  /* 尺寸 */
-  const fit=()=>{ const w=box.clientWidth, h=box.clientHeight; R.setSize(w,h,false); el.style.width=w+"px"; el.style.height=h+"px"; cam.aspect=w/h; const need=Math.max(H*1.25,W*1.6/cam.aspect); cam.position.z=need/2/Math.tan(cam.fov*Math.PI/360); cam.updateProjectionMatrix(); };
+    const bu=o?(pcImg(o.a,o.p,"b")||PCI[`ib|${o.a.id}|${o.it.id}`]):""; C3.pic(bu,640,990,(x,w,h)=>{ fb(x,w,h); C3.txt(x,NM.toUpperCase(),w/2,h/2,`800 70px ${SANS}`,"rgba(255,255,255,.9)",w*.8); C3.txt(x,"PHOTOCARD",w/2,h/2+70,`500 30px ${SERIF}`,"rgba(255,255,255,.7)",w*.8); }).then(t=>{ bm.map=t; bm.color.set(0xffffff); bm.needsUpdate=true; });
+    const gl=new T.Sprite(new T.SpriteMaterial({map:glT,color:new T.Color(r==="hd"?"#ffcf74":"#c9a7ff"),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false})); gl.scale.set(CW*2.7,CH*2.1,1); gl.position.z=-.6; gl.visible=r!=="n"; gr.add(gl);
+    gr.position.set((i-1)*.04,0,.05-i*.05); gr.rotation.z=(i-1)*.008; pack.add(gr); return {g:gr,gl,c,r,ph:"in",vel:new T.Vector3(),av:new T.Vector3(),a:0,va:0,to:0}; });
+  const spark=[], sMat=new T.SpriteMaterial({map:glT,blending:T.AdditiveBlending,transparent:true,depthWrite:false});
+  const burst=(pos,col,n)=>{ for(let i=0;i<n;i++){ const s=new T.Sprite(sMat.clone()); s.material.color=new T.Color(col); const k=.2+Math.random()*.5; s.scale.set(k,k,k); s.position.copy(pos); const a=Math.random()*Math.PI*2, sp=4+Math.random()*9; scene.add(s); spark.push({s,v:new T.Vector3(Math.cos(a)*sp,Math.sin(a)*sp+3,(Math.random()-.5)*6),life:1}); } };
+  /* 撕開時掉下來的鋁箔碎屑 */
+  const bitG=new T.PlaneGeometry(.09,.06), bitM=new T.MeshStandardMaterial({color:0xe6e8ee,metalness:.8,roughness:.25,side:T.DoubleSide}), bits=[];
+  const chip=p=>{ if(bits.length>40) return; const m=new T.Mesh(bitG,bitM); m.position.copy(p); m.scale.setScalar(.6+Math.random()); scene.add(m); bits.push({m,v:new T.Vector3((Math.random()-.5)*4,1+Math.random()*3,2+Math.random()*2),r:new T.Vector3(Math.random()*12,Math.random()*12,Math.random()*12)}); };
+  const fit=()=>{ const w=box.clientWidth, h=box.clientHeight; R.setSize(w,h,false); el.style.width=w+"px"; el.style.height=h+"px"; cam.aspect=w/h; const need=Math.max(H*1.5,W*1.55/cam.aspect); cam.position.set(0,0,need/2/Math.tan(cam.fov*Math.PI/360)); cam.updateProjectionMatrix(); };
   fit(); window.addEventListener("resize",fit);
-  const au=pkAudio();
-  /* 狀態 */
-  let st="tear", tear=0, dir=0, drag=null, tilt={x:0,y:0,vx:0,vy:0,tx:0,ty:0}, sPh=null, packFall=null, t0=performance.now(), last=t0, idx=0, alive=true, raf=0;
-  const pxPerUnit=()=>box.clientHeight/(2*cam.position.z*Math.tan(cam.fov*Math.PI/360));
-  const setStrip=()=>{ /* 撕到哪裡：tear 0～1；從 dir 那一邊開始往上捲 */ const P=sG.attributes.position, PB=sGB.attributes.position, tx=-W/2+tear*(W+1.5);
-    [[P,s0],[PB,s0B]].forEach(([A,O])=>{ for(let i=0;i<A.count;i++){ const X=O[i*3], Y=O[i*3+1], Z=O[i*3+2], xx=dir<0?-X:X, k=Math.max(0,Math.min(1,(tx-xx)/1.6)), a=k*1.15, dy=Y-TOP;
-      A.setXYZ(i,X,TOP+dy*Math.cos(a)+k*.12,Z+dy*Math.sin(a)+k*k*.5); } A.needsUpdate=true; });
-    sG.computeVertexNormals(); sGB.computeVertexNormals(); };
-  const down=e=>{ askGyro(); const p=e.touches?e.touches[0]:e; drag={x:p.clientX,y:p.clientY,lx:p.clientX,ly:p.clientY,t:performance.now(),sp:0,mv:0}; try{ au&&au.ac.resume(); }catch(er){} };
-  const move=e=>{ if(!drag) return; const p=e.touches?e.touches[0]:e, now=performance.now(), dx=p.clientX-drag.lx, dt=Math.max(1,now-drag.t); drag.mv+=Math.abs(dx)+Math.abs(p.clientY-drag.ly);
-    if(st==="tear"){ if(!dir&&Math.abs(p.clientX-drag.x)>8) dir=p.clientX>drag.x?1:-1; if(dir){ const adv=dir*dx/(W*pxPerUnit()); if(adv>0){ tear=Math.min(1,tear+adv*1.05); drag.sp=Math.min(1,Math.abs(dx)/dt*.6); au&&au.set(drag.sp); hint.style.opacity=0; } setStrip(); if(tear>=1) rip(dx/dt); } }
-    else { tilt.tx=Math.max(-.5,Math.min(.5,tilt.tx+dx*.004)); }
-    drag.lx=p.clientX; drag.ly=p.clientY; drag.t=now; if(e.cancelable) e.preventDefault(); };
-  const up=()=>{ if(!drag) return; const tap=drag.mv<10; drag=null; au&&au.set(0); if(tap) onTap(); };
-  const rip=(vx)=>{ if(st!=="tear") return; st="rise"; au&&au.pop(); hint.style.opacity=0;
-    const wp=new T.Vector3(); strip.getWorldPosition(wp); pack.remove(strip); scene.add(strip); strip.position.copy(wp); strip.rotation.copy(pack.rotation);
-    sPh={v:new T.Vector3(dir*(9+Math.abs(vx||0)*8),7,4),av:new T.Vector3(-2+Math.random(),dir*3,dir*-5)}; t0=performance.now(); };
-  const onTap=()=>{ if(st==="tear"){ hint.textContent="往旁邊劃，像撕包裝一樣"; return; } if(st!=="flip") return; const k=cards[idx]; if(!k) return;
-    if(k.ph==="stack"){ k.ph="flip"; k.ft=performance.now(); au&&au.tick(k.r==="hd"?1320:k.r==="sp"?1100:760,.18); return; }
-    if(k.ph==="shown"){ k.ph="fly"; k.vel.set(13+Math.random()*4,4+Math.random()*3,2); k.av.set(.5,1.5,-4); lab.classList.remove("on"); idx++; if(idx>=cards.length){ st="end"; setTimeout(()=>{ if(alive){ pkSum(gid,C); hint.textContent=""; } },500); } else hint.textContent="點一下翻開"; } };
-  el.addEventListener("pointerdown",down); window.addEventListener("pointermove",move,{passive:false}); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up);
-  el.style.touchAction="none";
-  /* 彈簧 */
-  const spring=(o,k,d,dt)=>{ o.vx+=((o.tx-o.x)*k-o.vx*d)*dt; o.x+=o.vx*dt; o.vy+=((o.ty-o.y)*k-o.vy*d)*dt; o.y+=o.vy*dt; };
-  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
-  const loop=now=>{ if(!alive) return; raf=requestAnimationFrame(loop); const dt=Math.min(.05,(now-last)/1000); last=now; const el2=(now-t0)/1000;
-    if(st==="tear"){ tilt.ty=gyro?gyro.y:Math.sin(now/1300)*.1; tilt.tx=drag?tilt.tx:gyro?gyro.x:Math.sin(now/1700)*.16; pack.position.y=Math.sin(now/900)*.12; }
-    spring(tilt,40,9,dt); pack.rotation.y=tilt.x; pack.rotation.x=tilt.y;
-    holo.value=tilt.x*1.8+tilt.y*1.2+now/9000; key.position.x=4+tilt.x*14; key.position.y=8-tilt.y*10;   /* 鐳射跟反光跟著角度流動 */
-    { const rv=Math.abs(tilt.vx)+Math.abs(tilt.vy); if(st==="tear"&&rv>.35&&now-lastRot>45+Math.random()*60){ lastRot=now; au&&au.crk&&au.crk(Math.min(.2,rv*.12)); } }   /* 翻動時沙沙響 */
-    if(shadow.parent){ const hgt=pack.position.y+H/2; shadow.position.x=pack.position.x; shadow.material.opacity=Math.max(0,Math.min(1,1-(pack.position.y+.2)*.4))*(st==="tear"||st==="rise"?1:Math.max(0,1-(now-t0)/600)); shadow.scale.set(1+pack.position.y*.04,1,1); if(st!=="tear"&&st!=="rise"&&shadow.material.opacity<=0) scene.remove(shadow); }
-    if(sPh){ sPh.v.y-=30*dt; strip.position.addScaledVector(sPh.v,dt); strip.rotation.x+=sPh.av.x*dt; strip.rotation.y+=sPh.av.y*dt; strip.rotation.z+=sPh.av.z*dt; if(strip.position.y<-40){ scene.remove(strip); sPh=null; } }
-    if(st==="rise"){ /* 卡從開口滑出來 */ cards.forEach((k,i)=>{ const t=ease((el2-.15-i*.12)/.9); k.g.position.y=-.45-i*.1+t*(7.2+i*.25); k.g.position.x=(i-1)*.12+t*(i-1)*.5; k.g.rotation.z=t*(i-1)*-.08; });
-      if(el2>1.5){ st="drop"; t0=now; packFall={v:new T.Vector3(0,-2,0)}; cards.forEach(k=>{ const wp=new T.Vector3(), q=new T.Quaternion(); k.g.getWorldPosition(wp); k.g.getWorldQuaternion(q); pack.remove(k.g); scene.add(k.g); k.g.position.copy(wp); k.g.quaternion.copy(q); k.from=wp.clone(); k.fq=q.clone(); }); } }
-    if(packFall){ packFall.v.y-=32*dt; pack.position.addScaledVector(packFall.v,dt); pack.rotation.x+=1.2*dt; tilt.tx=0; if(pack.position.y<-40){ scene.remove(pack); packFall=null; } }
-    if(st==="drop"){ /* 卡收成一疊放中間，背面朝前 */ const t=ease(el2/.8); cards.forEach((k,i)=>{ const j=i, to=new T.Vector3(j*.05,-j*.05+.3,-j*.12);   /* 12/19 修：第一張要翻的那張放最上面（以前放最下面，點了是下面的卡翻出來，上面那張卡背一直換） */ k.g.position.lerpVectors(k.from,to,t); k.g.quaternion.slerpQuaternions(k.fq,new T.Quaternion(),t); });
-      if(el2>.85){ st="flip"; cards.forEach(k=>k.ph="stack"); hint.textContent="點一下翻開"; hint.style.opacity=1; } }
-    cards.forEach((k,i)=>{ if(k.ph==="flip"){ const t=(now-k.ft)/1000, p=Math.min(1,t/.55), sp=p<1?(1-Math.cos(p*Math.PI))/2:1; k.g.rotation.y=sp*Math.PI+Math.sin(Math.min(1,t/.9)*Math.PI*3)*.06*(1-Math.min(1,t/.9)); k.g.position.z=Math.sin(p*Math.PI)*2.2+(i===idx?.4:0); k.g.position.y=.3+Math.sin(p*Math.PI)*.6;
-        if(t>.32&&!k.fx){ k.fx=1; if(k.r!=="n"){ burst(k.g.position.clone().add(new T.Vector3(0,0,1)),k.r==="hd"?"#ffd27a":"#c9a7ff",k.r==="hd"?80:42); au&&au.tick(k.r==="hd"?1760:1480,.12); } const o=parseIt(k.c), m=o&&MEMBERS[o.p.mid]; lab.innerHTML=`<em class="r-${k.r}">${k.r==="hd"?"HIDDEN CARD":k.r==="sp"?"SPECIAL EDITION":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(k.c)}</em><b>${esc(m?m.name:"")}</b>`; lab.classList.add("on"); }
-        if(t>.9){ k.ph="shown"; hint.textContent=idx<cards.length-1?"點一下看下一張":"點一下看全部"; } }
-      if(k.ph==="shown"){ k.g.rotation.y=Math.PI+Math.sin(now/1100)*.08+tilt.x*.6; k.g.rotation.x=Math.sin(now/1500)*.05; }
-      if(k.ph==="fly"){ k.vel.y-=26*dt; k.g.position.addScaledVector(k.vel,dt); k.g.rotation.x+=k.av.x*dt; k.g.rotation.y+=k.av.y*dt; k.g.rotation.z+=k.av.z*dt; if(k.g.position.y<-40){ scene.remove(k.g); k.ph="gone"; } } });
+  const au=pkAudio(), ppu=()=>box.clientHeight/(2*cam.position.z*Math.tan(cam.fov*Math.PI/360));
+  let st="tear", f=0, fT=0, lift=0, liftT=0, gape=0, pull=0, pullT=0, pv=0, drag=null, idx=0, alive=true, raf=0, last=performance.now(), t0=last, sPh=null, packFall=null, tick=0, dirty=false, lastRot=0, autoT=0;
+  const tl={x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0}, OUT=()=>new T.Vector3(ed?E[ed].o[0]:0,ed?E[ed].o[1]:1,0);
+  const say=(t)=>{ hint.textContent=t; hint.style.opacity=t?1:0; };
+  const down=e=>{ if(drag) return; askGyro(); try{ au&&au.ac.resume(); }catch(er){} const r=el.getBoundingClientRect(), zm=r.width/box.clientWidth||1, u=1/ppu()/zm; drag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),mv:0,u,wx:(e.clientX-r.left-r.width/2)*u,wy:-(e.clientY-r.top-r.height/2)*u,vx:0,vy:0,a0:0}; const k=cards[idx]; if(k&&st==="flip") drag.a0=k.a; };
+  const move=e=>{ if(!drag||e.pointerId!==drag.id) return; const now=performance.now(), dx=(e.clientX-drag.lx)*drag.u, dy=-(e.clientY-drag.ly)*drag.u, dt=Math.max(1,now-drag.t)/1000, X=(e.clientX-drag.x)*drag.u, Y=-(e.clientY-drag.y)*drag.u; drag.mv+=Math.abs(e.clientX-drag.lx)+Math.abs(e.clientY-drag.ly); drag.vx=drag.vx*.6+dx/dt*.4; drag.vy=drag.vy*.6+dy/dt*.4;
+    if(st==="tear"){ if(!ed&&Math.hypot(X,Y)>.42){ const hz=Math.abs(X)>=Math.abs(Y), en=hz?(drag.wy>=0?"top":"bottom"):(drag.wx>=0?"right":"left"); split(en); dir=(hz?X:Y)>0?1:-1; au&&au.tick(210,.3); try{ hap(14); }catch(er){} say(""); }
+      if(ed){ const o=E[ed].o, vert=!!o[0], al=(vert?dy:dx)*dir, ou=(vert?X*o[0]:Y*o[1]); liftT=Math.max(-.2,Math.min(1,ou/2.4)); if(al>0) fT=Math.min(E[ed].L,fT+al*1.3); tl.tz=-(vert?-X*.02:(ed==="top"?1:-1)*X*.012); tl.tx=Math.max(-.32,Math.min(.32,X*.045)); tl.ty=Math.max(-.22,Math.min(.22,-Y*.035)); } }
+    else if(st==="pull"){ const o=E[ed].o, al=dx*o[0]+dy*o[1]; pullT=Math.max(0,Math.min(1.15,pullT+al/(o[0]?5.6:8.2))); if(o[0]?0:1) tl.tx=Math.max(-.2,Math.min(.2,X*.03)); au&&au.set(Math.min(.22,Math.abs(al)/dt*.012)); }
+    else if(st==="flip"){ const k=cards[idx]; if(k){ if(k.ph==="stack"){ k.hold=1; k.to=Math.max(-Math.PI,Math.min(Math.PI,X/CW*2.2)); } else if(k.ph==="shown"){ k.hold=1; k.ox=X; k.oy=Y; } } }
+    drag.lx=e.clientX; drag.ly=e.clientY; drag.t=now; if(e.cancelable) e.preventDefault(); };
+  const up=e=>{ if(!drag||e&&e.pointerId!=null&&e.pointerId!==drag.id) return; const d=drag, tap=d.mv<10; drag=null; au&&au.set(0); tl.tz=0; tl.ty=0;
+    if(st==="tear"){ liftT*=.4; if(ed&&fT/E[ed].L>.74) fT=E[ed].L; else if(tap&&!ed) say("按住包裝，往旁邊撕"); else if(ed) say("繼續撕"); }
+    else if(st==="pull"){ const o=E[ed].o, sp=d.vx*o[0]+d.vy*o[1]; if(tap||pullT>.2||sp>6) autoT=1; else pullT=0; }
+    else if(st==="flip"){ const k=cards[idx]; if(!k) return; if(k.ph==="stack"){ const go=tap||Math.abs(k.a)>.95||Math.abs(d.vx)>13; const sg0=tap?1:Math.sign(k.a||d.vx||1); k.hold=0; if(go){ k.ph="flip"; k.to=Math.PI*sg0; au&&au.tick(k.r==="hd"?1320:k.r==="sp"?1100:760,.16); } else k.to=0; }
+      else if(k.ph==="shown"){ k.hold=0; if(tap||Math.hypot(d.vx,d.vy)>9||Math.hypot(k.ox||0,k.oy||0)>2.2) fly(k,tap?13:d.vx,tap?6:d.vy); else { k.ox=k.oy=0; } } } };
+  const fly=(k,vx,vy)=>{ const m=Math.max(11,Math.hypot(vx,vy)), n=Math.hypot(vx,vy)||1; k.ph="fly"; k.vel.set(vx/n*Math.min(30,m),vy/n*Math.min(30,m),3); k.av.set(-vy*.06,1.2*Math.sign(vx||1),-vx*.16); lab.classList.remove("on"); au&&au.crk&&au.crk(.16); idx++; if(idx>=cards.length){ st="end"; say(""); setTimeout(()=>{ if(alive) pkSum(gid,C); },480); } else say("翻開下一張"); };
+  const done=()=>{ st="pull"; t0=performance.now(); au&&au.pop(); try{ hap(24); }catch(e){} const o=OUT(), al=ed==="top"||ed==="bottom"?new T.Vector3(dir,0,0):new T.Vector3(0,dir,0); strip.forEach(p=>p.G.computeVertexNormals()); pack.updateMatrixWorld(true); scene.attach(sg); sPh={v:al.multiplyScalar(7).addScaledVector(o,6).add(new T.Vector3(0,2,5)),av:new T.Vector3(1.5+Math.random(),dir*2,-dir*3.4)}; say(ed==="top"?"往上拉，把卡抽出來":ed==="bottom"?"往下拉，把卡抽出來":"往旁邊拉，把卡抽出來"); };
+  el.addEventListener("pointerdown",down); window.addEventListener("pointermove",move,{passive:false}); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); el.style.touchAction="none";
+  const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3), tmp=new T.Vector3();
+  const loop=now=>{ if(!alive) return; raf=requestAnimationFrame(loop); const dt=Math.min(.033,(now-last)/1000); last=now;
+    if(!drag&&st!=="end"){ tl.tx=gyro?gyro.x*.8:Math.sin(now/1700)*(ed?.05:.16); tl.ty=gyro?gyro.y*.8:Math.sin(now/1300)*(ed?.04:.09); }
+    for(const a of ["x","y","z"]){ tl["v"+a]+=((tl["t"+a]-tl[a])*70-tl["v"+a]*11)*dt; tl[a]+=tl["v"+a]*dt; }
+    holo.value=tl.x*1.6+tl.y*1.1+now/10000; key.position.x=4+tl.x*16; key.position.y=8-tl.y*12;
+    /* 裂縫追著手指走，慢一點點，像鋁箔有阻力 */
+    if(st==="tear"&&ed){ const f0=f; f+=(fT-f)*Math.min(1,dt*16); lift+=(liftT-lift)*Math.min(1,dt*12); const df=f-f0; if(Math.abs(df)>.0008||Math.abs(liftT-lift)>.004||dirty){ bend(f,lift,0); dirty=Math.abs(df)>.0008; } au&&au.set(Math.min(.5,df/dt*.045)); tick+=df; if(tick>.34){ tick=0; try{ hap(5); }catch(e){} au&&au.crk&&au.crk(.12+Math.random()*.1); const L=E[ed].L, q=(-L/2+f)*dir, o=E[ed].o; tmp.set(o[0]?o[0]*LX:q,o[0]?q:o[1]*LY,.3); chip(pack.localToWorld(tmp)); }
+      tl.vz+=(Math.random()-.5)*df*9; if(f>E[ed].L-.06){ f=E[ed].L; bend(f,lift,0); au&&au.set(0); done(); } }
+    if(st==="tear"){ const rv=Math.abs(tl.vx)+Math.abs(tl.vy); if(rv>.35&&now-lastRot>45+Math.random()*60){ lastRot=now; au&&au.crk&&au.crk(Math.min(.2,rv*.12)); } }
+    if(st==="pull"){ if(autoT) pullT=1.15; const p0=pull; pull+=(Math.min(1.12,pullT)-pull)*Math.min(1,dt*(autoT?7:18)); const g1=Math.min(1,(now-t0)/420+pull*.4); if(Math.abs(g1-gape)>.004){ gape=g1; bend(E[ed].L,lift,gape*(1-.35*Math.min(1,pull))); } const o=OUT(), D=ed==="top"||ed==="bottom"?9:6.1; cards.forEach((k,i)=>{ const s=Math.max(0,Math.min(1,pull*1.08-i*.03)); k.g.position.set((i-1)*.04+o.x*s*D,o.y*s*D,.05-i*.05+s*.12); k.g.rotation.z=(i-1)*.008+(i-1)*-.02*s; }); if(Math.floor(pull*7)>Math.floor(p0*7)) try{ hap(4); }catch(e){}
+      if(pull>1&&(autoT||!drag)||pull>1.1){ st="drop"; t0=now; drag=null; au&&au.set(0); say(""); packFall={v:o.clone().multiplyScalar(-9).add(new T.Vector3(0,3,0))}; pack.updateMatrixWorld(true); cards.forEach(k=>{ scene.attach(k.g); k.from=k.g.position.clone(); k.fq=k.g.quaternion.clone(); }); } }
+    if(!packFall){ const o=OUT(), s=st==="pull"?pull:0; tmp.set(-o.x*s*2.4,-o.y*s*3.6,0); pack.position.lerp(tmp,Math.min(1,dt*9)); if(st==="tear"&&!ed) pack.position.y+=Math.sin(now/900)*.012; pack.rotation.set(tl.y,tl.x,tl.z); }
+    else { packFall.v.y-=34*dt; pack.position.addScaledVector(packFall.v,dt); pack.rotation.x+=1.1*dt; pack.rotation.z+=.9*dt*dir; if(pack.position.y<-40){ scene.remove(pack); packFall.v.set(0,0,0); } }
+    if(shadow.parent){ shadow.position.x=pack.position.x; shadow.material.opacity=packFall?Math.max(0,shadow.material.opacity-dt*3):.9; if(packFall&&shadow.material.opacity<=0) scene.remove(shadow); }
+    if(sPh){ sPh.v.y-=20*dt; sPh.v.multiplyScalar(1-dt*1.1); sPh.v.x+=Math.sin(now/90)*6*dt; sg.position.addScaledVector(sPh.v,dt); sg.rotation.x+=sPh.av.x*dt; sg.rotation.y+=sPh.av.y*dt; sg.rotation.z+=sPh.av.z*dt; if(sg.position.y<-30){ scene.remove(sg); sPh=null; } }
+    if(st==="drop"){ const t=ease((now-t0)/760); cards.forEach((k,i)=>{ tmp.set(i*.06,-i*.06+.25,-i*.12); k.g.position.lerpVectors(k.from,tmp,t); k.g.quaternion.slerpQuaternions(k.fq,new T.Quaternion(),t); }); if(now-t0>800){ st="flip"; cards.forEach(k=>{ k.ph="stack"; k.home=k.g.position.clone(); k.g.rotation.set(0,0,0); }); say("往旁邊翻開"); } }
+    cards.forEach((k,i)=>{ if(k.ph==="stack"||k.ph==="flip"||k.ph==="shown"){ const cur=i===idx, sl=k.ph==="flip"&&k.r!=="n"?(k.r==="hd"?16:26):90; const A=((k.to||0)-k.a)*(k.hold?320:sl)-k.va*(k.hold?30:k.ph==="flip"&&k.r!=="n"?7:15); k.va+=A*dt; k.a+=k.va*dt; if(k.ph==="shown") k.to=Math.PI*Math.sign(k.a);
+        const op=Math.sin(Math.min(Math.PI,Math.abs(k.a))); k.px=(k.px||0)+(((k.ox||0)-(k.px||0))*Math.min(1,dt*(k.hold?30:10))); k.py=(k.py||0)+(((k.oy||0)-(k.py||0))*Math.min(1,dt*(k.hold?30:10)));
+        k.g.rotation.y=k.a+(k.ph==="shown"&&!k.hold?Math.sin(now/1100)*.08+tl.x*.5:0); k.g.rotation.x=k.ph==="shown"?Math.sin(now/1500)*.05+tl.y*.4:0; k.g.rotation.z=-(k.px||0)*.035; if(k.home) k.g.position.set(k.home.x*(cur?0:1)+(k.px||0),k.home.y+op*.35+(k.py||0),k.home.z+op*2.4+(cur&&k.ph!=="stack"?.5:0));
+        if(k.gl.visible){ const w=cur?(k.ph==="stack"?Math.min(1,Math.abs(k.a)/1.4)*.7:k.ph==="flip"?.95:.42+.08*Math.sin(now/420)):0; k.gl.material.opacity+=(w-k.gl.material.opacity)*Math.min(1,dt*6); k.gl.position.z=Math.cos(k.a)>0?-.6:.6; }
+        if(k.ph==="flip"&&Math.abs(k.a)>1.72&&!k.fx){ k.fx=1; try{ hap(k.r==="n"?8:22); }catch(e){} if(k.r!=="n"){ burst(k.g.position.clone().add(new T.Vector3(0,0,1)),k.r==="hd"?"#ffd27a":"#c9a7ff",k.r==="hd"?80:42); au&&au.tick(k.r==="hd"?1760:1480,.12); } const o=parseIt(k.c), m=o&&MEMBERS[o.p.mid]; lab.innerHTML=`<em class="r-${k.r}">${k.r==="hd"?"HIDDEN CARD":k.r==="sp"?"SPECIAL EDITION":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(k.c)}</em><b>${esc(m?m.name:"")}</b>`; lab.classList.add("on"); }
+        if(k.ph==="flip"&&Math.abs(Math.abs(k.a)-Math.PI)<.06&&Math.abs(k.va)<.8){ k.ph="shown"; say(idx<cards.length-1?"滑開，看下一張":"滑開，看全部"); } }
+      if(k.ph==="fly"){ k.vel.y-=22*dt; k.g.position.addScaledVector(k.vel,dt); k.g.rotation.x+=k.av.x*dt; k.g.rotation.y+=k.av.y*dt; k.g.rotation.z+=k.av.z*dt; if(k.g.position.y<-40){ scene.remove(k.g); k.ph="gone"; } } });
+    for(let i=bits.length-1;i>=0;i--){ const b=bits[i]; b.v.y-=18*dt; b.v.multiplyScalar(1-dt*1.4); b.m.position.addScaledVector(b.v,dt); b.m.rotation.x+=b.r.x*dt; b.m.rotation.y+=b.r.y*dt; if(b.m.position.y<-14){ scene.remove(b.m); bits.splice(i,1); } }
     for(let i=spark.length-1;i>=0;i--){ const q=spark[i]; q.v.y-=9*dt; q.v.multiplyScalar(.985); q.s.position.addScaledVector(q.v,dt); q.life-=dt*.9; q.s.material.opacity=Math.max(0,q.life); if(q.life<=0){ scene.remove(q.s); spark.splice(i,1); } }
     R.render(scene,cam); };
   raf=requestAnimationFrame(loop);
   PKO.stop=()=>{ try{ removeEventListener("deviceorientation",onOri); }catch(e){} alive=false; cancelAnimationFrame(raf); window.removeEventListener("resize",fit); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); au&&au.stop(); try{ R.dispose(); R.forceContextLoss&&R.forceContextLoss(); }catch(e){} };
-  PKO.dbg={get st(){ return st; }, rip:()=>{ dir=1; tear=1; setStrip(); rip(1); }, tap:onTap};
+  PKO.dbg={get st(){ return st+"/"+(ed||"")+"/"+f.toFixed(1)+"/"+pull.toFixed(2)+"/"+idx+(cards[idx]?cards[idx].ph:""); }};
 }
 
 /* ---------- 官方公告（官方 SNS） ---------- */
