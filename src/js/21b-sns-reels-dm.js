@@ -101,13 +101,32 @@ function cloudBar(v,lim){ const p=v==null?0:Math.min(100,v/lim*100); return `<i 
 async function cloudLoad(){ ui.cloud=ui.cloud||{}; ui.cloud.busy=1; render();
   try{ const r=await fetch(MEDIA_URL+"/usage",{headers:{Authorization:"Bearer "+HB.tok}}); if(r.ok){ const j=await r.json(); ui.cloud.r2=j; } else ui.cloud.r2={err:r.status}; }catch(e){ ui.cloud.r2={err:"net"}; }
   ui.cloud.busy=0; ui.cloud.at=Date.now(); if(route().tab==="cloud") render(); }
+/* 12/31 她：R2 用了 5.89 GB，伺服器那邊把沒認出來的檔案全算成「聊天室照片・語音」，看不出是誰佔的
+   → 找出資料裡用到的每個影片、音檔，只跟伺服器問大小（只讀 1 個位元組，不下載、不刪任何東西），列出哪一種、哪幾個最大 */
+const CU_K=[[/^vv/,"MV・預告影片"],[/^svs_/,"選秀舞台影片"],[/^aws_/,"頒獎典禮影片"],[/^(mva|au_)/,"歌曲音檔"],[/^snv/,"SNS 影片"],[/^pv/,"貼文影片"],[/^fy/,"結尾妖精影片"],[/^vs/,"綜藝影片・錄音"],[/^cfv/,"生日咖啡廳影片"]];
+const CU_RE=/^(?:vv|mva|snv|pv|fy|vsa?|cfv)[0-9a-z]{7,14}$|^(?:svs_|aws_|au_)[\w.-]{5,140}$/;
+function cuRefs(){ const O={}; const walk=(v,nm,f,d)=>{ if(d>14||v==null) return; if(typeof v==="string"){ const u=/\/media\/([^?#"]+)/.exec(v), id=u?decodeURIComponent(u[1]):v.replace(/^U\|/,""); if(CU_RE.test(id)&&!O[id]) O[id]={id,nm,f}; return; }
+    if(typeof v!=="object") return; if(Array.isArray(v)){ v.forEach(x=>walk(x,nm,f,d+1)); return; } const t=v.gname||v.name, q=v.title||v.song, n=[typeof t==="string"?t:"",typeof q==="string"&&q?`《${q}》`:""].join("").slice(0,40)||nm; Object.keys(v).forEach(k=>walk(v[k],n,k==="mid"?f:k,d+1)); };
+  Object.keys(HB.base||{}).forEach(k=>{ try{ walk(JSON.parse(HB.base[k]),"","",0); }catch(e){} }); return Object.values(O); }
+async function cuScan(){ const c=ui.cloud=ui.cloud||{}; if(c.scan&&c.scan.busy) return; const L=cuRefs(), S0=c.scan={busy:1,n:0,all:L.length,F:[]}; render(); let i=0;
+  const one=async()=>{ while(i<L.length){ const x=L[i++]; for(let t=0;t<2;t++){ try{ const r=await fetch(MEDIA_URL+"/media/"+encodeURIComponent(x.id),{headers:{Range:"bytes=0-0"},cache:"no-store"}); const m=/\/(\d+)$/.exec(r.headers.get("Content-Range")||""); if(m) S0.F.push({...x,b:+m[1]}); else if(r.status===200&&r.body) r.body.cancel(); if(r.ok||r.status===404) break; }catch(e){ if(t) S0.err=(S0.err||0)+1; } }
+      S0.n++; if(S0.n%10===0){ const b=document.getElementById("cuScB"); if(b) b.textContent=`查詢中… ${S0.n}／${S0.all}`; } } };
+  await Promise.all([1,2,3,4,5,6].map(one)); S0.busy=0; if(route().tab==="cloud") render(); }
+function cuScanH(){ const c=ui.cloud||{}, s=c.scan; if(!s||s.busy) return `<button class="btn btn-soft cu-re" id="cuScB" data-a="cuScan" ${s?"disabled":""}>${s?`查詢中… ${s.n}／${s.all}`:"查是哪些檔案最佔空間"}</button>`;
+  const G={}; s.F.forEach(x=>{ const k=(CU_K.find(z=>z[0].test(x.id))||[0,"其他"])[1]; const g=G[k]=G[k]||{b:0,n:0}; g.b+=x.b; g.n++; }); const sum=s.F.reduce((a,x)=>a+x.b,0), kn=(c.r2||{}).kinds||{}, un=kn["聊天室照片・語音"], sn=s.F.filter(x=>/^snv/.test(x.id)).reduce((a,x)=>a+x.b,0), rest=un!=null?Math.max(0,un-(sum-sn)):null;
+  const fn={mvt:"MV Teaser",mv:"MV",mv2:"第二主打 MV",vid:"Medley・概念影片"};
+  return `<div class="section-h">影片・音檔細分</div><section class="card cu-c">${Object.entries(G).sort((a,b)=>b[1].b-a[1].b).map(([k,g])=>`<div class="cu-r"><span>${k}・${g.n} 個</span><b>${fmtB(g.b)}</b></div>`).join("")||`<div class="cu-r"><span>沒有查到檔案</span></div>`}${rest!=null?`<div class="cu-r"><span>照片・語音，和沒對到的舊檔</span><b>${fmtB(rest)}</b></div>`:""}${s.err?`<div class="cu-r"><span>沒查到大小</span><b class="neg">${s.err} 個</b></div>`:""}</section>
+    <div class="section-h">最大的 20 個</div><section class="card cu-c">${s.F.sort((a,b)=>b.b-a.b).slice(0,20).map(x=>`<div class="cu-r"><span>${esc(x.nm||"沒有名字")}<small style="display:block;opacity:.6">${esc(fn[x.f]||(CU_K.find(z=>z[0].test(x.id))||[0,""])[1])}</small></span><b>${fmtB(x.b)}</b></div>`).join("")}</section>
+    <button class="btn btn-soft cu-re" data-a="cuScan">再查一次</button>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cuScan"]'); if(t&&isAdminAcct()) cuScan(); });
 function viewCloud(){ const c=ui.cloud||{}; if(!c.at&&!c.busy) setTimeout(cloudLoad,0);
   const kv=HB.kvSz, top=(HB.kvTop||[]).slice(0,8), rx=(()=>{ try{ return JSON.parse(localStorage.getItem("hc_rx")||"{}"); }catch(e){ return {}; } })(), r2=c.r2||{};
   return `<main class="page cu">
     <section class="card cu-c"><div class="cu-h"><b>資料（Supabase）</b><span>${fmtB(kv)} / 500 MB</span></div>${cloudBar(kv,CLOUD_LIM.kv)}
       <div class="cu-r"><span>每次打開 App 下載</span><b>${fmtB(kv)}</b></div><div class="cu-r"><span>這台手機今天下載</span><b>${fmtB(rx.b||0)}</b></div><div class="cu-r"><span>每月流量上限</span><b>5 GB</b></div></section>
     <section class="card cu-c"><div class="cu-h"><b>照片・語音・影片（R2）</b><span>${r2.bytes!=null?fmtB(r2.bytes):"—"} / 10 GB</span></div>${cloudBar(r2.bytes,CLOUD_LIM.r2)}
-      <div class="cu-r"><span>檔案數</span><b>${r2.count!=null?fmt(r2.count):"—"}</b></div>${r2.kinds?Object.entries(r2.kinds).sort((a,b)=>b[1]-a[1]).map(([k,b])=>`<div class="cu-r"><span>${esc(k)}</span><b>${fmtB(b)}</b></div>`).join(""):""}${r2.err?`<div class="cu-r"><span>R2</span><b class="neg">${r2.err===404?"Worker 未更新":"讀不到"}</b></div>`:""}</section>
+      <div class="cu-r"><span>檔案數</span><b>${r2.count!=null?fmt(r2.count):"—"}</b></div>${r2.kinds?Object.entries(r2.kinds).sort((a,b)=>b[1]-a[1]).map(([k,b])=>`<div class="cu-r"><span>${esc(k==="聊天室照片・語音"?"MV・舞台・聊天室等":k)}</span><b>${fmtB(b)}</b></div>`).join(""):""}${r2.err?`<div class="cu-r"><span>R2</span><b class="neg">${r2.err===404?"Worker 未更新":"讀不到"}</b></div>`:""}</section>
+    ${cuScanH()}
     ${top.length?`<div class="section-h">最大的資料</div><section class="card cu-c">${top.map(([k,b])=>`<div class="cu-r"><span>${esc(k.replace(/^daisuki_/,""))}</span><b>${fmtB(b)}</b></div>`).join("")}</section>`:""}
     <button class="btn btn-soft cu-re" data-a="cloudRe" ${c.busy?"disabled":""}>${c.busy?"讀取中…":"重新整理"}</button></main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="cloudRe"]'); if(t) cloudLoad(); });
