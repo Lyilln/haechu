@@ -2,7 +2,7 @@
    12/14 農曆新年活動（2027/1/21～2/10，照台灣寒假；新年地圖照舊 2/1～2/20）
    ・煮年糕湯（떡국）：一天煮一碗送給喜歡的藝人；藝人挑「今年最好吃的一碗」，
      上傳小卡照片＋親筆簽名 → 管理員審核 → 被挑中的粉絲拿到特別小卡（之前看到「等待中」）
-   ・12/30 她：擲柶、偶像股市、新年解謎拿掉；首頁改成過年的客廳，大老二（lazy/big2.js）和年糕湯（lazy/tteok.js）都從客廳點進去
+   ・12/30 她：擲柶、偶像股市、新年解謎拿掉；首頁改成過年的客廳，年糕湯（lazy/tteok.js）從客廳點進去（12/31 她：大老二不屬於新年活動，拿掉；只在 HOTEL）
    ・活動開始前：管理員、HUSSEY 可以先預覽（預覽時的資料標 pv，正式開始後不算）
    資料：自己的 K.lny（跟帳號走）；共用 daisuki_lny_tk（年糕湯）、daisuki_lny_pk（藝人挑的碗）
    ========================================================= */
@@ -23,14 +23,14 @@ const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)
 
 /* ---------- 首頁：過年的客廳（12/30 她生的圖，天花板往上接了 300px） ----------
    圖 1054×1792；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
-const LNR={W:1054,H:1792,big2:[450,1362,2.1],tk:[862,1015,2.5]};
+const LNR={W:1054,H:1792,tk:[862,1015,2.5]};
 /* 大小直接量畫面上的框：iPhone 整頁縮放時 innerWidth 的算法不一定一樣，用算的牌子可能跑出畫面 */
 const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.8*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
 function viewLny(id){ if(!lnyOn()&&!lnyEnded()) return coreHead("新年活動")+`<main class="page"><p class="me-none">新年活動 1/21 開始</p></main>`;
   if(id==="tk") return coreHead("年糕湯")+lnyTkHtml();
   const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" data-dy="${dy}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
   setTimeout(()=>{ lnrFit(); lnrFx(); },0); setTimeout(lnrFit,400);
-  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-196)}${b2See()?pin("big2","大老二","邊打牌邊拍桌",-160):""}</div>
+  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-196)}</div>
     <button class="lnr-bk" data-a="back" aria-label="返回">${I.back}</button><div class="lnr-t"><h1>새해 복 많이 받으세요</h1><p>${lnyPv()?"預覽中・1/21 正式開始":lnyEnded()?"活動已結束":"新年快樂・到 2/10"}</p></div>
     ${my||isAdminAcct()?`<button class="lnr-my" data-a="coreGo" data-v="lny&id=tk">${isAdminAcct()?"年糕湯紀錄・審核":`我煮過的 ${my} 碗`}</button>`:""}</main>`; }
 /* 牌子放到圖上的位置，左右一定留在畫面裡 */
@@ -45,7 +45,7 @@ function lnrTick(ts){ const c=document.getElementById("lnrFx"); if(!c){ LNX.on=0
 /* 鏡頭：推近到牌桌或鍋子 */
 function lnrCam(k){ const e=document.querySelector(".lnr-in"); if(!e) return; const m=document.querySelector("main.lnr"); m.classList.toggle("go",!!k); if(!k||AN.rm()){ e.style.webkitTransform=e.style.transform="none"; return; } const g=lnrGeo(), p=LNR[k], z=p[2], cl=(v,a,b)=>Math.max(a,Math.min(b,v)), x=cl(g.W/2-(g.x+p[0]*g.s)*z,g.W-g.W*z,0), y=cl(g.H*.45-(g.y+p[1]*g.s)*z,g.H-g.H*z,0); e.style.webkitTransform=e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${z})`; }
 window.lnrBack=()=>{ const e=document.querySelector(".lnr-in"); if(!e) return; render(); const k=LNX.k; if(!k||AN.rm()){ lnrCam(""); return; } const n=document.querySelector(".lnr-in"); n.style.webkitTransition=n.style.transition="none"; lnrCam(k); n.getBoundingClientRect(); n.style.webkitTransition=n.style.transition=""; requestAnimationFrame(()=>lnrCam("")); };
-function lnrGo(k){ if(LNX.b) return; if(k==="tk"&&lnyEnded()) return; LNX.b=1; LNX.k=k; lnrCam(k); const w=new Promise(r=>setTimeout(r,AN.rm()?0:620)); Promise.all([lazy(k==="tk"?"tteok":"big2"),w]).then(()=>{ LNX.b=0; if(!document.querySelector("main.lnr")) return; if(k==="tk") tkOpen(); else { window.b2Back2=window.lnrBack; b2Open(); } }).catch(()=>{ LNX.b=0; lnrCam(""); }); }
+function lnrGo(k){ if(LNX.b) return; if(k==="tk"&&lnyEnded()) return; LNX.b=1; LNX.k=k; lnrCam(k); const w=new Promise(r=>setTimeout(r,AN.rm()?0:620)); Promise.all([lazy("tteok"),w]).then(()=>{ LNX.b=0; if(!document.querySelector("main.lnr")) return; tkOpen(); }).catch(()=>{ LNX.b=0; lnrCam(""); }); }
 
 /* ============ 煮年糕湯 ============ */
 const LNY_BR=[["bone","牛骨湯"],["anch","鯷魚昆布湯"]];

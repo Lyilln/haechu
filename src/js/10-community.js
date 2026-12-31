@@ -328,7 +328,7 @@ function fanHeader(withTabs,sk=null,ph=""){
   return `<header class="top sh-head"><div class="top-row">
     ${sk&&srchOn(sk)?srchBar(ph):`${sk&&!(withTabs&&ui.feedTab==="discover")?srchBtn(sk):'<span class="sh-sp"></span>'}
     <div class="logo center">${APP_NAME}</div>
-    <button class="icon-btn" data-a="openNotifs" aria-label="通知${hasUnread()?"（有新通知）":""}">${I.bell}${hasUnread()?'<span class="dot"></span>':""}</button>`}
+    ${(u=>`<button class="icon-btn bl ${u?"on":""}" data-a="openNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`)(hasUnread())}`}
   </div>
   ${withTabs?`<nav class="subtabs">${[["feed","動態"],["discover","探索"],["live","直播"]].map(([k,l])=>`<button class="subtab ${ui.feedTab===k?"on":""}" data-a="ft" data-v="${k}">${l}</button>`).join("")}</nav>`:""}
   </header>`;
@@ -474,7 +474,7 @@ function nfAttrs(n){ if(/^等級下降：/.test(n.text||"")) return `data-a="uni
   return `data-a="${go?"gOpen":act}" data-v="${go?esc(n.group||""):""}" data-ek="${esc(n.evKind||"")}" data-ev="${esc(n.eventId||"")}" data-lv="${esc(n.liveId||"")}" data-m="${esc(n.member||"")}" data-id="${esc(n.postId||n.newsId||n.tourId||"")}" data-c="${esc(n.commentId||"")}"`; }
 function viewNotifs(){
   const f=followed();
-  const all=getNotifications().filter(n=>n.kind!=="system"&&(n.direct||f.includes(n.group))&&!(n.kind==="whisper"&&n.member&&!(()=>{ const r=subs()[n.member]; return !!r&&inPeriod(r,n.ts||0); })()));   /* 12/11 TIE 通知：只顯示「TIE 券有效期間」收到的（過期後、沒買的都不顯示；真人、虛擬歌手一樣）。12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
+  const all=notifShown(); if(hasUnread()) setTimeout(markAllRead,0);   /* 人就在通知頁時進來的，也算看過 */   /* 12/11 TIE 通知：只顯示「TIE 券有效期間」收到的（過期後、沒買的都不顯示；真人、虛擬歌手一樣）。12/10 換掉、過期的虛擬歌手：TIE 通知不顯示 */
   const list=ui.notifFilter==="all"?all:all.filter(n=>n.group===ui.notifFilter);
   const groups=f.map(groupOf).filter(Boolean);
   const card=n=>{const [lab,col]=NK[n.kind]||["NEWS","#D1D5DB"];
@@ -521,7 +521,7 @@ function viewArtist(tab){
   const s=session(), mid=s.member, m=MEMBERS[mid], g=groupOf(m.group);
   const sc=getSched();
   const head=tab==="foc"?`<header class="top"><div class="top-row"><span class="sh-sp"></span><div class="foc-title"><b>FOC</b><small>本週：${esc(sc.stage)}</small></div><button class="icon-btn" data-a="focInfo" aria-label="資訊面板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg></button></div></header>`
-    :`<header class="top"><div class="top-row"><div class="logo">${APP_NAME}<small>藝人端</small></div><div class="spacer"></div><span class="art-sub">本週：${esc(sc.stage)}</span><button class="icon-btn art-bell" data-a="artNotifs" aria-label="通知">${I.bell}${artNUnread(mid)?'<span class="dot"></span>':""}</button></div></header>`;
+    :`<header class="top"><div class="top-row"><div class="logo">${APP_NAME}<small>藝人端</small></div><div class="spacer"></div><span class="art-sub">本週：${esc(sc.stage)}</span>${artBell(mid,"icon-btn art-bell")}</div></header>`;
   if(isUni()){
     if(tab==="points"){ const pm=route().id&&MEMBERS[route().id]?route().id:mid; return uniHead(pm===mid?"我的積分收入":esc(artName(pm,"feed"))+" 的積分")+viewPointsOne(pm); } }
   if(tab==="points") return head+viewPointsOne(mid);

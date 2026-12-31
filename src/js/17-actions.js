@@ -277,7 +277,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "lpPick": { const i=document.getElementById("ltitle"), cur=i?i.value:(ui.lTitle||""); ui.lpT=ui.lpT||{}; ui.lpT[ui.lPlan||""]=cur;   /* 12/15 臨時標題、各場次標題各自記住，切來切去不會互相蓋掉 */
       ui.lPlan=t.dataset.v||null; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan); const k=ui.lPlan||""; ui.lTitle=k in ui.lpT?ui.lpT[k]:p?(p.title||""):""; const y=window.scrollY; render(); window.scrollTo(0,y); break; }
     case "startLive": { const title=(document.getElementById("ltitle")||{value:""}).value.trim(); ui.lTitle=title; const p=ui.lPlan&&getPlans().find(x=>x.id===ui.lPlan);
-      tieModal("現在開播？",`${title?`「${esc(title)}」`:"沒有填標題，會用預設標題"}<br>${p?"開的是排好的那一場，預告會收掉":"臨時開播，不會動到排好的場次"}・按下去粉絲會收到通知`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
+      tieModal("現在開播？",`${title?`<b>${esc(title)}</b>`:"沒有寫標題，會用預設標題。"}${p?"排好的這一場現在開始，預告會收掉。":""}粉絲會收到開播通知。`,`<button class="t-mbtn" data-a="tCloseLayer">再等等</button><button class="t-mbtn main" data-a="startLiveGo">開播</button>`,"mrow"); break; }
     case "startLiveGo": { layer.innerHTML=""; const title=String(ui.lTitle||"").trim(); ui.hostReply=null; const pid=ui.lPlan; ui.lPlan=null; const {l:nl,reached}=startLive(session().member,title,pid); ui.lTitle=""; ui.lDraft=""; render(); window.scrollTo(0,0);
       toast(reached?"開播了！粉絲收到通知了":"開播了！"); break; }
     case "delEvent": ask("確定要刪除這個活動嗎？",()=>{ deleteEvent(t.dataset.id); render(); toast("已刪除"); }); break;
