@@ -9,7 +9,8 @@
    ========================================================= */
 const RW_T={cp85:["8.5 折券","專輯・Membership・周邊可用"],albTk:["專輯兌換券","SHOP 換一張專輯"],gacha:["小卡單抽券","免費抽一次"],ms7:["Membership 7 天","選一團加入"],tv7:["TIE 7 天體驗券","選一位藝人"],tv30:["TIE 一個月","選一位藝人"],
   xcard:["限定小卡","有序號"],vinyl:["金色黑膠","演唱會黑膠牆"],frame:["限定頭像框","換上就看得到"],nameFx:["名字金色特效","30 天"],sign:["簽名照兌換券","指定成員簽名"],fsPri:["簽售優先籤","下一場直接中籤"],
-  tv1:["TIE 1 天體驗券","選一位藝人"],tv3:["TIE 3 天體驗券","選一位藝人"],cp90:["9 折券","專輯・Membership・周邊可用"],frame3:["聖誕頭像框 3 天","換上就看得到"],fx3:["名字金色特效 3 天","換上就開始算"]};   /* 12/8 戳戳樂用的小獎品 */
+  tv1:["TIE 1 天體驗券","選一位藝人"],tv3:["TIE 3 天體驗券","選一位藝人"],cp90:["9 折券","專輯・Membership・周邊可用"],gstk:["金色應援棒","演唱會手上那支變金色"],ccrl:["趴欄保留券","一場演唱會坐趴欄"],fsLot:["簽售多一次抽籤","免費多一次機會"],   /* 12/31 新年紅包 */
+  frame3:["聖誕頭像框 3 天","換上就看得到"],fx3:["名字金色特效 3 天","換上就開始算"]};   /* 12/8 戳戳樂用的小獎品 */
 const rwAll=()=>((S.get(K.xmas,{})||{}).rw||[]).filter(x=>x&&x.id);
 const rwSave=L=>{ const o=S.get(K.xmas,{})||{}; o.rw=L; S.set(K.xmas,o); };
 function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -58,11 +59,12 @@ const rwOwnFrame=()=>rwAll().find(x=>x.type==="frame"&&rwLeft(x));
 const rwFs=x=>x&&(x.sty||1+strHash(String(x.id))%6)||1;
 const rwFsCls=()=>{ const f=rwOwnFrame(); return f?" rw-fr fs"+rwFs(f):""; };
 const rwNameFx=()=>rwAll().some(x=>x.type==="nameFx"&&rwLeft(x));
+const rwGold=()=>rwAll().some(x=>x.type==="gstk"&&!x.off);
 const rwVinyls=()=>rwAll().filter(x=>x.type==="vinyl");
 /* 12/19 她：我的獎品整頁 UI 優化
    ・小卡單抽券合成最上面一張大卡：剩幾張、抽一張、連抽 5 張；用過的券不再一行一行列，改成「最近抽到的」卡面縮圖
    ・其他獎品：能用的在上面（右邊直接寫怎麼用），用過／到期的收在最下面「用過的」 */
-const rwIco={cp:"％",alb:"CD",xcard:"✦",ms7:"M",frame:"◎",nameFx:"✧",vinyl:"◉",fsPri:"FS",sign:"✍",tie:"TIE",lnyc:"✦"};
+const rwIco={cp:"％",alb:"CD",xcard:"✦",ms7:"M",frame:"◎",nameFx:"✧",vinyl:"◉",fsPri:"FS",fsLot:"FS",gstk:"✦",ccrl:"趴",sign:"✍",tie:"TIE",lnyc:"✦"};
 function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]).filter(c=>!c.used&&/^cp_rw/.test(c.id)), T=tvLive().filter(v=>/^tv_rw|^tv_xm/.test(v.id));
   const G=L.filter(x=>x.type==="gacha"), left=G.filter(x=>!x.used), got=G.filter(x=>x.used&&x.got).sort((a,b)=>b.used-a.used), P=left.length?rwPcPool():null, nP=P?Object.values(P).reduce((n,q)=>n+q.length,0):0;
   const thumb=c=>{ const o=parseIt(c); if(!o) return ""; const k=rwPcCat(c); return `<button class="rw-th" data-a="rwSee" data-v="${esc(c)}" aria-label="${esc(RW_NM[k]||"")}">${itemFace(c)}<i class="rw-k k-${k}"></i></button>`; };
@@ -82,7 +84,9 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
     if(x.type==="frame"||x.type==="nameFx"){ const nm=(x.dur?(x.type==="frame"?`聖誕頭像框 ${x.dur} 天`:`名字金色特效 ${x.dur} 天`):n)+(x.type==="frame"?`・${["花圈","雪花","拐杖糖","金色星星","冬青","粉紅緞帶"][rwFs(x)-1]}`:""), end=x.on&&(x.dur||x.type==="nameFx")?x.on+(x.dur||30)*864e5:0, exp=x.on&&!rwLeft(x);
       (exp?done:act).push(row(x.type==="frame"?rwIco.frame:rwIco.nameFx,nm,x.on?(rwLeft(x)?(end?`使用中・到 ${ymd(end).slice(5)}`:"使用中"):"已到期"):esc(x.why),x.on?(exp?"":`<span class="rw-tag">使用中</span>`):`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">換上</button>`,exp)); return; }
     if(x.type==="vinyl"){ act.push(row(rwIco.vinyl,n,"已放進演唱會黑膠牆")); return; }
-    if(x.type==="fsPri"){ (x.used?done:act).push(row(rwIco.fsPri,n,x.used?`已用在「${esc((fsGet(x.eid)||{}).title||"簽售會")}」`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
+    if(x.type==="gstk"){ act.push(row(rwIco.gstk,n,x.off?"收起來了，演唱會拿原本的顏色":"演唱會手上那支是金色",`<button class="rw-tag${x.off?" on":""}" data-a="rwGoldT" data-v="${x.id}">${x.off?"拿出來":"收起來"}</button>`)); return; }
+    if(x.type==="ccrl"){ (x.used?done:act).push(row(rwIco.ccrl,n,x.used?`已用在「${esc(x.cn||"演唱會")}」`:"選一場演唱會，趴欄留一個位子給你",x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
+    if(x.type==="fsPri"||x.type==="fsLot"){ (x.used?done:act).push(row(rwIco.fsPri,n,x.used?`已用在「${esc((fsGet(x.eid)||{}).title||"簽售會")}」`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
     if(x.type==="sign"){ (x.used?done:act).push(row(rwIco.sign,n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">兌換</button>`,x.used)); return; }
     act.push(row(rwIco.tie,n,esc(x.why||""))); });
   T.forEach(v=>act.push(row(rwIco.tie,`${WHISPER_NAME} ${v.days} 天體驗券`,"到 ME →「"+WHISPER_NAME+" 券」選一位藝人開始用",`<span class="rw-tag">去使用</span>`)));
@@ -106,7 +110,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   const m=document.querySelector(".rw-multi"); if(m) m.remove(); ui.cvSid=""; openItemView(t.dataset.v); },true);
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwUse"]'); if(!t) return; e.stopPropagation(); const L=rwAll(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.used) return;
   if(x.type==="sign"){ sgrPick(x.id); return; }
-  if(x.type==="fsPri"){ fpPick(x.id); return; }
+  if(x.type==="fsPri"||x.type==="fsLot"){ fpPick(x.id); return; }
+  if(x.type==="ccrl"){ ccRlPick(x.id); return; }
   if(x.type==="gacha"){ const c=rwPcDraw(); if(!c){ toast("目前還沒有小卡可以抽"); return; } const prev=serIds(c); giveItem([c]); rwPcLog(c,"券"); x.used=Date.now(); x.got=c; rwSave(L); render(); setTimeout(()=>{ openNewCard(c,prev); try{ confetti(innerWidth/2,innerHeight*.4); }catch(e){} },120); return; }   /* 12/9 直接抽一張真的小卡（專輯小卡＋打歌公放卡），抽到馬上打開看 */
   if(x.type==="frame"){ L.forEach(y=>{ if(y.type==="frame"&&y!==x&&!y.dur) y.on=0; }); x.on=Date.now(); rwSave(L); rwFxSync(); toast("頭像框換上了"); render(); return; }
   if(x.type==="nameFx"){ x.on=Date.now(); rwSave(L); rwFxSync(); toast(`名字金色特效開始，${x.dur||30} 天`); render(); return; }

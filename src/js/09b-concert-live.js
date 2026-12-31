@@ -123,7 +123,7 @@ const ccShell=(ls,g,glow,cls,x,inner)=>`<div class="concert2 cc3 ${cls}" role="d
     <div id="ccSub" class="cc3-sub"></div>${inner}</div>`;
 concertOn=function(){ const ls=lightsea(); if(!ls){ toast("現在沒有演唱會"); return; } if(!ls.demo&&!tourGate()) return; audioUnlock(); const cc=curConcert(), z=ccMySeat(cc); if(!z){ ccPick(cc,()=>concertOn()); return; } CC.seatN=z; ui.ccSeatT=ls.demo?"":ccSeatTxt(cc,z);
   const gid0=ls.gid, own=hasStick(gid0), gid=own?gid0:"generic", g=groupOf(gid0), glow=gTheme(gid0)||stickOf(gid).glow||GRADS[g.g%GRADS.length][0]; ui.ccCount=1; ui.swings=0; ui.heat=0; ui.ccStart=Date.now(); ui.ccGroup=gid0;
-  layer.innerHTML=ccShell(ls,g,glow,"","concertOff",`<div class="ls-box concert-ls" data-ls="${gid}" data-o="swing,bright,pulse,still"></div><div id="ccLog" class="cc3-log"></div>
+  layer.innerHTML=ccShell(ls,g,glow,"","concertOff",`<div class="ls-box concert-ls" data-ls="${gid}" data-o="swing,bright,pulse,still${rwGold()?",gold":""}"></div><div id="ccLog" class="cc3-log"></div>
     <nav class="cc3-ft"><button data-a="ccCheer" class="${ccCheerOn()?"on":""}">應援</button><button data-a="ccChg">座位</button><button data-a="bdOpen" id="ccBd">舉牌</button><button data-a="ccChat">留言</button></nav>`);
   mountSticks(layer); const box=ccOn(); clearInterval(ccTimer); ccTimer=setInterval(ccTick,400); ccStart(box,"seat"); ccTick(); };
 artStageOn=function(){ const s=session(), mid=s.member||uniMe(), ls=lightsea(); if(!ls){ toast("現在沒有演唱會"); return; } audioUnlock(); const g=groupOf(ls.gid), glow=gTheme(ls.gid)||GRADS[g.g%GRADS.length][0]; ui.stMid=mid; ui.ccCount=1;

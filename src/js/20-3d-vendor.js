@@ -821,6 +821,12 @@ const STICK3D=(()=>{
       const up=e=>{ pts.delete(e.pointerId); }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
       el.querySelectorAll(".ls-ctl button").forEach(b=>b.addEventListener("click",ev=>{ ev.stopPropagation(); const m=b.dataset.m; if(m==="reset"){ reset(); return; } st.mode=m; el.querySelectorAll(".ls-ctl button").forEach(x=>x.classList.toggle("on",x.dataset.m===m)); })); }
     api.pts=pts; return api; }
+  /* 12/31 金色應援棒（新年紅包大獎）：畫的時候把棒身換成金屬金，畫完換回來；燈頭（g 高的地方、玻璃、發光的核心）照舊是那一團的燈光色 */
+  let goldM=null, goldU=null;
+  function goldOn(M,col,pw){ if(!goldM){ goldU={glowC:{value:new THREE.Color(1,1,1)},glowK:{value:1}}; goldM=new THREE.MeshStandardMaterial({color:X3.C("#D9A441"),metalness:1,roughness:.2,envMapIntensity:1.7,side:THREE.DoubleSide});
+      goldM.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,goldU); sh.vertexShader="attribute float g;\nvarying float vG;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvG=g;");
+        sh.fragmentShader="uniform vec3 glowC;\nuniform float glowK;\nvarying float vG;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat gG=smoothstep(.2,.75,vG); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(1.),glowC,.55),gG);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor*=1.-gG;").replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=glowC*gG*glowK*.7;"); }; }
+    goldU.glowC.value.copy(col); goldU.glowK.value=.35+.75*pw; const L=[], keep=M.core?[M.core,M.btn]:[]; M.g.traverse(m=>{ const mt=m.material; if(!m.isMesh||!mt||mt.transparent||!(mt.isMeshStandardMaterial||mt.isMeshPhysicalMaterial)||keep.includes(m)) return; L.push([m,mt]); m.material=goldM; }); return L; }
   let running=false; const V=()=>new THREE.Vector3();
   function kick(){ if(running) return; running=true; requestAnimationFrame(frame); }
   function frame(now){
@@ -845,7 +851,7 @@ const STICK3D=(()=>{
         if(M.sw) M.sw.forEach(w=>{ const pm=w.pv.parent.matrixWorld, lg=new THREE.Vector3(0,-1,0).transformDirection(new THREE.Matrix4().copy(pm).invert()), ta=Math.atan2(lg.x,-lg.y), tb=Math.atan2(-lg.z,-lg.y);   // 掛繩：重力永遠往下，被甩動會晃回來
           w.va+=(ta-w.a)*w.k-w.va*w.d; w.vb+=(tb-w.b)*w.k-w.vb*w.d+(st.vy||0)*.05; w.a=Math.max(-1.6,Math.min(1.6,w.a+w.va)); w.b=Math.max(-1.6,Math.min(1.6,w.b+w.vb)); w.pv.rotation.set(w.b,0,w.a); w.pv.updateMatrixWorld(true); });
         cam.aspect=w/h; cam.updateProjectionMatrix();
-        R.setViewport(0,RH-h,w,h); R.setScissor(0,RH-h,w,h); R.setScissorTest(true); R.setClearColor(0x000000,0); R.clear(); R.render(scene,cam);
+        R.setViewport(0,RH-h,w,h); R.setScissor(0,RH-h,w,h); R.setScissorTest(true); R.setClearColor(0x000000,0); R.clear(); const gs=o.gold?goldOn(M,col,pw):null; R.render(scene,cam); if(gs) gs.forEach(([m,mt])=>{ m.material=mt; });
         a.ctx.clearRect(0,0,w,h); a.ctx.drawImage(R.domElement,0,0,w,h,0,0,w,h);
         // 光暈跟著燈頭
         const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc;

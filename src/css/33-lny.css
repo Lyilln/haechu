@@ -38,7 +38,7 @@ html[data-theme=dark] .nq-c{background:#24202c;color:#eee}html[data-theme=dark] 
 
 /* 12/30 過年的客廳 */
 main.lnr{position:fixed!important;left:0;top:0;right:0;bottom:0;margin:0!important;padding:0!important;max-width:none!important;overflow:hidden;background:#5b3f2a;z-index:60}
-.lnr-in{position:absolute;left:0;top:0;right:0;bottom:0;background:url(co/lny/room.webp) 80% 50%/cover;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transition:-webkit-transform .68s cubic-bezier(.45,.05,.15,1);transition:transform .68s cubic-bezier(.45,.05,.15,1)}
+.lnr-in{position:absolute;left:0;top:0;right:0;bottom:0;background:url(co/lny/room2.webp) 84% 50%/cover;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transition:-webkit-transform .68s cubic-bezier(.45,.05,.15,1);transition:transform .68s cubic-bezier(.45,.05,.15,1)}
 #lnrFx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .lnr::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:#1a0f08;opacity:0;pointer-events:none;-webkit-transition:opacity .3s .34s;transition:opacity .3s .34s}.lnr.go::after{opacity:.75}
 .lnr-p{position:absolute;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);padding:9px 15px 10px;border:0;border-radius:13px;background:rgba(38,22,12,.72);color:#fff;text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 .5px rgba(255,226,180,.35),0 8px 18px -8px rgba(20,8,0,.7);-webkit-transition:opacity .2s;transition:opacity .2s}.lnr-p b{display:block;font-size:16px;font-weight:700;line-height:1.3}.lnr-p small{display:block;font-size:12.5px;line-height:1.4;color:#f1d9b2}
@@ -47,3 +47,4 @@ main.lnr{position:fixed!important;left:0;top:0;right:0;bottom:0;margin:0!importa
 .lnr-bk{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 6px);width:46px;height:46px;display:grid;place-items:center;border:0;background:none;color:#3b2412;-webkit-transition:opacity .2s;transition:opacity .2s}.lnr-bk svg{width:24px;height:24px}
 .lnr-t{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 66px);text-align:center;color:#3b2412;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s}.lnr-t h1{margin:0;font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR",serif;font-size:29px;font-weight:700;letter-spacing:.01em}.lnr-t p{margin:8px 0 0;font-size:14px;font-weight:600;opacity:.82}
 .lnr-my{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);-webkit-transform:translateX(-50%);transform:translateX(-50%);padding:11px 20px;border:0;border-radius:99px;background:rgba(38,22,12,.72);color:#fff;font-size:14px;font-weight:600;-webkit-transition:opacity .2s;transition:opacity .2s}
+

@@ -4,9 +4,10 @@
      上傳小卡照片＋親筆簽名 → 管理員審核 → 被挑中的粉絲拿到特別小卡（之前看到「等待中」）
    ・12/30 她：擲柶、偶像股市、新年解謎拿掉；首頁改成過年的客廳，年糕湯（lazy/tteok.js）從客廳點進去（12/31 她：大老二不屬於新年活動，拿掉；只在 HOTEL）
    ・活動開始前：管理員、HUSSEY 可以先預覽（預覽時的資料標 pv，正式開始後不算）
-   資料：自己的 K.lny（跟帳號走）；共用 daisuki_lny_tk（年糕湯）、daisuki_lny_pk（藝人挑的碗）
+   資料：自己的 K.lny（跟帳號走）；共用 daisuki_lny_tk（年糕湯）、daisuki_lny_pk（藝人挑的碗）、daisuki_lny_hb（紅包的全站大獎被誰抽走）
+   ・12/31 她的新客廳圖：三個東西可以點 → 鍋子（年糕湯）、石子（lazy/gng.js 抓石子）、紅包（lazy/lyb.js 每天三選一）
    ========================================================= */
-const LNY_A=new Date(2027,0,21).getTime(), LNY_B=new Date(2027,1,11).getTime()-1, LNY_TK="daisuki_lny_tk", LNY_PK="daisuki_lny_pk";
+const LNY_A=new Date(2027,0,21).getTime(), LNY_B=new Date(2027,1,11).getTime()-1, LNY_TK="daisuki_lny_tk", LNY_PK="daisuki_lny_pk", LNY_HB="daisuki_lny_hb";
 const lnyPre=()=>{ try{ return Date.now()<LNY_A&&(isAdminAcct()||(typeof isHussey==="function"&&isHussey())); }catch(e){ return false; } };
 const lnyOn=()=>{ const n=Date.now(); return n>=LNY_A&&n<=LNY_B||lnyPre(); };
 const lnyEnded=()=>Date.now()>LNY_B;
@@ -21,16 +22,16 @@ const lnyMems=()=>{ const f=followed(); return f.flatMap(g=>grpMembers(g).filter
 const lnyAllMems=()=>Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group));
 const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)}">${mAvIn(m)}</i>`;
 
-/* ---------- 首頁：過年的客廳（12/30 她生的圖，天花板往上接了 300px） ----------
-   圖 1054×1792；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
-const LNR={W:1054,H:1792,tk:[862,1015,2.5]};
+/* ---------- 首頁：過年的客廳（12/31 她生的圖，天花板往上接了 110px、地毯往下接 40px） ----------
+   圖 1051×1646；LNR＝點得到的地方在圖上的位置。點了鏡頭推近，再開那個遊戲；關掉再拉遠 */
+const LNR={W:1051,H:1646,tk:[901,858,2.5],gg:[506,1224,2.5],hb:[815,1262,2.3]}, LNR_L={tk:["tteok",()=>tkOpen()],gg:["gng",()=>gngOpen()],hb:["lyb",()=>lybOpen()]};
 /* 大小直接量畫面上的框：iPhone 整頁縮放時 innerWidth 的算法不一定一樣，用算的牌子可能跑出畫面 */
-const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.8*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
+const lnrGeo=()=>{ const m=document.querySelector("main.lnr"), z=ZM(), W=m&&m.clientWidth||innerWidth/z, H=m&&m.clientHeight||innerHeight/z, s=Math.max(W/LNR.W,H/LNR.H); return {W,H,s,x:.84*(W-LNR.W*s),y:.5*(H-LNR.H*s)}; };
 function viewLny(id){ if(!lnyOn()&&!lnyEnded()) return coreHead("新年活動")+`<main class="page"><p class="me-none">新年活動 1/21 開始</p></main>`;
   if(id==="tk") return coreHead("年糕湯")+lnyTkHtml();
   const g=lnrGeo(), o=lnyData(), tk=(o.tk||{})[lnyDayKey()], my=lnyLive(S.get(LNY_TK,[])).filter(x=>x.fan===myEmail()).length, pin=(k,n,t,dy)=>`<button class="lnr-p" data-a="lnyRoom" data-v="${k}" data-dy="${dy}" style="left:${(g.x+LNR[k][0]*g.s).toFixed(1)}px;top:${(g.y+(LNR[k][1]+dy)*g.s).toFixed(1)}px"><b>${n}</b><small>${t}</small></button>`;
   setTimeout(()=>{ lnrFit(); lnrFx(); },0); setTimeout(lnrFit,400);
-  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-196)}</div>
+  return `<main class="page lnr"><div class="lnr-in"><canvas id="lnrFx"></canvas>${lnyEnded()?"":pin("tk","煮年糕湯",tk?"今天送出了":"送給喜歡的藝人",-150)+pin("gg","抓石子",(o.gg||{}).best?`最高 ${o.gg.best} 歲`:"공기놀이",-140)+pin("hb","今天的紅包",(o.hb||{})[lnyDayKey()]&&!lnyPv()?"開過了":"三個選一個",-172)}</div>
     <button class="lnr-bk" data-a="back" aria-label="返回">${I.back}</button><div class="lnr-t"><h1>새해 복 많이 받으세요</h1><p>${lnyPv()?"預覽中・1/21 正式開始":lnyEnded()?"活動已結束":"新年快樂・到 2/10"}</p></div>
     ${my||isAdminAcct()?`<button class="lnr-my" data-a="coreGo" data-v="lny&id=tk">${isAdminAcct()?"年糕湯紀錄・審核":`我煮過的 ${my} 碗`}</button>`:""}</main>`; }
 /* 牌子放到圖上的位置，左右一定留在畫面裡 */
@@ -38,14 +39,14 @@ function lnrFit(){ const g=lnrGeo(); document.querySelectorAll(".lnr-p").forEach
 window.addEventListener("resize",()=>setTimeout(lnrFit,60));
 /* 窗外下雪、鍋子冒煙 */
 const LNX={on:0,sn:[],st:[],t:0};
-function lnrFx(){ if(LNX.on||!document.getElementById("lnrFx")) return; LNX.on=1; if(!LNX.sn.length) for(let i=0;i<70;i++) LNX.sn.push({x:350+Math.random()*385,y:708+Math.random()*336,v:16+Math.random()*34,r:1+Math.random()*2.4,p:Math.random()*6}); requestAnimationFrame(lnrTick); }
-function lnrTick(ts){ const c=document.getElementById("lnrFx"); if(!c){ LNX.on=0; return; } const dt=Math.min(.05,(ts-(LNX.t||ts))/1000); LNX.t=ts; requestAnimationFrame(lnrTick); if(document.getElementById("tk")||document.getElementById("b2")||AN.rm()) return; const g=lnrGeo(), D=Math.min(2,devicePixelRatio||1), w=Math.round(g.W*D), h=Math.round(g.H*D); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } const x=c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(g.s*D,0,0,g.s*D,g.x*D,g.y*D);
-  x.fillStyle="#fff"; LNX.sn.forEach(p=>{ p.y+=p.v*dt; p.x+=Math.sin(ts/900+p.p)*9*dt; if(p.y>1042){ p.y=708; p.x=350+Math.random()*385; } if(p.x<492&&p.y>775&&p.y<935) return; x.globalAlpha=.25+p.r*.22; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
-  if(LNX.st.length<16&&Math.random()<dt*7) LNX.st.push({x:862+(Math.random()-.5)*110,y:986,t:0,r:16+Math.random()*18,p:Math.random()*6}); LNX.st=LNX.st.filter(p=>{ p.t+=dt/3.4; if(p.t>1) return false; p.y-=52*dt; const r=p.r*(1+p.t*2.2), X=p.x+Math.sin(p.t*4+p.p)*16, q=x.createRadialGradient(X,p.y,0,X,p.y,r); q.addColorStop(0,"rgba(255,248,238,.5)"); q.addColorStop(1,"rgba(255,248,238,0)"); x.globalAlpha=Math.sin(p.t*Math.PI)*.42; x.fillStyle=q; x.fillRect(X-r,p.y-r,r*2,r*2); return true; }); x.globalAlpha=1; }
-/* 鏡頭：推近到牌桌或鍋子 */
+function lnrFx(){ if(LNX.on||!document.getElementById("lnrFx")) return; LNX.on=1; if(!LNX.sn.length) for(let i=0;i<70;i++) LNX.sn.push({x:386+Math.random()*462,y:518+Math.random()*290,v:16+Math.random()*34,r:1+Math.random()*2.4,p:Math.random()*6}); requestAnimationFrame(lnrTick); }
+function lnrTick(ts){ const c=document.getElementById("lnrFx"); if(!c){ LNX.on=0; return; } const dt=Math.min(.05,(ts-(LNX.t||ts))/1000); LNX.t=ts; requestAnimationFrame(lnrTick); if(document.getElementById("tk")||document.getElementById("gng")||document.getElementById("lyb")||AN.rm()) return; const g=lnrGeo(), D=Math.min(2,devicePixelRatio||1), w=Math.round(g.W*D), h=Math.round(g.H*D); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } const x=c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(g.s*D,0,0,g.s*D,g.x*D,g.y*D);
+  x.fillStyle="#fff"; LNX.sn.forEach(p=>{ p.y+=p.v*dt; p.x+=Math.sin(ts/900+p.p)*9*dt; if(p.y>808){ p.y=518; p.x=386+Math.random()*462; } if(p.x<484&&p.y>600||p.x<388||p.x>846) return; x.globalAlpha=(.25+p.r*.22)*Math.min(1,(808-p.y)/70); x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
+  if(LNX.st.length<16&&Math.random()<dt*7) LNX.st.push({x:901+(Math.random()-.5)*110,y:826,t:0,r:16+Math.random()*18,p:Math.random()*6}); LNX.st=LNX.st.filter(p=>{ p.t+=dt/3.4; if(p.t>1) return false; p.y-=52*dt; const r=p.r*(1+p.t*2.2), X=p.x+Math.sin(p.t*4+p.p)*16, q=x.createRadialGradient(X,p.y,0,X,p.y,r); q.addColorStop(0,"rgba(255,248,238,.5)"); q.addColorStop(1,"rgba(255,248,238,0)"); x.globalAlpha=Math.sin(p.t*Math.PI)*.42; x.fillStyle=q; x.fillRect(X-r,p.y-r,r*2,r*2); return true; }); x.globalAlpha=1; }
+/* 鏡頭：推近到鍋子、石子或紅包 */
 function lnrCam(k){ const e=document.querySelector(".lnr-in"); if(!e) return; const m=document.querySelector("main.lnr"); m.classList.toggle("go",!!k); if(!k||AN.rm()){ e.style.webkitTransform=e.style.transform="none"; return; } const g=lnrGeo(), p=LNR[k], z=p[2], cl=(v,a,b)=>Math.max(a,Math.min(b,v)), x=cl(g.W/2-(g.x+p[0]*g.s)*z,g.W-g.W*z,0), y=cl(g.H*.45-(g.y+p[1]*g.s)*z,g.H-g.H*z,0); e.style.webkitTransform=e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${z})`; }
 window.lnrBack=()=>{ const e=document.querySelector(".lnr-in"); if(!e) return; render(); const k=LNX.k; if(!k||AN.rm()){ lnrCam(""); return; } const n=document.querySelector(".lnr-in"); n.style.webkitTransition=n.style.transition="none"; lnrCam(k); n.getBoundingClientRect(); n.style.webkitTransition=n.style.transition=""; requestAnimationFrame(()=>lnrCam("")); };
-function lnrGo(k){ if(LNX.b) return; if(k==="tk"&&lnyEnded()) return; LNX.b=1; LNX.k=k; lnrCam(k); const w=new Promise(r=>setTimeout(r,AN.rm()?0:620)); Promise.all([lazy("tteok"),w]).then(()=>{ LNX.b=0; if(!document.querySelector("main.lnr")) return; tkOpen(); }).catch(()=>{ LNX.b=0; lnrCam(""); }); }
+function lnrGo(k){ if(LNX.b) return; if(!LNR_L[k]||lnyEnded()) return; LNX.b=1; LNX.k=k; lnrCam(k); const w=new Promise(r=>setTimeout(r,AN.rm()?0:620)); Promise.all([lazy(LNR_L[k][0]),w]).then(()=>{ LNX.b=0; if(!document.querySelector("main.lnr")) return; LNR_L[k][1](); }).catch(()=>{ LNX.b=0; lnrCam(""); }); }
 
 /* ============ 煮年糕湯 ============ */
 const LNY_BR=[["bone","牛骨湯"],["anch","鯷魚昆布湯"]];
