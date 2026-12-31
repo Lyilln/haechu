@@ -898,18 +898,18 @@ function clickLive(a,t,e,r){ switch(a){
     case "stColor": lsCtl({color:t.dataset.v||null}); stRefresh(); break;
     case "stFx": lsCtl({fx:t.dataset.v}); stRefresh(); break;
     case "stCmd": { const v=t.dataset.v; if(v==="text"){ stSheet(`<b class="st-sht">全場排字</b><input id="stTxt" class="st-in" maxlength="6" placeholder="例如：LUNA ♡"><button class="st-ok" data-a="stTextOk">開始排字</button><button class="st-cancel" data-a="stShX">取消</button>`); setTimeout(()=>{ const i=document.getElementById("stTxt"); if(i) i.focus(); },250); break; }
-      if(v==="mission") lsCmd("mission",{target:3000}); else lsCmd(v); stRefresh(); break; }
+      if(v==="mission") lsCmd("mission",{target:Math.max(40,40*Math.max(1,ccWho()-1))}); else lsCmd(v); stRefresh(); break; }
     case "stTextOk": { const v=(document.getElementById("stTxt")||{value:""}).value.trim(); if(!v) break; lsCmd("text",{text:v}); layer.querySelector(".st-shw")?.remove(); stRefresh(); break; }
     case "stBd": { const id=t.dataset.v, x=bdAll().find(y=>y.id===id); if(!x||x.ans) break; const a=BD_ACTS.find(y=>y[0]===x.act); if(a){ stReply(id,a[2]); break; }
-      stSheet(`<div class="st-bdq">${bndHtml(x,(curConcert()||{}).gid,true)}</div><input id="stRep" class="st-in" maxlength="30" placeholder="回應這塊板子"><button class="st-ok" data-a="stRepOk" data-v="${id}">送出</button><button class="st-cancel" data-a="stShX">取消</button>`); break; }
+      stSheet(`<div class="st-bdq">${bdHtml(x,(curConcert()||{}).gid,true)}</div><input id="stRep" class="st-in" maxlength="30" placeholder="回應這塊板子"><button class="st-ok" data-a="stRepOk" data-v="${id}">送出</button><button class="st-cancel" data-a="stShX">取消</button>`); break; }
     case "stRepOk": { const v=(document.getElementById("stRep")||{value:""}).value.trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; stReply(t.dataset.v,v); layer.querySelector(".st-shw")?.remove(); break; }
     case "stCo": { const c=curConcert(); if(!c||c.demo) break; const L=S.get(K.concerts,[]), x=L.find(y=>y.id===c.id); if(!x) break; x.co=x.co===t.dataset.v?null:t.dataset.v; saveConcerts(L); layer.querySelector(".st-shw")?.remove(); toast(x.co?`${artName(x.co,"feed")} 會跟你一起控燈`:"已取消"); break; }
     case "stPlay": { const sid=t.dataset.v; if(!sid){ lsCtl({play:null}); } else { if(sid==="demo"){ ui.rgDemoG=MEMBERS[ui.stMid].group; trackBuffer("demo"); } lsCtl({play:{sid,at:Date.now()+3000}}); } layer.querySelector(".st-shw")?.remove(); toast(sid?"3 秒後開始":"已停止"); break; }
     case "stEnd": { const c=curConcert(); layer.querySelector(".st-shw")?.remove(); if(!c) break; if(c.demo){ ui.lsDemo=null; stOff(); break; } const L=S.get(K.concerts,[]), x=L.find(y=>y.id===c.id); if(x){ x.ended=true; x.endTs=Math.min(x.endTs,Date.now()); saveConcerts(L); } stOff(); toast("演唱會結束了，辛苦了"); break; }
     case "stOn": artStageOn(); break;
 
-    case "bndOpen": { const c=bdConcert(); if(!c){ toast("開演前 10 分鐘才能製作應援板"); break; } ui.bdC=c.id; if(!ui.bd||ui.bdFor!==c.id){ const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); ui.bd={tg:ms[0]||"all",act:"heart",custom:false,text:"",bg:0,br:"solid",st:"💜"}; ui.bdFor=c.id; } let el=document.getElementById("bdLayer"); if(!el){ el=document.createElement("div"); el.id="bdLayer"; el.className="bd-layer"; document.body.appendChild(el); } bdRender(); break; }
-    case "bndClose": bndClose(); break;
+    case "bdOpen": { const c=bdConcert(); if(!c){ toast("開演前 10 分鐘才能製作應援板"); break; } ui.bdC=c.id; if(!ui.bd||ui.bdFor!==c.id){ const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); ui.bd={tg:ms[0]||"all",act:"heart",custom:false,text:"",bg:0,br:"solid",st:"💜"}; ui.bdFor=c.id; } let el=document.getElementById("bdLayer"); if(!el){ el=document.createElement("div"); el.id="bdLayer"; el.className="bd-layer"; document.body.appendChild(el); } bdRender(); break; }
+    case "bdClose": bdClose(); break;
     case "bdSet": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const k=t.dataset.k, v=t.dataset.v; if(k==="act"){ if(v===""){ ui.bd.custom=true; ui.bd.act=null; } else { ui.bd.custom=false; ui.bd.act=v; } } else if(k==="bg") ui.bd.bg=+v; else ui.bd[k]=v; bdRender(); break; }
     case "bdSave": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const d=ui.bd, L=bdAll(); if(d.custom&&!(d.text||"").trim()){ toast("先寫一句話"); break; } if(d.custom&&!isAdminAcct()&&banBlock(d.text)) break; if(L.filter(x=>x.cid===ui.bdC&&x.mine).length>=3){ toast("最多 3 塊，先刪掉一塊"); break; } L.push({id:"bd"+Date.now(),cid:ui.bdC,tg:d.tg,act:d.custom?null:d.act,text:d.custom?d.text.trim().slice(0,15):"",bg:d.bg,br:d.br,st:d.st,up:false,mine:true,ts:Date.now()}); bdSave(L); bdRender(); toast("已儲存，互動歌的時候可以舉起來"); break; }
     case "bdHold": { const L=bdAll(), x=L.find(y=>y.id===t.dataset.v), c=bdFind(ui.bdC); if(!x||!c) break; if(x.ans){ toast("這塊已經被回應過了，做一塊新的吧"); break; } if(x.up){ x.up=false; } else { if(!bdHoldOk(c)){ toast("互動歌的時候才能舉牌"); break; } L.forEach(y=>{ if(y.mine&&y.cid===x.cid) y.up=false; }); x.up=true; x.ts=Date.now(); toast("舉起來了，等藝人回應"); } bdSave(L); bdRender(); break; }
@@ -945,7 +945,7 @@ function clickLive(a,t,e,r){ switch(a){
     case "rcRedo": { const rc=ui.rc; if(!rc) break; const sid=rc.sid, txt=rc.lines.join("\n"); rcClose(); rcOpen(sid); const ta=document.getElementById("rcTxt"); if(ta) ta.value=txt; break; }
     case "rcSave": rcSave(); break;
     case "rcClose": rcClose(); break;
-    case "lsDemo": { if(MEMBERS[demoMid()]){ const g=MEMBERS[demoMid()].group; ui.lsDemo={id:"demo",demo:true,gid:g,title:"示範演唱會",startTs:Date.now(),endTs:Date.now()+15*60e3}; lsRerender(); setTimeout(artStageOn,120); break; }
+    case "lsDemo": { if(MEMBERS[demoMid()]){ ccDemoSet(MEMBERS[demoMid()].group); setTimeout(artStageOn,120); break; }
       const T=getTracks(), ids=Object.keys(T).filter(id=>songOf(id));
       if(!ids.length){ demoConcert("demo"); break; }
       tieModal("選一首歌試玩",`這支手機上已經上傳的歌：`,ids.map(id=>`<button class="t-mbtn" data-a="lsDemoPlay" data-v="${id}">《${esc(songOf(id).title)}》<small style="display:block;font-size:11px;opacity:.7">${esc(groupOf(songOf(id).gid).name)}</small></button>`).join("")+`<button class="t-mbtn" data-a="lsDemoPlay" data-v="demo">示範曲</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break; }

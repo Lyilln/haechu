@@ -140,17 +140,16 @@ function ccTick(){
   const col=cmd&&cmd.type==="white"?"#FFFFFF":ls&&ls.color?ls.color:base; SEA.color=col;
   if(el&&el._ls&&!el._ls._dk&&el._ls._col!==col){ el._ls._col=col; el._ls.set("glow",col); }
   if(el&&el._ls){ const cue=typeof lsCue==="function"?lsCue():null, fx=cue?cue.fx:ls&&ls.fx; el._ls.set("pulse",fx==="flash"?2:fx==="wave"?1:3); const dk=cue&&cue.dim<.3; if(el._ls._dk!==dk){ el._ls._dk=dk; el._ls.set("glow",dk?"#2A2430":col); el._ls._col=dk?"#2A2430":col; } }
-  { const nw=document.getElementById("ccNow"); if(nw){ const tl=ls&&ls.tl; nw.textContent=tl?(tl.done?"演出結束，謝謝大家":`${tl.ia?"互動中":"純放中"}・現在播放《${trackName(tl.cur.sid)}》`):""; } }
+  { const nw=document.getElementById("ccNow"); if(nw&&!box.classList.contains("cc3")){ const tl=ls&&ls.tl; nw.textContent=tl?(tl.done?"演出結束，謝謝大家":`${tl.ia?"互動中":"純放中"}・現在播放《${trackName(tl.cur.sid)}》`):""; } }
   { const bb=document.getElementById("ccBd"); if(bb){ const tl=ls&&ls.tl; bb.hidden=!(!tl||tl.ia); } }
   const ban=document.getElementById("ccCmd"), k=cmd?cmd.ts:"";
-  if(ban&&ban.dataset.k!==String(k)){ ban.dataset.k=k; ban.className="cc-cmd"+(cmd?" show":"");
-    ban.innerHTML=!cmd?"":cmd.type==="wave"?"🙌 一起揮！大家把應援棒舉高":cmd.type==="white"?"🤍 全場亮白燈":cmd.type==="text"?`🔤 全場排字「<span class="cc-tx">${esc(cmd.text)}</span>」`:`🔥 全場任務：30 秒揮滿 ${fmt(cmd.target)} 下！`;
+  if(ban&&ban.dataset.k!==String(k)){ ban.dataset.k=k; const tx=!cmd?"":cmd.type==="wave"?"一起揮，手燈舉高":cmd.type==="white"?"全場亮白燈":cmd.type==="text"?`全場排字「<span class="cc-tx">${esc(cmd.text)}</span>」`:cmd.type==="mission"?"30 秒，一起把這條揮滿":""; ban.className="cc3-cmd"+(tx?" on":""); if(tx) ban.innerHTML=tx;
     if(cmd&&cmd.type==="text") AN.chars(ban.querySelector(".cc-tx"));   /* 排字的字一個一個亮出來，跟燈海同步 */
     if(cmd&&cmd.type==="mission"){ ui.misBase=ui.swings||0; ui.misDone=false; } }
   const mb=document.getElementById("ccMis");
-  if(mb){ if(cmd&&cmd.type==="mission"){ const el2=(Date.now()-cmd.ts)/1000, others=Math.floor(cmd.target*.86*Math.min(1,el2/28)), mine=(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,others+mine*12);
-      mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)} / ${fmt(cmd.target)}・你揮了 ${mine} 下`;
-      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); confetti(innerWidth/2,innerHeight/3); toast(got?"任務達成！獲得 20 積分":"任務達成！（這場的 20 積分已經領過了）"); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
+  if(mb){ if(cmd&&cmd.type==="mission"){ const mine=(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine));   /* 真的加總在場每個人揮的，不灌水 */
+      mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)}／${fmt(cmd.target)}${ui.stMid&&layer.querySelector(".concert2.stage")?"":`　你揮了 ${mine} 下`}`;
+      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); } toast(got?"任務達成，獲得 20 積分":"任務達成"); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
     else mb.hidden=true; }
 }
 function concertOn(){

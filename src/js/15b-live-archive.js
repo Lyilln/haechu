@@ -21,7 +21,7 @@ const laStubs=()=>(S.get(K.stubs,[])||[]).filter(x=>x&&groupOf(x.group));
 /* 演唱會離場：待滿 20 秒就留一張票根（同一場留一張，留最高的） */
 const _laOff=concertOff;
 concertOff=function(){ try{ const g=ui.ccGroup, t0=ui.ccStart, ls=typeof lightsea==="function"?lightsea():null;
-    if(g&&t0&&Date.now()-t0>=20000&&!(ls&&ls.demo)){ const L=S.get(K.stubs,[])||[], cid=ls?ls.id:"c"+t0, i=L.findIndex(x=>x.cid===cid), m=(groupOf(g)||{}).members||Object.keys(MEMBERS).filter(k=>MEMBERS[k].group===g);
+    if(g&&t0&&Date.now()-t0>=20000&&!(ls&&ls.demo)){ const L=S.get(K.stubs,[])||[], cid=ls&&(ls.cid||ls.id)||"c"+t0, i=L.findIndex(x=>x.cid===cid), m=(groupOf(g)||{}).members||Object.keys(MEMBERS).filter(k=>MEMBERS[k].group===g);
       const rec={cid,group:g,member:Array.isArray(m)?m[0]:"",ts:Date.now(),title:ls?ls.title:"",stop:ls&&ls.stop||"",seat:laSeat(cid),swings:ui.swings||0,score:ui.chantBest||0};
       if(i>=0) L[i]={...L[i],swings:Math.max(L[i].swings||0,rec.swings),score:Math.max(L[i].score||0,rec.score)}; else L.push(rec); S.set(K.stubs,L); } }catch(e){}
   ui.ccStart=0; return _laOff.apply(this,arguments); };

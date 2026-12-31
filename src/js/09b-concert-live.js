@@ -1,0 +1,138 @@
+/* HAECHU｜演唱會現場（2027 改版）
+   ・場館：lazy/stage3d.js 即時算的 3D；載不到或手機不支援就用原本的燈海
+   ・應援：歌唱到要喊的地方，全場同一秒看到同一句。不比分數，看有幾個人一起喊；越多人喊，燈海越亮
+   ・即時：開演時才連後端的即時通道（broadcast），人越多傳得越疏，不會爆量；連不上也能看、能喊，只是看不到別人的人數
+   ・音樂：時間到自己播，不用按加入 */
+const CC={st:null,au:null,net:null,view:"",log:[],hit:new Map(),mine:0};
+const ccOn=()=>layer.querySelector(".concert2");
+const ccCheerOn=()=>{ try{ return localStorage.getItem("hc_cc_cheer")!=="0"; }catch(e){ return true; } };
+const ccMe=()=>myEmail()||"me";
+
+/* ---------- 每首歌要喊什麼：同一首歌，每支手機算出來都一樣 ---------- */
+function ccNotes(sid,tr,gid){ if(!tr) return []; const g=groupOf(gid)||{}, dur=tr.dur||180, spb=tr.bpm?60/tr.bpm:0; let C=(tr.chant||[]).filter(c=>c&&c.text).map(c=>({t:c.t,text:c.text}));
+  if(!C.length){ const ms=grpMembers(gid).filter(x=>!MEMBERS[x].official).map(id=>MEMBERS[id].name), W=[g.name,...(ms.length>1?ms:[]),"사랑해"].filter(Boolean), gap=spb?spb*8:4, t0=(tr.offset||0)+Math.max(8,gap*2); for(let t=t0,i=0;t<dur-6;t+=gap,i++) C.push({t,text:W[i%W.length]+"!"}); }
+  C.sort((a,b)=>a.t-b.t); const LN=[1,0,2,1,2,0], out=C.map((c,i)=>{ const nx=C[i+1]?C[i+1].t-c.t:4, txt=String(c.text).trim(), len=[...txt].length; return {type:"c",t:c.t,text:txt,lane:LN[i%6],d:len>=7&&nx>2.2?Math.min(1.1,nx*.35):0}; });
+  if(spb){ const sec=tr.sec&&tr.sec.ch||[], inC=t=>sec.some(([a,b])=>t>=a&&t<b); let k=0; for(let t=(tr.offset||0)+spb*8;t<dur-4;t+=spb*4,k++){ if(sec.length?!inC(t):k%2) continue; const at=t+spb*2; if(out.some(n=>n.type==="c"&&at>n.t-.95&&at<n.t+n.d+.95)) continue; out.push({type:"s",t:at,text:"揮"}); } }
+  out.sort((a,b)=>a.t-b.t); out.forEach((n,i)=>{ n.i=i; }); return out; }
+
+/* ---------- 音樂：照「這首從幾點幾分開始」對時，中途進場也會接在同一秒 ---------- */
+function ccAudioStop(){ const a=CC.au; CC.au=null; if(!a) return; a.dead=true; try{ a.src&&a.src.stop(); }catch(e){} if(a.media) mediaStop(); }
+async function ccAudio(sid,at,gid){ ccAudioStop(); const tr=trackOf(sid); if(!tr) return; const a=CC.au={key:sid+"@"+at,sid,at,tr,zero:performance.now()+(at-Date.now()),notes:ccNotes(sid,tr,gid),dead:false,hits:0}; CC.hit=new Map();
+  let buf=null; try{ buf=await trackBuffer(sid); }catch(e){} if(a.dead) return; const c=audioCtx();
+  if(buf&&c){ const go=()=>{ if(a.dead||a.src) return; const lat=(c.outputLatency||0)+(c.baseLatency||0), s=(a.zero-performance.now())/1000, src=c.createBufferSource(); src.buffer=buf; a.an=rgAnalyser(c,src); if(s>=0) src.start(c.currentTime+s); else if(-s<buf.duration) src.start(0,-s); a.src=src; a.lat=lat; ccTap(false); };
+    if(c.state==="running") go(); else { a.go=()=>{ c.resume().then(go).catch(()=>{}); }; ccTap(true); c.resume().then(()=>{ if(c.state==="running") go(); }).catch(()=>{}); } return; }
+  const m=await mediaLoad(sid).catch(()=>null); if(a.dead) return; if(!m){ a.mute=true; return; }
+  const play=()=>{ if(a.dead) return; try{ m.currentTime=Math.max(0,(performance.now()-a.zero)/1000); }catch(e){} mediaPlay(m).then(()=>{ a.media=m; ccTap(false); }).catch(()=>{ a.go=play; ccTap(true); }); }; const w=a.zero-performance.now(); if(w>0) setTimeout(play,w); else play(); }
+function ccTap(on){ const e=document.getElementById("ccSnd"); if(e) e.hidden=!on; }
+const ccT=()=>{ const a=CC.au; if(!a) return null; if(a.media&&!a.media.paused){ const z=performance.now()-a.media.currentTime*1000; if(Math.abs(z-a.zero)>40) a.zero=z; } return (performance.now()-a.zero)/1000-(a.lat||0); };
+
+/* ---------- 即時通道 ---------- */
+const NETU=()=>window.__ccWs||HB_URL.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(HB_KEY)+"&vsn=1.0.0";
+function ccNetOn(cid){ ccNetOff(); if(!window.__ccWs&&(!HB_ON||!HB.tok)) return; const n=CC.net={cid,ok:false,who:{},q:[],sw:0,ref:1,try:0,dead:false,top:"realtime:cc-"+cid};
+  const open=()=>{ if(n.dead) return; let ws; try{ ws=n.ws=new WebSocket(NETU()); }catch(e){ return; }
+    const tx=(event,payload,topic)=>{ if(ws.readyState===1) ws.send(JSON.stringify({topic:topic||n.top,event,payload,ref:String(n.ref++)})); }; n.tx=tx;
+    ws.onopen=()=>{ tx("phx_join",{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[],private:false},access_token:HB.tok||undefined}); };
+    ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m.topic!==n.top) return; if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"&&!n.ok){ n.ok=true; n.try=0; ccSend({k:"p"}); } else if(m.event==="broadcast"&&m.payload&&m.payload.payload) ccRecv(m.payload.payload); };
+    ws.onclose=()=>{ n.ok=false; if(!n.dead&&n.try++<8) setTimeout(open,Math.min(20e3,1500*n.try)); }; };
+  open(); n.hb=setInterval(()=>{ if(n.ws&&n.ws.readyState===1) n.tx("heartbeat",{},"phoenix"); },25e3); n.pg=setInterval(()=>{ ccSend({k:"p"}); ccWho(); },12e3); n.fl=0; }
+function ccNetOff(){ const n=CC.net; CC.net=null; if(!n) return; n.dead=true; clearInterval(n.hb); clearInterval(n.pg); clearTimeout(n.ft); try{ n.ws&&n.ws.close(); }catch(e){} }
+function ccSend(o){ const n=CC.net; if(!n||!n.ok) return false; o.u=ccMe(); o.r=(session()||{}).role==="artist"?1:0; n.tx("broadcast",{type:"broadcast",event:"cc",payload:o}); return true; }
+const ccWho=()=>{ const n=CC.net, now=Date.now(); let c=1; if(n) for(const u in n.who){ if(now-n.who[u].ts>32e3) delete n.who[u]; else if(!n.who[u].r) c++; } const e=document.getElementById("ccCount"); if(e) e.textContent=(session()||{}).role==="artist"?`${c-1} 位粉絲在場`:c>1?`${c} 人在場`:""; return c; };
+/* 一起喊：把這幾秒按到的一次送出。每多一個人，隔久一點再送（15 個人大約 4 秒一次） */
+function ccPush(i){ const n=CC.net; if(!n||!n.ok) return; n.q.push(i); if(n.ft) return; const c=Object.keys(n.who).length+1, gap=Math.min(6000,Math.max(250,c*(c+1)/60*1000)), w=Math.max(120+Math.random()*180,gap-(Date.now()-n.fl)); n.ft=setTimeout(()=>{ n.ft=0; n.fl=Date.now(); const a=CC.au, h=n.q.splice(0); if(a&&h.length) ccSend({k:"c",s:a.key,h}); },w); }
+function ccRecv(o){ const n=CC.net; if(!n||!o||typeof o!=="object"||typeof o.u!=="string"||o.u===ccMe()) return; const fresh=!n.who[o.u]; n.who[o.u]=Object.assign(n.who[o.u]||{},{ts:Date.now(),r:o.r?1:0}); if(o.k==="m"){ n.who[o.u].mt=+o.t; n.who[o.u].mn=Math.max(0,Math.min(400,o.n|0)); } if(fresh){ ccWho(); if(o.k==="p"&&!o.b) setTimeout(()=>ccSend({k:"p",b:1}),Math.random()*2500); }
+  if(o.k==="c"&&CC.au&&o.s===CC.au.key&&Array.isArray(o.h)){ o.h.slice(0,40).forEach(i=>ccHitBy(i|0,o.u)); }
+  else if(o.k==="t"&&typeof o.x==="string"){ if(muteState(o.u)) return; ccLog(String(o.n||"").slice(0,20),o.x.slice(0,40)); }
+  else if(o.k==="y"){ clearTimeout(n.yt); n.yt=setTimeout(()=>{ try{ hbPoll(); }catch(e){} },200); } }
+const ccNudge=()=>{ setTimeout(()=>ccSend({k:"y"}),1100); };   /* 藝人改了燈、說了話：存進雲端後，叫大家馬上來拿 */
+function ccHitBy(i,u){ let s=CC.hit.get(i); if(!s) CC.hit.set(i,s=new Set()); if(s.has(u)) return; s.add(u); const c=Math.max(1,ccWho()), st=CC.st; if(st){ st.ripple(.25+.6*s.size/c); st.st.boost=Math.min(1.4,st.st.boost+.12); } clearTimeout(CC.tt); if(s.size>1) CC.tt=setTimeout(()=>ccTog(i),260); }
+function ccTog(i){ const s=CC.hit.get(i), a=CC.au, e=document.getElementById("ccTog"); if(!s||!a||!e||s.size<2) return; const n=a.notes[i]; if(!n||n.type!=="c") return; e.innerHTML=`<b>${s.size} 人</b><span>一起喊「${esc(n.text)}」</span>`; e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); }
+
+/* 全場任務：每個人揮了幾下，真的加起來 */
+function ccMission(cmd,mine){ const n=CC.net; let v=mine; if(n){ for(const u in n.who) if(n.who[u].mt===cmd.ts) v+=n.who[u].mn||0; const c=Object.keys(n.who).length+1; if(mine&&n._mn!==mine&&Date.now()-(n._mt||0)>Math.max(700,c*(c+1)/50*1000)){ n._mn=mine; n._mt=Date.now(); ccSend({k:"m",t:cmd.ts,n:mine}); } } return v; }
+
+/* ---------- 留言 ---------- */
+function ccLog(n,x){ const L=document.getElementById("ccLog"); if(!L) return; const p=document.createElement("p"); p.innerHTML=`<b>${esc(n)}</b>${esc(x)}`; L.appendChild(p); while(L.children.length>3) L.firstChild.remove(); setTimeout(()=>{ p.classList.add("out"); setTimeout(()=>p.remove(),600); },9000); }
+function ccChat(){ if(muteState(ccMe())){ toast("你現在不能留言"); return; } askText("留言","",{ph:"大家都看得到",max:40,ok:"送出"}).then(v=>{ v=(v||"").trim(); if(!v||!ccOn()) return; if(!isAdminAcct()&&banBlock(v)) return; const n=(session()||{}).name||"粉絲"; const ls=lightsea(); if(!ccSend({k:"t",n,x:v})&&!(ls&&ls.demo)){ toast("連線中，等一下再試"); return; } ccLog(n,v); }); }
+function ccSay(){ askText("跟大家說","",{ph:"會變成大螢幕底下的字幕",max:60,ok:"送出"}).then(v=>{ v=(v||"").trim(); if(!v||!ccOn()) return; if(!isAdminAcct()&&banBlock(v)) return; lsCtl({say:{t:v,by:ui.stMid,ts:Date.now()}}); ccNudge(); ccSub(); }); }
+function ccSub(){ const ls=lightsea(), s=ls&&ls.say, e=document.getElementById("ccSub"), on=!!(s&&s.t&&Date.now()-s.ts<Math.max(7000,[...s.t].length*420)); CC.talk=on||!!(s&&Date.now()-s.ts<14e3); CC.talkBy=s&&s.by; if(!e) return; const k=on?String(s.ts):""; if(e.dataset.k===k) return; e.dataset.k=k; e.innerHTML=on?`<small>${esc(MEMBERS[s.by]?artName(s.by,"feed"):"")}</small><p>${esc(s.t)}</p>`:""; e.classList.toggle("on",on); }
+
+/* ---------- 大螢幕放什麼：團體照 → 每位成員 → 最近貼文的照片；正在說話的人先放 ---------- */
+function ccShots(gid,by){ const L=[], add=(u,y)=>{ if(u&&typeof u==="string"&&!L.some(x=>x.u===u)) L.push({u,y}); }, ms=grpMembers(gid).filter(x=>!MEMBERS[x].official); if(by&&MEMBERS[by]){ add(mPhoto(by),.28); add((artProf(by)||{}).avatar,.35); if(L.length) return L; }
+  add(gPhoto(gid),.35); ms.forEach(m=>add(mPhoto(m),.28)); try{ getPosts().filter(p=>p.group===gid&&!p.hidden&&(!p.vis||p.vis==="all")).slice(0,30).forEach(p=>{ [].concat(p.img||[],p.imgs||[]).slice(0,1).forEach(u=>{ if(L.length<14) add(u,.35); }); }); }catch(e){} if(!L.length) ms.forEach(m=>add((artProf(m)||{}).avatar,.35)); return L; }
+
+/* ---------- 每 0.4 秒看一次：現在哪首、要不要換鏡頭 ---------- */
+function ccBeat(){ const box=ccOn(); if(!box){ ccEnd(); return; } const ls=lightsea(); if(!ls) return; const art=box.classList.contains("stage"), p=ls.play, tl=ls.tl;
+  if(CC.net&&CC.net.cid!==ls.cid) ccNetOn(ls.cid);
+  if(p&&p.sid){ const k=p.sid+"@"+p.at, tr=trackOf(p.sid), left=tr?p.at+tr.dur*1000-Date.now():0; if(!CC.au||CC.au.key!==k){ if(CC.au) ccSongEnd(CC.au,art); if(left>0) ccAudio(p.sid,p.at,ls.gid); else ccAudioStop(); } } else if(CC.au){ ccSongEnd(CC.au,art); ccAudioStop(); }
+  const a=CC.au, t=ccT(); if(a&&t>a.tr.dur+.4&&!a.done){ a.done=true; ccSongEnd(a,art); }
+  ccSub(); const st=CC.st, cmd=activeCmd(), cue=lsCue(), glow=box.dataset.glow, S2=st&&st.st;
+  const n=document.getElementById("ccNow"); if(n) n.textContent=a&&!a.done&&t>-4?`《${trackName(a.sid)}》${tl?`　${tl.i+1}／${tl.total}`:""}`:tl&&tl.done?"謝謝大家":"";
+  const live=!!(a&&!a.done&&t>-4), cheer=!art&&ccCheerOn()&&live&&a.notes.some(x=>x.t>t-2&&x.t<t+7);
+  box.classList.toggle("cheer",cheer); if(!S2) return;
+  S2.col=ls.color?(ls.color.toUpperCase()==="#FFFFFF"?"#FFFFFF":ccVivid(ls.color)):box.dataset.lit; S2.col2=ls.color?ccMix(ls.color):box.dataset.glow2; S2.fx=cue&&!(ls.fxTs&&a&&ls.fxTs>a.at)?(cue.fx==="flash"?"wave":cue.fx):ls.fx||"breath"; S2.dim=cue?Math.max(.12,cue.dim):live?1:.78; S2.white=cmd&&cmd.type==="white"?1:0; S2.text=cmd&&cmd.type==="text"?cmd.text:""; const ch=!!(cue&&cue.ph==="副歌"); if(ch&&!S2.chorus&&st){ st.sparks(2.6); st.ripple(1); } S2.chorus=ch;
+  S2.title=!art&&!live&&!CC.talk&&Date.now()-(CC.sumT||0)>7500?String(ls.title||""):live&&t<5?trackName(a.sid):""; S2.sub=S2.title&&!live?(groupOf(ls.gid)||{}).name||"":"";
+  const v=art?"stage":cheer?"cheer":CC.talk?"close":"seat"; if(v!==S2.view) S2.view=v;
+  const sk=ls.gid+"|"+(CC.talk?CC.talkBy:""); if(!art&&CC.sk!==sk){ CC.sk=sk; st.shots(ccShots(ls.gid,CC.talk?CC.talkBy:"")); }
+  if(cmd&&cmd.type==="pop"&&CC.pop!==cmd.ts){ CC.pop=cmd.ts; st.confetti(); st.sparks(3); st.ripple(1.3); } }
+/* 燈光要有顏色：代表色太淡的團，保留色相、把彩度拉起來（純白、純灰就給很淡的藍白） */
+function ccHsl(h){ const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h||""); if(!m) return [330,.8,.65]; const [r,g,b]=[1,2,3].map(i=>parseInt(m[i],16)/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; if(!d) return [0,0,l]; const s=d/(1-Math.abs(2*l-1)), k=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4; return [k*60,s,l]; }
+function ccHex(h,s,l){ const a=s*Math.min(l,1-l), f=n=>{ const k=(n+h/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0"); }; return "#"+f(0)+f(8)+f(4); }
+function ccVivid(h){ const [a,s,l]=ccHsl(h); if(s*(1-Math.abs(2*l-1))<.05) return "#A9BCFF"; return ccHex(a,Math.max(s,.86),Math.max(.52,Math.min(.68,l))); }
+function ccMix(h){ const [a,s]=ccHsl(ccVivid(h)); return ccHex((a+(a>200&&a<300?52:a>=300||a<20?-48:34)+360)%360,s,.66); }
+/* 每一格：拍子、歌的秒數（給跑道）、音量 */
+function ccTickF(api,time,dt){ const a=CC.au, s=api.st; if(!a||a.done){ s.beat*=Math.exp(-dt*4); s.song=null; s.en+=(.45-s.en)*dt; return; } const t=ccT(), bpm=a.tr.bpm||0; let b=0; if(bpm&&t>0){ const ph=((t-(a.tr.offset||0))*bpm/60)%1; b=Math.exp(-(ph<0?ph+1:ph)*4.2); } if(a.an&&t>0){ try{ a.an.getByteFrequencyData(a.an._d); let v=0; for(let i=2;i<14;i++) v+=a.an._d[i]; v/=12*255; b=bpm?b*(.4+.8*v):Math.max(0,v-.45)*2; }catch(e){} } s.beat=b; s.song={t,notes:a.notes};
+  const c=Math.max(1,CC.net?Object.keys(CC.net.who).length+1:1); let r=0,k=0; for(let i=a.notes.length-1;i>=0&&k<4;i--){ const n=a.notes[i]; if(n.t>t-1||n.type!=="c") continue; k++; r+=Math.min(1,((CC.hit.get(i)||{}).size||0)/c); } s.en+=((.5+.5*(k?r/k:0)+(s.chorus?.12:0))-s.en)*Math.min(1,dt*1.5); }
+
+/* ---------- 喊、揮 ---------- */
+function ccDo(kind,tp){ const a=CC.au, st=CC.st; if(!a||a.done) return false; const now=(tp-a.zero)/1000-(a.lat||0); let best=null, bd=.32; for(const n of a.notes){ if(n.t-now>.35) break; if(n.r||now-n.t>.35) continue; if(kind==="swing"&&n.type!=="s") continue; const d=Math.abs(n.t-now); if(d<bd){ bd=d; best=n; } } if(!best) return false; if(kind==="down"&&best.type==="s") return false;
+  best.r=1; best.rt=performance.now(); a.hits++; CC.mine++; if(st){ st.hit(best); if(best.type==="c") st.say(best.text); } ccHitBy(best.i,ccMe()); ccPush(best.i); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} return true; }
+function ccInput(box){ let p=null; const stick=()=>{ const e=box.querySelector(".concert-ls"); return e&&e._ls; };
+  box.addEventListener("pointerdown",e=>{ if(e.target.closest("button,.st-shw,.st-bd")) return; const a=CC.au; if(a&&a.go){ const g=a.go; a.go=null; audioUnlock(); g(); } p={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),d:0,u:ccDo("down",performance.now())}; });
+  box.addEventListener("pointermove",e=>{ if(!p) return; const dx=e.clientX-p.lx, dy=e.clientY-p.ly; p.lx=e.clientX; p.ly=e.clientY; const v=Math.abs(dx)+Math.abs(dy), l=stick(); if(l){ l.set("rv",dx*.0042); if(l.st) l.st.sv+=dy*.0024; } onSwingMove(v); if(CC.st) CC.st.st.boost=Math.min(1.2,CC.st.st.boost+v*.0025); p.d+=dx; if(Math.abs(p.d)>26){ p.d=0; ccDo("swing",performance.now()-30); } });
+  const up=()=>{ if(p&&!p.u&&performance.now()-p.t<260&&Math.abs(p.lx-p.x)<20) ccDo("tap",p.t); p=null; }; box.addEventListener("pointerup",up); box.addEventListener("pointercancel",()=>{ p=null; }); }
+/* 一首歌結束：這首跟了幾句、最多幾個人一起喊（S 級照原本的積分規則） */
+function ccSongEnd(a,art){ if(!a||a.sum) return; a.sum=true; const tot=a.notes.length, h=a.notes.filter(n=>n.r).length; let mx=0; CC.hit.forEach(s=>{ mx=Math.max(mx,s.size); }); if(art||!h||!tot) return; const r=h/tot, gr=r>=.9?"S":""; ui.chantBest=Math.max(ui.chantBest||0,h*100);
+  const ls=lightsea(); if(ls&&!ls.demo){ try{ const A=S.get(K.ccCheer,{})||{}, now=Date.now(); Object.keys(A).forEach(k=>{ if(+(k.replace(/\D/g,"")||now)<now-30*864e5) delete A[k]; }); const c=A[ls.cid]=A[ls.cid]||{}, s=c[a.sid]=c[a.sid]||{}; s[ccMe()]=Math.max(s[ccMe()]||0,h); S.set(K.ccCheer,A); }catch(e){} }
+  const e=document.getElementById("ccSum"); if(!e) return; e.innerHTML=`<small>《${esc(trackName(a.sid))}》</small>${gr==="S"?`<b>S</b><p>你跟了 ${h} 句${mx>1?`，最多 ${mx} 人一起喊`:"，全部跟上"}</p>`:`<p class="big">你跟著喊了 ${h} 句</p>${mx>1?`<p>最多 ${mx} 人一起喊</p>`:""}`}`; e.classList.add("on"); CC.sumT=Date.now(); setTimeout(()=>e.classList.remove("on"),6500); if(CC.st&&r>=.75) CC.st.confetti(); }
+
+/* ---------- 畫面 ---------- */
+function ccMount(box,view){ const host=box.querySelector(".cc-3d"), cv=box.querySelector(".cc-sea"), glow=box.dataset.glow; seaRun2D(cv,glow); if(!C3.gl()) return;
+  loadThree().then(()=>lazy("stage3d")).then(()=>{ if(!box.isConnected) return; const go=q=>{ try{ const s=STG.mount(host,{view,q0:q,tick:ccTickF}); CC.st=s; CC.sk=""; s.st.col=box.dataset.lit; s.st.col2=box.dataset.glow2; s.onlevel=()=>{ if(!box.isConnected) return; const o=s; go(); setTimeout(()=>o.destroy(),60); }; box.classList.add("is3d"); if(cv.isConnected) cv.remove(); ccBeat(); }catch(e){ console.warn("stage3d",e); if(cv.isConnected) seaRun(cv,glow); } }; go(); }).catch(()=>{ if(cv.isConnected) seaRun(cv,glow); }); }
+function ccEnd(){ clearInterval(CC.iv); CC.iv=null; ccAudioStop(); ccNetOff(); if(CC.st){ CC.st.destroy(); CC.st=null; } CC.sk=""; CC.talk=false; CC.hit=new Map(); }
+function ccStart(box,view){ ccEnd(); const ls=lightsea(); ccMount(box,view); if(!ls.demo||window.__ccWs) ccNetOn(ls.cid); ccInput(box); CC.iv=setInterval(ccBeat,400); ccBeat(); ccWho(); }
+const ccShell=(ls,g,glow,cls,x,inner)=>`<div class="concert2 cc3 ${cls}" role="dialog" aria-label="演唱會" data-glow="${glow}" data-lit="${ccVivid(glow)}" data-glow2="${ccMix(glow)}"><canvas class="cc-sea"></canvas><div class="cc-3d"></div><i class="cc-shade"></i>
+    <header class="cc3-top"><button class="cc3-x" data-a="${x}" aria-label="離開"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><div><b>${esc(ls.title||"")}</b><small id="ccNow"></small></div><span id="ccCount"></span></header>
+    <button id="ccSnd" class="cc3-snd" data-a="ccSnd" hidden>點一下開聲音</button>
+    <div id="ccTog" class="cc3-tog"></div><div id="ccSum" class="cc3-sum"></div><div id="ccCmd" class="cc3-cmd"></div><div id="ccMis" class="cc-mis" hidden><i></i><b></b></div>
+    <div id="ccSub" class="cc3-sub"></div>${inner}</div>`;
+concertOn=function(){ const ls=lightsea(); if(!ls){ toast("現在沒有演唱會"); return; } if(!ls.demo&&!tourGate()) return; audioUnlock();
+  const gid0=ls.gid, own=hasStick(gid0), gid=own?gid0:"generic", g=groupOf(gid0), glow=gTheme(gid0)||stickOf(gid).glow||GRADS[g.g%GRADS.length][0]; ui.ccCount=1; ui.swings=0; ui.heat=0; ui.ccStart=Date.now(); ui.ccGroup=gid0;
+  layer.innerHTML=ccShell(ls,g,glow,"","concertOff",`<div class="ls-box concert-ls" data-ls="${gid}" data-o="swing,bright,pulse,still"></div><div id="ccLog" class="cc3-log"></div>
+    <nav class="cc3-ft"><button data-a="ccCheer" class="${ccCheerOn()?"on":""}">應援</button><button data-a="bdOpen" id="ccBd">舉牌</button><button data-a="ccChat">留言</button></nav>`);
+  mountSticks(layer); const box=ccOn(); clearInterval(ccTimer); ccTimer=setInterval(ccTick,400); ccStart(box,"seat"); ccTick(); };
+artStageOn=function(){ const s=session(), mid=s.member||uniMe(), ls=lightsea(); if(!ls){ toast("現在沒有演唱會"); return; } audioUnlock(); const g=groupOf(ls.gid), glow=gTheme(ls.gid)||GRADS[g.g%GRADS.length][0]; ui.stMid=mid; ui.ccCount=1;
+  layer.innerHTML=ccShell(ls,g,glow,"stage","stOff",`<div class="st-bds" id="stBds"></div><div id="ccLog" class="cc3-log"></div><div class="st-dock" id="stDock">${stDockHtml()}</div>`);
+  const box=ccOn(); clearInterval(ccTimer); ccTimer=setInterval(()=>{ ccTick(); stTick(); },400); ccStart(box,"stage"); ccTick(); clearInterval(ui.stBdT); ui.stBdT=setInterval(stBoardPop,2300); setTimeout(stBoardPop,700); };
+/* 藝人的控台：平常只有「跟大家說」和一排字；燈色、效果按了才打開 */
+stDockHtml=function(){ const ls=lightsea(); if(!ls||!stCan()) return ""; const cc=curConcert(), tl=cc&&ccTimeline(cc), nx=tl&&tl.next, left=tl&&tl.cur?Math.max(0,Math.round((tl.cur.at+(trackOf(tl.cur.sid)||{dur:180}).dur*1000-Date.now())/6e4)):0;
+  return `${nx?`<p class="cc3-nx">下一首　《${esc(trackName(nx.sid))}》${left?`　約 ${left} 分後`:""}</p>`:""}<button class="cc3-say" data-a="ccSay">跟大家說…</button><nav class="cc3-ft"><button data-a="ccLight">燈光</button><button data-a="ccCmds">指揮</button><button data-a="ccPop">彩帶</button><button data-a="stMenu">更多</button></nav>`; };
+function ccLight(){ const ls=lightsea()||{}, col=ls.color||"", fx=ls.fx||"breath", mid=ui.stMid; stSheet(`<b class="st-sht">燈色</b><div class="st-cols">${[["",grad(MEMBERS[mid].g)],...LS_COLORS.map(h=>[h,h])].map(([v,bg])=>`<button class="${col===v?"on":""}" data-a="stColor" data-v="${v}" style="background:${bg}" aria-label="燈色"></button>`).join("")}</div><b class="st-sht">效果</b><div class="cc3-tx">${Object.entries(LS_FX).map(([k,l])=>`<button class="${fx===k?"on":""}" data-a="stFx" data-v="${k}">${l}</button>`).join("")}</div>`); }
+const ccReLight=()=>{ if(layer.querySelector(".st-shw .st-cols")){ layer.querySelector(".st-shw").remove(); ccLight(); const w=layer.querySelector(".st-shw"); if(w){ w.style.transition="none"; w.firstElementChild.style.transition="none"; w.classList.add("open"); } } };
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t||!ccOn()) return; const a=t.dataset.a;
+  if(a==="ccCheer"){ const v=!ccCheerOn(); try{ localStorage.setItem("hc_cc_cheer",v?"1":"0"); }catch(x){} t.classList.toggle("on",v); toast(v?"跟著大家一起喊":"只看表演"); ccBeat(); }
+  else if(a==="ccChat") ccChat(); else if(a==="ccSay") ccSay(); else if(a==="ccLight") ccLight();
+  else if(a==="ccCmds") stSheet(`<div class="cc3-ls">${[["wave","一起揮"],["white","亮白燈"],["text","排字"],["mission","全場任務"]].map(([k,l])=>`<button data-a="stCmd" data-v="${k}">${l}</button>`).join("")}</div>`);
+  else if(a==="ccPop"){ lsCmd("pop"); ccBeat(); ccNudge(); }
+  else if(a==="ccSnd"){ audioUnlock(); const u=CC.au; if(u&&u.go){ const g=u.go; u.go=null; g(); } else ccTap(false); }
+  else if(a==="stColor"||a==="stFx"){ ccNudge(); setTimeout(()=>{ ccReLight(); ccBeat(); },0); }
+  else if(a==="stCmd"||a==="stTextOk"){ ccNudge(); if(t.dataset.v!=="text") setTimeout(()=>{ const w=layer.querySelector(".st-shw"); if(w) w.remove(); ccBeat(); },0); }
+  else if(a==="stPlay"||a==="stEnd") ccNudge(); });
+/* 離開：關掉聲音、通道、3D */
+const _ccOff=concertOff; concertOff=function(){ const a=CC.au; if(a) ccSongEnd(a,true); ccEnd(); const d=!!ui.lsDemo; ui.lsDemo=null; _ccOff.apply(this,arguments); if(d) try{ render(); }catch(e){} };
+const _stOff9=stOff; stOff=function(){ ccEnd(); ui.lsDemo=null; return _stOff9.apply(this,arguments); };
+rgSync=function(){};   /* 舊的「加入音樂挑戰」不再跳出來；管理員在後台試玩節拍還是用原本的 */
+/* 試看（管理員）：5 秒後開始唱，只在這支手機上，不會通知任何人 */
+function ccDemoSet(gid,sid){ const T=getTracks(), own=Object.keys(T).filter(id=>{ const x=songOf(id); return x&&x.gid===gid; }).slice(0,2), set=sid?[sid]:[...own,"demo"]; ui.rgDemoG=gid; const n=Date.now(); ui.lsDemo={id:"demo",demo:true,gid,title:(groupOf(gid)||{}).name+" LIVE",startTs:n+5000,endTs:n+30*60e3,setlist:set.map(x=>({sid:x})),nIa:set.length}; audioUnlock(); trackBuffer(set[0]).catch(()=>{}); }
+demoConcert=function(sid){ const x=sid!=="demo"&&songOf(sid); ccDemoSet(x?x.gid:coreStickGroup(),sid); concertOn(); };
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; if(t.dataset.a==="ccTry"&&isAdminAcct()&&!liveConcert()){ const me=(session()||{}).member||uniMe(), g=MEMBERS[me]&&MEMBERS[me].group; ccDemoSet(followed().includes(g)||!followed().length?g||coreStickGroup():coreStickGroup()); concertOn(); } });
