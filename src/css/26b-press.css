@@ -34,3 +34,8 @@
 .nw-gs{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0 4px}.page.nw .nw-gs button{height:36px;font-size:15px;font-weight:700;color:var(--ink-2)}
 .nw-rel{margin-top:26px;border-top:2px solid var(--ink);padding-top:16px}
 [data-theme="dark"] .nw-k,[data-theme="dark"] .nw-in i,[data-theme="dark"] .nw-top5 li:nth-child(-n+3) b{color:#ff6b70}
+/* 各社 */
+.nw small .nw-s{display:inline!important;margin:0;font-size:13px;font-weight:800;color:var(--ink-2)}.nw small .p-d{color:#fff;background:#111;padding:1px 6px 2px;border-radius:3px}[data-theme="dark"] .nw small .p-d{color:#111;background:#fff}.nw small .p-s{color:#d6202c}.nw small .p-o{color:#1f5fd0}.nw small .p-t{color:#0b7f58}.nw small .p-m{color:#c23c84}[data-theme="dark"] .nw small .p-s{color:#ff6b70}[data-theme="dark"] .nw small .p-o{color:#7fa9ff}[data-theme="dark"] .nw small .p-t{color:#4fcb9f}[data-theme="dark"] .nw small .p-m{color:#f08abb}
+.nw-d .nw-mast b{font-family:"HcArchivo","Arial Black",-apple-system,"PingFang TC",sans-serif;font-weight:900;font-size:26px}.out-s .nw-mast b{color:#d6202c}.out-o .nw-mast b{color:#1f5fd0}.out-t .nw-mast b{color:#0b7f58}.out-m .nw-mast b{color:#c23c84}
+.out-d .nw-mast{margin:0 -18px;padding:16px 18px 15px;background:#0d0d0f;border:0;color:#fff}.out-d .nw-mast b{font-size:32px}.out-d .nw-mast span{font-size:15px;font-weight:600;opacity:.7}
+.out-d figure{position:relative;margin-left:-18px!important;margin-right:-18px!important}.out-d figcaption{padding:0 18px}.out-d figure:after{content:"D社";position:absolute;right:14px;top:12px;color:rgba(255,255,255,.82);font:900 24px/1 "HcArchivo","Arial Black",-apple-system,"PingFang TC",sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.35)}

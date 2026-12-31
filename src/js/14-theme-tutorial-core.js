@@ -324,6 +324,7 @@ const newsOf=id=>newsAll(true).find(x=>x.id===id);
 const newsSub=()=>{ const n=newsAll()[0]; return n?esc(nwT(n)):"還沒有新聞"; };
 function newsAdminHtml(){ const d=ui.nwDraft||(ui.nwDraft={title:"",body:"",gids:[],img:""}), H=S.get(K.newsHide,{})||{}, L=newsAll(true);
   return `<section class="card studio" id="nwForm"><div class="foc-cfg-h"><h3>${d.editId?"編輯新聞":"發新聞"}</h3></div>
+    <span class="fld-lab">哪一社</span><div class="chips wrap">${Object.keys(NW_P).map(k=>`<button class="chip ${(d.out||"h")===k?"on":""}" data-a="nwOutS" data-v="${k}">${NW_P[k][0]}</button>`).join("")}</div>
     <span class="fld-lab">標題</span><label class="field"><input id="nwTi" maxlength="60" placeholder="輸入文字" value="${esc(d.title)}"></label>
     <span class="fld-lab">內容</span><label class="field ann-ta"><textarea id="nwBo" rows="5" maxlength="2000" placeholder="輸入文字">${esc(d.body)}</textarea></label>
     <span class="fld-lab">相關藝人</span><div class="chips wrap">${GROUPS.map(g=>`<button class="chip ${d.gids.includes(g.id)?"on":""}" data-a="nwG" data-v="${g.id}">${esc(g.name)}</button>`).join("")}</div>

@@ -586,19 +586,20 @@ function clickAdm(a,t,e,r){ switch(a){
     case "newsOpen": navTo(t.dataset.b+"&id="+encodeURIComponent(t.dataset.v)); window.scrollTo(0,0); break;
     case "openNews": navTo("#/fan/core?p=news"+(t.dataset.id?"&id="+encodeURIComponent(t.dataset.id):"")); window.scrollTo(0,0); break;
     case "nwG": { nwKeep(); const d=ui.nwDraft, v=t.dataset.v; d.gids=d.gids.includes(v)?d.gids.filter(x=>x!==v):[...d.gids,v]; lsRerender(); break; }
+    case "nwOutS": nwKeep(); ui.nwDraft.out=t.dataset.v; lsRerender(); break;
     case "nwImg": { nwKeep(); const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
       inp.onchange=async()=>{ const f0=inp.files&&inp.files[0]; if(!f0) return; const f=await cropImg(f0,{ratio:16/9}); if(!f) return; ui.nwBusy=true; lsRerender();
         try{ const b=await shrinkImg(f,1600); const url=(HB_ON&&await hbImgUrl("gph_news_"+Date.now().toString(36)+".jpg",b))||await new Promise(res=>{ const rd=new FileReader(); rd.onload=()=>res(rd.result); rd.readAsDataURL(b); }); if(ui.nwDraft) ui.nwDraft.img=url; }catch(e){ toast("這張圖讀不出來"); }
         ui.nwBusy=false; lsRerender(); }; pickClick(inp); break; }
-    case "nwEd": { const n=newsOf(t.dataset.v); if(!n) break; ui.nwDraft={title:n.title||"",body:n.body||"",gids:(n.gids||[]).filter(groupOf),img:n.img||"",editId:n.id,auto:!!n.auto,img0:n.img||""}; lsRerender(); setTimeout(()=>{ const f=document.getElementById("nwForm"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); },30); break; }
+    case "nwEd": { const n=newsOf(t.dataset.v); if(!n) break; ui.nwDraft={title:n.title||"",body:n.body||"",gids:(n.gids||[]).filter(groupOf),img:n.img||"",editId:n.id,auto:!!n.auto,out:nwOut(n),img0:n.img||""}; lsRerender(); setTimeout(()=>{ const f=document.getElementById("nwForm"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); },30); break; }
     case "nwEdX": { const d=ui.nwDraft; if(d&&d.img&&d.img!==d.img0) mediaDel(d.img); ui.nwDraft=null; lsRerender(); break; }
     case "nwImgDel": { nwKeep(); const d=ui.nwDraft; if(d){ if(!d.editId||d.img!==d.img0) mediaDel(d.img); d.img=""; } lsRerender(); break; }
     case "nwPost": { nwKeep(); const d=ui.nwDraft; if(!d||!d.title.trim()||!d.body.trim()){ toast("標題和內容都要填"); break; }
-      if(d.editId){ const up={title:d.title.trim(),body:d.body.trim(),img:d.img||"",gids:d.gids.filter(groupOf)};
+      if(d.editId){ const up={title:d.title.trim(),body:d.body.trim(),img:d.img||"",gids:d.gids.filter(groupOf),out:d.out||"h"};
         if(d.auto){ if(up.img===d.img0) delete up.img; const E={...(S.get(K.newsEd,{})||{})}; E[d.editId]=up; S.set(K.newsEd,E); }
         else { S.set(K.news,getNewsM().map(x=>x.id===d.editId?{...x,...up}:x)); if(d.img0&&d.img0!==up.img) mediaDel(d.img0); }
         ui.nwDraft=null; lsRerender(); toast("已更新"); break; }
-      const n={id:"nw"+Date.now(),title:d.title.trim(),body:d.body.trim(),img:d.img||"",gids:d.gids.filter(groupOf),ts:Date.now()};
+      const n={id:"nw"+Date.now(),title:d.title.trim(),body:d.body.trim(),img:d.img||"",gids:d.gids.filter(groupOf),out:d.out||"h",ts:Date.now()};
       S.set(K.news,[n,...getNewsM()].slice(0,200)); feedPush({kind:"news",group:n.gids[0]||"",text:n.title.slice(0,80),newsId:n.id,direct:true},n.gids.length?"gs:"+n.gids.join(","):"all");
       ui.nwDraft=null; lsRerender(); toast("已發布"); break; }
     case "nwDel": { const id=t.dataset.v, n=getNewsM().find(x=>x.id===id); if(n&&n.img) mediaDel(n.img); S.set(K.news,getNewsM().filter(x=>x.id!==id)); S.set(K.notifs,S.get(K.notifs,[]).filter(x=>x.newsId!==id)); lsRerender(); toast("已刪除"); break; }
