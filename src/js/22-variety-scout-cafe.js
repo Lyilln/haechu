@@ -380,7 +380,10 @@ function bzDemo(){ if(!demoOn()) return []; if(ui.bzDemo) return ui.bzDemo; cons
 const bzGet=id=>bzAll().find(x=>x.id===id);
 function bzPut(b){ if(String(b.id).startsWith("demo_")){ const D=bzDemo(), i=D.findIndex(x=>x.id===b.id); if(i>=0) D[i]=b; return; } const L=S.get(BZ_KEY,[])||[], i=L.findIndex(x=>x.id===b.id); if(i>=0) L[i]=b; else L.unshift(b); S.set(BZ_KEY,L.slice(0,200)); }
 const bzOpen=b=>b.st!=="done"&&Date.now()<b.end;
-const bzSubs=b=>b.mids.filter(m=>((b.ans||{})[m]||{}).img);
+/* 1/1 她：人（藝人或帳號）已經刪掉，廣告和雜誌也要跟著收起來。只是不顯示，資料不動；同一本裡還在的人照常 */
+let bzGA=null, bzGT=0;
+function bzGone(m){ if(/^sv:|^pr:/.test(String(m))) return false; if(!MEMBERS[m]) return Object.keys(MEMBERS).length>0; if(MEMBERS[m].npc||MEMBERS[m].official) return false; if(!bzGA||Date.now()-bzGT>2000){ bzGT=Date.now(); bzGA=new Set(Object.values(ACCOUNTS||{}).map(a=>a&&a.member).filter(Boolean)); } return bzGA.size>1&&!bzGA.has(m); }
+const bzSubs=b=>b.mids.filter(m=>((b.ans||{})[m]||{}).img&&(String(b.id).startsWith("demo_")||!bzGone(m)));
 const bzKind=b=>b.type==="mag"?"雜誌":"代言";
 const bzOut=b=>b.type==="ad"||!bzOpen(b);   /* 代言：交了就公開；雜誌：拍攝結束才發售 */
 function bzArtTodo(mid){ return bzAll().some(b=>bzOpen(b)&&b.mids.includes(mid)&&!((b.ans||{})[mid]||{}).img&&((b.ans||{})[mid]||{}).st!=="no"); }

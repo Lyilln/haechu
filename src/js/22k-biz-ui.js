@@ -14,7 +14,7 @@ const bzArt=(b,m,sm=true)=>b.type==="mag"?bzCover(b,{sm}):bzPoster(b,m,{sm});
 /* 預覽：還沒交件時先放藝人自己的照片 */
 const bzMock=(b,mid,d)=>{ d=d||{}; const src=d.img?"":mPhoto(mid)||gPhoto((MEMBERS[mid]||{}).group)||""; return {...b,mids:[mid],ans:{[mid]:{st:"ok",img:d.img||"x",src,text:d.text||"",qa:d.qa||[]}}}; };
 const bzGive=b=>b.type==="mag"?"封面拍攝":"廣告拍攝";
-const bzFaces=(b,sz=34)=>`<span class="bzu-fc">${b.mids.map(m=>{ const a=(b.ans||{})[m]||{}; return `<i class="${a.img?"ok":a.st==="no"?"no":""}">${vsAv(m,sz)}</i>`; }).join("")}</span>`;
+const bzFaces=(b,sz=34)=>`<span class="bzu-fc">${b.mids.filter(m=>!bzGone(m)).map(m=>{ const a=(b.ans||{})[m]||{}; return `<i class="${a.img?"ok":a.st==="no"?"no":""}">${vsAv(m,sz)}</i>`; }).join("")}</span>`;
 
 /* ---------- 粉絲 ---------- */
 function bzAdHtml(b,artist){ const me=myId(), sub=bzSubs(b); setTimeout(bzTurnGo,0);
@@ -48,7 +48,7 @@ function viewBizArtist(mid,id){ bzPw(); const base="#/artist?tab=foc&p=biz", ans
     ${!inv.length&&!todo.length&&!done.length?`<p class="bzk-no">還沒有邀約<br>回歸的時候，品牌和雜誌會來找你</p>`:""}
     ${rest.length?`<h3>其他藝人</h3><div class="bzw-r">${rest.slice(0,12).map(b=>w(b,bzSubs(b)[0])).join("")}</div>`:""}</main>`; }
 /* 邀約：一打開就是自己登上去的樣子 */
-const bzInv=(b,mid,big)=>{ const oth=b.mids.filter(m=>m!==mid); return `<article class="bzu-i ${big?"big":""}"><div class="bzu-p">${bzArt(bzMock(b,mid),mid)}</div><h2>${esc(b.name)}</h2>${b.amb?`<strong>${esc(b.amb.t)}</strong>`:""}<p>${esc(b.concept||"")}</p><dl>${b.amb?`<div><dt>期間</dt><dd>${b.amb.d} 天</dd></div>`:""}<div><dt>酬勞</dt><dd>${fmt(b.reward||0)} 積分</dd></div><div><dt>交件</dt><dd>${vsLeft(b.end)}</dd></div>${oth.length?`<div><dt>一起拍</dt><dd>${esc(oth.length>2?`${oth.length} 位團員`:oth.map(vsName).join("・"))}</dd></div>`:""}</dl><nav><button data-a="bzNo" data-id="${b.id}">婉拒</button><button class="m" data-a="bzOkGo" data-id="${b.id}">接下</button></nav></article>`; };
+const bzInv=(b,mid,big)=>{ const oth=b.mids.filter(m=>m!==mid&&!bzGone(m)); return `<article class="bzu-i ${big?"big":""}"><div class="bzu-p">${bzArt(bzMock(b,mid),mid)}</div><h2>${esc(b.name)}</h2>${b.amb?`<strong>${esc(b.amb.t)}</strong>`:""}<p>${esc(b.concept||"")}</p><dl>${b.amb?`<div><dt>期間</dt><dd>${b.amb.d} 天</dd></div>`:""}<div><dt>酬勞</dt><dd>${fmt(b.reward||0)} 積分</dd></div><div><dt>交件</dt><dd>${vsLeft(b.end)}</dd></div>${oth.length?`<div><dt>一起拍</dt><dd>${esc(oth.length>2?`${oth.length} 位團員`:oth.map(vsName).join("・"))}</dd></div>`:""}</dl><nav><button data-a="bzNo" data-id="${b.id}">婉拒</button><button class="m" data-a="bzOkGo" data-id="${b.id}">接下</button></nav></article>`; };
 /* 交件：上面是成品，下面填，邊打邊變 */
 function bzForm(b,mid,a){ const d=ui.bzD&&ui.bzD.id===b.id?ui.bzD:(ui.bzD={id:b.id,img:a.img||"",w:a.w,h:a.h,raw:a.raw||"",pl:a.pl||null,pr:a.pr||null,text:a.text||"",qa:(a.qa||[]).slice(),...(a.img?{}:bzDrGet(b,mid))});
   return `<main class="page bzw bzu-f"><label class="bzu-pv" aria-label="選照片"><span id="bzPv">${bzArt(bzMock(b,mid,d),mid,false)}</span><em class="${d.img?"h":""}">${d.img?"換照片":"放上你的照片"}</em><input type="file" accept="image/*" id="bzPic"></label>
@@ -63,7 +63,7 @@ const bzGrow=t=>{ t.style.height="auto"; t.style.height=t.scrollHeight+"px"; };
 document.addEventListener("input",e=>{ const t=e.target; if(t.id==="bzTxt"||t.classList&&t.classList.contains("bzQa")){ bzGrow(t); setTimeout(bzPvUp,0); } else if(t.closest&&t.closest(".bza-f")) setTimeout(bzAPv,0); });
 
 /* ---------- 管理 ---------- */
-function bzAdminHtml(){ bzPw(); if(ui.bzAddOpen) return bzAForm(); const E=bzAll().filter(b=>!String(b.id).startsWith("demo_")), O=E.filter(bzOpen).sort((a,b)=>a.end-b.end), D=E.filter(b=>!bzOpen(b));
+function bzAdminHtml(){ bzPw(); if(ui.bzAddOpen) return bzAForm(); const E=bzAll().filter(b=>!String(b.id).startsWith("demo_")&&b.mids.some(m=>!bzGone(m))), O=E.filter(bzOpen).sort((a,b)=>a.end-b.end), D=E.filter(b=>!bzOpen(b));
   const row=b=>{ const n=bzSubs(b).length, no=b.mids.filter(m=>((b.ans||{})[m]||{}).st==="no").length, m=bzSubs(b)[0]||b.mids[0]; return `<div class="bza-i"><button class="t" data-a="bzAOpen" data-id="${b.id}"><i>${m?bzArt(n?b:bzMock(b,m),m):""}</i><span><b>${esc(b.name)}</b><small>${b.amb?esc(b.amb.t)+"　":""}${bzOpen(b)?`${vsLeft(b.end)}　交件 ${n}／${b.mids.length-no}`:b.type==="mag"?`賣出 ${fmt(Object.keys(b.buys||{}).length)} 本`:`${fmt(Object.values(b.likes||{}).reduce((k,x)=>k+(x||[]).length,0))} 人喜歡`}</small>${bzFaces(b,28)}</span></button><button class="o" data-a="bzAMore" data-id="${b.id}" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>`; };
   return `<div class="bzw bza"><button class="bza-new" data-a="bzAddOpen">發邀約</button>${vetHtml()}${O.length?`<h3>進行中</h3>${O.map(row).join("")}`:""}${D.length?`<h3>已公開</h3>${D.slice(0,40).map(row).join("")}`:""}${!E.length?`<p class="bzk-no">還沒有發過邀約</p>`:""}</div>`; }
 const bzADef=()=>({type:"ad",mids:[],days:5,reward:500,price:500,qs:["","",""]});
