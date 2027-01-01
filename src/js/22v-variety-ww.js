@@ -432,4 +432,4 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a^='ww']"
         const mc=r.mc===me; if(c==="pub"&&!mc&&!(seat&&(r.st!=="on"||(r.alive[me]&&r.ph==="day")))) return false; if(c==="wolf"&&!(r.st==="on"&&al&&wwWolf(r,me)&&r.roles[me]!=="mol"&&r.ph==="night")) return false; if(c==="aud"&&al&&r.st==="on") return false; if(r.qk){ if(r.gs||qiMute(r,me)||qgBlock(r,me,v)) return false; if(r.auto) delete r.auto[me]; }
         const n=mc?"主持人":seat?wwNm(r,me):wwMyName(); r.ch=(r.ch||[]).concat(Object.assign({u:me,n,t:v.slice(0,120),c,ts:Date.now()},mc?{mc:1}:{})).slice(-300); if(c==="pub") ghHit(r); return r; }); break; }
   } });
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="wwMsg"){ e.preventDefault(); const b=document.querySelector('[data-a="wwSay"]'); if(b) b.click(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&e.target&&e.target.id==="wwMsg"){ e.preventDefault(); const b=document.querySelector('[data-a="wwSay"]'); if(b) b.click(); } });

@@ -91,7 +91,7 @@ document.addEventListener("input",e=>{ const t=e.target, id=t.id;
   else if(id==="meNick"||id==="meIntro"){ const n=document.getElementById(id+"N"); if(n) n.textContent=t.value.length; ui.meDraft={nick:(document.getElementById("meNick")||{}).value,intro:(document.getElementById("meIntro")||{}).value}; }
   else if(id==="cmQ") cmSearchRun(t.dataset.g,t.value); });
 document.addEventListener("input",e=>{ if(e.target.id!=="exQ") return; const q=nz(e.target.value.trim());
-  if(q&&!ui.exAll){ ui.exAll=true; ui.exQ=q; render(); const i=document.getElementById("exQ"); if(i){ i.value=q; i.focus(); } }
+  if(q&&!ui.exAll){ ui.exAll=true; ui.exQ=q; render(); const i=document.getElementById("exQ"); if(i&&i!==e.target){ i.value=e.target.value; i.focus(); } }
   document.querySelectorAll(".ex-g").forEach(r=>r.hidden=!!q&&!r.dataset.q.includes(q)); });
 document.addEventListener("scroll",e=>{ const b=e.target; if(!b||b.id!=="exBan") return; const i=Math.round(b.scrollLeft/b.clientWidth); document.querySelectorAll(".ex-dots i").forEach((d,k)=>d.classList.toggle("on",k===i)); },true);
 document.addEventListener("scroll",e=>{ const b=e.target; if(!b||b.id!=="spBan") return; const n=b.children.length, k=Math.round(b.scrollLeft/Math.max(1,b.clientWidth)), c=document.getElementById("spCnt"), th=document.getElementById("spThumb"); if(c) c.textContent=String(k+1).padStart(2,"0"); if(th) th.style.transform=`translateX(${k*100}%)`; },true);

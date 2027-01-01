@@ -30,7 +30,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const AMB_T=["","品牌之友","品牌大使","全球品牌大使"], AMB_D=30*864e5;
 const ambNew=gid=>({t:AMB_T[cbTier(gid)],d:30});
 const ambTo=b=>b.end+AMB_D;
-const ambLive=b=>!!(b.amb&&bzSubs(b).length&&Date.now()<ambTo(b)), ambAll=()=>bzAll().filter(ambLive);
+const ambLive=b=>!!(b.amb&&bzSubs(b).length&&Date.now()<ambTo(b)), ambAll=()=>bzAll().filter(b=>ambLive(b)&&bzOut(b));
 const ambOf=mid=>ambAll().filter(b=>bzSubs(b).includes(mid));
 /* 還在談的（邀請出去還沒截止）也先佔住 */
 const ambHold=()=>bzAll().filter(b=>b.amb&&(ambLive(b)||bzOpen(b)&&b.mids.some(m=>((b.ans||{})[m]||{}).st!=="no")));

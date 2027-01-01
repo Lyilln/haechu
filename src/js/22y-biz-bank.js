@@ -35,7 +35,7 @@ function bzFact(mid,at){ const m=MEMBERS[mid], gid=m&&m.group, g=gid&&groupOf(gi
   try{ const d=getDebut().filter(x=>x.gid===gid&&x.status==="ok"&&x.day&&x.day<=n).sort((a,b)=>a.day-b.day)[0]; F.debut=d?d.day:0; }catch(e){}
   try{ const o=Object.fromEntries(songs.map(x=>[x.id,x])); F.wins=Object.keys(getMShow().wins||{}).sort().flatMap(w=>Object.entries(getMShow().wins[w]||{}).filter(x=>o[x[1]]).map(x=>({s:t(o[x[1]].title),sh:(SHOWS.find(y=>y.id===x[0])||{}).name||""}))); }catch(e){ F.wins=[]; }
   try{ F.cc=W.cc.slice(-2).map(c=>t(c.title)); }catch(e){} try{ F.vs=[...new Set(vsAll().filter(e=>(e.mids||[]).includes(mid)&&e.st==="done"&&!e.demo&&!/^demo/.test(String(e.id))).map(e=>t(VSHOW[e.show].name)))]; }catch(e){}
-  try{ F.ad=[...new Set(bzAll().filter(b=>b.type==="ad"&&!/^demo_/.test(String(b.id))&&((b.ans||{})[mid]||{}).img).map(b=>b.name))]; }catch(e){} try{ F.fs=fsAll().filter(e=>e.gid===gid&&(e.endTs||e.ended)&&(e.endTs||0)<n).length; }catch(e){}
+  try{ F.ad=[...new Set(bzAll().filter(b=>b.type==="ad"&&bzOut(b)&&!/^demo_/.test(String(b.id))&&((b.ans||{})[mid]||{}).img).map(b=>b.name))]; }catch(e){} try{ F.fs=fsAll().filter(e=>e.gid===gid&&(e.endTs||e.ended)&&(e.endTs||0)<n).length; }catch(e){}
   try{ const p=getPosts().filter(p=>p.member===mid&&p.ts>n-30*864e5&&p.ts<n&&p.media&&!p.vis).sort((a,b)=>b.ts-a.ts)[0]; F.post=p?bzDay(p.ts):""; }catch(e){}
   try{ const b=/^(\d+)-(\d+)$/.exec((S.get(K.bdays,{})||{})[mid]||""); if(b){ let d=new Date(new Date(n).getFullYear(),b[1]-1,+b[2]).getTime(); if(d<n-864e5) d=new Date(new Date(n).getFullYear()+1,b[1]-1,+b[2]).getTime(); F.bd=Math.ceil((d-n)/864e5); } }catch(e){}
   F.mates=groupArtists(gid).filter(x=>x!==mid).map(vsName); return F; }

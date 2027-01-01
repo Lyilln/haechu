@@ -314,9 +314,13 @@ function morphKids(a,b){ const ok=[...a.childNodes], nk=[...b.childNodes], byKey
   const used=new Set(); let free=ok.filter(n=>!morphKey(n)); let ref=a.firstChild;
   nk.forEach(n=>{ const k=morphKey(n); let o=k?byKey.get(k):null; if(o&&used.has(o)) o=null;
     if(!o&&!k){ while(free.length&&used.has(free[0])) free.shift(); const c=free[0]; if(c&&c.nodeType===n.nodeType&&c.nodeName===n.nodeName){ o=c; free.shift(); } }
-    if(o){ used.add(o); if(o!==ref) a.insertBefore(o,ref); else ref=ref.nextSibling; morphNode(o,n); }
+    if(o){ used.add(o); if(o!==ref){ if(o.contains(document.activeElement)&&document.activeElement!==document.body){ while(ref&&ref!==o){ const x=ref.nextSibling; a.appendChild(ref); ref=x; } ref=o.nextSibling; } else a.insertBefore(o,ref); } else ref=ref.nextSibling;   /* 正在打字的那一塊不能搬（一搬鍵盤就斷），改搬它前面的 */ morphNode(o,n); }
     else a.insertBefore(n,ref); });
   ok.forEach(n=>{ if(!used.has(n)&&n.parentNode===a) n.remove(); }); }
+/* 1/2 她：搜尋只打得進英文。每打一下就整頁重畫、輸入框換成新的，注音／韓文／日文拼到一半就斷了
+   → 正在打字的那個框永遠不換掉：重畫時只改有變的地方（morph），框留在原地、游標和拼到一半的字都不動 */
+const typEl=()=>{ const a=document.activeElement; return a&&root.contains(a)&&(a.nodeName==="TEXTAREA"||a.nodeName==="INPUT"&&!/^(checkbox|radio|range|file|button|submit|color)$/.test(a.type))?a:null; };
+const caretBack=(el,o,p)=>{ if(!el||el===o) return; el.focus(); try{ el.setSelectionRange(p,p); }catch(e){} };
 function paint(html,hasNav,navHtml=""){
   if(window.__hcSnap){ if(ui.resuming) return; snapOff(); }   /* 重新載入：先墊著剛剛的畫面，等真的好了才換（44a-resume.js） */
   if(hasNav&&/<main class="page (ww|lnr)[ "]/.test(html)){ hasNav=false; navHtml=""; }   /* 12/26 狼人殺是整頁的：粉絲端、藝人端都不放導航列和上面的切換 */
@@ -328,6 +332,7 @@ function paint(html,hasNav,navHtml=""){
   /* 一模一樣的畫面就不要重畫（別人的資料同步進來、內容其實沒變時，重畫會讓照片閃一下、滑到一半跳掉） */
   if(ui._syncPaint&&!pgChg&&ui._pHtml===html&&ui._pNav===navHtml&&root.querySelector(":scope > .app")) return;
   ui._pHtml=html; ui._pNav=navHtml; html=imgLazy(html);   /* 沒滑到的照片先不載（44-memory.js） */
+  const sync=ui._syncPaint||!pgChg&&!!typEl();
   const KEEP0=new Map(); if(!pgChg) try{ root.querySelectorAll("[data-keep]").forEach(e=>KEEP0.set(e.getAttribute("data-keep"),e)); }catch(e){}
   setTimeout(tutCheck,500);
   setTimeout(()=>{ const s=session(); if(s&&!tutBusy()&&(s.role==="artist"||s.uni)) artBdayCheck(s.role==="artist"?s.member:uniMe()); },900);
@@ -341,11 +346,11 @@ function paint(html,hasNav,navHtml=""){
   const sig=n=>n?n.className+(n.querySelector(".nav-lens")?"L":"")+[...n.querySelectorAll(".nav-btn")].map(b=>b.dataset.v).join(","):"";   /* 11/24 圖示（選中／沒選中、紅點）不同不算換了一條導覽列，才不會整條重畫讓光圈跳過去 */
   if(hasNav&&oldNav&&newNav&&sig(oldNav)===sig(newNav)){
     const app=root.querySelector(":scope > .app"); const box=document.createElement("div"); box.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>`;
-    if(app&&ui._syncPaint&&!pgChg){ try{ morphNode(app,box.firstElementChild); }catch(e){ const a2=root.querySelector(":scope > .app"); box.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>`; if(a2) a2.replaceWith(box.firstElementChild); } }
+    if(app&&sync&&!pgChg){ try{ morphNode(app,box.firstElementChild); }catch(e){ const a2=root.querySelector(":scope > .app"); box.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>`; if(a2) a2.replaceWith(box.firstElementChild); } }
     else if(app) app.replaceWith(box.firstElementChild); else root.prepend(box.firstElementChild);
     const nb=[...newNav.querySelectorAll(".nav-btn")]; [...oldNav.querySelectorAll(".nav-btn")].forEach((b,k)=>{ b.className=nb[k].className; if(b.innerHTML!==nb[k].innerHTML) b.innerHTML=nb[k].innerHTML; if(nb[k].hasAttribute("aria-current")) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
     const L=oldNav.querySelector(".nav-lens"), i=nb.findIndex(b=>b.classList.contains("on")); if(L&&i>=0){ const f0=parseFloat(L.style.getPropertyValue("--i")); L.classList.remove("go"); L.style.setProperty("--i",i); L.style.setProperty("--f",i); if(!(f0!==i&&navTapped()&&AN.lens(L,f0,i))) L.style.transform=""; }
-  } else if(!hasNav&&!oldNav&&ui._syncPaint&&!pgChg&&root.querySelector(":scope > .app")&&root.children.length===1){ const box=document.createElement("div"); box.innerHTML=`<div class="app no-nav${pc}">${html}</div>`; try{ morphNode(root.querySelector(":scope > .app"),box.firstElementChild); }catch(e){ root.innerHTML=box.innerHTML; } }
+  } else if(!hasNav&&!oldNav&&sync&&!pgChg&&root.querySelector(":scope > .app")&&root.children.length===1){ const box=document.createElement("div"); box.innerHTML=`<div class="app no-nav${pc}">${html}</div>`; try{ morphNode(root.querySelector(":scope > .app"),box.firstElementChild); }catch(e){ root.innerHTML=box.innerHTML; } }
   else root.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>${hasNav?navHtml:""}`;
   try{ KEEP0.forEach((o,k)=>{ const n=root.querySelector(`[data-keep="${k}"]`); if(n&&n!==o&&!o.isConnected) n.replaceWith(o); }); }catch(e){}   /* 12/16 同一頁重畫：沒變的 3D／畫布直接搬回去，不重建 */
   /* 保險：這頁應該有導覽列卻不見了，補回去 */
@@ -355,7 +360,7 @@ function paint(html,hasNav,navHtml=""){
       if(oL&&nL&&ob.length===nb.length){ ob.forEach((b,k)=>{ b.className=nb[k].className; b.querySelector(".nav-ico").innerHTML=nb[k].querySelector(".nav-ico").innerHTML; }); const i=nb.findIndex(b=>b.classList.contains("on")), f0=parseFloat(oL.style.getPropertyValue("--i")); oL.classList.remove("go"); if(i>=0){ oL.style.setProperty("--i",i); oL.style.setProperty("--f",i); } if(!(i>=0&&f0!==i&&navTapped()&&AN.lens(oL,f0,i))) oL.style.transform=""; nw.replaceWith(oldSn); } } }
   if(AN.ok()){ root.querySelectorAll(".nav-lens.go").forEach(L=>AN.lens(L,parseFloat(L.style.getPropertyValue("--f")),parseFloat(L.style.getPropertyValue("--i")))); if(anPa) AN.page(root.querySelector(":scope > .app"),anPa,fixedPage); }
   hydrateMedia(root); try{ snMusWatch(); }catch(e){} try{ truckAttach(); }catch(e){} tieFootPad(); try{ lvLockSync(); }catch(e){} try{ const sw=document.querySelector(".uni-sw"); document.documentElement.style.setProperty("--uniH",sw?sw.offsetHeight+"px":"0px"); }catch(e){} if(VP.mid) vpUI(); try{ lvMiniMount(); }catch(e){}
-  const tev=document.getElementById("tev"); if(tev){ tev.focus(); tev.setSelectionRange(tev.value.length,tev.value.length); }
+  const tev=document.getElementById("tev"); if(tev&&document.activeElement!==tev){ tev.focus(); tev.setSelectionRange(tev.value.length,tev.value.length); }
   { const hs=document.getElementById("hostFeed"); if(hs) hs.scrollTop=hs.scrollHeight; const ms=document.getElementById("mrStream"); if(ms) ms.scrollTop=ms.scrollHeight; }
   mountSticks(root);
   if(tie2After(pgChg,ui.scrollChat)){ ui.scrollChat=false; ui.restoreChatY=null; ui._restored=false; }   /* TIE 固定外殼：位置它自己管，下面的整頁捲動都不用做 */

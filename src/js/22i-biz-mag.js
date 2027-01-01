@@ -58,7 +58,7 @@ function bzMagSides(b,full){ mgFont(); const sub=bzSubs(b), qa=m=>{ const a=b.an
   if(!full){ S.push(body[0]); const p=body[1]||body[0]; S.push(`<div class="mg-lkp">${p}<section class="mg-lk"><b>後面還有 ${Math.max(1,body.length-1)} 頁</b><button data-a="bzTear" data-id="${b.id}">${fmt(b.price)} 積分看全本</button></section></div>`); return S; }
   S.push(...body);
   /* 封底：同一次回歸有拍廣告的話，就是那支廣告（真的雜誌封底也是廣告） */
-  const ad=bzAll().find(x=>x.type==="ad"&&x.id!==b.id&&bzSubs(x).some(m=>sub.includes(m)||(MEMBERS[m]||{}).group===(MEMBERS[sub[0]]||{}).group)&&cb&&x.ts>=cb.rel-864e5&&x.ts<=cb.end), am=ad&&bzSubs(ad)[0];
+  const ad=bzAll().find(x=>x.type==="ad"&&x.id!==b.id&&bzOut(x)&&bzSubs(x).some(m=>sub.includes(m)||(MEMBERS[m]||{}).group===(MEMBERS[sub[0]]||{}).group)&&cb&&x.ts>=cb.rel-864e5&&x.ts<=cb.end), am=ad&&bzSubs(ad)[0];
   S.push(ad?`<div class="mg-ad">${bzPhoto(ad,am)}<b>${esc(ad.name)}</b></div>`:`<div class="mg-bk">${bzLogo(b.name)}<small>${mo} ${y}</small></div>`); return S; }
 function bzMagHtml(b,own){ const me=myId(), bought=own||!!(b.buys||{})[me]||!!(b.buys||{})[myEmail()], peek=ui.bzPeek===b.id, tear=ui.bzTear===b.id;
   const sealed=(!bought&&!peek)||tear, S=bzMagSides(b,bought), N=S.length;

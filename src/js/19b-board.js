@@ -64,7 +64,7 @@ function bdRender(){ const el=document.getElementById("bdLayer"); if(!el) return
   el.scrollTop=y; [...el.querySelectorAll(".bd-x")].forEach((x,i)=>{ if(cx[i]) x.scrollLeft=cx[i]; }); }
 document.addEventListener("input",e=>{ const t=e.target; if(!t||t.id!=="bdText"||!ui.bd) return; const d=ui.bd, v=t.value; d.text=v; d.custom=!!v.trim(); if(!d.custom&&!d.act) d.act="heart"; const p=document.getElementById("bdPrev"), el=document.getElementById("bdLayer"); if(p) p.innerHTML=bdHtml(bdOut(d),ui.bdG);
   el&&el.querySelectorAll(".bd-ac button").forEach(b=>b.classList.toggle("on",!d.custom&&b.dataset.v===d.act)); });
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="bdText") e.target.blur(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&e.target&&e.target.id==="bdText") e.target.blur(); });
 const bdOut=d=>({...d,act:d.custom?null:d.act||"heart",text:d.custom?(d.text||"").trim().slice(0,15):""});
 function bdSet(k,v){ const d=ui.bd; if(!d) return; if(k==="act"){ d.custom=false; d.act=v; } else if(k==="bg") d.bg=+v; else if(k==="m"){ if(d.m===v) return; d.m=v; d.bg=0; } else d[k]=v; ui.bdX=0; bdRender(); const p=document.getElementById("bdPrev"); if(p){ p.classList.add("pop"); } }
 function bdSaveGo(){ const d=ui.bd, me=myEmail(), gid=ui.bdG; if(!d||!me||ui.bdV) return; const o=bdOut(d); if(d.custom&&!isAdminAcct()&&banBlock(o.text)) return; const L=bdAll(), v={tg:o.tg,act:o.act,text:o.text,m:o.m,bg:o.bg||0,st:o.st||""};

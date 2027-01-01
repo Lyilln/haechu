@@ -90,7 +90,7 @@ const bzAll=()=>(S.get(BZ_KEY,[])||[]).filter(x=>x&&x.id).map(x=>{ if(x.price>0)
 function bzDemo(){ if(!demoOn()) return []; if(ui.bzDemo) return ui.bzDemo; const me=demoMid(), now=Date.now();
   if(sbxOn()&&route().role==="fan"&&MEMBERS[me]){ /* 試玩：粉絲端看得到已經拍好的廣告和雜誌 */
     const pic=(id,a,b,txt)=>{ if(!memBlobs[id]){ const c=document.createElement("canvas"); c.width=480; c.height=600; const x=c.getContext("2d"), gr=x.createLinearGradient(0,0,480,600); gr.addColorStop(0,a); gr.addColorStop(1,b); x.fillStyle=gr; x.fillRect(0,0,480,600); x.fillStyle="rgba(255,255,255,.92)"; x.textAlign="center"; x.font="700 44px Georgia,serif"; x.fillText(txt,240,300); MDB.put(id,b64Blob(c.toDataURL("image/jpeg",.85)),true); } return id; };
-    ui.bzDemo=[{id:"demo_ad",type:"ad",name:"AMUSE",concept:"夏日清透妝感",qs:[],mids:[me],reward:500,price:0,ts:now,end:now+5*864e5,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz1","#F8C8DC","#A8C8F8","AMUSE"),w:4,h:5,text:"讓光，留在你的臉上。",ts:now}},likes:{},buys:{}},
+    ui.bzDemo=[{id:"demo_ad",type:"ad",name:"AMUSE",concept:"夏日清透妝感",qs:[],mids:[me],reward:500,price:0,ts:now-864e5,end:now-1000,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz1","#F8C8DC","#A8C8F8","AMUSE"),w:4,h:5,text:"讓光，留在你的臉上。",ts:now}},likes:{},buys:{}},
       {id:"demo_mag",type:"mag",name:"VOGUE KOREA",issue:"試玩",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:500,ts:now-1,end:now-1000,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz2","#2B2A4C","#B48CFF","VOGUE"),w:4,h:5,qa:["晚上喝一杯熱可可。","謝謝你們一直都在 💜"],ts:now}},likes:{},buys:{}}]; return ui.bzDemo; }
   ui.bzDemo=[{id:"demo_ad",type:"ad",name:"AMUSE",concept:"夏日清透妝感，拍一張像在海邊的照片",qs:[],mids:[me],reward:500,price:0,ts:now,end:now+5*864e5,st:"on",ans:{},likes:{},buys:{}},
     {id:"demo_mag",type:"mag",name:"VOGUE KOREA",issue:"示範",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:500,ts:now-1,end:now+5*864e5,st:"on",ans:{},likes:{},buys:{}}]; return ui.bzDemo; }
@@ -102,20 +102,23 @@ let bzGA=null, bzGT=0;
 function bzGone(m){ if(/^sv:|^pr:/.test(String(m))) return false; if(!MEMBERS[m]) return Object.keys(MEMBERS).length>0; if(MEMBERS[m].npc||MEMBERS[m].official) return false; if(!bzGA||Date.now()-bzGT>2000){ bzGT=Date.now(); bzGA=new Set(Object.values(ACCOUNTS||{}).map(a=>a&&a.member).filter(Boolean)); } return bzGA.size>1&&!bzGA.has(m); }
 const bzSubs=b=>b.mids.filter(m=>((b.ans||{})[m]||{}).img&&(String(b.id).startsWith("demo_")||!bzGone(m)));
 const bzKind=b=>b.type==="mag"?"雜誌":"代言";
-const bzOut=b=>b.type==="ad"||!bzOpen(b);   /* 代言：交了就公開；雜誌：拍攝結束才發售 */
+/* 1/2 她：廣告也跟雜誌一樣，交件後先保密，截止那天才一起公開。在這之前已經公開的不收回去（BZ_OPEN0 以前交件的） */
+const BZ_OPEN0=Date.UTC(2027,0,1,17,0), bzOld=b=>b.type==="ad"&&Object.values(b.ans||{}).some(a=>a&&a.img&&(a.t0||a.ts||0)<BZ_OPEN0);
+const bzOut=b=>bzOld(b)||!bzOpen(b);
+const bzOutAt=b=>bzOld(b)?Math.max(b.ts||0,...Object.values(b.ans||{}).filter(a=>a&&a.img).map(a=>a.t0||a.ts||0)):b.end;
 function bzArtTodo(mid){ return bzAll().some(b=>bzOpen(b)&&b.mids.includes(mid)&&!((b.ans||{})[mid]||{}).img&&((b.ans||{})[mid]||{}).st!=="no"); }
 const bzArtSub=mid=>bzArtTodo(mid)?"● 有新邀約":`接過 ${bzAll().filter(b=>((b.ans||{})[mid]||{}).img).length} 個`;
-const bzFanSub=()=>{ const n=bzAll().filter(b=>b.type==="mag"&&bzOut(b)&&bzSubs(b).length).length, a=bzAll().filter(b=>b.type==="ad"&&bzSubs(b).length).length; return a||n?`${a} 支廣告・${n} 本雜誌`:"藝人的廣告和畫報"; };
+const bzFanSub=()=>{ const n=bzAll().filter(b=>b.type==="mag"&&bzOut(b)&&bzSubs(b).length).length, a=bzAll().filter(b=>b.type==="ad"&&bzOut(b)&&bzSubs(b).length).length; return a||n?`${a} 支廣告・${n} 本雜誌`:"藝人的廣告和畫報"; };
 /* 交件就發酬勞、雜誌賣出的錢記進營收（管理員的手機發，不會重複） */
 function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=ptIds(L); let add=0;
   bzAll().forEach(b=>!String(b.id).startsWith("demo_")&&bzSubs(b).forEach(m=>{ const id=`bz_${b.id}_${m}`; if(have.has(id)) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return;
-    L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; if(b.type==="ad"||bzOut(b)) gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); else gnAuto(gnOfMid(m),bzSoonT(b,m),"","bz:"+id); }));
+    L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; if(b.type==="ad"&&!bzOld(b)) return; if(bzOut(b)) gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); else gnAuto(gnOfMid(m),bzSoonT(b,m),"","bz:"+id); }));
   if(add) S.set(K.ptGrants,ptGrKeep(L)); bzMagGn(); }catch(e){} }
 /* 1/1 修：雜誌交件時還沒上架，公告卻寫「公開」→ 交件寫「幾號上架」，真的上架那天再發一則 */
 const bzSoonT=(b,m)=>{ const d=new Date(b.end); return `📸 ${artName(m,"feed")} 登上「${b.name}」，${d.getMonth()+1}/${d.getDate()} 上架`; };
-function bzMagGn(){ const G=S.get(K.gNotices,[])||[], n=Date.now(); let ch=0; const M=bzAll().filter(b=>b.type==="mag"&&!String(b.id).startsWith("demo_")&&bzSubs(b).length);
+function bzMagGn(){ const G=S.get(K.gNotices,[])||[], n=Date.now(); let ch=0; const M0=bzAll().filter(b=>!String(b.id).startsWith("demo_")&&!bzOld(b)&&bzSubs(b).length), M=M0.filter(b=>b.type==="mag");
   const N=G.map(x=>{ if(!x||!x.auto||!/雜誌「.+」公開$/.test(x.title||"")) return x; for(const b of M) if(!bzOut(b)) for(const m of bzSubs(b)) if(x.id==="gna_"+strHash(`bz:bz_${b.id}_${m}`).toString(36)){ ch=1; const t=bzSoonT(b,m); return {...x,title:t,body:t}; } return x; }); if(ch) S.set(K.gNotices,N);   /* 已經發出去、寫錯的那幾則直接改對 */
-  M.filter(b=>bzOut(b)&&b.end>Date.UTC(2027,0,1,14)&&n-b.end<3*864e5).forEach(b=>{ const g=[...new Set(bzSubs(b).map(gnOfMid).filter(Boolean))]; g.forEach(gid=>{ const who=bzSubs(b).filter(m=>gnOfMid(m)===gid).map(m=>artName(m,"feed")).join("、"); gnAuto(gid,`📸 ${who} 的「${b.name}」上架了`,"",`bzout:${b.id}:${gid}`); }); }); }
+  M0.filter(b=>bzOut(b)&&b.end>Date.UTC(2027,0,1,14)&&n-b.end<3*864e5).forEach(b=>{ const g=[...new Set(bzSubs(b).map(gnOfMid).filter(Boolean))]; g.forEach(gid=>{ const who=bzSubs(b).filter(m=>gnOfMid(m)===gid).map(m=>artName(m,"feed")).join("、"); gnAuto(gid,b.type==="ad"?`📸 ${who} 代言「${b.name}」公開`:`📸 ${who} 的「${b.name}」上架了`,"",`bzout:${b.id}:${gid}`); }); }); }
 setInterval(bzPay,60e3); setTimeout(bzPay,13e3);
 function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; if(a.srcs) return `<span class="bz-img bz-duo ${cls}">${a.srcs.map(u=>`<i style="background-image:url('${esc(u)}')"></i>`).join("")}</span>`; if(a.src) return `<img class="bz-img ${cls}" src="${esc(a.src)}" alt="" style="aspect-ratio:4/5">`; return a.img&&a.img!=="x"?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
 /* 1/1 代言・雜誌的畫面都搬到 22k-biz-ui.js */
@@ -183,7 +186,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "bzSend": { bzKeep(); const b=bzGet(t.dataset.id), mid=(session()||{}).member, d=ui.bzD; if(!b||!d||!b.mids.includes(mid)) break; if(!d.img){ toast("先上傳照片"); break; }
       if(b.type==="ad"&&!(d.text||"").trim()){ toast("寫一句廣告文案"); break; } if(b.type==="mag"&&bzQOf(b,mid).some((q,i)=>!(d.qa[i]||"").trim())){ toast("每一題都要回答"); break; }
       const txt=[d.text,...d.qa].join(" "); if(!isAdminAcct()&&banBlock(txt)) break;
-      b.ans[mid]={...(b.ans[mid]||{}),st:"ok",img:d.img,w:d.w,h:d.h,raw:d.raw||"",pl:d.pl||null,pr:d.pr||null,text:(d.text||"").trim(),qa:d.qa.map(x=>(x||"").trim()),ts:Date.now()}; bzPut(b); ui.bzD=null; const re=ui.bzEdit===b.id; ui.bzEdit=""; render(); window.scrollTo(0,0); toast(re?"改好了":"交件了！酬勞稍後入帳"); break; }
+      b.ans[mid]={...(b.ans[mid]||{}),st:"ok",img:d.img,w:d.w,h:d.h,raw:d.raw||"",pl:d.pl||null,pr:d.pr||null,text:(d.text||"").trim(),qa:d.qa.map(x=>(x||"").trim()),t0:(b.ans[mid]||{}).img?b.ans[mid].t0||b.ans[mid].ts:Date.now(),ts:Date.now()}; bzPut(b); ui.bzD=null; const re=ui.bzEdit===b.id; ui.bzEdit=""; render(); window.scrollTo(0,0); toast(re?"改好了":"交件了！酬勞稍後入帳"); break; }
     case "bzLike": { const b=bzGet(t.dataset.id), me=myId(); if(!b||!me) break; const L=(b.likes=b.likes||{})[t.dataset.v]=b.likes[t.dataset.v]||[], i=L.indexOf(me); if(i>=0) L.splice(i,1); else { L.push(me); fanEarn("bzlike",10,{cap:50,once:"bz_"+b.id+"_"+t.dataset.v,why:"代言按讚"}); } bzPut(b); rr(); break; }
   } });
 document.addEventListener("input",e=>{ if(e.target.id==="bzTxt"||e.target.classList.contains("bzQa")) bzKeep(); if(["bzAName","bzAIssue","bzACon"].includes(e.target.id)||e.target.classList.contains("bzAQ")) bzAKeep(); });

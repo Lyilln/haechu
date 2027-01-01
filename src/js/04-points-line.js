@@ -263,7 +263,7 @@ function ptRegCard(){ const q=nz((ui.prgQ||"").trim()), L=Object.entries(ACCOUNT
     <div class="pta-list">${L.map(([e,a])=>`<button class="pta-r" data-a="prgOpen" data-v="${esc(e)}"><b>${esc(acctUser(e))}</b><small>${esc(a.name||"")}${realName(e)?"・"+esc(realName(e)):""}・${acKindLb[acKind(e,a)]}</small><i>›</i></button>`).join("")||`<p class="me-none">找不到</p>`}</div>
     <button class="prg-rh" data-a="prgRules" aria-expanded="${!!ui.prgRules}"><span>積分表（#KISS）<small>${R.length} 項・${cur?`${ymd(cur.ts)} ${esc(acctUser(cur.by||""))} 更新`:"原本那份"}</small></span><i class="${ui.prgRules?"up":""}">${I.back}</i></button>
     ${ui.prgRules?`<label class="field prg-ta"><textarea id="prgRulesT" rows="10" placeholder="把新版的積分表整份貼上">${esc(ptRulesText())}</textarea></label><p class="prg-d">每一項用 ➞ 開頭，例如「➞打卡 +50｜一天一次」「➞自戲 +500｜一篇 300 字以上，一天最多 1,000 分」。寫「（自動）」的不用登記，寫「+？？」的會讓管理員自己填分數。</p><div class="prg-rb"><button class="btn btn-main" data-a="prgRulesSave">儲存積分表</button>${cur?`<button class="btn btn-soft" data-a="prgRulesDef">換回原本的</button>`:""}</div>`:""}</section>`; }
-document.addEventListener("input",e=>{ if(e.target.id!=="prgQ") return; ui.prgQ=e.target.value; const pos=e.target.selectionStart; lsRerender(); const i=document.getElementById("prgQ"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } });
+document.addEventListener("input",e=>{ if(e.target.id!=="prgQ") return; ui.prgQ=e.target.value; const pos=e.target.selectionStart; lsRerender(); caretBack(document.getElementById("prgQ"),e.target,pos); });
 /* 清單：日曆找某一天（📅）＋ 太長先收起來 */
 const calF=k=>((ui.calF||{})[k])||"";
 function calFilter(k,L,ts){ const d=calF(k); if(!d) return L; const t0=new Date(d+"T00:00:00").getTime(); return L.filter(x=>{ const t=ts(x); return t>=t0&&t<t0+864e5; }); }
@@ -272,7 +272,7 @@ const calMore=k=>((ui.calAll||{})[k])?1e9:10;
 const calMoreBtn=(k,n)=>n>10?`<button class="cal-more" data-a="calAll" data-v="${k}">${((ui.calAll||{})[k])?"收起來":`顯示全部（${n}）`}</button>`:"";
 document.addEventListener("change",e=>{ const k=e.target.dataset&&e.target.dataset.calf; if(!k) return; ui.calF={...(ui.calF||{}),[k]:e.target.value}; const y=scrollY; render(); scrollTo(0,y); });
 document.addEventListener("input",e=>{ const id=e.target.id; if(!ui.ptD||!["ptQ","ptN","ptWhy"].includes(id)) return; const k={ptQ:"q",ptN:"n",ptWhy:"why"}[id]; ui.ptD[k]=e.target.value;
-  if(id==="ptQ"){ const pos=e.target.selectionStart; lsRerender(); const i=document.getElementById("ptQ"); if(i){ i.focus(); i.setSelectionRange(pos,pos); } } });
+  if(id==="ptQ"){ const pos=e.target.selectionStart; lsRerender(); caretBack(document.getElementById("ptQ"),e.target,pos); } });
 function feedDeliver(){ ptCollect(); try{ const s=session(); if(!s||s.role!=="fan") return false; const F=S.get(K.feed,[]); let seen=S.get(K.feedSeen,null);
   if(seen===null){ S.set(K.feedSeen,F.map(e=>e.id).slice(0,500)); return false; }   // 新帳號：之前的通知不補送
   const have=new Set(seen), me=myEmail(), fol=followed(), st=getSettings(), add=[];

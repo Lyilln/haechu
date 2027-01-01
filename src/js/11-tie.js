@@ -144,7 +144,7 @@ function edSheet(title,{id,val="",max=60,multi=false,ph="輸入文字",ok="",del
     <label class="eds-bd">${f}<small class="eds-ct"><i>${String(val).length}</i>/${max}</small></label>${del?`<button class="eds-del" ${del}>${del.includes("vsSecDel")?"刪除分區":"刪除"}</button>`:""}</div></div>`,"modal");
   const el=document.getElementById(id); if(!el) return; const ct=layer.querySelector(".eds-ct i");
   el.addEventListener("input",()=>{ if(ct) ct.textContent=el.value.length; });
-  if(!multi) el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); layer.querySelector(".eds-ok")?.click(); } });
+  if(!multi) el.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); layer.querySelector(".eds-ok")?.click(); } });
   setTimeout(()=>{ try{ el.focus(); const n=el.value.length; el.setSelectionRange(n,n); }catch(e){} },60); }
 /* ===== TIE 照 Bubble 對標：紀念日全螢幕、第一次傳訊息要同意、系統樣式的選單 ===== */
 /* 粉絲名（每團不一樣，管理員在「藝人與團管理」改）；沒填就顯示 my */
