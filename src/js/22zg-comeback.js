@@ -26,7 +26,7 @@ const cbPick=(L,cb,used)=>{ const h=strHash(cb.id+"|"+L.length); for(let i=0;i<L
 /* 發一個邀約。先在共用紀錄佔位，佔到的那支手機才發 */
 async function cbGive(cb,k,why){ const mids=cbMids(cb.gid); if(!mids.length) return false; const n=Date.now(), id="bz"+n.toString(36)+strHash(cb.id+k).toString(36).slice(0,3), kind=cbPick(CB_SHOWS,cb,new Set());
   const ok=await mkEdit(CB_KEY,v=>{ v=Object.assign({},v||{}); const r=Object.assign({},v[cb.id]||{gid:cb.gid,ts:n}); if(r[k]) return false; r[k]=k==="show"?{ts:n,why,k:kind,st:"wait"}:{ts:n,why,id}; v[cb.id]=r; const ks=Object.keys(v); if(ks.length>120) ks.sort((a,b)=>(v[a].ts||0)-(v[b].ts||0)).slice(0,ks.length-120).forEach(x=>delete v[x]); return {v}; }); if(!ok) return false;
-  if(k!=="show"){ const ym=new Date(n), base={id,type:k,name:"",issue:"",concept:"",qs:[],mids,reward:500,price:500,ts:n,end:n+5*864e5,st:"on",ans:{},likes:{},buys:{},cb:cb.id}; if(k==="ad"){ const x=cbAdPick(cb.gid); base.name=x[0]; base.concept=x[1]; } else { const used=new Set(bzAll().filter(b=>b.type==="mag").slice(0,6).map(b=>b.name)), x=bzMagOf(cbPick(CB_MAGT,cb,used)[0],mids); Object.assign(base,x); base.issue=`${ym.getFullYear()}.${pad(ym.getMonth()+1)}`; } bzPut(base); }
+  if(k!=="show"){ const ym=new Date(n), base={id,type:k,name:"",issue:"",concept:"",qs:[],mids,reward:500,price:500,ts:n,end:n+(cb.vet?14:5)*864e5,st:"on",ans:{},likes:{},buys:{},cb:cb.id}; if(k==="ad"){ const x=cbAdPick(cb.gid); base.name=x[0]; base.concept=x[1]; } else { const used=new Set(bzAll().filter(b=>b.type==="mag").slice(0,6).map(b=>b.name)), x=bzMagOf(cbPick(CB_MAGT,cb,used)[0],mids); Object.assign(base,x); base.issue=`${ym.getFullYear()}.${pad(ym.getMonth()+1)}`; } bzPut(base); }
   cbPush(cb.gid,k==="show"?`《${VSHOW[kind].name}》想找你們上節目`:k==="ad"?"有品牌想找你們拍廣告":"有雜誌想找你們拍封面",k==="show"?"show":"biz"); return true; }
 /* 管理員的手機每 10 分鐘看一次 */
 let cbBusy=0;
@@ -38,7 +38,7 @@ async function cbTick(){ if(cbBusy) return; try{ if(!isAdminAcct()||sbxOn()||(HB
 setTimeout(cbTick,35e3); setInterval(()=>{ if(!document.hidden) cbTick(); },6e5);
 
 /* ---------- 綜藝邀約：藝人接 ---------- */
-function cbInv(gid){ const cb=cbNow(gid), r=cb&&cbRec(cb).show; return r&&r.st==="wait"&&r.k&&Date.now()<cb.end?{cb,r}:null; }
+function cbInv(gid){ const cb=cbNow(gid), r=cb&&cbRec(cb).show; return r&&r.st==="wait"&&r.k&&Date.now()<cb.end?{cb,r}:vetInv(gid); }
 const cbTodo=mid=>{ const m=MEMBERS[mid]; return !!(m&&cbInv(m.group)); };
 function cbInvHtml(mid){ const v=MEMBERS[mid]&&cbInv(MEMBERS[mid].group); if(!v) return ""; const S0=VSHOW[v.r.k]; return `<div class="vsh-s" style="background-image:url(co/vs/${v.r.k}.webp?v=1228)"><div class="vsh-in"><span class="vsh-lv">● 找你們上節目</span><h1>${esc(S0.name)}</h1><p>${esc(S0.tip)}</p><button class="vsh-go" data-a="cbYes">接下，選誰上節目</button><button class="cbi-no" data-a="cbNo">這次先不要</button></div></div>`; }
 function cbCast(){ const mid=(session()||{}).member, gid=(MEMBERS[mid]||{}).group, v=cbInv(gid); if(!v) return; const own=cbMids(gid), L=ui.cbC||(ui.cbC=own.slice(0,8)), oth=own.length>1?[]:Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&!MEMBERS[m].npc&&MEMBERS[m].group!==gid&&groupOf(MEMBERS[m].group));
@@ -57,7 +57,7 @@ function cbAdminHtml(){ const L=GROUPS.filter(g=>!g.npc&&!isNpcG(g.id)).map(g=>c
   return `<section class="card studio cb-a"><div class="foc-cfg-h"><h3>回歸行程</h3></div>${L.map(cb=>{ const got=cbGot(cb), h=ccHeat(cb.gid); return `<div class="cb-ar"><b>${esc(groupOf(cb.gid).name)}</b><small>${cbWkN(cb.wk)}・${h.x==null?"熱度記錄中":`熱度 ${h.x.toFixed(1)} 倍`}</small><nav>${["show","ad","mag"].map(k=>got[k]?`<span>${CB_N[k]}${got[k].st==="wait"?"等回覆":got[k].st==="no"?"婉拒":"有了"}</span>`:`<button data-a="cbA" data-id="${esc(cb.gid)}" data-v="${k}">給${CB_N[k]}</button>`).join("")}</nav></div>`; }).join("")}<p class="reach">熱度到 ${CB_TH.show} 倍來綜藝、${CB_TH.ad} 倍來廣告、${CB_TH.mag} 倍來雜誌，一次回歸各一個。打歌第 2 週還沒有就保底給一個。</p></section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
   if(a==="cbYes"){ ui.cbC=null; cbCast(); }
-  else if(a==="cbNo") ask("這次回歸就不會再有綜藝邀約了，確定婉拒？",()=>cbAns(false),{ok:"婉拒"});
+  else if(a==="cbNo") ask("這個綜藝邀約婉拒後就不會再來了，確定？",()=>cbAns(false),{ok:"婉拒"});
   else if(a==="cbM"){ const L=ui.cbC||[], i=L.indexOf(t.dataset.v); if(i>=0) L.splice(i,1); else if(L.length>=8){ toast("最多 8 位"); return; } else L.push(t.dataset.v); t.classList.toggle("on",i<0); }
   else if(a==="cbGo"){ const me=(session()||{}).member; if((ui.cbC||[]).length<2){ toast("至少要 2 位"); return; } if(!t._b){ t._b=1; cbAns(true).finally(()=>{ t._b=0; }); } }
   else if(a==="cbA"&&isAdminAcct()){ const cb=cbNow(t.dataset.id), k=t.dataset.v; if(!cb||t._b) return; t._b=1; cbGive(cb,k,"adm").then(ok=>{ toast(ok?`${CB_N[k]}邀約發出去了`:"已經有了"); lsRerender(); }).catch(()=>{ t._b=0; toast("沒送出去，再試一次"); }); } });
