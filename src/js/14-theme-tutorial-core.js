@@ -30,7 +30,7 @@ function buildDarkCSS(){
     if(prop==="box-shadow"){ if(L>.82) return out(255,255,255,a*.12); return m0; }
     return m0; });
   const pre=sel=>sel.split(",").map(x=>{ x=x.trim(); if(/^html\[data-theme/.test(x)) return null; if(x===":root"||x==="html") return 'html[data-theme="dark"]'; if(/^html\b/.test(x)) return x.replace(/^html/,'html[data-theme="dark"]'); return 'html[data-theme="dark"] '+x; }).filter(Boolean).join(",");
-  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.bzs|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.ny|\.xm|\.xm-|\.trm|\.trp-map|\.svair|\.svtv|\.svsh|\.bnd|\.bcs|\.bcx|\.cf2-|\.cfm|\.cfd-|\.prh|\.bme|\.bs-hd|\.sbx|\.sbc|\.pox|\.poc|\.vo-|\.da-|\.ra-|\.sva-hero|\.sv-adm|\.sv7-|\.dbt|\.ea-|\.page\.ea|\.ww-|\.ww\b|\.ww[a-z]|\.maf2|\.sh2|\.rm2|\.vsh|\.fxe|\.eag|\.tg-sw|\.sva-go|\.sva-pill|\.sva-st|\.km-sw|\.rw-hi|\.pk-|\.pkn|\.rw-hb|\.rw-mx|\.rw-multi|\.rw-mc|\.rg-cb|\.rg-go|\.rg-sg|\.km-tg|\.km-sub|#hcSplash|\.fc-|\.svx-fc/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.bzs|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.ny|\.xm|\.xm-|\.trm|\.trp-map|\.svair|\.svtv|\.svsh|\.bnd|\.bcs|\.bcx|\.cf2-|\.cfm|\.cfd-|\.prh|\.bme|\.bs-hd|\.sbx|\.sbc|\.pox|\.poc|\.vo-|\.da-|\.ra-|\.sva-hero|\.sv-adm|\.sv7-|\.dbt|\.ea-|\.page\.ea|\.ww-|\.ww\b|\.ww[a-z]|\.maf2|\.sh2|\.rm2|\.vsh|\.fxe|\.eag|\.tg-sw|\.sva-go|\.sva-pill|\.sva-st|\.km-sw|\.rw-hi|\.pk-|\.pkn|\.rw-hb|\.rw-mx|\.rw-multi|\.rw-mc|\.rg-cb|\.rg-go|\.rg-sg|\.km-tg|\.km-sub|#hcSplash|#hcSc|\.wlc\b|\.fc-|\.svx-fc/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
       if(d.length){ const sel=pre(r.selectorText); if(sel) out.push(`${sel}{${d.join(";")}}`); } } else if(r.type===4&&r.cssRules&&!/print/.test(r.conditionText||"")){ const before=out.length; walk(r.cssRules); if(out.length>before){ const inner=out.splice(before); out.push(`@media ${r.conditionText}{${inner.join("")}}`); } } } };
   sheets.forEach(sh=>{ try{ walk(sh.cssRules); }catch(e){} });
   return out.join("\n"); }
@@ -58,17 +58,21 @@ function coachEnd(){ const c0=ui.coach, s=session()||{};
   else { const d=S.get(K.onboard,{}); d[s.email||""]=true; S.set(K.onboard,d); }
   ui.coach=null; const c=document.getElementById("coach"); if(c) c.remove(); window.scrollTo(0,0);
   if(!c0||c0.kind!=="tour") setTimeout(tourCheck,450); }
+/* 1/1 歡迎頁重做：跟開場、登入同一片燈海（#hcSc.m-we），下面只講三件事，一看就知道能做什麼 */
+const CW_IC={fol:()=>`<path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>`,play:()=>`<circle cx="12" cy="12" r="9"/><path d="M10.200 8.600l5.300 3.400-5.300 3.400z"/>`,card:()=>`<rect x="6" y="3.500" width="12" height="17" rx="2.500"/><path d="M12 8.200l1.200 2.500 2.700.4-2 1.900.5 2.700-2.400-1.300-2.400 1.300.5-2.700-2-1.900 2.700-.4z"/>`,pen:()=>`<path d="M4 20l1-4L16.500 4.500a2 2 0 0 1 3 3L8 19z"/>`,chat:()=>`<path d="M12 4.500c-4.700 0-8.500 3-8.500 6.900 0 2.200 1.200 4.100 3.100 5.300l-.5 3.100 3.500-1.800c.8.200 1.600.3 2.400.3 4.700 0 8.500-3 8.500-6.900s-3.800-6.900-8.500-6.900z"/>`,work:()=>`<rect x="3.500" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M3.500 12.500h17"/>`};
+const cwIc=k=>`<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${CW_IC[k]()}</svg></i>`;
+const CW={fan:["先做三件事就會玩了",[["fol","追一位喜歡的藝人","他的動態就會出現在首頁"],["play","看一場重播","先認識他說話的樣子"],["card","收第一張小卡","完成前兩件就送你"]],"開始"],
+  artist:["這裡是你的工作台",[["pen","發動態、開直播","在 LOVE 和 MEET"],["chat","傳 TIE 給粉絲","每個人都會覺得是傳給他的"],["work","回歸、打歌、接工作","都在 FOC"]],"帶我看一次"],
+  uni:["三個身分，一個帳號",[["fol","粉絲","追藝人、抽小卡、投票"],["pen","藝人","發動態、傳 TIE、申請回歸"],["work","管理","審核、排賽程、發公告"]],"帶我看一次"],
+  admin:["你是公司方",[["work","審核和賽程","出道、回歸、打歌"],["pen","內容","檢舉、公告"],["fol","人員","帳號、積分"]],"帶我看一次"]};
+const cwSheet=(h,p,rows,btns)=>`<div class="wel"><section class="wlc">${h?`<h2>${h}</h2>`:""}${p?`<p>${p}</p>`:""}${rows?`<ol>${rows.map(([k,a,b])=>`<li>${cwIc(k)}<span><b>${a}</b><small>${b}</small></span></li>`).join("")}</ol>`:""}${btns}</section></div>`;
 function coachWelcome(){
   { const s0=session()||{}, T=S.get(K.tours,{}); if(!T[(s0.email||"")+"|_new"]){ T[(s0.email||"")+"|_new"]=true; S.set(K.tours,T); } }
-  const s=session(), role=s.role, [t,d]=s.uni?COACH_INTRO_UNI:(COACH_INTRO[role]||COACH_INTRO.fan); ui.coach={kind:"welcome",role,steps:s.uni?COACH_UNI:(COACH[role]||[]),i:-1};
-  coachMount(`<div class="coach-dim"></div><div class="coach-card"><div class="coach-logo">${I.heart}</div><b>歡迎來到 ${esc(APP_NAME)}</b>
-    <p>這裡是跟現實平行的舞台，每個人都能成為想成為的人，寫下屬於自己的故事。</p>
-    <div class="coach-role"><em>${t}</em><span>${d}</span></div>
-    <div class="coach-btns"><button class="btn btn-soft" data-a="coachSkip">跳過</button><button class="btn btn-main" data-a="coachNext">帶我看看 ›</button></div></div>`);
-}
-function coachMount(html){ let c=document.getElementById("coach"); if(!c){ c=document.createElement("div"); c.id="coach"; c.className="coach"; document.body.appendChild(c); } c.innerHTML=html; document.documentElement.classList.add("coach-lock"); coachWatch(); }
+  const s=session(), role=s.role, W=s.uni?CW.uni:CW[role]||CW.fan, nm=role==="artist"&&MEMBERS[s.member]?MEMBERS[s.member].name:ME.name; ui.coach={kind:"welcome",role,steps:s.uni?COACH_UNI:(COACH[role]||[]),i:-1};
+  coachMount(cwSheet(`${esc(nm||"")}，歡迎`,W[0],W[1],`<button class="btn btn-main btn-block" data-a="coachNext">${W[2]}</button><button class="au-lk" data-a="coachSkip">我自己逛</button>`)); }
+function coachMount(html){ let c=document.getElementById("coach"); if(!c){ c=document.createElement("div"); c.id="coach"; c.className="coach"; document.body.appendChild(c); } c.innerHTML=html; document.documentElement.classList.add("coach-lock"); coachWatch(); try{ hcScSync(); }catch(e){} }
 /* 新手教學進行中：畫面不能滑；點亮起來的地方＝下一步（照著指引操作） */
-function coachWatch(){ clearInterval(coachWatch.t); coachWatch.t=setInterval(()=>{ if(!document.getElementById("coach")){ clearInterval(coachWatch.t); document.documentElement.classList.remove("coach-lock"); } },300); }
+function coachWatch(){ clearInterval(coachWatch.t); coachWatch.t=setInterval(()=>{ if(!document.getElementById("coach")){ clearInterval(coachWatch.t); document.documentElement.classList.remove("coach-lock"); try{ hcScSync(); }catch(e){} } },300); }
 /* 11/12：只看畫面上真的有教學層才擋（以前 ui.coach 沒清乾淨時，整個 App 會滑不動） */
 window.addEventListener("touchmove",e=>{ if(document.getElementById("coach")&&e.cancelable) e.preventDefault(); },{passive:false,capture:true});
 window.addEventListener("wheel",e=>{ if(document.getElementById("coach")) e.preventDefault(); },{passive:false,capture:true});
@@ -79,15 +83,17 @@ function coachShow(){
   const [sel,title,text]=steps[c.i], el=document.querySelector(sel); if(!el||!el.getBoundingClientRect().height){ c.i++; return coachShow(); }
   { const rr=el.getBoundingClientRect(), vh0=window.innerHeight; if((rr.top<70||rr.bottom>vh0-110)&&c._scI!==c.i){ c._scI=c.i; el.scrollIntoView({block:"center"}); const ii=c.i, ss=c.steps; return setTimeout(()=>{ if(ui.coach===c&&c.i===ii&&c.steps===ss) coachShow(); },280); } }
   const z=ZM(), r0=el.getBoundingClientRect(), r={left:r0.left/z,top:r0.top/z,width:r0.width/z,height:r0.height/z,bottom:r0.bottom/z}, vw=window.innerWidth/z, vh=window.innerHeight/z, pad=6, below=r.top<vh/2&&r.bottom+16+200<vh, tall=r.height>vh*.5||(!below&&r.top<220), W=Math.min(320,vw-32), left=Math.max(16,Math.min(vw-W-16,r.left+r.width/2-W/2));
-  coachMount(`<div class="coach-hole" style="left:${Math.max(0,r.left-pad)}px;top:${tall?Math.max(r.top,8):r.top-pad}px;width:${Math.min(vw,r.width+pad*2)}px;height:${tall?Math.max(60,Math.min(r.bottom,vh-8)-Math.max(r.top,8)):r.height+pad*2}px"></div>
-    <div class="coach-tip ${below?"below":"above"}" style="left:${left}px;width:${W}px;${tall?"bottom:24px":below?`top:${r.bottom+16}px`:`bottom:${vh-r.top+16}px`}">
-      <span class="coach-arrow" style="${tall?"display:none;":""}left:${Math.max(18,Math.min(W-18,r.left+r.width/2-left))}px"></span>
-      <div class="coach-th"><small>${c.kind==="full"?`${esc(c.label||"")}・`:""}${c.kind==="full"&&c.pos?`${c.pos}／${c.of}`:`${c.i+1}／${steps.length}`}</small>${c.kind==="full"?`<button class="coach-end" data-a="coachSkip">結束教學</button>`:""}</div><b>${title}</b><p>${text}</p>
-      <div class="coach-btns">${c.kind==="full"?`<button class="btn btn-soft btn-sm" data-a="coachSkipSec">跳過這頁</button>`:`<button class="btn btn-soft btn-sm" data-a="coachSkip">跳過</button>`}<button class="btn btn-main btn-sm" data-a="coachNext">${c.i===steps.length-1&&!(c.kind==="full"&&c.si<(c.seq||[]).length)?"完成":"下一個"}</button></div></div>`);
+  /* 1/1 重做：亮起來的框會滑過去（不是消失再出現）、進度是一排小格、可以回上一步 */
+  const N=c.kind==="full"&&c.of?c.of:steps.length, P=c.kind==="full"&&c.pos?c.pos:c.i+1, last=c.i===steps.length-1&&!(c.kind==="full"&&c.si<(c.seq||[]).length), prev=c.i>0&&!(c.kind==="full"&&c.pos), rd=Math.min(28,(parseFloat(getComputedStyle(el).borderTopLeftRadius)||12)+pad);
+  let box=document.getElementById("coach"), hole=box&&box.querySelector(".coach-hole"); if(!hole){ coachMount(`<div class="coach-hole"></div><div class="coach-tipw"></div>`); box=document.getElementById("coach"); hole=box.querySelector(".coach-hole"); hole.style.transition="none"; requestAnimationFrame(()=>requestAnimationFrame(()=>{ hole.style.transition=""; })); }
+  Object.assign(hole.style,{left:Math.max(0,r.left-pad)+"px",top:(tall?Math.max(r.top,8):r.top-pad)+"px",width:Math.min(vw,r.width+pad*2)+"px",height:(tall?Math.max(60,Math.min(r.bottom,vh-8)-Math.max(r.top,8)):r.height+pad*2)+"px",borderRadius:rd+"px"});
+  box.querySelector(".coach-tipw").innerHTML=`<div class="coach-tip ${below?"below":"above"}" style="left:${left}px;width:${W}px;${tall?"bottom:24px":below?`top:${r.bottom+18}px`:`bottom:${vh-r.top+18}px`}">
+      <span class="coach-arrow" style="${tall?"display:none;":""}left:${Math.max(22,Math.min(W-22,r.left+r.width/2-left))}px"></span>
+      <div class="coach-th">${c.kind==="full"&&c.label?`<small>${esc(c.label)}</small>`:""}<span class="coach-pg">${N<=12?Array.from({length:N},(_,k)=>`<i class="${k<P?"on":""}"></i>`).join(""):`<i class="w"><u style="width:${P/N*100}%"></u></i>`}</span><button class="coach-x" data-a="coachSkip" aria-label="結束教學">${XSVG}</button></div><b>${title}</b><p>${text}</p>
+      <div class="coach-btns">${prev?`<button class="coach-bk" data-a="coachPrev">上一步</button>`:c.kind==="full"?`<button class="coach-bk" data-a="coachSkipSec">跳過這頁</button>`:"<span></span>"}<button class="coach-nx" data-a="coachNext">${last?"知道了":"下一步"}</button></div></div>`;
 }
 function coachDone(){ if(!ui.coach) ui.coach={kind:"done"};
-  coachMount(`<div class="coach-dim"></div><div class="coach-card"><div class="coach-logo">✨</div><b>準備好了！</b><p>開始探索吧。想再看一次教學，到 ME 按「重看教學」。</p><div class="coach-btns"><button class="btn btn-main btn-block" data-a="coachSkip">開始</button></div></div>`);
-}
+  coachMount(cwSheet("都看完了","想再看一次，到 ME 按「重看教學」。",null,`<button class="btn btn-main btn-block" data-a="coachSkip">開始逛</button>`)); }
 window.addEventListener("resize",()=>{ if(ui.coach&&ui.coach.i>=0) coachShow(); });
 
 /* ---------- 藝人：FOC ---------- */

@@ -236,8 +236,6 @@
 html.fv-lock,html.fv-lock body{overflow:hidden;overscroll-behavior:none}
 html.coach-lock,html.coach-lock body{overflow:hidden;overscroll-behavior:none}
 /* 教學說明卡：上面一行「第幾步」＋「結束教學」 */
-.coach-th{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.coach-end{border:0;background:none;padding:2px 0;font:600 12px/1.2 inherit;color:var(--muted,#8a8494);text-decoration:underline;text-underline-offset:2px}
 .mu-wk button{background:none!important;box-shadow:none!important;border:0!important}
 /* 結尾妖精：像影片一樣播完整首歌，妖精輪流淡入淡出 */
 .fv2-l{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}.fv2-l.on{opacity:1}

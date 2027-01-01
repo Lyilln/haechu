@@ -11,7 +11,7 @@ function clickGen(a,t,e,r){ switch(a){
     case "tryPal": TRY.pal=+t.dataset.v; document.querySelectorAll(".try-pal button").forEach(b=>b.classList.toggle("on",b===t)); TRUCK3D.set(tryDeco()); break;
     case "trySend": TRUCK3D.drive&&TRUCK3D.drive(); clearTimeout(TRY.tm); TRY.tm=setTimeout(()=>{ if(TRY.k==="truck") tryOpen("end"); },2600); t.disabled=true; break;
     case "tryJoin": tryJoin(); break;
-    case "authMode": ui.authMode=t.dataset.v; ui.loginErr=""; render(); break;
+    case "authMode": ui.authMode=t.dataset.v; ui.auIn=1; ui.loginErr=""; render(); break;
     case "fill": if(ui.authMode==="reg"){ ui.authMode="login"; render(); } document.getElementById("em").value=t.dataset.e; document.getElementById("pw").value=t.dataset.p; break;
     case "back": navBack(); break;
     case "tab": if(isUni()&&t.classList.contains("nav-btn")&&session().role==="admin"){ const h=UNI_ATABGO[t.dataset.v]||"#/admin"; navRoot(h); window.scrollTo(0,0); break; }
@@ -723,6 +723,7 @@ function clickAdm(a,t,e,r){ switch(a){
    ========================================================= */
 function clickTheme(a,t,e,r){ switch(a){
     case "coachNext": if(ui.coach){ if(ui.coach.kind==="welcome"&&ui.coach.role==="fan"&&!(session()||{}).uni){ nqStart(); break; }   /* 12/14 粉絲新帳號：先做新手三件事，不跑整套教學 */ if(ui.coach.kind==="welcome"||ui.coach.kind==="next"){ ui.coach=null; fullTourStart(); break; } ui.coach.i++; coachShow(); } break;
+    case "coachPrev": if(ui.coach&&ui.coach.i>0){ let k=ui.coach.i-1; const L=ui.coach.steps||[]; while(k>0){ const el=document.querySelector(L[k][0]); if(el&&el.getBoundingClientRect().height) break; k--; } ui.coach.i=k; ui.coach._scI=-1; coachShow(); } break;
     case "coachSkip": coachEnd(); break;
     case "coachSkipSec": if(ui.coach&&ui.coach.kind==="full") fullNext(); else coachEnd(); break;
     case "coachAgain": { const e=(session()||{}).email||"", d=S.get(K.onboard,{}), T=S.get(K.tours,{}); Object.keys(d).forEach(k=>{ if(k===e||k.startsWith(e+"|")) delete d[k]; }); Object.keys(T).forEach(k=>{ if(k.startsWith(e+"|")) delete T[k]; }); S.set(K.onboard,d); S.set(K.tours,T); window.scrollTo(0,0); coachWelcome(); break; }

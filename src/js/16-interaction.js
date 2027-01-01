@@ -27,7 +27,7 @@ function login(email,pw){
   const key=acctKey(email), a=key&&ACCOUNTS[key];
   if(!a||(a.pw!=null&&String(a.pw).toLowerCase()!==String(pw||"").trim().toLowerCase())){ ui.loginErr="帳號或密碼不正確"; return render(); }
   loginAs(key); }
-function loginAs(email){ try{ TST_ME=String(email||"").toLowerCase(); applyRoster(); TST_ME=""; }catch(e){ TST_ME=""; }   /* 測試藝人帳號登入前先讓它看得到自己的團 */ const a=ACCOUNTS[email]; if(!a) return;
+function loginAs(email){ ui.auOther=0; ui.auEm=""; ui.auSee=false; ui.auIn=0; try{ TST_ME=String(email||"").toLowerCase(); applyRoster(); TST_ME=""; }catch(e){ TST_ME=""; }   /* 測試藝人帳號登入前先讓它看得到自己的團 */ const a=ACCOUNTS[email]; if(!a) return;
   { const sp=suspendOf(email.trim()); if(sp){ ui.loginErr=`這個帳號因為外流 TIE 內容，${suspendText(sp)}`; return render(); } }
   ui.loginErr="";
   if(a.role==="admin"){ SS.set({role:"fan",email:email.trim().toLowerCase(),member:null,home:a.member||"",admin:true,uni:true}); S.set(K.lastEmail,email.trim().toLowerCase()); ME.name=a.name||"管理員"; applyNick();
@@ -110,7 +110,7 @@ document.addEventListener("submit",e=>{
       toast(reached?"已回覆，粉絲收到通知了":"已回覆");
     } else { if(meBlocked()){ ui.cDraft=text; return; } if(banBlock(text)){ ui.cDraft=text; return; } { const c=addComment(ui.sheet.postId,text); ui.sheet.focusC=c&&c.id; } renderComments(); toast("已留言"); }
     return; }
-  if(e.target.id==="login"){ e.preventDefault(); login(document.getElementById("em").value,document.getElementById("pw").value); }
+  if(e.target.id==="login"){ e.preventDefault(); ui.auEm=document.getElementById("em").value.trim(); ui.auIn=1; login(document.getElementById("em").value,document.getElementById("pw").value); }
   if(e.target.id==="reg"){ e.preventDefault(); const em=(document.getElementById("rEm").value||"").trim().toLowerCase(), nm=(document.getElementById("rNm").value||"").trim(), pw=document.getElementById("rPw").value||"";
     if(!em||/\s/.test(em)){ ui.loginErr="帳號不能有空白"; return render(); }
     if(/[@\/\\]/.test(em)||em.length>20){ ui.loginErr="帳號不能有 @、/，最多 20 個字"; return render(); }

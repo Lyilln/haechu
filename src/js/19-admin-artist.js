@@ -489,8 +489,8 @@ function fullNext(){ const c=ui.coach; if(!c||c.kind!=="full") return;
   if(c.si>=c.seq.length){ fullMarkDone(c.role); tourDemoOff(); ui.coach=null;
     /* 管理員：粉絲教完接著教藝人，再教管理（三個畫面都要教，不會只教一個） */
     const s0=session()||{}, nx=s0.uni?["fan","artist","admin"].find(r=>!tourDone("full:"+r)):null;
-    if(nx){ ui.secSw=true; navRoot(UNI_SEC[nx]+(nx==="artist"?"?tab=home":"")); const [t,d]=COACH_INTRO[nx]||["",""];
-      setTimeout(()=>{ ui.coach={kind:"next",role:nx}; coachMount(`<div class="coach-dim"></div><div class="coach-card"><div class="coach-logo">${I.heart}</div><b>接下來：${{fan:"粉絲",artist:"藝人",admin:"管理"}[nx]}</b><div class="coach-role"><em>${t}</em><span>${d}</span></div><div class="coach-btns"><button class="btn btn-soft" data-a="coachSkip">結束教學</button><button class="btn btn-main" data-a="coachNext">繼續 ›</button></div></div>`); },500); return; }
+    if(nx){ ui.secSw=true; navRoot(UNI_SEC[nx]+(nx==="artist"?"?tab=home":"")); 
+      setTimeout(()=>{ ui.coach={kind:"next",role:nx}; coachMount(cwSheet(`接下來是${{fan:"粉絲",artist:"藝人",admin:"管理"}[nx]}`,CW[nx][0],CW[nx][1],`<button class="btn btn-main btn-block" data-a="coachNext">繼續</button><button class="au-lk" data-a="coachSkip">先到這裡</button>`)); },500); return; }
     if(c.home&&location.hash!==c.home) navTo(c.home); setTimeout(()=>{ window.scrollTo(0,0); ui.coach={kind:"done"}; coachDone(); },350); return; }
   const it=c.seq[c.si++], my=c.tick=(c.tick||0)+1; c.wait=true; c.navAt=Date.now(); coachMount(`<div class="coach-dim soft"></div>`);
   if(it.nav){ const ro=c.role, v=it.nav, h=ro==="admin"&&isUni()?(UNI_ATABGO[v]||"#/admin"):ro==="fan"&&isUni()?(UNI_ROUTE[v]||"#/fan"):(v==="home"?"#/"+ro+(ro==="artist"?"?tab=home":""):"#/"+ro+"?tab="+v); if(location.hash!==h) navRoot(h); else render(); c.label=(ro==="admin"?{home:"總覽",foc:"活動"}[v]:"")||TOUR_LBL[v]||v; }
