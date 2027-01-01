@@ -87,12 +87,12 @@ const isAdminAcct=()=>{ const s=session(); if(!(s&&s.admin)) return false; let k
 const canModerate=()=>isAdminAcct()&&!sbxOn();   /* 管理員帳號在哪一端都能直接處理不當內容；不是管理員的帳號、試玩模式看不到 */
 
 /* ===== 確認視窗（App 內建，取代瀏覽器的 confirm） ===== */
-function ask(text,fn,{title="確認一下",ok="確定",danger=true}={}){
+function ask(text,fn,{title="確認一下",ok="確定",danger=true,one=false}={}){
   ui.askFn=fn; let box=document.getElementById("askLayer"); if(!box){ box=document.createElement("div"); box.id="askLayer"; document.body.appendChild(box); }
   const vc=typeof vtoCls==="function"?vtoCls():""; text=String(text==null?"":text);
   if(!vc&&title==="確認一下"){ const q=/^([^？?\n]{2,24}[？?])\s*([\s\S]*)$/.exec(text); if(q){ title=q[1]; text=q[2]; } }   /* 12/31 問句直接當標題，不要每次都是「確認一下」 */
   box.innerHTML=`<div class="t-modal-w${vc?"":" btsh"}" data-a="askX"><div class="t-modal${vc}" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:""}
-    <div class="t-mb"><button class="t-mbtn ${danger?"danger":"main"}" data-a="askOk">${esc(ok)}</button><button class="t-mbtn" data-a="askX">取消</button></div></div></div>`;
+    <div class="t-mb"><button class="t-mbtn ${danger?"danger":"main"}" data-a="askOk">${esc(ok)}</button>${one?"":`<button class="t-mbtn" data-a="askX">取消</button>`}</div></div></div>`;
 }
 const askClose=()=>{ const b=document.getElementById("askLayer"); if(b) b.innerHTML=""; };
 /* 12/21 取代系統的 prompt() 框（iPhone 那個灰框很醜）：跟 ask 同一個樣子，多一格輸入；回傳 Promise，按取消是 null */

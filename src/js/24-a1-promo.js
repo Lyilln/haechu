@@ -13,10 +13,19 @@ const ymdIn=ts=>{ const d=new Date(ts); return `${d.getFullYear()}-${String(d.ge
 const ymdTs=s=>{ const [y,m,d]=String(s||"").split("-").map(Number); return y?new Date(y,m-1,d).getTime():0; };
 const dLeft=ts=>Math.max(0,Math.round((dayStart(ts)-dayStart(Date.now()))/864e5));
 const mdTxt=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; };
-/* 管理員核准 → 進入預告 */
+/* 1/2 核准前先看誰有問題：全部列出來（誰、為什麼）。核准、不成團以前只有一閃而過的小字；已核准還沒出道的人，綁定是藏起來的（_hid），以前會直接被改綁到新團 */
+const dbFree=e=>{ const a=ACCOUNTS[e]; return !!a&&!a._hid&&!(a.member&&MEMBERS[a.member]); };
+function dbBlock(x){ const R=S.get(K.roster,{})||{}, L=getDebut(), out=[], seen=new Set(), nm=e=>{ const n=e===x.email?(x.me||x.name):((x.mems||[]).find(m=>m.email===e)||{}).name, u=acctUser(e); return n&&n!==u?`${n}（${u}）`:u; };
+  const p0=L.find(y=>y.id!==x.id&&y.status==="pre"&&y.name===x.name); if(p0) out.push([`「${x.name}」`,`這個名字已經有人用了，${mdTxt(p0.day)} 要出道`]); else if(GROUPS.some(g=>g.name===x.name&&g.id!==x.gid)||(R.groups||[]).some(g=>g.name===x.name&&g.id!==x.gid)) out.push([`「${x.name}」`,"已經有同名的藝人或團"]);
+  dbEms(x).forEach(e=>{ if(seen.has(e)){ out.push([nm(e),"同一個帳號填了兩次"]); return; } seen.add(e); const a=ACCOUNTS[e]; if(!a){ out.push([nm(e),"找不到這個帳號"]); return; }
+    const o=L.find(y=>y.id!==x.id&&y.status==="pre"&&dbEms(y).includes(e)); if(o){ out.push([nm(e),`已經在「${o.name}」，${mdTxt(o.day)} 要出道`]); return; }
+    if(dbFree(e)) return; const m=MEMBERS[a.member]||(R.members||{})[a._hid]||{}, g=(R.groups||[]).find(y=>y.id===m.group)||{}; out.push([nm(e),`已經是藝人了：${g.name&&g.name!==m.name?g.name+" ":""}${m.name||""}`]); });
+  return out; }
+/* 管理員核准 → 進入預告；團沒建成就退回「等審核」，不會假裝成功 */
 function dbApprove(x){ const now=Date.now(); let day=x.day||dayStart(now+PRE_MIN); if(day<dayStart(now+PRE_MIN)) day=dayStart(now+PRE_MIN); x.day=day; x.status="pre"; x.appr=now;
   dbDebutNow(null,x,true);   /* 管理員在場的這一刻就把團建好、帳號綁好；出道日前先藏起來 */
-  if(day-now<=PRE_ANN) dbAnn(x);   /* 用 HAECHU 官方公告發出道預告（不是每個人的 FOC／FEST 都掛一張卡） */ feedPush({kind:"core",self:true,text:`🎉 出道申請通過了！你的出道日是 ${mdTxt(day)}，${day-now<=PRE_ANN?"預告已經發出去囉":`出道前 7 天（${mdTxt(day-PRE_ANN)}）會發出預告，在那之前先保密喔`}`},"u:"+x.email); }
+  if(!x.gid){ x.status="wait"; delete x.appr; return false; }
+  if(day-now<=PRE_ANN) dbAnn(x);   /* 用 HAECHU 官方公告發出道預告（不是每個人的 FOC／FEST 都掛一張卡） */ feedPush({kind:"core",self:true,text:`🎉 出道申請通過了！你的出道日是 ${mdTxt(day)}，${day-now<=PRE_ANN?"預告已經發出去囉":`出道前 7 天（${mdTxt(day-PRE_ANN)}）會發出預告，在那之前先保密喔`}`},"u:"+x.email); return true; }
 /* 刪除出道申請（預告中／未通過）：團、帳號綁定、照片、MV、SKpedia、公告、通知全部收回，當作沒發生過；本人可以重新申請 */
 const dbWipedTx=n=>{ try{ const t=String(n&&n.text||""); if(!t.includes("「")) return false; return getDebut().some(x=>x.status==="gone"&&(n.ts||0)<=x.gone&&t.includes(`「${x.name}」`)); }catch(e){ return false; } };
 function dbWipe(x){ const gid=x.gid, mids=dbMids(x), mid=x.mid;
@@ -42,9 +51,9 @@ const coChips=(cur,act)=>`<div class="chips wrap co-chips">${SK_COS.map(c=>`<but
 function dbAnn(x){ if(x.annId) return; const a=publishAnnounce(`✨ 出道預告｜「${x.name}」將在 ${mdTxt(x.day)} 正式出道！`); x.annId=a.id; S.set(K.anns,S.get(K.anns,[]).map(y=>y.id===a.id?{...y,pre:"db",ref:x.id,...(x.teaser?{img:x.teaser}:{})}:y)); }
 function cbAnn(p){ if(p.annId) return; const g=groupOf(p.gid); if(!g) return; const a=publishAnnounce(`📢 回歸預告｜${g.name}《${p.title}》將在 ${mdTxt(p.day)} 回歸！`); p.annId=a.id; S.set(K.anns,S.get(K.anns,[]).map(y=>y.id===a.id?{...y,pre:"cb",ref:p.id}:y)); }
 /* 出道日到了：真的建立藝人（原本核准時做的事） */
-function dbDebutNow(L,x,prep){ const n=x.name; if(GROUPS.some(g=>g.name===n)||!ACCOUNTS[x.email]||ACCOUNTS[x.email].member){ if(!prep){ x.status="ok"; x.done=Date.now(); } return; }
+function dbDebutNow(L,x,prep){ const n=x.name; if(GROUPS.some(g=>g.name===n)||!dbFree(x.email)){ if(!prep){ x.fail=dbBlock(x).map(b=>b.join("：")).join("、")||"團沒有建成"; x.status="ok"; x.done=Date.now(); } return; }
   const grp=x.kind==="group", id="g"+Date.now(), gc=x.g||0, g={id,name:n,g:gc,isNew:true,solo:!grp,...(x.co?{co:x.co}:{}),...((x.pr||{}).intro?{intro:x.pr.intro}:{}),...(x.gx&&x.gx.logo?{logo:x.gx.logo}:{}),...(x.gx&&x.gx.greet?{greet:x.gx.greet}:{})}, off={name:n+" 官方",group:id,g:gc,official:true}, mid="m"+Date.now();
-  const P=[{email:x.email,name:grp?(x.me||n):n,mid,pos:grp&&x.gx?x.gx.pos:"",intro:grp&&x.gx?x.gx.intro:""},...(grp?(x.mems||[]).map((y,i)=>({email:y.email,name:y.name,mid:mid+"_"+(i+1),pos:y.pos||"",intro:y.intro||""})):[])].filter(p=>p.email===x.email||(ACCOUNTS[p.email]&&!ACCOUNTS[p.email].member));   /* 團體：每位成員一個藝人，綁各自的帳號 */
+  const P=[{email:x.email,name:grp?(x.me||n):n,mid,pos:grp&&x.gx?x.gx.pos:"",intro:grp&&x.gx?x.gx.intro:""},...(grp?(x.mems||[]).map((y,i)=>({email:y.email,name:y.name,mid:mid+"_"+(i+1),pos:y.pos||"",intro:y.intro||""})):[])].filter(p=>p.email===x.email||dbFree(p.email));   /* 團體：每位成員一個藝人，綁各自的帳號 */
   const PX=p=>({...(p.pos?{pos:p.pos}:{}),...(p.intro?{intro:p.intro}:{})}); saveRoster(r=>{ r.groups.push(g); r.members[id+"_o"]=off; P.forEach(p=>{ r.members[p.mid]={name:p.name,group:id,g:gc,...PX(p)}; }); }); GROUPS.push(g); MEMBERS[id+"_o"]=off; P.forEach(p=>{ MEMBERS[p.mid]={name:p.name,group:id,g:gc,...PX(p)}; bindArtist(p.email,p.mid); });
   if(grp) x.mids=Object.fromEntries(P.map(p=>[p.email,p.mid]));
   if((x.pr||{}).fan){ const FD={...(S.get(K.fandom,{})||{})}; if(!FD[id]){ FD[id]=x.pr.fan; S.set(K.fandom,FD); } }

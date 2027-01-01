@@ -181,8 +181,10 @@ function clickGen(a,t,e,r){ switch(a){
       ui.dbF=null; layer.innerHTML=""; render(); toast("已送出，等管理員核准"); break; }
     case "debutCancel": { const x0=getDebut().find(x=>x.id===t.dataset.v); if(x0&&x0.teaser&&!x0.sv&&!x0.tm) mediaDel(x0.teaser);   /* 1/1 選秀、組團的草稿還在用這張照片，撤回時不能刪 */ S.set(K.debut,getDebut().filter(x=>x.id!==t.dataset.v)); layer.innerHTML=""; render(); toast("已撤回申請"); break; }
     case "dbOk": { const L=getDebut(), x=L.find(y=>y.id===t.dataset.v); if(!x||x.status!=="wait") break; const n=x.name;
-      if(GROUPS.some(g=>g.name===n)||L.some(y=>y!==x&&y.status==="pre"&&y.name===n)){ toast("已經有這個名字了"); break; } const miss=dbEms(x).find(e=>!ACCOUNTS[e]); if(miss){ toast(`找不到帳號「${miss}」`); break; } const am=dbEms(x).find(e=>ACCOUNTS[e].member); if(am){ toast(`「${am}」已經是藝人了`); break; }
-      dbApprove(x); S.set(K.debut,L); applyRoster(); render(); toast(`已核准「${n}」，${mdTxt(x.day)} 出道`); break; }   /* 核准＝進入出道預告，出道日到了才變成藝人（js/25） */
+      const bad=dbBlock(x); if(bad.length){ ask(bad.map(b=>b.join("\n")).join("\n\n"),()=>{ const b=document.querySelector(`[data-a="dbAdmEdit"][data-v="${x.id}"]`); if(b) b.click(); },{title:"現在還不能核准",ok:"去修改申請",danger:false}); break; }
+      if(!dbApprove(x)){ ask("團沒有建成，這筆申請還留在等審核。重新整理再按一次核准。",()=>{},{title:"沒有核准成功",ok:"知道了",danger:false,one:true}); break; }
+      const un=dbEms(x).filter(e=>(ACCOUNTS[e]||{}).member!==((x.mids||{})[e]||(e===x.email?x.mid:""))).map(e=>e===x.email?(x.me||n):((x.mems||[]).find(m=>m.email===e)||{}).name||acctUser(e)); S.set(K.debut,L); applyRoster(); render();
+      if(un.length) ask(`${un.join("、")}\n帳號沒有綁上，等出道後到「藝人」點進「${n}」補綁。`,()=>{},{title:`「${n}」核准了，但少了 ${un.length} 人`,ok:"知道了",danger:false,one:true}); else toast(`已核准「${n}」，${mdTxt(x.day)} 出道`); break; }   /* 核准＝進入出道預告，出道日到了才變成藝人（js/25） */
     case "dbLater": { const L=getDebut(), x=L.find(y=>y.id===t.dataset.v), v=ymdTs((document.getElementById("dbLaterIn")||{}).value); if(!x||x.status!=="pre") break; if(!v||v<=x.day){ toast("只能延到更晚的日期"); break; }
       x.day=v; S.set(K.debut,L); applyRoster(); feedPush({kind:"core",text:`📢 「${x.name}」出道延期到 ${mdTxt(v)}`},"all"); layer.innerHTML=""; render(); toast(`延到 ${mdTxt(v)} 了`); break; }
     case "dbWipe": { const L=getDebut(), x=L.find(y=>y.id===t.dataset.v); if(!x) break; ask(`刪除「${x.name}」的出道申請？\n預告公告、通知都會一起收回，當作沒發生過，本人可以重新申請。`,()=>{ dbWipe(x); S.set(K.debut,L); applyRoster(); render(); toast("已刪除"); }); break; }

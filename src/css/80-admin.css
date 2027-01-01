@@ -42,3 +42,7 @@
 /* 營運 */
 .amx-op{row-gap:20px!important}.page.amx.aa .aa-g h2{font-size:16px;font-weight:700;color:var(--ink)}.amx.aa .aa-t b,.amx-top .aa-t b{font-size:13.5px}
 @media (max-width:374px){.amx.aa .aa-t b,.amx-top .aa-t b{font-size:12.5px}.amx-gr.s{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 1/2 核准前先寫清楚誰有問題 */
+.amx .amx-top{grid-template-columns:repeat(3,1fr)}
+.amx-wn{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:rgba(224,62,82,.09)}.amx-wn b{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:#C42840}.amx-wn p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}.amx-wn p span{display:block;font-weight:600}
+html[data-theme="dark"] .amx-wn{background:rgba(255,107,125,.14)}html[data-theme="dark"] .amx-wn b{color:#FF8C9B}
