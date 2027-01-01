@@ -17,9 +17,9 @@ function rwGive(type,{why="",mid=""}={}){ const id="rw"+Date.now().toString(36)+
   if(/^tv(1|3|7|30)$/.test(type)){ const L=tvAll(); L.push({id:"tv_"+id,from:why,days:type==="tv7"?TV_DAYS:+type.slice(2),ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return id; }
   if(type==="cp85"||type==="cp90"||type==="albTk"){ const C=S.get(K.coupons,[])||[]; C.push(type!=="albTk"?{id:"cp_"+id,n:type==="cp90"?"9 折券":"8.5 折券",pay:type==="cp90"?.9:.85,from:why,ts:Date.now()}:{id:"cp_"+id,n:"專輯兌換券",pay:0,one:1,from:why,ts:Date.now()}); S.set(K.coupons,C); return id; }
   const L=rwAll(), r={id,type:type==="frame3"?"frame":type==="fx3"?"nameFx":type,why,ts:Date.now(),...(type==="frame3"||type==="fx3"?{dur:3}:{})}; if(type==="xcard"){ r.mid=mid||xmCardMid(); r.no=1+(strHash(id)%999); } L.push(r); rwSave(L); return id; }
-/* 12/9 小卡單抽券的卡池：所有團（12/17 起不限追蹤，自己團除外）的專輯小卡、公放卡、聖誕限定，只抽有放照片的 */
+/* 12/9 小卡單抽券的卡池：所有團（12/17 起不限追蹤；1/1 起自己團也抽得到）的專輯小卡、公放卡、聖誕限定，只抽有放照片的 */
 /* 12/14 公放卡太難抽：先抽類別再抽卡；12/15 改成：會動的卡 27%、聖誕限定 35%（只到 12/26）、專輯小卡＋公放卡 38%；特典／簽售卡不放（見 rwPcDraw） */
-function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id).filter(g=>!(typeof isSelfGid==="function"&&isSelfGid(g)))), P={al:[],mc:[],xm:[],ex:[]};   /* 12/17 她：不限追蹤，所有團的卡都抽得到（自己團的除外） */
+function rwPcPool(){ const f=new Set(GROUPS.map(g=>g.id)), P={al:[],mc:[],xm:[],ex:[]};   /* 12/17 她：不限追蹤，所有團的卡都抽得到；1/1 她：券是送的，藝人也抽得到自己和隊友（卡包、市場還是不行） */
   if(xmCardOn()) [...f].forEach(gid=>{ const xa=xmAlb(gid); if(xa) xa.ex[0].pool.forEach(p=>{ if(p.xmas&&Date.now()>=XM_XMAS_END) return; if(pcImg(xa,p,"f")) P.xm.push(`it|${xa.id}|xm26|${p.id}`); }); });   /* 12/15 聖誕限定小卡 */
   getAlbums().filter(a=>f.has(a.gid)).forEach(a=>{ (a.vers||[]).flatMap(v=>v.inc||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) P.al.push(`it|${a.id}|${it.id}|${p.id}`); }); });
     (a.ex||[]).forEach(it=>{ if(it.k&&it.k!=="pc"&&it.k!=="polaroid") return; (it.pool||[]).forEach(p=>{ if(pcImg(a,p,"f")) if(it.rule==="mc") P.mc.push(`it|${a.id}|${it.id}|${p.id}`);   /* 12/15 特典、簽售卡不放進抽卡券 */ }); }); });
