@@ -42,3 +42,4 @@
 
 /* 1/1 主要新聞和下面的清單之間不要兩條線 */
 .nw-top5+.nw-list{border-top:0}.nw-top5{padding-bottom:0}
+.out-h .nw-mast b{font-size:21px;white-space:normal;line-height:1.2}.out-h .nw-mast span{flex:none;white-space:nowrap}
