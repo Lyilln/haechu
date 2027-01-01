@@ -7,7 +7,7 @@ const NW_IN={cb:["debut","cb"],win:["win","crown","ak","pak"],ent:["md","biz","t
 const NW_K={hr:"人事",tour:"世巡",debut:"出道",cb:"回歸",win:"打歌",crown:"打歌",ak:"打歌",pak:"打歌",off:"K-POP",md:"周邊",biz:"畫報・綜藝"};
 /* 1/1 報社：Dispatcher 是 HAECHU 自己的報社（她取的名字），其他是 HAECHU 的各版。文章是編的，所以不掛真的報社，報頭、著作權行和照片角落都有 HAECHU（她不要另外加虛構說明）。後台發新聞可以自己選 */
 const NW_P={d:["Dispatcher","HAECHU 獨家"],s:["HAECHU SPORTS","打歌"],o:["HAECHU NEWS","快訊"],t:["HAECHU MUSIC","K-POP"],m:["HAECHU STYLE","畫報"],h:["HAECHU","娛樂新聞"]};
-function nwOut(n){ if(NW_P[n.out]) return n.out; const id=String(n.id||""), k=strHash(id); if(!n.auto&&n.tag==="off") return "h"; if(/^au_(dbp|cbp)_/.test(id)||["crown","ak","pak"].includes(n.tag)) return "d"; if(n.tag==="win") return ["s","o","s","d"][k%4]; if(n.tag==="debut"||n.tag==="cb") return ["o","t","s"][k%3]; if(n.tag==="biz") return "m"; if(n.tag==="hr") return "h"; return "t"; }
+function nwOut(n){ if(NW_P[n.out]) return n.out; const id=String(n.id||""), k=strHash(id); if(!n.auto&&n.tag==="off"){ const t=String(n.title||""); return /AWARDS|大賞/.test(t)?"o":/練習生|排名|出道組|C 位/.test(t)?"t":/生日|應援|集資/.test(t)?"m":"h"; } if(/^au_(dbp|cbp)_/.test(id)||["crown","ak","pak"].includes(n.tag)) return "d"; if(n.tag==="win") return ["s","o","s","d"][k%4]; if(n.tag==="debut"||n.tag==="cb") return ["o","t","s"][k%3]; if(n.tag==="biz") return "m"; if(n.tag==="hr") return "h"; return "t"; }
 const nwPn=n=>NW_P[nwOut(n)][0], nwSrc=n=>`<b class="nw-s p-${nwOut(n)}">${nwPn(n)}</b>`;
 const nwT0=n=>String(n.title||"").replace(/【公式】/g,"[官方] ").replace(/【([^】]*)】\s*/g,"[$1] ");
 const nwT=n=>{ const t=nwT0(n); return nwOut(n)==="d"?"[獨家] "+t.replace(/^\[[^\]]*\]\s*/,""):t; };

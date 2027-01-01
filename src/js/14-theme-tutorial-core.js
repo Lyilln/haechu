@@ -318,7 +318,7 @@ function newsAuto(raw){ const L=[], D=864e5, m=getMShow(), songs=[...m.songs,...
   const now=Date.now(); return L.map(x=>{ const co=x.co||(x.gids||[]).map(g=>(groupOf(g)||{}).co).find(Boolean)||""; const late=co&&x.ts<=now; return {...x,auto:true,co,ts0:Math.min(x.ts,now),ts:late?x.ts+600e3:Math.min(x.ts,now)}; }).filter(x=>raw||x.ts<=now); }
 const getNewsM=()=>S.get(K.news,[])||[];
 function newsAll(withHidden){ const H=S.get(K.newsHide,{})||{}, cut=Date.now()-120*864e5;
-  return [...getNewsM().map(x=>({...x,tag:"off"})),...newsAuto().filter(x=>x.ts>cut).map(x=>{ const e=(S.get(K.newsEd,{})||{})[x.id]; return e?{...x,...e,auto:true}:x; })].filter(x=>withHidden||!H[x.id]).sort((a,b)=>b.ts-a.ts); }
+  return [...getNewsM().map(x=>({...x,tag:"off"})),...newsAuto().filter(x=>x.ts>cut).map(x=>{ const e=(S.get(K.newsEd,{})||{})[x.id]; return e?{...x,...e,auto:true}:x; })].filter(x=>withHidden||!H[x.id]).sort((a,b)=>b.ts-a.ts).filter((x,i,A)=>withHidden||A.findIndex(y=>y.title===x.title&&Math.abs(y.ts-x.ts)<2*864e5)===i); }   /* 1/1 同一則發了兩次：只列一次（後台照樣看得到兩則） */
 const newsOf=id=>newsAll(true).find(x=>x.id===id);
 /* 清單和內文的版面在 26b-press.js */
 const newsSub=()=>{ const n=newsAll()[0]; return n?esc(nwT(n)):"還沒有新聞"; };

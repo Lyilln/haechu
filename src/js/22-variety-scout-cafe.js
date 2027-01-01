@@ -271,13 +271,13 @@ document.addEventListener("submit",e=>{ if(e.target.id!=="vsCmForm") return; e.p
   const ep=vsGet(e.target.dataset.id); if(!ep) return; const s=session()||{}, mid=s.role==="artist"&&MEMBERS[s.member]?s.member:"";
   (ep.cm=ep.cm||[]).push({id:"c"+Date.now().toString(36),by:myEmail(),name:ME.name,mid,text:v,ts:Date.now()}); ep.cm=ep.cm.slice(-300); vsPut(ep); inp.value=""; fanEarn("vscm",10,{cap:50,why:"綜藝留言應援"}); const y=window.scrollY; render(); window.scrollTo(0,y); });
 /* ===== 試玩模式：開關、畫面最上方的提示 ===== */
-function sbxRow(){ if(!sbxWho()) return ""; const on=sbxOn(); let left=false; try{ left=!on&&(!!localStorage.getItem("hc_sbx_bak")||sbxLeak().length>0||(points()>=9e5&&!localStorage.getItem("hc_sbx_clr"))); }catch(e){}
+function sbxRow(){ if(!sbxWho()) return ""; const on=sbxOn(); let left=false; try{ left=!on&&(!!sbxBak()||sbxLeak().length>0||(points()>=9e5&&!localStorage.getItem("hc_sbx_clr"))); }catch(e){}
   return `<button class="list-btn sbx-r" data-a="sbxT" role="switch" aria-checked="${on}">試玩模式<i class="sbx-sw ${on?"on":""}"></i></button>${left?`<button class="list-btn" data-a="sbxClr">清掉試玩留下的東西</button>`:""}`; }
 document.addEventListener("click",e=>{ if(!e.target.closest('[data-a="sbxClr"]')) return; ask("清掉試玩留下的東西？\n換回真正的資料，試玩送的積分會收回。真的買過、抽過的不會動。",()=>sbxOff(true),{ok:"清掉",danger:false}); });
 setTimeout(()=>{ try{ const m=sessionStorage.getItem("hc_sbx_msg"); if(m){ sessionStorage.removeItem("hc_sbx_msg"); toast(m); } }catch(e){} },1800);
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="sbxT"],[data-a="sbxOff"]'); if(!t) return;
   if(sbxOn()){ ask("關掉試玩？\n剛剛試玩的東西都會清掉，換回真正的資料。",()=>sbxOff(),{ok:"關掉",danger:false}); return; }
-  ask("打開試玩？\n所有東西只在這支手機上，不會上傳、不會影響其他人。積分給你 999,999 讓你隨便玩。",()=>{ sbxStart(); ui.vsDemo=null; ui.bzDemo=null; S.set(K.points,999999); sbxPill(); try{ for(const k in ROLL) delete ROLL[k]; }catch(e){} layer.innerHTML=""; render(); setTimeout(render,80); toast("試玩開始：積分換成試玩用的 999,999"); },{ok:"打開",danger:false}); });
+  ask("打開試玩？\n所有東西只在這支手機上，不會上傳、不會影響其他人。積分給你 999,999 讓你隨便玩。",()=>{ if(!sbxStart()){ toast(SBX_NO); return; } ui.vsDemo=null; ui.bzDemo=null; S.set(K.points,999999); sbxPill(); try{ for(const k in ROLL) delete ROLL[k]; }catch(e){} layer.innerHTML=""; render(); setTimeout(render,80); toast("試玩開始：積分換成試玩用的 999,999"); },{ok:"打開",danger:false}); });
 function sbxPill(){ const on=sbxOn(), el=document.getElementById("sbxPill"); if(on&&!el) document.body.insertAdjacentHTML("beforeend",`<button id="sbxPill" data-a="sbxOff">🎮 試玩中・不影響其他人<b>關掉</b></button>`); else if(!on&&el) el.remove(); }
 setInterval(sbxPill,1500); setTimeout(sbxPill,800);
 
