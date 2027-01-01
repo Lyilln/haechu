@@ -43,9 +43,9 @@ function bzMagHtml(b,own){ const me=myId(), bought=own||!!(b.buys||{})[me]||!!(b
   setTimeout(()=>bzMagMount(b.id,{tear,sealed}),0);
   return `<section class="mg"><div class="bzc-st" id="bzcSt" data-id="${b.id}"><i class="bzc-fl"></i>
       <div class="bzc-mag" id="bzcMag">${leaves}
-        ${sealed?`<div class="bzc-wrap"><i class="w a"></i><i class="w c"></i><svg viewBox="0 0 300 378" preserveAspectRatio="none"><g stroke="#fff" stroke-width=".7" fill="none"><path d="M10 40l40 18 30-6"/><path d="M220 20l30 30 40 4"/><path d="M8 300l50-10 22 20"/><path d="M200 340l40-20 50 10"/><path d="M290 160l-30 20-6 40"/></g></svg></div>`:""}</div></div>
+        ${sealed?`<div class="bzc-wrap"></div>`:""}</div></div>
     <div class="mg-in">${sealed&&!tear?`<h2>${esc(b.name)}</h2><p>${esc(bzSubs(b).map(vsName).join("・"))}　全本 ${bzMagSides(b,true).length} 頁</p><div class="mg-bt"><button data-a="bzPeek" data-id="${b.id}">試閱</button><button class="m" data-a="bzTear" data-id="${b.id}">${fmt(b.price)} 積分撕開封膜</button></div>`
-        :`<p class="mg-pn"><b id="bzcPn">1</b> / ${N}</p><p>往左滑翻頁</p>`}</div></section>`; }
+        :`<div class="mg-pw${tear?" t":""}"><p class="mg-pn"><b id="bzcPn">1</b> / ${N}</p><p>往左滑翻頁</p></div>`}</div></section>`; }
 /* 雜誌：立體轉動（彈簧）、撕封膜、翻頁 */
 function bzMagMount(id,{tear,sealed}){ const st=document.getElementById("bzcSt"), mag=document.getElementById("bzcMag"); if(!st||!mag||st.dataset.on) return; st.dataset.on="1";
   const P=[...mag.querySelectorAll(".bzc-pg")].sort((a,b)=>a.dataset.i-b.dataset.i), ang=P.map(()=>0), pos=(ui.bzPg=ui.bzPg||{});
@@ -57,14 +57,10 @@ function bzMagMount(id,{tear,sealed}){ const st=document.getElementById("bzcSt")
     cur=to===-180?i+1:i; pos[id]=cur; open=cur>0; dots(); };
   st.addEventListener("pointermove",e=>{ if(open) return; const r=st.getBoundingClientRect(); tx=((e.clientY-r.top)/r.height-.45)*-22; ty=((e.clientX-r.left)/r.width-.5)*30; });
   st.addEventListener("pointerleave",()=>{ tx=ty=0; });
-  const W=()=>mag.offsetWidth, loop=()=>{ if(!mag.isConnected) return; vx=(vx+(tx-rx)*.06)*.82; vy=(vy+(ty-ry)*.06)*.82; rx+=vx; ry+=vy; const fl=open?0:Math.sin(Date.now()/900)*4;
-    mag.style.transform=`translateY(${fl}px) rotateX(${open?0:rx}deg) rotateY(${open?0:ry}deg)`; mag.style.setProperty("--sx",(50-ry*2.2)+"%"); requestAnimationFrame(loop); }; loop();
-  /* 撕封膜：沿鋸齒線裂成兩片，各自帶著速度、重力、旋轉掉下去 */
-  if(tear){ ui.bzTear=null; const wr=mag.querySelector(".bzc-wrap"), stk=mag.querySelector(".bzc-stk"), pts=Array.from({length:12},(_,i)=>`${100-i*8.3}% ${18+i*5.6+(i%2?3:-3)}%`).join(",");
-    const a=wr&&wr.querySelector(".a"), c=wr&&wr.querySelector(".c"); if(a&&c){ const ca=`polygon(0 0,100% 0,100% 18%,${pts},0 86%)`, cc=`polygon(100% 18%,${pts},0 86%,0 100%,100% 100%)`; a.style.clipPath=a.style.webkitClipPath=ca; c.style.clipPath=c.style.webkitClipPath=cc; }
-    setTimeout(()=>{ if(stk) stk.style.opacity=0; const svg=wr&&wr.querySelector("svg"); if(svg) svg.style.opacity=0;
-      [[a,-3,-9,-.9],[c,4,-5,.7]].forEach(([el,X,Y,R])=>{ if(!el) return; let x=0,y=0,r=0,o=1; const f=()=>{ Y+=.55; x+=X; y+=Y; r+=R*3; o-=.022; el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`; el.style.opacity=Math.max(0,o); if(o>0) requestAnimationFrame(f); else wr.remove(); }; requestAnimationFrame(f); });
-      try{ navigator.vibrate&&navigator.vibrate(18); }catch(e){} setTimeout(()=>turn(0,-180,900),650); },380); }
+  const wrap=mag.querySelector(".bzc-wrap"), film=wrap?bzFilm(wrap):null; const W=()=>mag.offsetWidth, loop=()=>{ if(!mag.isConnected) return; vx=(vx+(tx-rx)*.06)*.82; vy=(vy+(ty-ry)*.06)*.82; rx+=vx; ry+=vy; const fl=open?0:Math.sin(Date.now()/900)*4;
+    mag.style.transform=`translateY(${fl}px) rotateX(${open?0:rx}deg) rotateY(${open?0:ry}deg)`; if(film&&wrap.isConnected){ film.tx=ry*.011+Math.sin(Date.now()/1700)*.035; film.ty=rx*.011; film.draw(); } requestAnimationFrame(loop); }; loop();
+  /* 封膜：22l-mag-film.js；買好後自己用手指撕 */
+  if(tear){ ui.bzTear=null; const go=()=>{ st._mv=1; const pw=document.querySelector(".mg-pw"); if(pw) pw.classList.remove("t"); setTimeout(()=>turn(0,-180,900),260); }; if(film) bzFilmTear(film,st,mag,go); else { if(wrap) wrap.remove(); go(); } }
   /* 翻頁：繞著書背轉，可以拖；放手後依角度和速度決定翻過去或彈回來 */
   let drag=null;
   st.addEventListener("pointerdown",e=>{ st._mv=0; if(mag.querySelector(".bzc-wrap")) return; if(e.target.closest("button")) return; drag={x:e.clientX,y:e.clientY,i:null,t:performance.now()}; });
@@ -92,4 +88,4 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(t.dataset.a==="bzPeek"){ ui.bzPeek=b.id; (ui.bzPg=ui.bzPg||{})[b.id]=1; render(); return; }
   if((b.buys||{})[me]) return; if(points()<b.price){ toast("積分不夠，先補充積分吧"); return; }
   ask(`用 ${fmt(b.price)} 積分撕開《${b.name}》的封膜？`,()=>{ const b2=bzGet(b.id); if(!b2||(b2.buys||{})[me]) return; S.set(K.points,points()-b2.price); (b2.buys=b2.buys||{})[me]=Date.now(); const sub=bzSubs(b2), share=Math.floor(b2.price/Math.max(1,sub.length));
-    sub.forEach(m=>recordSale("mag",{mid:m,pts:share,label:`雜誌・${b2.name}`})); bzPut(b2); ui.bzPeek=null; ui.bzTear=b2.id; (ui.bzPg=ui.bzPg||{})[b2.id]=0; render(); setTimeout(()=>toast("已解鎖，可以一直看"),900); },{ok:"撕開",danger:false}); },true);
+    sub.forEach(m=>recordSale("mag",{mid:m,pts:share,label:`雜誌・${b2.name}`})); bzPut(b2); ui.bzPeek=null; ui.bzTear=b2.id; (ui.bzPg=ui.bzPg||{})[b2.id]=0; render();  },{ok:"撕開",danger:false}); },true);
