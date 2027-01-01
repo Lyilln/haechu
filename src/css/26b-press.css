@@ -1,7 +1,7 @@
 /* 報社版面 */
 .page.nw{padding-top:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Apple SD Gothic Neo","Noto Sans TC",sans-serif}
 .page.nw button{font-family:inherit;color:inherit;text-align:left;background:none;border:0;padding:0}
-@font-face{font-family:"HcArchivo";src:url(co/ft/archivo.woff2) format("woff2");font-display:swap}@font-face{font-family:"HcArchivo";src:url(co/ft/archivo-n.woff2) format("woff2");font-display:swap;unicode-range:U+0143-0144}
+@font-face{font-family:"HcArchivo";src:url(co/ft/archivo.woff2) format("woff2");font-display:swap}@font-face{font-family:"HcArchivo";src:url(co/ft/archivo-n.woff2) format("woff2");font-display:swap;unicode-range:U+0143-0144,U+0164}
 .nw-mast{display:flex;align-items:baseline;gap:7px;padding:14px 0 11px;border-bottom:2px solid var(--ink);color:var(--ink)}
 .nw-mast b{font:400 23px/1 "HcArchivo","Arial Black",sans-serif;letter-spacing:-.035em}.nw-mast span{font-size:17px;font-weight:800;letter-spacing:-.02em}.nw-mast time{margin-left:auto;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .nw-nav{display:flex;gap:22px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px;border-bottom:1px solid var(--line);scrollbar-width:none}.nw-nav::-webkit-scrollbar{display:none}
