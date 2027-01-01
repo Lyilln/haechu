@@ -43,7 +43,7 @@ async function ambTick(){ if(ambBusy) return; try{ if(!isAdminAcct()||sbxOn()||(
     for(const b of bzAll().filter(b=>b.type==="ad"&&!b.amb&&!b.ambD&&!bzOpen(b)&&n-b.end<14*864e5&&!String(b.id).startsWith("demo_"))){ const m=ambWho(b); if(!m||ambHold().some(x=>x.name===b.name)) continue; const gid=MEMBERS[m].group, id="bzam"+n.toString(36)+strHash(b.id).toString(36).slice(0,3), o={id,type:"ad",name:b.name,issue:"",concept:b.concept||"",qs:[],mids:[m],reward:1000,price:500,ts:n,end:n+7*864e5,st:"on",ans:{},likes:{},buys:{},amb:ambNew(gid)};
       const ok=await mkEdit(BZ_KEY,v=>{ if(!Array.isArray(v)) return false; const s=v.find(x=>x.id===b.id); if(!s||s.ambD) return false; return {v:[o,...v.map(x=>x.id===b.id?Object.assign({},x,{ambD:id}):x)].slice(0,200)}; }); if(ok) bzPushMid(m,`${b.name} 想找你當${o.amb.t}`); }
   }catch(e){ console.warn("amb",e); } finally{ ambBusy=0; } }
-function bzPushMid(mid,text){ try{ const k=Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(k&&k!==myEmail()) feedPush({kind:"system",text,ptitle:"新的邀約",path:"#/artist?tab=foc&p=biz"},"us:"+String(k).toLowerCase()); }catch(e){} }
+function bzPushMid(mid,text,pg){ try{ const k=Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===mid); if(k&&k!==myEmail()) feedPush({kind:"system",text,ptitle:"新的邀約",path:"#/artist?tab=foc&p="+(pg||"biz")},"us:"+String(k).toLowerCase()); }catch(e){} }
 setTimeout(ambTick,50e3); setInterval(()=>{ if(!document.hidden) ambTick(); },9e5);
 
 /* ---------- 老藝人：12/31 有邀約以前就出道的團 ----------
