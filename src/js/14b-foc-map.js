@@ -114,7 +114,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="coreGo
 
 /* 12/8 從地圖點進去的頁面：背景是剛剛那棟建築（地圖放大、模糊），卡片都換成地圖那種毛玻璃，跟地圖接起來 */
 function fmSubSync(){ const h=location.hash||"", sub=fmFromMap()&&(/^#\/fan\/core\?.*\bp=/.test(h)||/^#\/artist\?.*tab=foc.*&p=|^#\/artist\?.*\bp=.*tab=foc/.test(h)), R=document.documentElement;
-  R.classList.toggle("fm-sub",!!sub); R.classList.toggle("fm-pl",!!sub&&/[?&]p=news\b/.test(h)); let bg=document.getElementById("fmBg");
+  R.classList.toggle("fm-sub",!!sub); R.classList.toggle("fm-pl",!!sub&&/[?&]p=(news\b|tour&id=)/.test(h)); let bg=document.getElementById("fmBg");
   if(!sub){ if(bg) bg.remove(); return; }
   if(!bg){ bg=document.createElement("div"); bg.id="fmBg"; document.body.insertBefore(bg,document.body.firstChild); }
   let xy=["50%","40%"]; try{ const v=(sessionStorage.getItem("fmPin")||"").split(","); if(v.length===2) xy=v; }catch(e){}

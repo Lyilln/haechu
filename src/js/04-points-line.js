@@ -196,7 +196,7 @@ function ptRegApp(email,days){ const a=ACCOUNTS[email]||{}, mid=a.member&&MEMBER
   const L=EL.concat(ptGrants().filter(g=>inD(g.ts)&&!skip(g)&&(g.to===email||(mid&&g.mid===mid&&(g.art||String(g.id).startsWith("tqf2_"))))).map(g=>({d:ymdK(g.ts),why:g.why||"",n:g.n||0})));
   /* 12/5 這幾天在 App 裡花掉的積分（買東西、TIE、餐車…）也列出來對照 */
   try{ const em=String(email).toLowerCase(); (S.get(SPEND_K,[])||[]).filter(x=>String(x.u||"").toLowerCase()===em&&inD(x.ts)).forEach(x=>L.push({d:ymdK(x.ts),why:"花掉："+(x.l||x.w||"App 內消費"),n:-(x.n||0)})); }catch(e){}
-  let share=null; if(mid){ const sh=revShare(); share={pct:sh,by:{}}; (S.get(K.sales,[])||[]).forEach(x=>{ if((x.type==="tie"||x.type==="truck")&&x.mid===mid&&inD(x.ts)){ const k=ymdK(x.ts); share.by[k]=(share.by[k]||0)+x.pts; } }); share.n=Math.round(Object.values(share.by).reduce((n,v)=>n+v,0)*sh/100); }
+  let share=null; if(mid){ const sh=revShare(); share={pct:sh,by:{}}; salesAll().forEach(x=>{ if((x.type==="tie"||x.type==="truck")&&x.mid===mid&&inD(x.ts)){ const k=ymdK(x.ts); share.by[k]=(share.by[k]||0)+x.pts; } }); share.n=Math.round(Object.values(share.by).reduce((n,v)=>n+v,0)*sh/100); }
   return {L,share,mid}; }
 function ptRegRows(res){ const ic={ok:"✅",fix:"⚠️",no:"❌",ask:"✍️",auto:"🔄"};
   return res.items.length?res.items.map((x,i)=>`<div class="prg-r ${x.st}"><span class="prg-ic">${ic[x.st]}</span><div class="prg-b"><b>${x.r?esc(x.r.name):"？"}</b><small class="prg-sg">${esc(x.seg)}</small>${x.r&&x.unit!=null&&x.cnt!=null?`<small>${fmt(x.unit)} × ${x.cnt}${x.r.per?" 分鐘":""}${x.act!=null?`・App 紀錄 ${x.act}`:""}・${ptDs(x.ds||[x.d])}</small>`:x.r?`<small>${ptDs(x.ds||[x.d])}</small>`:""}${(Array.isArray(x.why)?x.why:[x.why]).filter(Boolean).map(w=>`<em>${esc(w)}</em>`).join("")}</div>

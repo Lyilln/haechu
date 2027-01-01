@@ -14,3 +14,5 @@
 .nf-art .nf-tabs{margin-top:0}
 .nf-art .nf-s h3{text-align:left}
 .lvd-t{margin:22px 4px 10px;font-size:17px;font-weight:800;color:var(--ink)}.reach+.lvd-t{margin-top:6px}
+/* 1/1 戴外框的頭貼：圖示要在外框上面、往外移一點 */
+.nf-av>em{z-index:3}.nf-av>.rw-fr{overflow:visible}.nf-av>.rw-fr+em{right:-9px;bottom:-7px}

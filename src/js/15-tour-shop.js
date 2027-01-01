@@ -32,24 +32,21 @@ function tourPts(gid,{year=null}={}){ let n=0; getTours().filter(t=>t.gid===gid&
   L.forEach(st=>{ const c=stopCC(st); if(stopState(st)==="done"&&(!year||new Date(c.endTs).getFullYear()==year)) n+=TOUR_STOP_PTS; });
   if(wtDone(t)){ const last=stopCC(L[L.length-1]); if(!year||(last&&new Date(last.endTs).getFullYear()==year)) n+=TOUR_DONE_PTS; } }); return n; }
 const tourMD=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}.${pad(d.getDate())}`; };
-/* 手繪感的世界地圖：真實的陸地形狀＋紙張底色、手抖邊、虛線航線、圖釘和印章 */
-function tourMapHtml(t,{stamps={}}={}){ const L=tourStops(t), g=groupOf(t.gid), col="#2b2420", P=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); });
-  const nx=L.findIndex(st=>stopState(st)!=="done"&&stopState(st)!=="off");
-  const route=P.slice(1).map((p,i)=>{ const a=P[i], mx=(a[0]+p[0])/2, my=(a[1]+p[1])/2-Math.min(60,Math.hypot(p[0]-a[0],p[1]-a[1])*.25); return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join("");
-  const cx=P.length?P[Math.max(0,nx)][0]:500;   // 地圖先捲到下一站（都辦完就第一站）
-  return `<div class="trm" data-cx="${cx.toFixed(0)}"><svg viewBox="0 0 1000 474" role="img" aria-label="${esc(t.title)} 巡演地圖">
-    <defs><filter id="trWob" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
-      <pattern id="trWave" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#b9a58f" stroke-width=".6" opacity=".45"/></pattern></defs>
-    <rect width="1000" height="474" fill="#efe8de"/><rect width="1000" height="474" fill="url(#trWave)"/>
-    <g filter="url(#trWob)"><path d="${TOUR_LAND}" fill="#dccdb8" transform="translate(1.2 1.8)" opacity=".7"/><path d="${TOUR_LAND}" fill="#e8dcc9" stroke="#8a6f58" stroke-width=".7"/></g>
-    ${route?`<path d="${route}" fill="none" stroke="#2b2420" stroke-width="1.4" stroke-dasharray="5 5" stroke-linecap="round" opacity=".9"/>`:""}
-    ${L.map((st,i)=>{ const [x,y]=P[i], s=stopState(st), on=i===nx, stp=stamps[st.id];
-      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="trm-pin ${s} ${on?"next":""}">${on?`<circle r="15" fill="${col}" opacity=".25" class="trm-pulse"/>`:""}
-        <circle r="8.5" fill="${s==="done"?col:"#fff"}" stroke="${col}" stroke-width="3"/>${s==="done"?`<path d="M-3.6 .2l2.4 2.4 4.6-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`:`<text y="3.6" text-anchor="middle" font-size="10" font-weight="800" fill="${col}">${i+1}</text>`}
-        <text y="-15" text-anchor="middle" class="trm-lab" fill="#2b2420" stroke="#efe8de" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(st.city)}</text>
-        ${stp?`<g transform="translate(-17 15) rotate(-14)"><circle r="13" fill="none" stroke="#9b3d58" stroke-width="1.6"/><circle r="10.5" fill="none" stroke="#9b3d58" stroke-width=".7"/><text y="3" text-anchor="middle" font-size="7" font-weight="700" letter-spacing=".5" fill="#9b3d58" font-family="ui-monospace,monospace">ENTRY</text></g>`:""}</g>`; }).join("")}
-  </svg></div>`; }
-function trmScroll(){ document.querySelectorAll(".trm:not([data-sc])").forEach(m=>{ m.dataset.sc="1"; const sv=m.querySelector("svg"); if(!sv) return; const k=sv.clientWidth/1000; m.scrollLeft=Math.max(0,(+m.dataset.cx||500)*k-m.clientWidth/2); }); }
+/* 航線圖：自動拉近到「每一站都看得到」的範圍。太平洋兩邊都有站就從中間的空檔切開，首爾→洛杉磯才會往東飛，不會繞過非洲 */
+function tourMapHtml(t){ const L=tourStops(t), P0=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); }); if(!P0.length) return "";
+  const X=[...new Set(P0.map(p=>p[0]))].sort((a,b)=>a-b); let st0=X[0], gap=X[0]+1000-X[X.length-1]; X.forEach((x,i)=>{ if(i&&x-X[i-1]>gap){ gap=x-X[i-1]; st0=x; } });
+  const P=P0.map(p=>[p[0]<st0?p[0]+1000:p[0],p[1]]), xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const R=1.55, w=Math.max(150,(x1-x0)*1.3,(y1-y0)*1.5*R), h=w/R, vx=(x0+x1)/2-w/2, vy=(y0+y1)/2-h/2, u=w/350, f=n=>n.toFixed(1), nx=L.findIndex(s=>["live","soon"].includes(stopState(s)));
+  const leg=i=>{ const a=P[i-1], p=P[i], d=Math.hypot(p[0]-a[0],p[1]-a[1]); return `M${f(a[0])} ${f(a[1])}Q${f((a[0]+p[0])/2)} ${f((a[1]+p[1])/2-d*.22)} ${f(p[0])} ${f(p[1])}`; };
+  /* 城市名：上、右、左、下依序試，挑不會壓到別站和別的字的 */
+  const box=[]; P.forEach(p=>box.push([p[0]-9*u,p[1]-9*u,p[0]+9*u,p[1]+9*u])); const lab=L.map((st,i)=>{ const [x,y]=P[i], W=st.city.length*14*u, H=15*u, T=[[x,y-15*u,"middle",x-W/2],[x+14*u,y+5*u,"start",x+14*u],[x-14*u,y+5*u,"end",x-14*u-W],[x,y+25*u,"middle",x-W/2]];
+    const hit=q=>{ const b=[q[3],q[1]-12*u,q[3]+W,q[1]+3*u]; if(b[0]<vx+4*u||b[2]>vx+w-4*u) return 99; return box.reduce((n,c,j)=>n+(j!==i&&b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1]?1:0),0); };
+    const q=T.slice().sort((a,b)=>hit(a)-hit(b))[0]; box.push([q[3],q[1]-12*u,q[3]+W,q[1]+3*u]); return q; });
+  return `<div class="trm"><svg viewBox="${f(vx)} ${f(vy)} ${f(w)} ${f(h)}" role="img" aria-label="${esc(t.title)} 航線"><defs><path id="trLand" d="${TOUR_LAND}"/></defs>
+    ${[-1000,0,1000].filter(o=>vx<o+1000&&vx+w>o).map(o=>`<use href="#trLand" x="${o}" class="trm-l" stroke-width="${f(.6*u)}"/>`).join("")}
+    ${L.slice(1).map((s,i)=>{ const go=stopState(s)==="done"||stopState(s)==="live"; return `<path d="${leg(i+1)}" class="trm-r ${go?"go":""}" stroke-width="${f(1.8*u)}" ${go?"":`stroke-dasharray="${f(.1*u)} ${f(5*u)}"`}/>`; }).join("")}
+    ${L.map((s,i)=>{ const [x,y]=P[i], k=stopState(s), q=lab[i]; return `<g class="trm-p ${k} ${i===nx?"nx":""}">${i===nx?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(13*u)}" class="hl"/>`:""}<circle cx="${f(x)}" cy="${f(y)}" r="${f(6*u)}" stroke-width="${f(2.6*u)}"/><text x="${f(q[0])}" y="${f(q[1])}" text-anchor="${q[2]}" font-size="${f(13.5*u)}" stroke-width="${f(4*u)}">${esc(s.city)}</text></g>`; }).join("")}</svg></div>`; }
+function trmScroll(){}
 /* ---------- 粉絲端（11/12 改版：入口＝大卡＋各站；點進去＝巡演護照） ---------- */
 const TR_FLAG={首爾:"🇰🇷",釜山:"🇰🇷",東京:"🇯🇵",大阪:"🇯🇵",名古屋:"🇯🇵",福岡:"🇯🇵",台北:"🇹🇼",高雄:"🇹🇼",香港:"🇭🇰",澳門:"🇲🇴",曼谷:"🇹🇭",新加坡:"🇸🇬",吉隆坡:"🇲🇾",馬尼拉:"🇵🇭",雅加達:"🇮🇩",胡志明市:"🇻🇳",雪梨:"🇦🇺",墨爾本:"🇦🇺",奧克蘭:"🇳🇿",洛杉磯:"🇺🇸",舊金山:"🇺🇸",西雅圖:"🇺🇸",拉斯維加斯:"🇺🇸",達拉斯:"🇺🇸",芝加哥:"🇺🇸",紐約:"🇺🇸",亞特蘭大:"🇺🇸",多倫多:"🇨🇦",溫哥華:"🇨🇦",墨西哥城:"🇲🇽",聖保羅:"🇧🇷",布宜諾斯艾利斯:"🇦🇷",聖地牙哥:"🇨🇱",倫敦:"🇬🇧",巴黎:"🇫🇷",柏林:"🇩🇪",阿姆斯特丹:"🇳🇱",馬德里:"🇪🇸",米蘭:"🇮🇹",杜拜:"🇦🇪"};
 const TR_EN={首爾:"SEOUL",釜山:"BUSAN",東京:"TOKYO",大阪:"OSAKA",名古屋:"NAGOYA",福岡:"FUKUOKA",台北:"TAIPEI",高雄:"KAOHSIUNG",香港:"HONG KONG",澳門:"MACAU",曼谷:"BANGKOK",新加坡:"SINGAPORE",吉隆坡:"KUALA LUMPUR",馬尼拉:"MANILA",雅加達:"JAKARTA",胡志明市:"HO CHI MINH",雪梨:"SYDNEY",墨爾本:"MELBOURNE",奧克蘭:"AUCKLAND",洛杉磯:"LOS ANGELES",舊金山:"SAN FRANCISCO",西雅圖:"SEATTLE",拉斯維加斯:"LAS VEGAS",達拉斯:"DALLAS",芝加哥:"CHICAGO",紐約:"NEW YORK",亞特蘭大:"ATLANTA",多倫多:"TORONTO",溫哥華:"VANCOUVER",墨西哥城:"MEXICO CITY",聖保羅:"SÃO PAULO",布宜諾斯艾利斯:"BUENOS AIRES",聖地牙哥:"SANTIAGO",倫敦:"LONDON",巴黎:"PARIS",柏林:"BERLIN",阿姆斯特丹:"AMSTERDAM",馬德里:"MADRID",米蘭:"MILAN",杜拜:"DUBAI"};
@@ -74,18 +71,38 @@ function viewTourFan(id){ const fol=followed(), stamps=myStamps();
   const t=L[0], g=groupOf(t.gid), S2=tourStops(t), d=S2.filter(st=>stopState(st)==="done").length, nS=S2.filter(st=>stamps[st.id]).length;
   return coreHead("世巡")+`<main class="page xv tr2">${laTour(t)}
     ${L.length>1?xvSh("其他巡演",`${L.length-1} 個`)+L.slice(1).map(x=>{ const gg=groupOf(x.gid), LL=tourStops(x), dd=LL.filter(st=>stopState(st)==="done").length; return xvRow({...xvGAv(x.gid),title:`${esc(gg.name)}〈${esc(x.title)}〉`,sub:`${LL.length} 站・${wtDone(x)?"巡演完成":`已完成 ${dd} 站`}`,right:xvChip(trTag(x),wtDone(x)?"":"on"),attrs:`data-a="tourOpen" data-v="${x.id}"`}); }).join(""):""}</main>`; }
-/* 巡演護照：封面 → 蓋章頁 → 地圖；左右滑。全部蓋滿封面變金色 */
+/* 巡演護照（1/1 重做）：一本真的會翻開的護照。封面往上翻 → 上面是資料頁、下面是蓋章頁；下面接「現在要做的那一站」、航線、其他站。全部蓋滿封面變金色 */
+const TR_IATA={首爾:"ICN",釜山:"PUS",東京:"NRT",大阪:"KIX",名古屋:"NGO",福岡:"FUK",台北:"TPE",高雄:"KHH",香港:"HKG",澳門:"MFM",曼谷:"BKK",新加坡:"SIN",吉隆坡:"KUL",馬尼拉:"MNL",雅加達:"CGK",胡志明市:"SGN",雪梨:"SYD",墨爾本:"MEL",奧克蘭:"AKL",洛杉磯:"LAX",舊金山:"SFO",西雅圖:"SEA",拉斯維加斯:"LAS",達拉斯:"DFW",芝加哥:"ORD",紐約:"JFK",亞特蘭大:"ATL",多倫多:"YYZ",溫哥華:"YVR",墨西哥城:"MEX",聖保羅:"GRU",布宜諾斯艾利斯:"EZE",聖地牙哥:"SCL",倫敦:"LHR",巴黎:"CDG",柏林:"BER",阿姆斯特丹:"AMS",馬德里:"MAD",米蘭:"MXP",杜拜:"DXB"};
+const trCode=c=>TR_IATA[c]||(TR_EN[c]||c).slice(0,3);
+const TR_INK=["#A3303F","#2B4C9B","#2C6E55","#5A3A8E","#2A2F3A"];
+/* 印章：每一站形狀、顏色、角度都不一樣；還沒去的只印淡淡的框 */
+function trSeal(st,i,ts,sub){ const en=TR_EN[st.city]||st.city, k=i%5, fs=Math.min(k===1?21:19,(k===0||k===2?128:140)/Math.max(4,en.length)), dt=ts?trYMD(ts):sub, c=ts?TR_INK[k]:"#9C9482", T=(y,s,t,x="")=>`<text x="70" y="${y}" font-size="${s}" ${x}>${esc(t)}</text>`;
+  const sh=(w,o)=>[`<circle cx="70" cy="60" r="${54-o}" stroke-width="${w}"/>`,`<rect x="${6+o}" y="${18+o}" width="${128-2*o}" height="${84-2*o}" rx="${9-o*.6}" stroke-width="${w}"/>`,`<path d="M${36+o*.5} ${9+o}H${104-o*.5}L${134-o} 60L${104-o*.5} ${111-o}H${36+o*.5}L${6+o} 60Z" stroke-width="${w}" stroke-linejoin="round"/>`,`<ellipse cx="70" cy="60" rx="${65-o}" ry="${46-o}" stroke-width="${w}"/>`,`<path d="M${9+o} ${20+o}H${131-o}V${74-o*.2}Q${131-o} ${104-o} 70 ${112-o}Q${9+o} ${104-o} ${9+o} ${74-o*.2}Z" stroke-width="${w}" stroke-linejoin="round"/>`][k];
+  const pl=`<path transform="translate(70 ${k===1||k===4?37:34}) scale(.62) translate(-12 -12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor" stroke="none"/>`;
+  return `<svg viewBox="0 0 140 120" style="color:${c}" role="img" aria-label="${esc(st.city)} ${esc(dt)}"><g fill="none" stroke="currentColor">${ts?sh(3.2,0)+sh(1,6):sh(1.4,0)}</g><g fill="currentColor" text-anchor="middle">${ts?pl:""}${T(ts?67:62,fs,en,'font-weight="800" letter-spacing=".4"')}${T(ts?84:80,ts?12.5:13.5,dt,'font-weight="700"')}</g></svg>`; }
+const TR_POS={1:[[50,50]],2:[[28,50],[72,50]],3:[[20,34],[52,64],[81,34]],4:[[25,28],[73,27],[28,74],[75,74]],5:[[18,27],[50,30],[82,26],[33,75],[68,74]]}, TR_ROT=[-9,5,-4,8,-6];
+function trCovCol(gid){ const m=/#([0-9a-f]{6})/i.exec(gTheme(gid)||""), v=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)/255):[.12,.23,.37], a=Math.max(...v), b=Math.min(...v), d=a-b; let h=216; if(d>.06) h=Math.round(60*(a===v[0]?((v[1]-v[2])/d+6)%6:a===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4)); return `hsl(${h},${d>.06?40:34}%,20%)`; }
+const trEmb='<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="40" cy="40" r="25"/><ellipse cx="40" cy="40" rx="11" ry="25"/><path d="M15 40h50M19 27.5h42M19 52.5h42M40 15v50"/><circle cx="40" cy="40" r="35" stroke-width="1"/><circle cx="40" cy="40" r="38" stroke-width=".8" stroke-dasharray="1 2.4"/></svg>';
+const trStampsOf=t=>{ const s={...myStamps()}; if(t.demo) tourStops(t).slice(0,2).forEach(x=>{ s[x.id]=x.startTs; }); return s; };   /* 示範世巡先蓋兩站，看得到蓋起來的樣子（不存） */
+function trBuyBtn(t,st){ const s=stopState(st), has=t.demo||!!myTix()[st.id]; if(s==="off"||s==="done") return ""; if(s==="live"&&has) return `<button class="hpt-go" ${t.demo?'data-a="lsDemoPlay" data-v="demo"':'data-a="concertOn"'}>進場</button>`; return has?"":`<button class="hpt-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票　${fmt(TOUR_TIX)} 積分</button>`; }
+function trWhen(t,st){ const s=stopState(st), c=stopCC(st), d=c?Math.ceil((dayStart(c.startTs)-dayStart(Date.now()))/864e5):0; return s==="live"?"進行中":d<=0?"今天":d===1?"明天":`還有 ${d} 天`; }
 function viewTourPass(id){ const t=tourOf(id); if(!t||t.status!=="approved") return coreHead("世巡")+`<main class="page"><p class="me-none">這個巡演已經取消</p></main>`;
-  const g=groupOf(t.gid), L=tourStops(t), live=L.filter(st=>stopState(st)!=="off"), stamps=myStamps(), nS=live.filter(st=>stamps[st.id]).length, full=live.length&&nS===live.length;
-  ui.trAnim=ui.trAnim||{}; const fresh=st=>{ const ts=stamps[st.id]; if(!ts||Date.now()-ts>864e5||ui.trAnim[st.id]) return false; ui.trAnim[st.id]=1; return true; };
-  setTimeout(()=>{ trmScroll(); const p=document.querySelector(".trp-pages"); if(p&&!p.dataset.on){ p.dataset.on="1"; const dots=document.querySelectorAll(".trp-dot i"); p.addEventListener("scroll",()=>{ const k=Math.round(p.scrollLeft/p.clientWidth); dots.forEach((x,i)=>x.classList.toggle("on",i===k)); },{passive:true}); } },0);
-  const cover=`<div class="trp-pg"><div class="trp-cov ${full?"gold":""}" style="--gt:${gTheme(t.gid)}"><small>WORLD TOUR PASSPORT</small><div class="trp-ico">${full?"🏆":"🌍"}</div><b>${esc(t.title)}</b><span>${esc(g.name)}</span><em>${nS} / ${live.length} STAMPS${full?"・COMPLETE":""}</em></div></div>`;
-  const page=`<div class="trp-pg"><div class="trp-paper"><div class="trp-grid">${L.map((st,i)=>{ const s=stopState(st), ts=stamps[st.id];
-      return ts?`<div class="trp-st ${i%2?"b":""} ${fresh(st)?"in":""}"><b>${esc(TR_EN[st.city]||st.city)}</b><small>${trYMD(ts)}</small><span>${trFlag(st.city)}</span></div>`:`<div class="trp-st e"><b>${esc(TR_EN[st.city]||st.city)}</b><small>${s==="done"?"沒去":s==="off"?"取消":tourMD(st.startTs)}</small></div>`; }).join("")}</div></div></div>`;
-  const map=`<div class="trp-pg"><div class="trp-map">${tourMapHtml(t,{stamps})}</div></div>`;
-  return coreHead("我的巡演護照")+`<main class="page xv tr2"><div class="trp"><div class="trp-pages">${cover}${page}${map}</div><div class="trp-dot"><i class="on"></i><i></i><i></i></div><p class="trp-hint">← 左右滑翻頁 →</p></div>
-    ${xvSh("各站",`一張 ${fmt(TOUR_TIX)}・剩下全買 9 折`)}${L.map(st=>trStopRow(t,st)).join("")}
-    ${full?`<button class="xv-big" data-a="trShare" data-v="${t.id}">分享護照到 SNS</button>`:""}</main>`; }
+  const g=groupOf(t.gid), L=tourStops(t), live=L.filter(st=>stopState(st)!=="off"), stamps=trStampsOf(t), nS=live.filter(st=>stamps[st.id]).length, full=live.length&&nS===live.length, tix=myTix(), me=myEmail()||"", u=cmAvU(me,t.gid), nm=String(acctUser(me)||"FAN");
+  ui.trAnim=ui.trAnim||{}; ui.trOpen=ui.trOpen||{}; const fresh=st=>{ const ts=stamps[st.id]; if(t.demo||!ts||Date.now()-ts>864e5||ui.trAnim[st.id]) return false; ui.trAnim[st.id]=1; return true; };
+  const op=ui.trOpen[id]; if(op==null) setTimeout(()=>{ const b=document.querySelector(".hpb"); if(b&&ui.trOpen[id]==null){ ui.trOpen[id]=1; b.classList.add("op"); } },1300);
+  const no="H"+String(strHash(me+t.id)).replace(/\D/g,"").padStart(8,"0").slice(0,8), mz=(s,n)=>(s.toUpperCase().replace(/[^A-Z0-9<]/g,"<")+"<".repeat(n)).slice(0,n), pos=TR_POS[L.length]||TR_POS[5];
+  const data=`<div class="hpb-d"><div class="hpb-ph">${u?`<img src="${esc(u)}" alt="">`:`<i>${esc(ini(nm))}</i>`}</div><dl><div class="w"><dt>姓名 NAME</dt><dd>${esc(nm)}</dd></div><div class="w"><dt>巡演 TOUR</dt><dd>${esc(t.title)}</dd></div><div><dt>藝人 ARTIST</dt><dd>${esc(g.name)}</dd></div><div><dt>蓋章 STAMPS</dt><dd>${nS} / ${live.length}</dd></div></dl><p class="hpb-mz">${esc(mz("P<HCU"+(/[a-z0-9]/i.test(nm)?nm:"FAN")+"<<"+g.name,32))}<br>${esc(mz(no+"<WORLD<TOUR<"+trYMD(L[0].startTs).replace(/\D/g,""),32))}</p></div>`;
+  const book=`<div role="button" tabindex="0" class="hpb ${op?"op hpb-n":""} ${full?"gold":""}" data-a="psFlip" data-v="${t.id}" style="--pc:${trCovCol(t.gid)}" aria-label="${op?"闔上":"翻開"}護照"><span class="hpb-in"><span class="hpb-st">${L.map((st,i)=>{ const ts=stamps[st.id], s=stopState(st), q=pos[i]||[50,50]; return `<span class="${ts?"y":""} ${fresh(st)?"in":""}" style="left:${q[0]}%;top:${q[1]}%;--r:${ts?TR_ROT[i%5]:0}deg">${trSeal(st,i,ts,s==="done"?"沒去":s==="off"?"取消":tourMD(st.startTs))}</span>`; }).join("")}</span>
+    <span class="hpb-cv"><span class="hpb-f"><small>WORLD TOUR</small>${trEmb}<b>PASSPORT</b><em>${esc(g.name)}</em></span><span class="hpb-b">${data}</span></span></span></div>`;
+  const nx=live.find(s=>stopState(s)==="live")||live.find(s=>stopState(s)==="soon"), rest=tourRest(t).filter(s=>stopState(s)!=="off");
+  const tk=nx?`<section class="hpt ${stopState(nx)}"><div class="hpt-h"><span>${trWhen(t,nx)}</span><small>${evWhen((stopCC(nx)||nx).startTs)}</small></div><div class="hpt-m"><b>${trCode(nx.city)}</b><span><strong>${esc(nx.city)}</strong>${nx.msg?`<small>「${esc(nx.msg)}」</small>`:`<small>${t.demo||tix[nx.id]?"票買好了，時間到就能進場":"買票才能進場蓋章"}</small>`}</span></div>${trBuyBtn(t,nx)}</section>`:"";
+  const row=st=>{ const s=stopState(st), has=t.demo||!!tix[st.id], ts=stamps[st.id]; return `<div class="hpr ${s} ${ts?"y":""}"><b>${trCode(st.city)}</b><span><strong>${esc(st.city)}</strong><small>${evWhen((stopCC(st)||st).startTs)}</small>${st.msg?`<small>「${esc(st.msg)}」</small>`:""}</span>${s==="off"?"<em>取消</em>":ts?'<em class="ok">已蓋章</em>':s==="done"?"<em>沒去</em>":has?'<em class="has">有票</em>':`<button data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票</button>`}</div>`; };
+  const O=L.filter(s=>s!==nx);
+  return coreHead("我的巡演護照")+`<main class="page hpp">${book}${tk}
+    ${full?`<button class="hpt-go" data-a="trShare" data-v="${t.id}">分享護照到 SNS</button>`:""}
+    <h3>航線</h3>${tourMapHtml(t)}${O.length?`<h3>${nx?"其他站":"各站"}</h3><section class="hpl">${O.map(row).join("")}</section>`:""}
+    ${!t.demo&&rest.length>1&&!isSelfGid(t.gid)?`<button class="hpt-all" data-a="tourBuyAll" data-v="${t.id}">剩下 ${rest.length} 站一次買　${fmt(Math.round(rest.length*TOUR_TIX*.9))} 積分</button>`:""}</main>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="psFlip"]'); if(!b) return; ui.trOpen=ui.trOpen||{}; b.classList.remove("hpb-n"); const o=b.classList.toggle("op"); ui.trOpen[b.dataset.v]=o?1:0; b.setAttribute("aria-label",(o?"闔上":"翻開")+"護照"); });
 /* ---------- 藝人端 ---------- */
 function viewTourArtist(mid){ const gid=MEMBERS[mid].group, mine=toursShown().filter(t=>t.gid===gid), d=ui.trDraft;
   const form=d?`<section class="card studio tr-form"><div class="foc-cfg-h"><h3>申請世巡</h3><span class="badge">最多 ${TOUR_MAX_STOPS} 站</span></div>

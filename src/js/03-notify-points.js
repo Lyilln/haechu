@@ -14,7 +14,10 @@ const ptGrants=()=>(S.get(K.ptGrants,[])||[]).filter(g=>g&&g.id);
 /* 12/14 積分紀錄超過 2,000 筆時，以前最舊的會直接被丟掉（找不回來）。現在改成搬進「舊紀錄」另外存（最多 3 萬筆），回溯頁看得到 */
 const PT_ARCH="daisuki_ptgr_arch";
 function ptGrKeep(L){ L=(L||[]).filter(g=>g&&g.id); if(L.length<=2000) return L; const cut=L.slice(0,L.length-2000);
-  try{ const A=S.get(PT_ARCH,[])||[], have=new Set(A.map(g=>g.id)); cut.forEach(g=>{ if(!have.has(g.id)){ A.push(g); have.add(g.id); } }); S.set(PT_ARCH,A.slice(-30000)); }catch(e){} return L.slice(-2000); }
+  try{ const A=S.get(PT_ARCH,[])||[], have=new Set(A.map(g=>g.id)); cut.forEach(g=>{ if(!have.has(g.id)){ A.push(g); have.add(g.id); } }); S.set(PT_ARCH,ptRoll(A)); }catch(e){} return L.slice(-2000); }
+/* 1/1 舊紀錄最多 3 萬筆：再多的時候，最舊那幾個月的明細刪掉，但藝人賺到的每個月留一筆總和（整個月一起加，編號固定，不會算兩次） */
+function ptRoll(A){ if(A.length<=30000) return A; const mk=ts=>{ const d=new Date(ts); return d.getFullYear()*12+d.getMonth(); }, B=A.slice().sort((a,b)=>a.ts-b.ts), cut=Math.min(mk(B[B.length-24000].ts),mk(Date.now()-62*864e5)), M={}, out=[]; let t0=0; B.forEach(g=>{ if(g.roll) t0=Math.max(t0,mk(g.ts)); });
+  B.forEach(g=>{ const m=mk(g.ts); if(g.roll||m>=cut){ out.push(g); return; } if(!g.mid||!ptArtG(g)||m<=t0) return; const k="ptsum_"+g.mid+"_"+m; if(M[k]) M[k].n+=+g.n||0; else M[k]={id:k,roll:1,to:"art:"+g.mid,mid:g.mid,art:1,n:+g.n||0,why:`${m%12+1} 月的積分（明細已清掉）`,by:"auto",ts:+new Date(Math.floor(m/12),m%12,1,12)}; }); return [...Object.values(M),...out].sort((a,b)=>a.ts-b.ts); }
 const ptGrantsAll=()=>{ const L=ptGrants(), have=new Set(L.map(g=>g.id)); return [...(S.get(PT_ARCH,[])||[]).filter(g=>g&&g.id&&!have.has(g.id)),...L]; };
 /* 1/1 她：大家會莫名其妙被扣積分 → 藝人的積分是「每一筆加起來」，但只加最近 2,000 筆；舊的搬進「舊紀錄」後就沒算到，等於默默消失。
    現在舊紀錄也算；舊紀錄加起來是負的就當 0（只補，不會讓任何人變少） */
