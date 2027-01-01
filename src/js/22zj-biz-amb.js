@@ -8,19 +8,19 @@ const BZ_ITW=[[/戒/,["ring","band"]],[/項鍊/,["neck","tennis"]],[/耳環/,["e
 const bzItems=b=>{ const k=Object.keys(BZ_IT).find(x=>x.toLowerCase()===String(b.name||"").trim().toLowerCase()); if(k) return BZ_IT[k]; const t=b.name+" "+(b.concept||""), h=BZ_ITW.find(x=>x[0].test(t)); return h?h[1]:b.type==="mag"?[]:["tote"]; };
 /* ---------- 攝影棚 ---------- */
 let bzsB=0;
-async function bzStudio(id){ if(bzsB||document.querySelector(".bzs")) return; const b=bzGet(id), d=ui.bzD; if(!b||!d||!d.img) return; bzKeep(); bzsB=1; toast("攝影棚準備中");
-  try{ await loadThree(); await lazy("studio"); await BZS.need().catch(()=>{}); try{ await document.fonts.load("600 20px HcBodoni"); }catch(e){} const src=d.raw||d.img, u=await mediaSrc(src); if(!u) throw 0; const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=u; });
+async function bzStudio(id){ if(bzsB||document.querySelector(".bzs")) return; const b=bzGet(id), d=ui.bzD; if(!b||!d||!d.img) return; bzKeep(); bzsB=1;
+  try{ await lazy("studio"); try{ await document.fonts.load("600 20px HcBodoni"); }catch(e){} const src=d.raw||d.img, u=await mediaSrc(src); if(!u) throw 0; const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=u; });
     BZS.open({img:im,name:b.type==="mag"?"":b.name,col:BZ_COL[b.name]||0,own:b.type==="mag"?[]:bzItems(b),st:d.raw&&d.pl,done:async(blob,w,h,st)=>{ const n="bzp"+Date.now(); await MDB.put(n,blob); if(ui.bzD!==d) return; Object.assign(d,{raw:src,img:n,w,h,pl:st,pr:b.type==="ad"&&st.it[0]?{k:st.it[0].k,m:st.it[0].m,g:st.it[0].g,c:st.it[0].c}:null}); render(); }}); }
   catch(e){ console.warn("studio",e); toast("攝影棚打不開，再試一次"); } finally{ bzsB=0; } }
 /* 試拍：沒有邀約也能進攝影棚，拍完存到手機，不會交件（1/1 她找不到攝影棚在哪） */
-document.addEventListener("change",async e=>{ if(e.target.id!=="bzFree") return; const t=e.target, f=t.files&&t.files[0]; t.value=""; if(!f||bzsB||document.querySelector(".bzs")) return; bzsB=1; toast("攝影棚準備中");
-  try{ const {blob}=await prepPhoto(f); await loadThree(); await lazy("studio"); await BZS.need().catch(()=>{}); const u=URL.createObjectURL(blob), im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=u; });
+document.addEventListener("change",async e=>{ if(e.target.id!=="bzFree") return; const t=e.target, f=t.files&&t.files[0]; t.value=""; if(!f||bzsB||document.querySelector(".bzs")) return; bzsB=1;
+  try{ const {blob}=await prepPhoto(f); await lazy("studio"); const u=URL.createObjectURL(blob), im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=u; });
     BZS.open({img:im,name:"",own:[],col:0,done:async z=>{ ui.bzFr=z; setLayer(`<div class="bza-sh bzfr" role="dialog" aria-label="試拍"><header><button data-a="tCloseLayer" aria-label="關閉">${XSVG}</button><b>拍好了</b><span></span></header><img src="${URL.createObjectURL(z)}" alt="試拍的照片"><button class="bza-new" data-a="bzFrS">存到手機</button></div>`,"bzfr"); }}); }
   catch(x){ console.warn("studio",x); toast("攝影棚打不開，再試一次"); } finally{ bzsB=0; } });
 document.addEventListener("click",async e=>{ if(!(e.target.closest&&e.target.closest('[data-a="bzFrS"]'))||!ui.bzFr) return; const f=new File([ui.bzFr],"HAECHU.jpg",{type:"image/jpeg"}); try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); }catch(x){ if(x&&x.name!=="AbortError") toast("沒存到，長按照片也可以存"); } });
 /* 廣告頁的實物展示台：可以轉 */
 const bzTurnHtml=b=>{ const m=bzSubs(b)[0], a=((b.ans||{})[m]||{}), k=a.pr||{k:bzItems(b)[0],c:BZ_COL[b.name]||0}; return `<section class="bzo" data-it="${esc(JSON.stringify(k))}" data-n="${esc(b.name)}"><div class="bzo-c"></div><p>左右滑，轉著看${{shoe:"<br>3D 模型：Shopify（CC BY 4.0，改過顏色）",sung:"<br>3D 模型：Eric Chadwick／DGG（CC BY 4.0，改過顏色）"}[k.k]||""}</p></section>`; };
-function bzTurnGo(){ const h=document.querySelector(".bzo"); if(!h||h.dataset.on) return; h.dataset.on="1"; loadThree().then(()=>lazy("studio")).then(()=>/"(shoe|sung)"/.test(h.dataset.it)&&BZS.need()).then(()=>{ if(h.isConnected) BZS.turn(h.querySelector(".bzo-c"),JSON.parse(h.dataset.it),h.dataset.n); }).catch(()=>h.remove()); }
+function bzTurnGo(){ const h=document.querySelector(".bzo"); if(!h||h.dataset.on) return; h.dataset.on="1"; lazy("studio").then(()=>{ if(h.isConnected) BZS.turn(h.querySelector(".bzo-c"),JSON.parse(h.dataset.it),h.dataset.n); }).catch(()=>h.remove()); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="bzStu"]'); if(t){ e.preventDefault(); bzStudio(t.dataset.id); } });
 
 /* ---------- 品牌大使 ----------

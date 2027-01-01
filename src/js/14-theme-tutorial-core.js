@@ -30,7 +30,7 @@ function buildDarkCSS(){
     if(prop==="box-shadow"){ if(L>.82) return out(255,255,255,a*.12); return m0; }
     return m0; });
   const pre=sel=>sel.split(",").map(x=>{ x=x.trim(); if(/^html\[data-theme/.test(x)) return null; if(x===":root"||x==="html") return 'html[data-theme="dark"]'; if(/^html\b/.test(x)) return x.replace(/^html/,'html[data-theme="dark"]'); return 'html[data-theme="dark"] '+x; }).filter(Boolean).join(",");
-  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.ny|\.xm|\.xm-|\.trm|\.trp-map|\.svair|\.svtv|\.svsh|\.bnd|\.bcs|\.bcx|\.cf2-|\.cfm|\.cfd-|\.prh|\.bme|\.bs-hd|\.sbx|\.sbc|\.pox|\.poc|\.vo-|\.da-|\.ra-|\.sva-hero|\.sv-adm|\.sv7-|\.dbt|\.ea-|\.page\.ea|\.ww-|\.ww\b|\.ww[a-z]|\.maf2|\.sh2|\.rm2|\.vsh|\.fxe|\.eag|\.tg-sw|\.sva-go|\.sva-pill|\.sva-st|\.km-sw|\.rw-hi|\.pk-|\.pkn|\.rw-hb|\.rw-mx|\.rw-multi|\.rw-mc|\.rg-cb|\.rg-go|\.rg-sg|\.km-tg|\.km-sub|#hcSplash|\.fc-|\.svx-fc/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
+  const out=[]; const walk=rules=>{ for(const r of rules){ if(r.type===1){ if(/data-theme|\.bzs|\.tkt|\.dk-keep|\.sv\d|\.svf-|\.svfc|\.fm\b|\.la-|\.ny|\.xm|\.xm-|\.trm|\.trp-map|\.svair|\.svtv|\.svsh|\.bnd|\.bcs|\.bcx|\.cf2-|\.cfm|\.cfd-|\.prh|\.bme|\.bs-hd|\.sbx|\.sbc|\.pox|\.poc|\.vo-|\.da-|\.ra-|\.sva-hero|\.sv-adm|\.sv7-|\.dbt|\.ea-|\.page\.ea|\.ww-|\.ww\b|\.ww[a-z]|\.maf2|\.sh2|\.rm2|\.vsh|\.fxe|\.eag|\.tg-sw|\.sva-go|\.sva-pill|\.sva-st|\.km-sw|\.rw-hi|\.pk-|\.pkn|\.rw-hb|\.rw-mx|\.rw-multi|\.rw-mc|\.rg-cb|\.rg-go|\.rg-sg|\.km-tg|\.km-sub|#hcSplash|\.fc-|\.svx-fc/.test(r.selectorText)) continue; /* 11/23 選秀一律淺色（白底），深色模式不轉 */ /* 實體的東西（TIE 券）深色模式也維持原本的白票 */ const d=[]; for(const p of P){ const v=r.style.getPropertyValue(p); if(!v||/var\(/.test(v)) continue; const nv=fix(p,v,r.selectorText); if(nv!==v) d.push(`${p}:${nv}${r.style.getPropertyPriority(p)?" !important":""}`); }
       if(d.length){ const sel=pre(r.selectorText); if(sel) out.push(`${sel}{${d.join(";")}}`); } } else if(r.type===4&&r.cssRules&&!/print/.test(r.conditionText||"")){ const before=out.length; walk(r.cssRules); if(out.length>before){ const inner=out.splice(before); out.push(`@media ${r.conditionText}{${inner.join("")}}`); } } } };
   sheets.forEach(sh=>{ try{ walk(sh.cssRules); }catch(e){} });
   return out.join("\n"); }
@@ -103,11 +103,11 @@ function viewArtistFoc(mid,p){
     const hero=mine?xvHero({tone:"k",tag:"● 進行中",small:"演唱會現場",title:esc(ls.title),meta:`到 ${fsWhen(ls.endTs).split(" ")[1]} 結束`,btns:[["🎤 進入演唱會現場",`data-a="stOn" class="st-enter"`]]})
       :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"下一場",small:"下一場演唱會",title:esc(nc.title),meta:`${evWhen(nc.startTs)} 開始${monN?"":`・這個月第 1 場（+3,000）`}`,cd:xvCd(nc.startTs),btns:canCtl(nc,mid)?[["現在開始演唱會",`data-a="ccNow" data-id="${nc.id}" class="cc-ctl"`]]:[]})
       :xvHero({tone:"k",small:"LIVE SYNC",title:"開一場演唱會",meta:`這次的場館：${CC_VN[ccSizeNow(gid)][0]}${monN?"":"・這個月第 1 場 +3,000"}`});
-    return focHead("演唱會")+`<main class="page foc foc-conc xv cc2">${cbTag(gid,(nc||{}).startTs||Date.now(),true)||cbTag(gid,Date.now(),true)}${laArtConcert(gid)}${hero}${xvStats([[done.length,"辦過"],[monN,"這個月"],[getConcerts().filter(c=>c.gid===gid&&!c.ended&&c.startTs>Date.now()).length,"排好的"]])}
+    return focHead("演唱會")+`<main class="page foc foc-conc xv cc2">${cbTag(gid,(nc||{}).startTs||Date.now(),true)||cbTag(gid,Date.now(),true)}${hero}
       ${mine?"":nc?canCtl(nc,mid)?xvSh("這場的歌單")+acOpenCard(mid,nc):"":xvSh("開一場")+acOpenCard(mid)}
       ${xvSh("歌曲和應援")}${ccSongsHtml(gid)}
       ${!mine&&demoOn()?`<button class="foc-demo" data-a="lsDemo">先看看燈控台長怎樣 ›</button>`:""}
-      <p class="xv-note">演唱會積分一個月算一場（世巡的站另外算），再開不會多加分</p></main>`; }
+      <p class="xv-note">演唱會積分一個月算一場（世巡的站另外算），再開不會多加分</p>${done.length?laArtConcert(gid):""}</main>`; }
   if(p==="truck") return focHead("應援餐車")+viewTruckArtist(mid);
   if(p==="cb") return viewComeback(mid);
   if(p==="biz") return focHead("代言・雜誌")+viewBizArtist(mid,route().id);
