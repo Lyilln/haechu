@@ -219,7 +219,7 @@ const tieOff=mid=>!!(artProf(mid)||{}).tieOff;
 const tieArts=gid=>groupArtists(gid).filter(id=>!tieOff(id)||isActive(id));
 const tieOffMsg=nm=>`${nm} 還沒開 ${WHISPER_NAME}`;
 const tiePend=gid=>(S.get(TIE_PEND,{})||{})[gid]||null;
-function tieStore(gid,more){ const g=groupOf(gid); if(!g) return; if(isSelfGid(gid)){ toast(selfBuyMsg()); return; }
+function tieStore(gid,more){ const g=groupOf(gid); if(!g) return; ui.mtkFrom=null; if(isSelfGid(gid)){ toast(selfBuyMsg()); return; }
   const A=tieArts(gid), solo=A.length===1; if(!A.length){ toast(tieOffMsg(groupArtists(gid).length===1?MEMBERS[groupArtists(gid)[0]].name:g.name)); return; }
   if(!solo&&(tiePend(gid)||{}).n){ layer.innerHTML=""; ui.pickSet=null; navTo("#/fan/tiepick?id="+encodeURIComponent(gid)); return; }
   const hero=tieHero(gid), nm=solo?MEMBERS[A[0]].name:g.name, N=solo?1:(more?A.length:1);
@@ -257,13 +257,13 @@ function tpkBuyDone(gid,ids){ const need=ids.some(id=>!(S.get(K.tieSet,{})[id]||
   if(need&&!ui.tpkNick){ tieNickSheet(gid,ids); return; }
   const days=(tiePend(gid)||{}).days||30, rn=!!(tiePend(gid)||{}).renew, nick=ui.tpkNick; ui.tpkNick=null; ids.forEach(id=>{ if(nick&&!(S.get(K.tieSet,{})[id]||{}).nickname) saveTieSet(id,{nickname:nick}); buyTie(id,days,0); });
   const P=S.get(TIE_PEND,{}); delete P[gid]; S.set(TIE_PEND,P); ui.pickSet=null; layer.innerHTML="";
-  toast(`${rn?"已續訂":"已開始訂閱"} ${ids.map(id=>MEMBERS[id].name).join("、")} 的 ${WHISPER_NAME}`); ui.srch=null; ui.tieEmoji=false; ui.scrollChat=true; location.replace("#/fan/chat?m="+ids[0]);
+  toast(`${rn?"已續訂":"已開始訂閱"} ${ids.map(id=>MEMBERS[id].name).join("、")} 的 ${WHISPER_NAME}`); ui.srch=null; ui.tieEmoji=false; if(rn&&ui.mtkFrom===gid){ ui.mtkFrom=null; ui.meSec="tie"; if(route().sub==="tiepick") navBack(); else render(); return; } ui.mtkFrom=null; ui.scrollChat=true; location.replace("#/fan/chat?m="+ids[0]);
   { const m1=ids[0]; if(!S.get(K.tieNotice,false)||(isActive(m1)&&!tieAgreed(m1))) setTimeout(()=>openTieAgree(m1,true),250); } }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a, T=ui.tst;
   if(a==="tstMore"&&T){ e.stopImmediatePropagation(); const y=(layer.querySelector(".tst-b")||{}).scrollTop||0; tieStore(T.gid,true); const b=layer.querySelector(".tst-b"); if(b) b.scrollTop=y; return; }
   if(a==="tstPlan"&&T){ e.stopImmediatePropagation(); ui.tstPlan=t.dataset.v; const y=(layer.querySelector(".tst-b")||{}).scrollTop||0; if(layer.querySelector(".tst-bl")) tieBuyPage(T.gid); else tieStore(T.gid,T.more); const b=layer.querySelector(".tst-b"); if(b) b.scrollTop=y; return; }
   if(a==="tstBuy"&&T){ e.stopImmediatePropagation(); tieBuyPage(T.gid); return; }
-  if(a==="tstBack"&&T){ e.stopImmediatePropagation(); tieStore(T.gid,T.more); return; }
+  if(a==="tstBack"&&T){ e.stopImmediatePropagation(); if(T.direct){ ui.tst=ui.mtkFrom=null; layer.innerHTML=""; return; } tieStore(T.gid,T.more); return; }
   if(a==="tstNote"&&T){ e.stopImmediatePropagation(); ui.tstNote=ui.tstNote===false; tieBuyPage(T.gid); return; }
   if(a==="tstPay"&&T){ e.stopImmediatePropagation(); tiePay(T.gid,+t.dataset.v); return; }
   if(a==="tpkNickOk"){ e.stopImmediatePropagation(); const i=document.getElementById("tpkNick"), v=(i&&i.value||"").trim(); if(!v){ toast("請先設定你的暱稱"); if(i) i.focus(); return; } if(nameBlock(v)) return; const f=ui.tpkNickFor; ui.tpkNickFor=null; ui.tpkNick=v; layer.innerHTML=""; if(f) tpkBuyDone(f.gid,f.ids); return; }
@@ -414,11 +414,6 @@ const TV_DAYS=7, TV_LIFE=365*864e5;
 const tvAll=()=>(S.get(K.tieVch,[])||[]).filter(v=>v&&v.id);
 const tvLive=()=>tvAll().filter(v=>!v.used);   /* 12/8 體驗券沒有有效期限 */
 function tvGive(src,from){ const L=tvAll(); if(L.some(v=>v.id==="tv_"+src)) return false; L.push({id:"tv_"+src,from,days:TV_DAYS,ts:Date.now(),exp:Date.now()+TV_LIFE}); S.set(K.tieVch,L); return true; }
-function tvUseAsk(id){ const v=tvLive().find(x=>x.id===id); if(!v) return; const f=followed(), ms=f.flatMap(gid=>grpMembers(gid).filter(m=>MEMBERS[m]&&!MEMBERS[m].official&&!isSelfGid(gid)));
-  if(!ms.length){ toast("先追蹤藝人，才能選要用在誰的聊天室"); return; }
-  tieModal(`用在誰的 ${WHISPER_NAME}？`,`<span class="tv-pick">${ms.map(m=>`<button data-a="tvUse" data-v="${id}" data-m="${m}"><span class="tv-av">${mAvIn(m)}</span><span class="tv-t"><b>${esc(artName(m,"tie"))}</b><small>${isActive(m)?`使用中・再加 ${v.days} 天`:esc(groupOf(MEMBERS[m].group).name)}</small></span></button>`).join("")}</span>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button>`); }
-function tvUse(id,mid){ const L=tvAll(), v=L.find(x=>x.id===id); if(!v||v.used||!MEMBERS[mid]) return; v.used=Date.now(); v.mid=mid; S.set(K.tieVch,L); buyTie(mid,v.days,0); layer.innerHTML=""; render(); toast(`已開通 ${artName(mid,"tie")} 的 ${WHISPER_NAME}・${v.days} 天`); }
-const tvRows=()=>{ const L=tvLive().sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!L.length) return ""; return `<div class="section-h">體驗券<span class="muted">${L.length} 張</span></div><section class="card me-list">${L.map(v=>{ const d=Math.ceil((v.exp-Date.now())/864e5); return `<button class="me-row" data-a="tvAsk" data-v="${v.id}"><span class="me-ic tv-ic">🎫</span><span class="me-t"><b>${WHISPER_NAME} ${v.days} 天體驗券</b><small>${esc(v.from||"")}・沒有使用期限</small></span><em class="tv-go">使用</em></button>`; }).join("")}</section>`; };
 
 
 /* 12/11 照 Bubble：過期時點輸入列，輸入列上方跳一個深色小提示，兩秒後消失 */

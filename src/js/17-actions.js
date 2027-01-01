@@ -1098,8 +1098,6 @@ function clickTie(a,t,e,r){ switch(a){
     
     case "tqDel": { const mid=session().member, Q=tieQ(mid); Q.splice(+t.dataset.i,1); tieQSet(mid,Q); layer.innerHTML=""; render(); break; }
     case "tqPreview": openTieQPreview(); break;
-    case "tvAsk": tvUseAsk(t.dataset.v); break;
-    case "tvUse": tvUse(t.dataset.v,t.dataset.m); break;
     case "meSecGo": ui.meSec=t.dataset.v; navTo("#/fan?tab=me"); render(); window.scrollTo(0,0); break;
     case "tqBack": layer.innerHTML=""; break;
     case "tqSend": iosAlert(`要傳送 ${WHISPER_NAME} 嗎？`,"確認後，訊息會一起傳送。",`<button data-a="tCloseLayer">取消</button><button data-a="tqSendOk">確認</button>`); break;

@@ -89,7 +89,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
     if(x.type==="fsPri"||x.type==="fsLot"){ (x.used?done:act).push(row(rwIco.fsPri,n,x.used?`已用在「${esc((fsGet(x.eid)||{}).title||"簽售會")}」`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">使用</button>`,x.used)); return; }
     if(x.type==="sign"){ (x.used?done:act).push(row(rwIco.sign,n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">兌換</button>`,x.used)); return; }
     act.push(row(rwIco.tie,n,esc(x.why||""))); });
-  T.forEach(v=>act.push(row(rwIco.tie,`${WHISPER_NAME} ${v.days} 天體驗券`,"到 ME →「"+WHISPER_NAME+" 券」選一位藝人開始用",`<span class="rw-tag">去使用</span>`)));
+  mtkKinds().forEach(x=>act.push(row(rwIco.tie,`${WHISPER_NAME} ${x.d} 天體驗券${x.L.length>1?` × ${x.L.length}`:""}`,"選一位藝人用",`<button class="rw-tag on" data-a="mtkUse" data-v="${x.d}">使用</button>`)));   /* 1/1 修：以前「去使用」按了沒反應 */
   const empty=!hero&&!act.length&&!done.length;
   return `<div class="rw-pg">${hero}
     ${act.length?`<div class="rw-sh">其他獎品</div><section class="rw-list">${act.join("")}</section>`:""}
