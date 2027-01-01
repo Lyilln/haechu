@@ -202,7 +202,7 @@ function viewAdmin(tab){
     if(tab==="home"||!tab) return viewUniTodo();
     if(tab==="people"||tab==="artist") return viewUniArtist();
     if(tab==="ops"||tab==="shopadm") return viewUniOps();
-    if(/^ops_/.test(tab||"")) return viewOpsCat(tab.slice(4));
+    if(/^ops_/.test(tab||"")) return viewUniOps();
     if(tab==="tiestat") return uniHead("藝人 TIE 訊息統計")+viewTieStat();
     if(tab==="try"){ tryFetch(true); return uniHead("試玩訊息")+viewTryInbox(); }
     if(tab==="accounts") return uniHead("帳號")+viewAccounts();
@@ -216,22 +216,14 @@ function viewAdmin(tab){
     if(tab==="ptadd"||tab==="revenue") return uniHead("加積分")+viewPtAdd()+`<main class="page pt-share-w"><button class="uni-row" data-a="ptShare"><span>藝人分得比例</span><small>${revShare()}%</small>${UI_S.chev}</button></main>`;
     if(tab==="banned") return uniHead("禁用字詞")+viewBanned();
     if(tab==="npcph") return uniHead("虛擬歌手照片")+viewNpcPh();
-    if(tab==="debut") return uniHead("出道申請")+debutAdmHtml();
-    if(tab==="cbreq") return uniHead("回歸申請")+cbrAdmHtml();
-    if(tab==="roster"){ const h=viewRoster(), r0=route(), a=h.indexOf('<section class="card studio" id="rsNew">'), b=h.indexOf('<div class="section-h">目前的團與藝人'), cards=h.slice(b).split('<section class="card rs-g">').slice(1).map(x=>'<section class="card rs-g">'+x.replace(/<\/main>\s*$/,""));
-      if(r0.p==="new") return uniHead("新增藝人")+`<main class="page roster">${h.slice(a,b)}</main>`;
-      const gi=GROUPS.findIndex(g=>g.id===r0.id); if(gi>=0&&cards[gi]) return uniHead(esc(GROUPS[gi].name))+`<main class="page roster">${cards[gi]}${hrHtml(GROUPS[gi])}</main>`;
-      const fd=S.get(K.fandom,{});
-      return uniHead("藝人與團",`<button class="icon-btn" data-a="uniGo" data-v="#/admin?tab=roster&p=new" aria-label="新增">＋</button>`)+`<main class="page">${GROUPS.length?"":NOG_HTML()}<section class="card"${GROUPS.length?"":" hidden"}>${GROUPS.map(g=>{ const n=grpMembers(g.id).length; return `<button class="list-btn rs-row" data-a="uniGo" data-v="#/admin?tab=roster&id=${g.id}"><span class="rs-th g-ico" style="background:${grad(g.g)}">${gIcoIn(g)}</span>${esc(g.name)}<span class="r">${g.co?esc(g.co)+"・":""}${g.solo?"SOLOIST":n+" 位"}${fd[g.id]?"・"+esc(fd[g.id]):""}</span></button>`; }).join("")}</section></main>`; }
+    if(tab==="debut") return viewAdDebut();
+    if(tab==="cbreq") return viewAdCbr();
+    if(tab==="roster"){ const r0=route(), g=groupOf(r0.id); hbProfilesNow(); return r0.p==="new"?viewAdNew():g?viewAdGroup(g):viewUniArtist(); }
     if(tab==="cloud") return uniHead("雲端用量")+viewCloud();
     if(tab==="albums") return uniHead("專輯與店家")+`<main class="page">${GROUPS.length?adminAlbumHtml():NOG_HTML()}</main>`;
     if(tab==="translate") return uniHead("翻譯服務")+viewTranslate();
-    if(tab==="announce"){ const list=getAnns(), gl=getGNotices();
-      return `<header class="top uni-top"><div class="top-row"><span class="sh-sp"></span><div class="top-title">內容</div><button class="icon-btn" data-a="uniAnn" aria-label="發公告">＋</button></div></header><main class="page">${uniContentSeg(2)}
-        <div class="section-h">全部粉絲<span class="muted">${list.length} 則</span></div>${list.length?`<section class="card">${list.map(a=>`<div class="uni-an"><p>${esc(a.text)}<small>${ago(a.ts)}</small></p><button class="btn btn-soft btn-sm" data-a="annDel" data-id="${a.id}">撤下</button></div>`).join("")}</section>`:`<p class="me-none">沒有公告</p>`}
-        <div class="section-h">團體公告<span class="muted">${gl.length} 則</span></div>${gl.length?`<section class="card">${gl.map(n=>`<div class="uni-an"><p><b>${esc((groupOf(n.group)||{name:""}).name)}</b>${esc(n.title)}<small>${ago(n.ts)}</small></p><button class="btn btn-soft btn-sm" data-a="gnDel" data-v="${n.id}">撤下</button></div>`).join("")}</section>`:`<p class="me-none">沒有團體公告</p>`}
-        ${(()=>{ const PH=S.get(PIN_HIDE,{})||{}, cp=coPinList().filter(x=>!PH[x.id]).sort((a,b)=>b.ts-a.ts); return `<div class="section-h">公司官方公告（置頂中）<span class="muted">${cp.length} 則</span></div>${cp.length?`<section class="card">${cp.map(a=>`<div class="uni-an"><p>${esc(a.text)}<small>${ago(a.ts)}・7 天後自動下架</small></p><button class="btn btn-soft btn-sm" data-a="pinDel" data-id="${esc(a.id)}">撤下</button></div>`).join("")}</section>`:`<p class="me-none">沒有置頂中的公司公告</p>`}`; })()}
-      </main>`; }
+    if(tab==="announce") return viewAdAnn();
+    if(tab==="posts") return viewAdPosts();
   }
   if(tab==="foc"){
     const sc=getSched(), st=ui.focStage!=null?ui.focStage:sc.stage;
@@ -262,17 +254,6 @@ function viewAdmin(tab){
       ${open.length?open.map(reportCard).join(""):emptyBox(I.check,"都處理完了","貼文留言、直播留言、TIE 訊息被檢舉後會出現在這裡")}
       ${Object.keys(getMutes()).length?`<div class="section-h">禁言與停權中</div><section class="card n-card">${Object.entries(getMutes()).filter(([k])=>muteState(k)).map(([k,v])=>`<div class="n-item"><span class="fan-av sm">${mascot(k)}</span><div class="n-body"><b>${k==="fan:me"?"舊的禁言紀錄（已經沒有作用）":esc(k.replace("fan:",""))}</b><div class="m">${v.ban?"停權":"禁言到 "+evWhen(v.until)}</div></div><button class="btn btn-soft btn-sm" data-a="unmute" data-v="${esc(k)}">解除</button></div>`).join("")}</section>`:""}
       ${done.length?`<div class="section-h">已處理</div>`+done.slice(0,10).map(reportCard).join(""):""}</main>`;
-  }
-  if(tab==="posts"){
-    const gf=ui.adminGroup||"all", q=srchQ("admpost");
-    const posts=getPosts().filter(p=>(gf==="all"||p.group===gf)&&postHit(q,p));
-    return adminHead("POST","admpost","搜尋貼文內容或藝人名稱...")+`<main class="page">${isUni()?uniContentSeg(1):""}${srchLabel("admpost")}
-      ${GROUPS.length?`<div class="chips"><button class="chip ${gf==="all"?"on":""}" data-a="ag" data-v="all">全部</button>${GROUPS.map(g=>`<button class="chip ${gf===g.id?"on":""}" data-a="ag" data-v="${g.id}">${g.name}</button>`).join("")}</div>`:""}
-      ${posts.length?(gf==="all"&&!q?`<div class="ap-fold">${(()=>{ const G={}; posts.forEach(p=>(G[p.member]=G[p.member]||[]).push(p)); return Object.entries(G).sort((x,y)=>Math.max(...y[1].map(p=>p.ts))-Math.max(...x[1].map(p=>p.ts))).map(([mid,L])=>{ const m=MEMBERS[mid]||{name:"已刪除的藝人",g:0}, hid=L.filter(p=>p.hidden).length, op=(ui.apOpen||{})[mid];
-          return `<section class="card ap-g ${op?"open":""}"><button class="ap-gh" data-a="apFold" data-v="${esc(mid)}" aria-expanded="${!!op}"><span class="av" style="background:${grad(m.g)}">${mAvIn(mid)}</span><span class="ap-gt"><b>${esc(m.name)}</b><small>${fmt(L.length)} 篇・最新 ${ago(Math.max(...L.map(p=>p.ts)))}${hid?`・${hid} 篇已隱藏`:""}</small></span><i class="ap-gc">${I.back}</i></button>
-            ${op?`<div class="n-card ap-gb">${L.slice(0,(ui.apMore||{})[mid]?1e9:10).map(p=>APITEM(p)).join("")}${L.length>10?`<button class="cal-more" data-a="apMore" data-v="${esc(mid)}">${(ui.apMore||{})[mid]?"收起來":`顯示全部（${L.length}）`}</button>`:""}</div>`:""}</section>`; }).join(""); })()}</div>`
-        :`<section class="card n-card apl">${posts.slice(0,calMore("admpost")).map(p=>APITEM(p)).join("")}${calMoreBtn("admpost",posts.length)}</section>`):q?srchEmpty("貼文"):emptyBox(I.edit,"沒有貼文",gf!=="all"?"這個團體還沒有貼文":"還沒有貼文")}
-    </main>`;
   }
   return viewUniTodo();   // 11/11：舊版管理選單（ME、營收、示範工具…）刪掉了，管理員都走新版
 }

@@ -145,7 +145,6 @@ const PROF_RE=/(?:^|[^能才精主骨樹軀實苦公])幹(?![嘛麻啥什活部�
 const FOUL_RE=/幹[您林拎]|肏|[機雞]8|老母|破麻|賤婊|傻[逼屄]|[雞机]掰|妓女|ㄍㄋㄋ|ㄍㄋㄇ|ㄍㄋㄌㄇ|ㄐㄅ|ㄎㄅ|nmsl|cnmb?$|^cnm|wtf|dick(?![ei])|pussy|개새|새끼|꺼져|닥쳐|くそ|死ね/i;
 function nameFoul(t){ const a=String(t||"").normalize("NFKC"), b=a.replace(/[\s._\-~*・·、，。,/\\|+=^'"()（）「」!?！？]/g,""); return [a,b].some(x=>PROF_RE.test(x.replace(/\s+/g,""))||FOUL_RE.test(x)||hasSlur(x)||hasBanned(x)); }
 function banBlock(t){ if(PROF_RE.test(String(t||"").replace(/\s+/g,""))){ toast("訊息裡有禁用的字詞，沒辦法送出"); return true; } if(hasSlur(t)){ toast("訊息裡有禁用的字詞，沒辦法送出"); return true; } if(!hasBanned(t)) return false; toast("訊息裡有禁用的字詞，沒辦法送出"); return true; }
-function viewBanned(){ return `<main class="page"><section class="card studio"><span class="fld-lab">禁用字詞（一行一個）</span><label class="field th-ta"><textarea id="banTa" rows="12" placeholder="輸入文字">${esc(bannedList().join("\n"))}</textarea></label><button class="btn btn-main btn-block" data-a="banSave">儲存</button></section></main>`; }
 
 /* TIE：藝人回覆粉絲（粉絲端看不到是哪位粉絲寫的） */
 const TI_REPLY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';

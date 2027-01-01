@@ -193,13 +193,13 @@ function clickGen(a,t,e,r){ switch(a){
       if(solo){ const mid="m"+Date.now(), m={name:n,group:id,g:gc}, em=((document.getElementById("rsAcc")||{}).value||"").trim().toLowerCase(), bd=((document.getElementById("rsBday")||{}).value||"").trim();
         if(bd&&/^\d{1,2}-\d{1,2}$/.test(bd)){ const all=S.get(K.bdays,{}); all[mid]=bd; S.set(K.bdays,all); }
         saveRoster(r=>{ r.groups.push(g); r.members[id+"_o"]=off; r.members[mid]=m; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; MEMBERS[mid]=m; if(em) bindArtist(em,mid);
-        ui.rsType="group"; render(); toast(`已新增 SOLOIST「${n}」`); break; }
-      saveRoster(r=>{ r.groups.push(g); r.members[id+"_o"]=off; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; ui.rsGroup=id; render(); toast(`已新增「${n}」`); break; }
+        ui.rsType="group"; ui.adN={}; navReplace("#/admin?tab=roster&id="+id); toast(`已新增 SOLOIST「${n}」`); break; }
+      saveRoster(r=>{ r.groups.push(g); r.members[id+"_o"]=off; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; ui.rsGroup=id; ui.rsType="mem"; ui.adN={}; render(); scrollTo(0,0); toast(`已建立「${n}」，接著加成員`); break; }
     case "rmAdd": { const n=document.getElementById("rmName").value.trim(), em=(document.getElementById("rmEmail").value||"").trim().toLowerCase(), gid=groupOf(ui.rsGroup)?ui.rsGroup:(GROUPS[0]||{}).id;
       if(!gid) break; if(!n){ toast("請輸入藝人名稱"); break; }
       const bd=((document.getElementById("rmBday")||{}).value||"").trim(), id="m"+Date.now(), m={name:n,group:gid,g:groupOf(gid).g};
       if(bd&&/^\d{1,2}-\d{1,2}$/.test(bd)){ const all=S.get(K.bdays,{}); all[id]=bd; S.set(K.bdays,all); }
-      saveRoster(r=>{ r.members[id]=m; }); MEMBERS[id]=m; const ok=em&&bindArtist(em,id); render(); toast(`已新增 ${n}`); break; }
+      saveRoster(r=>{ r.members[id]=m; }); MEMBERS[id]=m; if(em) bindArtist(em,id); ui.adN={}; render(); toast(`已把 ${n} 加進 ${groupOf(gid).name}`); break; }
     case "rmDel": { const id=t.dataset.v; ask(`要刪除 ${MEMBERS[id].name} 嗎？他的帳號會變回一般粉絲帳號。`,()=>{ saveRoster(r=>{ delete r.members[id]; Object.keys(r.accounts).forEach(e=>{ if(r.accounts[e].member===id){ const x={...r.accounts[e],role:"fan"}; delete x.member; r.accounts[e]=x; } }); }); delete MEMBERS[id]; Object.keys(ACCOUNTS).forEach(e=>{ if(ACCOUNTS[e].member===id){ const x={...ACCOUNTS[e],role:ACCOUNTS[e].role==="admin"?"admin":"fan"}; delete x.member; ACCOUNTS[e]=x; if(HB_ON) hbSetProfile(e,{role:x.role,member:null}); } }); render(); toast("已刪除"); }); break; }
     case "rgDel": { const id=t.dataset.v; if(Object.entries(MEMBERS).some(([k,m])=>m.group===id&&!m.official)){ toast("請先刪除這個團的成員"); break; }
       ask(`要刪除「${groupOf(id).name}」嗎？`,()=>{ saveRoster(r=>{ r.groups=r.groups.filter(g=>g.id!==id); delete r.members[id+"_o"]; }); const i=GROUPS.findIndex(g=>g.id===id); if(i>=0) GROUPS.splice(i,1); delete MEMBERS[id+"_o"]; S.set(K.fanArtists,followed().filter(x=>x!==id)); render(); toast("已刪除"); }); break; }

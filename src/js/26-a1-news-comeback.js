@@ -144,13 +144,6 @@ function cbrForm(){ const f=ui.dbF; if(!f||!f.cb) return; if(f.fill) return dfFo
     ["回歸當天","",dbDayF(f,"回歸")]]); }
 const cbrMedia=x=>dbMedia({...x,id:"cbr_"+x.id});
 /* 管理員：回歸申請 */
-function cbrAdmHtml(){ const L=getCbr().slice().sort((a,b)=>b.ts-a.ts), W=L.filter(x=>x.status==="wait"), H=L.filter(x=>x.status!=="wait");
-  const row=x=>{ const g=groupOf(x.gid)||{}, st=x.status==="ok"?["ok",`已排定・${mdTxt(x.day)}`]:x.status==="no"?["no","未通過"]:x.status==="wait"?["wait",`審核中・想在 ${mdTxt(x.day)} 回歸`]:["no","已撤回"], pr=x.pr||{};
-    return `<div class="db2"><div class="db2-h"><span class="db-av" style="background:${grad(g.g||0)}">${esc((g.name||"?")[0])}</span><div class="db2-t"><b>${esc(g.name||"")}</b><small>${x.adm?"管理員排定":esc(x.byName||acctUser(x.by))+" 申請"}</small></div><span class="db2-st ${st[0]}">${st[1]}</span></div>
-      <div class="db2-i"><span>《${esc(x.title)}》${x.rtype?" "+esc(x.rtype):""}</span>${pr.album?`<span>💿 ${esc(pr.album)}</span>`:""}<span>${coOf(x.gid)||"沒有公司"}</span><span>${ago(x.ts)} ${x.adm?"排定":"申請"}</span></div>
-      ${cbrMedia(x)}
-      ${x.status==="wait"?`<div class="db2-a"><button class="btn btn-sm btn-soft" data-a="cbrEdit" data-v="${x.id}">修改</button><button class="btn btn-sm btn-soft" data-a="cbrNo" data-v="${x.id}">不核准</button><button class="btn btn-sm btn-main" data-a="cbrOk" data-v="${x.id}">核准</button></div>`:""}</div>`; };
-  return `<main class="page">${W.length?`<section class="card">${W.map(row).join("")}</section>`:`<div class="t-empty"><span class="t-empty-ico">${I.star}</span><p>目前沒有申請</p></div>`}${H.length?`<div class="section-h">紀錄</div><section class="card">${H.slice(0,30).map(row).join("")}</section>`:""}${muSchedHtml()}</main>`; }
 const cbrEms=gid=>Object.keys(ACCOUNTS).filter(e=>{ const m=MEMBERS[(ACCOUNTS[e]||{}).member]; return m&&m.group===gid; });
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t||!/^cbr[A-Z]/.test(t.dataset.a)) return; const a=t.dataset.a, s=session()||{};
   if(a==="cbrAsk"){ const m=MEMBERS[s.member]; if(!m) return; const gid=artGid(s.member), w=cbrMine(gid), p=cbrPre(gid); { const pz=typeof hrPaused==="function"&&hrPaused(groupOf(gid)); if(pz){ toast(`暫停活動中，${mdTxt(pz)} 恢復後才能申請回歸`); return; } }

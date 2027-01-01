@@ -257,10 +257,6 @@ function adminMusicHtml(){
   return `<section class="card studio mu-adm"><div class="foc-cfg-h"><h3>本週總覽</h3><span class="badge">${esc(t)}</span></div>
     <div class="mu-wk"><button data-a="muWk" data-v="-1" aria-label="上一週">‹</button><b>${d.getMonth()+1}/${d.getDate()} – ${e.getMonth()+1}/${e.getDate()}${wk===curWeek()?"（本週）":""}</b><button data-a="muWk" data-v="1" aria-label="下一週" ${wk>=curWeek()?"disabled":""}>›</button></div>${ov}</section>${rule}${mct}${songs}`; }
 /* 管理員：排定回歸（從打歌頁搬過來，放在回歸申請頁下面） */
-function muSchedHtml(){ const ms=getMShow();
-  return `<div class="section-h">管理員排定回歸</div><section class="card studio mu-adm">
-    <button class="btn btn-main btn-block" data-a="cbrAdmNew">＋ 新增回歸</button><button class="btn btn-soft btn-block" style="margin-top:8px" data-a="cbrDfNew">＋ 補出道資料</button>
-    ${(ms.pre||[]).length?`<div class="section-h">回歸預告</div>${ms.pre.map(p=>`<div class="mu-rr row"><span><b>${esc((groupOf(p.gid)||{}).name||"")}《${esc(p.title)}》</b><small>${p.rtype?esc(p.rtype)+"・":""}${mdTxt(p.day)} 回歸・D-${dLeft(p.day)}</small></span><button class="del" data-a="muPreDel" data-v="${p.id}">取消</button></div>`).join("")}`:""}</section>`; }
 function muMcSheet(sh,mon){ const mc=(getMShow().mc[mon]||{})[sh]||[], arts=Object.keys(MEMBERS).filter(id=>!MEMBERS[id].official), s=SHOWS.find(x=>x.id===sh);
   tieModal(`${s?s.name:""} MC`,`<div class="chips wrap mu5-mcp">${arts.map(id=>`<button class="chip ${mc.includes(id)?"on":""}" data-a="muMcT" data-s="${sh}" data-v="${id}" data-mon="${mon}">${esc(stageNm(id))}</button>`).join("")||`<p class="me-none">還沒有藝人</p>`}</div>`,`<button class="t-mbtn main" data-a="tCloseLayer">好</button>`); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
