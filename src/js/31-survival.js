@@ -531,7 +531,7 @@ function svPrepHtml(s){ svPvBackfill(s); setTimeout(()=>svPvAuto(s),0); const me
       <small class="sv3-pf">匿名・${tot} 人投了${p.closed?svPvHow(p):(()=>{ const h=svPvHalf(s,p); return h.tot*2>h.N&&h.tie?"・平手，等下一票":`・${h.need} 人投了就決定`; })()}${!p.closed&&(p.by===me.id||lead)?`<button data-a="svPvEnd" data-v="${p.id}">結束投票</button>`:""}</small></div>`; }).join("");
   return `<section class="sv3-prep">
     <div class="sv3-pc"><b>出道申請${P.draft?` <i class="sv7-n">${done}／${ck.length}</i>`:""}</b>${P.draft?`<p>${P.savedBy?`${esc(P.savedBy)} ${new Date(P.savedAt).toLocaleString()} 儲存`:""}${svSentRec(s)?"・已正式送出":""}</p><div class="sv3-ck">${ck.map(([l,ok])=>`<span class="${ok?"ok":""}">${ok?"✓":"○"} ${l}</span>`).join("")}${(k=>`<span class="${k?"ok":""}">${k?"✓":"○"} 手燈設計圖（選填）</span>`)((P.draft.pr||{}).stk)}</div>`:`<p>出道曲、MV、宣傳排程、結尾妖精、一位感言…都在團體出道申請頁裡填。</p>`}
-      <button class="sv2-cta sm" data-a="svDebutApply">${svSentRec(s)?"修改出道申請":lead?(P.draft?"繼續填出道申請":"打開出道申請"):"看出道申請"}</button>${lead||svSentRec(s)?"":`<p class="sv3-pf">只有隊長可以改內容，送出後大家都能改</p>`}</div>
+      <button class="sv2-cta sm" data-a="svDebutApply">${lead?(svSentRec(s)?"修改出道申請":P.draft?"繼續填出道申請":"打開出道申請"):"看出道申請"}</button>${lead?"":`<p class="sv3-pf">只有隊長可以改內容</p>`}</div>
     <div class="sv3-pc"><b>匿名投票</b>${svPvDone(P)?`<div class="sv3-pvd">已決定　${svPvDone(P)}</div>`:""}<div class="ls-btns"><button class="btn btn-soft btn-sm" data-a="svPvNew" data-v="lead">隊長選舉</button><button class="btn btn-soft btn-sm" data-a="svPvNew">開新投票</button></div>${polls||`<p>出道曲、隊內定位、團名…大家意見不一樣就開投票，不會知道誰投誰。</p>`}</div></section>`; }
 /* 12/22 管理員看出道組的工作區（只能看）：成員、出道申請填了什麼、投票結果 */
 /* 聊天室輸入框跟著字變高（可以換行） */
@@ -663,9 +663,9 @@ function svC1Html(s){ if(s.ph!=="r1") return ""; const c=svC1(s); if(!c.cand.len
 /* 出道組（還沒正式送出出道申請）才看得到出道準備；其他人看到節目結束 */
 const svDbRec=s=>s.demo?null:getDebut().find(x=>x.sv===s.id&&x.status!=="gone");
 /* 11/25 選秀收掉（done）後，出道組還沒送出出道申請：入口留著；這時候（或出道準備期限過了）每個成員都能改，不用等隊長 */
-/* 1/1 她：選秀的出道申請送出後、管理員核准前，出道組每個人都能一起改（只有選秀；自己申請、組團的不行） */
+/* 1/1 她：選秀的出道申請送出後、管理員核准前還能改，但只有隊長能改，其他人只能看（只有選秀；自己申請、組團的送出後不能改） */
 const svSentRec=s=>{ const r=s&&!s.demo&&svDbRec(s); return r&&r.status==="wait"?r:null; };
-const svPrepAll=s=>!!svSentRec(s)||!!s&&!s.demo&&(s.ph==="done"||(s.ph==="prep"&&s.end&&Date.now()>=s.end));
+const svPrepAll=s=>!!s&&!s.demo&&!(svSentRec(s)&&svPrep().leader)&&(s.ph==="done"||(s.ph==="prep"&&s.end&&Date.now()>=s.end));
 function svIsPrepMember(s){ if(!s||(s.ph!=="prep"&&s.ph!=="done")) return false; const me=svMe(s); if(!me||!(s.debut||[]).includes(me.id)) return false; if(s.demo) return !!ui.svDemoT; const db=svDbRec(s); return !db||db.status==="no"||db.status==="wait"; }
 /* 11/23 藝人的選秀在藝人端 FOC（同一個帳號切到粉絲端就不再出現，免得被當成兩個人）；管理員兩邊都看得到 */
 const svArtAcct=()=>{ try{ const se=session()||{}, a=ACCOUNTS[se.email]||{}, m=a.member||se.member; return !!(m&&MEMBERS[m]&&!MEMBERS[m].official)&&!isAdminAcct(); }catch(e){ return false; } };
@@ -932,12 +932,12 @@ function svEndHtml(s){ const all=svAll(), D=s.debut||[], T=id=>all.find(x=>x.id=
 function svVsInvite(){ try{ if(typeof vsSvId!=="function") return ""; const m=vsSvId(myEmail()), L=vsAll().map(vsCheck).filter(e=>e&&e.st==="on"&&e.mids.includes(m)); if(!L.length) return "";
   const e=L.find(x=>vsNeed(x,m))||L[0], need=vsNeed(e,m), more=L.length>1?`（還有 ${L.length-1} 集）`:"";
   return svCard5("綜藝邀請",`${esc(VSHOW[e.show].name)}・${need?"輪到你":"錄影中"}${more}`,need?"你被邀請上綜藝了！輪到你了，點進去開始錄影。":"你被邀請上綜藝了！現在輪到別人，輪到你會通知你。",`<button data-a="uniGo" data-v="#/fan/core?p=show&id=${e.id}">${need?"進入錄影":"去看看"}</button>`); }catch(er){ return ""; } }
-function svPrepTodo(s){ const sr=svSentRec(s); if(sr) return svCard5("已經送出","等管理員核准",`核准之前，出道組每個人都可以一起改，改完按儲存，管理員會看到最新的。${sr.edited&&sr.edBy?`<br>${esc(sr.edBy)} ${ago(sr.edited)}改過`:""}`,`<button data-a="svDebutApply">修改出道申請</button>`);
+function svPrepTodo(s){ const sr=svSentRec(s), le=svIsLeader(s)||svPrepAll(s); if(sr) return svCard5("已經送出","等管理員核准",`${le?"核准之前還可以改，改完按儲存，管理員會看到最新的。":"核准之前，隊長還可以改內容。"}${sr.edited&&sr.edBy?`<br>${esc(sr.edBy)} ${ago(sr.edited)}改過`:""}`,`<button data-a="svDebutApply">${le?"修改出道申請":"看出道申請"}</button>`);
   const me=svMe(s), P=svPrep(), ld=P.leader, lead=ld===me.id, f=P.draft||{}, ck=P.draft?dbCheck(f):[], miss=ck.find(x=>!x[1]), openLead=(P.polls||[]).some(p=>p.lead&&!p.closed);
   if(!ld) return svCard5("你們現在要做的事","選隊長",openLead?"隊長選舉投票中。大家都投完，由開投票的人按「結束投票」，票最多的人當隊長。":"開一個「隊長選舉」匿名投票，票最多的人當隊長。隊長負責填出道申請。",openLead?"":`<button data-a="svPvNew" data-v="lead">開隊長選舉</button>`);
   if(!P.draft) return svCard5("你們現在要做的事","打開出道申請",lead?"你是隊長！打開出道申請開始填：出道曲、MV、宣傳排程…都在裡面。":"等隊長打開出道申請。有想法就在下面聊天室說，或開匿名投票。",`<button data-a="svDebutApply">${lead?"打開出道申請":"看出道申請"}</button>`);
   if(miss) return svCard5("你們現在要做的事",`填「${esc(miss[0])}」`,lead?"填好按儲存，大家都看得到進度。意見不一樣就先開匿名投票。":"請隊長填。想先討論就在聊天室說，或開匿名投票。",`<div class="sv5-2b"><button data-a="svDebutApply">${lead?"去填":"看出道申請"}</button><button class="gh" data-a="svPvNew">開投票</button></div>`);
-  return svCard5("你們現在要做的事","正式送出出道申請",lead?"全部都填好了！確認沒問題就按「正式送出」，送出後到核准前，大家還能一起改。":"全部都填好了，等隊長按「正式送出」。",`<button data-a="svDebutApply">${lead?"去送出":"看出道申請"}</button>`); }
+  return svCard5("你們現在要做的事","正式送出出道申請",lead?"全部都填好了！確認沒問題就按「正式送出」，送出後到核准前，你還可以改。":"全部都填好了，等隊長按「正式送出」。",`<button data-a="svDebutApply">${lead?"去送出":"看出道申請"}</button>`); }
 function svAfterHtml(s){ const D=s.debut||[], me=svMyEntry(), win=s.demo||me&&D.includes(me.id), db=s.demo?null:getDebut().find(x=>x.sv===s.id&&x.status!=="gone");
   const adm=!svIsPrepMember(s)&&!s.demo&&s.ph==="prep"&&isAdminAcct();   /* 12/22 管理員也要看得到出道組的討論（用主持人身分回） */
   if(!svIsPrepMember(s)&&!adm) return svEndHtml(s);   /* 粉絲、落選的人、已經送出出道申請的出道組：節目結束了 */
