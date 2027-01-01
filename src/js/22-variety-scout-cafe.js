@@ -392,8 +392,13 @@ const bzFanSub=()=>{ const n=bzAll().filter(b=>b.type==="mag"&&bzOut(b)&&bzSubs(
 /* 交件就發酬勞、雜誌賣出的錢記進營收（管理員的手機發，不會重複） */
 function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=ptIds(L); let add=0;
   bzAll().forEach(b=>!String(b.id).startsWith("demo_")&&bzSubs(b).forEach(m=>{ const id=`bz_${b.id}_${m}`; if(have.has(id)) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return;
-    L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); }));
-  if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
+    L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; if(b.type==="ad"||bzOut(b)) gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); else gnAuto(gnOfMid(m),bzSoonT(b,m),"","bz:"+id); }));
+  if(add) S.set(K.ptGrants,ptGrKeep(L)); bzMagGn(); }catch(e){} }
+/* 1/1 修：雜誌交件時還沒上架，公告卻寫「公開」→ 交件寫「幾號上架」，真的上架那天再發一則 */
+const bzSoonT=(b,m)=>{ const d=new Date(b.end); return `📸 ${artName(m,"feed")} 登上「${b.name}」，${d.getMonth()+1}/${d.getDate()} 上架`; };
+function bzMagGn(){ const G=S.get(K.gNotices,[])||[], n=Date.now(); let ch=0; const M=bzAll().filter(b=>b.type==="mag"&&!String(b.id).startsWith("demo_")&&bzSubs(b).length);
+  const N=G.map(x=>{ if(!x||!x.auto||!/雜誌「.+」公開$/.test(x.title||"")) return x; for(const b of M) if(!bzOut(b)) for(const m of bzSubs(b)) if(x.id==="gna_"+strHash(`bz:bz_${b.id}_${m}`).toString(36)){ ch=1; const t=bzSoonT(b,m); return {...x,title:t,body:t}; } return x; }); if(ch) S.set(K.gNotices,N);   /* 已經發出去、寫錯的那幾則直接改對 */
+  M.filter(b=>bzOut(b)&&b.end>Date.UTC(2027,0,1,14)&&n-b.end<3*864e5).forEach(b=>{ const g=[...new Set(bzSubs(b).map(gnOfMid).filter(Boolean))]; g.forEach(gid=>{ const who=bzSubs(b).filter(m=>gnOfMid(m)===gid).map(m=>artName(m,"feed")).join("、"); gnAuto(gid,`📸 ${who} 的「${b.name}」上架了`,"",`bzout:${b.id}:${gid}`); }); }); }
 setInterval(bzPay,60e3); setTimeout(bzPay,13e3);
 function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; if(a.src) return `<img class="bz-img ${cls}" src="${esc(a.src)}" alt="" style="aspect-ratio:4/5">`; return a.img&&a.img!=="x"?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
 /* 1/1 代言・雜誌的畫面都搬到 22k-biz-ui.js */

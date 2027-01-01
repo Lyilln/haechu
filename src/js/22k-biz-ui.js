@@ -26,7 +26,7 @@ function viewBizFan(id){ bzPw(); const base="#/fan/core?p=biz"; if(id){ const b=
     const more=b.type==="ad"?bzAll().filter(x=>x.type==="ad"&&x.id!==b.id&&bzSubs(x).length).flatMap(x=>bzSubs(x).map(m=>({b:x,m}))).slice(0,6):[];
     return `<main class="page bzw">${bzWorks(b,false)}${more.length?`<h3>其他廣告</h3>${bzAdGrid(more,base)}`:""}</main>`; }
   const f=followed(), me=myEmail(), fav=b=>b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group)), L=bzAll().filter(b=>bzSubs(b).length&&bzOut(b)).sort((a,b)=>fav(b)-fav(a)||b.ts-a.ts);
-  const soon=bzAll().filter(b=>b.type==="mag"&&!bzOut(b)&&!String(b.id).startsWith("demo_")), go=b=>`data-a="uniGo" data-v="${base}&id=${b.id}"`, own=b=>(b.buys||{})[me]||(b.buys||{})[myId()];
+  const soon=bzAll().filter(b=>b.type==="mag"&&bzSubs(b).length&&!bzOut(b)&&!String(b.id).startsWith("demo_")), go=b=>`data-a="uniGo" data-v="${base}&id=${b.id}"`, own=b=>(b.buys||{})[me]||(b.buys||{})[myId()];
   const [nw,...om]=L.filter(b=>b.type==="mag"), ads=L.filter(b=>b.type==="ad").flatMap(b=>bzSubs(b).map(m=>({b,m})));
   if(!L.length&&!soon.length&&!ambAll().length) return `<main class="page bzw"><p class="bzk-no">還沒有廣告和雜誌</p></main>`;
   return `<main class="page bzw">${nw?`<button class="bzw-n" ${go(nw)}><span class="bg">${bzPhoto(nw,bzSubs(nw)[0])}</span><i>${bzCover(nw,{sm:true})}</i><b>${esc(bzSubs(nw).map(vsName).join("・"))}</b><small>${esc([nw.name,nw.concept].filter(Boolean).join("　"))}</small><em>${own(nw)?"翻開":`${fmt(nw.price)} 積分`}</em></button>`:""}
