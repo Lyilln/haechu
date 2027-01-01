@@ -363,7 +363,7 @@ function reportCard(r){
     where=kind==="sns"?`SNS・${esc(r.name||"")} 的貼文`:kind==="live"?(()=>{const l=getLive(r.ref.liveId);return l?`在「${esc(l.title)}」直播間`:""})():`在 ${esc(MEMBERS[r.ref.mid]?MEMBERS[r.ref.mid].name:"")} 的 ${WHISPER_NAME}`; }
   return `<article class="card rp ${r.status!=="open"?"done":""}">
     <div class="rp-h"><span class="badge ${r.status==="open"?"warn":""}">${r.status==="open"?"待處理":r.status==="removed"?"已刪除":"已駁回"}</span><span class="badge">${KIND[kind]}</span>
-      <span class="muted">${esc(r.reason)}・${r.count} 人檢舉${r.mine?"（含示範帳號）":""}・${ago(r.ts)}</span></div>
+      <span class="muted">${esc(r.reason)}・${r.count} 人檢舉・${ago(r.ts)}</span></div>
     ${body}${where?`<p class="rp-p">${where}</p>`:""}
     ${ms?`<p class="rp-p rp-mute">${ms.ban?"這個帳號已停權":`禁言中，到 ${evWhen(ms.until)}`}<button data-a="unmute" data-v="${esc(who)}">解除</button></p>`:""}
     ${r.status==="open"?`<div class="rp-act"><button class="btn btn-soft btn-sm" data-a="rpDismiss" data-id="${r.id}">駁回</button><button class="btn btn-sm btn-danger" data-a="rpRemove" data-id="${r.id}">刪除內容</button></div>`:""}
@@ -486,7 +486,7 @@ function viewAdmin(tab){
       ${isUni()?uniContentSeg(0):""}
       <div class="section-h">待處理<span class="muted">${open.length} 件</span></div>
       ${open.length?open.map(reportCard).join(""):emptyBox(I.check,"都處理完了","貼文留言、直播留言、TIE 訊息被檢舉後會出現在這裡")}
-      ${Object.keys(getMutes()).length?`<div class="section-h">禁言與停權中</div><section class="card n-card">${Object.entries(getMutes()).filter(([k])=>muteState(k)).map(([k,v])=>`<div class="n-item"><span class="fan-av sm">${mascot(k)}</span><div class="n-body"><b>${k==="fan:me"?"示範粉絲":esc(k.replace("fan:",""))}</b><div class="m">${v.ban?"停權":"禁言到 "+evWhen(v.until)}</div></div><button class="btn btn-soft btn-sm" data-a="unmute" data-v="${esc(k)}">解除</button></div>`).join("")}</section>`:""}
+      ${Object.keys(getMutes()).length?`<div class="section-h">禁言與停權中</div><section class="card n-card">${Object.entries(getMutes()).filter(([k])=>muteState(k)).map(([k,v])=>`<div class="n-item"><span class="fan-av sm">${mascot(k)}</span><div class="n-body"><b>${k==="fan:me"?"舊的禁言紀錄（已經沒有作用）":esc(k.replace("fan:",""))}</b><div class="m">${v.ban?"停權":"禁言到 "+evWhen(v.until)}</div></div><button class="btn btn-soft btn-sm" data-a="unmute" data-v="${esc(k)}">解除</button></div>`).join("")}</section>`:""}
       ${done.length?`<div class="section-h">已處理</div>`+done.slice(0,10).map(reportCard).join(""):""}</main>`;
   }
   if(tab==="posts"){

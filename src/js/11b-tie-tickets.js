@@ -64,3 +64,30 @@ function tpfTick(){ try{ const s=session(); if(!s||s.role!=="fan"||!myEmail()||(
   put.forEach(o=>logSelf("whisper",groupArtists(o.gid)[0],`你買的 ${groupOf(o.gid).name} ${o.n} 人券（${o.days} 天）還沒選成員，到「我的 TIE 券」選好就開始`));
   toast("你有買了還沒選成員的 TIE 券，到「我的 TIE 券」選"); if(!layer.innerHTML) render(); }catch(e){} }
 setInterval(tpfTick,6e3);
+
+/* 1/1 她要求收回：TW-IN 那張 365 天的券是別人買的，被錯放到別的帳號用掉。
+   條件全部成立才收：TW-IN、1/1 當天啟用、剛好 365 天、沒付過錢（免費的券最多 30 天，所以一定是錯放的那張）、自己也沒有買過這團的 365 天券。
+   只扣掉這 365 天；本來就有的天數留著。做過的記號跟著帳號走，2/1 之後不再跑 */
+const TRV="daisuki_tie_rvk", TRV_A=Date.UTC(2026,11,31,16), TRV_B=Date.UTC(2027,0,1,16);
+function trvTick(){ try{ const s=session(); if(!s||s.role!=="fan"||!myEmail()||(s.admin&&!s.uni)||sbxOn()||Date.now()>TPF_END) return; if(HB_ON&&(!HB.tok||!HB.pulled||HB.ver[K.sales]==null)) return; if(S.get(TRV,null)) return;
+  const g=GROUPS.find(x=>String(x.name||"").replace(/[^a-z0-9]/gi,"").toLowerCase().indexOf("twin")===0); if(!g) return; const me=myEmail(), A=groupArtists(g.id), Y=365*DAY, inD=t=>t>=TRV_A&&t<TRV_B, now=Date.now();
+  if((S.get(K.sales,[])||[]).some(x=>x&&x.type==="tie"&&x.buyer===me&&x.gid===g.id&&x.pts>0&&/365 天/.test(x.label||""))){ S.set(TRV,{done:now,n:0}); return; }
+  const all={...subs()}, N=S.get(K.notifs,[])||[], hit=[];
+  A.forEach(m=>{ const r=all[m]; if(!r) return; const nt=N.find(x=>x&&x.kind==="whisper"&&x.member===m&&inD(x.ts)&&/體驗券已啟用.*（365 天）$/.test(x.text||"")), Y1=r.half&&tieAdminMid(m)?Y/2-8*DAY:Y, fresh=inD(r.since)&&r.expires-r.since>=Y1-60e3; if(!nt&&!fresh) return;
+    const ex=r.expires-Y1; hit.push(m); const all1=fresh&&ex<=r.since+(r.half?9*DAY:60e3); if(all1&&(r.periods||[]).length<2) delete all[m]; else if(all1) all[m]={...r,expires:Math.min(ex,now-GRACE-1e3),periods:r.periods.map((p,i,a)=>i===a.length-1?{...p,end:now}:p)}; else all[m]={...r,expires:ex}; });
+  if(!hit.length&&now<TRV_B+DAY) return;   /* 還沒看到：可能資料還沒同步完，明天過後才算檢查完 */
+  if(hit.length) S.set(K.tieSubs,all); S.set(TRV,{done:now,n:hit.length,mids:hit}); if(!hit.length) return;
+  logSelf("whisper",hit[0],`${g.name} 的 365 天 TIE 券收回了：這張是別人買的，系統錯放到你這裡。你沒有被扣積分`); toast(`${g.name} 的 TIE 券收回了，那張是系統錯放的`);
+  if(route().sub==="chat"&&hit.includes(route().m)) location.replace("#/fan/whisper"); else if(!layer.innerHTML) render(); }catch(e){} }
+setInterval(trvTick,7e3);
+
+/* 1/1 修：上面那個砍半（tieFreeCap）砍到 12/25 之後付錢買的天數 → 補回「購買時間＋天數」。
+   只補看得出來的：單人藝人（一定是她），被砍過的記號在、到期日比付錢買的還早。只會變長，不會變短 */
+const TFX="daisuki_tie_halfix";
+function tfxTick(){ try{ const s=session(); if(!s||s.role!=="fan"||!myEmail()||(s.admin&&!s.uni)||sbxOn()||Date.now()>TPF_END) return; if(HB_ON&&(!HB.tok||!HB.pulled||HB.ver[K.sales]==null)) return; if(S.get(TFX,null)) return;
+  const all={...subs()}, me=myEmail(), fx={}; (S.get(K.sales,[])||[]).forEach(x=>{ if(!x||x.type!=="tie"||x.buyer!==me||!(x.pts>0)||!(x.ts>=TIE_FREE_END)) return; const d=/(\d+) 天）$/.exec(x.label||""), A=groupOf(x.gid)?groupArtists(x.gid):[], m=A[0]; if(!d||A.length!==1||!tieAdminMid(m)) return;
+    const r=all[m], e=x.ts+d[1]*DAY; if(r&&r.half&&r.expires<e-60e3){ fx[m]=Math.max(fx[m]||0,e); } });
+  const M=Object.keys(fx); M.forEach(m=>{ all[m]={...all[m],expires:fx[m]}; }); if(M.length) S.set(K.tieSubs,all); S.set(TFX,{done:Date.now(),m:fx});
+  M.forEach(m=>logSelf("whisper",m,`你買的 ${artName(m,"tie")} TIE 天數少算了，已經補回來`)); }catch(e){} }
+setInterval(tfxTick,8e3);
+

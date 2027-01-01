@@ -179,7 +179,8 @@ const tieAdminMid=mid=>Object.keys(ACCOUNTS).some(k=>ACCOUNTS[k]&&ACCOUNTS[k].me
 const tieFree=mid=>Date.now()<TIE_FREE_END&&tieAdminMid(mid);
 /* 免費期間訂的管理員 TIE：超過 12/25 00:00 的天數只算一半（例：免費續了一年，12/25 之後的部分只給半年） */
 function tieFreeAdd(base,add){ const before=Math.max(0,Math.min(add,TIE_FREE_END-base)); return base+before+(add-before)/2; }
-function tieFreeCap(){ try{ if(Date.now()<TIE_FREE_END||localStorage.getItem("tie_free_cap_"+((session()||{}).email||""))) return; const all=subs(); let ch=0;
+/* 1/1 停用：「做過了」只記在這支手機，換手機或清掉資料會再跑一次，把 12/25 之後付錢買的天數也砍半 */
+function tieFreeCap(){ return; try{ if(Date.now()<TIE_FREE_END||localStorage.getItem("tie_free_cap_"+((session()||{}).email||""))) return; const all=subs(); let ch=0;
   Object.keys(all).forEach(mid=>{ const r=all[mid]; if(r&&tieAdminMid(mid)&&r.expires>TIE_FREE_END&&!r.half){ r.expires=TIE_FREE_END+(r.expires-TIE_FREE_END)/2; r.half=1; ch=1; } }); if(ch) S.set(K.tieSubs,all); localStorage.setItem("tie_free_cap_"+((session()||{}).email||""),"1"); }catch(e){} }
 const planPts=(mid,p)=>tieFree(mid)?0:p.pts;
 /* 12/8 年費優惠：原價劃線＋「優惠」 */
@@ -342,10 +343,13 @@ function startLive(mid,title,planId){
   return {l,reached};
 }
 /* 直播預告：藝人公布 → 粉絲在 MEET「即將開播」按提醒我 */
-const getPlans=()=>S.get(K.plans,[]).filter(p=>p.ts>Date.now()-30*60e3).sort((a,b)=>a.ts-b.ts);
+/* 1/1 修：「我按過提醒／預約／檢舉」以前記在大家共用的那一筆上（一個人按，全站都變成按過）→ 改成記是誰按的 */
+const byMe=L=>Array.isArray(L)&&!!myEmail()&&L.includes(myEmail());
+function byTog(x,f){ const me=myEmail(), L=Array.isArray(x[f])?x[f]:[], on=!L.includes(me); x[f]=on?[...L,me]:L.filter(e=>e!==me); x.count=Math.max(0,(+x.count||0)+(on?1:-1)); return on; }
+const getPlans=()=>S.get(K.plans,[]).map(p=>({...p,mine:byMe(p.rm)})).filter(p=>p.ts>Date.now()-30*60e3).sort((a,b)=>a.ts-b.ts);
 function addPlan(mid,title,ts){ const m=MEMBERS[mid]; const p={id:"pl"+Date.now(),member:mid,group:m.group,title,ts,mine:false,count:0}; S.set(K.plans,[...S.get(K.plans,[]),p]); return p; }
-function toggleRemind(id){ const list=S.get(K.plans,[]), p=list.find(x=>x.id===id); if(!p) return null; p.mine=!p.mine; p.count+=p.mine?1:-1; S.set(K.plans,list);
-  if(p.mine) logSelf("live",p.member,`你設定了《${p.title}》的開播提醒 ⏰`); return p.mine; }
+function toggleRemind(id){ const list=S.get(K.plans,[]), p=list.find(x=>x.id===id); if(!p) return null; if(!myEmail()) return null; const on=byTog(p,"rm"); S.set(K.plans,list);
+  if(on) logSelf("live",p.member,`你設定了《${p.title}》的開播提醒 ⏰`); return on; }
 function delPlan(id){ S.set(K.plans,S.get(K.plans,[]).filter(p=>p.id!==id)); }
 function endLive(id){ const l=getLive(id); if(l){ l.endTs=Date.now(); saveLive(l);} }
 function liveSay(id,from,text,{reply=null,react=false,mid=null}={}){
@@ -358,13 +362,13 @@ function liveSay(id,from,text,{reply=null,react=false,mid=null}={}){
 
 function liveLen(l){ const mm=Math.max(1,Math.round(((l.endTs||Date.now())-l.startTs)/60e3)); return mm<60?mm+" 分鐘":Math.floor(mm/60)+" 小時 "+(mm%60)+" 分"; }
 
-const getEvents=()=>S.get(K.events,[]).sort((a,b)=>a.ts-b.ts);
+const getEvents=()=>S.get(K.events,[]).map(e=>({...e,mine:byMe(e.rs)})).sort((a,b)=>a.ts-b.ts);
 
 function toggleReserve(id){
-  const list=S.get(K.events,[]), ev=list.find(e=>e.id===id); if(!ev) return;
-  ev.mine=!ev.mine; ev.count+=ev.mine?1:-1; S.set(K.events,list);
-  if(ev.mine) logSelf("event",ev.member,`你預約了《${ev.title}》`,{eventId:ev.id,evKind:ev.kind});
-  return ev.mine;
+  const list=S.get(K.events,[]), ev=list.find(e=>e.id===id); if(!ev||!myEmail()) return;
+  const on=byTog(ev,"rs"); S.set(K.events,list);
+  if(on) logSelf("event",ev.member,`你預約了《${ev.title}》`,{eventId:ev.id,evKind:ev.kind});
+  return on;
 }
 function deleteEvent(id){ S.set(K.events,S.get(K.events,[]).filter(e=>e.id!==id)); S.set(K.notifs,getNotifications().filter(n=>n.eventId!==id)); }
 const WD=["日","一","二","三","四","五","六"];
@@ -376,11 +380,11 @@ const getReports=()=>S.get(K.reports,[]).sort((a,b)=>b.ts-a.ts);
 const openReports=()=>getReports().filter(r=>r.status==="open");
 function reportComment(commentId,postId){
   const list=S.get(K.reports,[]), ex=list.find(r=>r.commentId===commentId&&r.status==="open");
-  if(ex){ if(ex.mine) return false; ex.count++; ex.mine=true; }
-  else list.push({id:"rp"+Date.now(),commentId,postId,reason:"粉絲檢舉",by:"me",mine:true,count:1,ts:Date.now(),status:"open"});
+  if(ex){ if(byMe(ex.rb)) return false; ex.count++; ex.rb=[...(ex.rb||[]),myEmail()]; }
+  else list.push({id:"rp"+Date.now(),commentId,postId,reason:"粉絲檢舉",by:"me",rb:[myEmail()],count:1,ts:Date.now(),status:"open"});
   S.set(K.reports,list); return true;
 }
-const reportedByMe=id=>S.get(K.reports,[]).some(r=>r.commentId===id&&r.mine);
+const reportedByMe=id=>S.get(K.reports,[]).some(r=>r.commentId===id&&byMe(r.rb));
 function removeComment(commentId){
   const c=S.get(K.comments,[]).find(x=>x.id===commentId);
   S.set(K.comments,S.get(K.comments,[]).filter(x=>x.id!==commentId));

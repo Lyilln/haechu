@@ -627,7 +627,7 @@ function bdHtml(x,gid,sm){ const [bg,fg]=BD_BG[x.bg||0], br=x.br||"solid", nm=x.
   return `<div class="bd${sm?" sm":""}" style="background:${bg};color:${fg};${br==="none"?"":`border:4px ${br} ${fg}`}">${x.st?`<i>${x.st}</i>`:""}<span>${esc(tx)}</span></div>`; }
 function bdEntryHtml(){ const c=bdConcert(); if(!c) return ""; return `<section class="card" style="margin:12px 0;padding:14px"><b>應援板</b><button class="btn btn-main btn-block" style="margin-top:10px" data-a="bdOpen">製作應援板</button></section>`; }
 function bdRender(){ const el=document.getElementById("bdLayer"); if(!el) return; const c=bdFind(ui.bdC); if(!c){ bdClose(); return; }
-  const d=ui.bd, g=groupOf(c.gid), ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official), mine=bdAll().filter(x=>x.cid===c.id&&x.mine);
+  const d=ui.bd, g=groupOf(c.gid), ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official), mine=bdAll().filter(x=>x.cid===c.id&&x.by===myEmail());
   el.innerHTML=`<div class="bd-in"><div class="bd-hd"><button class="icon-btn" data-a="bdClose" aria-label="關閉">${XSVG}</button><b>製作應援板</b><span></span></div>
   <p class="lsp-n" style="margin:4px 0 10px">${esc(g.name)}・${esc(c.title)}　${c.startTs>Date.now()?evWhen(c.startTs)+" 開演":"演出中"}</p>
   <div id="bdPrev">${bdHtml(d,c.gid)}</div>
@@ -650,6 +650,6 @@ function bdRepHtml(c,mid){ const x=bdAll().find(y=>y.id===ui.bdSel&&y.up&&!y.ans
 
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="bdText"&&ui.bd){ ui.bd.text=e.target.value; const p=document.getElementById("bdPrev"), c=bdFind(ui.bdC); if(p&&c) p.innerHTML=bdHtml(ui.bd,c.gid); } });
 setInterval(()=>{ const w=document.getElementById("bdWall"); if(!w) return; const s=session(); if(!s||s.role!=="artist") return; const c=curConcert(); if(!c) return; if(!c.id) c.id="demo-cc"; const tl=ccTimeline(c); if(tl&&!tl.ia) return; bdSim(c); w.innerHTML=bdWallHtml(c,s.member); },4000);
-setInterval(()=>{ const s=session(); if(!s||s.role!=="fan") return; const L=bdAll(), x=L.find(y=>y.mine&&y.ans&&!y.seen); if(!x) return; x.seen=true; bdSave(L);
+setInterval(()=>{ const s=session(); if(!s||s.role!=="fan") return; const L=bdAll(), x=L.find(y=>y.by&&y.by===myEmail()&&y.ans&&!y.seen); if(!x) return; x.seen=true; bdSave(L);
   const c=bdFind(x.cid), by=MEMBERS[x.ans.by], nm=by?artName(x.ans.by,"feed"):"", msg=x.act?nm+x.ans.text:`${nm}：${x.ans.text}`; fanEarn("bdans",30,{once:"bda_"+x.id,why:"應援板被藝人回應",quiet:1});
   const d=document.createElement("div"); d.className="bd-ans"; d.innerHTML=`${bdHtml(x,c?c.gid:"",true)}<b>${esc(msg)}</b><small>被藝人回應了，+30 積分</small>`; document.body.appendChild(d); try{ confetti(innerWidth/2,innerHeight/3); }catch(e){} setTimeout(()=>d.remove(),5000); },1500);

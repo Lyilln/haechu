@@ -73,7 +73,7 @@ function ccReSongs(){ const c=ui.lsDemo, box=ccOn(); if(!c||!c.re||!box) return;
 /* 跳到某一段：把開演時間往前挪 */
 function ccReJump(s){ const c=ui.lsDemo; if(!c||!c.re) return; const len=c.endTs-c.startTs, w=layer.querySelector(".st-shw"); if(w) w.remove(); if(CC.au) CC.au.sum=true; c.startTs=Date.now()+1200-s*1000; c.endTs=c.startTs+len; CC.reT=Date.now()+1200; CC.fin=0; CC.fin0=0; const e=document.getElementById("ccSum"); if(e) e.classList.remove("on"); ccBeat(); }
 /* 留言照時間飄出來；真的有人開演唱會了就先離開 */
-setInterval(()=>{ const c=ui.lsDemo; if(!c||!c.re||!ccOn()) return; if(liveConcert()){ concertOff(); toast("有演唱會開演了，重看先停在這裡"); return; } const n=Date.now(), sh=c.startTs-c.reAt, a=CC.reT||n; CC.reT=Math.max(a,n); if(n<=a) return; c.reL.forEach(([t,p])=>{ if(p.c&&t+sh>a&&t+sh<=n&&!muteState(p.c[2]||"")) ccLog(p.c[0],p.c[1]); }); },500);
+setInterval(()=>{ const c=ui.lsDemo; if(!c||!c.re||!ccOn()) return; if(liveConcert()){ concertOff(); toast("有演唱會開演了，重看先停在這裡"); return; } const n=Date.now(), sh=c.startTs-c.reAt, a=CC.reT||n; CC.reT=Math.max(a,n); if(n<=a) return; c.reL.forEach(([t,p])=>{ if(p.c&&t+sh>a&&t+sh<=n&&!muteState("fan:"+(p.c[2]||""))) ccLog(p.c[0],p.c[1]); }); },500);
 const _ccOffR=concertOff; concertOff=function(){ const re=ui.lsDemo&&ui.lsDemo.re; const r=_ccOffR.apply(this,arguments); if(re) ui.chantBest=0; return r; };
 
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a, v=t.dataset.v, x=(ui.acL||[])[ui.acI];

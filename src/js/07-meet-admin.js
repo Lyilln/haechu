@@ -200,11 +200,13 @@ function revenueOf(sinceTs=0){
    ========================================================= */
 const getMutes=()=>S.get(K.mutes,{});
 function muteState(key){ const m=getMutes()[key]; if(!m) return null; if(m.ban) return {ban:true}; if(m.until>Date.now()) return {until:m.until}; return null; }
-function meBlocked(){ const st=muteState("fan:me"); if(!st) return false; toast(st.ban?"你的帳號已被停權，暫時不能發言":`你目前被禁言到 ${evWhen(st.until)}，暫時不能發言`); return true; }
+/* 1/1 修：禁言以前記成「fan:me」＝每個人的「我」，禁一個人等於全部粉絲都被禁 → 改成記帳號 */
+const whoBy=(by,name)=>by&&by!=="me"?"fan:"+String(by).toLowerCase():name?"fan:"+name:null;
+function meBlocked(){ const e=myEmail(), st=e?muteState("fan:"+e):null; if(!st) return false; toast(st.ban?"你的帳號已被停權，暫時不能發言":`你目前被禁言到 ${evWhen(st.until)}，暫時不能發言`); return true; }
 function reportItem(kind,ref){   // kind：live／tie
   const list=S.get(K.reports,[]), key=kind+":"+(ref.liveId||"")+":"+(ref.wid||ref.ts);
-  const ex=list.find(r=>r.key===key&&r.status==="open"); if(ex){ if(ex.mine) return false; ex.count++; ex.mine=true; S.set(K.reports,list); return true; }
-  list.push({id:"rp"+Date.now(),key,kind,ref,text:ref.text,name:ref.name,who:ref.who,reason:kind==="tie"?"藝人檢舉":"粉絲檢舉",by:session().role,mine:true,count:1,ts:Date.now(),status:"open"});
+  const ex=list.find(r=>r.key===key&&r.status==="open"); if(ex){ if(byMe(ex.rb)) return false; ex.count++; ex.rb=[...(ex.rb||[]),myEmail()]; S.set(K.reports,list); return true; }
+  list.push({id:"rp"+Date.now(),key,kind,ref,text:ref.text,name:ref.name,who:ref.who,reason:kind==="tie"?"藝人檢舉":"粉絲檢舉",by:session().role,rb:[myEmail()],count:1,ts:Date.now(),status:"open"});
   S.set(K.reports,list); return true;
 }
 function removeReported(r){
@@ -213,7 +215,7 @@ function removeReported(r){
   if(r.kind==="tie"){ S.set(K.whispers,S.get(K.whispers,[]).filter(w=>w.id!==r.ref.wid)); }
   if(r.kind==="sns"){ try{ const d=snDB(); snPDel(d,p=>p.id===r.ref.wid,"檢舉成立（管理員）"); snSave(d); }catch(e){} }
 }
-function reportWho(r){ if(r.who) return r.who; const c=S.get(K.comments,[]).find(x=>x.id===r.commentId); return c?(c.author==="me"?"fan:me":"fan:"+c.name):null; }
+function reportWho(r){ if(r.ref&&r.ref.by&&r.kind!=="sns") return whoBy(r.ref.by); if(r.who==="fan:me") return null; if(r.who) return r.who; const c=S.get(K.comments,[]).find(x=>x.id===r.commentId); return c?whoBy(c.by,c.name):null; }
 
 /* =========================================================
    管理員：藝人與團管理（新增團、新增藝人、開藝人帳號）
