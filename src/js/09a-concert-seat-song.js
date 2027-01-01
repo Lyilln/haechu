@@ -29,9 +29,9 @@ function ccVenue(c){ const z=ccSize(c); if(c.stop){ try{ const t=tourOf(c.tour),
 function ccSeats(c){ const o=((S.get(K.ccSeat,{})||{})[c.id])||{}, Z=ccZones(ccSize(c)), left={}, out={}; Z.forEach(z=>{ left[z]=CC_Z[z][3]||1e9; }); Object.entries(o).filter(x=>x[1]&&x[1].z).sort((a,b)=>a[1].t-b[1].t).forEach(([u,x])=>{ if(x.rk&&x.z==="rail"){ out[u]="rail"; return; }   /* 趴欄保留券：多出來的位子，不佔那 3 個 */ let i=Math.max(0,Z.indexOf(x.z)); while(i<Z.length-1&&left[Z[i]]<=0) i++; left[Z[i]]--; out[u]=Z[i]; }); return {of:out,left}; }
 const ccRk=c=>!!(c&&!c.demo&&(((S.get(K.ccSeat,{})||{})[c.id]||{})[myEmail()||"me"]||{}).rk);
 const ccMySeat=c=>c?(c.demo?ui.ccDemoSeat||"":ccSeats(c).of[myEmail()||"me"]||""):"";
-/* 票價：越近越貴，最遠的一區免費。世巡的票已經付過門票，座位不另外收；保留券的趴欄也不收
+/* 票價：越近越貴，二樓和山頂免費。世巡的票已經付過門票，座位不另外收；保留券的趴欄也不收
    p＝這場座位實際付了多少。換貴的補差額，開演前換便宜的退差額；改版前就選好的位子不補收 */
-const CC_PX0={rail:1500,floor:1000,stand:600,up:300,top:0};
+const CC_PX0={rail:1500,floor:1000,stand:500,up:0,top:0};
 const ccPxAll=()=>{ const o=(S.get(K.ccLook,{})||{})._px||{}, r={}; Object.keys(CC_PX0).forEach(k=>{ r[k]=o[k]>=0?Math.min(99999,Math.round(+o[k])):CC_PX0[k]; }); return r; };
 const ccPx=(c,z)=>{ if(!c||c.demo||c.tour||c.stop) return 0; const Z=ccZones(ccSize(c)); return z===Z[Z.length-1]?0:ccPxAll()[z]||0; };
 const ccSeatR=c=>((S.get(K.ccSeat,{})||{})[c.id]||{})[myEmail()||"me"]||null;

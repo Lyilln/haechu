@@ -300,7 +300,7 @@ function fsDraw(ev){
 function fsJoin(id,mid){ const ev=fsGet(id); if(!ev||ev.status!=="open") return false; const ent=ev.type==="solo"?ev.entries[mid]:ev.entries; if(!ent||ent[FS_ME]) return false; ent[FS_ME]=1; fsSave(ev);
   logSelf("core",null,`你報名了「${ev.title}」${mid?"（"+artName(mid,"feed")+"）":""}`); return true; }
 /* 12/15 這團沒上架專輯時，只買抽籤機會＝平台版專輯的價錢（不是寫真書版 4,500） */
-const FS_CH=1500;
+const FS_CH=1000;
 function fsBuy(id,mid){
   const ev=fsGet(id); if(!ev||ev.status!=="open") return false; const it={pts:FS_CH}, g=groupOf(ev.group), ent=ev.type==="solo"?ev.entries[mid]:ev.entries; if(!ent) return false;
   if(points()<it.pts){ toast("積分不夠，先補充積分吧"); return false; }

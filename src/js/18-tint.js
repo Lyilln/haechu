@@ -18,7 +18,7 @@ const TH_DEF={light:{ac:"#8843FB",bg:"#FAF9FC",ink:"#1D1A24",sub:"#837D90",bubA:
 /* 吉祥物主題是 HAECHU 內建的免費主題：不存在資料裡，每個人都看得到 */
 let MS_BUILT=null;
 const msBuilt=()=>MS_BUILT||(MS_BUILT=MS_THEMES.map((m,i)=>({id:"th_ms_"+m.sp,name:m.name,desc:`HAECHU官方的免費主題。${m.name}拿著應援棒陪你追星，聊天室和選單圖示都換成${m.name}。淺色和深色都有。`,by:"admin",scope:"app",gid:"",mid:"",price:0,modes:"both",light:m.light,dark:m.dark,...msPack(m.sp,m.p,m.strip),status:"on",ts:Date.UTC(2026,9,1)-i*DAY})));
-const getThemes=()=>{ const L=(S.get(K.themes,[])||[]).map(t=>t.id==="th_ms_dog"&&t.light&&/^#(CDE9C0|9ED68A)$/i.test(t.light.bar)?{...t,light:msBuilt()[1].light,dark:msBuilt()[1].dark}:t), have=new Set(L.map(t=>t.id)); return [...msBuilt().filter(t=>!have.has(t.id)),...L]; };
+const getThemes=()=>{ const L=(S.get(K.themes,[])||[]).map(t=>t.id==="th_ms_dog"&&t.light&&/^#(CDE9C0|9ED68A)$/i.test(t.light.bar)?{...t,light:msBuilt()[1].light,dark:msBuilt()[1].dark}:t).map(t=>t.price>0&&t.price!==pxFit(t.price)?{...t,price:pxFit(t.price)}:t), have=new Set(L.map(t=>t.id)); return [...msBuilt().filter(t=>!have.has(t.id)),...L]; };
 const saveThemes=L=>S.set(K.themes,L.filter(t=>!(String(t.id).startsWith("th_ms_")&&msBuilt().some(x=>x.id===t.id&&JSON.stringify(x)===JSON.stringify(t)))));
 const thById=id=>{ if(String(id).startsWith("upd:")){ const t=getThemes().find(x=>x.id===id.slice(4)); return t&&t.upd?{...t,...t.upd,id:t.id}:t; } return getThemes().find(t=>t.id===id); };
 /* 11/17 照 LINE：上架後藝人也能改，送出的是「更新」——審核期間舊版照常上架；有這套主題的人會收到「OOO 主題更新中」，通過後收到「OOO 主題更新完畢」 */
@@ -235,7 +235,7 @@ function viewThEdit(id){ const s=session(), adm=s.role==="admin", d=thDraft(id),
       ${lab("介紹")}<label class="field th-ta"><textarea class="th-in" data-f="desc" maxlength="200" rows="3" placeholder="輸入文字">${esc(d.desc||"")}</textarea></label>
       ${lab("對象")}<div class="chips wrap">${adm?`<button class="chip ${d.scope==="app"?"on":""}" data-a="thScope" data-v="app">HAECHU官方</button>`:""}<button class="chip ${d.scope==="group"?"on":""}" data-a="thScope" data-v="group">團</button><button class="chip ${d.scope==="member"?"on":""}" data-a="thScope" data-v="member">藝人</button></div>
       <div class="chips wrap">${d.scope==="app"?"":d.scope==="group"?groups.map(g=>`<button class="chip ${d.gid===g.id?"on":""}" data-a="thWho" data-v="${g.id}">${esc(g.name)}</button>`).join(""):members.map(([mid,m])=>`<button class="chip ${d.mid===mid?"on":""}" data-a="thWho" data-v="${mid}">${esc(m.name)}</button>`).join("")}</div>
-      ${lab("價格（積分，0 是免費）")}<label class="field"><input class="th-in" data-f="price" type="number" inputmode="numeric" min="0" max="99999" placeholder="輸入文字" value="${d.price||0}"></label>
+      ${lab("價格")}<div class="chips wrap th-pxs">${[0,...PX3].map(n=>`<button type="button" class="chip ${pxFit(d.price)===n?"on":""}" data-a="thPx" data-v="${n}">${n?fmt(n)+" 積分":"免費"}</button>`).join("")}<input class="th-in" data-f="price" type="hidden" value="${pxFit(d.price)}"></div>
       ${lab("淺色／深色")}<div class="chips wrap">${[["both","淺色＋深色"],["light","只有淺色"],["dark","只有深色"]].map(([k,l])=>`<button class="chip ${d.modes===k?"on":""}" data-a="thModes" data-v="${k}">${l}</button>`).join("")}</div>
     </section>
     <section class="card studio"><div class="th-edh"><h3>配色</h3>${d.modes==="both"?`<div class="seg2 th-seg sm" style="--i:${ev==="dark"?1:0}"><i class="seg2-ind"></i><button class="${ev==="dark"?"":"on"}" data-a="thEdV" data-v="light">淺色版</button><button class="${ev==="dark"?"on":""}" data-a="thEdV" data-v="dark">深色版</button></div>`:""}</div>
@@ -258,7 +258,7 @@ async function thSave(id){ const s=session(), adm=s.role==="admin", d=thDraft(id
   if(d.scope==="group"&&!groupOf(d.gid)){ toast("請選團"); return; }
   if(ui.thSaving) return; if(HB_ON&&MEDIA_URL&&JSON.stringify(d).includes("data:image")){ ui.thSaving=1; toast("正在上傳圖片…"); try{ await thUpImgs(d); }finally{ ui.thSaving=0; } }
   const L=getThemes(), base={...d}; delete base._for;
-  base.price=Math.max(0,Math.min(99999,parseInt(base.price,10)||0)); base.name=base.name.trim(); base.desc=(base.desc||"").trim();
+  base.price=pxFit(parseInt(base.price,10)||0); base.name=base.name.trim(); base.desc=(base.desc||"").trim();
   if(base.modes==="light") base.dark=null; if(base.modes==="dark") base.light=null;
   ["light","dark"].forEach(k=>{ if(base[k]) delete base[k].img; });
   try{
@@ -341,7 +341,7 @@ function seedThemes(){ if(S.get(K.seedThemes2,false)) return; S.set(K.seedThemes
   const P1={a:"#F28DB8",b:"#C9A7F0",c:"#F7C9DA",d:"#8A3A63",e:"#FFE3A1",f:"#A9D8F5",bg:"#FFF1F6",bar:"#F6C6DA"};
   const P2={a:"#8FB0FF",b:"#B9CCFF",c:"#CFDDFF",d:"#34488F",e:"#FFF1B8",f:"#BFE8FF",bg:"#EEF4FF",bar:"#D5E2FF"};
   const k1=thPack(P1,"flower"), k2=thPack(P2,"cloud");
-  const T1={id:"th_demo1",name:g.name,desc:`${g.name} 的官方主題。粉紅色的月亮花園，聊天室裡有睡在雲上的月亮陪你，淺色和深色都有。`,by:"admin",scope:"group",gid:g.id,mid:"",price:300,modes:"both",
+  const T1={id:"th_demo1",name:g.name,desc:`${g.name} 的官方主題。粉紅色的月亮花園，聊天室裡有睡在雲上的月亮陪你，淺色和深色都有。`,by:"admin",scope:"group",gid:g.id,mid:"",price:500,modes:"both",
     light:{ac:"#D9558F",bg:"#FFF1F6",ink:"#7A2E52",sub:"#C47A9C",bubA:"#FFF6DE",bubAB:"#EDB9CE",bubM:"#FFFFFF",bubMB:"#EDB9CE",bar:"#F6C6DA"},
     dark:{ac:"#FF8FC4",bg:"#1E141B",ink:"#FBE9F2",sub:"#C9A3B8",bubA:"#3A2633",bubAB:"#5A3A4C",bubM:"#E0619E",bubMB:"#E0619E",bar:"#2E1E28"},
     ...k1,cover:thCoverSvg(P1,g.name,k1),status:"on",ts:Date.now()-2*DAY};

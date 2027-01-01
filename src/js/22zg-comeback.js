@@ -28,7 +28,7 @@ const cbPick=(L,cb,used)=>{ const h=strHash(cb.id+"|"+L.length); for(let i=0;i<L
 /* 發一個邀約。先在共用紀錄佔位，佔到的那支手機才發 */
 async function cbGive(cb,k,why){ const mids=cbMids(cb.gid); if(!mids.length) return false; const n=Date.now(), id="bz"+n.toString(36)+strHash(cb.id+k).toString(36).slice(0,3), kind=cbPick(CB_SHOWS,cb,new Set());
   const ok=await mkEdit(CB_KEY,v=>{ v=Object.assign({},v||{}); const r=Object.assign({},v[cb.id]||{gid:cb.gid,ts:n}); if(r[k]) return false; r[k]=k==="show"?{ts:n,why,k:kind,st:"wait"}:{ts:n,why,id}; v[cb.id]=r; const ks=Object.keys(v); if(ks.length>120) ks.sort((a,b)=>(v[a].ts||0)-(v[b].ts||0)).slice(0,ks.length-120).forEach(x=>delete v[x]); return {v}; }); if(!ok) return false;
-  if(k!=="show"){ const used=new Set(bzAll().slice(0,12).map(b=>b.name)), x=cbPick(k==="ad"?CB_AD:CB_MAG,cb,used), base={id,type:k,name:x[0],issue:"",concept:x[1],qs:[],mids,reward:500,price:300,ts:n,end:n+5*864e5,st:"on",ans:{},likes:{},buys:{},cb:cb.id}; if(k==="mag"){ const d=new Date(n); base.issue=`${d.getFullYear()}.${pad(d.getMonth()+1)}`; base.qs=x[2].slice(); } bzPut(base); }
+  if(k!=="show"){ const used=new Set(bzAll().slice(0,12).map(b=>b.name)), x=cbPick(k==="ad"?CB_AD:CB_MAG,cb,used), base={id,type:k,name:x[0],issue:"",concept:x[1],qs:[],mids,reward:500,price:500,ts:n,end:n+5*864e5,st:"on",ans:{},likes:{},buys:{},cb:cb.id}; if(k==="mag"){ const d=new Date(n); base.issue=`${d.getFullYear()}.${pad(d.getMonth()+1)}`; base.qs=x[2].slice(); } bzPut(base); }
   cbPush(cb.gid,k==="show"?`《${VSHOW[kind].name}》想找你們上節目`:k==="ad"?"有品牌想找你們拍廣告":"有雜誌想找你們拍封面",k==="show"?"show":"biz"); return true; }
 /* 管理員的手機每 10 分鐘看一次 */
 let cbBusy=0;

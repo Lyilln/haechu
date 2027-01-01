@@ -196,7 +196,7 @@ const getCards=()=>S.get(K.cards,{});
 const cardMeta=()=>S.get(K.cardMeta,{});
 const cardNo=no=>"No."+String(no).padStart(4,"0");
 function rollTier(){ const r=Math.random(); return r<TIERS[3].rate?3:r<TIERS[3].rate+TIERS[2].rate?2:1; }
-const GC_COST=n=>n===1?1200:9600, GC_PITY=50;   // 單抽 1,200、十連 9,600（12/8 八折）；50 抽保底 ★★★
+const GC_COST=n=>n===1?500:4000, GC_PITY=50;   // 單抽 500、十連 4,000（八折）；50 抽保底 ★★★
 function drawCards(n){
   const free=n===1&&ui.gcFree; ui.gcFree=0; const pool=cardPool(), cost=free?0:GC_COST(n); if(!pool.length) return {err:"先追蹤藝人才有卡池喔"}; if(points()<cost) return {err:"積分不夠，先補充積分吧"};
   S.set(K.points,points()-cost); if(!free) recordSale("gacha",{pts:cost,label:n===1?"PHOTOCARD 單抽":"PHOTOCARD 十連"});
@@ -457,7 +457,8 @@ const shapeOf=k=>SHAPES.find(x=>x.k===k)||SHAPES[5], incOf=k=>INC.find(x=>x.k===
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* 11/18：下架的專輯記在 daisuki_alb_del（大家共用），同步回來的舊資料也不會再冒出來 */
 const ALB_DEL="daisuki_alb_del", albGone=a=>!!((S.get(ALB_DEL,{})||{})[a.id]);
-const getAlbums=()=>cbDemo()?[...cbDemoAlbs(),...S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a))]:S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a)&&(route().role!=="fan"||!a.draft)&&(typeof albumOn!=="function"||route().role==="admin"||albumOn(a))).map(   /* 12/15 還沒「正式上架」的草稿專輯粉絲看不到 */a=>{ (a.ex||[]).forEach(e=>{ if(e.rule==="mc"&&e.name==="打歌節目卡") e.name="公放卡"; }); return a; }).sort((a,b)=>b.ts-a.ts);
+const getAlbums=()=>getAlbums0().map(albPxFit);
+const getAlbums0=()=>cbDemo()?[...cbDemoAlbs(),...S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a))]:S.get(K.albums2,[]).filter(a=>groupOf(a.gid)&&!albGone(a)&&(route().role!=="fan"||!a.draft)&&(typeof albumOn!=="function"||route().role==="admin"||albumOn(a))).map(   /* 12/15 還沒「正式上架」的草稿專輯粉絲看不到 */a=>{ (a.ex||[]).forEach(e=>{ if(e.rule==="mc"&&e.name==="打歌節目卡") e.name="公放卡"; }); return a; }).sort((a,b)=>b.ts-a.ts);
 const albumOf=id=>String(id).startsWith("demo_")?cbDemoAlbs().find(a=>a.id===id):String(id).startsWith("mc_")?mcAlb(String(id).slice(3)):String(id).startsWith("xm_")?xmAlb(String(id).slice(3)):String(id).startsWith("cl_")?clAlb(String(id).slice(3)):String(id).startsWith("ch_")?chAlb(String(id).slice(3)):String(id).startsWith("ss_")?ssAlb(String(id).slice(3)):String(id).startsWith("lk_")?lkAlb(String(id).slice(3)):String(id).startsWith("fc_")?fcAlb(String(id).slice(3)):String(id).startsWith("bd_")?bdAlb(String(id).slice(3)):S.get(K.albums2,[]).find(a=>a.id===id);
 /* 11/17 預設公放卡：這個團的專輯裡沒有設定「公放卡」時，投票照樣拿得到一張（每位成員一款，卡面用成員的照片或顏色）。
    不是商品：不會出現在 SHOP、後台專輯清單；只在卡冊裡（有拿到才出現） */
@@ -505,7 +506,7 @@ const saveAlbum=a=>{ const L=S.get(K.albums2,[]), i=L.findIndex(x=>x.id===a.id);
 /* 12/1 出道／回歸申請 → 專輯：發行型態是「數位單曲」→ 只開平台版（沒有 CD、只有小卡），其他照一般寫真書；申請表放的封面、小卡直接帶進來；跟著發行上架（OUT NOW 前粉絲看不到） */
 const PC_MAX=4;
 function albFromSrc(gid,src,id){ const now=Date.now(), dg=!!src&&src.rtype==="數位單曲", pf=SHAPES.find(x=>x.k==="platform");
-  const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:1500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:4500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
+  const v=dg?{id:uid("v"),name:"Platform Ver.",shape:"platform",w:pf.w,h:pf.h,t:pf.t,pts:1000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:2,pool:[]}]}:{id:uid("v"),name:"A Ver.",shape:"book",w:19,h:25,t:2.2,pts:1500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]};
   /* 12/8 表格裡的「專輯版本」：每個版本自己取名、自己的封面；沒取名的照 A、B、C 排，只有一個版本時 SHOP 不寫版本名 */
   const AV=((src&&src.pr&&src.pr.av)||[]).filter((x,i)=>i===0||String(x.n||"").trim()||x.cov), VS=(AV.length?AV:[{}]).map((x,i)=>{ const n=String(x.n||"").trim(); const o=i?JSON.parse(JSON.stringify(v)):v; return Object.assign(o,{id:i?uid("v"):v.id,name:n||(dg?"Platform Ver.":`${String.fromCharCode(65+i)} Ver.`),...(n?{}:{auto:1}),...(x.cov?{_cov:x.cov}:{})}); });
   const a={id:id||uid("ab"),gid,title:src?(((src.pr||{}).album)||src.title||"新專輯"):"新專輯",ord:src&&src.rtype?(dg?"Digital Single":src.rtype):"The 1st Mini Album",ts:now,vers:VS,ex:[],...(src?{rel:src.id}:{})};

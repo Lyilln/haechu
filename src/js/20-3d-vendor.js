@@ -553,7 +553,7 @@ const tkPreOn=id=>getDebut().some(x=>dbMids(x).includes(id)&&x.annId&&x.status==
 const tkHidM=()=>{ const r=S.get(K.roster,{})||{}, H={}; getDebut().filter(x=>x.status==="pre"&&x.gid).forEach(x=>dbMids(x).forEach(id=>{ const m=(r.members||{})[id]; if(m) H[id]={...m,pre:x.day}; })); return H; };
 const tkM=mid=>MEMBERS[mid]||tkHidM()[mid];
 const tkG=gid=>groupOf(gid)||((S.get(K.roster,{})||{}).groups||[]).find(g=>g.id===gid);
-const TRUCK_PRICE=30000, TRUCK_MAX=3, TRUCK_ERA=7*864e5;
+const TRUCK_PRICE=7500, TRUCK_MAX=3, TRUCK_ERA=7*864e5;
 const getTrucks=()=>(S.get(K.trucks,[])||[]).filter(t=>t&&t.id&&tkM(t.mid)&&!t.refunded);
 const TRUCK_FUND=3*864e5;   // 分攤湊錢期限 3 天，沒湊滿全部退回（她 10/27 定）
 const tkLeftTxt=t=>{ const ms=Math.max(0,(t.ts||0)+TRUCK_FUND-Date.now()), h=Math.floor(ms/36e5); return h>=24?`${Math.floor(h/24)} 天 ${h%24} 小時`:`${h} 小時 ${Math.floor(ms%36e5/6e4)} 分`; };
@@ -567,10 +567,10 @@ function tkState(t){ if(!tkFunded(t)) return "fund"; return tkDelivered(t)?"done
 /* 這一次出道／回歸已經有幾台（還沒送到的＋這一次送到的） */
 function tkCount(mid){ const gid=tkM(mid).group, O=grpOccs(gid), cur=O.filter(x=>x<=Date.now()).pop()||0;
   return getTrucks().filter(t=>t.mid===mid&&(tkState(t)!=="done"||tkDeliverTs(t)>=cur)).length; }
-const tkShare=t=>Math.ceil(TRUCK_PRICE/(t.shares||1));
+const tkShare=t=>Math.ceil((t.price||30000)/(t.shares||1));   /* 1/1 降價前訂的（沒有記價錢）照原本的 30,000 分攤、退回 */
 function tkBuy(deco,mid,shares){ const share=Math.ceil(TRUCK_PRICE/shares); if(tkBal()<share){ toast("積分不夠，先補充積分吧"); return null; }
   if(tkCount(mid)>=TRUCK_MAX){ toast(`${tkM(mid).name} 這次已經有 ${TRUCK_MAX} 台餐車了`); return null; }
-  const me=myEmail(), t={id:"tk"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),mid,gid:tkM(mid).group,by:me,byName:tkNm(),shares,deco,ts:Date.now(),paid:[{em:me,who:tkWho(),name:tkNm(),ts:Date.now()}]};
+  const me=myEmail(), t={id:"tk"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),mid,gid:tkM(mid).group,by:me,byName:tkNm(),shares,price:TRUCK_PRICE,deco,ts:Date.now(),paid:[{em:me,who:tkWho(),name:tkNm(),ts:Date.now()}]};
   tkPay(share,`送應援餐車給 ${tkM(mid).name}`); recordSale("truck",{mid,pts:share,label:`應援餐車・${tkM(mid).name}${shares>1?`（${shares} 人分攤）`:""}`});
   S.set(K.trucks,[...(S.get(K.trucks,[])||[]),t]); return t; }
 function tkJoin(id){ const L=S.get(K.trucks,[])||[], t=L.find(x=>x.id===id), me=myEmail(); if(!t) return false; if(tkFunded(t)){ toast("已經湊齊了"); return false; }

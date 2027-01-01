@@ -495,7 +495,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "cbPrev": ui.cbPrev=!ui.cbPrev; render(); break;
     case "dbStep": dbKeep(); if(ui.dbF&&ui.dbF.tm) dbtTouch(); ui.dbStep=t.dataset.v==="-1"?-1:(+t.dataset.v||0); dbReform(); { const b=layer.querySelector(".dbx-b"); if(b) b.scrollTop=0; } break;
     case "dbCk": ui.dbCkOpen=!ui.dbCkOpen; dbReform(); break;
-    case "aeVAdd": { const a=aeA(); a.vers.push({id:uid("v"),name:`${String.fromCharCode(65+a.vers.length)} Ver.`,shape:"cd",w:14.2,h:12.5,t:1,pts:7000,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]}); saveAlbum(a); openAlbumEditor(a.id); break; }
+    case "aeVAdd": { const a=aeA(); a.vers.push({id:uid("v"),name:`${String.fromCharCode(65+a.vers.length)} Ver.`,shape:"cd",w:14.2,h:12.5,t:1,pts:1500,preEnd:0,inc:[{id:uid("i"),k:"pc",name:"隨機小卡",w:5.5,h:8.5,n:1,pool:[]}]}); saveAlbum(a); openAlbumEditor(a.id); break; }
     case "aeVDel": { const a=aeA(); if(a.vers.length<=1){ toast("至少要留一個版本"); break; } ask("要刪除這個版本嗎？",()=>{ a.vers=a.vers.filter(v=>v.id!==t.dataset.v); saveAlbum(a); openAlbumEditor(a.id); },{title:"刪除版本",ok:"刪除"}); break; }
     case "aeShape": { const a=aeA(), v=verOf(a,t.dataset.i), sh=shapeOf(t.dataset.v); v.shape=sh.k; if(sh.k!=="custom"){ v.w=sh.w; v.h=sh.h; v.t=sh.t; } saveAlbum(a); openAlbumEditor(a.id); break; }
     case "aeIAdd": { const a=aeA(), v=verOf(a,t.dataset.v); v.inc.push({id:uid("i"),k:"postcard",name:"明信片",w:10,h:15,n:1,pool:[]}); saveAlbum(a); openAlbumEditor(a.id); break; }
@@ -795,7 +795,7 @@ function clickTheme(a,t,e,r){ switch(a){
     case "uniAnnBack": uniAnnOpen(); break;
     case "uniAnnOk": { const d=ui.annDraft; if(d.to==="all") publishAnnounce(d.body.trim()); else S.set(K.gNotices,[{id:"gn"+Date.now(),group:d.to,title:d.title.trim(),body:d.body.trim(),ts:Date.now()},...S.get(K.gNotices,[])]);
       ui.annDraft=null; layer.innerHTML=""; render(); toast("已用HAECHU官方發布"); break; }
-    case "focFold": { const o=focFoldGet(); o[t.dataset.v]=o[t.dataset.v]?0:1; try{ localStorage.setItem(FOC_FOLD_K,JSON.stringify(o)); }catch(e){} hap(8); lsRerender(); break; }
+    case "thPx": { const b=t.closest(".th-pxs"), i=b&&b.querySelector("input"); if(!i) break; i.value=t.dataset.v; b.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===t)); i.dispatchEvent(new Event("input",{bubbles:true})); break; }
     case "ptFold": ui.ptOpen=!ui.ptOpen; hap(8); lsRerender(); break;
     case "uniLives": { const L=getLives().filter(l=>!l.endTs&&l.member!==uniMe()); if(!L.length){ toast("現在沒有人在直播"); break; } iosSheet(L.map(l=>[`強制結束・${esc(artName(l.member,"feed"))}「${esc(l.title)}」`,"admEndLive",`data-id="${l.id}"`])); break; }
     case "ptP": ui.ptP=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;

@@ -369,14 +369,14 @@ document.addEventListener("submit",e=>{ const f=e.target.closest(".sc-rf"); if(!
 
 /* ===== 廣告代言・雜誌拍攝 ===== */
 const BZ_KEY="daisuki_biz";
-const bzAll=()=>(S.get(BZ_KEY,[])||[]).filter(x=>x&&x.id).concat(bzDemo());
+const bzAll=()=>(S.get(BZ_KEY,[])||[]).filter(x=>x&&x.id).map(x=>{ if(x.price>0) x.price=pxFit(x.price); return x; }).concat(bzDemo());
 function bzDemo(){ if(!demoOn()) return []; if(ui.bzDemo) return ui.bzDemo; const me=demoMid(), now=Date.now();
   if(sbxOn()&&route().role==="fan"&&MEMBERS[me]){ /* 試玩：粉絲端看得到已經拍好的廣告和雜誌 */
     const pic=(id,a,b,txt)=>{ if(!memBlobs[id]){ const c=document.createElement("canvas"); c.width=480; c.height=600; const x=c.getContext("2d"), gr=x.createLinearGradient(0,0,480,600); gr.addColorStop(0,a); gr.addColorStop(1,b); x.fillStyle=gr; x.fillRect(0,0,480,600); x.fillStyle="rgba(255,255,255,.92)"; x.textAlign="center"; x.font="700 44px Georgia,serif"; x.fillText(txt,240,300); MDB.put(id,b64Blob(c.toDataURL("image/jpeg",.85)),true); } return id; };
     ui.bzDemo=[{id:"demo_ad",type:"ad",name:"LUMI Cosmetics",concept:"夏日清透妝感",qs:[],mids:[me],reward:500,price:0,ts:now,end:now+5*864e5,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz1","#F8C8DC","#A8C8F8","LUMI"),w:4,h:5,text:"讓光，留在你的臉上。",ts:now}},likes:{},buys:{}},
-      {id:"demo_mag",type:"mag",name:"VOGUE STAR",issue:"試玩",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:300,ts:now-1,end:now-1000,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz2","#2B2A4C","#B48CFF","VOGUE"),w:4,h:5,qa:["晚上喝一杯熱可可。","謝謝你們一直都在 💜"],ts:now}},likes:{},buys:{}}]; return ui.bzDemo; }
+      {id:"demo_mag",type:"mag",name:"VOGUE STAR",issue:"試玩",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:500,ts:now-1,end:now-1000,st:"on",ans:{[me]:{st:"ok",img:pic("demo_bz2","#2B2A4C","#B48CFF","VOGUE"),w:4,h:5,qa:["晚上喝一杯熱可可。","謝謝你們一直都在 💜"],ts:now}},likes:{},buys:{}}]; return ui.bzDemo; }
   ui.bzDemo=[{id:"demo_ad",type:"ad",name:"LUMI Cosmetics",concept:"夏日清透妝感，拍一張像在海邊的照片",qs:[],mids:[me],reward:500,price:0,ts:now,end:now+5*864e5,st:"on",ans:{},likes:{},buys:{}},
-    {id:"demo_mag",type:"mag",name:"VOGUE STAR",issue:"示範",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:300,ts:now-1,end:now+5*864e5,st:"on",ans:{},likes:{},buys:{}}]; return ui.bzDemo; }
+    {id:"demo_mag",type:"mag",name:"VOGUE STAR",issue:"示範",concept:"冬日星空",qs:["最近的小確幸是什麼？","想對粉絲說的話？"],mids:[me],reward:1000,price:500,ts:now-1,end:now+5*864e5,st:"on",ans:{},likes:{},buys:{}}]; return ui.bzDemo; }
 const bzGet=id=>bzAll().find(x=>x.id===id);
 function bzPut(b){ if(String(b.id).startsWith("demo_")){ const D=bzDemo(), i=D.findIndex(x=>x.id===b.id); if(i>=0) D[i]=b; return; } const L=S.get(BZ_KEY,[])||[], i=L.findIndex(x=>x.id===b.id); if(i>=0) L[i]=b; else L.unshift(b); S.set(BZ_KEY,L.slice(0,200)); }
 const bzOpen=b=>b.st!=="done"&&Date.now()<b.end;
@@ -441,7 +441,7 @@ function viewBizFan(id){ if(id){ const b=bzGet(id); if(!b) return `<main class="
     ${soon.length?`<h3>拍攝中</h3>${soon.map(b=>`<div class="bzk-s">${esc(b.name)}　${esc(b.mids.map(vsName).join("・"))}<small>${vsLeft(b.end)}後上架</small></div>`).join("")}`:""}
     ${ads.length?`<h3>廣告</h3><div class="bzk-a">${ads.slice(0,40).map(({b,m})=>`<button ${go(b)}><span class="p">${bzPhoto(b,m)}<b>${esc(b.name)}</b></span><small><span>${esc(vsName(m))}</span><span>♡ ${fmt(((b.likes||{})[m]||[]).length)}</span></small></button>`).join("")}</div>`:""}</main>`; }
 /* 管理員：發邀約 */
-function bzAdminHtml(){ const d=ui.bzA||(ui.bzA={type:"ad",mids:[],days:5,reward:500,price:300,qs:["","",""]}), AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group)), E=bzAll();
+function bzAdminHtml(){ const d=ui.bzA||(ui.bzA={type:"ad",mids:[],days:5,reward:500,price:500,qs:["","",""]}), AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group)), E=bzAll();
   const O=E.filter(b=>bzOpen(b)&&!String(b.id).startsWith("demo_")), D=E.filter(b=>!bzOpen(b)&&!String(b.id).startsWith("demo_")), cur=xvSegCur("bza","on"), L=cur==="on"?O:D;
   const rows=L.map(b=>`<section class="tr2-c">${xvRow({av:b.type==="mag"?"📖":"🧴",sq:1,avStyle:"background:var(--s2)",title:`${esc(b.name)}・${bzKind(b)}`,sub:`${esc(b.mids.map(vsName).join("・"))}・交件 ${bzSubs(b).length}/${b.mids.length}・報酬 ${fmt(b.reward||0)}${b.type==="mag"?`・售價 ${fmt(b.price)}・賣出 ${fmt(Object.keys(b.buys||{}).length)} 本`:""}`,right:bzOpen(b)?xvChip(bzSubs(b).length?"製作中":"等回覆",bzSubs(b).length?"on":"w"):xvChip("已上架","ok")})}
       <div class="tr2-b">${bzOpen(b)?`<button class="xv-bt g" data-a="bzAEnd" data-id="${b.id}">結束</button>`:""}<button class="xv-bt g" data-a="bzADel" data-id="${b.id}">刪除</button></div></section>`).join("");
@@ -459,7 +459,7 @@ function bzAdminHtml(){ const d=ui.bzA||(ui.bzA={type:"ad",mids:[],days:5,reward
     <div class="chips wrap">${AM.map(m=>`<button class="chip ${d.mids.includes(m)?"on":""}" data-a="bzAM" data-v="${m}">${esc(vsName(m))}<small class="muted"> ${esc((groupOf(MEMBERS[m].group)||{}).name||"")}</small></button>`).join("")}</div>
     <label class="foc-lab">期限</label><div class="chips">${[3,5,7,14].map(x=>`<button class="chip ${d.days===x?"on":""}" data-a="bzAD" data-v="${x}">${x} 天</button>`).join("")}</div>
     <label class="foc-lab">每位藝人酬勞</label><div class="chips">${[300,500,1000,2000].map(x=>`<button class="chip ${d.reward===x?"on":""}" data-a="bzAR" data-v="${x}">${fmt(x)}</button>`).join("")}</div>
-    ${d.type==="mag"?`<label class="foc-lab">售價</label><div class="chips">${[100,300,500,800].map(x=>`<button class="chip ${d.price===x?"on":""}" data-a="bzAP" data-v="${x}">${fmt(x)}</button>`).join("")}</div>`:""}
+    ${d.type==="mag"?`<label class="foc-lab">售價</label><div class="chips">${PX3.map(x=>`<button class="chip ${d.price===x?"on":""}" data-a="bzAP" data-v="${x}">${fmt(x)}</button>`).join("")}</div>`:""}
     <button class="btn btn-main btn-block" data-a="bzAGo">發出邀約</button></section>
 `:""}`; }
 function bzAKeep(){ const d=ui.bzA; if(!d) return; const g=id=>document.getElementById(id); if(g("bzAName")) d.name=g("bzAName").value; if(g("bzAIssue")) d.issue=g("bzAIssue").value; if(g("bzACon")) d.concept=g("bzACon").value; document.querySelectorAll(".bzAQ").forEach(x=>{ d.qs[+x.dataset.i]=x.value; }); }
@@ -543,7 +543,7 @@ document.addEventListener("change",async e=>{ if(e.target.id!=="bzPic") return; 
      藝人到店時，追蹤這團的粉絲會收到通知
    資料：daisuki_cafe（只放文字和照片的編號，照片本身在 R2）
    ========================================================= */
-const CF_KEY="daisuki_cafe", CF_DAYS=3, CF_GIFT=[100,300,500,1000];
+const CF_KEY="daisuki_cafe", CF_DAYS=3, CF_GIFT=[500,1000,1500];
 const cfAll=()=>S.get(CF_KEY,{})||{};
 const cfIdOf=(mid,y)=>mid+"_"+y;
 /* 生日：今年（或剛過完年的那一年）的那一天；前後三天內就開店 */

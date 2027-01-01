@@ -2,12 +2,12 @@
 /* =========================================================
    世巡＋地圖
    ・藝人在 FOC 申請（名稱＋站點），管理員在 FOC → 世巡 核准／退回
-   ・核准後每一站自動排成一場「演唱會燈海」（2 小時）；粉絲用 2,000 積分買票才能進場，進場就在地圖上蓋章
+   ・核准後每一站自動排成一場「演唱會燈海」（2 小時）；粉絲用 1,500 積分買票才能進場，進場就在地圖上蓋章
    ・照積分表：每一站算一場演唱會 +3,000；一年一次世巡、最多 5 站（算在「今年打歌積分」的顯示）
    ・開場前藝人可以說一句話，推播給買票的粉絲
    ・核准、每站結束、全部結束都會自動出一則娛樂新聞
    ========================================================= */
-const TOUR_TIX=2000, TOUR_STOP_PTS=3000, TOUR_DONE_PTS=0, TOUR_MINS=120, TOUR_MAX_STOPS=5;
+const TOUR_TIX=1500, TOUR_STOP_PTS=3000, TOUR_DONE_PTS=0, TOUR_MINS=120, TOUR_MAX_STOPS=5;
 /* 一年一次：同一團、同一年（看第一站）已經有審核中或核准的世巡 */
 const tourYearTaken=(gid,y)=>getTours().some(t=>t.gid===gid&&(t.status==="pending"||t.status==="approved")&&t.stops&&t.stops.length&&new Date(Math.min(...t.stops.map(x=>x.startTs))).getFullYear()===y);
 const TOUR_CITIES=[["首爾",37.57,126.98],["釜山",35.18,129.08],["東京",35.68,139.69],["大阪",34.69,135.5],["名古屋",35.18,136.91],["福岡",33.59,130.4],["台北",25.03,121.56],["高雄",22.63,120.3],["香港",22.32,114.17],["澳門",22.2,113.54],["曼谷",13.76,100.5],["新加坡",1.35,103.82],["吉隆坡",3.14,101.69],["馬尼拉",14.6,120.98],["雅加達",-6.21,106.85],["胡志明市",10.82,106.63],["雪梨",-33.87,151.21],["墨爾本",-37.81,144.96],["奧克蘭",-36.85,174.76],["洛杉磯",34.05,-118.24],["舊金山",37.77,-122.42],["西雅圖",47.61,-122.33],["拉斯維加斯",36.17,-115.14],["達拉斯",32.78,-96.8],["芝加哥",41.88,-87.63],["紐約",40.71,-74.01],["亞特蘭大",33.75,-84.39],["多倫多",43.65,-79.38],["溫哥華",49.28,-123.12],["墨西哥城",19.43,-99.13],["聖保羅",-23.55,-46.63],["布宜諾斯艾利斯",-34.6,-58.38],["聖地牙哥",-33.45,-70.67],["倫敦",51.51,-0.13],["巴黎",48.86,2.35],["柏林",52.52,13.4],["阿姆斯特丹",52.37,4.9],["馬德里",40.42,-3.7],["米蘭",45.46,9.19],["杜拜",25.2,55.27]];
@@ -423,12 +423,6 @@ function segSwitch(btn,apply,dir){ const seg=btn.closest(".seg2"); if(!seg||btn.
   const pane=document.querySelector(".seg2-pane"); if(pane){ pane.classList.remove("in-l","in-r"); pane.classList.add(dir>0?"out-l":"out-r"); }
   setTimeout(()=>{ apply(); ui.segAnim=dir>0?"in-r":"in-l"; lsRerender(); ui.segAnim=""; },180); }
 function lsRerender(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
-/* 管理員活動頁：三組可以收起來（記在這台手機；收起來時有待處理的會顯示紅點） */
-const FOC_FOLD_K="hc_focfold";
-function focFoldGet(){ if(ui.coach&&ui.coach.kind==="full") return {wk:1,pd:1,big:1};   /* 教學中三組都打開，才指得到每一格 */
-  try{ return JSON.parse(localStorage.getItem(FOC_FOLD_K)||"null")||{wk:1}; }catch(e){ return {wk:1}; } }
-function focFold(key,ic,title,tiles){ const open=!!focFoldGet()[key], n=(tiles.match(/class="tile /g)||[]).length, hot=/class="tile on"/.test(tiles);
-  return `<button class="section-h foc-fold ${open?"open":""}" data-a="focFold" data-v="${key}" aria-expanded="${open}">${hi(ic)}${title}<span class="foc-fold-r">${hot&&!open?`<i class="seg-dot"></i>`:""}${open?"收起":n+" 項"}<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span></button>${open?`<div class="tiles">${tiles}</div>`:""}`; }
 function viewAdmin(tab){
   if(isUni()){
     if(tab==="home"||!tab) return viewUniTodo();
@@ -469,13 +463,7 @@ function viewAdmin(tab){
     const sc=getSched(), st=ui.focStage!=null?ui.focStage:sc.stage;
     const seg=ui.focSeg||"", lsOn=!!liveConcert();
     /* 沒選子頁：模塊（跟藝人端 FOC 一樣分區） */
-    if(!seg){ const pend=getTours().filter(x=>x.status==="pending").length;
-      const tl=(v,ic,n,sub,cls="")=>`<button class="tile ${cls}" data-a="focSeg" data-v="${v}">${hi(ic)}<b>${n}</b><small>${sub}</small></button>`;
-      return adminHead("FOC")+`<main class="page foc">
-        ${focFold("wk","clock","每週",`${tl("sched","clock","賽程",esc(sc.stage))}${tl("music","mic","打歌舞台","一位・MC・歌曲")}${tl("news","news","新聞",newsSub())}`)}
-        ${focFold("pd","star","檔期",`${tl("fs","star","簽售","場次與審核")}${tl("truck","truck","餐車","訂單")}${tl("show","star","綜藝","節目與錄影")}${tl("biz","cam","代言・雜誌","邀約")}${tl("cafe","gem","生日咖啡廳",cfTileSub())}`)}
-        ${focFold("big","trophy","大型活動",`${tl("concert","mic","演唱會",lsOn?"● 進行中":"燈光・歌曲",lsOn?"on":"")}${tl("tour","globe","世巡",pend?`${pend} 筆待審核`:"巡演",pend?"on":"")}${tl("sv","bolt","選秀","選秀宇宙")}${tl("card","gem","卡圈","扭蛋機・交易市場")}${tl("b2","gem","SLAP 2",b2On()?"開放中":"未開放")}`)}
-        </main>`; }
+    if(!seg) return viewAdmAct();   /* 1/1 重排：15d-admin-act.js */
     const SEGN={sched:"賽程",music:"打歌舞台",vod:"影音",fs:"簽售",concert:"演唱會",tour:"世巡",truck:"餐車",show:"綜藝",biz:"代言・雜誌",sv:"選秀",card:"卡圈",b2:"SLAP 2",news:"新聞",cafe:"生日咖啡廳"};
     const SEG=[["sched","賽程"],["music","打歌舞台"],["fs","簽售"],["concert","演唱會"],["tour","世巡"],["truck","餐車"],["show","綜藝"],["biz","代言"],["sv","選秀"],["card","卡圈"],["news","新聞"]];
     let body=""; try{ body={sched:seg!=="sched"?"":`      <section class="card studio"><div class="foc-cfg-h"><h3>本週階段</h3><span class="badge">即時同步中</span></div>
