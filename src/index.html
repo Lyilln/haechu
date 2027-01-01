@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>HAECHU</title>
+<!-- 手機拿出以前存的舊檔：這支手機開過更新的版本，就馬上換回那一版（每版只試一次，不會一直轉） -->
+<script>(function(){ try{ var B=window.HC_BUILD||"", m=localStorage.getItem("hc_bmax")||""; if(!/^\d{14}$/.test(B)) return; if(m>B&&sessionStorage.getItem("hc_vgo")!==m){ sessionStorage.setItem("hc_vgo",m); window.__hcOld=1; var q=location.search.replace(/([?&])v=[^&]*&?/,"$1").replace(/[?&]$/,""); location.replace(location.pathname+q+(q?"&":"?")+"v="+m+location.hash); } else if(B>m) localStorage.setItem("hc_bmax",B); }catch(e){} })();</script>
 <meta name="copyright" content="© 2026 HAECHU. All rights reserved.">
 <!-- © 2026 HAECHU. All rights reserved. 本程式的設計、介面與內容受著作權保護，未經授權禁止複製、修改、轉作他用或散布。 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,7 +78,7 @@
 #hcSplash.bd .hsb-bp em{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:"Great Vibes",cursive;font-style:normal;font-size:20px;color:#72243E}
 #hcSplash.bd .hsb-bt{margin-top:28px;text-align:center;display:flex;flex-direction:column;line-height:1}
 #hcSplash.bd .hsb-bt em{font-family:"Great Vibes",cursive;font-style:normal;font-size:38px}#hcSplash.bd .hsb-bt b{font-family:Montserrat,sans-serif;font-weight:900;font-size:44px;letter-spacing:.06em;line-height:1.1}#hcSplash.bd .hsb-bt small{font-size:13px;letter-spacing:.3em;margin-top:12px;opacity:.9}</style>
-<script>(function(){ var D=document, first=true; try{ if(sessionStorage.getItem("hc_spl")) first=false; else sessionStorage.setItem("hc_spl","1"); }catch(e){}
+<script>(function(){ var D=document, first=true; try{ if(sessionStorage.getItem("hc_spl")){ var s0=JSON.parse(sessionStorage.getItem("hc_snap")||"null"); if(s0&&s0.html&&s0.h===location.hash&&Date.now()-s0.t<432e5&&localStorage.getItem("daisuki_session")) first=false; }   /* 重新載入：有剛剛的畫面就墊那個，沒有才放開場，都不會白 */ else sessionStorage.setItem("hc_spl","1"); }catch(e){}
   /* 12/15 生日應援廣告 70%：當天打開 App 的開場畫面換成壽星的拍立得（App 前一次開的時候先把資料存在手機裡：hc_bdsp） */
   var MIN=1500, el=null; try{ var B=JSON.parse(localStorage.getItem("hc_bdsp")||"null"), d=new Date(), td=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
     if(B&&B.d===td&&B.n){ MIN=4200; window.__hcBd=1; var lk=document.createElement("link"); lk.rel="stylesheet"; lk.href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@900&display=swap"; document.head.appendChild(lk);
@@ -94,6 +96,8 @@
   D.addEventListener("DOMContentLoaded",function(){ try{ new MutationObserver(sync).observe(D.getElementById("root"),{childList:true}); }catch(e){} }); window.addEventListener("resize",function(){ if(!open&&D.getElementById("hcSc")&&!(D.activeElement&&/INPUT/.test(D.activeElement.tagName))) sync(); }); })();</script>
 <div class="bg" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="bub" style="left:6%;top:12%;width:46px;height:46px;animation-delay:0s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(165,180,252,.25) 55%)"></div><div class="bub" style="left:82%;top:8%;width:60px;height:60px;animation-delay:1.2s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(249,168,212,.22) 55%)"></div><div class="bub" style="left:12%;top:58%;width:36px;height:36px;animation-delay:2s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(196,181,253,.28) 55%)"></div><div class="bub" style="left:88%;top:52%;width:42px;height:42px;animation-delay:.6s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(165,180,252,.2) 55%)"></div><div class="bub" style="left:70%;top:82%;width:54px;height:54px;animation-delay:1.6s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(249,168,212,.18) 55%)"></div><div class="bub" style="left:25%;top:88%;width:30px;height:30px;animation-delay:2.4s;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7) 0%,rgba(196,181,253,.25) 55%)"></div><span class="spark" style="left:18%;top:22%;animation-delay:0s">✨</span><span class="spark" style="left:76%;top:30%;animation-delay:1s">✨</span><span class="spark" style="left:55%;top:6%;animation-delay:2s">✨</span><span class="spark" style="left:90%;top:70%;animation-delay:.4s">✨</span><span class="spark" style="left:8%;top:72%;animation-delay:1.8s">✨</span></div>
 <div id="root"></div>
+<!-- 重新載入：程式還沒好之前先擺回剛剛的畫面，不要一片白（存：js/44a-resume.js） -->
+<script>(function(){ try{ var s=JSON.parse(sessionStorage.getItem("hc_snap")||"null"); if(!s||!s.html||s.h!==location.hash||Date.now()-s.t>432e5||document.getElementById("hcSplash")||document.getElementById("hcSc")||!localStorage.getItem("daisuki_session")) return; var r=document.getElementById("root"); if(s.u) document.documentElement.style.setProperty("--uniH",s.u); r.innerHTML=s.html; r.style.pointerEvents="none"; window.__hcSnap={h:s.h,y:s.y}; window.scrollTo(0,s.y); }catch(e){} })();</script>
 <div id="layer"></div>
 <script src="vendor/anime-4.5.0.min.js" async onload="window.__anReady&&__anReady()"></script>
 <script src="vendor/auto-animate-0.10.2.js" async></script>

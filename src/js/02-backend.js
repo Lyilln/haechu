@@ -362,10 +362,8 @@ async function verCheck(){ if(!HB_ON||BUILD==="dev") return; try{ const r=await 
   if(v&&/^\d{14}$/.test(v)&&v>BUILD&&ui.verNew!==v&&!verCheck.on){ verCheck.on=1; let ok=false; try{ ok=await verReal(v); }finally{ verCheck.on=0; } if(!ok) return; ui.verNew=v; await verPrefetch(v);
     /* 登入頁（還沒登入）不跳提示：沒在打字就直接安靜換成新版，有打字就等下次 */
     let si=null; try{ si=session(); }catch(e){} if(!si){ if(![...document.querySelectorAll("input,textarea")].some(x=>String(x.value||"").trim())) location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash); return; }
-    if(qt==="quiet") return; try{ if(localStorage.getItem("hc_ver_told")===v) return; localStorage.setItem("hc_ver_told",v); }catch(e){} toast("HAECHU 有新版本","更新","appReload"); } }catch(e){} }
-let verHid=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ verHid=Date.now(); return; }   /* 離開 App 一陣子再回來、又有新版本：沒在打字就直接換新版（舊版的手機會把資料弄亂） */
-  if(ui.verNew&&ui.verNew!==BUILD&&verHid&&Date.now()-verHid>90e3&&!ui.snDraft&&![...document.querySelectorAll("textarea,input")].some(x=>x.type!=="file"&&x.type!=="range"&&x.type!=="checkbox"&&String(x.value||"").trim())){ try{ navSave&&navSave(); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(ui.verNew)+location.hash); } });
-setInterval(verCheck,5*60e3); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) verCheck(); }); setTimeout(verCheck,2500);
+    upTell(v,qt==="quiet"); } }catch(e){} }   /* 什麼時候安靜換、什麼時候提醒：44a-resume.js */
+setInterval(verCheck,5*60e3); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) verCheck(); }); setTimeout(verCheck,400);
 /* 照片、語音、影片放哪裡：MEDIA_URL 有填就放 Cloudflare R2（透過 haechu-media Worker），沒填就放 Supabase Storage */
 const MEDIA_URL="https://haechu-media.vinriu715.workers.dev";
 /* 大檔案（MV 等）：分成 32MB 一段傳到 R2，沒有大小上限 */
