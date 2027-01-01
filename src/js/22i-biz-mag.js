@@ -21,19 +21,44 @@ function bzCover(b,{sm=false}={}){ const sub=bzSubs(b), m=sub[0], [mo,y]=bzIss(b
   return `<div class="mg-cov mgt-${tp} ${sm?"sm":""}">${m?bzPhoto(b,m):""}<i class="mg-sc"></i><div class="mg-hd">${bzLogo(b.name)}<div class="mg-is"><span>KOREA</span><span>${mo} ${y}</span></div></div>
     <div class="mg-ln">${tp==="c"?`${co}${qt}${w}${nm}${sg}`:tp==="b"?`${w}${nm}${co}${sg}`:`${qt}${nm}${w}${co}${sg}`}</div>
     <div class="mg-bar"><i></i><s>${String(strHash(b.id)%1e8).padStart(8,"8")}  ${String(BZ_MON.indexOf(mo)+1).padStart(2,"0")}</s></div></div>`; }
-/* 內頁：問答照行數分頁，太長的回答會接到下一頁，不會被切掉 */
-const BZ_CPL=20, BZ_ROW=12.4;   /* 一頁幾行：有名字的第一頁 12.4，後面的頁多 1.8 */
-function bzFlow(L){ const P=[Object.assign([],{r:0})], nl=t=>String(t).split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil([...x].length/BZ_CPL)),0), cur=()=>P[P.length-1], cap=()=>BZ_ROW+(P.length>1?1.8:0), add=()=>P.push(Object.assign([],{r:0}));
-  L.forEach(x=>{ const qr=nl(x.q)*.86+.3; if(cur().r&&cur().r+qr+2>cap()) add(); cur().push({q:x.q}); cur().r+=qr; let a=String(x.a).trim(); while(a){ const left=Math.floor(cap()-cur().r), need=nl(a); if(need<=left){ cur().push({a}); cur().r+=need+.65; a=""; } else { const C=[...a]; let k=Math.max(BZ_CPL,left*BZ_CPL-4); const cut=C.slice(0,k).join(""), e=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("，"),cut.lastIndexOf("\n")); if(e>k*.5) k=[...cut.slice(0,e+1)].length; cur().push({a:C.slice(0,k).join("")}); cur().r+=left; a=C.slice(k).join("").trim(); add(); } } });
-  return P.filter(p=>p.length); }
-function bzMagSides(b,full){ const sub=bzSubs(b), qa=m=>{ const a=b.ans[m]||{}; return bzQOf(b,m).map((q,i)=>a.qa&&a.qa[i]?{q,a:a.qa[i]}:null).filter(Boolean); }, [mo,y]=bzIss(b), cb=bzCb(b), nm=bzMh(b.name)[0]; let pg=48+strHash(b.id)%60;
-  const ft=()=>`<footer><span>${pg+=1}</span><span>${esc(nm)}</span></footer>`, body=p=>p.map((x,i)=>x.q?`<h6>${esc(x.q)}</h6>`:`<p>${esc(x.a).replace(/\n/g,"<br>")}</p>`).join("");
-  const I=sub.map(m=>({m,F:bzFlow(qa(m)),q:(qa(m).slice(-1)[0]||{}).a||""})), S=[bzCover(b)]; let at=pg+1; const no=I.map(x=>{ const k=at+1; at+=1+x.F.length+(sub.length>1?0:1); return k; });
-  S.push(`<div class="mg-toc"><h4>CONTENTS</h4><div class="mg-tp">${bzPhoto(b,sub[0])}</div><ul>${I.map((x,k)=>`<li><b>${no[k]}</b><span>${esc(vsName(x.m))}<small>${k?"INTERVIEW":esc(b.concept||"COVER STORY")}</small></span></li>`).join("")}</ul>${ft()}</div>`);
-  const open=(x,k)=>`<div class="mg-op">${bzPhoto(b,x.m)}<i class="mg-sc"></i><div><small>${k?"INTERVIEW":"COVER STORY"}</small><h4>${esc(k?vsName(x.m):b.concept||vsName(x.m))}</h4><p>${esc([bzGrpName(x.m)!==vsName(x.m)&&bzGrpName(x.m),vsName(x.m)].filter(Boolean).join("  "))}</p></div></div>`;
-  const iv=(x,p,i)=>`<div class="mg-iv">${i?"":`<header><b>${esc(vsName(x.m))}</b>${cb?`<span>《${esc(cb.s.title)}》</span>`:""}</header>`}<div class="${i?"":"dc"}">${body(p)}</div>${p.r<8.4?`<div class="mg-fp">${bzPhoto(b,x.m)}</div>`:""}${ft()}</div>`;
-  if(!full){ const x=I[0]; S.push(open(x,0)); pg++; const p=x.F[0]||[]; S.push(`<div class="mg-iv lk"><header><b>${esc(vsName(x.m))}</b></header><div class="dc">${body(p)}</div><section class="mg-lk"><b>後面還有 ${Math.max(1,at-pg)} 頁</b><button data-a="bzTear" data-id="${b.id}">${fmt(b.price)} 積分看全本</button></section></div>`); return S; }
-  I.forEach((x,k)=>{ S.push(open(x,k)); pg++; x.F.forEach((p,i)=>S.push(iv(x,p,i))); if(sub.length===1&&x.q){ const t=String(x.q).split(/[。！？\n]/)[0].trim(); S.push(`<div class="mg-pq">${bzPhoto(b,x.m)}<p>${esc([...t].length>42?[...t].slice(0,42).join("")+"…":t)}</p></div>`); pg++; } });
+/* 內頁（1/1 她：你有看過雜誌排版嗎 → 整本重排）
+   ・短答案＝大字當主角，一題一頁，三種構圖輪流：大字頁、直排＋半頁照片、滿版照片；長答案才用內文版面，會自己接到下一頁
+   ・三個人以上的合輯，短答案一人一頁排在一起，不然太厚
+   ・字體跟著那本雜誌：a 明體、b 粗黑、c 乾淨的黑體。一頁＝25em × 33em */
+function mgFont(){ if(document.getElementById("mgSerif")) return; const l=document.createElement("link"); l.id="mgSerif"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&display=swap"; document.head.appendChild(l); }
+const mgW=t=>[...String(t)].reduce((n,c)=>n+(/[ -~]/.test(c)?(c===" "?.3:/[A-Z0-9mw]/.test(c)?.68:.54):1),0);
+/* 這些字放進 w×h 最大能多大 */
+function mgFit(t,w,h,max,min,lh=1.32){ const L=String(t).split("\n"); for(let f=max;f>min;f-=.1){ const n=L.reduce((k,x)=>k+Math.max(1,Math.ceil(mgW(x)*f*1.03/w)),0); if(n*f*lh<=h) return +f.toFixed(2); } return min; }
+/* 大字自己斷行：每行差不多長，不會最後掉一個字；標點不放行首、英文單字不拆。回傳 [字級, 排好的 html] */
+function mgTok(t){ let T=null; try{ if(window.Intl&&Intl.Segmenter) T=[...new Intl.Segmenter("zh-Hant",{granularity:"word"}).segment(t)].map(x=>x.segment); }catch(e){} if(!T) T=t.match(/[!-~]+|[^!-~\s]|\s+/g)||[t];
+  const o=[]; T.forEach(x=>{ const p=o[o.length-1]; if(p!=null&&(/^[，。！？、：；）」』》～…!?,.)\]]+$/.test(x)||/[「『《（(]$/.test(p)||/[!-~]$/.test(p)&&/^[!-~]/.test(x))) o[o.length-1]=p+x; else if(x.length>6&&!/[!-~]/.test(x)) o.push(...x); else o.push(x); }); return o; }
+function mgBrk(t,n){ const T=mgTok(String(t)), W=T.map(mgW), tot=W.reduce((a,b)=>a+b,0), L=[]; let i=0, left=tot; for(let k=n;k>0;k--){ const goal=left/k; let w=0, s=""; while(i<T.length){ if(k>1&&s&&w+W[i]/2>goal) break; s+=T[i]; w+=W[i]; i++; } left-=w; if(s.trim()) L.push(s.trim()); } return L; }
+function mgSet(t,w,h,max,min,lh=1.3){ const P=String(t).split("\n").map(x=>x.trim()).filter(Boolean); let best=null; for(let n=1;n<=7;n++){ const L=P.flatMap(x=>mgBrk(x,Math.max(1,Math.min(n,Math.ceil(mgW(x)/2))))), f=Math.min(max,w/(Math.max(...L.map(mgW))*1.03),h/(L.length*lh)); if(!best||f>best[0]*1.16) best=[f,L]; } return [+Math.max(min,best[0]).toFixed(2),best[1].map(esc).join("<br>")]; }
+const mgShort=a=>[...a].length<=40&&a.split("\n").length<=3;
+/* 長答案：標題是問題，內文一頁放滿再接下一頁；第一頁有空位就放照片 */
+const MG_L=1.94, MG_C=18.6, MG_H=27.4;
+function mgText(x,ph,ft){ const nl=t=>t.split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(mgW(l)/MG_C)),0), [qf,qt]=mgSet(x.q,21.2,7.4,2.3,1.4,1.34), qh=qt.split("<br>").length*qf*1.34+2, out=[]; let a=x.a, i=0;
+  while(a){ const room=MG_H-(i?0:qh), cap=Math.floor(room/MG_L); let part=a; if(nl(a)>cap){ const C=[...a]; let k=0,r=""; while(k<C.length&&nl(r+C[k])<=cap) r+=C[k++]; const e=Math.max(r.lastIndexOf("。"),r.lastIndexOf("！"),r.lastIndexOf("？"),r.lastIndexOf("\n")); part=e>r.length*.55?r.slice(0,e+1):r; } a=[...a].slice([...part].length).join("").trim(); const left=room-nl(part)*MG_L, pic=left>9.5;
+    out.push(`<div class="mg-tx">${pic?`<div class="ph" style="height:${Math.min(20,left-.8).toFixed(1)}em">${ph}</div>`:""}<div class="in">${i?"":`<h5 style="font-size:${qf}em">${qt}</h5>`}<p class="${!i&&[...part].length>70?"dc":""}">${esc(part).replace(/\n/g,"<br>")}</p></div>${ft()}</div>`); i++; } return out; }
+/* 短答案：三種構圖 */
+const mgVok=a=>[...a].length<=20&&(a.match(/[A-Za-z]/g)||[]).length<[...a].length*.3;
+function mgBig(x,k,ph,ft,tone){ const a=x.a, n=[...a].length, vf=()=>{ const L=mgBrk(a.replace(/\n/g,""),n>10?2:1), f=Math.min(n>10?3.1:4.6,24/(Math.max(...L.map(x=>[...x].length))+.3)); return [f.toFixed(2),L.map(esc).join("<br>")]; };
+  if(k===1){ const [f,t]=vf(); return `<div class="mg-vt"><div class="ph">${ph}</div><div class="tx"><h5>${esc(x.q)}</h5><p style="font-size:${f}em">${t}</p></div>${ft()}</div>`; }
+  if(k===2){ const [f,t]=mgSet(a,21.4,9.6,3.8,1.6); return `<div class="mg-bl">${ph}<i></i><div class="tx"><h5>${esc(x.q)}</h5><p style="font-size:${f}em">${t}</p></div>${ft()}</div>`; }
+  const [f,t]=mgSet(a,21.4,13,5.4,2); return `<div class="mg-bg" style="background:${tone[0]};color:${tone[1]}"><div class="ph">${ph}</div><h5>${esc(x.q)}</h5><div class="w"><p style="font-size:${f}em">${t}</p></div>${ft()}</div>`; }
+function mgStack(L,ph,ft,nm){ return `<div class="mg-st"><div class="ph">${ph}</div><b class="nm">${esc(nm)}</b><dl>${L.map(x=>`<div><dt>${esc(x.q)}</dt><dd>${esc(x.a)}</dd></div>`).join("")}</dl>${ft()}</div>`; }
+const MG_TONE={a:[["#F3EFE8","#1A1715"],["#EDE6E4","#1A1715"],["#E6E9EA","#1A1715"]],b:[["#FF4A26","#111"],["#2447F5","#fff"],["#F3E33F","#111"],["#111","#fff"]],c:[["#F1E3E0","#1A1715"],["#DDE6EC","#1A1715"],["#E3E8D8","#1A1715"]]};
+function bzMagSides(b,full){ mgFont(); const sub=bzSubs(b), qa=m=>{ const a=b.ans[m]||{}; return bzQOf(b,m).map((q,i)=>a.qa&&a.qa[i]?{q,a:String(a.qa[i]).trim()}:null).filter(Boolean); }, [mo,y]=bzIss(b), cb=bzCb(b), nm=bzMh(b.name)[0], tp=bzMh(b.name)[4], h=strHash(b.id), tone=MG_TONE[tp][h%MG_TONE[tp].length], wr=x=>`<div class="mgx mgx-${tp}">${x}</div>`; let pg=48+h%60;
+  const ft=()=>`<footer><span>${pg+=1}</span><span>${esc(nm)}</span></footer>`, S=[bzCover(b)];
+  /* 先把每個人的頁排好，目錄才知道頁碼；目錄自己是第一頁 */
+  const toc0=pg+1; pg=toc0; const body=[], list=[];
+  sub.forEach((m,k)=>{ const L=qa(m), ph=bzPhoto(b,m), who=vsName(m), g=bzGrpName(m), t=k?who:b.concept||who, [of,ot]=mgSet(t,21.4,10.5,tp==="b"?5.6:4.8,2.2,1.16); pg++; list.push([pg,k||!b.concept?who:`${who}・${b.concept}`,1]);
+    body.push(wr(`<div class="mg-op v${(h+k)%2}">${ph}<i class="mg-sc"></i><div><h4 style="font-size:${of}em">${ot}</h4><p>${esc([g!==who&&g,who!==t&&who,k===0&&cb&&`《${cb.s.title}》`].filter(Boolean).join("　"))}</p></div></div>`));
+    if(sub.length>2&&L.length&&L.every(x=>mgShort(x.a))){ body.push(wr(mgStack(L,ph,ft,who))); return; }
+    const od=h%2?[0,1,2]:[1,0,2]; let j=0, last=2; L.forEach(x=>{ if(sub.length<3) list.push([pg+1,x.q]); if(mgShort(x.a)) { let c=od[j++%3]; if(c===1&&!mgVok(x.a)) c=0; if(c===last) c=c?0:2; last=c; body.push(wr(mgBig(x,c,ph,ft,tone))); } else mgText(x,ph,ft).forEach(z=>{ last=-1; body.push(wr(z)); }); }); });
+  S.push(wr(`<div class="mg-ct"><div class="ph">${bzPhoto(b,sub[0])}</div><span class="is">${mo} ${y}</span><h4>Contents</h4><ul>${list.slice(0,6).map(x=>`<li class="${x[2]?"m":""}"><b>${x[0]}</b><span>${esc(x[1])}</span></li>`).join("")}</ul><footer><span>${toc0}</span><span>${esc(nm)}</span></footer></div>`));
+  if(!full){ S.push(body[0]); const p=body[1]||body[0]; S.push(`<div class="mg-lkp">${p}<section class="mg-lk"><b>後面還有 ${Math.max(1,body.length-1)} 頁</b><button data-a="bzTear" data-id="${b.id}">${fmt(b.price)} 積分看全本</button></section></div>`); return S; }
+  S.push(...body);
   /* 封底：同一次回歸有拍廣告的話，就是那支廣告（真的雜誌封底也是廣告） */
   const ad=bzAll().find(x=>x.type==="ad"&&x.id!==b.id&&bzSubs(x).some(m=>sub.includes(m)||(MEMBERS[m]||{}).group===(MEMBERS[sub[0]]||{}).group)&&cb&&x.ts>=cb.rel-864e5&&x.ts<=cb.end), am=ad&&bzSubs(ad)[0];
   S.push(ad?`<div class="mg-ad">${bzPhoto(ad,am)}<b>${esc(ad.name)}</b></div>`:`<div class="mg-bk">${bzLogo(b.name)}<small>${mo} ${y}</small></div>`); return S; }
