@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" data-theme="light">
 <head>
-<script>window.HC_BUILD="20270101150232";</script>
+<script>window.HC_BUILD="20270101154201";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>HAECHU</title>
@@ -31,35 +31,38 @@
 <script>try{var m=JSON.parse(localStorage.getItem("daisuki_theme")||'"system"');var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.style.background=d?"#1B1A21":"#F7F3FB";}catch(e){}</script>
 <link rel="preconnect" href="https://haechu-media.vinriu715.workers.dev"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Huninn&family=Jua&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=26d0f4720d" data-app>
+<link rel="preload" as="image" href="co/ui/sea-off.webp"><link rel="preload" as="image" href="co/ui/sea-on.webp">
+<link rel="stylesheet" href="app.css?v=177efb04fd" data-app>
 </head>
 <body>
-<!-- 開場、登入、新手歡迎共用的場景（1/1 重做）：演唱會開演前，台下的手燈一支一支亮起來
+<!-- 開場、登入、新手歡迎共用的場景：演唱會開演前，台下的手燈一區一區亮起來（1/1 第二版：手燈海改成 3D 算好的圖，co/ui/sea-off／sea-on）
    ・#hcSc 只有一個，靠 class 換位置：m-sp 開場（蓋在最上面）→ m-au 登入（墊在表單後面）→ m-we 歡迎頁
-   ・第 0 秒的樣子＝iPhone 啟動圖（tools/splash/gen.py 用這一段直接拍出來的），接起來看不出縫；改這裡要重拍 -->
+   ・第 0 秒＝iPhone 啟動圖（只有底色和 logo，tools/splash/gen.py 拍的）；改底色或 logo 要重拍 -->
 <!--SC--><style>
-#hcSc{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#D3C1FF 0%,#B391FF 52%,#8E62F2 100%);opacity:1;transition:opacity .42s ease}
+#hcSc{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;background:linear-gradient(180deg,#D3C1FF 0%,#B694FF 46%,#8A5BF0 78%,#4A1FA6 100%);opacity:1;transition:opacity .42s ease}
 #hcSc.m-sp{z-index:2147483000}#hcSc.m-au{z-index:0}#hcSc.m-we{z-index:199}#hcSc.x{opacity:0;pointer-events:none}
-#hcSc .lo{position:absolute;left:24.1%;top:43%;width:51.85%;height:0;padding-bottom:12.7%;-webkit-transition:-webkit-transform .7s cubic-bezier(.3,.9,.3,1);transition:transform .7s cubic-bezier(.3,.9,.3,1)}
+#hcSc .lo{position:absolute;z-index:2;left:24.1%;top:43%;width:51.85%;height:0;padding-bottom:12.7%;-webkit-transition:-webkit-transform .8s cubic-bezier(.3,.9,.3,1),opacity .3s;transition:transform .8s cubic-bezier(.3,.9,.3,1),opacity .3s}
 #hcSc .lo i{position:absolute;top:0;bottom:0;background:url(co/haechu-logo.png) no-repeat;-webkit-animation:scHop .62s cubic-bezier(.3,.7,.3,1) both;animation:scHop .62s cubic-bezier(.3,.7,.3,1) both}
 @-webkit-keyframes scHop{0%,100%{-webkit-transform:none}38%{-webkit-transform:translateY(-26%) rotate(var(--r))}70%{-webkit-transform:translateY(5%) scaleY(.95)}}@keyframes scHop{0%,100%{transform:none}38%{transform:translateY(-26%) rotate(var(--r))}70%{transform:translateY(5%) scaleY(.95)}}
-#hcSc svg{overflow:visible;position:absolute;left:0;bottom:-1px;width:100%;height:36%;-webkit-transition:-webkit-transform .7s cubic-bezier(.3,.9,.3,1);transition:transform .7s cubic-bezier(.3,.9,.3,1)}
-#hcSc .rw{-webkit-animation:scSw 3.4s ease-in-out infinite alternate;animation:scSw 3.4s ease-in-out infinite alternate}#hcSc .rw.b{-webkit-animation-duration:4.2s;animation-duration:4.2s;animation-direction:alternate-reverse}
-@-webkit-keyframes scSw{from{-webkit-transform:translateX(-5px)}to{-webkit-transform:translateX(5px)}}@keyframes scSw{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
-#hcSc .on{opacity:0;-webkit-animation:scOn .5s ease-out both;animation:scOn .5s ease-out both}@-webkit-keyframes scOn{from{opacity:0}to{opacity:1}}@keyframes scOn{from{opacity:0}to{opacity:1}}
-#hcSc.m-au .lo,#hcSc.m-we .lo{-webkit-transform:translateY(var(--up)) scale(.86);transform:translateY(var(--up)) scale(.86)}#hcSc.m-au svg{-webkit-transform:translateY(var(--sea));transform:translateY(var(--sea))}#hcSc.m-we svg{-webkit-transform:translateY(var(--sea));transform:translateY(var(--sea))}
-@media (prefers-reduced-motion:reduce){#hcSc i,#hcSc .rw{-webkit-animation:none!important;animation:none!important}}
+#hcSc .se{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-transform:translateY(var(--sea));transform:translateY(var(--sea));-webkit-transition:-webkit-transform .8s cubic-bezier(.3,.9,.3,1);transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+#hcSc .se::after{content:"";position:absolute;left:0;right:0;top:100%;height:100%;background:#2A0F70}
+#hcSc .se b{position:absolute;left:50%;bottom:0;width:100%;min-width:390px;height:0;padding-bottom:128.2%;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:url(co/ui/sea-off.webp) center bottom/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 36%);mask-image:linear-gradient(180deg,transparent 0,#000 36%);-webkit-animation:scIn .5s ease-out both;animation:scIn .5s ease-out both}
+#hcSc .se u{position:absolute;top:0;right:0;bottom:0;left:0;background:url(co/ui/sea-on.webp) center bottom/100% auto no-repeat;opacity:0;-webkit-animation:scIn .55s ease-out both;animation:scIn .55s ease-out both}
+#hcSc .se u:nth-child(1){-webkit-mask-image:radial-gradient(ellipse 22% 26% at 50% 44%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 22% 26% at 50% 44%,#000 30%,transparent 100%);-webkit-animation-delay:.35s;animation-delay:.35s}
+#hcSc .se u:nth-child(2){-webkit-mask-image:radial-gradient(ellipse 40% 50% at 14% 62%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 40% 50% at 14% 62%,#000 30%,transparent 100%);-webkit-animation-delay:.7s;animation-delay:.7s}
+#hcSc .se u:nth-child(3){-webkit-mask-image:radial-gradient(ellipse 40% 50% at 88% 60%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 40% 50% at 88% 60%,#000 30%,transparent 100%);-webkit-animation-delay:.92s;animation-delay:.92s}
+#hcSc .se u:nth-child(4){-webkit-animation:scIn .8s ease-out 1.15s both,scBr 3.6s ease-in-out 2.2s infinite alternate;animation:scIn .8s ease-out 1.15s both,scBr 3.6s ease-in-out 2.2s infinite alternate}
+@-webkit-keyframes scIn{from{opacity:0}to{opacity:1}}@keyframes scIn{from{opacity:0}to{opacity:1}}@-webkit-keyframes scBr{from{opacity:1}to{opacity:.72}}@keyframes scBr{from{opacity:1}to{opacity:.72}}
+#hcSc.m-au .lo,#hcSc.m-we .lo{-webkit-transform:translateY(var(--up)) scale(var(--ls,.86));transform:translateY(var(--up)) scale(var(--ls,.86))}
+@media (prefers-reduced-motion:reduce){#hcSc i,#hcSc .se b,#hcSc .se u{-webkit-animation:none!important;animation:none!important;opacity:1}}
 </style>
 <script>(function(){ var L=[[6,107],[113,202],[208,299],[305,395],[401,502],[512,608]];
-  window.hcScHtml=function(){ var h='<div class="lo">',i,a,b; for(i=0;i<6;i++){ a=L[i][0]; b=L[i][1]; h+='<i style="left:'+(a/6.13).toFixed(3)+'%;width:'+((b-a)/6.13).toFixed(3)+'%;background-size:'+(61300/(b-a)).toFixed(2)+'% 100%;background-position:'+(a/(613-(b-a))*100).toFixed(3)+'% 0;--r:'+[-5,4,-3,4,-4,5][i]+'deg;animation-delay:'+(.22+i*.075)+'s;-webkit-animation-delay:'+(.22+i*.075)+'s"></i>'; } h+='</div>';
-    var C=["#FFFFFF","#FFC4E4","#FFFFFF","#E3D4FF","#FFE4F2"], g='<defs>'; C.forEach(function(c,k){ g+='<radialGradient id="scG'+k+'"><stop offset="0" stop-color="'+c+'" stop-opacity=".85"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".38"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>'; }); g+='<linearGradient id="scB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4BE0" stop-opacity="0"/><stop offset="1" stop-color="#5A2FC0" stop-opacity=".85"/></linearGradient></defs><rect x="-20" y="90" width="430" height="210" fill="url(#scB)"/><rect x="-20" y="299" width="430" height="900" fill="#5A2FC0" fill-opacity=".85"/>';
-    var sd=7, rn=function(){ sd=(sd*16807)%2147483647; return sd/2147483647; };
-    var row=function(n,y,r,cls,amp,hd,cl){ var s='<g class="rw '+cls+'">',k,f=function(v){ return v.toFixed(1); }; for(k=0;k<n;k++){ var x=(k+.5+(rn()-.5)*.62)*(410/n)-10, yy=y-rn()*amp, t=(rn()-.5)*26, c=Math.floor(rn()*5), d=(.3+rn()*.85).toFixed(2);
-        s+='<g transform="translate('+f(x)+' '+f(yy)+') rotate('+f(t)+')"><rect x="'+f(-r*.42)+'" y="'+f(r*1.2)+'" width="'+f(r*.84)+'" height="'+f(r*4.4)+'" rx="'+f(r*.3)+'" fill="'+hd+'"/><rect x="'+f(-r*.68)+'" y="'+f(r*.78)+'" width="'+f(r*1.36)+'" height="'+f(r*.62)+'" rx="'+f(r*.22)+'" fill="'+cl+'"/><circle r="'+r+'" fill="#fff" fill-opacity=".36"/><g class="on" style="animation-delay:'+d+'s;-webkit-animation-delay:'+d+'s"><circle r="'+f(r*3)+'" fill="url(#scG'+c+')"/><circle r="'+r+'" fill="'+C[c]+'"/></g></g>'; } return s+'</g>'; };
-    return h+'<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+g+row(23,142,3.5,"",30,"#9C76F2","#B89BFA")+row(14,192,6.2,"b",32,"#8A62EA","#AE8EF8")+row(8,250,11,"",36,"#7A50E0","#A585F5")+'</svg>'; };
+  window.hcScHtml=function(){ var h='<div class="se"><b><u></u><u></u><u></u><u></u></b></div><div class="lo">',i,a,b; for(i=0;i<6;i++){ a=L[i][0]; b=L[i][1]; h+='<i style="left:'+(a/6.13).toFixed(3)+'%;width:'+((b-a)/6.13).toFixed(3)+'%;background-size:'+(61300/(b-a)).toFixed(2)+'% 100%;background-position:'+(a/(613-(b-a))*100).toFixed(3)+'% 0;--r:'+[-5,4,-3,4,-4,5][i]+'deg;animation-delay:'+(.22+i*.075)+'s;-webkit-animation-delay:'+(.22+i*.075)+'s"></i>'; } return h+'</div>'; };
   window.hcSc=function(m){ var e=document.getElementById("hcSc"); if(!m){ if(e&&!e._x){ e._x=1; e.classList.add("x"); setTimeout(function(){ if(e._x) e.remove(); },440); } return; }
-    if(!e){ e=document.createElement("div"); e.id="hcSc"; e.setAttribute("aria-hidden","true"); e.innerHTML=window.hcScHtml(); document.body.insertBefore(e,document.body.firstChild); } e._x=0; var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1, H=(window.innerHeight||800)/z, c=m==="sp"?null:document.querySelector(m==="we"?"#coach .wlc":".au-c"), h=c?c.offsetHeight:H*.45, lo=e.querySelector(".lo"), mid=lo.offsetTop+lo.offsetHeight/2;
-      e.style.setProperty("--up",m==="sp"?"0px":Math.round((H-h-120)*.5+14-mid)+"px"); e.style.setProperty("--sea",m==="sp"?"0px":Math.round(44-h)+"px"); e.className="m-"+m; }; })();</script><!--/SC-->
+    if(!e){ e=document.createElement("div"); e.id="hcSc"; e.setAttribute("aria-hidden","true"); e.innerHTML=window.hcScHtml(); document.body.insertBefore(e,document.body.firstChild); } e._x=0;
+    /* 表單多高，燈海和 logo 就讓多高：主角手燈的燈頭剛好在表單上面一點 */
+    var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1, H=(window.innerHeight||800)/z, W=Math.max(390,(window.innerWidth||390)/z), c=m==="sp"?null:document.querySelector(m==="we"?"#coach .wlc":".au-c"), h=c?c.offsetHeight:H*.45, lo=e.querySelector(".lo"), mid=lo.offsetTop+lo.offsetHeight/2, P=W*1.282, sea=m==="sp"?0:P*SCB-h-26, ball=H-P*(1-SCT)+sea, rm=ball-14;
+    e.style.setProperty("--sea",Math.round(sea)+"px"); e.style.setProperty("--ls",rm<110?".62":".86"); e.style.setProperty("--up",m==="sp"?"0px":Math.round(Math.max(rm<110?40:58,rm*.56)-mid)+"px"); lo.style.opacity=m!=="sp"&&rm<74?0:1; e.className="m-"+m; }; var SCT=.36,SCB=.40; })();</script><!--/SC-->
 <style>#hcSplash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;overflow:hidden}#hcSplash.bd{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
 #hcSplash.bd .hsb-bc{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:hsFall linear infinite}
 @keyframes hsFall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
@@ -96,6 +99,6 @@
 <script src="vendor/anime-4.5.0.min.js" async onload="window.__anReady&&__anReady()"></script>
 <script src="vendor/auto-animate-0.10.2.js" async></script>
 <script src="vendor/split-type-0.3.4.js" async></script>
-<script src="app.js?v=853287eb7d"></script>
+<script src="app.js?v=29c3ff3530"></script>
 </body>
 </html>

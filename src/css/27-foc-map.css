@@ -8,7 +8,7 @@ main.page.fm{position:fixed;left:0;right:0;top:0;bottom:0;padding:0!important;ma
 .fm .fm-pin.me{border-color:rgba(205,178,255,.5)}.fm .fm-pin.me small{color:#cdb2ff;opacity:1}
 .fm .fm-dot{position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #17121c}
 .fm .fm-top{position:absolute;left:12px;right:12px;top:10px;z-index:5;display:flex;align-items:center;gap:8px}
-.fm .fm-l span{font-size:13px;letter-spacing:.3em;font-weight:600}
+
 .fm .fm-sw{flex:none;height:44px;padding:0 15px!important;border-radius:14px!important;border:1px solid rgba(255,255,255,.15);background:rgba(30,24,36,.6);color:#fff;border-radius:999px;font:inherit;font-size:12px;padding:6px 13px}
 .fm .fm-todo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(30,24,36,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13.5px;text-align:left}
 .fm .fm-todo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fm .fm-todo i{width:7px;height:7px;border-radius:50%;background:#ff4d6d;flex:none}.fm .fm-todo span{flex:1}.fm .fm-todo em{font-style:normal;opacity:.5}
@@ -16,12 +16,7 @@ main.page.fm{position:fixed;left:0;right:0;top:0;bottom:0;padding:0!important;ma
 .fm .fm-bot b{display:block;font-size:15px}.fm .fm-bot small{display:block;font-size:11.5px;opacity:.7;min-height:4px}
 .fm .fm-tro{display:flex;justify-content:center;gap:6px;margin-top:8px}.fm .fm-tro span{font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.09);opacity:.75}
 .fm .fm-tro span.on{background:linear-gradient(90deg,#b8862f,#e3b04b);opacity:1;color:#2a1d05;font-weight:700}
-.fm .fm-sh{position:absolute;left:0;top:0;right:0;bottom:0;z-index:8;background:rgba(10,8,14,.45);display:flex;align-items:flex-end}
-.fm .fm-shc{width:100%;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 100px);padding:14px 14px 8px;border-radius:20px;background:rgba(36,29,42,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1)}
-.fm .fm-shc>b{display:block;font-size:12px;letter-spacing:.15em;opacity:.6;margin:0 4px 8px}
-.fm .fm-shc button{position:relative;display:flex;align-items:center;width:100%;gap:10px;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:#fff;font:inherit;text-align:left;padding:12px 4px}
-.fm .fm-shc button span{flex:1}.fm .fm-shc button b{display:block;font-size:15px}.fm .fm-shc button small{font-size:11.5px;opacity:.6}.fm .fm-shc button em{font-style:normal;opacity:.4}.fm .fm-shc .fm-dot{position:static;box-shadow:none}
-.fm-back{display:block;margin:0 0 12px auto;border:1px solid var(--line,rgba(255,255,255,.15));background:none;color:inherit;border-radius:999px;font:inherit;font-size:12px;padding:6px 13px}
+
 /* 淺色模式：白天的地圖、白色毛玻璃 */
 html:not([data-theme="dark"]) main.page.fm{background:#eef1f5;color:#1f1a26}
 html:not([data-theme="dark"]) .fm .fm-in{background-image:url(co/map/s2-day.webp?v=1229b),var(--td,none);filter:none}
@@ -30,8 +25,7 @@ html:not([data-theme="dark"]) .fm .fm-pin,html:not([data-theme="dark"]) .fm .fm-
 html:not([data-theme="dark"]) .fm .fm-pin.me{border-color:rgba(136,67,251,.45)}html:not([data-theme="dark"]) .fm .fm-pin.me small{color:var(--violet)}
 html:not([data-theme="dark"]) .fm .fm-dot{box-shadow:0 0 0 2px #fff}
 html:not([data-theme="dark"]) .fm .fm-tro span{background:rgba(31,26,38,.08)}html:not([data-theme="dark"]) .fm .fm-tro span.on{color:#2a1d05}
-html:not([data-theme="dark"]) .fm .fm-sh{background:rgba(30,26,40,.25)}
-html:not([data-theme="dark"]) .fm .fm-shc{background:rgba(255,255,255,.94);border-color:rgba(0,0,0,.05)}html:not([data-theme="dark"]) .fm .fm-shc button{color:#1f1a26;border-top-color:rgba(0,0,0,.06)}
+
 html.fm-on,html.fm-on body{overflow:hidden!important;height:100%;overscroll-behavior:none}
 .fm .fm-map{touch-action:pan-x;overscroll-behavior:none}main.page.fm{touch-action:pan-x}
 .fm .fm-sel{display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:none}.fm .fm-sel>button{pointer-events:auto}.fm .fm-sel>div{flex:1;min-width:0}
@@ -61,11 +55,11 @@ html.fm-sub #root::before{content:"";position:fixed;left:0;top:0;right:0;bottom:
 html.fm-sub main.page .xv-hero:not([style*="vsimg"]),html.fm-sub main.page .card,html.fm-sub main.page .xv-hero~div>div,html.fm-sub main.page .trk-stage,html.fm-sub main.page .ls-stage{background:rgba(30,24,36,.5)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;color:#fff}
 html.fm-sub:not([data-theme="dark"]) main.page .xv-hero:not([style*="vsimg"]),html.fm-sub:not([data-theme="dark"]) main.page .card,html.fm-sub:not([data-theme="dark"]) main.page .xv-hero~div>div,html.fm-sub:not([data-theme="dark"]) main.page .trk-stage,html.fm-sub:not([data-theme="dark"]) main.page .ls-stage{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.85)!important;color:#1f1a26}
 /* 從地圖進去的頁面：其他小元件也換成毛玻璃（打歌五台的節目長條、SKpedia 文件不動） */
-html.fm-sub main.page button.chip:not(.on),html.fm-sub main.page .seg2,html.fm-sub main.page label.field,html.fm-sub main.page .aw-card,html.fm-sub main.page .aw-hero,html.fm-sub main.page .xv-row,html.fm-sub main.page .lsp,html.fm-sub main.page .aw-vcta,html.fm-sub main.page .sv-closed,html.fm-sub main.page .ls-buy,html.fm-sub main.page .btn-soft,html.fm-sub main.page .mu2-wk,html.fm-sub main.page .sv2-pyr{background:rgba(30,24,36,.5)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;color:#fff!important}
+html.fm-sub main.page button.chip:not(.on),html.fm-sub main.page .seg2,html.fm-sub main.page label.field,html.fm-sub main.page .aw-card,html.fm-sub main.page .aw-hero,html.fm-sub main.page .xv-row,html.fm-sub main.page .lsp,html.fm-sub main.page .aw-vcta,html.fm-sub main.page .sv-closed,html.fm-sub main.page .btn-soft,html.fm-sub main.page .mu2-wk,html.fm-sub main.page .sv2-pyr{background:rgba(30,24,36,.5)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;color:#fff!important}
 html.fm-sub main.page .seg2-ind{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
 html.fm-sub main.page button.chip.on,html.fm-sub main.page .btn-main{border:0!important;box-shadow:0 4px 14px rgba(136,67,251,.35)!important}
 html.fm-sub main.page .aw-hero-glow{opacity:.35}
-html.fm-sub:not([data-theme="dark"]) main.page button.chip:not(.on),html.fm-sub:not([data-theme="dark"]) main.page .seg2,html.fm-sub:not([data-theme="dark"]) main.page label.field,html.fm-sub:not([data-theme="dark"]) main.page .aw-card,html.fm-sub:not([data-theme="dark"]) main.page .aw-hero,html.fm-sub:not([data-theme="dark"]) main.page .xv-row,html.fm-sub:not([data-theme="dark"]) main.page .lsp,html.fm-sub:not([data-theme="dark"]) main.page .aw-vcta,html.fm-sub:not([data-theme="dark"]) main.page .sv-closed,html.fm-sub:not([data-theme="dark"]) main.page .ls-buy,html.fm-sub:not([data-theme="dark"]) main.page .btn-soft,html.fm-sub:not([data-theme="dark"]) main.page .mu2-wk,html.fm-sub:not([data-theme="dark"]) main.page .sv2-pyr{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.85)!important;color:#1f1a26!important}
+html.fm-sub:not([data-theme="dark"]) main.page button.chip:not(.on),html.fm-sub:not([data-theme="dark"]) main.page .seg2,html.fm-sub:not([data-theme="dark"]) main.page label.field,html.fm-sub:not([data-theme="dark"]) main.page .aw-card,html.fm-sub:not([data-theme="dark"]) main.page .aw-hero,html.fm-sub:not([data-theme="dark"]) main.page .xv-row,html.fm-sub:not([data-theme="dark"]) main.page .lsp,html.fm-sub:not([data-theme="dark"]) main.page .aw-vcta,html.fm-sub:not([data-theme="dark"]) main.page .sv-closed,html.fm-sub:not([data-theme="dark"]) main.page .btn-soft,html.fm-sub:not([data-theme="dark"]) main.page .mu2-wk,html.fm-sub:not([data-theme="dark"]) main.page .sv2-pyr{background:rgba(255,255,255,.6)!important;border-color:rgba(255,255,255,.85)!important;color:#1f1a26!important}
 html.fm-sub:not([data-theme="dark"]) main.page .seg2-ind{background:rgba(255,255,255,.9)!important}
 html.fm-sub:not([data-theme="dark"]) main.page .aw-hero{background:rgba(30,24,36,.62)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}
 html.fm-on body{position:fixed;left:0;right:0;top:0;bottom:0;width:100%}

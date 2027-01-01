@@ -140,9 +140,6 @@ function viewAwards(head){ head=head||coreHead; if(!awFestShow()) return head("�
   const hero=`<section class="aw-hero aw-poster"><div class="aw-hero-glow"></div><small>${c.y} 年末大賞</small><h1>全部典禮<br>圓滿結束</h1><p class="aw-hero-p">謝謝每一位粉絲的支持・明年見</p></section>`;
   return head("年末大賞","awards")+`<main class="page aw aw-c-gold">${hero}${awRpHtml()}${awDemoBar()}</main>`; }
 /* 開場滿屏 */
-function awSplash(cur){ if(!/p=awards/.test(location.hash)) return; const c=awCfg(), n=awNow();
-  const k=cur?cur.k:"gold", t=cur?cur.n:"年末大賞", st=!cur?"三場典禮都結束了，來看得獎名單":awVoting()?`粉絲投票中・還有 ${awLeft(c.voteTo-n)}`:n>=cur.at?"典禮進行中！":`典禮倒數 ${awLeft(cur.at-n)}`;
-  setLayer(`<div class="aws aws-sp0 aw-c-${k}" data-a="awSplashX"><div class="aws-beams"><i></i><i></i><i></i></div><div class="aws-in"><div class="aws-open"><small>${c.y} 年末大賞</small><h1>${esc(t)}</h1></div>${cur?`<p class="aws-sp0-d">${awMd(cur.at)} 20:00</p><p class="aws-sp0-c">${cur.cats.map(x=>awCatOf(x).n).join("・")}</p>`:""}<div class="aws-sp0-st">${st}</div><button class="aws-btn" data-a="awSplashX">進入</button></div></div>`); }
 window.addEventListener("hashchange",()=>{ if(!/p=awards/.test(location.hash)) ui.awSeen=0; });
 
 /* 粉絲：今天的票（每項每天 1 票） */
@@ -193,7 +190,6 @@ const AW_RC=600;   /* 11/30 紅毯 10 分鐘（典禮本身十幾分鐘，紅毯
 /* 12/2 廣告圖（ChatGPT 生的，放在 co/ad/）：圖慢慢推近、光掃過、字一行一行進來；ALBUM 的字放上面 */
 const AW_AD_IMG=["tie","ms","album","produce","stage"];
 const AW_ADS=[["TIE","跟喜歡的藝人一對一聊天","TIE 券・SHOP 販售中"],["MEMBERSHIP","加入後演唱會直接擁有官方應援棒","SHOP → Membership"],["ALBUM","年末限定，專輯小卡現在入手","SHOP"],["PRODUCE DAY","國民製作人，今天的票投了嗎？","FEST → 選秀"],["打歌舞台","每週投出你的一位","打歌舞台"]];   /* 演唱會還沒有人開過，先不打廣告 */
-function awNomSteps(){ const st=[{t:"nopen"}]; awCers().forEach(cer=>{ st.push({t:"ncer",ck:cer.k}); cer.cats.forEach(k=>st.push({t:"ncat",k,ck:cer.k})); }); st.push({t:"nend"}); return st; }
 function awEpDue(){ if(awDemo()) return null; const n=awNow();   /* 11/30 只有直播現場（紅毯＋典禮）才全屏；投票、等頒獎都不全屏 */
   for(const cer of awCers()){ const rc=awRcSteps(cer), sh=awSteps(cer), rcS=cer.at-AW_RC*1e3, shE=cer.at+awSecOf(sh)*1e3;
     if(n>=rcS&&n<cer.at) return {id:"rc_"+cer.k,cer,st:rc,live:1,rc:1,t0:rcS};   /* 紅毯：一小時內一直輪播到場畫面，什麼時候進來都是「現在」那一段 */

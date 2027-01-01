@@ -33,7 +33,7 @@
 /* 藝人開演唱會的頁面：蓋掉地圖底和方塊（1/1 她：太醜） */
 html.fm-sub body main.page.cc2{min-height:100vh;background:var(--bg,#fafafc)!important}html.fm-sub:not([data-theme="dark"]) body main.page.cc2,html.fm-sub body main.page.cc2{--gl:none}
 html.fm-sub body main.page.cc2 .cc3-op>div,html.fm-sub body main.page.cc2 .cc3-sg>div{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:inherit}
-html body main.cc2 .xv-sh{margin-top:38px}html body main.cc2 .cc3-op,html body main.cc2 .cc3-sg{padding:0}html body main.cc2 .cc3-op .btn-main{height:56px;margin-top:22px;border-radius:16px;font-size:17px}html body main.cc2 .xv-note{margin-top:30px;text-align:left;font-size:14px;color:var(--ink-3)}html body main.cc2 .la-block,html body main.cc2 .la{margin-top:38px}
+html body main.cc2 .xv-sh{margin-top:38px}html body main.cc2 .cc3-op,html body main.cc2 .cc3-sg{padding:0}html body main.cc2 .cc3-op .btn-main{height:56px;margin-top:22px;border-radius:16px;font-size:17px}html body main.cc2 .xv-note{margin-top:30px;text-align:left;font-size:14px;color:var(--ink-3)}html body main.cc2 .la{margin-top:38px}
 .bzs.v-m .bzs-c{height:218px}
 
 .bzs-w:before{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:110px;background:-webkit-linear-gradient(top,rgba(14,13,16,.78),rgba(14,13,16,0));background:linear-gradient(180deg,rgba(14,13,16,.78),rgba(14,13,16,0));pointer-events:none}

@@ -122,16 +122,8 @@ document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="rwMs"]
   const all=getMS(), r=all[gid], now=Date.now(); all[gid]={since:r&&r.expires>now?r.since:now,expires:Math.max(r&&r.expires||0,now)+7*864e5}; S.set(K.membership,all); x.used=now; x.gid=gid; rwSave(L); layer.innerHTML=""; toast(`${groupOf(gid).name} Membership +7 天`); render(); },true);
 /* 12/14 幫 ChatGPT BOT（帳號 mochicotton）開一個只有 HUSSEY 和它自己看得到的 SOLO 藝人「0030」，讓它能試玩藝人端。
    只在 HUSSEY 的管理員手機上做一次；團上 tst 有帳號名單，其他人的手機整團不會出現 */
-function tstBotSetup(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return;
-  const r=S.get(K.roster,{})||{}; if((r.groups||[]).some(g=>g&&g.tst&&g.tst.includes("mochicotton"))) return;
-  const em=acctKey("mochicotton"); if(!em||!ACCOUNTS[em]) return;
-  const id="gtst"+Date.now(), mid="mtst"+Date.now(), g={id,name:"0030",g:5,solo:true,tst:[em]}, off={name:"0030 官方",group:id,g:5,official:true}, m={name:"0030",group:id,g:5};
-  saveRoster(x=>{ x.groups=x.groups||[]; x.members=x.members||{}; x.groups.push(g); x.members[id+"_o"]=off; x.members[mid]=m; }); GROUPS.push(g); MEMBERS[id+"_o"]=off; MEMBERS[mid]=m;
-  if(bindArtist(em,mid)) toast("已幫 mochicotton 開好測試藝人「0030」（只有你和它看得到）"); }catch(e){} }
 /* 12/25 她：0030（mochicotton）改回一般粉絲帳號 → 不再自動開測試藝人、管理員 */
 /* 12/14 BOT 帳號 mochicotton 也開管理員（幫忙抓後台的問題）；藝人身分「0030」保留。只在 HUSSEY 的管理員手機上做 */
-function tstBotAdmin(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; const em=acctKey("mochicotton"), a=em&&ACCOUNTS[em]; if(!a||a.role==="admin") return;
-  const n={...a,role:"admin"}; ACCOUNTS[em]=n; if(HB_ON) hbSetProfile(em,{role:"admin",member:a.member||a._hid||""}); else saveRoster(r=>{ r.accounts=r.accounts||{}; r.accounts[em]=n; }); toast("已幫 mochicotton 開管理員"); }catch(e){} }
 /* 12/25 一次性：把 mochicotton 改回一般粉絲（拿掉測試藝人「0030」、拿掉管理員）。
    只在 HUSSEY 的管理員手機、同步完成後跑；做過的記號存在會同步的 roster（tstOff），12/31 以後不再跑 */
 function tstBotOff(){ try{ const s=session(); if(!s||s.email!=="husay"||!isAdminAcct()) return; if(HB_ON&&!HB.pulled) return; if(Date.now()>Date.UTC(2026,11,31,16)) return;
@@ -186,5 +178,3 @@ function rwLuck(){ const em=String(myEmail()||"").toLowerCase(), d=new Date(), d
   let miss=0; try{ const G=rwAll().filter(x=>x.type==="gacha"&&x.used&&x.got).sort((a,b)=>b.used-a.used); for(const x of G){ if(rwPcCat(x.got)==="mo") break; miss++; } }catch(e){}
   return {day:dl,pity:Math.min(2,1+miss*.08),u}; }
 /* 抽之前的模糊暗示：大致準，但每天有一點機會講錯（所以猜不透） */
-function rwLuckHint(){ const L=rwLuck(), em=String(myEmail()||""), d=new Date(), wr=strHash("hint|"+em+"|"+d.getDate()+"|"+d.getMonth())%5===0; let v=L.day>1.22?2:L.day<.82?0:1; if(wr) v=(v+1+(strHash(em+d.getDate())%2))%3;
-  return ["今天的手氣：小心一點","今天的手氣：普普通通","今天的手氣：好像不錯"][v]; }

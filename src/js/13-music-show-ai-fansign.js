@@ -35,7 +35,6 @@ function npcRivals(show,wk){ wk=wk||curWeek(); const n=showRank(show,wk).length;
   return Array.from({length:MSA.MIN-n},(_,k)=>{ const [g,t]=npcSongs()[(h+k*3)%npcSongs().length], r=((h>>>(k*4+1))%1000)/1000, fin=proj*(.4+.55*r);   /* 11/23 她說虛擬歌手太難超過：改成真歌最高分的 40%～95%，真歌跟上進度就贏得過；要贏還是得投票、按讚 */ return {npc:1,name:g,title:t,total:Math.round(fin*(.12+.88*prog))+npcVotePts(g,show,wk)}; }).sort((a,b)=>b.total-a.total); }
 /* 11/17 粉絲也可以投虛擬歌手：票跟真的歌記在同一本帳（"npc:團名"），一票的分數也一樣 */
 function npcVotePts(name,show,wk){ try{ const sid="npc:"+name, v=musDemoOn()?(((ui.dmV2||{})[show]||{})[sid]||0):showVotes(sid,show,wk); return Math.round(v*msW(show).vote); }catch(e){ return 0; } }
-const npcTop=(show,wk)=>npcRivals(show,wk)[0]||null;
 const npcWon=(show,wk)=>{ const o=((getMShow().npcWin||{})[wk||curWeek()]||{})[show]||null; return o&&o.name?{...o,name:npcN(o.name)}:o; };
 const MSP={win:2000,five:5000,ak:10000,pak:15000};
 function wkDate(wk){ const [y,m,d]=wk.split("-").map(Number); return new Date(y,m-1,d); }
@@ -61,7 +60,7 @@ const musDemo=()=>{ try{ if(ui.tourDemo) return true; const s=session(); if(s&&s
 const mvSongTitle=gid=>{ const mv=(S.get(K.vods,[])||[]).filter(v=>v.gid===gid&&typeof vodIsMV==="function"&&vodIsMV(v)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]; return mv?mvTitleOf(mv.title):""; };
 const grpKnownSong=gid=>{ try{ const ms=getMShow(), e=[...(ms.ended||[])].filter(x=>x.gid===gid).sort((a,b)=>(b.endTs||0)-(a.endTs||0))[0]; if(e) return e.title; const c=(typeof getCbr==="function"?getCbr():[]).filter(x=>x.gid===gid&&x.status==="ok"&&x.day<=Date.now()).sort((a,b)=>b.day-a.day)[0]; if(c) return c.title; const d=getDebut().find(x=>x.gid===gid&&x.song); return d?d.song:""; }catch(e){ return ""; } };
 /* 示範：只放自己的團（歌名用最新一支 MV），其他名次由虛擬歌手補上 */
-const MUS_DEMO=()=>{ if(!musDemo()||getMShow().songs.length) return []; const s=session()||{}, a=ACCOUNTS[s.email]||{}, mid=s.member||a.member||s.home||"", own=MEMBERS[mid]?MEMBERS[mid].group:"", g=groupOf(own)||GROUPS.find(x=>x.id!=="tdm_g")||GROUPS[0]; return g?[{id:"demo_"+g.id,gid:g.id,title:mvSongTitle(g.id)||grpKnownSong(g.id)||"出道曲",demo:1}]:[]; };
+const MUS_DEMO=()=>{ if(!musDemo()||getMShow().songs.length) return []; const s=session()||{}, a=ACCOUNTS[s.email]||{}, mid=s.member||a.member||s.home||"", own=MEMBERS[mid]?MEMBERS[mid].group:"", g=groupOf(own)||GROUPS[0]; return g?[{id:"demo_"+g.id,gid:g.id,title:mvSongTitle(g.id)||grpKnownSong(g.id)||"出道曲",demo:1}]:[]; };
 const musDemoOn=()=>MUS_DEMO().length>0;
 const songName=s=>s?`${groupOf(s.gid)?groupOf(s.gid).name:""}《${s.title}》`:"";
 /* 三冠王：這首歌在這個節目、在 wk 之前已經連續三週一位 */
@@ -317,7 +316,6 @@ function fsSignSync(){ try{ const s=session(); if(!s||s.role!=="fan") return; co
     l.unshift(rec); ch=1; try{ giveFsCard(ev.group,mids[0]); }catch(e){} }); });
   if(ch){ S.set(K.signedAlbums,l); } }catch(e){} }
 setInterval(fsSignSync,20e3); setTimeout(fsSignSync,5e3);
-const fsGotAlb=(ev,x)=>(S.get(K.signedAlbums,[])||[]).some(r=>r.ev===ev.id&&r.key===fsSignKey(ev,x.s));
 /* fsSay 搬到 13b（多了翻譯、動作） */
 function fsSign(id,key,mid,{sig,msg}){ const ev=fsGet(id); if(!ev) return; const s=ev.signed[key]||(ev.signed[key]={sigs:{},msgs:{}}), first=!(s.sigs||{})[mid];
   if(sig!=null){ s.sigs[mid]=sig; (s.full=s.full||{})[mid]=1; } if(msg!=null) s.msgs[mid]=msg; s.ts=Date.now(); fsSave(ev);
@@ -358,17 +356,6 @@ const fsWhen=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()
 const fsMav=(mid,cls="")=>{ const m=MEMBERS[mid]; return `<span class="fs-mav ${cls}" style="background:${grad(m?m.g:0)}">${esc(m?ini(m.name):"?")}</span>`; };
 /* ---------- 粉絲端：CORE ---------- */
 const fsFace=mid=>{ try{ return (artProf(mid)||{}).avatar||mPhoto(mid)||""; }catch(e){ return ""; } };
-function viewSigned(){
-  const l=S.get(K.signedAlbums,[]);
-  return coreHead("簽名專輯")+`<main class="page fs-shelf fs-shelf2">${l.length?`<p class="fs-shelf-h">${l.length} 張簽名專輯・點開看那天的通話</p>`+l.map(x=>{ const g=groupOf(x.group); return `<button class="fs-shelf-i" data-a="fsView" data-v="${x.id}">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs,cvk:x.cvk},x,{to:x.to})}<b>${esc(g?g.name:"")}</b><small>${esc(x.title)}・${ymd(x.ts)}</small></button>`; }).join(""):emptyBox("✍️","還沒有簽名專輯","抽中簽售後，簽好的專輯會收在這裡")}</main>`;
-}
-function openSignedView(id){
-  const x=S.get(K.signedAlbums,[]).find(a=>a.id===id); if(!x) return;
-  setLayer(`<div class="ph-view fs-v dk-keep-pop" data-a="tCloseLayer" role="dialog" aria-label="簽名專輯"><button class="ph-x" data-a="tCloseLayer" aria-label="關閉">${XI}</button>
-    <div class="fs-v-in">${fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs,cvk:x.cvk},x,{big:true,to:x.to})}
-      ${Object.entries(x.msgs||{}).filter(([,v])=>v).length?`<div class="fs-v-msgs">${Object.entries(x.msgs).filter(([,v])=>v).map(([mid,t])=>`<p><em>${esc(MEMBERS[mid]?artName(mid,"feed"):"")}</em>${esc(t).split(NICK_TK).join(esc(x.to||""))}</p>`).join("")}</div>`:""}
-      <div class="fs-v-chat"><b>那天的通話</b>${(x.chat||[]).map(c=>`<p class="${c.from==="fan"?"me":""} ${c.kind?"mv":""}"><em>${c.from==="fan"?"我":esc(MEMBERS[c.mid]?artName(c.mid,"feed"):"")}</em>${esc(c.text)}${c.zh&&!isZhText(c.text)?`<span class="fs-v-tr">${esc(c.zh)}</span>`:""}</p>`).join("")||"<p>（沒有對話）</p>"}</div></div></div>`,"signed");
-}
 function adminFsHtml(){
   const cr=ui.fsCreate||{}, gsel=cr.gid||(GROUPS.find(g=>fsActiveGroup(g.id))||GROUPS[0]).id, type=cr.type||"all", list=fsAll().filter(e=>e.id!=="fsshow"&&(e.status!=="done"||Date.now()-e.startTs<30*864e5)).sort((a,b)=>a.startTs-b.startTs);
   const d=x=>{ const t=new Date(x); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:00`; };

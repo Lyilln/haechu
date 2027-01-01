@@ -1,6 +1,6 @@
 /* 12/9 打歌舞台・追鏡頭 */
 .cam-go{border:0;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;background:var(--violet);color:#fff;margin-left:6px;flex:none}
-.cam-done{font-size:11px;color:var(--ink-3,#999);margin-left:6px;flex:none;white-space:nowrap}
+
 .cam3{position:fixed;inset:0;z-index:200;background:#07050b;color:#fff;opacity:0;transition:opacity .3s;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 .cam3.on{opacity:1}.cam3-gl{position:absolute;inset:0}.cam3-gl canvas{display:block}
 .cam3-rings{position:absolute;inset:0;pointer-events:none}

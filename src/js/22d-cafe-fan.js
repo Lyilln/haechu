@@ -9,7 +9,6 @@
    ・照片：海報牆最多人按讚的那張，沒有就用公式照
    ========================================================= */
 const CF2=()=>true;   /* 12/15 她試過了，開給大家（「預覽生日當天」還是只有 HUSSEY 有） */
-const CF_PREP=7;
 function cfPayers(gid){ const t=Date.now()-60*864e5, P=new Set(); (S.get(K.sales,[])||[]).forEach(s=>{ if(s&&s.gid===gid&&s.ts>t&&s.pts>0&&s.buyer&&s.buyer!=="me") P.add(s.buyer); }); return P.size; }
 function cfGoal(c){ if(c.goal) return c.goal; const g=Math.max(500,Math.min(5000,cfPayers((MEMBERS[c.mid]||{}).group)*500)); if(!c.demo){ c.goal=g; try{ cfPut(c); }catch(e){} } return g; }   /* 開始籌備時算一次就固定 */
 const cfTot=c=>Object.values(c.pts||{}).reduce((s,n)=>s+(+n||0),0);

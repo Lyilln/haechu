@@ -1,5 +1,5 @@
 /* 專輯櫃：透明 CD 殼書背（深色模式不轉色） */
-.jc-page{padding-top:8px}.jc-h{margin:4px 2px 12px;font-size:12.5px;color:var(--ink-3);letter-spacing:.06em}
+
 .jcs.dk-keep-jc{position:relative;margin:0 -16px 18px;padding:40px 16px 34px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#e7dfe4 url(co/shelf/room.webp) no-repeat 0 0;background-size:100% auto}
 .jcs.dk-keep-jc::-webkit-scrollbar{display:none}
 .dk-keep-jc .jcs-row{display:flex;align-items:flex-end;gap:2px;width:max-content;margin:0 auto;position:relative;z-index:1}

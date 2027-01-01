@@ -212,7 +212,7 @@ function imgKeep(scope){ try{ scope.querySelectorAll("img[src]").forEach(im=>{ c
 /* 日期欄位：選到 min 之前／max 之後，直接拉回能選的那天（不跳提示） */
 ["change","input","blur"].forEach(k=>document.addEventListener(k,e=>{ const el=e.target; if(!el||el.tagName!=="INPUT"||el.type!=="date"||!el.value) return; if(el.min&&el.value<el.min) el.value=el.min; else if(el.max&&el.value>el.max) el.value=el.max; },true));
 function hydrateMedia(scope){ imgKeep(scope); try{ scope.querySelectorAll(".pd button.pm-video[data-mid]").forEach(b=>setTimeout(()=>pmInline(b,false),60)); }catch(e){} scope.querySelectorAll(".t-vc[data-vid]").forEach(v=>{ mediaSrc(v.dataset.vid); });
-  scope.querySelectorAll("img[data-mid]:not([data-hyd])").forEach(async el=>{ el.dataset.hyd="1"; const u=await mediaSrc(el.dataset.mid); if(u) el.src=u; else { const b=el.closest(".t-photo,button"); if(b) b.classList.add("gone"); } }); }
+  scope.querySelectorAll("img[data-mid]:not([data-hyd])").forEach(memHyd); }
 const fmtDur=s=>{ s=Math.max(0,Math.round(s||0)); return Math.floor(s/60)+":"+pad(s%60); };
 
 function mediaBubble(w){

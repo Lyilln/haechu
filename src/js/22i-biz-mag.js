@@ -4,7 +4,6 @@
    這裡的 bzWorks 會蓋過 22-variety-scout-cafe.js 裡的舊版 */
 const BZ_HEART='<path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/>';
 const BZ_MON=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-function bzMhSize(t,w){ const n=[...String(t||"")].reduce((k,c)=>k+(/[　-鿿가-힯]/.test(c)?1.05:.62),0)||1; return Math.max(20,Math.min(w*.24,Math.floor(w*.9/n))); }
 function bzGrpName(m){ const g=MEMBERS[m]&&groupOf(MEMBERS[m].group); return g?g.name:""; }
 /* 1/1 重做：每本雜誌的刊名各用各的字形（都是免費字體排的，不是原本的商標圖），封面三種排法，內頁一頁一頁翻
    ・BZ_MH：[顯示的字, 字體, 那行字的寬度（em）, 大寫高度, 封面排法]
@@ -28,7 +27,6 @@ function bzCover(b,{sm=false}={}){ const sub=bzSubs(b), m=sub[0], [mo,y]=bzIss(b
 function mgFont(){ if(document.getElementById("mgSerif")) return; const l=document.createElement("link"); l.id="mgSerif"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&display=swap"; document.head.appendChild(l); }
 const mgW=t=>[...String(t)].reduce((n,c)=>n+(/[ -~]/.test(c)?(c===" "?.3:/[A-Z0-9mw]/.test(c)?.68:.54):1),0);
 /* 這些字放進 w×h 最大能多大 */
-function mgFit(t,w,h,max,min,lh=1.32){ const L=String(t).split("\n"); for(let f=max;f>min;f-=.1){ const n=L.reduce((k,x)=>k+Math.max(1,Math.ceil(mgW(x)*f*1.03/w)),0); if(n*f*lh<=h) return +f.toFixed(2); } return min; }
 /* 大字自己斷行：每行差不多長，不會最後掉一個字；標點不放行首、英文單字不拆。回傳 [字級, 排好的 html] */
 function mgTok(t){ let T=null; try{ if(window.Intl&&Intl.Segmenter) T=[...new Intl.Segmenter("zh-Hant",{granularity:"word"}).segment(t)].map(x=>x.segment); }catch(e){} if(!T) T=t.match(/[!-~]+|[^!-~\s]|\s+/g)||[t];
   const o=[]; T.forEach(x=>{ const p=o[o.length-1]; if(p!=null&&(/^[，。！？、：；）」』》～…!?,.)\]]+$/.test(x)||/[「『《（(]$/.test(p)||/[!-~]$/.test(p)&&/^[!-~]/.test(x))) o[o.length-1]=p+x; else if(x.length>6&&!/[!-~]/.test(x)) o.push(...x); else o.push(x); }); return o; }

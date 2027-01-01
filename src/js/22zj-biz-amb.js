@@ -34,7 +34,6 @@ const ambLive=b=>!!(b.amb&&bzSubs(b).length&&Date.now()<ambTo(b)), ambAll=()=>bz
 const ambOf=mid=>ambAll().filter(b=>bzSubs(b).includes(mid));
 /* 還在談的（邀請出去還沒截止）也先佔住 */
 const ambHold=()=>bzAll().filter(b=>b.amb&&(ambLive(b)||bzOpen(b)&&b.mids.some(m=>((b.ans||{})[m]||{}).st!=="no")));
-const ambTag=b=>b.amb?`<span class="amb-t">${esc(b.amb.t)}</span>`:"";
 const ambBadge=(mid,own)=>{ try{ const L=ambOf(mid); return L.length?`<div class="amb-b">${L.slice(0,2).map(b=>`<button data-a="uniGo" data-v="${own?"#/artist?tab=foc&p=biz":"#/fan/core?p=biz"}&id=${b.id}"><b>${esc(b.name)}</b>${esc(b.amb.t)}</button>`).join("")}</div>`:""; }catch(e){ return ""; } };
 function ambRow(art){ const L=ambAll(); if(!L.length) return ""; const base=art?"#/artist?tab=foc&p=biz":"#/fan/core?p=biz"; return `<h3>品牌大使</h3><div class="amb-r">${L.flatMap(b=>bzSubs(b).map(m=>`<button data-a="uniGo" data-v="${base}&id=${b.id}">${vsAv(m,64)}<b>${esc(vsName(m))}</b><small>${esc(b.name)}</small></button>`)).join("")}</div>`; }
 function ambWho(b){ const n=m=>((b.likes||{})[m]||[]).length; const L=bzSubs(b).filter(m=>MEMBERS[m]&&n(m)>=3).sort((a,c)=>n(c)-n(a)); return L.find(m=>ambHold().filter(x=>x.mids.includes(m)).length<2)||""; }

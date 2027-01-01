@@ -148,7 +148,7 @@ function viewCloud(){ const c=ui.cloud||{}; if(!c.at&&!c.busy) setTimeout(cloudL
       <div class="cu-r"><span>檔案數</span><b>${r2.count!=null?fmt(r2.count):"—"}</b></div>${r2.kinds?Object.entries(r2.kinds).sort((a,b)=>b[1]-a[1]).map(([k,b])=>`<div class="cu-r"><span>${esc(k==="聊天室照片・語音"?"MV・舞台・聊天室等":k)}</span><b>${fmtB(b)}</b></div>`).join(""):""}${r2.err?`<div class="cu-r"><span>R2</span><b class="neg">${r2.err===404?"Worker 未更新":"讀不到"}</b></div>`:""}</section>
     ${cuScanH()}
     ${top.length?`<div class="section-h">最大的資料</div><section class="card cu-c">${top.map(([k,b])=>`<div class="cu-r"><span>${esc(k.replace(/^daisuki_/,""))}</span><b>${fmtB(b)}</b></div>`).join("")}</section>`:""}
-    <button class="btn btn-soft cu-re" data-a="cloudRe" ${c.busy?"disabled":""}>${c.busy?"讀取中…":"重新整理"}</button></main>`; }
+    <button class="btn btn-soft cu-re" data-a="cloudRe" ${c.busy?"disabled":""}>${c.busy?"讀取中…":"重新整理"}</button>${crView()}</main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="cloudRe"]'); if(t) cloudLoad(); });
 hbRxOpen();
 /* ===== Reels：開留言／分享時影片縮到上面繼續播；長按 2 倍速；下面的進度條可以拖 ===== */

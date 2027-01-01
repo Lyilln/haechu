@@ -81,8 +81,6 @@ const EAF=id=>"daisuki_eaf_"+id;
 const eaFanAll=id=>String(id).startsWith("demo_")?(ui.eaFD||{}):(S.get(EAF(id),{})||{});
 const eaFid=em=>"f_"+em;
 const eaFanEp=(ep,em)=>({...ep,ea:{...ep.ea,mv:eaFanAll(ep.id)[em]||{}}});
-const eaSoloG=ep=>ep.ea.g.filter(g=>!EA_G[g].turn);
-const eaFanG=(ep,em)=>{ const S0=eaSoloG(ep), F=eaFanEp(ep,em); return S0.find(g=>eaTries(F,g,eaFid(em)).length<EA_G[g].tries)||S0[S0.length-1]; };
 function eaFanRank(ep,g){ const A=eaFanAll(ep.id); return Object.keys(A).map(em=>{ const F={...ep,ea:{...ep.ea,mv:A[em]}}; return eaTries(F,g,eaFid(em)).length>=EA_G[g].tries?[em,eaScore(F,g,eaFid(em))]:null; }).filter(Boolean).sort((a,b)=>b[1]-a[1]); }
 function eaFanSave(id,g,mv){ const em=myEmail(); if(!em) return; const T=EA_G[g].tries, add=o=>{ const mine={...(o[em]||{})}, arr=(mine[g]||[]).slice(); if(arr.length>=T||arr.some(q=>q.ts===mv.ts)) return null; arr.push(mv); mine[g]=arr; return {...o,[em]:mine}; };
   if(String(id).startsWith("demo_")){ const n=add(ui.eaFD||{}); if(n) ui.eaFD=n; return; }
@@ -90,10 +88,6 @@ function eaFanSave(id,g,mv){ const em=myEmail(); if(!em) return; const T=EA_G[g]
   mkEdit(EAF(id),v=>{ const r=add(v||{}); return r?{v:r}:false; }).catch(()=>toast("沒送出，再試一次")); }
 /* ---------- 畫面 ---------- */
 const eaAvS=(m,s)=>`<span class="ea-av" style="--s:${s}px">${vsAv(m,s)}</span>`;
-const eaAgo=ts=>{ const d=Math.max(0,Date.now()-ts)/6e4; return d<1?"剛剛":d<60?`${Math.floor(d)} 分鐘前`:d<1440?`${Math.floor(d/60)} 小時前`:`${Math.floor(d/1440)} 天前`; };
-function eaLast(ep){ let best=null; ep.ea.g.forEach(g=>eaMv(ep,g).forEach((m,i)=>{ if(!best||m.ts>best.m.ts) best={g,m,i}; })); if(!best) return null; const {g,m}=best;
-  let cap=""; if(EA_G[g].turn){ const L=eaList(ep,g); cap=(L[best.i]||{}).cap||""; } else { const k=eaTries(ep,g,m.mid).indexOf(m), L=eaList(ep,g,m.mid); cap=`${vsName(m.mid)} ${((L[k]||{}).cap||"").replace(/！$/,"")}！`.replace("沒中！","沒中").replace("啊，掉了！","夾起來又掉了"); }
-  return {g,m,cap}; }
 function eaHero(ep,big,me){ const on=ep.st==="on"; return `<div class="ea-hero${big?"":" s"}"><button class="ea-bk" data-a="back" aria-label="返回">${I.back}</button><button class="ea-i" data-a="eaInfo" aria-label="玩法">ⓘ</button>
   <div class="ea-ttl"><div class="ea-ep">${on?`<i></i>${me?"錄影中":"播出中"}`:"已播出"} · ${esc(ep.title)}</div><h1>地球娛樂室</h1></div></div>`; }
 /* 畫面（節目頁、一關、結算、練習）在 22ra-earth-view.js */

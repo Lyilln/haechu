@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h,d,f in L:
         pg=b.new_page(viewport={'width':int(w),'height':int(h)},device_scale_factor=int(d)); pg.goto(f'http://127.0.0.1:{sv.server_port}/manifest.webmanifest')
-        pg.set_content(f'<base href="http://127.0.0.1:{sv.server_port}/"><body style="margin:0">'+sc+'<style>#hcSc *{animation-play-state:paused!important}</style><script>hcSc("sp")</script>'); pg.wait_for_timeout(400)
+        pg.set_content(f'<base href="http://127.0.0.1:{sv.server_port}/"><body style="margin:0">'+sc+'<style>#hcSc *{animation-play-state:paused!important}#hcSc .se{display:none}</style><script>hcSc("sp")</script>'); pg.wait_for_timeout(400)
         Image.open(io.BytesIO(pg.screenshot())).convert('RGB').quantize(256,dither=Image.Dither.FLOYDSTEINBERG).save(f'{R}/{f}',optimize=True); print(f,os.path.getsize(f'{R}/{f}')//1024,'KB'); pg.close()
     pg=b.new_page(viewport={'width':393,'height':852},device_scale_factor=2); pg.goto(f'http://127.0.0.1:{sv.server_port}/manifest.webmanifest'); pg.set_content(f'<base href="http://127.0.0.1:{sv.server_port}/"><body style="margin:0">'+sc+'<script>hcSc("sp")</script>')
     for i,t in enumerate((450,350,900)): pg.wait_for_timeout(t); pg.screenshot(path=f'/tmp/play/sp{i}.png')

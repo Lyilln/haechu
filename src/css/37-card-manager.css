@@ -22,7 +22,7 @@
 .km-nm{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .km-h{margin:22px 0 4px;font-size:13px;font-weight:700;letter-spacing:.14em}.km-h small{display:block;font-size:11px;font-weight:400;letter-spacing:0;color:var(--ink-3);margin-top:2px}
 .km-vh{margin:12px 0 8px;font-size:12px;color:var(--ink-3)}
-.km-none{text-align:center;color:var(--ink-3);padding:40px 0}
+
 .km-rule{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--s1);font-size:12.5px;line-height:1.7}
 .km-rule summary{font-weight:600;cursor:pointer}.km-rule ul{margin:8px 0 0;padding-left:18px}
 .art-alb .mc-shs{margin:0 0 12px}

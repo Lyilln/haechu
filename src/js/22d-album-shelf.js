@@ -64,5 +64,3 @@ function viewMyAlbums(){ const L=myAlbumItems(), nm=String(ME.name||"");
     ${L.length?jcShelf(L,{id:"jcMe",maxH:Math.round(innerHeight*.44),wall:1}):`<p class="jcw-empty">還沒有專輯<small>在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡</small></p>`}
     ${L.length?`<p class="jcw-tip">點一張抽出來看</p>`:""}</div></main>`; }
 /* 團體頁：這個團出過的專輯，照時間排 */
-function grpDisco(gid){ const L=getAlbums().filter(a=>a.gid===gid&&a.vers&&a.vers.length).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(a=>jcItem(a,a.vers[0]));
-  return L.length?`<div class="cm-sh"><h3>專輯 <span>${L.length}</span></h3></div>${jcShelf(L,{id:"jcG"+gid,maxH:200})}`:""; }

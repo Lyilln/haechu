@@ -7,7 +7,6 @@
    ========================================================= */
 const SGR="daisuki_signreq";
 const sgrAll=()=>(S.get(SGR,[])||[]).filter(x=>x&&x.id);
-const sgrTitle=gid=>{ const L=getAlbums().filter(a=>a.gid===gid).sort((a,b)=>(b.ts||0)-(a.ts||0)); return L.length?L[0].title:`${(groupOf(gid)||{}).name||""} 簽名照`; };
 const sgrMine=()=>{ const s=session()||{}; return s.member?sgrAll().filter(x=>x.mid===s.member&&!x.sig):[]; };
 
 /* 12/8 粉絲：先選一張自己買過的專輯，再選那一團的成員（沒有買過專輯就不能兌換） */

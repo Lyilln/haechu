@@ -59,4 +59,3 @@ function nyFire(){ if(!NY||NY.mode==="fire") return; NY.mode="fire"; NY.el.class
     NY.raf=requestAnimationFrame(loop); };
   NY.raf=requestAnimationFrame(loop); }
 /* 管理員預覽：在主控台打 nyPreview() 或從示範按鈕叫 */
-function nyPreview(){ nyClose(); nyDone=0; nyOpen("count"); NY.el.querySelector(".ny-n").textContent=3; setTimeout(()=>{ if(NY) NY.el.querySelector(".ny-n").textContent=2; },800); setTimeout(()=>{ if(NY) NY.el.querySelector(".ny-n").textContent=1; },1600); setTimeout(nyFire,2400); }

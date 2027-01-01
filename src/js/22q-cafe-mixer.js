@@ -149,7 +149,6 @@ function cfmTplDraw(x,k,K){ const MILK="#FFF9F0", RIP="rgba(160,100,55,.3)";
     const n=13; x.save(); x.lineCap="round"; for(let i=0;i<n;i++){ const t=e(g*n-i); if(t<=0) continue; const q=i/(n-1), y=.5-q*.95, a=(.56*Math.sin(Math.PI*(.14+.8*(1-q))))*(.55+.45*t), sag=.11+.1*(1-q);
       x.strokeStyle="rgba(92,48,20,.18)"; x.lineWidth=.085; x.beginPath(); x.moveTo(-a,y-sag*.4); x.quadraticCurveTo(0,y+sag*1.6,a,y-sag*.4); x.stroke(); x.strokeStyle=MILK; x.lineWidth=.052; x.stroke(); x.strokeStyle="rgba(255,252,246,.8)"; x.lineWidth=.02; x.stroke(); }
     x.restore(); const th=e(g*n-(n-1)); if(th>0) soft(heartP(0,-.52,.26*th,.24*th),null); cut(0,.66,0,-.62,c); } }
-function cfmArtPts(art){ return (art||[]).filter(p=>typeof p!=="string"); }
 /* 在 (cx,cy) 半徑 R 的圓上畫一杯拉花（ey<1 就是從側面看、壓扁）；tk：最後一個範本倒到哪（動畫） */
 function cfmArtPaint(x,cx,cy,R,ey,art,liq,tk){ const crema=cfdMix(liq,"#B5753F",.55), A=art||[];
   x.save(); x.beginPath(); x.ellipse(cx,cy,R,R*ey,0,0,Math.PI*2); x.clip();

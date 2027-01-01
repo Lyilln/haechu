@@ -137,7 +137,6 @@
 .fp-h b{font-size:13.5px;flex:1}.fp-h small{font-size:11.5px;color:var(--ink-3)}
 .fp p{margin:0;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 
-
 .cm-about{display:flex;flex-direction:column;gap:10px}
 .g-ph{position:absolute;inset:0;border-radius:inherit;background-size:cover;background-position:center;background-repeat:no-repeat}
 .ex-mg i,.ex-gi i,.abx-ph,.rg-ph-img{position:relative}
@@ -166,17 +165,6 @@
 .ab-mh{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 0;font-family:inherit;color:var(--ink);text-align:left}
 .ab-mh i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
 .ab-mh b{flex:1;font-size:15px}.ab-mh span{color:var(--ink-3);font-size:13px}
-
-
-
-
-
-
-
-
-
-
-
 
 .cal-h{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 10px}
 .cal-h b{font-size:18px;font-variant-numeric:tabular-nums}
@@ -276,8 +264,6 @@ html[data-theme="dark"] .cmx-fab{background:#F3F1F7;color:#1D1A24}
 .ap2-n{margin:2px 0 0;font-size:30px;font-weight:800;display:flex;align-items:center;gap:6px;text-shadow:0 1px 10px rgba(0,0,0,.18);text-wrap:balance}
 .ap2-vf{display:inline-grid;place-items:center;color:#2FC8E8}.ap2 .ap2-vf svg{color:#2FC8E8!important}.ap2-vf svg{width:18px;height:18px}
 
-
-
 .ap2-fo{margin-top:20px;height:40px;padding:0 22px;border-radius:999px;border:1.5px solid #fff;background:#fff;color:#16121F;font:inherit;font-size:15px;font-weight:800}
 .ap2-fo.on,.own .ap2-fo{background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .ap2-ib{width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.24);color:#fff;display:grid;place-items:center;padding:0;flex:none}
@@ -298,9 +284,6 @@ html[data-theme="dark"] .cmx-fab{background:#F3F1F7;color:#1D1A24}
 .ap2-bav{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;overflow:hidden;flex:none}
 .ap2-bav .av-img,.ap2-cav .av-img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .ap2-bt .ap2-vf svg{width:15px;height:15px}
-
-
-
 
 .ap2-hero+.ap2-tabs{margin-top:0}
 /* 照 Weverse：往下滑後上面是一條實心的小標題列（頭貼＋名字），不再透出照片；管理員的「粉絲｜藝人｜管理」下面接著排 */
@@ -323,7 +306,6 @@ html[data-theme="dark"] .cmx-fab{background:#F3F1F7;color:#1D1A24}
 .ap2-cav{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;overflow:hidden;flex:none}
 .ap2-ch .ap2-vf svg{width:14px;height:14px}.ap2-ch small{font-size:12px;color:var(--ink-3);margin-left:4px;font-variant-numeric:tabular-nums}
 .ap2-ct{font-size:15px;line-height:1.6;white-space:pre-wrap}
-
 
 /* About */
 .cm-bar.plain{background:var(--bg);color:var(--ink)}
@@ -569,11 +551,7 @@ html[data-theme="dark"] .imgph i{color:rgba(255,255,255,.12)}
 .gal2-th{display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);scrollbar-width:none}
 .gal2-th button{flex:none;width:52px;height:52px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#222;opacity:.55}.gal2-th button.on{border-color:#fff;opacity:1}.gal2-th img{width:100%;height:100%;object-fit:cover}
 
-
 .gal{position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center}
-
-
-
 
 /* 社群頁深色模式：這些顏色要固定（白底黑字的按鈕、開關圓點） */
 html[data-theme] .cmx-ms{background:#fff!important;color:#1D1A24!important}
@@ -583,7 +561,7 @@ html[data-theme] .lt-w{background:#111015!important;color:#fff!important}html[da
 html[data-theme] .ltp{background:#111015!important;color:#fff!important}
 html[data-theme="dark"] .cmx-fab{background:#F3F1F7!important;color:#1D1A24!important}
 html[data-theme="light"] .cmx-fab{background:#1D1A24!important;color:#fff!important}
-.auth-sw{display:block;margin:10px auto 0;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--violet-ink)}/* 沒有封面：團代表色＋團 Logo（沒有 Logo 用團名第一個字） */
+/* 沒有封面：團代表色＋團 Logo（沒有 Logo 用團名第一個字） */
 .cmx-hbg i{font-size:96px!important;color:rgba(255,255,255,.35)!important;letter-spacing:0!important}
 .cmx-hbg .cmx-hlogo{width:auto!important;height:auto!important;max-width:60%;max-height:38%;object-fit:contain;position:static!important;transform:translateY(-30px);filter:drop-shadow(0 4px 14px rgba(0,0,0,.18))}
 

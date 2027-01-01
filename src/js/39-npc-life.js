@@ -13,7 +13,6 @@ const nlAdm=()=>{ try{ return typeof isAdminAcct==="function"&&isAdminAcct(); }c
 const nlOn=()=>true;   /* 11/24 雲秀看過沒問題：開放給大家 */
 const nlGs=()=>Object.keys(NPC_INFO).filter(G=>NL_P[G]);
 const nlIds=G=>(NL_P[G]||[]).map((_,i)=>G+"."+i);
-const nlAll=()=>nlGs().reduce((a,G)=>a.concat(nlIds(G)),[]);
 function nlM(id){ const s=String(id||""), k=s.lastIndexOf("."); if(k<0) return null; const G=s.slice(0,k), i=+s.slice(k+1), I=NPC_INFO[G], P=(NL_P[G]||[])[i]; if(!I||!P||!I.mem[i]) return null; return {id:s,G,i,I,P,row:I.mem[i]}; }
 const nlName=id=>{ const m=nlM(id); return m?npcN(m.row[0]):""; };
 const nlGN=G=>npcN(G);
@@ -24,7 +23,6 @@ const nlBg=(G,i)=>`linear-gradient(${135+(i||0)*23}deg,${nlCol(G)},${nlCol(G)}88
 const nlAv=(id,cls="")=>{ const m=nlM(id); if(!m) return ""; return `<i class="npa ${cls}" style="background:${nlBg(m.G,m.i)}">${esc(String(nlName(id)).slice(0,1).toUpperCase())}</i>`; };
 const nlGAv=(G,cls="")=>`<i class="npa ${cls}" style="background:${nlBg(G,0)}">${esc(String(nlGN(G)).slice(0,1))}</i>`;
 const nlHref=(sub,q)=>"#/"+(((session()||{}).role)||"fan")+"/"+sub+"?"+q;
-const nlPick=(L,s)=>L[(s>>>0)%L.length];
 const nlNick=id=>{ const r=nlRoomOf(id); return (r&&r.nick)||ME.name||"你"; };
 function nlFill(t,id,seed){ const m=nlM(id); if(!m) return String(t||""); const mates=m.I.mem.map((r,j)=>j).filter(j=>j!==m.i), xi=mates.length?mates[((seed||0)>>>3)%mates.length]:-1;
   let s=String(t).replace(/\{F\}/g,nlFan(m.G)).replace(/\{G\}/g,nlGN(m.G)).replace(/\{X\}/g,xi>=0?npcN(m.I.mem[xi][0]):"製作人哥哥").replace(/\{N\}/g,nlNick(id)).replace(/\{YR\}/g,String(new Date().getFullYear()));
@@ -63,7 +61,6 @@ const nlLikes=()=>S.get(NL_LK,{})||{};
 const nlCms=()=>S.get(NL_CMK,{})||{};
 const nlLiked=pid=>(nlLikes()[pid]||[]).includes(myEmail()||"me");
 const nlLikeN=p=>p.base+(nlLikes()[p.id]||[]).length;
-const nlFans=G=>8000+strHash("fans"+G)%90000+(G&&nlJoined().includes(G)?1:0);
 function nlCard(p){ const m=nlM(p.mid); if(!m) return ""; const lk=nlLiked(p.id), cn=(nlCms()[p.id]||[]).length, long=p.t.length>90&&!(ui.nlEx&&ui.nlEx[p.id]), hasTr=!!p.z&&p.z!==p.t, orig=hasTr&&ui.nlOrig&&ui.nlOrig[p.id], txt=hasTr&&!orig?p.z:p.t;
   return `<article class="card post nlp" id="nlp-${p.id}"><div class="post-head"><button class="av av-go nl-avb" data-a="nlGo" data-v="${esc(m.G)}" aria-label="${esc(nlGN(m.G))} 的社群">${nlAv(p.mid)}</button>
     <div class="who"><b>${esc(nlName(p.mid))} ${I.verified}</b><span>${ymdhm(p.ts)}${nlSolo(m.G)?"":`・${esc(nlGN(m.G))}`}</span></div>${nlAdm()?`<button class="uni-more" data-a="nlPMore" data-v="${p.id}" aria-label="管理這則">⋯</button>`:""}</div>
@@ -75,13 +72,6 @@ function npcFeedItems(){ return []; try{ if(!nlOn()) return []; const J=nlJoined
 function npcExRows(cat){ return []; try{ if(!nlOn()) return []; const J=nlJoined(), now=Date.now();
   return nlGs().filter(G=>{ const I=NPC_INFO[G], solo=I.mem.length===1, nw=now-new Date(I.debut).getTime()<120*864e5; return !cat||cat==="all"||(cat==="solo"?solo:cat==="group"?!solo:nw); }).map(G=>{ const I=NPC_INFO[G], ms=I.mem.map(r=>npcN(r[0])), on=J.includes(G);
     return `<div class="ex-g" data-q="${esc(nz(nlGN(G)+" "+ms.join(" ")))}"><button class="ex-gi" data-a="nlGo" data-v="${esc(G)}">${nlGAv(G,"ex")}<span><b>${esc(nlGN(G))}</b><small>${esc(ms.slice(0,5).join("・"))}${ms.length>5?` +${ms.length-5}`:""}</small></span></button>${on?`<button class="ex-btn on" data-a="nlGo" data-v="${esc(G)}">前往</button>`:`<button class="ex-btn" data-a="nlJoin" data-v="${esc(G)}">加入</button>`}</div>`; }); }catch(e){ return []; } }
-function nlView(G,tab){ const NI=NPC_INFO[G]; if(!NI) return ""; const on=nlJoined().includes(G), adm=nlAdm(); setTimeout(cmTopSync,0);
-  const tabs=[["home","Home"],["feed","Feed"],["shop","Shop"],["about","Artist"]], P=nlGen("cm").filter(p=>p.G===G).slice(0,60);
-  const body=tab==="about"?nlAbout(G):tab==="home"?nlHome(G):tab==="shop"?`<div class="wsp-grid">${nlIds(G).map(nlProd).join("")}</div><p class="nl-note">${esc(WHISPER_NAME)} 券一位 ${NL_PRICE} 積分，可以用 ${NL_DAYS} 天。</p>`:`${adm?`<button class="nl-adm" data-a="nlWrite" data-v="${esc(G)}">＋ 用 ${esc(nlGN(G))} 的帳號發文（管理員）</button>`:""}${P.length?P.map(nlCard).join(""):emptyBox(I.star||"",`還沒有動態`,"過幾天再來看看吧")}`;
-  return `<div class="gcm cmx nlc" style="--gt:${nlCol(G)}"><header class="cmx-top" id="cmTop"><button class="cmx-ib" data-a="back" aria-label="返回">${I.back}</button><b class="cmx-tt">${esc(nlGN(G))}</b><span class="cmx-r"></span></header>
-    <section class="cmx-hero nl-hero" style="background:${nlBg(G,1)}"><span class="cmx-hbg nl-hbg"><i>${esc(String(nlGN(G)).slice(0,1))}</i></span><span class="cmx-shade"></span>
-      <div class="cmx-hi"><small>${fmtW(nlFans(G))} 位成員${on?"・✓ 已加入":""}</small><b>${esc(nlGN(G))}</b>${on?`<button class="cmx-ms" data-a="nlTab" data-v="shop" data-g="${esc(G)}">${esc(WHISPER_NAME)} 券</button>`:`<button class="cmx-ms" data-a="nlJoin" data-v="${esc(G)}">＋ 加入社群</button>`}</div></section>
-    <nav class="cm-tabs cmx-tabs">${tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="nlTab" data-v="${k}" data-g="${esc(G)}">${l}</button>`).join("")}</nav><main class="page cm-body">${body}</main></div>`; }
 /* 商品卡：跟 SHOP 的 TIE 券一樣的票 */
 function nlProd(id){ const m=nlM(id); if(!m) return ""; const act=nlActive(id), r=nlRoomOf(id), left=act?Math.max(1,Math.ceil((r.until-Date.now())/864e5)):0, c=nlCol(m.G);
   return `<button class="wsp-pc" data-a="${act?"nlRoom":"nlBuy"}" data-v="${id}"><span class="wsp-th"><span class="tkt" style="--c0:${c};--c1:${c}99"><span class="tkt-ph"><b class="tkt-ini">${esc(String(nlName(id)).slice(0,1).toUpperCase())}</b><small>HAECHU</small></span><span class="tkt-st"><b>${esc(WHISPER_NAME)}</b><span class="tkt-nm">${esc(nlName(id))}</span><i class="tkt-bar"></i></span></span></span><span class="wsp-nm">${esc(WHISPER_NAME)} 券・${esc(nlName(id))}</span><span class="wsp-pr"><b>${NL_PRICE}</b> 積分</span>${act?`<em class="wsp-tag on">運行中・剩餘 ${left} 天</em>`:""}</button>`; }
@@ -91,18 +81,6 @@ function npcShopSecs(q){ return ""; try{ if(!nlOn()) return ""; const G=q?nlGs()
   return G.map(g=>`<section class="wsp-sec"><button class="wsp-now" data-a="nlGo" data-v="${esc(g)}" style="background:${nlBg(g,1)}"><span class="wsp-shade"></span><small>Now</small><b>${esc(nlGN(g))} ›</b></button><div class="wsp-row">${nlIds(g).map(nlProd).join("")}</div></section>`).join(""); }catch(e){ return ""; } }
 const npcShopMy=()=>{ return ""; try{ return nlOn()?nlJoined().map(g=>`<button class="ws-lg" data-a="nlGo" data-v="${esc(g)}"><i style="background:${nlBg(g,1)}"><span>${esc(nlGN(g))}</span></i><small>${esc(nlGN(g))}</small></button>`).join(""):""; }catch(e){ return ""; } };
 /* Home：像其他社群的 Home（Shop、About、SKpedia） */
-function nlHome(G){ const ids=nlIds(G), P=nlGen("cm").filter(p=>p.G===G)[0];
-  return `${P?`${cmSec("Now")}${nlCard(P)}`:""}<div class="cm-sh"><h3>Shop</h3><button data-a="nlTab" data-v="shop" data-g="${esc(G)}">查看更多 ›</button></div><div class="wsp-row nl-hrow">${ids.map(nlProd).join("")}</div>
-    ${cmSec("About")}<section class="card cm-abc"><div class="cm-ab">${ids.map(id=>`<button data-a="nlTab" data-v="about" data-g="${esc(G)}">${nlAv(id,"md")}<small>${esc(nlName(id))}</small></button>`).join("")}</div><button class="cm-abm" data-a="nlTab" data-v="about" data-g="${esc(G)}">查看更多 ›</button></section>
-    <section class="card cm-card"><button class="cm-go" data-a="wkGo" data-v="n:${esc(G)}">在 SKpedia 看 ${esc(nlGN(G))} <span>→</span></button></section>`; }
-function nlAbout(G){ const I=NPC_INFO[G], adm=nlAdm(), shared=!!S.get(NL_ON,0);
-  return `
-    <section class="card nl-mems">${nlIds(G).map(id=>{ const m=nlM(id), r=nlRoomOf(id), act=nlActive(id);
-      return `<div class="nl-mr">${nlAv(id,"md")}<span class="nl-mi"><b>${esc(nlName(id))}</b><small>${esc(m.row[3])}・${esc(m.row[2])}</small></span>
-        ${act?`<button class="nl-tb on" data-a="nlRoom" data-v="${id}">${esc(WHISPER_NAME)} 聊天</button>`:`<button class="nl-tb" data-a="nlBuy" data-v="${id}">${esc(WHISPER_NAME)}<small>${NL_PRICE} 積分</small></button>`}
-        ${adm?`<button class="nl-wb" data-a="nlWel" data-v="${id}">歡迎語</button>`:""}</div>`; }).join("")}</section>
-    <p class="nl-note">${esc(WHISPER_NAME)} 券一位 ${NL_PRICE} 積分，可以用 ${NL_DAYS} 天。你傳訊息之後，他有空、有心情的時候才會回你，內容是他當下想跟你分享的事。</p>
-    <section class="card cm-card"><button class="cm-go" data-a="wkGo" data-v="n:${esc(G)}">在 SKpedia 看 ${esc(nlGN(G))} <span>→</span></button></section>`; }
 /* 留言 */
 function nlCmOpen(pid){ const p=nlPost(pid); if(!p) return; const L=nlCms()[pid]||[];
   setLayer(`<div class="nl-sw" data-a="nlClose"><div class="nl-sh" data-a="nlNo" role="dialog" aria-label="留言"><i class="nl-gr"></i><b class="nl-st">留言</b>
@@ -156,7 +134,6 @@ setInterval(()=>{ try{ if(!session()||!nlOn()) return; const o=nlRooms(), now=Da
   Object.keys(o).forEach(id=>{ (o[id].msgs||[]).forEach(x=>{ if(x.f==="a"&&!x.wel&&x.ts>seen&&x.ts<=now) who=id; }); }); ui.nlSeen=now;
   if(who&&!location.hash.includes("npctie?id="+encodeURIComponent(who))&&!location.hash.includes("npctie?id="+who)){ toast(`${nlName(who)} 傳了 ${WHISPER_NAME} 訊息`); if(/tab=whisper/.test(location.hash)&&!layer.innerHTML) render(); } }catch(e){} },45000);
 /* ---------- SNS ---------- */
-const nlSnId=id=>"n:"+id;
 const nlSnHandle=id=>{ const m=nlM(id); if(!m) return ""; const a=String(npcN(m.row[0])).toLowerCase().replace(/[^a-z0-9]+/g,""), g=String(nlGN(m.G)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,""); return nlSolo(m.G)?(g||a)+".official":(a||"artist")+"."+g; };
 function npcSnUser(uid){ return null;  const id=String(uid).slice(2), m=nlM(id); if(!m||!nlOn()) return null; return {id:uid,u:nlSnHandle(id),name:nlName(id),g:strHash(m.G)%6,ver:true,bio:`${nlSolo(m.G)?"":nlGN(m.G)+" "}${m.row[3].split("、")[0]} 🎤`,av:nlAvUrl(id),npc:1}; }
 /* SNS 頭像：團的代表色＋名字第一個字（做成小圖） */

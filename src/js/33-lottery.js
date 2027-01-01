@@ -12,7 +12,6 @@ const lotTix=()=>(S.get(K.lotTix,[])||[]).filter(x=>x&&x.id);
 /* 只有每月 1 號 21:00～24:00 轉得動；沒轉完的券留到下個月 1 號 */
 const lotLive=()=>Date.now()<lotOpenAt()+3*36e5;
 const lotReady=()=>lotLive()?lotTix().filter(x=>!x.drawn&&x.ts<lotOpenAt()):[];
-const lotWait=()=>{ const r=new Set(lotReady().map(x=>x.id)); return lotTix().filter(x=>!x.drawn&&!r.has(x.id)); };
 const coupons=()=>(S.get(K.coupons,[])||[]).filter(x=>x&&x.id);
 const cpLive=()=>coupons().filter(x=>!x.used);
 /* 找出手上還沒兌換的 5 張連號 */

@@ -22,10 +22,6 @@ html[data-theme] body .t-me .t-vc,.t-me .t-vc{color:#fff!important}
 @keyframes vEq{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
 .t-vc em,html[data-theme="dark"] .t-vc em,.t-me .t-vc em,html[data-theme="dark"] .t-me .t-vc em{color:inherit!important;font-size:15px!important;font-weight:700!important;letter-spacing:.02em;margin-left:4px}
 
-
-
-
-
 /* 忘記密碼（照 NSY）：全螢幕掉落吉祥物，中間一張霧面白卡 */
 .fg-w{background:rgba(20,14,34,.28)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;padding:0!important}
 .fg-d{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
@@ -54,7 +50,6 @@ html[data-theme] body .ws-sl b,.ws-sl b{color:#111!important}html[data-theme] bo
 .ws-track i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#222;transition:transform .3s var(--mo-out)}
 .ws-cnt{display:flex;align-items:center;gap:7px;font-size:15px;color:#9A9AA2;font-variant-numeric:tabular-nums}.ws-cnt b{color:#222;font-weight:700}.ws-cnt i{width:1px;height:12px;background:#C9C9CF}
 .ws-plus{width:34px;height:34px;border-radius:50%;border:1px solid #E5E5EA;background:#fff;color:#222;font-size:18px;display:grid;place-items:center;padding:0}
-
 
 .ws-pts{display:flex;align-items:center;gap:8px;margin-top:14px;padding:4px 4px 0}
 .ws-pts span{font-size:13px;color:var(--ink-3)}.ws-pts b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}.ws-pts b i{font-style:normal;color:#8843FB;font-size:12px;margin-left:3px}
@@ -236,11 +231,6 @@ html[data-theme] body .st-fx button.on,.st-fx button.on{background:rgba(255,255,
 .sn-hlc.add{display:grid;place-items:center;background:none}html body .sn-hlc.add:not(.dk-keep){box-shadow:0 0 0 1px rgba(127,127,127,.55)!important}.sn-hlc.add .si{stroke-width:1.6}.sn-hlc.add .si{width:26px;height:26px}
 .sn-hls small{font-size:12px}
 
-
-
-
-
-
 .sn-nth{margin:14px 16px 6px;font-size:16px;font-weight:700}
 .sn-fb{flex:none;padding:7px 14px;border-radius:8px;border:0;background:#EFEFEF;color:#000;font:inherit;font-size:13px;font-weight:600}.sn-fb.pri{background:#0095F6;color:#fff}
 html[data-theme="dark"] .sn-fb{background:#363636;color:#F5F5F5}html[data-theme="dark"] .sn-fb.pri{background:#0095F6;color:#fff}
@@ -270,12 +260,6 @@ html[data-theme="dark"] .fg-d{box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 
 html[data-theme="dark"] .fg-blob{opacity:.35}
 .fg-it{position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;line-height:1;background-size:contain;background-repeat:no-repeat;background-position:center;will-change:transform;filter:drop-shadow(0 4px 6px rgba(90,40,160,.18));pointer-events:none}
 .fg-it.held{filter:drop-shadow(0 12px 14px rgba(90,40,160,.3))}
-
-
-
-
-
-
 
 .fg-ok{pointer-events:auto;margin-top:12px;height:44px;min-width:140px;padding:0 26px;border:0;border-radius:999px;background:#8843FB;color:#fff;font:inherit;font-size:15px;font-weight:800;box-shadow:0 10px 20px -10px rgba(136,67,251,.8);transition:transform .12s}
 .fg-ok:active{transform:scale(.96)}

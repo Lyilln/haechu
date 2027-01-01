@@ -31,8 +31,6 @@ textarea.ag::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellips
 .stk-tabs{display:flex;gap:6px;margin-bottom:6px}.stk-tabs button{width:44px;height:44px;border:0;border-radius:12px;background:none;padding:3px;opacity:.55}.stk-tabs button.on{opacity:1;background:color-mix(in srgb,var(--violet,#8843FB) 14%,transparent)}.stk-tabs img{width:100%;height:100%;object-fit:contain}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:186px;overflow-y:auto}.stk-grid button{border:0;background:none;padding:2px;border-radius:12px;aspect-ratio:1}.stk-grid button:active{background:color-mix(in srgb,var(--violet,#8843FB) 12%,transparent)}.stk-grid img{width:100%;height:100%;object-fit:contain}
 
-
-
 @keyframes stkUp{from{transform:translateY(100%)}}
 .stk-grab{display:block;width:38px;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 20%,transparent);margin:4px auto 8px}
 
@@ -183,19 +181,6 @@ html:has(.tq-pv) .app>.t-foot,html:has(.tq-pv) #stkDock{visibility:hidden}
 /* ===== 星探 ===== */
 .sc{padding:8px 16px 40px;display:flex;flex-direction:column;gap:14px}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 .sc-rf{display:flex;gap:6px;margin-top:4px}.sc-rf input{flex:1;min-width:0;border:1px solid var(--sn-l,#DBDBDB);border-radius:16px;padding:6px 12px;font:inherit;font-size:16px;background:transparent;color:inherit}.sc-rf button{border:0;background:none;color:#0095F6;font:inherit;font-weight:600}
 /* ===== 代言・雜誌 ===== */
 .bz .section-h{margin-top:14px}.bz-pad{padding:0 4px 12px}
@@ -285,22 +270,7 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .ob-res .worst b{color:#E5484D}.ob-tags{font-size:12px!important}
 /* 偶像運動會 */
 .is{display:flex;flex-direction:column;gap:12px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
-.is-hero{border-radius:20px;padding:18px;background:linear-gradient(135deg,#0E1A3A,#1F3B8A);color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.is-hero small{font-size:9px;letter-spacing:.25em;opacity:.7}.is-hero b{font-size:22px}
-.is-led{font-family:ui-monospace,Menlo,monospace;color:#FFD23F;background:#000;border-radius:6px;padding:4px 10px;font-size:13px;letter-spacing:.06em;text-shadow:0 0 6px rgba(255,210,63,.7)}
-.is-off{border-radius:20px;padding:26px;background:linear-gradient(135deg,#0E1A3A,#1F3B8A);color:#fff;text-align:center}.is-off p{opacity:.8;margin:6px 0 0}
-.is-evs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.is-ev{border:0;border-radius:16px;background:var(--glass);color:var(--ink);font:inherit;padding:14px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.is-ev i{font-style:normal;font-size:26px}.is-ev small{font-size:11px;color:var(--ink-3)}.is-ev[disabled]{opacity:.5}
-.is-sb{border-radius:16px;background:#0B1430;color:#E8EEFF;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}.is-sb h3{margin:0 0 4px;font-size:14px;color:#FFD23F;letter-spacing:.04em}
-.is-sb.shame{background:#2A0E14}.is-sb.cheer{background:#0E2A1C}
-.is-row{display:flex;align-items:center;gap:10px;font-size:14px}.is-row em{font-style:normal;width:24px;text-align:center}.is-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.is-row small{flex:1;font-size:11px;opacity:.6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.is-row>span{margin-left:auto;font-family:ui-monospace,Menlo,monospace}.is-row>span+span{margin-left:8px}
-.is-num{color:#FFD23F;font-weight:700}.is-num i{font-style:normal;font-size:10px;opacity:.7;margin-left:2px}
-.is-dim{margin:0;font-size:12px;opacity:.6}
-.is-cb{display:flex;flex-direction:column;gap:6px;margin-top:6px}.is-cb button{border:0;border-radius:12px;background:#1F8A4C;color:#fff;font:inherit;font-weight:800;padding:12px;display:flex;justify-content:space-between;transition:transform .1s}.is-cb button.pop{transform:scale(1.04)}.is-cb small{font-family:ui-monospace,monospace;opacity:.85}
 
-
-
-
-.is-big{flex:1;border:0;border-radius:16px;background:#FFD23F;color:#111;font:inherit;font-size:20px;font-weight:900;padding:18px;touch-action:manipulation;-webkit-user-select:none;user-select:none}.is-big:active{transform:scale(.97)}.is-big.half{background:#39C5FF}
-.is-res{flex:1;margin:0;font-size:22px;font-weight:900;color:#FFD23F;display:flex;align-items:center}
 @keyframes bbBob{50%{transform:translateY(-4px) rotate(-2deg)}}@keyframes bbShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 /* 藝人 FOC：本週狀況一條 */
 .foc-now{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:2px 0 10px;border-radius:18px;background:var(--glass);border:1px solid var(--line,rgba(0,0,0,.06));color:var(--ink);font:inherit}
@@ -334,15 +304,9 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .isg2{position:fixed;inset:0;z-index:300;background:#0B1026;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .isg2 header{display:flex;align-items:center;gap:10px;padding:10px 14px}.isg2 header b{flex:1;font-size:17px}.isg2 header span{font-size:12px;opacity:.7}
 .isg2 header button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:15px}
-.isg2-stage{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.isg2-stage canvas{display:block;touch-action:none}
-.isg2-msg{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-weight:900;font-size:20px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
-.isg2-msg.pop{animation:isPop .5s var(--mo-pop)}@keyframes isPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.isg2-ctl{display:flex;gap:10px;padding:14px;min-height:96px;align-items:center;justify-content:center}
-.isg2-btn{flex:1;height:76px;border:0;border-radius:22px;background:linear-gradient(180deg,#A78BFA,#7C3AED);color:#fff;font:inherit;font-size:20px;font-weight:900;box-shadow:0 6px 0 #5B21B6,0 10px 24px rgba(124,58,237,.4);touch-action:none;user-select:none;-webkit-user-select:none}
-.isg2-btn.half{flex:1}.isg2-btn.on,.isg2-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #5B21B6}
-.isg2-tip{margin:0;opacity:.7;font-size:14px}
-.isg2-ctl .is-res{font-size:22px;font-weight:900;margin:0 10px 0 0}.isg2-ctl .is-big{height:60px;padding:0 30px;border:0;border-radius:18px;background:#FFD23F;color:#1B1530;font-weight:900;font-size:18px}
+
+@keyframes isPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
 .wsp-stick{width:auto;height:82%;max-width:80%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(80,60,120,.18))}
 .wsp-ls{width:100%;height:360px;border-radius:20px;background:radial-gradient(circle at 50% 40%,#F6F2FF,#EEE9F8)}
 .wsp-th .wsp-stick{position:absolute;top:16%;bottom:6%;left:0;right:0;margin:auto;height:78%;width:auto;max-width:88%}
@@ -355,14 +319,11 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .trk-ed .trk-sh button.on{width:auto;min-width:96px;padding:0 16px;white-space:nowrap;font-size:14px}
 /* 即將登場：出道／回歸預告 */
 
-
-
 .pre-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pre-tx em{font-style:normal;font-size:10px;letter-spacing:.24em;font-weight:800;color:var(--violet,#8843FB)}.pre-tx b{font-size:16px}.pre-tx small{font-size:12px;color:var(--ink-3)}
 
 /* iPhone 的日期欄會比其他欄寬、樣子不一樣：統一成跟其他輸入框一樣 */
 input[type="date"].a-nick-in,input[type="datetime-local"].a-nick-in{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:44px;line-height:44px;padding-top:0;padding-bottom:0}
 input[type="date"].a-nick-in::-webkit-date-and-time-value,input[type="datetime-local"].a-nick-in::-webkit-date-and-time-value{text-align:center;margin:0}
-
 
 /* 11/12 限動打字：整片蓋滿、全部放上半部（字型列 → 顏色列 → 輸入的字），鍵盤不會蓋到 */
 .ste-panel.txtp{background:rgba(0,0,0,.6)}

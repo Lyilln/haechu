@@ -134,7 +134,6 @@ async function hbQuickSync(un){ try{ for(let i=0;i<80&&!KVX.ready;i++) await new
   }catch(e){ try{ console.warn("hbQuickSync",e&&e.message); }catch(x){} return false; } }
 async function hbPullAll(opt={}){ for(let i=0;i<80&&!KVX.ready;i++) await new Promise(r=>setTimeout(r,100));   /* 等手機的大空間讀完：不然會以為手機上沒有資料，剛發還沒傳上去的東西就被雲端舊的蓋掉 */
   const rows=[]; for(let off=0;off<20000;off+=1000){ const part=await hbFetch(`/rest/v1/kv?select=k,v,ver,updated_at&order=k.asc&offset=${off}&limit=1000`); if(!Array.isArray(part)) break; rows.push(...part); if(part.length<1000) break; }
-  try{ let tot=0; const sz=rows.map(r=>{ const n=JSON.stringify(r.v==null?null:r.v).length; tot+=n; return [r.k,n]; }); HB.kvSz=tot; HB.kvTop=sz.sort((a,b)=>b[1]-a[1]).slice(0,12); }catch(e){}
   if(opt.clean) hbPendSet({});   /* 試玩結束：手機上改過的全部不算，完全照雲端 */
   const pend=hbPendGet(), keep={}; Object.keys(pend).forEach(k=>{ if(hbSyncable(k)) keep[k]=hbReadLocal(k); });
   const snap={}; if(!opt.clean) HB_GUARD().forEach(k=>{ const v=hbReadLocal(k); if(v!=null) snap[k]=v; });
@@ -146,6 +145,7 @@ async function hbPullAll(opt={}){ for(let i=0;i<80&&!KVX.ready;i++) await new Pr
   Object.keys(keep).forEach(k=>{ if(!seen.has(k)&&keep[k]!=null){ hbWriteLocal(k,keep[k]); HB.dirty.add(k); } });
   Object.keys(snap).forEach(k=>{ if(!seen.has(k)&&!(k in keep)){ hbWriteLocal(k,snap[k]); HB.dirty.add(k); } });
   if(KVX.ok) bigBefore.forEach(k=>{ if(!seen.has(k)&&!(k in keep)&&!(k in snap)) kvxPut(k,null); });
+  try{ let tot=0; const sz=rows.map(r=>{ const n=(HB.base[r.k]||"").length; tot+=n; return [r.k,n]; }); HB.kvSz=tot; HB.kvTop=sz.sort((a,b)=>b[1]-a[1]).slice(0,12); }catch(e){}
   HB.pulled=Date.now(); HB.full=Date.now(); applyRoster(); if(HB.dirty.size){ clearTimeout(HB.ft); HB.ft=setTimeout(hbFlush,200); } hbMetaSave(); }
 /* 兩個人同時改同一份資料：用上次同步的版本當基準，各自改的地方都留下 */
 const hbJ=x=>JSON.stringify(x===undefined?null:x);
@@ -354,11 +354,15 @@ const BUILD=window.HC_BUILD||"dev";   /* 版本號寫在 index.html（build.py �
 /* 有新版本：先在背後把新版的檔案下載好（存進手機），按「更新」時就不用再等下載 */
 async function verPrefetch(v){ try{ const r=await fetch("index.html?v="+encodeURIComponent(v),{cache:"no-store"}); if(!r.ok) return; const t=await r.text();
   const L=[...new Set([...t.matchAll(/(?:src|href)="((?:app\.(?:js|css)|vendor\/[^"]+)\?v=[^"]+)"/g)].map(m=>m[1]))]; await Promise.all(L.map(u=>fetch(u).then(x=>x.ok&&x.blob()).catch(()=>{}))); }catch(e){} }
+const verSig=t=>[...String(t).matchAll(/(?:src|href)="(app\.(?:js|css)\?v=[^"]+)"/g)].map(m=>m[1]).sort().join("|"), VER_SIG=(()=>{ try{ return [...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(e=>e.getAttribute("src")||e.getAttribute("href")).filter(u=>/^app\.(js|css)\?v=/.test(u||"")).sort().join("|"); }catch(e){ return ""; } })();
+async function verReal(v){ try{ const r=await fetch("index.html?v="+encodeURIComponent(v),{cache:"no-store"}); if(!r.ok) return false; const t=await r.text(); return t.includes('HC_BUILD="'+v+'"')&&(!VER_SIG||[...new Set(verSig(t).split("|"))].join("|")!==VER_SIG); }catch(e){ return false; } }
 async function verCheck(){ if(!HB_ON||BUILD==="dev") return; try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const [v,qt]=(await r.text()).trim().split(/\s+/);   /* 後面寫 quiet＝只改管理員端：不跳提示，下次回到 App 時安靜換新 */
-  if(v&&v!==BUILD&&(ui.verNew!==v||Date.now()-(ui.verTs||0)>30*60e3)){ ui.verNew=v; ui.verTs=Date.now(); await verPrefetch(v);
+  /* 1/1 她：沒更新也跳提示。GitHub 各地的主機換新有快有慢，問到還沒換的那台會把「舊版」當成新版；另外同一版每 30 分鐘又跳一次。
+     現在要同時符合才算：版本比現在新、那台真的已經拿得到新版、程式內容真的不一樣；同一版只提醒一次 */
+  if(v&&/^\d{14}$/.test(v)&&v>BUILD&&ui.verNew!==v&&!verCheck.on){ verCheck.on=1; let ok=false; try{ ok=await verReal(v); }finally{ verCheck.on=0; } if(!ok) return; ui.verNew=v; await verPrefetch(v);
     /* 登入頁（還沒登入）不跳提示：沒在打字就直接安靜換成新版，有打字就等下次 */
     let si=null; try{ si=session(); }catch(e){} if(!si){ if(![...document.querySelectorAll("input,textarea")].some(x=>String(x.value||"").trim())) location.replace(location.pathname+"?v="+encodeURIComponent(v)+location.hash); return; }
-    if(qt==="quiet") return; toast("HAECHU 有新版本","更新","appReload"); } }catch(e){} }
+    if(qt==="quiet") return; try{ if(localStorage.getItem("hc_ver_told")===v) return; localStorage.setItem("hc_ver_told",v); }catch(e){} toast("HAECHU 有新版本","更新","appReload"); } }catch(e){} }
 let verHid=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ verHid=Date.now(); return; }   /* 離開 App 一陣子再回來、又有新版本：沒在打字就直接換新版（舊版的手機會把資料弄亂） */
   if(ui.verNew&&ui.verNew!==BUILD&&verHid&&Date.now()-verHid>90e3&&!ui.snDraft&&![...document.querySelectorAll("textarea,input")].some(x=>x.type!=="file"&&x.type!=="range"&&x.type!=="checkbox"&&String(x.value||"").trim())){ try{ navSave&&navSave(); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(ui.verNew)+location.hash); } });
 setInterval(verCheck,5*60e3); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) verCheck(); }); setTimeout(verCheck,2500);

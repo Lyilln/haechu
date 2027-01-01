@@ -67,7 +67,6 @@ function vsPlayer(o){ const P={pos:0,on:true,T:[],raf:0,t0:0}, dur=o.dur, cm=(o.
   const seek=x=>{ stop(); P.pos=Math.max(0,Math.min(dur,x)); const was=P.on||P.pos<dur; build(); P.W.classList.add("ff"); o.evs.forEach(([t,f])=>{ if(t<=P.pos) f(P.W,true); }); void P.W.offsetWidth; requestAnimationFrame(()=>P.W&&P.W.classList.remove("ff")); P.bar.value=P.pos; P.tm.textContent=vspT(P.pos); P.bar.style.setProperty("--p",P.pos/dur*100+"%"); if(was) play(); else { P.on=false; P.pp.innerHTML=VSP_ICON.play; } };
   P.toggle=()=>{ if(P.pos>=dur) seek(0); else if(P.on) pause(); else play(); }; P.stop=stop;
   build(); o.evs.filter(e=>e[0]===0).forEach(([,f])=>f(P.W,false)); play(); return P; }
-const vsAirOk=ep=>!!(ep&&ep.st==="done"&&ep.res&&(ep.maf||ep.rd||ep.ob2));
 const vsAirDur=ep=>ep.maf?4200+ep.mids.length*700+900+9500:0;
 function vsAir(ep){ if(ep&&ep.rd&&ep.st==="done") return rdAir(ep); if(ep&&ep.ob2&&ep.st==="done") return ob2Air(ep); if(!ep||!ep.maf||ep.st!=="done") return; const M=ep.maf, r=ep.res||{}, my=(ep.bets||{})[myEmail()], P=s=>`<div class="vsa-sc">${s}</div>`, hit=my&&my.mid===M.spy;
   const B=Object.values(ep.bets||{}), pool=B.reduce((a,b)=>a+b.n,0), wp=B.filter(b=>b.mid===M.spy).reduce((a,b)=>a+b.n,0), back=hit&&wp?Math.floor(pool*(1-VS_CUT)*my.n/wp):0;

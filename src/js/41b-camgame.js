@@ -4,7 +4,7 @@
    ・每首歌、每個節目、每週，每位成員玩一輪（20 秒）；分數＝鏡頭表現（0～100）
    ・鏡頭表現加到那個節目的票數：全部成員鏡頭表現的平均 ÷ 10（最多 +10 票），沒玩的成員算 0
    ========================================================= */
-const CAMG="daisuki_camg", CAM_N=5, CAM_SEC=20;
+const CAMG="daisuki_camg";
 const camAll=()=>S.get(CAMG,{})||{};
 const camScores=(sid,show,wk)=>((((camAll()[wk||curWeek()]||{})[show])||{})[sid])||{};
 function camBonus(sid,show,wk){ if(CAM_OFF) return 0; try{ const so=songOf(sid); if(!so||so.demo) return 0; const mems=grpMembers(so.gid); if(!mems.length) return 0; const C=camScores(sid,show,wk); return Math.round(mems.reduce((a,m)=>a+(+C[m]||0),0)/mems.length/10); }catch(e){ return 0; } }

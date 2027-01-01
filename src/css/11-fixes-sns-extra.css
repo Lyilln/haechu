@@ -208,7 +208,6 @@ html[data-theme="dark"] .sn-vbusy>div{background:#262626;color:#F5F5F5}html[data
 .sn-sugc .pri{width:100%;border:0;border-radius:8px;background:#0095F6;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:7px 0}
 /* ===== 分享到限時動態 ===== */
 
-
 .sn-spost{position:absolute;inset:0;background:var(--sg);display:grid;place-items:center}
 .sn-spost.gone{color:#fff}
 .sn-spc{position:relative;z-index:3;width:72%;max-width:320px;border:0;border-radius:14px;background:#fff;color:#000;padding:0;overflow:hidden;font:inherit;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.35);display:flex;flex-direction:column}
@@ -289,8 +288,6 @@ html[data-theme="dark"] .sn-vbusy>div{background:#262626;color:#F5F5F5}html[data
 /* ===== 個人檔案對照 IG ===== */
 .sn-pav{position:relative;flex:none;display:inline-block}
 
-
-
 .sn-ph{padding-top:30px}
 .sn-padd{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;border:3px solid var(--b,#fff);background:var(--t,#000);color:var(--b,#fff);font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
 
@@ -309,7 +306,6 @@ html.sn-vshrink .sn-reel1 .sn-rbg{bottom:62vh}html.sn-vshrink .sn-reel1 .sn-rbg 
 html.sn-vshrink .sn-reel1 .sn-rr,html.sn-vshrink .sn-reel1 .sn-rb,html.sn-vshrink .sn-reel1 .sn-prog{opacity:0;pointer-events:none}
 html.sn-vshrink .sn-shw{background:transparent}html.sn-vshrink .sn-sh{max-height:62vh;height:62vh}
 .sn-cemo{display:flex;justify-content:space-around;padding:8px 10px 2px;border-top:.5px solid var(--sn-l,#DBDBDB)}.sn-cemo button{border:0;background:none;font-size:24px;padding:2px}
-
 
 .sn-colh{display:flex;align-items:center;gap:12px;padding:10px 16px}.sn-colh>span:nth-child(2){flex:1;display:flex;flex-direction:column}.sn-colh small{color:#8E8E8E;font-size:12px}.sn-colh .si{fill:currentColor}
 .sn-colth{position:relative;flex:none;width:44px;height:44px;border-radius:8px;overflow:hidden;background:rgba(127,127,127,.15)}.sn-colth .sn-img,.sn-colth .sn-pic{position:absolute;inset:0}.sn-colth .sn-ri{display:none}
@@ -331,8 +327,6 @@ html.sn-vshrink .sn-shw{background:transparent}html.sn-vshrink .sn-sh{max-height
 .sn-pick:has(+.sn-aud){aspect-ratio:3/4}
 .sn-tagr{margin:4px 16px 0;width:calc(100% - 32px);padding:14px 4px;border-top:.5px solid color-mix(in srgb,var(--t,#fff) 14%,transparent)!important;border-bottom:.5px solid color-mix(in srgb,var(--t,#fff) 14%,transparent)!important}
 .sn-cap{padding:14px 20px}
-
-
 
 /* 粉絲貼文：藝人回覆 */
 .fp-rb{border:0;background:none;padding:4px 2px;color:var(--violet,#8843FB);font:inherit;font-size:13px;font-weight:700;margin-right:auto}

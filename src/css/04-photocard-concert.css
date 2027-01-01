@@ -1,12 +1,6 @@
 /* HAECHU｜PHOTOCARD、抽卡、演唱會 */
 /* ===== PHOTOCARD ===== */
 
-
-
-
-
-
-
 .pc{position:relative;display:block;width:100%;aspect-ratio:5/7;border-radius:12px;overflow:hidden;color:#fff;box-shadow:0 10px 22px -12px rgba(60,30,120,.55);border:2px solid #fff;text-align:left}
 .pc-bg{position:absolute;inset:0;background:linear-gradient(160deg,var(--c1),var(--c2))}
 .pc.t2{border-color:#FDE68A;box-shadow:0 0 0 1px #F9A8D4,0 10px 22px -12px rgba(60,30,120,.55)}
@@ -19,7 +13,6 @@
 .pc-ft b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-ft small{display:block;font-size:9.5px;opacity:.9}.pc-ft i{font-style:normal;font-size:10px;color:#FDE68A;letter-spacing:1px}
 .pc.big{width:240px;font-size:22px;border-radius:20px}.pc.big .pc-ft b{font-size:18px}.pc.big .pc-ft small{font-size:13px}.pc.big .pc-ft i{font-size:15px}
 
-
 .gd-grid{display:grid;gap:10px;width:100%;max-width:420px;margin:auto 0}
 .gd-grid.n1{grid-template-columns:180px;justify-content:center}
 .gd-grid.n10 .pc{font-size:11px}.gd-grid.n10 .pc-ft small,.gd-grid.n10 .pc-sp{display:none}.gd-grid.n10 .pc-ft{padding:10px 5px 4px}.gd-grid.n10 .pc-ft b{font-size:9.5px}
@@ -29,20 +22,10 @@
 @keyframes gdIn{from{opacity:0;transform:translateY(30px) scale(.8)}}
 .gd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
 
-
 .gd-face{transform:rotateY(180deg)}
 .gd-card.open .gd-face{transform:rotateY(0)}
 .gd-card.rare .gd-face{animation:rarePop .6s ease .3s}
 @keyframes rarePop{50%{transform:scale(1.12)}}
-
-
-
-
-
-
-
-
-
 
 .cv .cv-tilt{transition:transform .15s;transform-style:preserve-3d}
 /* ===== PHOTOCARD v2 ===== */
@@ -59,9 +42,6 @@
 .cv-tag.t2{background:rgba(249,168,212,.3);color:#FBCFE8}.cv-tag.t3{background:linear-gradient(90deg,#FDE68A,#F9A8D4);color:#5B21B6}
 .cv-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
 .cv .cv-tip{margin-top:10px;color:rgba(255,255,255,.6);font-size:11.5px}
-
-
-
 
 @keyframes gdGlow{50%{box-shadow:0 0 0 2px #FDE68A,0 0 26px rgba(251,191,36,.85)}}
 .gd-new{position:absolute;left:-1px;top:-6px;font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#F472B6,#8843FB);padding:2px 7px;border-radius:999px;box-shadow:0 2px 8px rgba(168,85,247,.5)}
@@ -85,7 +65,6 @@
 .pl-c{position:relative;padding:0;min-width:0}.pl-c .pc{font-size:10px}.pl-c .pc-ft small,.pl-c .pc-sp{display:none}.pl-c .pc-ft{padding:10px 5px 4px}.pl-c .pc-ft b{font-size:9.5px}
 .pl-c.lock .pc{filter:blur(3px) saturate(.6);opacity:.55}
 .pl-q{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:#6F2FE6}
-
 
 .cb-tabs{display:flex;gap:6px;margin:14px 0 6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6)}
 .cb-tabs button{flex:1;padding:8px;border-radius:999px;font-size:13px;font-weight:800;color:#A47BFF}
@@ -183,10 +162,6 @@
 /* ===== 演唱會燈海 v2 ===== */
 .cl-sub{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
 
-.foc-cc{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.6);display:flex;flex-direction:column;gap:2px}
-.foc-cc b{font-size:14px;color:#5B21B6}.foc-cc small{font-size:12px;color:var(--ink-3)}
-.foc-cc.on{background:linear-gradient(135deg,rgba(196,181,253,.45),rgba(249,168,212,.45))}
-.foc-cc+.btn{margin-top:10px}
 .cc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F3EEFF}
 .cc-row.on .cc-i small{color:#DB2777;font-weight:800}.cc-row.done{opacity:.6}
 .cc-av{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900}
@@ -204,7 +179,6 @@
 .cc-fb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .cc-lv{opacity:.9}
 .rg-w{position:fixed;inset:0;z-index:92;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
-
 
 .rg-w canvas{position:absolute;inset:0;width:100%;height:100%}
 .rg-hud{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:10px;z-index:2}
@@ -233,9 +207,6 @@
 .rg-rb{display:flex;gap:10px;width:100%;max-width:360px}.rg-rb .btn{flex:1}.rg-rb .btn-soft{background:linear-gradient(135deg,rgba(192,132,252,.35),rgba(244,114,182,.35));color:#fff;border:1px solid rgba(255,255,255,.25)}
 body.rg-on .concert2 .cc-top,body.rg-on .concert2 .cc-foot,body.rg-on .concert2 .cc-heat,body.rg-on .concert2 .cc-cmd{opacity:0;pointer-events:none;transition:opacity .3s}
 
-
-
-.lsp-songs{display:flex;flex-wrap:wrap;gap:8px}.lsp-songs button{height:38px;padding:0 14px;border-radius:14px;background:#fff;color:#6F2FE6;font-size:13px;font-weight:800;box-shadow:0 4px 12px -8px rgba(124,58,237,.5)}
 .lsp-n{display:block;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
 .cm-row{padding:12px 0;border-bottom:1px solid #F3EEFF}
 .cm-i b{display:block;font-size:14px}.cm-i small{font-size:11.5px;color:var(--ink-3)}

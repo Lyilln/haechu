@@ -38,7 +38,7 @@ const npcAvL=mid=>npcMImg(mid,"l")||npcAv(mid);   /* 生活照：SNS、個人社
 /* ---------- 讀取時加進去、寫回去時濾掉 ---------- */
 const NPC_LK="daisuki_npc_lk2";
 function npcPostsGen(){ try{ const lk=S.get(NPC_LK,{})||{}; return nlGen("cm").map(p=>{ const m=nlM(p.mid); return {id:"npcp_"+p.id,member:npcMid(m.G,m.i),group:npcGid(m.G),ts:p.ts,text:p.t,likedBy:(lk["npcp_"+p.id]||[]).slice(),likes:(lk["npcp_"+p.id]||[]).length,npcBase:p.base,npcTr:p.z,tag:"日常"}; }); }catch(e){ return []; } }
-const npcWkDef={};   /* SKpedia 預設頁（npc 團體頁、成員頁），內容在 39c */
+/* SKpedia 預設頁（npc 團體頁、成員頁），內容在 39c */
 (function(){ const g0=S.get, s0=S.set;
   S.get=function(k,fb){ const v=g0.apply(S,arguments);
     try{

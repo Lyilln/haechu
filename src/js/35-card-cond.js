@@ -144,7 +144,6 @@ const CONDOV={};
 function condOvKey(c,seed){ return seed+"|"+(c.lv||0)+"|"+(c.d||[]).join(","); }
 /* 12/16 改用 blob: 短網址（以前是很長的 data: 圖片字串塞在畫面裡，每次重畫都要重新解碼，滑起來卡） */
 function condOvMake(c,seed){ const k=condOvKey(c,seed); if(CONDOV[k]!=null) return CONDOV[k]; try{ const d=condOverlay(c,seed,240,371).toDataURL("image/png"), b=atob(d.split(",")[1]), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); CONDOV[k]=URL.createObjectURL(new Blob([a],{type:"image/png"})); }catch(e){ CONDOV[k]=""; } return CONDOV[k]; }
-function condOvUrl(c,seed){ return condOvMake(c,seed); }
 const CONDQ=new Map(); let condQT=0;
 function condOvQ(c,seed){ const k=condOvKey(c,seed); if(CONDOV[k]!=null) return {u:CONDOV[k]}; const h="o"+strHash(k); if(!CONDQ.has(h)) CONDQ.set(h,[c,seed]); if(!condQT) condQT=setTimeout(condQRun,16); return {u:"",h}; }
 function condQRun(){ condQT=0; const t=performance.now(); for(const [h,[c,seed]] of CONDQ){ CONDQ.delete(h); const u=condOvMake(c,seed); if(u) document.querySelectorAll(`[data-ovk="${h}"]`).forEach(e=>{ e.style.backgroundImage=`url(${u})`; e.removeAttribute("data-ovk"); }); if(performance.now()-t>12) break; }

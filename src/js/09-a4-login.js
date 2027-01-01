@@ -1,0 +1,17 @@
+/* ---------- 登入（1/1 重做）：背後的燈海和 logo 是 index.html 的 #hcSc（跟開場同一個場景），這裡只有從下面上來的表單 ----------
+   ・上次登入過的帳號直接帶入，只要打密碼；密碼可以看；帳密錯的時候打過的帳號會留著 */
+const AU_EYE=o=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>${o?"":'<path d="M4 20L20 4"/>'}</svg>`;
+function viewAuth(){
+  if(ui.resuming) return `<main class="auth boot" aria-busy="true"></main>`;   // 打開 App 確認登入中：停在開場畫面，不要閃登入表單
+  const busy=ui.authBusy, reg=ui.authMode==="reg", last=acctUser(S.get(K.lastEmail,"")||""), known=!reg&&!!last&&!ui.auOther&&!(ui.auEm&&ui.auEm!==last), err=ui.loginErr?`<p class="au-er" role="alert">${ui.loginErr}</p>`:"";
+  const pw=(id,ac)=>`<label class="au-f"><span>密碼</span><input id="${id}" type="${ui.auSee?"text":"password"}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button type="button" class="au-ey" data-a="auSee" aria-label="${ui.auSee?"藏起密碼":"看密碼"}">${AU_EYE(ui.auSee)}</button></label>`;
+  const em=(id,v,hide)=>`<label class="au-f${hide?" hid":""}"><span>帳號</span><input id="${id}" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" value="${esc(v)}"${hide?' tabindex="-1"':""} required></label>`;
+  const go=(t,b)=>`<button class="btn btn-main btn-block au-go" type="submit" ${busy?"disabled":""}>${busy?`<i class="au-sp"></i>${b}`:t}</button>`;
+  return `<main class="auth"><h1 class="au-h1">${APP_NAME}</h1><section class="au-c${ui.auIn?" st":""}${err&&!busy?" shk":""}">
+    ${reg?`<form id="reg" autocomplete="on"><h2>加入 HAECHU</h2><div class="au-g">${em("rEm",ui.auEm||"")}<label class="au-f"><span>暱稱</span><input id="rNm" maxlength="20" placeholder="之後可以改" required></label>${pw("rPw","new-password")}</div>${err}${go("開始","註冊中")}<button class="au-lk" type="button" data-a="authMode" data-v="login">已經有帳號，登入</button></form>`
+    :`<form id="login" autocomplete="on"><h2>${known?"歡迎回來":"登入"}</h2>${known?`<div class="au-me"><i>${esc([...last][0].toUpperCase())}</i><b>${esc(last)}</b><button type="button" data-a="auOther">換帳號</button></div>`:""}<div class="au-g">${em("em",known?last:ui.auEm||"",known)}${pw("pw","current-password")}</div>${err}${go("登入","登入中")}
+      <div class="au-ft"><button class="au-lk" type="button" data-a="forgotPw">忘記密碼</button></div>${known?"":`<a class="au-ty" href="./try/">還沒有帳號？<b>先試玩</b></a>`}</form>`}</section></main>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="auSee"],[data-a="auOther"]'); if(!t) return; e.preventDefault(); e.stopPropagation();
+  if(t.dataset.a==="auSee"){ ui.auSee=!ui.auSee; const i=t.parentNode.querySelector("input"); i.type=ui.auSee?"text":"password"; t.innerHTML=AU_EYE(ui.auSee); t.setAttribute("aria-label",ui.auSee?"藏起密碼":"看密碼"); return; }
+  ui.auOther=1; ui.auEm=""; ui.loginErr=""; render(); const i=document.getElementById("em"); if(i) i.focus(); },true);
+document.addEventListener("input",e=>{ const i=e.target; if(!i) return; if(i.id==="em"||i.id==="rEm") ui.auEm=i.value.trim(); if(/^(em|pw|rEm|rPw|rNm)$/.test(i.id)&&ui.loginErr){ ui.loginErr=""; const p=document.querySelector(".au-er"), c=document.querySelector(".au-c"); if(p) p.remove(); if(c) c.classList.remove("shk"); } });

@@ -226,7 +226,6 @@ const NPC_INFO={
 const npcWkOrig=id=>String(id||"").slice(2);
 const npcWkName=id=>{ const f=npcWkOrig(id).split("/"); return npcN(f[0])+(f[1]==="chem"?"/成員間的化學反應":""); };   /* 「團名/成員間的化學反應」是另外一篇（照 Namuwiki 的「그룹/멤버 간 케미」） */
 const npcWkBody=o=>{ const ov=(S.get(NPCWK,{})||{})[o]; if(ov&&ov.body) return ov.body; const f=String(o).split("/"); return f[1]==="chem"?((typeof NPC_CHEM!=="undefined"&&NPC_CHEM[f[0]])||""):((NPC_INFO[o]||{}).body)||""; };
-const npcWkList=()=>Object.keys(NPC_INFO).map(o=>"n:"+o);
 function npcWkView(id){ const full=npcWkOrig(id), o=full.split("/")[0], chem=full.split("/")[1]==="chem", I=NPC_INFO[o]; if(!I||chem&&!npcWkBody(full)) return `<p class="wk-empty">找不到這個文件</p>`; const G=npcN(o), T=chem?G+"/成員間的化學反應":G, adm=typeof isAdminAcct==="function"&&isAdminAcct();
   if(ui.npcWkEd===full) return `<div class="wk-doc wkn"><div class="wk-doc-t"><h1>${esc(T)}</h1></div><p class="wkn-tip">「== 標題」是大段落、「=== 標題」是小段落、「* 」是條列；團名寫 {G}，會自動換成現在的名字。</p><textarea id="npcWkT" class="wkn-ta">${esc(npcWkBody(full))}</textarea><div class="wkn-btns"><button class="btn btn-soft" data-a="npcWkCancel">取消</button><button class="btn btn-main" data-a="npcWkSave" data-v="${esc(full)}">儲存</button></div></div>`;
   let body=npcWkBody(full).replace(/\{G\}/g,G); I.mem.forEach(m=>{ const nn=npcN(m[0]); if(nn!==m[0]) body=body.split(m[0]).join(nn); }); const secs=[]; let cur=null, sub=null; const toc=[];

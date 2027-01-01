@@ -12,14 +12,13 @@ const lnyPre=()=>{ try{ return Date.now()<LNY_A&&admSee(); }catch(e){ return fal
 const lnyOn=()=>{ const n=Date.now(); return n>=LNY_A&&n<=LNY_B||lnyPre(); };
 const lnyEnded=()=>Date.now()>LNY_B;
 const lnyPv=()=>Date.now()<LNY_A;
-const lnyDay=()=>{ const n=Math.min(Math.max(Date.now(),LNY_A),LNY_B), d=new Date(n); return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()-LNY_A)/864e5); };   /* 第幾天（0 開始） */
+/* 第幾天（0 開始） */
 const lnyDayKey=()=>{ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
 const lnyData=()=>{ const o=S.get(K.lny,{})||{}; if(o.pv&&!lnyPv()) return {}; return o; };   /* 預覽時玩的，正式開始就清掉 */
 const lnyPut=o=>{ if(lnyPv()) o.pv=1; else delete o.pv; S.set(K.lny,o); };
 const lnyLive=L=>(L||[]).filter(x=>x&&(lnyPv()||!x.pv));
 function lnyPts(n,why){ if(!(n>0)) return; S.set(K.points,points()+n); try{ const lg=S.get(K.earnLog,[])||[]; lg.push({k:"lny",n,why,ts:Date.now()}); S.set(K.earnLog,lg.slice(-600)); }catch(e){} }
 const lnyMems=()=>{ const f=followed(); return f.flatMap(g=>grpMembers(g).filter(m=>MEMBERS[m]&&!MEMBERS[m].official)); };
-const lnyAllMems=()=>Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group));
 const lnyAv=m=>`<i class="ln-av" style="background:${grad((MEMBERS[m]||{}).g||0)}">${mAvIn(m)}</i>`;
 
 /* ---------- 首頁：過年的客廳（12/31 她生的圖，天花板往上接了 110px、地毯往下接 40px） ----------

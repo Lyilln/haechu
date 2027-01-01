@@ -16,7 +16,6 @@ const xvSh=(t,r="")=>`<div class="xv-sh"><b>${t}</b>${r?`<i>${r}</i>`:""}</div>`
 /* 一列：o={av,avStyle,sq,title,sub,right,attrs,cls} */
 const xvRow=o=>`<${o.attrs?"button":"div"} class="xv-row ${o.cls||""}" ${o.attrs||""}><span class="xv-av ${o.sq?"sq":""}" ${o.avStyle?`style="${o.avStyle}"`:""}>${o.av||""}</span><span class="xv-t"><b>${o.title||""}</b>${o.sub?`<small>${o.sub}</small>`:""}</span>${o.right||""}</${o.attrs?"button":"div"}>`;
 const xvChip=(t,k="")=>`<span class="xv-chip ${k}">${t}</span>`;
-const xvBtn=(t,a,k="")=>`<button class="xv-bt ${k}" ${a}>${t}</button>`;
 const xvEmpty=t=>`<p class="xv-none">${t}</p>`;
 /* 分頁（管理員端：進行中／待處理／已結束）：記在 ui.xvSeg[key] */
 function xvSegCur(key,def){ ui.xvSeg=ui.xvSeg||{}; return ui.xvSeg[key]||def; }
@@ -25,7 +24,6 @@ const xvAdd=(t,a)=>`<button class="xv-add" ${a}>＋ ${t}</button>`;
 /* 團的頭像（照片或顏色） */
 const xvGAv=gid=>{ const g=groupOf(gid); if(!g) return {av:"?"}; const ph=typeof gPhoto==="function"?gPhoto(gid):""; return ph?{av:"",avStyle:`background:url('${ph}') center/cover`}:{av:esc((g.name||"?")[0]),avStyle:`background:${grad(g.g)}`}; };
 /* 全螢幕「現場」頁：上面細條（✕、名稱、右邊小膠囊）＋內容；關掉回到入口 */
-function xvLive(o){ return `<div class="xv-live ${o.cls||""}" ${o.style?`style="${o.style}"`:""}><header class="xv-top"><button class="xv-x" data-a="${o.close||"tCloseLayer"}" aria-label="關閉">✕</button><span class="xv-tn"><b>${o.title||""}</b>${o.sub?`<small>${o.sub}</small>`:""}</span>${o.right||""}</header>${o.body||""}</div>`; }
 /* 結算卡：六個活動共用 */
 function xvResult(o){ setLayer(`<div class="xv-res-w ${o.tone||""}"><div class="xv-conf"></div><section class="xv-res"><small>${o.small||""}</small><h2>${o.title||""}</h2><div class="xv-pt">${o.big||""}</div>${o.chips&&o.chips.length?`<div class="xv-rk">${o.chips.map(c=>`<span>${c}</span>`).join("")}</div>`:""}
     ${o.share?`<button class="xv-big" ${o.share}>分享到 SNS</button>`:""}<button class="xv-back" data-a="tCloseLayer">${o.back||"回到入口"}</button></section></div>`,"xvres"); try{ confetti(innerWidth/2,innerHeight/3); }catch(e){} }

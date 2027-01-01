@@ -44,8 +44,7 @@
 .wwg-pr b{font-family:"Songti TC","STSong",serif;font-size:17px;letter-spacing:.16em;color:#f6f1e5;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 .wwg-pr small{font-size:11.5px;color:#d6dcea;line-height:1.5}.wwg-pr em{font-style:normal;color:#f3dfa6}
 .wwg-pr .wwg-sm,.wwg-pr .wwg-cnt{font-size:10.5px;color:#b8c2d2}
-.wwg-pv{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:3px}
-.wwg-pv i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(207,224,242,.16);color:#cfe0f2;box-shadow:inset 0 0 0 1px rgba(207,224,242,.3)}.wwg-pv i.w{background:rgba(240,169,154,.16);color:#f0a99a;box-shadow:inset 0 0 0 1px rgba(240,169,154,.35)}
+
 /* 按鈕：白底金雕牌子＋金緞帶，置中上下排 */
 .wwg-bt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:8}
 .wwg-ribs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
