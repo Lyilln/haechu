@@ -392,76 +392,8 @@ function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null
     L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); }));
   if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
 setInterval(bzPay,60e3); setTimeout(bzPay,13e3);
-function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; return a.img?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
-/* 藝人：邀約清單、交件 */
-function viewBizArtist(mid,id){ if(id){ const b=bzGet(id); if(!b) return `<main class="page bz"><div class="vs-none"><b>這個邀約已取消</b></div></main>`; const a=(b.ans||{})[mid]||{}, mine=b.mids.includes(mid), dr=ui.bzD&&ui.bzD.id===id?ui.bzD:(ui.bzD={id,img:a.img||"",w:a.w,h:a.h,text:a.text||"",qa:(a.qa||[]).slice()});
-    return `<main class="page bz">${bzHero(b)}
-      ${mine&&bzOpen(b)&&!a.img&&a.st!=="ok"&&a.st!=="no"?`<section class="card vs-sec"><h3>邀約</h3><p class="bz-con">${esc(b.concept)}</p><p class="vs-wait">酬勞 ${fmt(b.reward)} 積分・${vsLeft(b.end)}</p><div class="bz-two"><button class="btn btn-soft" data-a="bzNo" data-id="${id}">婉拒</button><button class="btn btn-main" data-a="bzOk" data-id="${id}">接下</button></div></section>`:""}
-      ${mine&&bzOpen(b)&&a.st==="ok"&&!a.img?`<section class="card vs-sec"><h3>${b.type==="mag"?"畫報拍攝":"廣告拍攝"}</h3><p class="bz-con">${esc(b.concept)}</p>
-        <label class="bz-up">${dr.img?`<img class="bz-img" data-mid="${dr.img}" alt="">`:`<span class="bz-upi"><b>＋ 上傳照片</b></span>`}<input type="file" accept="image/*" id="bzPic"></label>
-        ${b.type==="ad"?`<label class="foc-lab">廣告文案</label><textarea id="bzTxt" class="vs-ta" rows="3" maxlength="120" placeholder="輸入文字">${esc(dr.text)}</textarea>`
-          :(b.qs||[]).map((q,i)=>`<label class="foc-lab">Q. ${esc(q)}</label><textarea class="vs-ta bzQa" data-i="${i}" rows="3" maxlength="300" placeholder="輸入文字">${esc(dr.qa[i]||"")}</textarea>`).join("")}
-        <button class="btn btn-main btn-block" data-a="bzSend" data-id="${id}">交件</button></section>`:""}
-      ${a.st==="no"?`<p class="vs-wait bz-pad">已婉拒這個邀約</p>`:""}
-      ${bzWorks(b,true)}</main>`; }
-  const L=bzAll(), mine=L.filter(b=>b.mids.includes(mid)), rest=L.filter(b=>!b.mids.includes(mid)&&bzSubs(b).length&&bzOut(b)), base="#/artist?tab=foc&p=biz";
-  const ans=b=>(b.ans||{})[mid]||{}, inv=mine.filter(b=>bzOpen(b)&&!ans(b).st&&!ans(b).img), todo=mine.filter(b=>bzOpen(b)&&ans(b).st==="ok"&&!ans(b).img), done=mine.filter(b=>ans(b).img);
-  const f=inv[0]||todo[0];
-  const top=f?xvHero({tone:"o",tag:vsLeft(f.end),small:`${inv[0]?"新的邀約":"待交件"}・${f.type==="mag"?"雜誌拍攝":"廣告代言"}`,title:esc(f.name),meta:`概念：${esc(f.concept||"")}・報酬 +${fmt(f.reward||0)}`,btns:inv[0]?[["接下邀約",`data-a="bzOk" data-id="${f.id}"`],["看內容",`data-a="uniGo" data-v="${base}&id=${f.id}"`,1]]:[["去拍攝交件",`data-a="uniGo" data-v="${base}&id=${f.id}"`]]})
-    :xvHero({tone:"o",small:"ENDORSEMENT・MAGAZINE",title:"還沒有新的邀約",meta:"公司會邀請你拍廣告或雜誌，交件就拿報酬"});
-  const likes=done.filter(b=>b.type==="ad").reduce((n,b)=>n+(((b.likes||{})[mid])||[]).length,0);
-  const card=(b,m)=>`<button class="bz2-c" data-a="uniGo" data-v="${base}&id=${b.id}">${b.type==="mag"?bzCover(b,{sm:true}):bzPhoto(b,m)}<span><b>${esc(b.name)}</b><small>${b.type==="ad"?`♡ ${fmt(((b.likes||{})[m]||[]).length)}`:`${fmt(Object.keys(b.buys||{}).length)} 人購買`}</small></span></button>`;
-  return `<main class="page bz xv bz2">${top}${xvStats([[done.filter(b=>b.type==="ad").length,"代言"],[done.filter(b=>b.type==="mag").length,"雜誌"],[fmt(likes),"總按讚"]])}
-    ${[...inv.slice(f===inv[0]?1:0),...todo.filter(b=>b!==f)].length?xvSh("待處理")+[...inv.slice(f===inv[0]?1:0),...todo.filter(b=>b!==f)].map(b=>xvRow({av:b.type==="mag"?"📖":"🧴",sq:1,avStyle:"background:var(--s2)",title:`${esc(b.name)}・${bzKind(b)}`,sub:`${ans(b).st==="ok"?"已接下・還沒交件":"等你回覆"}・${vsLeft(b.end)}`,right:xvChip(ans(b).st==="ok"?"製作中":"新邀約",ans(b).st==="ok"?"on":"w"),attrs:`data-a="uniGo" data-v="${base}&id=${b.id}"`})).join(""):""}
-    ${done.length?xvSh("我的作品",`${done.length} 個`)+`<div class="xv-g2">${done.map(b=>card(b,mid)).join("")}</div>`:""}
-    ${rest.length?xvSh("其他藝人")+`<div class="xv-g2">${rest.slice(0,6).map(b=>card(b,bzSubs(b)[0])).join("")}</div>`:""}</main>`; }
-function bzHero(b){ return xvHero({tone:b.type==="mag"?"k":"o",tag:bzOpen(b)?(b.type==="mag"?`拍攝中・${vsLeft(b.end)}`:`進行中・${vsLeft(b.end)}`):b.type==="mag"?"發售中":"已結束",small:b.type==="mag"?`MAGAZINE${b.issue?"・"+esc(b.issue):""}`:"ADVERTISEMENT",title:esc(b.name),meta:`${esc(b.mids.map(vsName).join("・"))}${b.concept?`<br>${esc(b.concept)}`:""}`}); }
-function bzCard(b,base,mid){ const sub=bzSubs(b), a=mid&&((b.ans||{})[mid]||{}), need=mid&&bzOpen(b)&&!a.img&&a.st!=="no";
-  return `<button class="bz-card" data-a="uniGo" data-v="${base}&id=${b.id}"><span class="bz-cv">${sub.length?bzPhoto(b,sub[0]):`<span class="bz-img ph" style="background:${grad(b.type==="mag"?1:4)}"></span>`}<em>${bzKind(b)}</em></span><span class="bz-ci"><b>${esc(b.name)}</b><small>${esc(b.mids.map(vsName).join("・"))}</small></span><i class="vs-st ${need?"on":""}">${need?"有新邀約":bzOpen(b)?vsLeft(b.end):b.type==="mag"?"發售中":"已結束"}</i></button>`; }
-/* 作品：代言＝照片＋文案＋愛心；雜誌＝買了才看得到全部 */
-function bzWorks(b,artist){ const sub=bzSubs(b); if(!sub.length) return ""; const me=myId(), own=artist||isAdminAcct(), bought=own||!!(b.buys||{})[me];
-  if(b.type==="ad") return `<section class="bz2-ads">${sub.map(m=>{ const a=b.ans[m], L=(b.likes||{})[m]||[]; return `<article class="bz2-st" ${artist?"":`data-dbl="bzLike" data-id="${b.id}" data-v="${m}"`}>${bzPhoto(b,m)}<div class="bz2-sto"><small>${esc(b.name)} × ${esc(vsName(m))}</small>${a.text?`<b>${esc(a.text)}</b>`:""}<div class="bz2-stf"><span>${artist?"":"點兩下按讚 +10"}</span><button class="bz-lk ${L.includes(me)?"on":""}" data-a="bzLike" data-id="${b.id}" data-v="${m}" ${artist?"disabled":""}>${L.includes(me)?"♥":"♡"} ${fmt(L.length)}</button></div></div><i class="bz2-heart">♥</i></article>`; }).join("")}</section>`;
-  if(!bzOut(b)&&!own) return "";
-  /* 雜誌：封面 → 每位藝人一頁（照片＋專訪）；沒買只能看到封面和第一題，後面變模糊 */
-  const pages=[`<div class="bz2-pg bz2-cov">${bzPhoto(b,sub[0])}<div><span>${esc(b.name)}</span><small>${esc(b.issue||"")}</small><b>${esc(sub.map(vsName).join("・"))}</b>${b.concept?`<p>「${esc(b.concept)}」</p>`:""}</div></div>`];
-  sub.forEach((m,k)=>{ const a=b.ans[m], qa=(b.qs||[]).map((q,i)=>a.qa&&a.qa[i]?{q,a:a.qa[i]}:null).filter(Boolean);
-    if(bought) pages.push(`<div class="bz2-pg bz2-in"><div class="bz2-ph">${bzPhoto(b,m)}</div><h3>${esc(vsName(m))}</h3>${qa.map((x,i)=>`<div class="bz-qa"><b>Q${i+1}. ${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join("")}</div>`);
-    else if(k===0) pages.push(`<div class="bz2-pg bz2-in"><h3>${esc(vsName(m))}</h3>${qa[0]?`<div class="bz-qa"><b>Q1. ${esc(qa[0].q)}</b><p>${esc(qa[0].a)}</p></div>`:""}<div class="bz2-blur">${qa.slice(1).map((x,i)=>`<div class="bz-qa"><b>Q${i+2}. ${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join("")||`<div class="bz-qa"><b>Q2. ……</b><p>……………………………………</p></div>`}</div>
-      <div class="bz2-lock"><b>🔒 後面還有 ${Math.max(1,sub.length*Math.max(1,(b.qs||[]).length)-1)} 段</b><small>解鎖後可以一直看・你有 ${fmt(points())} 積分</small><button class="xv-big" data-a="bzBuy" data-id="${b.id}">${fmt(b.price)} 積分解鎖</button></div></div>`); });
-  setTimeout(()=>{ const p=document.querySelector(".bz2-pages"); if(p&&!p.dataset.on){ p.dataset.on="1"; const dots=document.querySelectorAll(".bz2-dot i"); p.addEventListener("scroll",()=>{ const k=Math.round(p.scrollLeft/p.clientWidth); dots.forEach((x,i)=>x.classList.toggle("on",i===k)); },{passive:true}); } },0);
-  return `<section class="bz2-mag"><div class="bz2-pages">${pages.join("")}</div><div class="trp-dot bz2-dot">${pages.map((x,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div><p class="trp-hint">← 左右滑翻頁 →</p></section>`; }
-function viewBizFan(id){ if(id){ const b=bzGet(id); if(!b) return `<main class="page bz"><div class="vs-none"><b>找不到</b></div></main>`; return `<main class="page bz xv bz2">${bzSubs(b).length&&bzOut(b)?"":bzHero(b)}${bzSubs(b).length?"":`<p class="vs-wait bz-pad">拍攝中</p>`}${bzWorks(b,false)}</main>`; }
-  const f=followed(), me=myEmail(), L=bzAll().filter(b=>bzSubs(b).length&&bzOut(b)).sort((a,b)=>(b.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group))-a.mids.some(m=>MEMBERS[m]&&f.includes(MEMBERS[m].group)))||b.ts-a.ts);
-  const soon=bzAll().filter(b=>b.type==="mag"&&!bzOut(b)&&!String(b.id).startsWith("demo_")), go=b=>`data-a="uniGo" data-v="#/fan/core?p=biz&id=${b.id}"`, own=b=>(b.buys||{})[me]||(b.buys||{})[myId()];
-  /* 1/1 重做：書報攤。最新一本放大，其他雜誌一排，廣告像海報 */
-  const [nw,...om]=L.filter(b=>b.type==="mag"), ads=L.filter(b=>b.type==="ad").flatMap(b=>bzSubs(b).map(m=>({b,m}))), who=b=>esc(bzSubs(b).map(vsName).join("・"));
-  if(!L.length&&!soon.length) return `<main class="page bzk"><p class="bzk-no">還沒有廣告和雜誌</p></main>`;
-  return `<main class="page bzk">${nw?`<button class="bzk-n" ${go(nw)}><i>${bzCover(nw,{sm:true})}</i><span><b>${esc(nw.name)}</b><small>${who(nw)}${nw.concept?`<br>${esc(nw.concept)}`:""}</small><em>${own(nw)?"翻開":`${fmt(nw.price)} 積分`}</em></span></button>`:""}
-    ${om.length?`<h3>雜誌</h3><div class="bzk-r">${om.slice(0,20).map(b=>`<button ${go(b)}><i>${bzCover(b,{sm:true})}</i><b>${esc(b.name)}</b><small>${own(b)?"買過了":`${fmt(b.price)} 積分`}</small></button>`).join("")}</div>`:""}
-    ${soon.length?`<h3>拍攝中</h3>${soon.map(b=>`<div class="bzk-s">${esc(b.name)}　${esc(b.mids.map(vsName).join("・"))}<small>${vsLeft(b.end)}後上架</small></div>`).join("")}`:""}
-    ${ads.length?`<h3>廣告</h3><div class="bzk-a">${ads.slice(0,40).map(({b,m})=>`<button ${go(b)}><span class="p">${bzPhoto(b,m)}<b>${esc(b.name)}</b></span><small><span>${esc(vsName(m))}</span><span>♡ ${fmt(((b.likes||{})[m]||[]).length)}</span></small></button>`).join("")}</div>`:""}</main>`; }
-/* 管理員：發邀約 */
-function bzAdminHtml(){ const d=ui.bzA||(ui.bzA={type:"ad",mids:[],days:5,reward:500,price:500,qs:["","",""]}), AM=Object.keys(MEMBERS).filter(m=>!MEMBERS[m].official&&groupOf(MEMBERS[m].group)), E=bzAll();
-  const O=E.filter(b=>bzOpen(b)&&!String(b.id).startsWith("demo_")), D=E.filter(b=>!bzOpen(b)&&!String(b.id).startsWith("demo_")), cur=xvSegCur("bza","on"), L=cur==="on"?O:D;
-  const rows=L.map(b=>`<section class="tr2-c">${xvRow({av:b.type==="mag"?"📖":"🧴",sq:1,avStyle:"background:var(--s2)",title:`${esc(b.name)}・${bzKind(b)}`,sub:`${esc(b.mids.map(vsName).join("・"))}・交件 ${bzSubs(b).length}/${b.mids.length}・報酬 ${fmt(b.reward||0)}${b.type==="mag"?`・售價 ${fmt(b.price)}・賣出 ${fmt(Object.keys(b.buys||{}).length)} 本`:""}`,right:bzOpen(b)?xvChip(bzSubs(b).length?"製作中":"等回覆",bzSubs(b).length?"on":"w"):xvChip("已上架","ok")})}
-      <div class="tr2-b">${bzOpen(b)?`<button class="xv-bt g" data-a="bzAEnd" data-id="${b.id}">結束</button>`:""}<button class="xv-bt g" data-a="bzADel" data-id="${b.id}">刪除</button></div></section>`).join("");
-  return `<div class="xv bz2">${xvStats([[O.length,"邀約中"],[D.length,"已結束"],[fmt(E.reduce((n,b)=>n+Object.keys(b.buys||{}).length,0)),"雜誌賣出"]])}
-    <div style="margin-top:12px">${xvSeg("bza",[["on",`邀約中 ${O.length}`],["done",`已結束 ${D.length}`]],cur)}</div>
-    <div style="margin-top:12px">${rows||xvEmpty(cur==="on"?"沒有進行中的邀約":"還沒有結束的邀約")}</div>
-    ${ui.bzAddOpen?"":xvAdd("發邀約",`data-a="bzAddOpen"`)}</div>
-  ${ui.bzAddOpen?`<section class="card studio vs-adm"><div class="foc-cfg-h"><h3>發邀約</h3><button class="xv-bt g" data-a="bzAddOpen">收起</button></div>
-    <div class="chips">${[["ad","廣告代言"],["mag","雜誌拍攝"]].map(([k,l])=>`<button class="chip ${d.type===k?"on":""}" data-a="bzAT" data-v="${k}">${l}</button>`).join("")}</div>
-    <label class="foc-lab">${d.type==="mag"?"雜誌名稱":"品牌名稱"}</label><label class="field"><input id="bzAName" value="${esc(d.name||"")}" placeholder="輸入文字"></label>
-    ${d.type==="mag"?`<label class="foc-lab">期數</label><label class="field"><input id="bzAIssue" value="${esc(d.issue||"")}" placeholder="輸入文字"></label>`:""}
-    <label class="foc-lab">概念</label><textarea id="bzACon" class="vs-ta" rows="3" placeholder="輸入文字">${esc(d.concept||"")}</textarea>
-    ${d.type==="mag"?`<label class="foc-lab">專訪題目</label>${[0,1,2].map(i=>`<label class="field"><input class="bzAQ" data-i="${i}" value="${esc(d.qs[i]||"")}" placeholder="輸入文字"></label>`).join("")}`:""}
-    <label class="foc-lab">邀請藝人<span class="muted">${d.mids.length} 位</span></label>
-    <div class="chips wrap">${AM.map(m=>`<button class="chip ${d.mids.includes(m)?"on":""}" data-a="bzAM" data-v="${m}">${esc(vsName(m))}<small class="muted"> ${esc((groupOf(MEMBERS[m].group)||{}).name||"")}</small></button>`).join("")}</div>
-    <label class="foc-lab">期限</label><div class="chips">${[3,5,7,14].map(x=>`<button class="chip ${d.days===x?"on":""}" data-a="bzAD" data-v="${x}">${x} 天</button>`).join("")}</div>
-    <label class="foc-lab">每位藝人酬勞</label><div class="chips">${[300,500,1000,2000].map(x=>`<button class="chip ${d.reward===x?"on":""}" data-a="bzAR" data-v="${x}">${fmt(x)}</button>`).join("")}</div>
-    ${d.type==="mag"?`<label class="foc-lab">售價</label><div class="chips">${PX3.map(x=>`<button class="chip ${d.price===x?"on":""}" data-a="bzAP" data-v="${x}">${fmt(x)}</button>`).join("")}</div>`:""}
-    <button class="btn btn-main btn-block" data-a="bzAGo">發出邀約</button></section>
-`:""}`; }
+function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; if(a.src) return `<img class="bz-img ${cls}" src="${esc(a.src)}" alt="" style="aspect-ratio:4/5">`; return a.img&&a.img!=="x"?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
+/* 1/1 代言・雜誌的畫面都搬到 22k-biz-ui.js */
 function bzAKeep(){ const d=ui.bzA; if(!d) return; const g=id=>document.getElementById(id); if(g("bzAName")) d.name=g("bzAName").value; if(g("bzAIssue")) d.issue=g("bzAIssue").value; if(g("bzACon")) d.concept=g("bzACon").value; document.querySelectorAll(".bzAQ").forEach(x=>{ d.qs[+x.dataset.i]=x.value; }); }
 function bzKeep(){ const d=ui.bzD; if(!d) return; const t=document.getElementById("bzTxt"); if(t) d.text=t.value; document.querySelectorAll(".bzQa").forEach(x=>{ d.qa[+x.dataset.i]=x.value; }); }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^(sc|bz)[A-Z]/.test(a)) return;
@@ -519,14 +451,14 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "bzAGo": { bzAKeep(); const d=ui.bzA; if(!(d.name||"").trim()){ toast(d.type==="mag"?"填雜誌名稱":"填品牌名稱"); break; } if(!d.mids.length){ toast("至少邀請一位藝人"); break; }
       const qs=d.type==="mag"?d.qs.map(x=>(x||"").trim()).filter(Boolean):[]; if(d.type==="mag"&&!qs.length){ toast("至少一題專訪題目"); break; }
       bzPut({id:"bz"+Date.now().toString(36),type:d.type,name:d.name.trim(),issue:(d.issue||"").trim(),concept:(d.concept||"").trim(),qs,mids:d.mids.slice(),reward:d.reward,price:d.price,ts:Date.now(),end:Date.now()+d.days*864e5,st:"on",ans:{},likes:{},buys:{}});
-      ui.bzA={type:d.type,mids:[],days:d.days,reward:d.reward,price:d.price,qs:["","",""]}; rr(); toast("邀約發出去了"); break; }
+      ui.bzA=null; ui.bzAddOpen=0; render(); window.scrollTo(0,0); toast("邀約發出去了"); break; }
     case "bzAEnd": { const b=bzGet(t.dataset.id); if(!b) break; b.st="done"; b.end=Math.min(b.end,Date.now()); bzPut(b); rr(); break; }
     case "bzADel": { const id=t.dataset.id; ask("刪除這個邀約？",()=>{ S.set(BZ_KEY,(S.get(BZ_KEY,[])||[]).filter(x=>x.id!==id)); rr(); }); break; }
     case "bzOk": case "bzNo": { const b=bzGet(t.dataset.id), mid=(session()||{}).member; if(!b||!b.mids.includes(mid)) break; ((b.ans=b.ans||{})[mid]=b.ans[mid]||{}).st=a==="bzOk"?"ok":"no"; bzPut(b); rr(); break; }
     case "bzSend": { bzKeep(); const b=bzGet(t.dataset.id), mid=(session()||{}).member, d=ui.bzD; if(!b||!d||!b.mids.includes(mid)) break; if(!d.img){ toast("先上傳照片"); break; }
       if(b.type==="ad"&&!(d.text||"").trim()){ toast("寫一句廣告文案"); break; } if(b.type==="mag"&&(b.qs||[]).some((q,i)=>!(d.qa[i]||"").trim())){ toast("每一題都要回答"); break; }
       const txt=[d.text,...d.qa].join(" "); if(!isAdminAcct()&&banBlock(txt)) break;
-      b.ans[mid]={...(b.ans[mid]||{}),st:"ok",img:d.img,w:d.w,h:d.h,text:(d.text||"").trim(),qa:d.qa.map(x=>(x||"").trim()),ts:Date.now()}; bzPut(b); ui.bzD=null; rr(); toast("交件了！酬勞稍後入帳"); break; }
+      b.ans[mid]={...(b.ans[mid]||{}),st:"ok",img:d.img,w:d.w,h:d.h,text:(d.text||"").trim(),qa:d.qa.map(x=>(x||"").trim()),ts:Date.now()}; bzPut(b); ui.bzD=null; const re=ui.bzEdit===b.id; ui.bzEdit=""; render(); window.scrollTo(0,0); toast(re?"改好了":"交件了！酬勞稍後入帳"); break; }
     case "bzLike": { const b=bzGet(t.dataset.id), me=myId(); if(!b||!me) break; const L=(b.likes=b.likes||{})[t.dataset.v]=b.likes[t.dataset.v]||[], i=L.indexOf(me); if(i>=0) L.splice(i,1); else { L.push(me); fanEarn("bzlike",10,{cap:50,once:"bz_"+b.id+"_"+t.dataset.v,why:"代言按讚"}); } bzPut(b); rr(); break; }
     case "bzBuy": { const b=bzGet(t.dataset.id), me=myId(); if(!b||!me||(b.buys||{})[me]) break; if(points()<b.price){ toast("積分不夠，先補充積分吧"); break; }
       ask(`用 ${fmt(b.price)} 積分買《${b.name}》？`,()=>{ const b2=bzGet(b.id); if(!b2||(b2.buys||{})[me]) return; S.set(K.points,points()-b2.price); (b2.buys=b2.buys||{})[me]=Date.now(); const sub=bzSubs(b2), share=Math.floor(b2.price/Math.max(1,sub.length));

@@ -4,10 +4,10 @@
      社群、Feed、SHOP（Membership、周邊、TIE 團體券）、TIE 聊天室、SKpedia 團體頁＋成員頁、SNS、公司頁
    ・不在名單（roster）裡、不會存進雲端；後台的藝人管理、分潤、出道申請、簽售不會出現
    ・寫好的內容只在讀取時加進去（S.get），寫回去時濾掉（S.set）→ 不佔雲端空間
-   ・TIE：價錢跟真人藝人一樣；粉絲傳訊息，他才看心情回自己想說的話（大部分韓文，偶爾母語）
+   ・TIE：價錢 30 天 100 積分（7 天 30、365 天 1000）；粉絲傳訊息，他才看心情回自己想說的話（大部分韓文，偶爾母語）
    ========================================================= */
 const NPC_CO={"JYP Entertainment":"JYP","HYBE":"HYBE","DOLPUNG Lab.":"DOLPUNG Lab.","YG Entertainment":"YG","PAPERMOON Entertainment":"PAPERMOON","BLUE HOUR Entertainment":"BLUE HOUR","SM Entertainment":"SM"};
-const NPC_PL={d7:500,d30:1500,d365:12000};   /* 1/1 跟真人藝人同一個價錢（全站統一價位） */
+const NPC_PL={d7:30,d30:100,d365:1000};   /* 1/1 她：虛擬歌手維持便宜，不跟全站統一價位 */
 const npcGid=G=>"npc_"+String(G).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
 const npcMid=(G,i)=>npcGid(G)+"_"+i;
 const npcOf=gid=>{ const g=groupOf(gid); return g&&g.npc?g.npc:null; };
@@ -64,7 +64,7 @@ const npcWkDef={};   /* SKpedia 預設頁（npc 團體頁、成員頁），內�
 { const w0=wkAuto; wkAuto=function(gid){ const r=w0.apply(this,arguments); try{ const G=npcOf(gid); if(G&&!r.debut) r.debut=new Date(NPC_INFO[G].debut+"T12:00:00").getTime(); }catch(e){} return r; }; }
 
 /* ---------- TIE ---------- */
-const npcTieP=(gid,pl)=>isNpcG(gid)?NPC_PL[(pl||tiePl()).id]||1500:null;
+const npcTieP=(gid,pl)=>isNpcG(gid)?NPC_PL[(pl||tiePl()).id]||100:null;
 /* 歡迎語：照他自己寫的（韓文＋翻譯，分好幾則） */
 function npcWelcomeMsgs(mid,now){ const k=npcOldOf(mid), W=nlWelcome(k), O=W.o.split("|"), Z=W.z.split("|"), me=myEmail();
   return O.map((o,i)=>{ const zz=nlFill(Z[i]||o,k,0), oo=nlFill(o,k,0); return {id:"wel"+now+"_"+i,member:mid,from:"artist",welcome:true,to:me,text:zz,...(oo!==zz?{ko:oo}:{}),ts:now+1+i*1500}; }); }

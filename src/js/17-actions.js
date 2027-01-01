@@ -232,7 +232,7 @@ function clickGen(a,t,e,r){ switch(a){
     case "chantStart": chantStart(); break;
     case "chantClose": { chantStop(); const b=document.getElementById("chant"); if(b){ b.hidden=true; b.innerHTML=""; } break; }
     case "focSeg": ui.focSeg=t.dataset.v; render(); window.scrollTo(0,0); break;
-    case "focSegBack": ui.focSeg=null; render(); window.scrollTo(0,0); break;
+    case "focSegBack": if(ui.focSeg==="biz"&&ui.bzAddOpen){ bzAKeep(); ui.bzAddOpen=0; render(); window.scrollTo(0,0); break; } ui.focSeg=null; render(); window.scrollTo(0,0); break;
     case "msGate": msGate(t.dataset.g); break;
     case "msiClose": { const el=layer.querySelector(".msi"); if(el){ el.classList.add("out"); setTimeout(()=>{ if(layer.querySelector(".msi.out")) layer.innerHTML=""; },260); } break; }
     case "msIntro": { const g=t.dataset.g; layer.innerHTML=""; setTimeout(()=>openMsIntro(g),160); break; }

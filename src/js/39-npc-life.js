@@ -2,13 +2,13 @@
    虛擬歌手的社群、SNS、TIE（11/24）
    ・社群：每團一個（像 LOVE），照日期自動出現寫好的發文；粉絲可以按讚、留言
    ・SNS：每位成員一個帳號，照日期自動發文；首頁只看得到有追蹤的人
-   ・TIE：一位 1,500 積分、30 天。他不會主動傳；粉絲傳訊息，他才「看心情」回，
+   ・TIE：一位 100 積分、30 天。他不會主動傳；粉絲傳訊息，他才「看心情」回，
      回的是他自己想說的話（不是回答粉絲）。歡迎語每個人都不一樣，管理員可以改
    ・先只開給管理員看；管理員在社群的 Artist 分頁可以開放給大家
    ・積分不會分給任何人（不是真的藝人）
    ========================================================= */
 const NL_ON="daisuki_npc_on", NL_POSTS="daisuki_npc_posts", NL_HIDE="daisuki_npc_hide", NL_LK="daisuki_npc_lk", NL_CMK="daisuki_npc_cm", NL_WEL="daisuki_npc_wel", NL_TIEK="daisuki_npc_tie", NL_JOIN="daisuki_npc_join";
-const NL_PRICE=1500, NL_DAYS=30;
+const NL_PRICE=100, NL_DAYS=30;
 const nlAdm=()=>{ try{ return typeof isAdminAcct==="function"&&isAdminAcct(); }catch(e){ return false; } };
 const nlOn=()=>true;   /* 11/24 雲秀看過沒問題：開放給大家 */
 const nlGs=()=>Object.keys(NPC_INFO).filter(G=>NL_P[G]);

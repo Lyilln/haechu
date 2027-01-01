@@ -75,16 +75,8 @@ function bzMagMount(id,{tear,sealed}){ const st=document.getElementById("bzcSt")
   /* 沒拖、只點一下：點右半邊往後翻，左半邊往回翻 */
   st.addEventListener("click",e=>{ if(mag.querySelector(".bzc-wrap")||e.target.closest("button")) return; if(st._mv) return; const r=st.getBoundingClientRect();
     if(e.clientX>r.left+r.width*.5){ if(cur<P.length-1) turn(cur,-180); } else if(cur>0) turn(cur-1,0); }); }
-/* 廣告：地鐵燈箱 */
-function bzAdHtml(b,artist){ const me=myId(), sub=bzSubs(b), lit=(ui.bzLit=ui.bzLit||{}), first=!lit[b.id]; lit[b.id]=1;
-  setTimeout(bzGlass,0);
-  return `<section class="bzx bzx-ad">${sub.map(m=>{ const a=b.ans[m]||{}, L=(b.likes||{})[m]||[], on=L.includes(me);
-    return `<div class="bzl-w"><div class="bzl ${first?"lit":""}" ${artist?"":`data-dbl="bzLike" data-id="${b.id}" data-v="${m}"`}><div class="bzl-in"><div class="bzl-ps">${bzPhoto(b,m)}
-        <b class="bzl-logo" style="font-size:${bzMhSize(b.name,240)*.62}px">${esc(b.name)}</b>${a.text?`<p class="bzl-sl">${esc(a.text)}</p>`:""}<div class="bzl-pd"><span>${esc(b.concept||"").slice(0,24)}</span><b>with ${esc(vsName(m))}</b></div></div><i class="bzl-gl"></i></div></div><i class="bzl-bl"></i>
-      <div class="bzl-lk"><button class="hb ${on?"on":""}" data-a="bzLike" data-id="${b.id}" data-v="${m}" ${artist?"disabled":""}><svg viewBox="0 0 24 24">${BZ_HEART}</svg>${fmt(L.length)}</button><small>${artist?"粉絲點兩下海報按讚":"點兩下海報按讚 +10"}</small></div></div>`; }).join("")}</section>`; }
-function bzGlass(){ document.querySelectorAll(".bzl:not([data-g])").forEach(el=>{ el.dataset.g="1"; el.addEventListener("pointermove",e=>{ const r=el.getBoundingClientRect(); el.style.setProperty("--gx",(85-(e.clientX-r.left)/r.width*50)+"%"); }); }); }
 /* 點兩下：畫出來的愛心＋粒子＋「+10」（按讚本身照舊由 28-event-ui 的雙擊處理） */
-document.addEventListener("dblclick",e=>{ const st=e.target.closest&&e.target.closest('.bzl[data-dbl="bzLike"]'); if(!st) return; const b=bzGet(st.dataset.id), me=myId(); if(!b||!me) return;
+document.addEventListener("dblclick",e=>{ const st=e.target.closest&&e.target.closest('[data-dbl="bzLike"]'); if(!st) return; const b=bzGet(st.dataset.id), me=myId(); if(!b||!me) return;
   const had=(((b.likes||{})[st.dataset.v])||[]).includes(me), x=e.clientX, y=e.clientY, fx=document.createElement("div"); fx.className="bzl-fx"; document.body.appendChild(fx);
   fx.innerHTML=`<svg class="hrt" viewBox="0 0 24 24" style="left:${x}px;top:${y}px"><defs><linearGradient id="bzHg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="var(--violet)" style="stop-color:var(--violet)"/><stop offset="1" stop-color="#2a1060"/></linearGradient></defs><g fill="url(#bzHg)" stroke="rgba(255,255,255,.7)" stroke-width=".6">${BZ_HEART}</g><ellipse cx="7.6" cy="8" rx="2" ry="1.2" fill="#fff" opacity=".6" transform="rotate(-30 7.6 8)"/></svg>${had?"":`<b class="pl" style="left:${x+36}px;top:${y-40}px">+10</b>`}`;
   for(let k=0;k<20;k++){ const p=document.createElement("i"), s=4+Math.random()*6, a=Math.random()*Math.PI*2, v=4+Math.random()*6; p.className="pt"+(k%3?"":" w"); Object.assign(p.style,{width:s+"px",height:s+"px",left:x+"px",top:y+"px"}); fx.appendChild(p);
