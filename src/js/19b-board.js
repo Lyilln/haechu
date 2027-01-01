@@ -73,13 +73,16 @@ function bdSaveGo(){ const d=ui.bd, me=myEmail(), gid=ui.bdG; if(!d||!me||ui.bdV
   bdSave(L); bdSlot(d.id||ui.bdNewId); bdShow(); if(location.hash.includes("concert")){ const y=scrollY; render(); scrollTo(0,y); } toast(d.id?"改好了":"做好了，演唱會時帶去舉"); }
 function bdDelGo(id){ if(!ui.bdX){ ui.bdX=1; bdRender(); return; } bdSave(bdAll().filter(y=>y.id!==id||y.by!==myEmail())); bdSlot(""); bdShow(); if(location.hash.includes("concert")){ const y=scrollY; render(); scrollTo(0,y); } toast("刪掉了"); }
 
+/* 座位有差：越遠，藝人從台上看到的板子越小；LED 會發光，遠的地方也看得清楚。輪到誰被看到的機會都一樣 */
+const BDZ={rail:1.2,floor:1,stand:.82,up:.76,top:.64}, bdFar=z=>z==="stand"||z==="up"||z==="top";
+const bdScale=x=>(BDZ[x.z]||1)*(x.m==="l"&&bdFar(x.z)?1.45:1);
 /* ---------- 演唱會裡：挑一塊舉；舉著的時候右上角看得到是哪一塊 ---------- */
-function bdVenue(el){ const c=bdFind(ui.bdC)||bdConcert(); if(!c){ bdClose(); return; } const L=bdMine(c.gid), ok=bdHoldOk(c), up=L.find(x=>x.cid===c.id&&x.up);
+function bdVenue(el){ const c=bdFind(ui.bdC)||bdConcert(); if(!c){ bdClose(); return; } const L=bdMine(c.gid), ok=bdHoldOk(c), up=L.find(x=>x.cid===c.id&&x.up), z=ccMySeat(c);
   el.innerHTML=`<button class="bd-sc" data-a="bdClose" aria-label="關閉"></button><div class="bd-sh" role="dialog" aria-label="舉應援板"><div class="bd-sg"></div>
-  ${L.length?`<h3>${up?"換一塊，或收起來":ok?"舉哪一塊？":"互動歌的時候才能舉"}</h3><div class="bd-li n${L.length}">${L.map(x=>{ const h=x.cid===c.id, u=h&&x.up, an=h&&x.ans; return `<button class="${u?"up":""}" data-a="bdHold" data-v="${x.id}" ${an||!ok&&!u?"disabled":""}>${bdHtml(x,c.gid)}<span>${an?"藝人回應過了":u?"收起來":"舉起來"}</span></button>`; }).join("")}</div>`
+  ${L.length?`<h3>${up?"換一塊，或收起來":ok?"舉哪一塊？":"互動歌的時候才能舉"}</h3>${bdFar(z)?`<p>你在${CC_Z[z][0]}，離舞台比較遠。LED 從台上看得最清楚。</p>`:""}<div class="bd-li n${L.length}">${L.map(x=>{ const h=x.cid===c.id, u=h&&x.up, an=h&&x.ans; return `<button class="${u?"up":""}" data-a="bdHold" data-v="${x.id}" ${an||!ok&&!u?"disabled":""}>${bdHtml(x,c.gid)}<span>${an?"藝人回應過了":u?"收起來":"舉起來"}</span></button>`; }).join("")}</div>`
     :`<h3>這場沒有帶應援板</h3><p>下次進場前，先到 FEST 的演唱會頁做好 ${esc(groupOf(c.gid).name)} 的。</p>`}</div>`; }
 function bdHoldGo(id){ const L=bdAll(), x=L.find(y=>y.id===id), c=bdFind(ui.bdC); if(!x||!c||x.by!==myEmail()) return; const here=x.cid===c.id; if(here&&x.ans){ toast("這塊這場已經被回應過了，換一塊舉"); return; }
-  if(here&&x.up) x.up=false; else { if(!bdHoldOk(c)){ toast("互動歌的時候才能舉"); return; } L.forEach(y=>{ if(y.by===x.by) y.up=false; }); if(!here){ x.gid=bdGid(x)||c.gid; x.cid=c.id; delete x.ans; delete x.seen; } x.up=true; x.ts=Date.now(); }
+  if(here&&x.up) x.up=false; else { if(!bdHoldOk(c)){ toast("互動歌的時候才能舉"); return; } L.forEach(y=>{ if(y.by===x.by) y.up=false; }); if(!here){ x.gid=bdGid(x)||c.gid; x.cid=c.id; delete x.ans; delete x.seen; } x.up=true; x.ts=Date.now(); x.z=ccMySeat(c)||""; }
   bdSave(L); bdClose(); bdHeld(); }
 function bdHeld(){ const box=ccOn(); if(!box||box.classList.contains("stage")) return; const c=curConcert(), me=myEmail(), x=c&&me&&bdAll().find(y=>y.by===me&&y.cid===c.id&&y.up&&!y.ans), el=box.querySelector(".bd-held"); if(!x){ if(el) el.remove(); return; } const k=x.id+JSON.stringify([x.text,x.act,x.m,x.bg]); if(el&&el.dataset.k===k) return; if(el) el.remove();
   const b=document.createElement("button"); b.className="bd-held"; b.dataset.a="bdOpen"; b.dataset.k=k; b.innerHTML=`${bdHtml(x,c.gid)}<span>舉著</span>`; box.appendChild(b); }

@@ -395,7 +395,9 @@ setInterval(bzPay,60e3); setTimeout(bzPay,13e3);
 function bzPhoto(b,m,cls=""){ const a=(b.ans||{})[m]||{}; if(a.src) return `<img class="bz-img ${cls}" src="${esc(a.src)}" alt="" style="aspect-ratio:4/5">`; return a.img&&a.img!=="x"?`<img class="bz-img ${cls}" data-mid="${a.img}" alt="" style="aspect-ratio:${a.w||4}/${a.h||5}">`:`<span class="bz-img ph ${cls}" style="background:${grad((MEMBERS[m]||{}).g||0)}"></span>`; }
 /* 1/1 代言・雜誌的畫面都搬到 22k-biz-ui.js */
 function bzAKeep(){ const d=ui.bzA; if(!d) return; const g=id=>document.getElementById(id); if(g("bzAName")) d.name=g("bzAName").value; if(g("bzAIssue")) d.issue=g("bzAIssue").value; if(g("bzACon")) d.concept=g("bzACon").value; document.querySelectorAll(".bzAQ").forEach(x=>{ d.qs[+x.dataset.i]=x.value; }); }
-function bzKeep(){ const d=ui.bzD; if(!d) return; const t=document.getElementById("bzTxt"); if(t) d.text=t.value; document.querySelectorAll(".bzQa").forEach(x=>{ d.qa[+x.dataset.i]=x.value; }); }
+function bzKeep(){ const d=ui.bzD; if(!d) return; const t=document.getElementById("bzTxt"); if(t) d.text=t.value; document.querySelectorAll(".bzQa").forEach(x=>{ d.qa[+x.dataset.i]=x.value; }); try{ const k=acK("hc_bzdr"), o=JSON.parse(localStorage.getItem(k)||"{}"); o[d.id+"|"+((session()||{}).member||"")]={text:d.text,qa:d.qa,t:Date.now()}; Object.keys(o).sort((a,b)=>o[b].t-o[a].t).slice(8).forEach(x=>delete o[x]); localStorage.setItem(k,JSON.stringify(o)); }catch(e){} }
+/* 打到一半的回答存在這支手機：App 更新、重開都還在 */
+function bzDrGet(b,mid){ try{ const x=JSON.parse(localStorage.getItem(acK("hc_bzdr"))||"{}")[b.id+"|"+mid]; return x?{text:x.text||"",qa:(x.qa||[]).slice()}:{}; }catch(e){ return {}; } }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^(sc|bz)[A-Z]/.test(a)) return;
   const rr=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); };
   switch(a){
@@ -454,9 +456,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
       ui.bzA=null; ui.bzAddOpen=0; render(); window.scrollTo(0,0); toast("邀約發出去了"); break; }
     case "bzAEnd": { const b=bzGet(t.dataset.id); if(!b) break; b.st="done"; b.end=Math.min(b.end,Date.now()); bzPut(b); rr(); break; }
     case "bzADel": { const id=t.dataset.id; ask("刪除這個邀約？",()=>{ S.set(BZ_KEY,(S.get(BZ_KEY,[])||[]).filter(x=>x.id!==id)); rr(); }); break; }
-    case "bzOk": case "bzNo": { const b=bzGet(t.dataset.id), mid=(session()||{}).member; if(!b||!b.mids.includes(mid)) break; ((b.ans=b.ans||{})[mid]=b.ans[mid]||{}).st=a==="bzOk"?"ok":"no"; bzPut(b); rr(); break; }
+    case "bzOk": case "bzNo": { const b=bzGet(t.dataset.id), mid=(session()||{}).member; if(!b||!b.mids.includes(mid)) break; ((b.ans=b.ans||{})[mid]=b.ans[mid]||{}).st=a==="bzOk"?"ok":"no"; if(a==="bzOk") bzQSet(b,mid); bzPut(b); rr(); break; }
     case "bzSend": { bzKeep(); const b=bzGet(t.dataset.id), mid=(session()||{}).member, d=ui.bzD; if(!b||!d||!b.mids.includes(mid)) break; if(!d.img){ toast("先上傳照片"); break; }
-      if(b.type==="ad"&&!(d.text||"").trim()){ toast("寫一句廣告文案"); break; } if(b.type==="mag"&&(b.qs||[]).some((q,i)=>!(d.qa[i]||"").trim())){ toast("每一題都要回答"); break; }
+      if(b.type==="ad"&&!(d.text||"").trim()){ toast("寫一句廣告文案"); break; } if(b.type==="mag"&&bzQOf(b,mid).some((q,i)=>!(d.qa[i]||"").trim())){ toast("每一題都要回答"); break; }
       const txt=[d.text,...d.qa].join(" "); if(!isAdminAcct()&&banBlock(txt)) break;
       b.ans[mid]={...(b.ans[mid]||{}),st:"ok",img:d.img,w:d.w,h:d.h,raw:d.raw||"",pl:d.pl||null,pr:d.pr||null,text:(d.text||"").trim(),qa:d.qa.map(x=>(x||"").trim()),ts:Date.now()}; bzPut(b); ui.bzD=null; const re=ui.bzEdit===b.id; ui.bzEdit=""; render(); window.scrollTo(0,0); toast(re?"改好了":"交件了！酬勞稍後入帳"); break; }
     case "bzLike": { const b=bzGet(t.dataset.id), me=myId(); if(!b||!me) break; const L=(b.likes=b.likes||{})[t.dataset.v]=b.likes[t.dataset.v]||[], i=L.indexOf(me); if(i>=0) L.splice(i,1); else { L.push(me); fanEarn("bzlike",10,{cap:50,once:"bz_"+b.id+"_"+t.dataset.v,why:"代言按讚"}); } bzPut(b); rr(); break; }

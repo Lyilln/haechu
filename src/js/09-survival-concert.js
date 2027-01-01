@@ -205,7 +205,7 @@ function stBoardPop(){ const host=document.getElementById("stBds"); if(!host){ c
   const cc=curConcert(); if(!cc) return; if(!cc.id) cc.id="demo-cc"; const tl=ccTimeline(cc); if(tl&&!tl.ia) return; bdSim(cc);
   const mid=ui.stMid, shown=new Set([...host.children].map(x=>x.dataset.v)), L=bdAll().filter(x=>x.cid===cc.id&&x.up&&!x.ans&&(x.tg===mid||x.tg==="all")&&!shown.has(x.id)); if(!L.length||host.children.length>=3) return;
   const x=L[Math.floor(Math.random()*L.length)], el=document.createElement("button"); el.className="st-bd"; el.dataset.a="stBd"; el.dataset.v=x.id;
-  const side=host.children.length%2?Math.random()<.5:host.querySelector(".st-bd")?.dataset.side!=="l"; el.dataset.side=side?"l":"r"; el.style.left=(side?3+Math.random()*16:56+Math.random()*12)+"%"; el.style.bottom=(33+Math.random()*14)+"%"; el.style.setProperty("--r",(Math.random()*14-7).toFixed(1)+"deg");
+  const side=host.children.length%2?Math.random()<.5:host.querySelector(".st-bd")?.dataset.side!=="l"; el.dataset.side=side?"l":"r"; el.style.left=(side?3+Math.random()*16:56+Math.random()*12)+"%"; const far=bdFar(x.z), k=bdScale(x); el.style.width=Math.round(132*k)+"px"; el.style.bottom=(x.z==="rail"?24+Math.random()*7:far?46+Math.random()*8:33+Math.random()*12)+"%"; el.style.setProperty("--r",(Math.random()*14-7).toFixed(1)+"deg");
   el.innerHTML=bdHtml(x,cc.gid,true); host.appendChild(el); setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),450); },5000); }
 /* 麥克風：真的 3D，跟應援棒同一個畫法、同一套彈簧（左右、前後都能揮） */
 function stMicDrag(){ const m=document.getElementById("stMic"); if(!m) return; const ls=lightsea(), col=(ls&&ls.color)||m.closest(".concert2")?.dataset.glow||"#C7AEFF";

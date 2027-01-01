@@ -50,14 +50,14 @@ function viewBizArtist(mid,id){ bzPw(); const base="#/artist?tab=foc&p=biz", ans
 /* 邀約：一打開就是自己登上去的樣子 */
 const bzInv=(b,mid,big)=>{ const oth=b.mids.filter(m=>m!==mid); return `<article class="bzu-i ${big?"big":""}"><div class="bzu-p">${bzArt(bzMock(b,mid),mid)}</div><h2>${esc(b.name)}</h2>${b.amb?`<strong>${esc(b.amb.t)}</strong>`:""}<p>${esc(b.concept||"")}</p><dl>${b.amb?`<div><dt>期間</dt><dd>${b.amb.d} 天</dd></div>`:""}<div><dt>酬勞</dt><dd>${fmt(b.reward||0)} 積分</dd></div><div><dt>交件</dt><dd>${vsLeft(b.end)}</dd></div>${oth.length?`<div><dt>一起拍</dt><dd>${esc(oth.length>2?`${oth.length} 位團員`:oth.map(vsName).join("・"))}</dd></div>`:""}</dl><nav><button data-a="bzNo" data-id="${b.id}">婉拒</button><button class="m" data-a="bzOkGo" data-id="${b.id}">接下</button></nav></article>`; };
 /* 交件：上面是成品，下面填，邊打邊變 */
-function bzForm(b,mid,a){ const d=ui.bzD&&ui.bzD.id===b.id?ui.bzD:(ui.bzD={id:b.id,img:a.img||"",w:a.w,h:a.h,raw:a.raw||"",pl:a.pl||null,pr:a.pr||null,text:a.text||"",qa:(a.qa||[]).slice()});
+function bzForm(b,mid,a){ const d=ui.bzD&&ui.bzD.id===b.id?ui.bzD:(ui.bzD={id:b.id,img:a.img||"",w:a.w,h:a.h,raw:a.raw||"",pl:a.pl||null,pr:a.pr||null,text:a.text||"",qa:(a.qa||[]).slice(),...(a.img?{}:bzDrGet(b,mid))});
   return `<main class="page bzw bzu-f"><label class="bzu-pv" aria-label="選照片"><span id="bzPv">${bzArt(bzMock(b,mid,d),mid,false)}</span><em class="${d.img?"h":""}">${d.img?"換照片":"放上你的照片"}</em><input type="file" accept="image/*" id="bzPic"></label>
     ${d.img?`<button class="bzu-sg" data-a="bzStu" data-id="${b.id}"><b>${d.pl?"回攝影棚改":"進攝影棚"}</b><small>${b.type==="mag"?"戴上珠寶、打燈":"擺上商品、打燈"}</small></button>`:""}
     ${b.concept?`<p class="bzu-cc"><small>拍攝概念</small>${esc(b.concept)}</p>`:""}
     ${b.type==="ad"?`<label class="bzu-q"><b>廣告文案</b><textarea id="bzTxt" rows="2" maxlength="40" placeholder="${esc(bzTag(b)||"一句話就好")}">${esc(d.text)}</textarea></label>`
-      :(b.qs||[]).map((q,i)=>`<label class="bzu-q"><b>${esc(q)}</b><textarea class="bzQa" data-i="${i}" rows="3" maxlength="300" placeholder="輸入回答">${esc(d.qa[i]||"")}</textarea></label>`).join("")}
+      :bzQOf(b,mid).map((q,i)=>`<label class="bzu-q"><b>${esc(q)}</b><textarea class="bzQa" data-i="${i}" rows="3" maxlength="300" placeholder="輸入回答">${esc(d.qa[i]||"")}</textarea></label>`).join("")}
     <div class="bzu-b"><button data-a="bzSend" data-id="${b.id}" id="bzGo" class="${bzLack(b,d)?"no":""}">${bzLack(b,d)||"交件"}</button></div></main>`; }
-function bzLack(b,d){ if(!d.img) return "還差照片"; if(b.type==="ad") return (d.text||"").trim()?"":"還差文案"; const n=(b.qs||[]).filter((q,i)=>!(d.qa[i]||"").trim()).length; return n?`還有 ${n} 題沒回答`:""; }
+function bzLack(b,d){ if(!d.img) return "還差照片"; if(b.type==="ad") return (d.text||"").trim()?"":"還差文案"; const n=bzQOf(b,(session()||{}).member).filter((q,i)=>!(d.qa[i]||"").trim()).length; return n?`還有 ${n} 題沒回答`:""; }
 let bzPvT=0; function bzPvUp(){ const d=ui.bzD, b=d&&bzGet(d.id), e=document.getElementById("bzPv"), g=document.getElementById("bzGo"), mid=(session()||{}).member; if(!b||!e||!g) return; const k=bzLack(b,d); g.textContent=k||"交件"; g.classList.toggle("no",!!k); clearTimeout(bzPvT); bzPvT=setTimeout(()=>{ const o=e.querySelector("img.bz-img"), t=document.createElement("div"); t.innerHTML=bzArt(bzMock(b,mid,d),mid,false); const n=t.querySelector("img.bz-img"); if(o&&n) n.replaceWith(o); e.innerHTML=""; e.appendChild(t.firstElementChild); },120); }
 const bzGrow=t=>{ t.style.height="auto"; t.style.height=t.scrollHeight+"px"; };
 document.addEventListener("input",e=>{ const t=e.target; if(t.id==="bzTxt"||t.classList&&t.classList.contains("bzQa")){ bzGrow(t); setTimeout(bzPvUp,0); } else if(t.closest&&t.closest(".bza-f")) setTimeout(bzAPv,0); });
@@ -81,7 +81,7 @@ function bzAForm(){ const d=ui.bzA||(ui.bzA=bzADef()), mg=d.type==="mag", G=GROU
     <h3>幾天內交件</h3>${ch("bzAD","days",[3,5,7,14],x=>`${x} 天`)}<h3>每個人的酬勞</h3>${ch("bzAR","reward",PX3,fmt)}${mg?`<h3>一本賣多少</h3>${ch("bzAP","price",PX3,fmt)}`:""}
     <button class="bza-new" data-a="bzAGo">${d.mids.length?`發給 ${d.mids.length} 位藝人`:"選好藝人再發"}</button></div>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!["bzOkGo","bzReEd","bzAddOpen","bzAMore","bzAOpen","bzAPk","bzAGr","bzATr","bzAQr"].includes(a)) return; e.stopImmediatePropagation(); const b=t.dataset.id&&bzGet(t.dataset.id), y=window.scrollY, top=()=>{ render(); window.scrollTo(0,0); }, keep=()=>{ const r=document.querySelector(".bza-pk"), x=r?r.scrollLeft:0; render(); window.scrollTo(0,y); const q=document.querySelector(".bza-pk"); if(q) q.scrollLeft=x; };
-  if(a==="bzOkGo"){ const mid=(session()||{}).member; if(!b||!b.mids.includes(mid)) return; ((b.ans=b.ans||{})[mid]=b.ans[mid]||{}).st="ok"; bzPut(b); const h="#/artist?tab=foc&p=biz&id="+b.id; if(route().id===b.id) top(); else { navTo(h); window.scrollTo(0,0); } }
+  if(a==="bzOkGo"){ const mid=(session()||{}).member; if(!b||!b.mids.includes(mid)) return; ((b.ans=b.ans||{})[mid]=b.ans[mid]||{}).st="ok"; bzQSet(b,mid); bzPut(b); const h="#/artist?tab=foc&p=biz&id="+b.id; if(route().id===b.id) top(); else { navTo(h); window.scrollTo(0,0); } }
   else if(a==="bzReEd"){ ui.bzEdit=t.dataset.id; ui.bzD=null; top(); }
   else if(!isAdminAcct()) return;
   else if(a==="bzAddOpen"){ ui.bzAddOpen=1; ui.bzAt2=0; top(); }
