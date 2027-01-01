@@ -149,8 +149,8 @@ function ccFanPage(){ try{ ccPre(); }catch(e){} const ls=lightsea(), lg=ls&&grou
     :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"即將開演",small:`${esc(groupOf(nc.gid).name)} LIVE`,title:esc(nc.title),meta:`${evWhen(nc.startTs)}　${ccVenue(nc)}`,cd:xvCd(nc.startTs),btns:!nc.stop||myTix()[nc.stop]?[[ccMySeat(nc)?`${CC_Z[ccMySeat(nc)][0]}　換座位`:"選座位",`data-a="ccSeat" data-id="${nc.id}"`]]:[]})
     :xvHero({tone:"k",small:"LIVE SYNC 演唱會燈海",title:"目前沒有排定的演唱會",meta:"藝人開演唱會時這裡會通知你，進場就能一起變成燈海"});
   return `<div class="xv cc2">${ls?cbTag(ls.gid,Date.now()):nc?cbTag(nc.gid,nc.startTs):""}${hero}${!ls&&demoOn()?`<button class="btn btn-soft btn-block" style="margin-top:10px" data-a="ccTry">試看演唱會</button>`:""}
-    ${bdConcert()?xvRow({av:"🪧",sq:1,avStyle:"background:var(--s2)",title:"我的應援板",sub:"演唱會時舉起來，被藝人回應 +30",right:xvBtn("製作",`data-a="bdOpen"`)}):""}
-    ${xvSh("怎麼玩")}${xvHow([["🔦","進場<br>舉應援棒"],["🌈","燈色跟著<br>藝人變"],["🪧","舉應援板<br>被回應 +30"],["🥁","喊得準<br>S 級 +300"]])}
+    ${bdRow()}
+    ${xvSh("怎麼玩")}${xvHow([["🔦","進場<br>舉應援棒"],["🌈","燈色跟著<br>藝人變"],["🪧","帶做好的板<br>被回應 +30"],["🥁","喊得準<br>S 級 +300"]])}
     ${nx.length>(ls?0:1)?xvSh("接下來",`${nx.length-(ls?0:1)} 場`)+nx.filter(c=>c!==nc||ls).slice(0,4).map(c=>xvRow({...xvGAv(c.gid),title:`${esc(groupOf(c.gid).name)}・${esc(c.title)}`,sub:evWhen(c.startTs),right:c.tour?xvChip("世巡","on"):""})).join(""):""}
     ${past.length?xvSh("之前的演唱會")+past.map(c=>xvRow({...xvGAv(c.gid),title:`${esc(groupOf(c.gid).name)}・${esc(c.title)}`,sub:evWhen(c.startTs),right:xvChip("已結束")})).join(""):""}</div>`; }
 function coreConcertCard(){ const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickGroup(), fg=followed(), nx=getConcerts().filter(c=>!c.ended&&c.startTs>Date.now()), nxf=nx.filter(c=>fg.includes(c.gid)), nc=nxf[0]||nx[0], hs=hasStick(sg);

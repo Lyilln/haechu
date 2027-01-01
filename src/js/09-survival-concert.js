@@ -162,7 +162,7 @@ function concertOn(){
     <div id="ccMis" class="cc-mis" hidden><i></i><b></b></div><button id="ccBd" class="cc-bd" data-a="bdOpen" hidden>🪧 舉牌</button>
     <div class="ls-box concert-ls" data-ls="${gid}" data-o="swing,bright,pulse,still"></div>
     <div class="cc-heat"><span>熱度</span><i><u id="ccHeat"></u></i></div>
-    <div class="cc-foot"><p class="cc-hint">左右拖動揮舞・上下拖動前後搖擺</p><div class="cc-fb"><button class="cc-chant" data-a="bdOpen">🪧 應援板</button><button class="cc-chant" data-a="chantStart">🎵 應援口號挑戰</button><button class="cc-chant cc-lv" data-a="rgLv">音樂難度：${rgLv()==="easy"?"輕鬆":"普通"}</button></div></div>
+    <div class="cc-foot"><p class="cc-hint">左右拖動揮舞・上下拖動前後搖擺</p><div class="cc-fb"><button class="cc-chant" data-a="bdOpen">🪧 舉應援板</button><button class="cc-chant" data-a="chantStart">🎵 應援口號挑戰</button><button class="cc-chant cc-lv" data-a="rgLv">音樂難度：${rgLv()==="easy"?"輕鬆":"普通"}</button></div></div>
     <div id="chant" class="chant" hidden></div>
   </div>`;
   mountSticks(layer); seaRun(layer.querySelector(".cc-sea"),glow);

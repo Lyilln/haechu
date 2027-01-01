@@ -625,20 +625,34 @@ function bdConcert(){ const n=Date.now(), cur=curConcert(); if(cur&&cur.startTs<
 function bdHoldOk(c){ const n=Date.now(); if(c.startTs>n||c.endTs<=n) return false; const tl=ccTimeline(c); return !tl||tl.ia; }
 function bdHtml(x,gid,sm){ const [bg,fg]=BD_BG[x.bg||0], br=x.br||"solid", nm=x.tg==="all"?(groupOf(gid)||{}).name||"":(MEMBERS[x.tg]?artName(x.tg,"feed"):""), a=BD_ACTS.find(y=>y[0]===x.act), tx=a?nm+a[1]:(x.text||"（還沒寫）");
   return `<div class="bd${sm?" sm":""}" style="background:${bg};color:${fg};${br==="none"?"":`border:4px ${br} ${fg}`}">${x.st?`<i>${x.st}</i>`:""}<span>${esc(tx)}</span></div>`; }
-function bdEntryHtml(){ const c=bdConcert(); if(!c) return ""; return `<section class="card" style="margin:12px 0;padding:14px"><b>應援板</b><button class="btn btn-main btn-block" style="margin-top:10px" data-a="bdOpen">製作應援板</button></section>`; }
-function bdRender(){ const el=document.getElementById("bdLayer"); if(!el) return; const c=bdFind(ui.bdC); if(!c){ bdClose(); return; }
-  const d=ui.bd, g=groupOf(c.gid), ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official), mine=bdAll().filter(x=>x.cid===c.id&&x.by===myEmail());
-  el.innerHTML=`<div class="bd-in"><div class="bd-hd"><button class="icon-btn" data-a="bdClose" aria-label="關閉">${XSVG}</button><b>製作應援板</b><span></span></div>
-  <p class="lsp-n" style="margin:4px 0 10px">${esc(g.name)}・${esc(c.title)}　${c.startTs>Date.now()?evWhen(c.startTs)+" 開演":"演出中"}</p>
-  <div id="bdPrev">${bdHtml(d,c.gid)}</div>
-  <span class="lsp-l">寫給誰</span><div class="chips">${[...ms,"all"].map(x=>`<button class="chip ${d.tg===x?"on":""}" data-a="bdSet" data-k="tg" data-v="${x}">${esc(x==="all"?g.name+" 全團":artName(x,"feed"))}</button>`).join("")}</div>
-  <span class="lsp-l">內容</span><div class="chips">${BD_ACTS.map(a=>`<button class="chip ${!d.custom&&d.act===a[0]?"on":""}" data-a="bdSet" data-k="act" data-v="${a[0]}">${a[1]}</button>`).join("")}<button class="chip ${d.custom?"on":""}" data-a="bdSet" data-k="act" data-v="">自己寫</button></div>
+/* 1/1 她：應援板是演唱會前就做好帶去的，不是到現場才做 → 平常在 FEST 演唱會頁先做（跟著團、不綁哪一場，每團 3 塊，可以一直帶），進場只能挑一塊舉 */
+const bdGid=x=>x.gid||((bdFind(x.cid)||{}).gid)||"";
+const bdMine=gid=>{ const me=myEmail(); return me?bdAll().filter(x=>x.by===me&&bdGid(x)===gid):[]; };
+const bdGrps=()=>followed().filter(g=>groupOf(g)&&grpMembers(g).some(m=>!MEMBERS[m].official));
+function bdRow(){ const G=bdGrps(); if(!G.length) return ""; const n=Date.now(), c=getConcerts().find(x=>!x.ended&&x.endTs>n&&G.includes(x.gid)), g=c?c.gid:G[0], k=G.reduce((t,x)=>t+bdMine(x).length,0), L=c?bdMine(c.gid).length:0, nm=c?esc(groupOf(c.gid).name):"";
+  return xvRow({av:"🪧",sq:1,avStyle:"background:var(--s2)",title:"我的應援板",sub:c?(L?`${nm} 的做好 ${L} 塊，進場就能舉`:`${nm} 要開演了，先做好帶去`):k?`做好 ${k} 塊，被藝人回應 +30`:"先做好，演唱會時帶去舉，被藝人回應 +30",right:xvBtn(c&&!L||!k?"製作":"看看",`data-a="bdMake" data-v="${g}"`)}); }
+function bdMake(gid){ const G=bdGrps(); gid=G.includes(gid)?gid:G[0]; if(!gid){ toast("先追蹤藝人，才能做應援板"); return; } ui.bdV=0; ui.bdG=gid; bdNew(gid); bdShow(); }
+function bdNew(gid){ if(ui.bd&&ui.bdFor===gid) return; const ms=grpMembers(gid).filter(x=>!MEMBERS[x].official); ui.bd={tg:ms[0]||"all",act:"heart",custom:false,text:"",bg:0,br:"solid",st:"💜"}; ui.bdFor=gid; }
+function bdShow(){ let el=document.getElementById("bdLayer"); if(!el){ el=document.createElement("div"); el.id="bdLayer"; document.body.appendChild(el); } el.className="bd-layer"+(ui.bdV?" ven":""); el.innerHTML=""; bdRender(); if(!ui.bdV) el.scrollTop=0; }
+function bdRender(){ const el=document.getElementById("bdLayer"); if(!el) return; if(ui.bdV) return bdVenue(el);
+  const gid=ui.bdG, d=ui.bd, g=groupOf(gid); if(!g||!d){ bdClose(); return; } const G=bdGrps(), ms=grpMembers(gid).filter(x=>!MEMBERS[x].official), mine=bdMine(gid), solo=ms.length<2, chip=(on,k,v,t)=>`<button class="chip ${on?"on":""}" aria-pressed="${!!on}" data-a="bdSet" data-k="${k}" data-v="${v}">${t}</button>`, y=el.scrollTop, cx=[...el.querySelectorAll(".chips")].map(x=>x.scrollLeft);
+  el.innerHTML=`<div class="bd-in"><div class="bd-hd"><button class="icon-btn" data-a="bdClose" aria-label="關閉">${XSVG}</button><b>我的應援板</b><span></span></div>
+  ${G.length>1?`<div class="chips bd-gs">${G.map(x=>`<button class="chip ${x===gid?"on":""}" data-a="bdMake" data-v="${x}">${esc(groupOf(x).name)}</button>`).join("")}</div>`:""}
+  ${mine.length?`<div class="bd-sec"><b>做好的</b><small>${mine.length} / 3・演唱會時帶去舉</small></div><div class="bd-list">${mine.map(x=>`<div class="bd-it">${bdHtml(x,gid,true)}<button data-a="bdDel" data-v="${x.id}">刪除</button></div>`).join("")}</div>`:""}
+  ${mine.length>=3?`<p class="bd-full">這團的 3 塊都做好了。想換的話，先刪掉一塊。</p>`:`<div class="bd-sec"><b>${mine.length?"再做一塊":"做一塊"}</b></div><div id="bdPrev">${bdHtml(d,gid)}</div>
+  ${solo?"":`<span class="lsp-l">寫給誰</span><div class="chips">${[...ms,"all"].map(x=>chip(d.tg===x,"tg",x,esc(x==="all"?"全團":artName(x,"feed")))).join("")}</div>`}
+  <span class="lsp-l">想要什麼</span><div class="chips">${BD_ACTS.map(a=>chip(!d.custom&&d.act===a[0],"act",a[0],a[1])).join("")}${chip(d.custom,"act","","自己寫")}</div>
   ${d.custom?`<label class="field"><input id="bdText" maxlength="15" placeholder="最多 15 個字" value="${esc(d.text||"")}"></label>`:""}
   <span class="lsp-l">底色</span><div class="chips">${BD_BG.map((b,i)=>`<button class="bd-sw ${d.bg===i?"on":""}" data-a="bdSet" data-k="bg" data-v="${i}" style="background:${b[0]}" aria-label="底色 ${i+1}"></button>`).join("")}</div>
-  <span class="lsp-l">邊框</span><div class="chips">${BD_BR.map(b=>`<button class="chip ${d.br===b[0]?"on":""}" data-a="bdSet" data-k="br" data-v="${b[0]}">${b[1]}</button>`).join("")}</div>
-  <span class="lsp-l">貼紙</span><div class="chips">${BD_ST.map(b=>`<button class="chip ${d.st===b?"on":""}" data-a="bdSet" data-k="st" data-v="${b}">${b||"無"}</button>`).join("")}</div>
-  <button class="btn btn-main btn-block" style="margin-top:12px" data-a="bdSave">儲存應援板</button>
-  <span class="lsp-l" style="margin-top:14px">我的應援板（最多 3 塊）</span>${mine.length?mine.map(x=>`<div class="bd-my">${bdHtml(x,c.gid,true)}<div><button class="btn btn-soft" data-a="bdHold" data-v="${x.id}">${x.ans?"已被回應":x.up?"收起來":"舉起來"}</button><button class="btn btn-soft" data-a="bdDel" data-v="${x.id}">刪除</button></div></div>`).join(""):`<small class="lsp-n">還沒有，先做一塊吧</small>`}</div>`; }
+  <span class="lsp-l">邊框</span><div class="chips">${BD_BR.map(b=>chip(d.br===b[0],"br",b[0],b[1])).join("")}</div>
+  <span class="lsp-l">貼紙</span><div class="chips">${BD_ST.map(b=>chip(d.st===b,"st",b,b||"無")).join("")}</div>
+  <div class="bd-ft"><button class="btn btn-main btn-block" data-a="bdSave">做好了</button></div>`}</div>`;
+  el.scrollTop=y; [...el.querySelectorAll(".chips")].forEach((x,i)=>{ if(cx[i]) x.scrollLeft=cx[i]; }); }
+/* 在演唱會裡：只有帶來的板子，按一下就舉 */
+function bdVenue(el){ const c=bdFind(ui.bdC)||bdConcert(); if(!c){ bdClose(); return; } const L=bdMine(c.gid), ok=bdHoldOk(c);
+  el.innerHTML=`<button class="bd-sc" data-a="bdClose" aria-label="關閉"></button><div class="bd-sh" role="dialog" aria-label="舉應援板"><div class="bd-hd"><b>舉應援板</b><button class="icon-btn" data-a="bdClose" aria-label="關閉">${XSVG}</button></div>
+  ${L.length?`<p>${ok?"按一塊舉起來，再按一次收起來":"互動歌的時候才能舉"}</p><div class="bd-list">${L.map(x=>{ const h=x.cid===c.id, up=h&&x.up, an=h&&x.ans; return `<button class="bd-it ${up?"up":""}" data-a="bdHold" data-v="${x.id}" ${an?"disabled":""}>${bdHtml(x,c.gid,true)}<span>${an?"已被回應":up?"舉著・收起來":"舉起來"}</span></button>`; }).join("")}</div>`
+    :`<p>你這場沒有帶 ${esc(groupOf(c.gid).name)} 的應援板。<br>下次進場前，先到 FEST 的演唱會頁做好。</p>`}</div>`; }
 function bdClose(){ const el=document.getElementById("bdLayer"); if(el) el.remove(); }
 function bdSim(c){ return; const L=bdAll(), have=L.filter(x=>x.cid===c.id&&x.sim).length; if(have>=14||(have>=6&&Math.random()>.4)) return;
   const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); if(!ms.length) return; const r=a=>a[Math.floor(Math.random()*a.length)], custom=Math.random()<.35;
@@ -648,8 +662,8 @@ function bdWallHtml(c,mid){ const L=bdAll().filter(x=>x.cid===c.id&&x.up&&!x.ans
 function bdRepHtml(c,mid){ const x=bdAll().find(y=>y.id===ui.bdSel&&y.up&&!y.ans); if(!x) return ""; const a=BD_ACTS.find(y=>y[0]===x.act);
   return a?`<button class="btn btn-main btn-block" data-a="bdReply">${esc(artName(mid,"feed")+a[2])}</button>`:`<label class="field"><input id="bdRepText" maxlength="30" placeholder="打字回應這塊板子"></label><button class="btn btn-main btn-block" data-a="bdReply">送出回應</button>`; }
 
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="bdText"&&ui.bd){ ui.bd.text=e.target.value; const p=document.getElementById("bdPrev"), c=bdFind(ui.bdC); if(p&&c) p.innerHTML=bdHtml(ui.bd,c.gid); } });
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="bdText"&&ui.bd){ ui.bd.text=e.target.value; const p=document.getElementById("bdPrev"); if(p) p.innerHTML=bdHtml(ui.bd,ui.bdG); } });
 setInterval(()=>{ const w=document.getElementById("bdWall"); if(!w) return; const s=session(); if(!s||s.role!=="artist") return; const c=curConcert(); if(!c) return; if(!c.id) c.id="demo-cc"; const tl=ccTimeline(c); if(tl&&!tl.ia) return; bdSim(c); w.innerHTML=bdWallHtml(c,s.member); },4000);
 setInterval(()=>{ const s=session(); if(!s||s.role!=="fan") return; const L=bdAll(), x=L.find(y=>y.by&&y.by===myEmail()&&y.ans&&!y.seen); if(!x) return; x.seen=true; bdSave(L);
-  const c=bdFind(x.cid), by=MEMBERS[x.ans.by], nm=by?artName(x.ans.by,"feed"):"", msg=x.act?nm+x.ans.text:`${nm}：${x.ans.text}`; fanEarn("bdans",30,{once:"bda_"+x.id,why:"應援板被藝人回應",quiet:1});
-  const d=document.createElement("div"); d.className="bd-ans"; d.innerHTML=`${bdHtml(x,c?c.gid:"",true)}<b>${esc(msg)}</b><small>被藝人回應了，+30 積分</small>`; document.body.appendChild(d); try{ confetti(innerWidth/2,innerHeight/3); }catch(e){} setTimeout(()=>d.remove(),5000); },1500);
+  const c=bdFind(x.cid), by=MEMBERS[x.ans.by], nm=by?artName(x.ans.by,"feed"):"", msg=x.act?nm+x.ans.text:`${nm}：${x.ans.text}`; fanEarn("bdans",30,{once:"bda_"+x.id+(x.gid?"_"+x.cid:""),why:"應援板被藝人回應",quiet:1});
+  const d=document.createElement("div"); d.className="bd-ans"; d.innerHTML=`${bdHtml(x,c?c.gid:x.gid||"",true)}<b>${esc(msg)}</b><small>被藝人回應了，+30 積分</small>`; document.body.appendChild(d); try{ confetti(innerWidth/2,innerHeight/3); }catch(e){} setTimeout(()=>d.remove(),5000); },1500);
