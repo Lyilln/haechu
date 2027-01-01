@@ -323,6 +323,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "aFab": openArtFab(); break;
     case "forgotPw": openForgot(); break;
     case "artNotifs": openArtNotifs(); break;
+    case "anF": ui.anF=t.dataset.v; openArtNotifs(true); break;
     
     case "mediaNmOk": { const mid=session().member, gid=MEMBERS[mid]&&MEMBERS[mid].group, v=((document.getElementById("mediaNmIn")||{}).value||"").trim(); if(!gid) break; const M=S.get(K.mediaName,{}); if(v&&v!=="LIVE・Media") M[gid]=v; else delete M[gid]; S.set(K.mediaName,M); layer.innerHTML=""; render(); toast("已更新，"+groupOf(gid).name+" 的社群都會換成新名稱"); break; }
     case "meNickEd": tieModal("名稱","",`<input id="meNickIn" class="a-nick-in" maxlength="20" placeholder="輸入文字" value="${esc(ME.name)}"><button class="t-mbtn main" data-a="meNickOk">儲存</button><button class="t-mbtn" data-a="tCloseLayer">取消</button>`); break;

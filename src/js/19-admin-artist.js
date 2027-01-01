@@ -346,21 +346,35 @@ function amApply(v){ const it=ui.amItem; if(!it) return; const stk=layer.querySe
 /* ===== 藝人的通知抽屜：HAECHU 公告、粉絲留言、TIE 回覆 ===== */
 function artNotifList(mid){ const m=MEMBERS[mid]; if(!m) return []; const L=[], my=new Set(getPosts().filter(p=>p.member===mid).map(p=>p.id));
   cmNoticesOf&&cmNoticesOf(m.group,"c").slice(0,5).forEach(n=>L.push({ts:n.ts,k:"gn",t:`${groupOf(m.group).name} 公告`,b:n.title,a:"gnOpen",v:n.id}));
-  S.get(K.comments,[]).filter(c=>my.has(c.postId)&&c.author!=="artist").slice(-30).forEach(c=>L.push({ts:c.ts,k:"cm",t:"新留言",b:`${c.name}：${c.text}`,a:"comments",v:c.postId}));
-  const tw=getWhispers().filter(w=>w.member===mid&&w.from!=="artist"); if(tw.length){ const last=tw[tw.length-1]; L.push({ts:last.ts,k:"tie",t:`${WHISPER_NAME} 粉絲回覆`,b:`共 ${tw.length} 則，最新：${last.text}`,a:"tab",v:"whisper"}); }
+  S.get(K.comments,[]).filter(c=>my.has(c.postId)&&c.author!=="artist").slice(-30).forEach(c=>L.push({ts:c.ts,k:"cm",t:"新留言",b:`${c.name}：${c.text}`,a:"comments",v:c.postId,c}));
+  const tw=getWhispers().filter(w=>w.member===mid&&w.from!=="artist"); if(tw.length){ const last=tw[tw.length-1]; L.push({ts:last.ts,k:"tie",t:`${WHISPER_NAME} 粉絲回覆`,b:`共 ${tw.length} 則，最新：${last.text}`,a:"tab",v:"whisper",tw}); }
   coInvites(mid).forEach(l=>L.push({ts:l.co.ts,k:"live",t:"連線邀請",b:`${MEMBERS[l.member].name} 邀請你一起直播：${l.title||""}`,a:"tab",v:"live"}));
   try{ const d=snDB(), id="m:"+mid; d.stories.filter(s=>!s.del&&s.uid!==id&&(s.ment||[]).some(x=>x.u===id)).slice(-10).forEach(s=>{ const u=snUser(s.uid)||{}; L.push({ts:s.ts,k:"sns",t:`${u.u||u.name||""} 在限時動態中提到你`,b:"",a:"openSns",v:""}); }); d.posts.filter(p=>p.uid!==id&&(p.tags||[]).includes(id)).slice(-10).forEach(p=>{ const u=snUser(p.uid)||{}; L.push({ts:p.ts,k:"sns",t:`${u.u||u.name||""} 在貼文中標註了你`,b:"",a:"openSns",v:""}); }); }catch(e){}
-  ptGrants().filter(g=>g.mid===mid&&g.art&&!/^uf[_m]/.test(g.id)&&!/^tka_/.test(g.id)).slice(-20).forEach(g=>L.push({ts:g.ts,k:"pt",t:`${g.n>=0?"獲得":"扣除"} ${fmt(Math.abs(g.n||0))} 積分${g.why?"・"+g.why:""}`,b:"",a:"tab",v:"points"}));
+  ptGrants().filter(g=>g.mid===mid&&g.art&&!/^uf[_m]/.test(g.id)&&!/^tka_/.test(g.id)).slice(-20).forEach(g=>L.push({ts:g.ts,k:"pt",t:`${g.n>=0?"獲得":"扣除"} ${fmt(Math.abs(g.n||0))} 積分${g.why?"・"+g.why:""}`,b:"",a:"tab",v:"points",n:+g.n||0,why:g.why||"積分"}));
   try{ fsArtNotes(mid).forEach(x=>L.push(x)); }catch(e){}
   { const q=tieQuiet().find(x=>x.mid===mid); if(q) L.push({ts:q.at,k:"tie",t:`${WHISPER_NAME} 提醒`,b:q.days>=4?`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，每多一天扣一次${TIE_QUIET_FINE()}。`:`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，明天再沒傳會扣${TIE_QUIET_FINE()}。`,a:"tab",v:"whisper"}); }
   return L.sort((a,b)=>b.ts-a.ts).slice(0,40); }
 const artBell=(mid,c)=>{ const u=artNUnread(mid); return `<button class="${c} nbell ${u?"on":""}" data-a="artNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`; };
 const artNUnread=mid=>{ const seen=(S.get(K.artNSeen,{})[mid])||0; return artNotifList(mid).some(x=>x.ts>seen); };
-function openArtNotifs(){ const mid=session().member; if(!mid) return; const L=artNotifList(mid), seen=(S.get(K.artNSeen,{})[mid])||0, IC={ann:I.bell,gn:I.bell,cm:I.chat,tie:TI.send,pt:I.star,sns:I.bell};
+/* 1/1 重做成跟粉絲端一樣：分「新的／今天／昨天／之前」，留言有頭像和貼文縮圖，同一篇的留言、同一天同原因的積分各收成一列 */
+const AN_K={ann:["news","#444A57"],gn:["news","#444A57"],cm:["cm","#14A06F"],tie:["tie","#8B5CF6"],pt:["star","#E08A00"],sns:["post","#E0559A"],live:["live","#E5484D"],fs:["post","#0E9F8A"]}, AN_F=[["all","全部"],["fan","粉絲"],["pt","積分"],["hq","公告・行程"]];
+const anCat=x=>x.n!=null?"pt":x.k==="cm"||x.tw||x.k==="sns"?"fan":"hq";
+function anRow(L,seen){ const x=L[0], at=x.a?`data-a="${x.a}" data-v="${esc(x.v)}" data-id="${esc(x.v)}"`:"", ic=(k,c)=>`<svg viewBox="0 0 24 24" fill="${c||"currentColor"}">${NF_I[k]}</svg>`, [k,co]=AN_K[x.n==null&&x.k==="pt"?"fs":x.k]||AN_K.ann;
+  const row=(av,who,act,tx,more="",th="")=>`<button class="nf" ${at}><span class="nf-av">${av}</span><span class="nf-x"><span class="nf-h"><b>${esc(who)}</b><time>${nfTime(x.ts)}</time></span>${act?`<small>${esc(act)}</small>`:""}${tx?`<p>${esc(tx)}</p>`:""}${more?`<small class="nf-n">${more}</small>`:""}</span>${th}</button>`, big=`<i class="nf-ic" style="background:${co}">${ic(k)}</i>`;
+  if(x.c){ const p=getPosts().find(q=>q.id===x.v), m=p&&MEMBERS[p.member], h=p&&(p.media||[])[0], W=[...new Set(L.map(q=>q.c.name))]; return row(cmWhoAv(x.c,m?m.group:"","nf-w",x.c.g||3)+`<em style="background:${co}">${ic(k)}</em>`,x.c.name,W.length>1?`和其他 ${W.length-1} 人留言了你的貼文`:"留言了你的貼文",x.c.text,L.length>1?`還有 ${L.length-1} 則留言`:"",h?`<span class="nf-th"><img data-mid="${esc(h.kind==="video"?h.thumb||"":h.mid)}" alt=""></span>`:""); }
+  if(x.tw){ const nw=x.tw.filter(w=>w.ts>seen).length, l=x.tw[x.tw.length-1]; return row(big,`${WHISPER_NAME} 粉絲回覆`,"",l.text||"傳了照片或語音",nw?`${nw} 則新的回覆`:`共 ${fmt(x.tw.length)} 則`); }
+  if(x.n!=null){ const n=L.reduce((a,q)=>a+q.n,0); return `<button class="nf nf-pt" ${at}><span class="nf-av">${big}</span><span class="nf-x"><span class="nf-h"><b>${esc(x.why)}</b></span><small>${L.length>1?`${L.length} 筆・`:""}${nfTime(x.ts)}</small></span><strong class="${n<0?"dn":""}">${n<0?"−":"+"}${fmt(Math.abs(n))}</strong></button>`; }
+  return row(big,x.t,"",x.b); }
+function openArtNotifs(keep){ const mid=session().member; if(!mid) return; const L=artNotifList(mid), D0=dayStart(Date.now());
+  if(keep!==true||ui.anMid!==mid||ui.anSeen==null){ ui.anSeen=(S.get(K.artNSeen,{})[mid])||0; ui.anMid=mid; ui.anF="all"; } const seen=ui.anSeen, f=ui.anF||"all", G=[[],[],[],[]];
+  L.filter(x=>f==="all"||anCat(x)===f).forEach(x=>{ const A=G[x.ts>seen?0:x.ts>=D0?1:x.ts>=D0-864e5?2:3], l=x.c?A.find(q=>q[0].c&&q[0].v===x.v):x.n!=null?A.find(q=>q[0].n!=null&&q[0].why===x.why&&q[0].n<0===x.n<0&&dayStart(q[0].ts)===dayStart(x.ts)):null; l?l.push(x):A.push([x]); });
   setLayer(`<div class="tiei"><header class="tiei-top"><button class="icon-btn" data-a="tCloseLayer" aria-label="返回">${I.back}</button><b>通知</b><span class="sh-sp"></span></header>
-    <div class="tiei-body an-list"><div class="artn-pin">${pinnedHtml()}</div>${L.length?L.map(x=>`<button class="an-it ${x.ts>seen?"new":""}" ${x.a?`data-a="${x.a}" data-v="${esc(x.v)}" data-id="${esc(x.v)}"`:""}><span class="an-ic">${IC[x.k]||I.bell}</span><span class="an-b"><b>${esc(x.t)}</b>${x.b?`<span>${esc(x.b)}</span>`:""}<small>${ago(x.ts)}</small></span></button>`).join(""):`<p class="me-none">還沒有通知</p>`}</div></div>`,"artn");
+    <div class="tiei-body nfp nf-art"><nav class="nf-tabs">${AN_F.map(([k,n])=>`<button class="${f===k?"on":""}" data-a="anF" data-v="${k}">${n}</button>`).join("")}</nav><div class="artn-pin">${f==="all"||f==="hq"?pinnedHtml():""}</div>${G.map((A,i)=>A.length?`<section class="nf-s${i?"":" new"}"><h3>${["新的","今天","昨天","之前"][i]}</h3>${A.map(q=>anRow(q,seen)).join("")}</section>`:"").join("")||`<p class="nf-no">還沒有通知</p>`}</div></div>`,"artn");
   const A=S.get(K.artNSeen,{}); A[mid]=Math.max(Date.now(),...L.map(x=>x.ts||0)); S.set(K.artNSeen,A);   /* 有些手機時間比較快，留言的時間會在「未來」→ 用最新那則的時間，紅點才不會一直亮 */
   document.querySelectorAll('.nbell.on[data-a="artNotifs"]').forEach(b=>{ b.classList.remove("on"); const d=b.querySelector(".dot"); if(d) d.remove(); }); }   /* 12/31 打開就馬上熄掉，不用等換頁 */
+
+/* 1/1 點通知要去別頁（積分、TIE、簽售、SNS）：把通知收起來，不然會蓋在上面像沒反應 */
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".nf-art .nf"); if(t&&/^(tab|uniGo|openSns)$/.test(t.dataset.a||"")) setTimeout(()=>{ if(layer.querySelector(".nf-art")) layer.innerHTML=""; },0); });
 
 /* SNS：輪播滑動時更新 1/3 和下面的點點 */
 document.addEventListener("scroll",e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains("sn-car")) return; const n=c.children.length, i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); const m=c.parentElement, cnt=m&&m.querySelector(".sn-cnt"); if(cnt) cnt.textContent=`${i+1}/${n}`; const dots=m&&m.nextElementSibling; if(dots&&dots.classList.contains("sn-dots")) snDotsSet(dots,i); },true);
