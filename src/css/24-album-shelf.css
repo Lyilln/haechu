@@ -87,3 +87,6 @@
 .dk-keep-jc .jcw-tip{font-size:14px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px rgba(50,30,20,.75)}.dk-keep-jc .sg svg{display:block;width:62%;height:62%;margin:19%;color:#6b3df0}
 /* 照片 940×1672，層板上緣離照片底 510：照片鋪滿、貼齊底部，專輯底部用同一個比例算 */
 .dk-keep-jc .jcw-bg{background-size:cover;background-position:50% 100%}.jcs.dk-keep-jc.on-wall{bottom:54.26vw;bottom:max(54.26vw,30.5%)}
+/* 照房間比例的小專輯 */
+.jcs.dk-keep-jc.on-wall{padding:30px 9vw 0}.dk-keep-jc.on-wall .jc .sg{width:14px;height:14px;margin-right:-7px;top:-19px;line-height:14px}.dk-keep-jc.on-wall .jc::before{content:"";position:absolute;left:-1px;right:-1px;top:-28px;bottom:-14px}.dk-keep-jc.on-wall .jc{position:relative}.dk-keep-jc.on-wall .jc::after{content:"";position:absolute;z-index:-1;left:-2px;right:-5px;bottom:-2px;height:5px;border-radius:50%;background:rgba(60,40,40,.4);-webkit-filter:blur(2px);filter:blur(2px)}
+.dk-keep-jc.on-wall .jc{overflow:visible}

@@ -8,9 +8,9 @@ const JC_LG=n=>{ const s=String(n||"").replace(/[^A-Za-z0-9가-힣一-鿿]/g,"")
 /* 一張書背需要的資料 */
 function jcItem(a,v,extra){ const g=groupOf(a.gid)||{}, C=GRADS[(g.g||0)%GRADS.length]; return {a,v,g,C,sp:PCI[`vs|${a.id}|${v.id}`]||"",cov:PCI[`vc|${a.id}|${v.id}`]||"",...(extra||{})}; }
 function jcShelf(items,{maxH=230,id="jcs",wall=0}={}){ if(!items.length) return "";
-  const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=Math.min(13,maxH/H);
+  const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=wall?Math.max(3.6,innerHeight*.0052):Math.min(13,maxH/H);   /* 1/1 她：專輯太巨大。房間照片用固定比例（1 公分＝幾 px），寫真書約一個手掌高，層板放得下一整排 */
   ui.jcItems=ui.jcItems||{}; ui.jcItems[id]=items;
-  return `<div class="jcs dk-keep-jc${wall?" on-wall":""}" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
+  return `<div class="jcs dk-keep-jc${wall?" on-wall":""}" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(wall?3:9,Math.round(hh*(wall?.04:.055))), w=wall?Math.max(11,(+x.v.t||1)*PX*1.25)+4:Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
     return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">${MP_I.pen}</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
 /* 畫書背：畫面出現後才畫 */
 /* 層板照片：專輯底部對準照片裡層板的上緣（照片 940 寬，層板上緣在 y=1162） */
@@ -18,8 +18,8 @@ function jcFit(){   /* 我的專輯櫃的照片、層板位置改用 CSS 算（2
   document.querySelectorAll(".jcs:not(.on-wall)").forEach(el=>{ const row=el.querySelector(".jcs-row"); if(!row||!el.clientWidth) return; const k=el.clientWidth/940, rb=row.offsetTop+row.offsetHeight; el.style.backgroundPosition=`0 ${Math.round(rb-1162*k)}px`; }); }
 addEventListener("resize",()=>requestAnimationFrame(jcFit));
 function jcPaint(){ jcFit(); document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
-  const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");
-  const text=(dark)=>{ const tc=dark?"#f6f3ec":"#17181c"; c.fillStyle=tc; c.textAlign="center"; c.textBaseline="top"; c.font=`800 ${Math.max(7,Math.round(W*.3))}px Helvetica,Arial`; c.fillText(JC_LG(x.g.name),W/2,H*.03);
+  const r=cv.getBoundingClientRect(), sm=r.height<150, dpr=Math.min(sm?3:2,devicePixelRatio||1), W=Math.max(8,Math.round(r.width*dpr)), H=Math.max(8,Math.round(r.height*dpr)); cv.width=W; cv.height=H; const c=cv.getContext("2d");
+  const text=(dark)=>{ const tc=dark?"#f6f3ec":"#17181c"; c.fillStyle=tc; if(sm){ c.save(); c.translate(W/2,H*.5); c.rotate(Math.PI/2); c.textAlign="center"; c.textBaseline="middle"; const t=String(x.a.title||""); let z=W*.62; c.font=`800 ${z}px Helvetica,Arial,sans-serif`; const m=c.measureText(t).width; if(m>H*.84){ z=Math.max(W*.34,z*H*.84/m); c.font=`800 ${z}px Helvetica,Arial,sans-serif`; } c.fillText(t,0,0,H*.9); c.restore(); return; } c.textAlign="center"; c.textBaseline="top"; c.font=`800 ${Math.max(7,Math.round(W*.3))}px Helvetica,Arial`; c.fillText(JC_LG(x.g.name),W/2,H*.03);
     c.save(); c.translate(W/2,H*.52); c.rotate(Math.PI/2); const t=x.a.title||"", s=Math.max(7,Math.min(W*.6,H*.72/Math.max(3,t.length*.62))); c.font=`800 ${Math.round(s)}px Helvetica,Arial,sans-serif`; c.textBaseline="middle"; c.fillText(t,0,0); c.restore();
     c.textBaseline="bottom"; c.globalAlpha=.85; c.font=`700 ${Math.max(6,Math.round(W*.22))}px Helvetica,Arial`; c.fillText("HC",W/2,H*.985); c.globalAlpha=1; };
   const gen=()=>{ const g=c.createLinearGradient(0,0,W*.3,H); g.addColorStop(0,x.v.spine||x.C[0]); g.addColorStop(1,x.C[1]); c.fillStyle=g; c.fillRect(0,0,W,H); text(lumOf(x.v.spine||x.C[0])<.6); };
