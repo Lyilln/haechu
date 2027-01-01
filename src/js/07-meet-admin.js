@@ -119,7 +119,11 @@ const NICK_TK="@@@";
 /* 營收紀錄：每一筆購買都記下來，管理員看收成、跟藝人算帳用 */
 /* 購買紀錄的名稱：Membership 一律顯示現在的藝名／團名（舊紀錄可能存到社群名字） */
 const saleLbl=x=>{ const g=x&&x.gid&&groupOf(x.gid); return x&&x.type==="membership"&&g?String(x.label||"").replace(/^.*? Membership/,g.name+" Membership"):String((x&&x.label)||""); };
-function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ ui.lastSale={lbl:label,ts:Date.now()}; const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,pts,label,ts:Date.now(),buyer:myEmail()||"me"}); /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,l.slice(0,2000)); }
+function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ ui.lastSale={lbl:label,ts:Date.now()}; const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,...(gid&&type!=="tie"&&type!=="truck"?{ms:groupArtists(gid)}:{}),pts,label,ts:Date.now(),buyer:myEmail()||"me"});   /* ms＝買的當下有哪些成員：之後團裡加人、退人，以前的分潤不會重算變少 */ /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,salesKeep(l)); }
+/* 1/1 購買紀錄最多留 2,000 筆，以前更舊的直接丟掉，藝人的分潤就跟著變少 → 搬去 daisuki_sales_arch（只留算分潤要的） */
+const SALE_ARCH="daisuki_sales_arch", saleMs=x=>x.ms&&x.ms.length?x.ms:x.gid?groupArtists(x.gid):[];
+function salesKeep(l){ if(l.length<=2000) return l; const cut=l.slice(2000), A=(S.get(SALE_ARCH,[])||[]).slice(), have=new Set(A.map(x=>x.id)); cut.forEach(x=>{ if(x&&x.id&&!have.has(x.id)) A.push({id:x.id,type:x.type,gid:x.gid,...(x.mid?{mid:x.mid}:{}),...(x.ms?{ms:x.ms}:{}),pts:x.pts,ts:x.ts}); }); S.set(SALE_ARCH,A.slice(-40000)); return l.slice(0,2000); }
+const salesAll=()=>{ const L=S.get(K.sales,[])||[], A=S.get(SALE_ARCH,[])||[]; if(!A.length) return L; const have=new Set(L.map(x=>x.id)); return [...L,...A.filter(x=>!have.has(x.id))]; };
 const MS_PLANS=[{id:"m30",days:30,pts:1500,name:"30 天"},{id:"m365",days:365,pts:12000,was:15000,name:"365 天"}];
 const getMS=()=>S.get(K.membership,{});
 const isMember=gid=>{ const r=getMS()[gid]; return !!(r&&r.expires>Date.now()); };
@@ -177,10 +181,10 @@ function blobDU(blob){ return new Promise(res=>{ const r=new FileReader(); r.onl
 const revShare=()=>S.get(K.revShare,3);   /* 11/23 她改成 3% */   // 藝人分潤：粉絲花在藝人身上的積分 10%（她 11/12 從 15% 改）
 const groupArtists=gid=>grpMembers(gid);
 function revenueOf(sinceTs=0){
-  const sales=S.get(K.sales,[]).filter(x=>x.ts>=sinceTs), byType={tie:0,membership:0,merch:0,gacha:0}, byMember={}, byGroup={};
+  const sales=salesAll().filter(x=>x.ts>=sinceTs), byType={tie:0,membership:0,merch:0,gacha:0}, byMember={}, byGroup={};
   sales.forEach(x=>{ byType[x.type]=(byType[x.type]||0)+x.pts; if(x.type==="theme") return;   /* 主題的錢已經全額直接給藝人，不再算分潤 */ if(x.gid) byGroup[x.gid]=(byGroup[x.gid]||0)+x.pts;
     if((x.type==="tie"||x.type==="truck")&&x.mid){ byMember[x.mid]=(byMember[x.mid]||0)+x.pts; }
-    else if(x.gid){ const ids=groupArtists(x.gid); ids.forEach(id=>{ byMember[id]=(byMember[id]||0)+x.pts/Math.max(1,ids.length); }); } });
+    else if(x.gid){ const ids=saleMs(x); ids.forEach(id=>{ byMember[id]=(byMember[id]||0)+x.pts/Math.max(1,ids.length); }); } });
   const total=Object.values(byType).reduce((a,b)=>a+b,0);
   return {sales,byType,byMember,byGroup,total};
 }
@@ -359,7 +363,7 @@ function revBSettle(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.sales]==null)) r
     const done=S.get(K.revB,{})||{}; if(done[key]) return;
     const a=last.getTime(), b=new Date(now.getFullYear(),now.getMonth(),1).getTime(), sh=revShare(), by={};
     S.get(K.sales,[]).filter(x=>x.ts>=a&&x.ts<b).forEach(x=>{ if((x.type==="tie"||x.type==="truck")&&x.mid) by[x.mid]=(by[x.mid]||0)+x.pts; else if(x.gid){ const ids=groupArtists(x.gid); ids.forEach(id=>{ by[id]=(by[id]||0)+x.pts/Math.max(1,ids.length); }); } });
-    const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)), res={}, mon=last.getMonth()+1;
+    const L=S.get(K.ptGrants,[])||[], have=ptIds(L), res={}, mon=last.getMonth()+1;
     Object.keys(by).forEach(mid=>{ const n=Math.min(REVB_CAP,Math.round(by[mid]*sh/100*REVB_RATE)); if(n<=0) return;
       const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===mid); if(!em) return; const id="rb"+key+"_"+mid; res[mid]=n;
       if(!have.has(id)) L.push({id,to:em,n,why:`${mon} 月分潤`,by:"auto",ts:b}); });
@@ -367,8 +371,8 @@ function revBSettle(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.sales]==null)) r
 /* 連續第 4 天起：每多一天扣一次，扣 30 天 TIE 券價格的 30%（ion 10%、Kirin 50% 的中間） */
 const TIE_QUIET_FINE=()=>"目前積分的 30%";
 /* 藝人的扣分（tqf2_）：從藝人自己的積分扣 */
-const artFines=(mid,since)=>ptGrants().filter(g=>g.mid===mid&&(String(g.id).startsWith("tqf2_")||g.art)&&(!since||g.ts>=since)).reduce((s,g)=>s+(g.n||0),0);
-function tieQuietFine(){ try{ if(!isAdminAcct()||(HB_ON&&(HB.ver[K.whispers]==null||HB.ver[K.ptGrants]==null&&Object.keys(HB.ver).length<3))) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0;
+const artFines=(mid,since)=>ptGrants().filter(g=>g.mid===mid&&(String(g.id).startsWith("tqf2_")||g.art)&&(!since||g.ts>=since)).reduce((s,g)=>s+(g.n||0),0)+(since?ptGrantsAll().filter(g=>g.mid===mid&&ptArtG(g)&&g.ts>=since).reduce((s,g)=>s+(g.n||0),0)-ptGrants().filter(g=>g.mid===mid&&ptArtG(g)&&g.ts>=since).reduce((s,g)=>s+(g.n||0),0):ptArchSum(mid));
+function tieQuietFine(){ try{ if(!isAdminAcct()||(HB_ON&&(HB.ver[K.whispers]==null||HB.ver[K.ptGrants]==null&&Object.keys(HB.ver).length<3))) return; const L=S.get(K.ptGrants,[])||[], have=ptIds(L); let add=0;
   tieQuiet().forEach(q=>{ if(q.days<4) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===q.mid); if(!em) return; const b0=calDay(q.at)-3;
     for(let d=4;d<=q.days;d++){ const id=`tqf2_${q.mid}_${b0}_${d}`; if(have.has(id)) continue; const cur=Math.max(0,((pointsOf(q.mid)||{}).net||0)+L.filter(g=>g.mid===q.mid&&(String(g.id).startsWith("tqf2_")||g.art)&&!ptGrants().some(x=>x.id===g.id)).reduce((s,g)=>s+(g.n||0),0)), n=Math.round(cur*.3); have.add(id); if(n<=0) continue; L.push({id,to:"art:"+q.mid,mid:q.mid,n:-n,why:`${WHISPER_NAME} 連續 ${d} 天沒傳訊息`,by:"auto",ts:q.at+(d-3)*864e5}); add++; } });
   if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }

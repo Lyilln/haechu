@@ -62,7 +62,7 @@ const K = {
 };
 /* ===== 大資料（TIE 聊天室、SNS、私訊）放手機的大空間（IndexedDB，可以存幾百 MB）=====
    localStorage 只有 5MB，以前塞滿了就存不進去 → 聊天記錄整包讀不到。現在大資料只放記憶體＋大空間 */
-const BIGK=k=>typeof k==="string"&&(/^daisuki_(tie:|dm:|sn_)/.test(k)||k==="daisuki_whispers");
+const BIGK=k=>typeof k==="string"&&(/^daisuki_(tie:|dm:|sn_)/.test(k)||k==="daisuki_whispers"||k==="daisuki_ptgr_arch"||k==="daisuki_sales_arch");
 const KVX={db:null,ok:false,ready:false,want:false,t:{},q:{}};
 KVX.open=()=>KVX.db||(KVX.db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("daisuki_kv",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error("blocked")); }catch(e){ rej(e); } }));
 function kvxPut(k,v){ KVX.q[k]={v}; clearTimeout(KVX.t[k]); KVX.t[k]=setTimeout(async()=>{ const it=KVX.q[k]; delete KVX.q[k]; if(!it) return; try{ const d=await KVX.open(), st=d.transaction("kv","readwrite").objectStore("kv"); if(it.v===undefined||it.v===null) st.delete(k); else st.put(JSON.stringify(it.v),k); }catch(e){} },250); }
@@ -118,7 +118,7 @@ const uniArt=()=>{ try{ const s=SS.get(); if(!s||(s.admin&&!s.uni)) return ""; c
 /* 管理員、出道後的藝人：以前粉絲端那份獨立的積分，一次併進藝人積分（固定編號，不會重複加） */
 function uniPtMerge(){ try{ const s=SS.get(); if(!s||!s.email||(s.admin&&!s.uni)) return false; const m=(ACCOUNTS[s.email]||{}).member||s.home; if(!m||!MEMBERS[m]) return false;   /* 還沒登入、藝人名單還沒載入：等一下再試（不要放棄） */
   if(HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return false; const k=K.points+"@"+String(s.email).toLowerCase(), v=store.get(k,undefined), n=Math.round(+(v===undefined?mem[k]:v)||0); if(n<=0) return true;
-  const id="ufm_"+String(s.email).toLowerCase(), L=S.get(K.ptGrants,[])||[]; if(L.some(g=>g.id===id)) return true;
+  const id="ufm_"+String(s.email).toLowerCase(), L=S.get(K.ptGrants,[])||[]; if(ptIds(L).has(id)) return true;
   L.push({id,to:"art:"+m,mid:m,n,art:1,why:"粉絲身分的積分併入",by:"auto",ts:Date.now()}); S.set(K.ptGrants,L); return true; }catch(e){ return false; } }
 { const t0=Date.now(), iv=setInterval(()=>{ if(uniPtMerge()||Date.now()-t0>30*60e3) clearInterval(iv); },5000); }
 /* 藝人動態刪除：留記號（誰刪的、什麼時候），雲端才知道是真的刪掉，而不是哪支手機的舊資料少了一則 */

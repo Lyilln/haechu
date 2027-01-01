@@ -252,7 +252,7 @@ function pkNews(){ const L=[]; try{ pkNotes().forEach(({gid,v,ts})=>{ const g=gr
    ・到 2027/1/31 為止 */
 function pkRefund(){ try{ if(Date.now()>new Date(2027,0,31,23,59).getTime()) return; if(typeof HB_ON!=="undefined"&&HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return;
     const bad=(S.get(K.sales,[])||[]).filter(x=>x&&x.type==="pack"&&x.buyer&&x.buyer!=="me"&&x.pts>0&&/Vol\.(\d+) 卡包$/.test(x.label||"")&&+RegExp.$1<PK_V0);
-    if(!bad.length) return; const have=new Set((S.get(K.ptGrants,[])||[]).map(g=>g&&g.id)); const todo=bad.filter(x=>!have.has("pkrf_"+x.id)); if(!todo.length) return;
-    mkEdit(K.ptGrants,v=>{ const G=[...(Array.isArray(v)?v:[])], h=new Set(G.map(g=>g&&g.id)); let n=0; todo.forEach(x=>{ const id="pkrf_"+x.id; if(h.has(id)) return; G.push({id,to:x.buyer,n:x.pts,why:"卡包預覽期誤扣，退回",by:"auto",ts:Date.now()}); n++; }); return n?{v:G.slice(-2000)}:false; }).catch(()=>{}); }catch(e){} }
+    if(!bad.length) return; const have=ptIds(S.get(K.ptGrants,[])); const todo=bad.filter(x=>!have.has("pkrf_"+x.id)); if(!todo.length) return;
+    mkEdit(K.ptGrants,v=>{ const G=[...(Array.isArray(v)?v:[])], h=ptIds(G); let n=0; todo.forEach(x=>{ const id="pkrf_"+x.id; if(h.has(id)) return; G.push({id,to:x.buyer,n:x.pts,why:"卡包預覽期誤扣，退回",by:"auto",ts:Date.now()}); n++; }); return n?{v:ptGrKeep(G)}:false; }).catch(()=>{}); }catch(e){} }
 setTimeout(pkRefund,7000); setInterval(pkRefund,60000);
 const pkRfd=x=>x&&x.type==="pack"&&(S.get(K.ptGrants,[])||[]).some(g=>g&&g.id==="pkrf_"+x.id);

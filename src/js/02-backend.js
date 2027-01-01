@@ -191,10 +191,12 @@ function sbxStart(){ try{ if(localStorage.getItem("hc_sandbox")==="1"&&sbxBak())
     if(KVX.ok){ mem[SBXB]=bak; kvxPut(SBXB,bak); } else localStorage.setItem(SBXB,JSON.stringify(bak)); localStorage.setItem("hc_sandbox","1"); }catch(e){} const ok=sbxOn(); if(!ok){ try{ localStorage.removeItem("hc_sandbox"); localStorage.removeItem(SBXB); }catch(e){} delete mem[SBXB]; if(KVX.ok) kvxPut(SBXB,null); } return ok; }
 const SBX_NO="手機空間不夠，試玩沒有打開，積分和資料都沒有動";
 /* 試玩送的積分有沒有跑進真的紀錄：一次加三十萬以上、寫著「粉絲身分獲得」的只可能是試玩（正常一次最多幾百） */
-function sbxLeak(){ try{ const m=uniArt(); if(!m) return []; const L=S.get(K.ptGrants,[])||[], id=new Set(L.map(g=>g&&g.id)); 
-  /* 1/1 沒打開卻寫進去的：那一筆記完剛好是 999,999（試玩的數字）才算，加的、扣的都還回去 */
-  const M=L.filter(g=>g&&g.mid===m).sort((a,b)=>a.ts-b.ts), now=(pointsOf(m)||{}).net||0, hit=new Set(); let later=0; for(let i=M.length-1;i>=0;i--){ const g=M[i]; if(/^uf_/.test(g.id)&&/^粉絲身分(使用|獲得)/.test(g.why||"")&&g.ts>+new Date(2026,11,1)&&Math.round(now-later)===999999) hit.add(g.id); later+=+g.n||0; }
-  return L.filter(g=>g&&g.mid===m&&/^uf_/.test(g.id)&&(hit.has(g.id)||+g.n>=3e5&&/^粉絲身分獲得/.test(g.why||""))&&!id.has("sbxfix_"+g.id)); }catch(e){ return []; } }
+function sbxLeak(){ try{ const m=uniArt(); return m?sbxLeakOf(m):[]; }catch(e){ return []; } }
+/* 1/1 沒打開卻寫進去的：那一筆記完剛好是 999,999（試玩的數字）才算，加的、扣的都還回去 */
+function sbxLeakOf(m){ try{ const L=ptGrants(), id=ptIds(L), M=L.filter(g=>g.mid===m&&ptArtG(g)).sort((a,b)=>a.ts-b.ts), net=(pointsOf(m)||{}).net||0, ar=ptArchSum(m), hit=new Set(); let later=0;
+  for(let i=M.length-1;i>=0;i--){ const g=M[i], v=Math.round(net-later); if(/^uf_/.test(g.id)&&/^粉絲身分(使用|獲得)/.test(g.why||"")&&g.ts>+new Date(2026,11,1)&&(v===999999||Math.round(v-ar)===999999)) hit.add(g.id); later+=+g.n||0; }
+  return M.filter(g=>/^uf_/.test(g.id)&&(hit.has(g.id)||+g.n>=3e5&&/^粉絲身分獲得/.test(g.why||""))&&!id.has("sbxfix_"+g.id)); }catch(e){ return []; } }
+const sbxFixOf=B=>B.map(g=>({id:"sbxfix_"+g.id,to:g.to,mid:g.mid,n:-g.n,art:1,why:g.n<0?"試玩誤扣的積分退回":"試玩送的積分收回",by:"auto",ts:Date.now()}));
 /* fix＝她自己按「清掉試玩留下的東西」：照雲端還原，再把跑進紀錄的試玩積分扣回來（只加一筆扣回，不刪原本的） */
 async function sbxOff(fix){ const was=localStorage.getItem("hc_sandbox")==="1"; if(!(HB_ON&&HB.tok)){ toast("要連上網路才能還原，等一下再按結束"); return; }
   if(fix){ try{ await hbFlush(); }catch(e){} } toast(fix?"正在清…":"試玩結束，正在還原…"); document.getElementById("sbxPill")?.remove();
@@ -204,7 +206,7 @@ async function sbxOff(fix){ const was=localStorage.getItem("hc_sandbox")==="1"; 
     Object.entries(bak).forEach(([k,v])=>{ if(keepK(k)) return; try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); }catch(e){}
   /* 雲端上的：完全照雲端（試玩時沒有上傳任何東西）。12/31 抓不到就不算結束：留在試玩，不然試玩的積分會被當成真的 */
   try{ await hbPullAll({clean:1}); }catch(e){ try{ if(was) localStorage.setItem("hc_sandbox","1"); }catch(x){} toast(was?"網路不穩，還沒還原。等一下再關一次":"網路不穩，還沒清完。等一下再按一次"); if(typeof sbxPill==="function") sbxPill(); return; }
-  if(fix){ try{ const B=sbxLeak(); if(B.length){ const L=S.get(K.ptGrants,[])||[]; B.forEach(g=>L.push({id:"sbxfix_"+g.id,to:g.to,mid:g.mid,n:-g.n,art:1,why:g.n<0?"試玩誤扣的積分退回":"試玩送的積分收回",by:"auto",ts:Date.now()})); S.set(K.ptGrants,L); await hbFlush(); } localStorage.setItem("hc_sbx_clr","1"); sessionStorage.setItem("hc_sbx_msg",(B.length?"清好了，試玩的積分也收回了。":"清好了，沒有試玩積分跑進真的紀錄。")+"現在是 "+fmt(points())+" 積分"); }catch(e){} }
+  if(fix){ try{ const B=sbxLeak(); if(B.length){ const L=S.get(K.ptGrants,[])||[]; L.push(...sbxFixOf(B)); S.set(K.ptGrants,L); await hbFlush(); } localStorage.setItem("hc_sbx_clr","1"); sessionStorage.setItem("hc_sbx_msg",(B.length?"清好了，試玩的積分也收回了。":"清好了，沒有試玩積分跑進真的紀錄。")+"現在是 "+fmt(points())+" 積分"); }catch(e){} }
   try{ localStorage.removeItem(SBXB); delete mem[SBXB]; if(KVX.ok){ kvxPut(SBXB,null); await new Promise(r=>setTimeout(r,600)); } }catch(e){} location.reload(); }
 function hbMark(k){ try{ if(sbxOn()) return; if(!HB_ON||!(HB.tok||HB.ref)||HB.applying||!hbSyncable(k)) return; HB.dirty.add(k);
   const p=hbPendGet(); if(!(k in p)){ p[k]=HB.base[k]!=null?HB.base[k]:null; hbPendSet(p); }

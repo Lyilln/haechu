@@ -16,6 +16,11 @@ const PT_ARCH="daisuki_ptgr_arch";
 function ptGrKeep(L){ L=(L||[]).filter(g=>g&&g.id); if(L.length<=2000) return L; const cut=L.slice(0,L.length-2000);
   try{ const A=S.get(PT_ARCH,[])||[], have=new Set(A.map(g=>g.id)); cut.forEach(g=>{ if(!have.has(g.id)){ A.push(g); have.add(g.id); } }); S.set(PT_ARCH,A.slice(-30000)); }catch(e){} return L.slice(-2000); }
 const ptGrantsAll=()=>{ const L=ptGrants(), have=new Set(L.map(g=>g.id)); return [...(S.get(PT_ARCH,[])||[]).filter(g=>g&&g.id&&!have.has(g.id)),...L]; };
+/* 1/1 她：大家會莫名其妙被扣積分 → 藝人的積分是「每一筆加起來」，但只加最近 2,000 筆；舊的搬進「舊紀錄」後就沒算到，等於默默消失。
+   現在舊紀錄也算；舊紀錄加起來是負的就當 0（只補，不會讓任何人變少） */
+const ptIds=L=>{ const s=new Set((L||[]).map(g=>g&&g.id)); (S.get(PT_ARCH,[])||[]).forEach(g=>g&&s.add(g.id)); return s; };   /* 這筆發過／扣過了沒：舊紀錄也要看，不然搬走後會再扣一次 */
+const ptArtG=g=>String(g.id).startsWith("tqf2_")||!!g.art;
+let _ptAc=null; function ptArchSum(mid){ const A=S.get(PT_ARCH,[])||[], L=S.get(K.ptGrants,[])||[], k=A.length+"|"+L.length+"|"+((L[L.length-1]||{}).id||"")+"|"+((A[A.length-1]||{}).id||""); if(!_ptAc||_ptAc.k!==k){ const o={}, have=new Set(L.map(g=>g&&g.id)); A.forEach(g=>{ if(g&&g.mid&&ptArtG(g)&&!have.has(g.id)){ have.add(g.id); o[g.mid]=(o[g.mid]||0)+(+g.n||0); } }); _ptAc={k,o}; } return Math.max(0,_ptAc.o[mid]||0); }
 /* 10/26：所有粉絲帳號的積分歸零重新開始（買過的東西都留著）。每個帳號第一次打開新版時歸零一次 */
 const PT_RESET=Date.UTC(2026,9,26,12,30);
 function ptResetCheck(){ if(HB_ON&&!Object.keys(HB.ver||{}).length) return false; if((S.get(K.ptRst,0)||0)>=PT_RESET) return true;
@@ -26,14 +31,14 @@ function ptResetCheck(){ if(HB_ON&&!Object.keys(HB.ver||{}).length) return false
 const PT_ART_T=1793687400000;   // 這個時間以前、粉絲端已經收過的：當時已經算進去了
 const acctMid=()=>{ const s=session(); if(!s||!s.email||(s.admin&&!s.uni)) return ""; const m=(ACCOUNTS[s.email]||{}).member||s.home; return m&&MEMBERS[m]?m:""; };
 function ptArtCollect(){ try{ const m=acctMid(); if(!m) return; if(HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return; const me=myEmail(), k=K.ptGot+"@"+me, gv=store.get(k,undefined), got=new Set((gv===undefined?mem[k]:gv)||[]);
-  const all=ptGrants(), have=new Set(all.map(g=>g.id)), ufm=all.find(g=>g.id==="ufm_"+me), todo=all.filter(g=>g.to===me&&!g.art&&!have.has("ufg_"+g.id)&&!(got.has(g.id)&&(g.ts<PT_ART_T||(ufm&&g.ts<ufm.ts)))).sort((a,b)=>a.ts-b.ts); if(!todo.length) return;
+  const all=ptGrants(), have=ptIds(all), ufm=all.find(g=>g.id==="ufm_"+me), todo=all.filter(g=>g.to===me&&!g.art&&!have.has("ufg_"+g.id)&&!(got.has(g.id)&&(g.ts<PT_ART_T||(ufm&&g.ts<ufm.ts)))).sort((a,b)=>a.ts-b.ts); if(!todo.length) return;
   const L=S.get(K.ptGrants,[])||[]; let net=Math.max(0,(pointsOf(m)||{}).net||0);
   todo.forEach(g=>{ const n=g.set?Math.max(0,g.n)-net:g.n; net=Math.max(0,net+n); L.push({id:"ufg_"+g.id,to:"art:"+m,mid:m,n,art:1,why:g.set?`積分更新為 ${fmt(g.n)}${g.why?"・"+g.why:""}`:(g.why||"管理員發放"),by:g.by||"auto",ts:g.ts}); });
   S.set(K.ptGrants,L); try{ hbSoon(); }catch(e){} }catch(e){} }
 setInterval(ptArtCollect,10e3);
 /* 積分更正：粉絲身分時已經收進粉絲積分（後來整份併進藝人積分），又被單獨再加一次的那幾筆，扣回來（固定編號，只扣一次）
    每個帳號（管理員、藝人）打開 App 時都會檢查；管理員打開時也會幫所有帳號檢查 */
-function ptDupFix(){ try{ if(HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return; const all=ptGrants(), have=new Set(all.map(g=>g.id)), byId=new Map(all.map(g=>[g.id,g])), me=myEmail(), adm=typeof isAdminAcct==="function"&&isAdminAcct();
+function ptDupFix(){ try{ if(HB_ON&&(!HB.tok||HB.ver[K.ptGrants]==null)) return; const all=ptGrants(), have=ptIds(all), byId=new Map(all.map(g=>[g.id,g])), me=myEmail(), adm=typeof isAdminAcct==="function"&&isAdminAcct();
   const L=S.get(K.ptGrants,[])||[]; let add=0;
   all.filter(g=>String(g.id).startsWith("ufm_")).forEach(u=>{ const em=u.id.slice(4); if(!adm&&em!==me) return; const k=K.ptGot+"@"+em, gv=store.get(k,undefined), got=new Set((gv===undefined?mem[k]:gv)||[]); if(!got.size) return;
     all.filter(g=>String(g.id).startsWith("ufg_")).forEach(f=>{ const o=byId.get(f.id.slice(4)); if(!o||o.to!==em||o.set||o.ts<PT_RESET||!(o.ts<u.ts)||!got.has(o.id)) return; const id="fixdup_"+o.id; if(have.has(id)) return; have.add(id);

@@ -26,8 +26,20 @@ function ptTraceOpen(email){ const T=ptTraceRows(email), now=ptTraceNow(T.e,T.m)
       <div class="section-h">全部紀錄<span class="muted">${T.rows.filter(r=>!r.div).length} 筆・新的在上面</span></div>
       <section class="card ptt-l">${rows.length?rows.map(row).join(""):`<p class="me-none">還沒有紀錄</p>`}</section>
       ${ptLostHtml(T.e)}<p class="ptt-note">12/14 以前，超過 2,000 筆的舊紀錄會被丟掉；之後的會搬進舊紀錄保留</p></main></div>`,"ptt"); }
+/* 1/1 全站積分檢查：誰被少算、誰被試玩誤扣、系統最近扣了誰什麼 */
+const ptEmOf=m=>Object.keys(ACCOUNTS).find(e=>(ACCOUNTS[e]||{}).member===m)||"";
+function ptCheckHtml(){ const on=ui.ptCk, live=ptGrants(), arch=(S.get(PT_ARCH,[])||[]).length, ms=[...new Set([...live,...(S.get(PT_ARCH,[])||[])].map(g=>g&&g.mid).filter(m=>m&&MEMBERS[m]))];
+  const fix=ms.map(m=>({m,n:ptArchSum(m)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n), lk=ms.map(m=>({m,L:sbxLeakOf(m)})).filter(x=>x.L.length), D={}, t0=Date.now()-30*864e5;
+  live.filter(g=>g.n<0&&g.ts>t0&&g.by==="auto"&&!/^(uf|tka|sbxfix)_/.test(g.id)).forEach(g=>{ const em=g.mid?ptEmOf(g.mid):String(g.to||""), k=em||g.mid; if(!k) return; const o=D[k]=D[k]||{k,em,m:g.mid,n:0,w:{}}; o.n+=g.n; const w=String(g.why||"沒有寫原因").replace(/\d+ 天/,"好幾天"); o.w[w]=(o.w[w]||0)+1; });
+  const nm=(m,em)=>esc(m&&MEMBERS[m]?MEMBERS[m].name:acctUser(em)), sec=(t,h)=>`<h4>${t}</h4>${h}`, dl=Object.values(D).sort((a,b)=>a.n-b.n);
+  return `<section class="card studio ptck"><button class="ptck-h" data-a="ptCk" aria-expanded="${!!on}"><b>全站積分檢查</b><span>${lk.length?`${lk.length} 人要處理`:on?"收起":"打開"}</span></button>${on?`<p>積分紀錄 ${fmt(live.length)} 筆，舊紀錄 ${fmt(arch)} 筆，購買紀錄 ${fmt((S.get(K.sales,[])||[]).length)} 筆。</p>
+    ${sec("試玩誤改的",lk.length?lk.map(({m,L})=>{ const n=-L.reduce((a,g)=>a+g.n,0); return `<div class="ptck-r"><span><b>${nm(m)}</b><small>${L.length} 筆，${n>0?"退回":"收回"}</small></span><em>${n>0?"+":"−"}${fmt(Math.abs(n))}</em><button data-a="ptCkFix" data-v="${esc(m)}">處理</button></div>`; }).join(""):"<p>沒有</p>")}
+    ${sec("以前少算、現在補回來的",fix.length?fix.map(({m,n})=>`<div class="ptck-r"><span><b>${nm(m)}</b></span><em>+${fmt(n)}</em></div>`).join(""):"<p>沒有人少算</p>")}
+    ${sec("系統最近 30 天扣的",dl.length?dl.map(x=>`<button class="ptck-r" ${x.em?`data-a="ptTrOpen" data-v="${esc(x.em)}"`:"disabled"}><span><b>${nm(x.m,x.em)}</b><small>${Object.entries(x.w).map(([w,c])=>esc(w)+(c>1?` ×${c}`:"")).join("、")}</small></span><em>−${fmt(-x.n)}</em></button>`).join(""):"<p>沒有扣過人</p>")}`:""}</section>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="ptCk"],[data-a="ptCkFix"]'); if(!t||!isAdminAcct()) return; if(t.dataset.a==="ptCk"){ ui.ptCk=!ui.ptCk; lsRerender(); return; } const m=t.dataset.v, L=sbxLeakOf(m); if(!L.length) return; const n=-L.reduce((a,g)=>a+g.n,0);
+  ask(`${n>0?"退回":"收回"} ${MEMBERS[m].name} ${fmt(Math.abs(n))} 積分？\n試玩沒有打開，卻寫進真的紀錄。會補一筆相反的，不刪原本的紀錄。`,()=>{ S.set(K.ptGrants,ptGrKeep([...(S.get(K.ptGrants,[])||[]),...sbxFixOf(L)])); toast("處理好了"); lsRerender(); },{ok:n>0?"退回":"收回",danger:false}); });
 function ptTraceHtml(){ const q=nz((ui.pttQ||"").trim()), L=Object.entries(ACCOUNTS).filter(([e])=>e!==DEMO_FAN).filter(([e,a])=>!q||hit(q,acctUser(e),a.name,realName(e))).sort((a,b)=>acctUser(a[0]).localeCompare(acctUser(b[0]))).slice(0,q?30:8);
-  return `<section class="card studio ptt-pick"><p class="prg-d">查一個人從粉絲時期到出道後的全部積分紀錄，打錯的可以撤銷，或直接改成 LINE 上的分數。</p>
+  return ptCheckHtml()+`<section class="card studio ptt-pick"><p class="prg-d">查一個人從粉絲時期到出道後的全部積分紀錄，打錯的可以撤銷，或直接改成 LINE 上的分數。</p>
     <label class="field">${I.search}<input id="pttQ" placeholder="輸入文字" value="${esc(ui.pttQ||"")}" autocomplete="off"></label>
     <div class="pta-list">${L.map(([e,a])=>`<button class="pta-r" data-a="ptTrOpen" data-v="${esc(e)}"><b>${esc(acctUser(e))}</b><small>${esc(a.name||"")}${a.member&&MEMBERS[a.member]?"・已出道":""}・${ROLE_ZH[a.role]||"粉絲"}</small><i>›</i></button>`).join("")||`<p class="me-none">找不到</p>`}</div></section>`; }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pttQ"){ ui.pttQ=e.target.value; const box=e.target.closest(".ptt-pick"); if(!box) return; const tmp=document.createElement("div"); tmp.innerHTML=ptTraceHtml(); const nl=tmp.querySelector(".pta-list"), ol=box.querySelector(".pta-list"); if(nl&&ol) ol.replaceWith(nl); } });
@@ -35,7 +47,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="ptTrOpen"){ ptTraceOpen(t.dataset.v); return; }
   if(a==="ptTrUndo"){ const id=t.dataset.v, em=t.dataset.e, L=S.get(K.ptGrants,[])||[], g=L.find(x=>x.id===id); if(!g||L.some(x=>x.id==="rev_"+id)) return;
     ask(`撤銷這筆 ${g.n>=0?"+":"−"}${fmt(Math.abs(g.n||0))}？會補一筆相反的分數。`,()=>{ const L2=S.get(K.ptGrants,[])||[]; if(L2.some(x=>x.id==="rev_"+id)) return;
-      L2.push({id:"rev_"+id,to:g.to,...(g.mid?{mid:g.mid}:{}),...(g.art?{art:1}:{}),n:-(g.n||0),why:`撤銷：${g.why||"打錯的分數"}`,by:myEmail(),ts:Date.now()}); S.set(K.ptGrants,L2.slice(-2000)); toast("已撤銷"); ptTraceOpen(em); },{title:"撤銷這筆",ok:"撤銷"}); return; }
+      L2.push({id:"rev_"+id,to:g.to,...(g.mid?{mid:g.mid}:{}),...(g.art?{art:1}:{}),n:-(g.n||0),why:`撤銷：${g.why||"打錯的分數"}`,by:myEmail(),ts:Date.now()}); S.set(K.ptGrants,ptGrKeep(L2)); toast("已撤銷"); ptTraceOpen(em); },{title:"撤銷這筆",ok:"撤銷"}); return; }
   if(a==="ptTrSet"){ const em=t.dataset.e, raw=String((document.getElementById("pttN")||{}).value||"").trim().replace(/,/g,""), n=+raw; if(!raw){ toast("先填 LINE 上的分數"); return; } if(!/^\d+$/.test(raw)){ toast("只能填整數，不能有小數點"); return; }
     { const a0=ACCOUNTS[em]||{}, cur=ptTraceNow(em,a0.member&&MEMBERS[a0.member]?a0.member:""); const tr=ptTraceRows(em).tot, pend=cur!=null&&tr>cur;   /* 12/14 他還沒打開 App 收分：App 上是舊的數字，紀錄上已經加了，兩個都寫出來，不要只寫 0 */
       var cfTxt=`把 ${acctUser(em)} 的積分設定為 ${fmt(n)}？\n\n現在：紀錄上 ${fmt(tr)}${cur==null?"":`・他的 App 上 ${fmt(cur)}`}${pend?"（他還沒打開 App，紀錄上加的還沒收到）":""}\n設定後：他下次打開 App 就是 ${fmt(n)}，之前加的不會再另外加一次`; }

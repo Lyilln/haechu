@@ -524,7 +524,7 @@ function fairyWhoL(sid,show,wk,force){ const st=fairyStage(sid,show,wk); if(!st)
 /* 管理員：歌一開始打就把計畫存好；每個舞台播出時間到了，團體被抽到的人加分、通知 */
 function fairyDrawTick(){ try{ if(!isAdminAcct()) return; if(HB_ON&&(HB.ver[K.mshow]==null||HB.ver[K.ptGrants]==null)) return; const now=Date.now(); let G=null;
   (getMShow().songs||[]).forEach(so=>{ if(so.demo) return; const P=fairyEnsurePlan(so); if(!P) return; const g=groupOf(so.gid)||{}; if(g.solo||groupArtists(so.gid).length<2) return;
-    P.filter(st=>st.ts<=now).forEach(st=>stMids(st).forEach(mid=>{ G=G||(S.get(K.ptGrants,[])||[]).slice(); const gid=`fyw_${so.id}_${st.show}_${st.ts}_${mid}`, old=`fyw_${so.id}_${st.show}_${st.ts}`; if(G.some(x=>x.id===gid||(x.id===old&&x.mid===mid))) return; const sh=SHOWS.find(x=>x.id===st.show)||{};
+    P.filter(st=>st.ts<=now).forEach(st=>stMids(st).forEach(mid=>{ G=G||(S.get(K.ptGrants,[])||[]).slice(); const gid=`fyw_${so.id}_${st.show}_${st.ts}_${mid}`, old=`fyw_${so.id}_${st.show}_${st.ts}`; if(G.some(x=>x.id===gid||(x.id===old&&x.mid===mid))||ptIds([]).has(gid)) return; const sh=SHOWS.find(x=>x.id===st.show)||{};
       G.push({id:gid,to:"art:"+mid,mid,n:FAIRY_BONUS,art:1,why:`${sh.name||""} 結尾妖精`,by:"auto",ts:now});
       Object.keys(ACCOUNTS).filter(e=>(ACCOUNTS[e]||{}).member===mid).forEach(e=>feedPush({kind:"core",self:true,text:`🧚 今天 ${sh.name||""} 的結尾妖精是你！+${fmt(FAIRY_BONUS)} 積分`},"u:"+e)); })); });
   if(G&&G.length!==(S.get(K.ptGrants,[])||[]).length) S.set(K.ptGrants,G); }catch(e){} }

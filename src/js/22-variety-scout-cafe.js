@@ -96,7 +96,7 @@ function vsBet(id,mid,n){ const ep=vsGet(id); if(!ep||ep.st!=="on") return; if(v
   if(points()<n){ toast("積分不夠，先補充積分吧"); return; }
   ask(ep.maf?`押 ${fmt(n)} 積分猜 ${vsName(mid)} 是臥底？猜中的人平分全部的積分。`:`押 ${fmt(n)} 積分猜 ${vsName(mid)} 會贏？猜中的人平分全部的積分。`,()=>{ const e=vsGet(id); if(!e||e.st!=="on") return; S.set(K.points,points()-n); (e.bets=e.bets||{})[me]={mid,n,ts:Date.now(),name:ME.name}; vsPut(e); render(); toast("押好了，等結果吧！"); },{ok:"押下去",danger:false}); }
 /* 結算：管理員的手機發積分（每筆有固定編號，不會重複發） */
-function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0, dirty=false;
+function vsPayAll(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[VS_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=ptIds(L); let add=0, dirty=false;
   vsAll().forEach(ep0=>{ if(String(ep0.id).startsWith("demo_")) return; const ep=vsCheck(ep0); if(ep.st!=="done"||ep.paid) return; const res=ep.res||{}, win=res.betWin||res.win||[], B=Object.entries(ep.bets||{}), pool=B.reduce((s,[,b])=>s+b.n,0), wp=B.filter(([,b])=>win.includes(b.mid)).reduce((s,[,b])=>s+b.n,0);
     B.forEach(([em,b])=>{ const id=`vs_${ep.id}_${em}`; if(have.has(id)) return; let n=0, why="";
       if(!wp){ n=Math.floor(b.n*(1-VS_CUT)); why=`${VSHOW[ep.show].name}・沒有人猜中，退回（扣 ${VS_CUT*100}%）`; } else if(win.includes(b.mid)){ n=Math.floor(b.n*pool*(1-VS_CUT)/wp); why=`${VSHOW[ep.show].name}・猜中了！`; } else return;
@@ -387,7 +387,7 @@ function bzArtTodo(mid){ return bzAll().some(b=>bzOpen(b)&&b.mids.includes(mid)&
 const bzArtSub=mid=>bzArtTodo(mid)?"● 有新邀約":`接過 ${bzAll().filter(b=>((b.ans||{})[mid]||{}).img).length} 個`;
 const bzFanSub=()=>{ const n=bzAll().filter(b=>b.type==="mag"&&bzOut(b)&&bzSubs(b).length).length, a=bzAll().filter(b=>b.type==="ad"&&bzSubs(b).length).length; return a||n?`${a} 支廣告・${n} 本雜誌`:"藝人的廣告和畫報"; };
 /* 交件就發酬勞、雜誌賣出的錢記進營收（管理員的手機發，不會重複） */
-function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=new Set(L.map(g=>g.id)); let add=0;
+function bzPay(){ try{ if(!isAdminAcct()) return; if(HB_ON&&HB.ver[BZ_KEY]==null) return; const L=S.get(K.ptGrants,[])||[], have=ptIds(L); let add=0;
   bzAll().forEach(b=>!String(b.id).startsWith("demo_")&&bzSubs(b).forEach(m=>{ const id=`bz_${b.id}_${m}`; if(have.has(id)) return; const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===m); if(!em) return;
     L.push({id,to:em,n:b.reward||0,why:`${bzKind(b)}・${b.name}`,by:"auto",ts:Date.now()}); have.add(id); add++; gnAuto(gnOfMid(m),`📸 ${artName(m,"feed")} ${bzKind(b)}「${b.name}」公開`,"","bz:"+id); }));
   if(add) S.set(K.ptGrants,ptGrKeep(L)); }catch(e){} }
@@ -592,7 +592,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
     case "cfCard": tieModal("生日卡片",`<textarea id="cfCardIn" class="a-nick-in sn-caped" rows="4" maxlength="150" placeholder="輸入文字"></textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="cfCardOk" data-v="${mid}">貼上去</button>`,"row"); setTimeout(()=>document.getElementById("cfCardIn")?.focus(),200); break;
     case "cfCardOk": { const v=((document.getElementById("cfCardIn")||{}).value||"").trim(); if(!v) break; if(!isAdminAcct()&&banBlock(v)) break; const c=cfCur(mid); c.cards.push({id:"n"+Date.now().toString(36),text:v,by:cfMe(),name:ME.name,ts:Date.now()}); c.cards=c.cards.slice(-200); cfPut(c); fanEarn("cfcard",30,{once:"cfc_"+c.id,why:"生日咖啡廳留言卡"}); layer.innerHTML=""; rr(); toast("卡片貼上去了"); break; }
     case "cfReply": { const c=cfCur(mid), x=c&&c.cards.find(y=>y.id===t.dataset.k); if(!x) break; tieModal("回覆卡片",`<p class="cf-q">${esc(x.text)}</p><textarea id="cfRepIn" class="a-nick-in sn-caped" rows="3" maxlength="120" placeholder="輸入文字"></textarea>`,`<button class="t-mbtn" data-a="tCloseLayer">取消</button><button class="t-mbtn main" data-a="cfReplyOk" data-v="${mid}" data-k="${x.id}">回覆</button>`,"row"); setTimeout(()=>document.getElementById("cfRepIn")?.focus(),200); break; }
-    case "cfReplyOk": { const v=((document.getElementById("cfRepIn")||{}).value||"").trim(); if(!v) break; const c=cfCur(mid), x=c.cards.find(y=>y.id===t.dataset.k); if(!x) break; x.reply=v; x.rts=Date.now(); cfArrive(c); cfPut(c); if(!c.demo&&x.by){ const G=S.get(K.ptGrants,[])||[]; if(!G.some(g=>g.id==="cfr_"+x.id)){ G.push({id:"cfr_"+x.id,to:x.by,n:100,why:`${MEMBERS[mid].name} 回了你的生日卡片`,by:"auto",ts:Date.now()}); S.set(K.ptGrants,G.slice(-2000)); } } layer.innerHTML=""; rr(); break; }
+    case "cfReplyOk": { const v=((document.getElementById("cfRepIn")||{}).value||"").trim(); if(!v) break; const c=cfCur(mid), x=c.cards.find(y=>y.id===t.dataset.k); if(!x) break; x.reply=v; x.rts=Date.now(); cfArrive(c); cfPut(c); if(!c.demo&&x.by){ const G=S.get(K.ptGrants,[])||[]; if(!ptIds(G).has("cfr_"+x.id)){ G.push({id:"cfr_"+x.id,to:x.by,n:100,why:`${MEMBERS[mid].name} 回了你的生日卡片`,by:"auto",ts:Date.now()}); S.set(K.ptGrants,ptGrKeep(G)); } } layer.innerHTML=""; rr(); break; }
     case "cfFav": { const c=cfCur(mid), k=t.dataset.k, F=c.art.favs=c.art.favs||[], i=F.indexOf(k); if(i>=0) F.splice(i,1); else F.push(k); cfArrive(c); cfPut(c); rr(); break; }
     case "cfSign": cfSignPad(mid); break;
     case "cfPadClr": { const cv=document.getElementById("cfPad"); if(cv) cv.getContext("2d").clearRect(0,0,cv.width,cv.height); break; }
@@ -601,7 +601,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
   } });
 /* 藝人第一次在這間店做任何事 → 算「到店」，通知追蹤這團的粉絲 */
 function cfArrive(c){ if(c.art.at) return; c.art.at=Date.now(); if(c.demo) return; try{ const m=MEMBERS[c.mid]; feedPush({kind:"system",member:c.mid,group:m.group,text:`🎂 ${m.name} 到生日咖啡廳了！快去看看留下了什麼`},"g:"+m.group);
-    const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===c.mid), G=S.get(K.ptGrants,[])||[], id="cfa_"+c.id; if(em&&!G.some(g=>g.id===id)){ G.push({id,to:em,n:300,why:"生日咖啡廳到店",by:"auto",ts:Date.now()}); S.set(K.ptGrants,G.slice(-2000)); } }catch(e){} }   /* 藝人到店 +300（一年一次） */
+    const em=Object.keys(ACCOUNTS).find(e=>ACCOUNTS[e]&&ACCOUNTS[e].member===c.mid), G=S.get(K.ptGrants,[])||[], id="cfa_"+c.id; if(em&&!ptIds(G).has(id)){ G.push({id,to:em,n:300,why:"生日咖啡廳到店",by:"auto",ts:Date.now()}); S.set(K.ptGrants,ptGrKeep(G)); } }catch(e){} }   /* 藝人到店 +300（一年一次） */
 document.addEventListener("change",async e=>{ const id=e.target.id; if(!["cfPoster","cfCup","cfSelfie","cfVoiceIn"].includes(id)) return; const f=e.target._pf||(e.target.files&&e.target.files[0]), mid=e.target.dataset.v, org=e.target.dataset.o||""; e.target._pf=null; e.target.value=""; if(!f||!mid) return;
   try{ const c=cfCur(mid); if(!c) return;
     if(id==="cfVoiceIn"){ if(f.size>15*1024*1024){ toast("語音檔太大了"); return; } const vid="cfv"+Date.now().toString(36); await MDB.put(vid,f.slice(0,f.size,f.type||"audio/mp4")); c.art.voice=vid; cfArrive(c); }
