@@ -148,5 +148,6 @@ document.addEventListener("click",e=>{ if(!ui.snLpAt||Date.now()-ui.snLpAt>650) 
 
 /* 12/25 xinmo：不是隊長的成員打開出道申請，畫面還能填、能放照片，但沒有儲存鈕 → 關掉就不見。
    改成：只能看（翻頁、回總覽可以），任何輸入和放照片都按不動，上面寫清楚只有隊長能填 */
-document.addEventListener("click",e=>{ const ro=e.target.closest&&e.target.closest(".dbx.ro"); if(!ro) return; const b=e.target.closest("[data-a],label,input,textarea,select"); if(!b) return; const a=b.dataset&&b.dataset.a; if(a&&/^(dbStep|tCloseLayer|dbtSave)$/.test(a)) return; if(b.closest(".dbx-h")&&a==="tCloseLayer") return; e.stopImmediatePropagation(); e.preventDefault(); toast("只有隊長可以填，你這邊只能看"); },true);
+/* 1/1 修：掛在 window 才會比宣傳資料的按鈕（pr 開頭：手燈圖、概念照、專輯封面…）先擋到，之前那些隊員還按得動 */
+window.addEventListener("click",e=>{ const ro=e.target.closest&&e.target.closest(".dbx.ro"); if(!ro) return; const b=e.target.closest("[data-a],label,input,textarea,select"); if(!b) return; const a=b.dataset&&b.dataset.a; if(a&&/^(dbStep|tCloseLayer|dbtSave)$/.test(a)) return; if(b.closest(".dbx-h")&&a==="tCloseLayer") return; e.stopImmediatePropagation(); e.preventDefault(); toast("只有隊長可以填，你這邊只能看"); },true);
 document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.closest&&t.closest(".dbx.ro")&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) t.blur(); });
