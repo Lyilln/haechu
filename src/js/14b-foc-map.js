@@ -20,6 +20,9 @@ const fsSubArt=L=>{ const o=L.filter(e=>e.status==="open").length, d=L.filter(e=
 const FM_HT=a=>{ const L=[]; try{ if(wwSee()) L.push(["show&s=ww",WW_NAME,"派對狼人殺",0,a]); }catch(e){} if(b2See()) L.push(["big2","SLAP 2","大老二＋拍桌",0,"b2Go"]); return L; };
 /* 12/30 大老二×心臟病：先只有 HUSSEY 看得到；畫面在 lazy/big2.js，蓋在地圖上面開（不換頁） */
 const B2OP="daisuki_b2_open", b2See=()=>{ try{ return !!(S.get(B2OP,null)||{}).on||isAdminAcct()||String(myEmail()||"").toLowerCase()==="husay"; }catch(e){ return false; } };
+/* 1/1 開不開放由她決定：管理端「活動 → SLAP 2」 */
+const b2AdmHtml=()=>{ const on=!!(S.get(B2OP,null)||{}).on; return `<section class="card studio"><div class="foc-cfg-h"><h3>SLAP 2</h3><span class="badge">${on?"開放中":"未開放"}</span></div><p class="reach">大老二＋拍桌，一個人就能玩。開放後大家在 FEST 地圖的 HOTEL 看得到；沒開放時只有管理員和 HUSSEY 能玩。關掉不會清掉大家爬到的樓層。</p><div class="ls-btns"><button class="btn ${on?"btn-soft":"btn-main"}" data-a="b2Tg">${on?"關閉 SLAP 2":"開放 SLAP 2"}</button></div></section>`; };
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="b2Tg"]'); if(!t||!isAdminAcct()) return; const on=!(S.get(B2OP,null)||{}).on; mkEdit(B2OP,v=>({v:{...(v||{}),on,ts:Date.now()}})).then(()=>{ toast(on?"SLAP 2 開放了，大家在 HOTEL 看得到":"SLAP 2 關閉了"); render(); },()=>toast("沒有連上網路")); });
 function b2Go(){ if(!b2See()) return; const o=ui.fmCamGo; ui.fmCamGo=null; lazy("big2").then(()=>{ b2Open(); setTimeout(()=>{ ui.fmOpen=null; render(); },320); window.b2Back2=()=>{ if(o){ ui.fmCamGo={n:o.n,t:Date.now()}; fmCamBack2(); } }; }).catch(()=>{ fmCamSet("",300); const fm=document.querySelector("main.fm"); fm&&fm.classList.remove("fmz-go"); }); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="b2Go"]'); if(!t) return; e.preventDefault(); e.stopPropagation(); b2Go(); },true);
 function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,hasPAK}=c;
