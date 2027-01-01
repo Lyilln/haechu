@@ -33,7 +33,7 @@ const ySt=(z,r)=>{ const a=Math.floor(r), f=r-a, y0=rowY(z,a), y1=rowY(z,a+1); r
 /* 在自己那一區可以走多遠：[左右最小,最大,前後最小,最大,單位]；看台的左右是沿著那一排走（弧度），前後是上下排 */
 function seatLim(size,k){ const z=SZ[size]||SZ[3]; if(k==="rail") return [-7,7,-.7,2.6,1]; if(k==="floor") return size===1?[-11,18,-1.5,3.4,1]:[-13,19,-3.6,Math.min(6,z.rad-27),1]; if(size===1) return [-.75,.45,-1,4.6,0]; if(k==="stand") return [-1.3,.6,-1,Math.min(6,z.gap[0]-2),0]; if(k==="up") return [-.5,1.2,-1,5,0]; return [-.8,.6,-4,1.6,0]; }
 function seatCam(size,k,u,v){ u=u||0; v=v||0; const z=SZ[size]||SZ[3], at=(r0,a0,h)=>{ const a=a0+u, r=Math.max(0,r0+v), R=rowR(z,r); return [Math.sin(a)*R*1.03,ySt(z,r)+h,-14+Math.cos(a)*R]; };
-  if(k==="rail") return [[1.5+u,2.75,-3.2+v],[0,7.4,-40],70]; if(k==="floor") return [[-3.4+u,4.1,(size===1?3.6:9)+v],[0,6.4,-40],60];
+  if(k==="rail") return [[1.5+u,2.75,-3.2+v],[0,4.9,-20],70]; if(k==="floor") return [[-3.4+u,4.1,(size===1?3.6:9)+v],[0,5.55,-22],60];
   if(size===1) return [at(1,.16,1.5),[0,6.6,-34],54]; if(k==="stand") return [at(1,.5,1.7),[0,6.8,-32],48]; if(k==="up") return [at(z.gap[0]+2,-.36,1.7),[0,6,-30],42]; return [at(z.rows-3,.2,1.8),[0,6,-30],36]; }
 
 function mount(host,o){
