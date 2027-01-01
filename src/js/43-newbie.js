@@ -31,7 +31,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 const LVD_K="daisuki_lvdown";
 /* 12/14 等級掉了：本人收到通知，管理員也收到（以前只要本人不講，管理員就不知道有人被降級） */
 function lvWatch(){ try{ const s=session(); if(!s||!s.email||(typeof sbxOn==="function"&&sbxOn())) return; if(HB_ON&&!HB.pulled) return; const v=myLevel(); if(!v||!v.code) return;
-  const k=acK("hc_lv_last_"+s.role), rank=x=>x.li*10+x.si; let last=null; try{ last=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){}
+  const k=acK("hc_lv_last_"+s.role), rank=x=>x.li*10+x.si; let last=null; try{ last=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){} if(last&&lvdTb(last.code)!==lvdTb(v.code)) last=null;   /* 練習生表換成財富榜（或換回來）不算掉級 */
   /* 1/1 連續兩次（隔一分鐘）都比較低才算真的掉：資料還沒載完的那一下不要亂通知 */
   const dn=!!last&&rank(v)<rank(last); if(dn&&!(lvWatch.q&&lvWatch.q.k===k&&lvWatch.q.c===v.code&&Date.now()-lvWatch.q.t>4e4)){ if(!lvWatch.q||lvWatch.q.k!==k||lvWatch.q.c!==v.code) lvWatch.q={k,c:v.code,t:Date.now()}; return; } lvWatch.q=null;
   localStorage.setItem(k,JSON.stringify({li:v.li,si:v.si,code:v.code,ts:Date.now()}));
