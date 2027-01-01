@@ -9,6 +9,8 @@ const clVolOf=t=>{ const d=new Date(t); return (d.getFullYear()-2026)*12+d.getMo
 const clVolNow=()=>clVolOf(Date.now());
 const clVolMonth=n=>{ const m=(10+n)%12; return m+1; };   /* Vol 幾 → 幾月號 */
 const clVolEnd=n=>+new Date(2026,10+n+1,1);   /* 那個月結束（下個月 1 號 0 點） */
+/* 1/1 她：卡包要放的小卡應該現在就讓藝人放 → 下個月那期提早一個月開放藝人放（卡包從 Vol.3 開始賣），粉絲那邊要等到那個月才會出現 */
+const clNext=()=>{ const n=clVolNow()+1; return n>=3?n:0; };
 const clList=gid=>{ const L=(S.get(COLL,{})||{})[gid]; return Array.isArray(L)?L:[]; };
 function clAlb(gid){ const g=groupOf(gid); if(!g) return null; const L=clList(gid), now=clVolNow(), vs=[...new Set([now,...L.map(x=>x.vol)])].sort((a,b)=>b-a);
   return {id:"cl_"+gid,gid,title:"PHOTOCARD COLLECTION",ord:"COLLECTION",sys:1,ts:0,vers:[],ex:vs.map(n=>({id:"v"+n,rule:"cl",vol:n,name:`${n<now?"ARCHIVE・":""}Vol.${n}・${clVolMonth(n)} 月號`,w:5.5,h:8.5,
@@ -27,10 +29,10 @@ function artAlbumsSheet(){ ui.itPv=null; const s=session()||{}, gid=MEMBERS[s.me
   const tab=CM_TABS.some(t=>t[0]===ui.cmTab)?ui.cmTab:"cl", ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))], fm=ms.includes(ui.cmM)?ui.cmM:"", me=ms.includes(s.member)?s.member:ms[0]||"", who=fm||me, okM=p=>!fm||p.mid===fm;
   const sc=layer.querySelector(".art-alb .tiei-body"), y=sc?sc.scrollTop:0, same=!!layer.querySelector(`.art-alb[data-tab="${tab}"]`);
   let body="";
-  if(tab==="cl"){ const a=clAlb(gid), n=clVolNow(), it=a.ex.find(e=>e.vol===n), lf=clLeft(gid,who,n), d=new Date(clVolEnd(n)-1);
-    body=`<div class="km-q"><div><b>Vol.${n}・${clVolMonth(n)} 月號</b><small>平常做的卡・到 ${d.getMonth()+1}/${d.getDate()}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這期還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
-      <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="clAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>
-      ${a.ex.some(e=>e.vol<n&&e.pool.length)?`<div class="km-h">ARCHIVE<small>關掉的期數，抽不到了，粉絲手上的卡照常保留</small></div>${a.ex.filter(e=>e.vol<n&&e.pool.length).map(e=>`<div class="km-vh">Vol.${e.vol}・${clVolMonth(e.vol)} 月號</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""}`; }
+  if(tab==="cl"){ const a=clAlb(gid), n0=clVolNow(), nx=clNext(), n=nx&&ui.cmVol===nx?nx:n0, it=a.ex.find(e=>e.vol===n)||{id:"v"+n,vol:n,pool:[]}, lf=clLeft(gid,who,n), d=new Date(clVolEnd(n)-1);
+    body=`${nx?`<div class="km-vs">${[[n0,`${clVolMonth(n0)} 月號`],[nx,`${clVolMonth(nx)} 月號`]].map(([v,t])=>`<button class="${v===n?"on":""}" data-a="cmVol" data-v="${v}">${t}<small>${v===nx?"下個月的卡包，先放":"現在"}</small></button>`).join("")}</div>`:""}<div class="km-q"><div><b>Vol.${n}・${clVolMonth(n)} 月號</b><small>${n>n0?`${clVolMonth(n)}/1 晚上 8 點開賣，粉絲現在看不到`:`平常做的卡・到 ${d.getMonth()+1}/${d.getDate()}`}</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這期還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
+      <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="clAdd" data-n="${n}" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>
+      ${a.ex.some(e=>e.vol<n0&&e.pool.length)?`<div class="km-h">ARCHIVE<small>關掉的期數，抽不到了，粉絲手上的卡照常保留</small></div>${a.ex.filter(e=>e.vol<n0&&e.pool.length).map(e=>`<div class="km-vh">Vol.${e.vol}・${clVolMonth(e.vol)} 月號</div><div class="km-g">${e.pool.filter(okM).map(p=>cmTile(a.id,e.id,p,CL_TY[p.ty]||"")).join("")}</div>`).join("")}`:""}`; }
   else if(tab==="ch"){ const cur=chNow(gid), a=chAlb(gid), it=cur&&a.ex.find(e=>e.ch===cur.id), lf=cur?chLeft(gid,who,cur.id):null, past=a.ex.filter(e=>!e.open&&e.pool.length);
     body=(cur?`<div class="km-q"><div><b>CHAPTER ${it.no}・《${esc(cur.title||"")}》</b><small>這次回歸的卡・打歌結束就關</small></div><div class="km-left"><small>${esc(artName(who,"feed"))} 這章還能放</small><b>${Math.max(0,lf.n)}<i>張</i>＋HIDDEN ${Math.max(0,lf.hd)}</b></div></div>
       <div class="km-g">${it.pool.filter(okM).map(p=>cmTile(a.id,it.id,p,CL_TY[p.ty]||"")).join("")}${lf.n+lf.hd>0?`<button class="km-t km-add" data-a="chAdd" data-g="${gid}" data-v="${who}"><span class="km-ph">＋<small>新增一張</small></span><b class="km-nm">${esc(artName(who,"feed"))}</b></button>`:""}</div>`
@@ -85,14 +87,15 @@ function cmEdOpen(k){ const [aid,iid,pid]=String(k).split("|"), a=albumOf(aid), 
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="cm"],[data-a^="cl"],[data-a^="ch"],[data-a^="ss"]'); if(!t) return; const a=t.dataset.a;
   if(a==="cmBack"){ e.stopImmediatePropagation(); e.preventDefault(); const d=document.getElementById("cmEd"); if(d) d.remove(); ui.cmEd=null; artShopSheet(); return; }   /* 12/18 她：返回要回到「我的 SHOP」，不是整個關掉 */
   if(a==="cmTab"&&!t.closest(".km-tabs")) return;   /* 12/23 社群的 Home／Feed／Shop 分頁也叫 cmTab：只管小卡管理裡的分頁（12/18 起社群分頁按了沒反應） */
-  if(!["cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel","chAdd","chTy","chRar","chDel","ssAdd","ssDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
+  if(!["cmVol","cmTab","cmM","cmSh","cmEd","cmPv","clAdd","clTy","clRar","clDel","chAdd","chTy","chRar","chDel","ssAdd","ssDel"].includes(a)) return; e.stopImmediatePropagation(); e.preventDefault();
   if(a==="cmTab"){ ui.cmTab=t.dataset.v; ui.cmEd=null; artAlbumsSheet(); return; }
+  if(a==="cmVol"){ ui.cmVol=+t.dataset.v; artAlbumsSheet(); return; }
   if(a==="cmM"){ ui.cmM=t.dataset.v; artAlbumsSheet(); return; }
   if(a==="cmSh"){ ui.mcSh=t.dataset.v; artAlbumsSheet(); return; }
   if(a==="cmEd"){ cmEdOpen(t.dataset.k); return; }
   if(a==="cmPv"){ const d=document.getElementById("cmEd"); if(d) d.remove(); ui.cvSid=""; ui.itPv=t.dataset.v; openItemView(t.dataset.v); return; }   /* 看完關掉會回到這頁，設定面板也會自己再打開 */
   const gid=t.dataset.g;
-  if(a==="clAdd"){ const mid=t.dataset.v, n=clVolNow(), lf=clLeft(gid,mid,n); if(lf.n+lf.hd<=0){ toast("這期已經放滿了"); return; } const id=(mid||"g")+"_cl"+Date.now().toString(36);
+  if(a==="clAdd"){ const mid=t.dataset.v, n=+t.dataset.n===clNext()?+t.dataset.n:clVolNow(), lf=clLeft(gid,mid,n); if(lf.n+lf.hd<=0){ toast("這期已經放滿了"); return; } const id=(mid||"g")+"_cl"+Date.now().toString(36);
     clEdit(gid,L=>{ const l2=L.filter(x=>x.mid===mid&&x.vol===n); if(l2.filter(x=>x.rar!=="hd").length>=CL_MAX.n&&l2.filter(x=>x.rar==="hd").length>=CL_MAX.hd) return false; L.push({id,mid,vol:n,ty:"selfie",rar:l2.filter(x=>x.rar!=="hd").length>=CL_MAX.n?"hd":"n",ts:Date.now()}); })
       .then(()=>{ ui.cmEd=`cl_${gid}|v${n}|${id}`; artAlbumsSheet(); }); return; }   /* 新增完直接打開那張的設定，不會跳回最上面 */
   if(a==="clTy"||a==="clRar"){ const id=t.dataset.k, v=t.dataset.v; clEdit(gid,L=>{ const x=L.find(q=>q.id===id); if(!x) return false;

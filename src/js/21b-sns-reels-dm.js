@@ -117,7 +117,27 @@ function cuScanH(){ const c=ui.cloud||{}, s=c.scan; if(!s||s.busy) return `<butt
   const fn={mvt:"MV Teaser",mv:"MV",mv2:"第二主打 MV",vid:"Medley・概念影片"};
   return `<div class="section-h">影片・音檔細分</div><section class="card cu-c">${Object.entries(G).sort((a,b)=>b[1].b-a[1].b).map(([k,g])=>`<div class="cu-r"><span>${k}・${g.n} 個</span><b>${fmtB(g.b)}</b></div>`).join("")||`<div class="cu-r"><span>沒有查到檔案</span></div>`}${rest!=null?`<div class="cu-r"><span>照片・語音，和沒對到的舊檔</span><b>${fmtB(rest)}</b></div>`:""}${s.err?`<div class="cu-r"><span>沒查到大小</span><b class="neg">${s.err} 個</b></div>`:""}</section>
     <div class="section-h">最大的 20 個</div><section class="card cu-c">${s.F.sort((a,b)=>b.b-a.b).slice(0,20).map(x=>`<div class="cu-r"><span>${esc(x.nm||"沒有名字")}<small style="display:block;opacity:.6">${esc(fn[x.f]||(CU_K.find(z=>z[0].test(x.id))||[0,""])[1])}</small></span><b>${fmtB(x.b)}</b></div>`).join("")}</section>
-    <button class="btn btn-soft cu-re" data-a="cuScan">再查一次</button>`; }
+    ${cuClH()}<button class="btn btn-soft cu-re" data-a="cuScan">再查一次</button>`; }
+/* 1/1 她：選秀的影片、沒通過的出道申請都可以刪 → 列出來給她勾，按了還會再問一次才真的刪（伺服器只准管理員刪這兩種）
+   ・別的地方還在用的（已出道的歌、影音…）一律不列出來 */
+function cuOld(){ const c=(ui.cloud||{}).scan; if(!c||c.busy) return []; const SZ={}; c.F.forEach(x=>SZ[x.id]=x); const ids=v=>{ const O=new Set(); (JSON.stringify(v==null?null:v).match(/\bvv[0-9a-z]{7,14}\b/g)||[]).forEach(x=>O.add(x)); return O; };
+  const D=(S.get(K.debut,[])||[]).filter(Boolean), bad=D.filter(x=>x.status==="no"||x.status==="gone"||x.status==="wait"), keep=new Set(); Object.keys(HB.base||{}).forEach(k=>{ if(k!==K.debut) ids(HB.base[k]).forEach(x=>keep.add(x)); }); D.filter(x=>!bad.includes(x)).forEach(x=>ids(x).forEach(y=>keep.add(y)));
+  const L=[], sv=c.F.filter(x=>/^svs_/.test(x.id)&&!x.rm); if(sv.length) L.push({k:"sv",n:"選秀舞台影片",s:`${sv.length} 個`,on:1,ids:sv.map(x=>x.id)});
+  bad.forEach(x=>{ const I=[...ids(x)].filter(y=>!keep.has(y)&&SZ[y]&&!SZ[y].rm); if(I.length) L.push({k:x.id,n:`${x.name||x.gname||"沒有名字"}${x.song?`《${x.song}》`:""}`,s:`出道申請・${x.status==="wait"?"還在等審核":"不通過"}・${I.length} 個`,on:x.status!=="wait",ids:I}); });
+  return L.map(x=>({...x,b:x.ids.reduce((a,y)=>a+SZ[y].b,0)})); }
+const cuSel=()=>{ const P=ui.cuP||{}; return cuOld().filter(x=>P[x.k]==null?x.on:P[x.k]); };
+function cuClH(){ const L=cuOld(), c=ui.cloud||{}; if(!L.length) return c.rmN?`<p class="cu-nt">清掉 ${c.rmN} 個影片，空出 ${fmtB(c.rmB||0)}。上面的總用量按「重新整理」就會更新。</p>`:""; const A=cuSel(), b=A.reduce((a,x)=>a+x.b,0), n=A.reduce((a,x)=>a+x.ids.length,0), P=new Set(A.map(x=>x.k));
+  return `<div class="section-h">可以清掉的舊影片</div><section class="card cu-c">${L.map(x=>`<button class="cu-ck ${P.has(x.k)?"on":""}" data-a="cuPk" data-v="${esc(x.k)}" aria-pressed="${P.has(x.k)}"><i></i><span>${esc(x.n)}<small>${esc(x.s)}</small></span><b>${fmtB(x.b)}</b></button>`).join("")}</section>
+    ${c.old403?`<section class="card cu-c cu-wk"><b>要先更新伺服器才刪得掉</b><p>現在的伺服器還不准刪影片。到 Cloudflare → Workers → haechu-media → Edit code，把原本的全部刪掉，貼上新的，按 Deploy，再回來按刪除。</p><button class="btn btn-soft btn-block" data-a="cuWk">複製新的程式碼</button></section>`:""}
+    <button class="btn btn-block cu-rm" data-a="cuRm" ${n&&!c.rming?"":"disabled"}>${c.rming?`刪除中… ${c.rming}`:n?`刪除 ${n} 個，空出 ${fmtB(b)}`:"先勾要刪的"}</button>`; }
+async function cuRm(A){ const c=ui.cloud, SZ={}; c.scan.F.forEach(x=>SZ[x.id]=x); const I=A.flatMap(x=>x.ids); let n=0, b=0, bad=0; c.old403=0; c.rming=`0／${I.length}`; render();
+  for(const id of I){ try{ const r=await fetch(MEDIA_URL+"/media/"+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+HB.tok}}); if(r.status===403){ c.old403=1; cuWkGet().catch(()=>{}); break; } if(r.ok||r.status===404){ n++; b+=SZ[id].b; SZ[id].rm=1; } else bad++; }catch(e){ bad++; } c.rming=`${n}／${I.length}`; const q=document.querySelector('[data-a="cuRm"]'); if(q) q.textContent="刪除中… "+c.rming; }
+  c.rming=""; c.rmN=(c.rmN||0)+n; c.rmB=(c.rmB||0)+b; c.scan.F=c.scan.F.filter(x=>!x.rm); const y=scrollY; render(); scrollTo(0,y); toast(c.old403?"伺服器還沒更新，沒有刪掉":bad?`刪了 ${n} 個，${bad} 個沒刪到，等一下再按一次`:`刪了 ${n} 個，空出 ${fmtB(b)}`); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cuPk"],[data-a="cuRm"],[data-a="cuWk"]'); if(!t||!isAdminAcct()) return; const a=t.dataset.a, y=scrollY;
+  if(a==="cuPk"){ const P=ui.cuP=ui.cuP||{}, k=t.dataset.v; P[k]=!cuSel().some(x=>x.k===k); render(); scrollTo(0,y); }
+  else if(a==="cuRm"){ const A=cuSel(), n=A.reduce((q,x)=>q+x.ids.length,0); if(!n) return; ask(`刪掉這 ${n} 個影片？\n${A.map(x=>x.n).join("、")}\n\n刪了就救不回來。${A.some(x=>x.k==="sv")?"選秀節目的舞台回顧也會沒有影片。":""}`,()=>cuRm(A),{title:"刪除影片",ok:"刪除"}); }
+  else { const cp=()=>navigator.clipboard.writeText(ui.cuWk).then(()=>toast("複製好了，去 Cloudflare 貼上"),()=>toast("再按一次複製")); if(ui.cuWk) cp(); else cuWkGet().then(cp,()=>toast("沒有連上網路，再按一次")); } });
+const cuWkGet=()=>fetch("workers/haechu-media/src/index.js?"+Date.now()).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(x=>{ ui.cuWk=x; });   /* iPhone 要按下去馬上複製才准 → 先抓好 */
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="cuScan"]'); if(t&&isAdminAcct()) cuScan(); });
 function viewCloud(){ const c=ui.cloud||{}; if(!c.at&&!c.busy) setTimeout(cloudLoad,0);
   const kv=HB.kvSz, top=(HB.kvTop||[]).slice(0,8), rx=(()=>{ try{ return JSON.parse(localStorage.getItem("hc_rx")||"{}"); }catch(e){ return {}; } })(), r2=c.r2||{};

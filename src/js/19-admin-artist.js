@@ -40,11 +40,21 @@ const uniAv=(mid,cls="")=>{ const m=MEMBERS[mid]; return `<span class="uni-av ${
 /* 把入口放進粉絲頁 */
 
 /* ---------- 發公告：獨立的「HAECHU官方」表單＋發布前再確認 ---------- */
+/* 1/1 她：扭蛋機、新年活動、卡包要怎麼公告 → 發公告裡放寫好的範本，點了就帶進去，可以再改 */
+const ANN_TP=()=>{ const nx=clVolNow()+1, mo=clVolMonth(nx); return [
+  ["扭蛋機","每月 1 號 21:00～24:00，扭蛋機開機\n\n同一場、同一位藝人的卡，湊到 5 張連號就能換 1 張扭蛋券。\n有券的人那段時間打開 App，扭蛋機會自己跳出來。\n\n獎品有積分、TIE 體驗券、8.5 折券，大獎是 1,000 積分。\n沒轉完的券會留到下個月。"],
+  ["新年活動","새해 복 많이 받으세요\n\nHAECHU 新年活動 1/21～2/10\n在 FEST 進到過年客廳：\n・煮一碗年糕湯，送給喜歡的藝人\n・抓石子，跟大家比分數\n・每天挑一個紅包打開\n\n1/21 見"],
+  [`${mo} 月卡包`,`PHOTOCARD COLLECTION Vol.${nx}・${mo} 月號\n\n${mo}/1 晚上 8 點，在各團的 SHOP 開賣\n一包 600 積分，隨機 3 張\n賣到 ${mo} 月底，之後就買不到了\n\n自己撕開，才知道抽到誰。`],
+  ["藝人放小卡",`【給藝人】${mo} 月號卡包的小卡現在可以放了\n\n藝人端 → 我的 SHOP → 我的小卡 → COLLECTION → ${mo} 月號\n每人最多 3 張，再加 1 張 HIDDEN\n\n那團要滿 3 張，${mo}/1 晚上 8 點才會開賣。請在月底前放好。`],
+  ["市場","小卡市場開放了\n\n在「卡冊」最上面的「市場」，用積分買賣小卡。\n・重複的卡可以賣掉，扣 5% 手續費\n・缺哪一張就貼出來找，有人上架會通知你\n・湊到 5 張連號，可以換扭蛋券"],
+  ["SLAP 2","SLAP 2 開放了\n\n大老二，但喊到的數字要拍桌。\n在 FEST 地圖的 HOTEL，一個人就能玩。\n\n看你能爬到幾樓。"]]; };
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="annTp"]'); if(!t||!isAdminAcct()) return; uniAnnKeep(); ui.annDraft.body=ANN_TP()[+t.dataset.v][1]; uniAnnOpen(); });
 function uniAnnOpen(){ const d=ui.annDraft||(ui.annDraft={to:"all",title:"",body:""});
   setLayer(`<div class="scrim" data-a="tCloseLayer"><div class="sheet ann-sh" role="dialog" aria-label="發公告"><div class="grab"></div>
     <div class="ann-who">${UI_S.mega}<b>HAECHU官方</b><small>這則會用官方名義發布</small></div>
     <span class="fld-lab">發給誰</span><div class="chips wrap"><button class="chip ${d.to==="all"?"on":""}" data-a="uniAnnTo" data-v="all">全部粉絲</button>${GROUPS.map(g=>`<button class="chip ${d.to===g.id?"on":""}" data-a="uniAnnTo" data-v="${g.id}">${esc(g.name)}</button>`).join("")}</div>
     ${d.to!=="all"?`<span class="fld-lab">標題</span><label class="field"><input id="annTi" placeholder="輸入文字" value="${esc(d.title)}"></label>`:""}
+    ${d.to==="all"?`<span class="fld-lab">範本</span><div class="ann-tp">${ANN_TP().map((x,i)=>`<button data-a="annTp" data-v="${i}">${x[0]}</button>`).join("")}</div>`:""}
     <span class="fld-lab">內容</span><label class="field ann-ta"><textarea id="annBo" maxlength="${d.to==="all"?200:1000}" rows="4" placeholder="輸入文字">${esc(d.body)}</textarea></label>
     <button class="btn btn-block ann-go" data-a="uniAnnGo">以HAECHU官方發布</button>
     <button class="ann-mg" data-a="uniGo" data-v="#/admin?tab=announce">管理已發布的公告 ›</button></div></div>`,"ann"); }
@@ -352,12 +362,13 @@ function artNotifList(mid){ const m=MEMBERS[mid]; if(!m) return []; const L=[], 
   try{ const d=snDB(), id="m:"+mid; d.stories.filter(s=>!s.del&&s.uid!==id&&(s.ment||[]).some(x=>x.u===id)).slice(-10).forEach(s=>{ const u=snUser(s.uid)||{}; L.push({ts:s.ts,k:"sns",t:`${u.u||u.name||""} 在限時動態中提到你`,b:"",a:"openSns",v:""}); }); d.posts.filter(p=>p.uid!==id&&(p.tags||[]).includes(id)).slice(-10).forEach(p=>{ const u=snUser(p.uid)||{}; L.push({ts:p.ts,k:"sns",t:`${u.u||u.name||""} 在貼文中標註了你`,b:"",a:"openSns",v:""}); }); }catch(e){}
   ptGrants().filter(g=>g.mid===mid&&g.art&&!/^uf[_m]/.test(g.id)&&!/^tka_/.test(g.id)).slice(-20).forEach(g=>L.push({ts:g.ts,k:"pt",t:`${g.n>=0?"獲得":"扣除"} ${fmt(Math.abs(g.n||0))} 積分${g.why?"・"+g.why:""}`,b:"",a:"tab",v:"points",n:+g.n||0,why:g.why||"積分"}));
   try{ fsArtNotes(mid).forEach(x=>L.push(x)); }catch(e){}
+  try{ const nx=clNext(), q=nx&&clLeft(m.group,mid,nx); if(nx&&q.n>=CL_MAX.n&&!m.npc&&!m.official) L.push({ts:Math.max(+new Date(2026,10+nx-1,1,12),+new Date(2027,0,1,12)),k:"cl",t:`${clVolMonth(nx)} 月號卡包的小卡可以放了`,b:`${clVolMonth(nx)}/1 晚上 8 點開賣，月底前放好。每人最多 3 張，再加 1 張 HIDDEN`,a:"clNxGo",v:nx}); }catch(e){}
   { const q=tieQuiet().find(x=>x.mid===mid); if(q) L.push({ts:q.at,k:"tie",t:`${WHISPER_NAME} 提醒`,b:q.days>=4?`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，每多一天扣一次${TIE_QUIET_FINE()}。`:`已經 ${q.days} 天沒有傳 ${WHISPER_NAME} 訊息了，明天再沒傳會扣${TIE_QUIET_FINE()}。`,a:"tab",v:"whisper"}); }
   return L.sort((a,b)=>b.ts-a.ts).slice(0,40); }
 const artBell=(mid,c)=>{ const u=artNUnread(mid); return `<button class="${c} nbell ${u?"on":""}" data-a="artNotifs" aria-label="通知${u?"（有新通知）":""}">${I.bell}${u?'<span class="dot"></span>':""}</button>`; };
 const artNUnread=mid=>{ const seen=(S.get(K.artNSeen,{})[mid])||0; return artNotifList(mid).some(x=>x.ts>seen); };
 /* 1/1 重做成跟粉絲端一樣：分「新的／今天／昨天／之前」，留言有頭像和貼文縮圖，同一篇的留言、同一天同原因的積分各收成一列 */
-const AN_K={ann:["news","#444A57"],gn:["news","#444A57"],cm:["cm","#14A06F"],tie:["tie","#8B5CF6"],pt:["star","#E08A00"],sns:["post","#E0559A"],live:["live","#E5484D"],fs:["post","#0E9F8A"]}, AN_F=[["all","全部"],["fan","粉絲"],["pt","積分"],["hq","公告・行程"]];
+const AN_K={ann:["news","#444A57"],gn:["news","#444A57"],cm:["cm","#14A06F"],tie:["tie","#8B5CF6"],pt:["star","#E08A00"],sns:["post","#E0559A"],live:["live","#E5484D"],fs:["post","#0E9F8A"],cl:["star","#8B5CF6"]}, AN_F=[["all","全部"],["fan","粉絲"],["pt","積分"],["hq","公告・行程"]];
 const anCat=x=>x.n!=null?"pt":x.k==="cm"||x.tw||x.k==="sns"?"fan":"hq";
 function anRow(L,seen){ const x=L[0], at=x.a?`data-a="${x.a}" data-v="${esc(x.v)}" data-id="${esc(x.v)}"`:"", ic=(k,c)=>`<svg viewBox="0 0 24 24" fill="${c||"currentColor"}">${NF_I[k]}</svg>`, [k,co]=AN_K[x.n==null&&x.k==="pt"?"fs":x.k]||AN_K.ann;
   const row=(av,who,act,tx,more="",th="")=>`<button class="nf" ${at}><span class="nf-av">${av}</span><span class="nf-x"><span class="nf-h"><b>${esc(who)}</b><time>${nfTime(x.ts)}</time></span>${act?`<small>${esc(act)}</small>`:""}${tx?`<p>${esc(tx)}</p>`:""}${more?`<small class="nf-n">${more}</small>`:""}</span>${th}</button>`, big=`<i class="nf-ic" style="background:${co}">${ic(k)}</i>`;
@@ -376,6 +387,7 @@ function openArtNotifs(keep){ const mid=session().member; if(!mid) return; const
 /* 1/1 點通知要去別頁（積分、TIE、簽售、SNS）：把通知收起來，不然會蓋在上面像沒反應 */
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".nf-art .nf"); if(t&&/^(tab|uniGo|openSns)$/.test(t.dataset.a||"")) setTimeout(()=>{ if(layer.querySelector(".nf-art")) layer.innerHTML=""; },0); });
 
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="clNxGo"]'); if(t){ ui.cmTab="cl"; ui.cmVol=+t.dataset.v; layer.innerHTML=""; artAlbumsSheet(); } });
 /* SNS：輪播滑動時更新 1/3 和下面的點點 */
 document.addEventListener("scroll",e=>{ const c=e.target; if(!c||!c.classList||!c.classList.contains("sn-car")) return; const n=c.children.length, i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)); const m=c.parentElement, cnt=m&&m.querySelector(".sn-cnt"); if(cnt) cnt.textContent=`${i+1}/${n}`; const dots=m&&m.nextElementSibling; if(dots&&dots.classList.contains("sn-dots")) snDotsSet(dots,i); },true);
 /* 藝人在自己的動態下留言（不是回覆某位粉絲） */
