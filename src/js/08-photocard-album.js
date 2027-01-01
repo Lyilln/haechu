@@ -481,7 +481,7 @@ function mcAlb(gid){ const g=groupOf(gid); if(!g) return null; const ms=(grpMemb
 /* 卡面：這個節目沒傳就先用舊的那張（藝人補傳後自動換） */
 const pcImg=(a,p,sd)=>PCI[`ph|${a.id}|${p.id}|${sd}`]||(p.base?PCI[`ph|${a.id}|${p.base}|${sd}`]:"")||(sd==="b"&&typeof bdBack==="function"?String(a.id).startsWith("bd_")?bdBack(a,p):String(a.id).startsWith("lk_")?lkBack(a,p):"":"")||"";   /* 生日限定小卡、LUCKY CARD 沒有上傳背面：自動畫一張 */
 /* 11/17 卡冊預覽用的假資料（只有 HUSSEY 打開「預覽全部卡片」時才有）：每個團一張示範專輯，卡面、卡背、封面都是當場用畫布畫的，不存、不上傳 */
-const cbDemo=()=>!!ui.cbPrev&&typeof isHussey==="function"&&isHussey();
+const cbDemo=()=>!!ui.cbPrev&&admSee();
 let CB_DEMO=null;
 function cbDemoAlbs(){ if(CB_DEMO) return CB_DEMO; const out=[];
   GROUPS.slice(0,3).forEach((g,gi)=>{ const ms=(grpMembers(g.id)||[]).filter(m=>MEMBERS[m]).slice(0,5), who=ms.length?ms:[""], aid="demo_"+g.id, pool=[], pob=[];
@@ -633,7 +633,7 @@ function abSummary(){ const st=ui.ab, r=st.r, all=r.opens.flatMap(o=>o.got.map((
   document.getElementById("abHint").innerHTML=`${r.opens.length} 張專輯全部拆開了・共 ${all.length+xs.length} 樣・新的 ${all.filter(x=>x.nw).length+xs.filter(x=>x.nw).length} 樣`;
   document.getElementById("abFoot").innerHTML=`<button class="btn btn-main btn-block" data-a="abClose">收進卡冊</button>`; }
 /* 卡冊、自由轉看單一樣東西 */
-function openItemView(cid){ const o=parseIt(cid); if(!o) return; const own=getCards(), real=own[cid]||0, pv=!real&&(!!ui.cbPrev&&isHussey()||ui.itPv===cid), wr=real&&ui.cvSid&&!pv?condWear(cid,ui.cvSid):null, csid=ui.cvSid, n=real||(pv?1:0), mt=cardMeta()[cid]||{}, g=groupOf(o.a.gid);
+function openItemView(cid){ const o=parseIt(cid); if(!o) return; const own=getCards(), real=own[cid]||0, pv=!real&&(!!ui.cbPrev&&admSee()||ui.itPv===cid), wr=real&&ui.cvSid&&!pv?condWear(cid,ui.cvSid):null, csid=ui.cvSid, n=real||(pv?1:0), mt=cardMeta()[cid]||{}, g=groupOf(o.a.gid);
   setLayer(`<div class="ph-view cv s3view" role="dialog" aria-label="收藏"><button class="ph-x" data-a="${ui.itPv===cid?"artAlb":"tCloseLayer"}" aria-label="關閉">${XI}</button>
     <div class="s3">${item3d(cid,Math.min(250,innerWidth*.6))}</div>
     <div class="cv-info"><span class="cv-tag ${o.p.sp?"t3":"t1"}">${esc(o.it.name)}${o.it.rule==="cl"||o.it.rule==="ch"?`${o.p.ty&&CL_TY[o.p.ty]?"・"+CL_TY[o.p.ty]:""}${o.p.rar&&o.p.rar!=="n"?"・"+CL_RAR[o.p.rar]:""}`:""}${o.it.rule==="xm"&&o.p.xmas?"・聖誕":""}${sigOf(o.a.id,o.p.id)?"・SIGNATURE":""}</span><b>${esc(MEMBERS[o.p.mid]?MEMBERS[o.p.mid].name:g.name)}</b>
@@ -643,8 +643,10 @@ function openItemView(cid){ const o=parseIt(cid); if(!o) return; const own=getCa
   if(ui.s3) ui.s3.stop(); ui.cvTap=!pv&&real&&csid?()=>condTap(cid,csid):null; ui.s3=spin3d(layer.querySelector(".s3-obj"),layer.querySelector(".s3"),{rx:-6,ry:-18,onTap:()=>{ if(ui.motLp){ ui.motLp=0; return; } ui.cvTap&&ui.cvTap(); }}); motArm(o.a.id,o.p.id); { const c0=!pv&&csid?condOf(condCp(cid,csid)):null, f=layer.querySelector(".s3-f"); if(f&&c0&&c0.sl&&!c0.out) f.insertAdjacentHTML("beforeend",`<i class="pcs s${c0.sl}"></i>`); }   /* 沒有 3D 的手機：卡套畫在 CSS 版上 */
   ui.c3Cd=!pv&&csid?{c:condOf(condCp(cid,csid)),seed:csid}:null; ui.c3Sl=!pv&&csid?condOf(condCp(cid,csid)).sl|0:0; ui.c3Out=!pv&&csid?condOf(condCp(cid,csid)).out|0:0; C3.upItem(layer.querySelector(".s3"),cid,Math.min(250,innerWidth*.6)); ui.cvSid=""; if(wr) setTimeout(()=>toast(`這張卡${wr}了…套個卡套吧`),600); }
 /* 11/17 卡冊預覽：只有 HUSSEY 的帳號（粉絲端）看得到「預覽全部卡片」，把每張專輯的每張卡都當成有，用來看卡冊長怎樣；不存、不算數 */
+/* 1/1 她：以後有什麼預覽、試玩都要開給全部管理員，不能只開給她 → 一律用 admSee()，不要再用 isHussey() 當開關 */
+const admSee=()=>{ try{ return isHussey()||isAdminAcct(); }catch(e){ return false; } };
 const isHussey=()=>{ try{ const s=session()||{}, a=ACCOUNTS[s.email]||{}, m=MEMBERS[a.member||s.home||""]||{}; return String(a.name||"").toUpperCase()==="HUSSEY"||String(m.name||"").toUpperCase()==="HUSSEY"; }catch(e){ return false; } };
-function viewCards(){ const prev=!!ui.cbPrev&&isHussey();
+function viewCards(){ const prev=!!ui.cbPrev&&admSee();
   const own=prev?(()=>{ const o={...getCards()}; getAlbums().forEach(a=>a.vers.forEach(v=>(v.inc||[]).forEach(it=>(it.pool||[]).forEach(p=>{ const c=`it|${a.id}|${it.id}|${p.id}`; if(!o[c]) o[c]=1; })))); (getAlbums()).forEach(a=>(a.ex||[]).forEach(it=>(it.pool||[]).forEach(p=>{ const c=`it|${a.id}|${it.id}|${p.id}`; if(!o[c]) o[c]=1; }))); return o; })():getCards(), f=followed(), al=[...getAlbums().filter(a=>cbHasCards(a)&&(prev||f.includes(a.gid)||Object.keys(own).some(c=>c.startsWith(`it|${a.id}|`)))),...GROUPS.map(g=>Object.keys(own).some(c=>c.startsWith(`it|mc_${g.id}|`))?mcAlb(g.id):null).filter(Boolean),...["cl","ch","ss","lk"].flatMap(k=>GROUPS.map(g=>Object.keys(own).some(c=>c.startsWith(`it|${k}_${g.id}|`))?albumOf(`${k}_${g.id}`):null).filter(Boolean)),...GROUPS.map(g=>Object.keys(own).some(c=>c.startsWith(`it|xm_${g.id}|`))?xmAlb(g.id):null).filter(Boolean),...[...new Set(Object.keys(own).filter(c=>c.startsWith("it|fc_")).map(c=>c.split("|")[1].slice(3)))].map(fcAlb).filter(Boolean)], tb=ui.cbTab||"book", {have,total}=alCount();
   const grid=(a,it)=>`<div class="cb-kr"><span class="cb-kn">${esc(exName(it))}<small>${it.w} × ${it.h} cm</small></span><div class="cb-ig" style="--cw:${it.w>it.h?120:it.w>7?96:72}px">${(it.pool||[]).map(p=>{ const cid=`it|${a.id}|${it.id}|${p.id}`, n=own[cid], m=MEMBERS[p.mid];
       if(n){ /* 11/18 每一張卡分開放（各有自己的序號），點哪張就看哪張 */ const cs=prev?[]:(getSerials()[cid]||[]).slice().sort((x,y)=>(x.n||1e9)-(y.n||1e9)); return Array.from({length:n},(_,i)=>cs[i]||null).map(c=>`<button class="cb-it ${c&&condOf(c).sl&&!condOf(c).out?"slv sl"+condOf(c).sl:""}" data-a="cardView" data-v="${cid}" data-s="${c?c.id:""}" style="aspect-ratio:${it.w}/${it.h}">${itemFace(cid)}${c?condFx(c):""}</button>`).join(""); } return `<div class="cb-it none ${p.sp?"sp":""}" style="aspect-ratio:${it.w}/${it.h}"><span>?</span><small>${esc(m?m.name:"")}${p.sp?" ✦":""}</small></div>`; }).join("")}</div></div>`;
@@ -655,7 +657,7 @@ function viewCards(){ const prev=!!ui.cbPrev&&isHussey();
       ${(a.ex||[]).filter(e=>(!EXR[e.rule]||!EXR[e.rule].st||storeOf(e.store))&&mcShowIt(a,e,own)).length?`<div class="cb-vh">${String(a.id).startsWith("mc_")?"打歌節目・每個節目各一款":"專輯外（店家特典・簽售・打歌節目）"}</div>${a.ex.filter(e=>(!EXR[e.rule]||!EXR[e.rule].st||storeOf(e.store))&&mcShowIt(a,e,own)).map(it=>grid(a,it)).join("")}`:""}</section>`; }).join(""):(!f.length?`<div class="cb-none"><b>還沒有加入社群</b><p>先到「探索」找喜歡的藝人，加入社群後，他們發行的專輯小卡會收在這裡。</p><button class="btn btn-main" data-a="goExplore">去探索</button></div>`
       :`<div class="cb-none"><b>目前還沒有專輯可以收集</b><button class="btn btn-main" data-a="goAlbums">去 SHOP 看看</button></div>`));
   if(tb!=="log") setTimeout(bndInit,0);
-  return coreHead("卡冊")+`<main class="page cards">${isHussey()?`<button class="cb-prev ${prev?"on":""}" data-a="cbPrev">${prev?"結束預覽":"預覽全部卡片"}</button>`:""}
+  return coreHead("卡冊")+`<main class="page cards">${admSee()?`<button class="cb-prev ${prev?"on":""}" data-a="cbPrev">${prev?"結束預覽":"預覽全部卡片"}</button>`:""}
     <div class="seg2 cb-tabs ${mkCan()&&!prev?"n3":""}" style="--i:${tb==="log"?1:0}"><i class="seg2-ind"></i><button class="${tb==="book"?"on":""}" data-a="cbTab" data-v="book">卡冊</button><button class="${tb==="log"?"on":""}" data-a="cbTab" data-v="log">開箱紀錄</button>${mkCan()&&!prev?`<button data-a="mkOpen">市場</button>`:""}</div>
     <div class="seg2-pane ${ui.segAnim||""}">${tb==="log"?cbLog():book}</div></main>`; }
 /* 11/18：卡冊只放真的有小卡可以收的專輯（單曲出道只放了公放卡、或專輯還沒放卡片，就不出現空的專輯） */

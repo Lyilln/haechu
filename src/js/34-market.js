@@ -3,8 +3,9 @@
    ・市集畫面在 lazy/mk.js：點入口時才載入
    ・只用積分買賣，不做卡換卡。賣出收 5% 手續費。藝人不能買賣自己團的卡。序號、「已兌換」標記跟著卡走 */
 const MK_MIN=20, MK_MAX=3000, MK_FEE=.05;
-const mkOn=()=>!!S.get(K.mkOpen,false);
-const mkCan=()=>{ const s=session(); if(!s||s.role!=="fan") return false; return mkOn()||isHussey()||String(s.email||"").toLowerCase()==="husay"; };
+/* 1/1 她公告出去的時間：1/15（五）20:00 自動開。之前手動開也可以；開放後要關，存 "off" 才不會又自動打開 */
+const MK_AT=+new Date(2027,0,15,20), mkOn=()=>{ const v=S.get(K.mkOpen,false); return v===true||(v!=="off"&&Date.now()>=MK_AT); };
+const mkCan=()=>{ const s=session(); if(!s||s.role!=="fan") return false; return mkOn()||admSee(); };
 const mkAll=()=>(S.get(K.mkList,[])||[]).filter(x=>x&&x.id);
 const mkWants=()=>(S.get(K.mkWant,[])||[]).filter(x=>x&&x.id);
 const mkMe=()=>String((session()||{}).email||"").toLowerCase();
@@ -50,12 +51,12 @@ setInterval(mkWantTell,30e3); setTimeout(mkWantTell,12e3);
 /* 管理員（選秀後台下面）：開關＋全部交易紀錄，可以下架、退回 */
 function mkAdminHtml(){ const L=mkAll(), sold=L.filter(x=>x.st==="sold").sort((a,b)=>(b.soldTs||0)-(a.soldTs||0)), on=L.filter(x=>x.st==="on");
   return `<section class="card studio"><div class="foc-cfg-h"><h3>連號開獎・扭蛋機</h3></div><p class="reach">平常不會出現。粉絲湊到 5 張連號時跳出「湊到連號了」；每月 1 號 21:00～24:00 手上有券時扭蛋機跳出來。這裡可以試轉看效果（不算數）。</p><div class="ls-btns"><button class="btn btn-soft" data-a="lotDemo">試轉扭蛋機</button></div></section>
-<section class="card studio"><div class="foc-cfg-h"><h3>交易市場</h3><span class="badge">${mkOn()?"開放中":"未開放"}</span></div><p class="reach">粉絲之間用積分買賣小卡，賣出扣 5% 手續費，價格 ${MK_MIN}～${fmt(MK_MAX)} 積分，藝人不能買賣自己團的卡。開放後在粉絲端「卡冊」最上面多一格「市場」；沒開放時只有 HUSSEY 看得到，買賣是真的。</p>
-    <div class="ls-btns"><button class="btn ${mkOn()?"btn-soft":"btn-main"}" data-a="mkToggle">${mkOn()?"關閉交易市場":"開放交易市場"}</button></div>
+<section class="card studio"><div class="foc-cfg-h"><h3>交易市場</h3><span class="badge">${mkOn()?"開放中":Date.now()<MK_AT?"1/15 晚上 8 點自動開":"未開放"}</span></div><p class="reach">粉絲之間用積分買賣小卡，賣出扣 5% 手續費，價格 ${MK_MIN}～${fmt(MK_MAX)} 積分，藝人不能買賣自己團的卡。開放後在粉絲端「卡冊」最上面多一格「市場」；沒開放時只有管理員看得到，買賣是真的。</p>
+    <div class="ls-btns"><button class="btn ${mkOn()?"btn-soft":"btn-main"}" data-a="mkToggle">${mkOn()?"關閉交易市場":(Date.now()<MK_AT?"現在就開放":"開放交易市場")}</button></div>
     <div class="mu5-st" style="margin-top:16px">上架中（${on.length}）</div>${on.length?`<ul class="tm-adm">${on.slice(0,50).map(x=>{ const l=mkLab(x.cid); return `<li><span><b>${esc(x.byN||x.by)}</b>・${esc(l.who)} ${esc(l.kind)} ${mkNo(x.cp.n)}・${fmt(x.price)}</span><button class="btn btn-soft" data-a="mkAdmOff" data-v="${x.id}">下架</button></li>`; }).join("")}</ul>`:`<p class="reach">沒有</p>`}
     <div class="mu5-st" style="margin-top:16px">交易紀錄（${sold.length}）</div>${sold.length?`<ul class="tm-adm">${sold.slice(0,100).map(x=>{ const l=mkLab(x.cid); return `<li><span>${ymd(x.soldTs)}・<b>${esc(x.byN||x.by)}</b> → <b>${esc(x.buyerN||x.buyer)}</b>・${esc(l.who)} ${esc(l.kind)} ${mkNo(x.cp.n)}・${fmt(x.price)} 積分</span>${x.rv?`<em>已退回</em>`:`<button class="btn btn-soft" data-a="mkAdmRev" data-v="${x.id}">退回</button>`}</li>`; }).join("")}</ul>`:`<p class="reach">還沒有交易</p>`}</section>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a, v=t.dataset.v;
   if(!["mkOpen","mkToggle","mkAdmOff","mkAdmRev"].includes(a)) return; e.stopImmediatePropagation();
   if(a==="mkOpen"){ ui.mkTab=ui.mkTab||"mkt"; lazy("mk").then(()=>{ mkPage(); mkCollect().then(()=>{ if(layer.querySelector(".tm")) mkPage(); }); }).catch(()=>{}); }
-  else if(a==="mkToggle"){ S.set(K.mkOpen,!mkOn()); toast(mkOn()?"市場開放了，粉絲在「卡冊」最上面看得到":"交易市場關閉了"); render(); }
+  else if(a==="mkToggle"){ S.set(K.mkOpen,mkOn()?(Date.now()>=MK_AT?"off":false):true); toast(mkOn()?"市場開放了，粉絲在「卡冊」最上面看得到":"交易市場關閉了"); render(); }
   else if(a==="mkAdmOff") mkOff(v,1); else if(a==="mkAdmRev") mkRev(v); });

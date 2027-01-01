@@ -47,7 +47,7 @@ function cfFbGame(mid,nF){ if(document.getElementById("cfFb")) return; const n=M
     b.style.zIndex=99; b.style.transform="translate(0,26px) scale(1.32)"; setTimeout(()=>b.classList.add("flip"),380);
     setTimeout(()=>{ t.innerHTML=`拿到 <b>${esc(x.name||"粉絲")}</b> 做的應援小卡・收進卡冊了`; const xb=w.querySelector(".cf2-fb-x"); xb.textContent="好"; },1100); }); }
 /* 生日當天的效果（HUSSEY 可以按「預覽生日當天」先看） */
-const cfPv=()=>{ try{ return isHussey()?localStorage.getItem("hc_cfbd_pv")||"":""; }catch(e){ return ""; } };
+const cfPv=()=>{ try{ return admSee()?localStorage.getItem("hc_cfbd_pv")||"":""; }catch(e){ return ""; } };
 function cfBdNow(){ if(!CF2()) return []; const pv=cfPv(), L=[];
   cfMids().forEach(m=>{ const w=cfWindow(m); if(m===pv){ const c=w?cfGet(m,w.y):{mid:m,posters:[],pts:{},art:{}}; L.push({m,c,r:1,pv:1}); return; } if(!w||!w.open||w.diff!==0) return; const c=cfGet(m,w.y), r=cfRatio(c); if(r>=.4) L.push({m,c,r}); });
   return L; }

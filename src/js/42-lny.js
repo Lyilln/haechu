@@ -8,7 +8,7 @@
    ・12/31 她的新客廳圖：三個東西可以點 → 鍋子（年糕湯）、石子（lazy/gng.js 抓石子）、紅包（lazy/lyb.js 每天三選一）
    ========================================================= */
 const LNY_A=new Date(2027,0,21).getTime(), LNY_B=new Date(2027,1,11).getTime()-1, LNY_TK="daisuki_lny_tk", LNY_PK="daisuki_lny_pk", LNY_HB="daisuki_lny_hb", LNY_HBN="daisuki_lny_hbn", LNY_GG="daisuki_lny_gg";
-const lnyPre=()=>{ try{ return Date.now()<LNY_A&&(isAdminAcct()||(typeof isHussey==="function"&&isHussey())); }catch(e){ return false; } };
+const lnyPre=()=>{ try{ return Date.now()<LNY_A&&admSee(); }catch(e){ return false; } };
 const lnyOn=()=>{ const n=Date.now(); return n>=LNY_A&&n<=LNY_B||lnyPre(); };
 const lnyEnded=()=>Date.now()>LNY_B;
 const lnyPv=()=>Date.now()<LNY_A;

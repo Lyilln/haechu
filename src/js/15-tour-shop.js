@@ -474,7 +474,7 @@ function viewAdmin(tab){
       return adminHead("FOC")+`<main class="page foc">
         ${focFold("wk","clock","每週",`${tl("sched","clock","賽程",esc(sc.stage))}${tl("music","mic","打歌舞台","一位・MC・歌曲")}${tl("news","news","新聞",newsSub())}`)}
         ${focFold("pd","star","檔期",`${tl("fs","star","簽售","場次與審核")}${tl("truck","truck","餐車","訂單")}${tl("show","star","綜藝","節目與錄影")}${tl("biz","cam","代言・雜誌","邀約")}${tl("cafe","gem","生日咖啡廳",cfTileSub())}`)}
-        ${focFold("big","trophy","大型活動",`${tl("concert","mic","演唱會",lsOn?"● 進行中":"燈光・歌曲",lsOn?"on":"")}${tl("tour","globe","世巡",pend?`${pend} 筆待審核`:"巡演",pend?"on":"")}${tl("sv","bolt","選秀","選秀宇宙")}${tl("card","gem","卡圈","扭蛋機・交易市場")}${tl("b2","gem","SLAP 2",(S.get(B2OP,null)||{}).on?"開放中":"未開放")}`)}
+        ${focFold("big","trophy","大型活動",`${tl("concert","mic","演唱會",lsOn?"● 進行中":"燈光・歌曲",lsOn?"on":"")}${tl("tour","globe","世巡",pend?`${pend} 筆待審核`:"巡演",pend?"on":"")}${tl("sv","bolt","選秀","選秀宇宙")}${tl("card","gem","卡圈","扭蛋機・交易市場")}${tl("b2","gem","SLAP 2",b2On()?"開放中":"未開放")}`)}
         </main>`; }
     const SEGN={sched:"賽程",music:"打歌舞台",vod:"影音",fs:"簽售",concert:"演唱會",tour:"世巡",truck:"餐車",show:"綜藝",biz:"代言・雜誌",sv:"選秀",card:"卡圈",b2:"SLAP 2",news:"新聞",cafe:"生日咖啡廳"};
     const SEG=[["sched","賽程"],["music","打歌舞台"],["fs","簽售"],["concert","演唱會"],["tour","世巡"],["truck","餐車"],["show","綜藝"],["biz","代言"],["sv","選秀"],["card","卡圈"],["news","新聞"]];

@@ -25,7 +25,7 @@ const svNpcL=g=>(g==="g"?SV_NPC_G:SV_NPC_B).map(([id,n,c])=>[id,npcN(n),c]);   /
 /* 示範（只有 HUSSEY 的粉絲身分看得到）：假的一季，五個階段可以切換看；投票、報名都只在這次打開有效，不存 */
 /* 11/24 測試帳號：Bini（比泥，KIRIN 的小帳）也能開示範測 bug */
 const svTester=x=>{ try{ const em=String(x.email||"").toLowerCase(), a=ACCOUNTS[em]||{}, nm=String(a.name||x.name||""); if(nm==="比泥"||/^bini$/i.test(nm)) return true; const r=S.get(SVS,null); return !!r&&(S.get(SVE,[])||[]).some(e=>e&&e.sid===r.id&&String(e.email||"").toLowerCase()===em&&/^bini$/i.test(String(e.name||"").trim())); }catch(e){ return false; } };
-const svDemoOk=()=>{ try{ const x=session(); return !!x&&x.role==="fan"&&(String(x.email||"").toLowerCase()==="husay"||(typeof isHussey==="function"&&isHussey())||(sbxOn()&&!svTester(x))); }catch(e){ return false; } };   /* 11/24 Bini 測完了：不再開示範／預演 */   /* 11/18：正式站的帳號 email 不是 husay，改用 isHussey() 認 */
+const svDemoOk=()=>{ try{ const x=session(); return !!x&&x.role==="fan"&&(admSee()||(sbxOn()&&!svTester(x))); }catch(e){ return false; } };   /* 11/24 Bini 測完了：不再開示範／預演 */   /* 11/18：正式站的帳號 email 不是 husay，改用 isHussey() 認 */
 const SV_DEMO_N=["Yuna","Chaewon","Sieun","Hana","Ririka","Mina","Seoyeon","Nako","Jiwoo","Aria","Haeun","Rin"];
 function svDemoSeason(){ const ph=ui.svDemo, now=Date.now(), E=SV_DEMO_N.map((n,i)=>"dm"+i), all=[...E,...svNpcL("g").slice(0,SV_N-E.length).map(x=>x[0])];
   return {id:"demo",demo:1,no:ui.svDemoNo||1,g:"g",ph,t0:now-2*864e5,end:now+(ph==="prep"?20:ph==="final"?5:ph==="recruit"?4:11)*864e5,npcN:SV_N-E.length,prepW:3,keep:{r1:all.filter((x,i)=>i%8!==7).slice(0,15),r2:E.slice(0,10)},debut:E.slice(0,7),rk:{r1:all,r2:E.slice(0,10),final:E.slice(0,10)},ann:{}}; }
@@ -52,7 +52,7 @@ function svRehSeason(){ const r=svReal(); if(!r||r.ph!=="recruit") return r; con
   ui.svRehC={k:JSON.stringify([r.id,r.end,(S.get(SVST,[])||[]).length]),t:Date.now(),s:c}; try{ c.grade=svGrCalc(c,"lv").G; }catch(e){} return c; }
 /* 11/24 後台自動跑的東西（開播、棄賽、等級、新聞、發表）一律用真的這一季算，不管管理員當下是不是開著示範 */
 const svRealDo=fn=>{ const o=ui.svRealCtx; ui.svRealCtx=1; const g=ui.svGrD; ui.svGrD=null; try{ return fn(); } finally{ ui.svRealCtx=o; ui.svGrD=g; } };
-const svOpen=()=>sbxOn()||svDemoOk()||!!S.get(K.svOpen,false)||String((session()||{}).email||"").toLowerCase()==="husay";
+const svOpen=()=>sbxOn()||svDemoOk()||!!S.get(K.svOpen,false)||admSee();
 const svTheme=()=>{ const s=svSeason(); return s&&s.g?(s.g==="g"?"g":"b"):S.get("daisuki_sv_theme","g")==="b"?"b":"g"; };
 const svDemoSp=i=>Object.fromEntries(["r1","r2","final"].map(st=>{ const P=SV_SP_P[st], L=k=>P[k].length; return [st,P[0][(i*3+1)%L(0)]+P[1][(i*5+4)%L(1)]+P[2][(i*7+2)%L(2)]]; }));
 const svEntries=()=>{ const s=svSeason(); if(s&&s.demo){ const D=SV_DEMO_N.map((n,i)=>({id:"dm"+i,name:n,co:i%3?svNpcCo(i):"",email:"demo"+i,seat:[1,4,2,9,7,12,15,3,20,11,6,24][i],ps:"示範用的練習生。個性開朗，熟了之後很吵。",sk:[SV_SK[i%3]],msg:SV_INT.focus[(i*5+2)%SV_INT.focus.length],sp:svDemoSp(i)}));   /* 11/24 示範練習生的後採訪、感言每個人不一樣 */ return s.ph==="recruit"?D.slice(0,6):D; } return s?(S.get(SVE,[])||[]).filter(e=>e.sid===s.id&&!e.out):[]; };

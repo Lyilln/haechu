@@ -27,7 +27,7 @@ let PKB_V_ING=0; setInterval(pkBackSet,15e3); setTimeout(pkBackSet,6e3);
 const pkBack=(gid,v)=>{ if((v||clVolNow())!==PKB_V) return []; const B=S.get(PKB,null); return ((B&&B.ids)||[]).filter(c=>{ if(!c.startsWith(`it|cl_${gid}|`)) return false; const o=parseIt(c); return !!(o&&pcImg(o.a,o.p,"f")); }); };
 /* 這團現在有沒有在賣：{v,pre} */
 function pkSale(gid){ const g=groupOf(gid); if(!g) return null; const v=clVolNow(), now=Date.now(); if(now>=clVolEnd(v)) return null;
-  const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=isHussey(); }catch(e){} } if(!real&&!pre) return null; if(new Set(pkPool(gid)).size<PK_MIN) return null; return {v,pre:!real}; }   /* 12/21 卡池不到 3 款就鎖住（試拆也一樣），一包不會出現同款 */
+  const st=v>=PK_V0?pkStart(gid,v):0, real=!!st&&now>=st; let pre=false; if(!real){ try{ pre=admSee(); }catch(e){} } if(!real&&!pre) return null; if(new Set(pkPool(gid)).size<PK_MIN) return null; return {v,pre:!real}; }   /* 12/21 卡池不到 3 款就鎖住（試拆也一樣），一包不會出現同款 */
 const pkSer=c=>/^it\|(xm_|ss_)/.test(c||"")?"SEASON":/^it\|ch_/.test(c||"")?"CHAPTER":"COLLECTION";
 const pkRar=c=>{ const o=parseIt(c); return o&&o.p.rar==="hd"?"hd":o&&o.p.rar==="sp"?"sp":"n"; };
 function pkDraw(gid){ const P=[...new Set(pkPool(gid))], out=[]; if(P.length<PK_MIN) return out; const T={n:[],sp:[],hd:[]}; P.forEach(c=>T[pkRar(c)].push(c)); pkBack(gid).forEach(c=>{ if(!T.hd.includes(c)) T.hd.push(c); });
@@ -67,7 +67,7 @@ function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), bk=pkBack(g
     <p class="pkn-f">＊隨機出貨，不能挑成員、款式　＊HIDDEN 卡面不公開　${bk.length?`＊Vol.1、Vol.2 還沒有人抽到的 HIDDEN 返場 ${bk.length} 款，只有這一期　`:""}＊在 ${esc(g.name||"")} 的 SHOP 購買</p></div>`; }
 
 /* ---------- SHOP ---------- */
-function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&isHussey()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
+function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&admSee()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
   const L=G.map(gid=>({gid,s:pkSale(gid)})).filter(x=>x.s&&(!isSelfGid(x.gid)||x.s.pre)); if(!L.length) return "";
   return `<section class="pk-shop"><h2>PHOTOCARD COLLECTION</h2>${L.map(({gid,s})=>{ const g=groupOf(gid);
     return `<div class="pk-it">${pkPackArt(gid,s.v,1)}<span class="pk-b"><b>${esc(g.name)}</b><small>PHOTOCARD COLLECTION Vol.${s.v}<br>隨機 ${PK_N} 張　${clVolMonth(s.v)}/${new Date(clVolEnd(s.v)-1).getDate()} 停賣${s.pre?"<br>預覽，只有你看得到":""}</small><button class="pk-by" data-a="pkBuy" data-v="${gid}">${s.pre?"試拆（不扣點）":`${fmt(PK_P)} 積分`}</button><button class="pk-nb" data-a="pkNote" data-v="${gid}">看公告</button></span></div>`; }).join("")}</section>`; }

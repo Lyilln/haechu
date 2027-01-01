@@ -205,7 +205,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="nlWel"){ if(nlAdm()) nlWelEdit(v); return; }
   if(a==="nlWelOk"){ const id=ui.nlWelId, tx=((document.getElementById("nlWelT")||{}).value||"").trim(), zx=((document.getElementById("nlWelZ")||{}).value||"").trim()||tx; if(!id||!tx){ toast("歡迎語不能是空的"); return; }
     mkEdit(NL_WEL,o=>({v:{...(o||{}),[id]:{o:tx,z:zx}}})).then(()=>{ layer.innerHTML=""; toast("存好了"); }).catch(()=>toast("沒有存到，再試一次")); return; }
-  if(a==="nlShare"){ if(!nlAdm()) return; const on=!!S.get(NL_ON,0); ask(on?"改回只有你看得到？":"開放給大家？大家會在 LOVE 探索、SNS、TIE 看到虛擬歌手。",()=>{ mkEdit(NL_ON,()=>({v:on?0:1})).then(()=>{ render(); toast(on?"改回只有你看得到":"已開放給大家"); }); },{danger:false}); return; }
+  if(a==="nlShare"){ if(!nlAdm()) return; const on=!!S.get(NL_ON,0); ask(on?"改回只有管理員看得到？":"開放給大家？大家會在 LOVE 探索、SNS、TIE 看到虛擬歌手。",()=>{ mkEdit(NL_ON,()=>({v:on?0:1})).then(()=>{ render(); toast(on?"改回只有你看得到":"已開放給大家"); }); },{danger:false}); return; }
 },true);
 document.addEventListener("submit",e=>{ const f=e.target;
   if(f.id==="nlForm"){ e.preventDefault(); const i=document.getElementById("nlIn"); nlSend(f.dataset.v,i&&i.value); return; }
