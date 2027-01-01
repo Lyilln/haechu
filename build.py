@@ -69,6 +69,32 @@ _cm = _cmx(css)
 js += "\n/* ===== 舊 iPhone（iOS 15）看不懂 color-mix：build.py 自動整理清單，由 cmxPoly() 補上算好的顏色 ===== */\nconst CMX_RULES=" + _json.dumps(_cm, ensure_ascii=False) + ";\n"
 css_raw = css; css = mini(css, "css")
 open(os.path.join(R, "app.css"), "w", encoding="utf-8").write(css)
+# 1/2：點擊處理只用「開頭」認按鈕、又把事件攔下來 → 別頁開頭剛好一樣的按鈕會全部沒反應（藝人主頁分頁就是這樣壞的）。出現就不准產生
+def _prefix_guard():
+    d=os.path.join("src","js"); T={f:open(os.path.join(d,f),encoding="utf-8").read() for f in sorted(os.listdir(d)) if f.endswith(".js")}
+    acts={}
+    for f,c in T.items():
+        for m in re.finditer(r"""data-a=\\?["'](\w+)["'\\]|case "(\w+)"\s*:""",c): acts.setdefault(m.group(1) or m.group(2),set()).add(f)
+    bad=[]
+    for f,c in T.items():
+        L=c.split("\n")
+        for i,l in enumerate(L):
+            if not re.search(r'addEventListener\("click"',l): continue
+            j=i+1
+            while j<len(L) and re.match(r"\s",L[j]): j+=1
+            body="\n".join(L[i:j+1]); head="\n".join(L[i:i+2]).split("stopImmediatePropagation")
+            if len(head)<2: continue
+            h=head[0]; rs=[x for x in re.findall(r"!/(\^[^/\n]+)/\.test\(",h)]; sel=re.findall(r"""data-a\^=\\?['"](\w+)""",h)
+            if not rs and not sel: continue
+            ex=re.findall(r"\|\|/(\^[^/\n]+)/\.test\(",h); wl=re.search(r"!\[([^\]]*)\]\.includes",h); wl=set(re.findall(r'"(\w+)"',wl.group(1))) if wl else None
+            if re.search(r'if\(a==="\w+"[^;]*\{ e\.$',h): continue   # 只攔指定那一顆
+            for a,fs in acts.items():
+                if not all(re.search(x,a) for x in rs) or (sel and not any(a.startswith(x) for x in sel)): continue
+                if any(re.search(x,a) for x in ex) or (wl is not None and a not in wl): continue
+                if re.search(r"""["'`]%s["'`]"""%a,body) or re.search(r"""\^\w*\([^)]*\)\$""","".join(rs)): continue
+                bad.append(f"{f}:{i+1} 會攔掉 {a}（{'、'.join(sorted(fs))}）")
+    if bad: sys.exit("build 停止：按鈕會被別頁攔掉，點了沒反應\n"+"\n".join(bad))
+_prefix_guard()
 # 舊 iPhone（iOS 15）看不懂的寫法：出現就不准產生 app.js（不然整支 App 白畫面）
 _code = re.sub(r"/\*.*?\*/", "", js, flags=re.S)
 for _bad, _why in [(r"\(\?<[=!]", "正規式的 (?<= / (?<!"), (r"\bstructuredClone\(", "structuredClone"), (r"\.findLast(Index)?\(", ".findLast"), (r"\.to(Sorted|Reversed|Spliced)\(", ".toSorted 之類"), (r"\b(Object|Map)\.groupBy\(", "groupBy")]:

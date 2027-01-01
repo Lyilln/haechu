@@ -141,7 +141,7 @@ function edSheet(title,{id,val="",max=60,multi=false,ph="輸入文字",ok="",del
   const f=multi?`<textarea id="${id}" class="eds-in" maxlength="${max}" rows="4" placeholder="${esc(ph)}">${esc(val)}</textarea>`:`<input id="${id}" class="eds-in" maxlength="${max}" placeholder="${esc(ph)}" value="${esc(val)}" enterkeyhint="done">`;
   setLayer(`<div class="eds-w" data-a="tCloseLayer"><div class="eds" role="dialog" aria-label="${esc(title)}">
     <header><button class="eds-x" data-a="tCloseLayer">取消</button><b>${esc(title)}</b><button class="eds-ok" ${ok}>完成</button></header>
-    <label class="eds-bd">${f}<small class="eds-ct"><i>${String(val).length}</i>/${max}</small></label>${del?`<button class="eds-del" ${del}>${del.includes("vsDel")?"刪除分區":"刪除"}</button>`:""}</div></div>`,"modal");
+    <label class="eds-bd">${f}<small class="eds-ct"><i>${String(val).length}</i>/${max}</small></label>${del?`<button class="eds-del" ${del}>${del.includes("vsSecDel")?"刪除分區":"刪除"}</button>`:""}</div></div>`,"modal");
   const el=document.getElementById(id); if(!el) return; const ct=layer.querySelector(".eds-ct i");
   el.addEventListener("input",()=>{ if(ct) ct.textContent=el.value.length; });
   if(!multi) el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); layer.querySelector(".eds-ok")?.click(); } });
