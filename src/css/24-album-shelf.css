@@ -81,3 +81,9 @@
 .db-alv .db-slot{width:84px!important;height:84px;min-height:0;aspect-ratio:1/1}
 .db-avr{flex:1;min-width:0;display:flex;gap:8px;align-items:center}.db-avr .a-nick-in{flex:1;min-width:0}
 .db-alv+.t-pill,.db-alv~[data-a="prAvAdd"]{margin-top:4px}
+
+/* 1/1 整張房間照片 */
+.dk-keep-jc .jcw-bk svg{display:block;flex:none;width:26px;height:26px;color:#2a2228;stroke:currentColor}.dk-keep-jc .jcw-bk{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin-left:-10px;min-width:44px}.dk-keep-jc .jcw-t b{font-size:16.5px}.dk-keep-jc .jcw-t small{font-size:13px}.dk-keep-jc .jcw-av{width:38px;height:38px}
+.dk-keep-jc .jcw-tip{font-size:14px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 6px rgba(50,30,20,.75)}.dk-keep-jc .sg svg{display:block;width:62%;height:62%;margin:19%;color:#6b3df0}
+/* 照片 940×1672，層板上緣離照片底 510：照片鋪滿、貼齊底部，專輯底部用同一個比例算 */
+.dk-keep-jc .jcw-bg{background-size:cover;background-position:50% 100%}.jcs.dk-keep-jc.on-wall{bottom:54.26vw;bottom:max(54.26vw,30.5%)}

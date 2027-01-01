@@ -255,7 +255,7 @@ function tieNickSheet(gid,ids){ ui.tpkNickFor={gid,ids}; const m=MEMBERS[ids[0]]
     <button class="btn btn-main btn-block" data-a="tpkNickOk">開始 ${esc(WHISPER_NAME)}</button></div></div>`,"buy"); }
 function tpkBuyDone(gid,ids){ const need=ids.some(id=>!(S.get(K.tieSet,{})[id]||{}).nickname);
   if(need&&!ui.tpkNick){ tieNickSheet(gid,ids); return; }
-  const days=(tiePend(gid)||{}).days||30, rn=!!(tiePend(gid)||{}).renew, nick=ui.tpkNick; ui.tpkNick=null; ids.forEach(id=>{ if(nick&&!(S.get(K.tieSet,{})[id]||{}).nickname) saveTieSet(id,{nickname:nick}); buyTie(id,days,0); });
+  const days=(tiePend(gid)||{}).days||30, rn=tpkRenew(gid), nick=ui.tpkNick; ui.tpkNick=null; ids.forEach(id=>{ if(nick&&!(S.get(K.tieSet,{})[id]||{}).nickname) saveTieSet(id,{nickname:nick}); buyTie(id,days,0); });
   const P=S.get(TIE_PEND,{}); delete P[gid]; S.set(TIE_PEND,P); ui.pickSet=null; layer.innerHTML="";
   toast(`${rn?"已續訂":"已開始訂閱"} ${ids.map(id=>MEMBERS[id].name).join("、")} 的 ${WHISPER_NAME}`); ui.srch=null; ui.tieEmoji=false; if(rn&&ui.mtkFrom===gid){ ui.mtkFrom=null; ui.meSec="tie"; if(route().sub==="tiepick") navBack(); else render(); return; } ui.mtkFrom=null; ui.scrollChat=true; location.replace("#/fan/chat?m="+ids[0]);
   { const m1=ids[0]; if(!S.get(K.tieNotice,false)||(isActive(m1)&&!tieAgreed(m1))) setTimeout(()=>openTieAgree(m1,true),250); } }
@@ -271,8 +271,9 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
 /* 數學斜體（𝑚𝑦 設定 那種字）：英文字母換成斜體，其他字不動 */
 const mathIt=v=>String(v||"").replace(/[A-Za-z]/g,c=>{ if(c==="h") return "ℎ"; const o=c.charCodeAt(0); return String.fromCodePoint(o<97?0x1D434+o-65:0x1D44E+o-97); });
 const fanNmIt=gid=>mathIt(((S.get(K.fandom,{}))[gid]||"").trim()||"fan");
-const tpkRenew=gid=>!!(S.get(TIE_PEND,{})[gid]||{}).renew;
-const tpkK=gid=>tpkRenew(gid)?((S.get(TIE_PEND,{})[gid]||{}).n||0):groupArtists(gid).filter(isActive).length+((S.get(TIE_PEND,{})[gid]||{}).n||0);
+/* 1/1 已經訂了的人再買：加起來超過這團人數就選不滿、永遠存不了 → 當成續訂 */
+const tpkRenew=gid=>{ const p=S.get(TIE_PEND,{})[gid]||{}; return !!p.renew||(!!p.n&&groupArtists(gid).filter(isActive).length+p.n>tieArts(gid).length); };
+const tpkK=gid=>tpkRenew(gid)?Math.min(tieArts(gid).length,(S.get(TIE_PEND,{})[gid]||{}).n||0):groupArtists(gid).filter(isActive).length+((S.get(TIE_PEND,{})[gid]||{}).n||0);
 function viewTiePick(member){ return tpkView(MEMBERS[member].group,"swap",member); }
 function tpkView(gid,mode,from){ const g=groupOf(gid), ms=tieArts(gid), own=ms.filter(id=>isActive(id)), k=mode==="new"?tpkK(gid):own.length;
   if(!Array.isArray(ui.pickSet)||ui.pickG!==gid){ ui.pickSet=[...own]; ui.pickG=gid; } const sel=ui.pickSet;

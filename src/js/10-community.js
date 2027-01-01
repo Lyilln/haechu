@@ -342,8 +342,8 @@ function meSecBody(k,f){
         <div class="mbc-b"><span><b>${esc(g.name)}</b><small class="${on?"":"g"}">${on?`剩 ${n} 天，到 ${md(r.expires)}`:"到期了，24 小時內續訂可以保留資歷"}</small></span><button class="${on&&n>30?"":"hot"}" data-a="cmMs" data-v="${gid}">續訂</button></div></section>`; }).join("")}</div>`:`<div class="mbc-no"><b>還沒有加入會員</b><p>加入後，演唱會會有那團的應援棒，藝人也看得到你的會員名字。</p></div>`)
       +(B.length?`<div class="mbc-h">還沒加入的</div>${B.map(gid=>{ const g=groupOf(gid); return `<div class="mbc-b r"><i style="background:${grad(g.g)}">${gPhoto(gid)?`<img src="${esc(gPhoto(gid))}" alt="">`:esc(ini(g.name))}</i><span><b>${esc(g.name)}</b></span><button data-a="cmMs" data-v="${gid}">加入</button></div>`; }).join("")}`:""); }
   if(k==="tie") return mtkHtml(f);   /* 1/1 重做：在 11b-tie-tickets.js */
-  if(k==="merch") return `<section class="card me-list">${(()=>{const o=S.get(K.owned,{}), rows=[];Object.keys(o).forEach(gid=>MERCH.forEach(it=>{ if(o[gid][it.k]&&groupOf(gid)) rows.push(`<div class="me-row"><span class="me-ic" style="background:${grad(groupOf(gid).g)}">${it.ic}</span><span class="me-t"><b>${esc(groupOf(gid).name)}・${it.name}</b><small>${ymd(o[gid][it.k])} 購買</small></span></div>`); }));/* 12/14 會員附的應援棒也列出來（會員期間能用，到期就收回） */ f.filter(gid=>isMember(gid)&&!(o[gid]&&o[gid].stick)&&groupOf(gid)).forEach(gid=>rows.push(`<div class="me-row"><span class="me-ic" style="background:${grad(groupOf(gid).g)}">✦</span><span class="me-t"><b>${esc(groupOf(gid).name)}・官方應援棒</b><small class="on">Membership 附贈・會員應援棒在演唱會頁・剩 ${msLeft(gid)} 天</small></span></div>`));return rows.join("")||`<p class="me-none">還沒有周邊，到 SHOP 的「周邊」看看</p>`})()}</section>`;
-  return `<section class="card me-list">${S.get(K.sales,[]).filter(x=>x.buyer===myEmail()).slice(0,40).map(x=>`<div class="me-row"><span class="me-t"><b>${esc(saleLbl(x))}</b><small>${ago(x.ts)}</small></span><em class="me-pts">${pkRfd(x)?`<s>−${fmt(x.pts)}</s> 已退回`:`−${fmt(x.pts)}`}</em></div>`).join("")||`<p class="me-none">還沒有購買紀錄</p>`}</section>`;
+  if(k==="merch") return mpMerch(f);   /* 1/1 重做：在 11c-me-pages.js */
+  return mpBuy();
 }
 function viewFan(tab){
   if(tab==="home"){

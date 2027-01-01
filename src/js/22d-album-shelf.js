@@ -11,11 +11,10 @@ function jcShelf(items,{maxH=230,id="jcs",wall=0}={}){ if(!items.length) return 
   const H=Math.max(...items.map(x=>+x.v.h||12.5)), PX=Math.min(13,maxH/H);
   ui.jcItems=ui.jcItems||{}; ui.jcItems[id]=items;
   return `<div class="jcs dk-keep-jc${wall?" on-wall":""}" id="${id}"><div class="jcs-row">${items.map((x,i)=>{ const hh=(+x.v.h||12.5)*PX, cp=Math.max(9,Math.round(hh*.055)), w=Math.max(14,(+x.v.t||1)*PX,hh*.085)+6, h=hh+cp*2;
-    return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">✍</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
+    return `<button class="jc" data-a="jcPull" data-s="${id}" data-i="${i}" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;--cp:${cp}px" aria-label="${esc(x.g.name||"")}《${esc(x.a.title)}》"><canvas data-s="${id}" data-i="${i}"></canvas><i class="gl"></i><i class="pl"></i><i class="cp t"></i><i class="cp b"></i>${x.signed?`<i class="sg">${MP_I.pen}</i>`:""}</button>`; }).join("")}</div><i class="jcs-ledge"></i></div>`; }
 /* 畫書背：畫面出現後才畫 */
 /* 層板照片：專輯底部對準照片裡層板的上緣（照片 940 寬，層板上緣在 y=1162） */
-function jcFit(){ document.querySelectorAll(".jcw").forEach(w=>{ const W=w.clientWidth, H=w.clientHeight; if(!W||!H) return; const k=Math.max(W/940,1.255*H/844), sy=Math.round(H*.8), y=sy-1162*k, x=Math.min(0,Math.max(W-940*k,W/2-470*k)), bg=w.querySelector(".jcw-bg"), sh=w.querySelector(".jcs.on-wall");
-    if(bg){ bg.style.backgroundSize=`${Math.round(940*k)}px auto`; bg.style.backgroundPosition=`${Math.round(x)}px ${Math.round(y)}px`; } if(sh) sh.style.bottom=`${H-sy}px`; });
+function jcFit(){   /* 我的專輯櫃的照片、層板位置改用 CSS 算（24-album-shelf.css 最下面），畫面大小怎麼變都對得準 */
   document.querySelectorAll(".jcs:not(.on-wall)").forEach(el=>{ const row=el.querySelector(".jcs-row"); if(!row||!el.clientWidth) return; const k=el.clientWidth/940, rb=row.offsetTop+row.offsetHeight; el.style.backgroundPosition=`0 ${Math.round(rb-1162*k)}px`; }); }
 addEventListener("resize",()=>requestAnimationFrame(jcFit));
 function jcPaint(){ jcFit(); document.querySelectorAll(".jcs canvas:not([data-p])").forEach(cv=>{ cv.dataset.p="1"; const x=((ui.jcItems||{})[cv.dataset.s]||[])[+cv.dataset.i]; if(!x) return;
@@ -27,11 +26,12 @@ function jcPaint(){ jcFit(); document.querySelectorAll(".jcs canvas:not([data-p]
   const src=x.sp||x.cov; if(!src){ gen(); return; }
   const im=new Image(); im.onload=()=>{ try{ if(x.sp){ c.drawImage(im,0,0,W,H); return; }
       /* 從封面左邊取一條，拉成書背；再壓一層暗色讓字看得清楚 */
-      const sw=im.width*.16, k=H/im.height; c.drawImage(im,0,0,sw,im.height,0,0,W,H); const L=lumImg(c,W,H); c.fillStyle=L>.6?"rgba(255,255,255,.18)":"rgba(0,0,0,.12)"; c.fillRect(0,0,W,H); text(L<.6); }catch(e){ gen(); } };
+      const sw=im.width*.16, t=document.createElement("canvas"); t.width=2; t.height=10; t.getContext("2d").drawImage(im,0,0,sw,im.height,0,0,2,10); c.imageSmoothingEnabled=true; c.drawImage(t,0,0,2,10,-W*.5,-H*.05,W*2,H*1.1);   /* 1/1 只取顏色：封面上的字不會跑到書背跟書背的字疊在一起 */ const L=lumImg(c,W,H); c.fillStyle=L>.6?"rgba(255,255,255,.18)":"rgba(0,0,0,.12)"; c.fillRect(0,0,W,H); text(L<.6); }catch(e){ gen(); } };
   im.onerror=gen; im.src=src; }); }
 function lumOf(h){ const m=/^#?([0-9a-f]{6})/i.exec(String(h||"")); if(!m) return .5; const n=parseInt(m[1],16); return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255; }
 function lumImg(c,W,H){ try{ const d=c.getImageData(0,0,W,H).data; let s=0,n=0; for(let i=0;i<d.length;i+=64){ s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; n++; } return s/n/255; }catch(e){ return .5; } }
-const jcMo=new MutationObserver(()=>{ if(document.querySelector(".jcs canvas:not([data-p])")) requestAnimationFrame(jcPaint); });
+let jcMt=0; function jcMeta(){ const on=!!document.querySelector(".jcw"); if(on===!!jcMt) return; jcMt=on?1:0; try{ cfMeta(on?"#d8ccce":""); }catch(e){} }   /* 上面狀態列跟照片的天花板同色 */
+const jcMo=new MutationObserver(()=>{ jcMeta(); if(document.querySelector(".jcs canvas:not([data-p])")) requestAnimationFrame(jcPaint); });
 try{ jcMo.observe(document.body||document.documentElement,{childList:true,subtree:true}); }catch(e){}
 
 /* 抽出來看 */
@@ -53,7 +53,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
 /* 我的專輯櫃：買過的專輯＋簽名專輯 */
 function myAlbumItems(){ const cnt=S.get(K.albBuy,{})||{}, log=S.get(K.gachaLog,[])||[], out=[];
   Object.keys(cnt).forEach(aid=>{ const a=albumOf(aid); if(!a||!a.vers||!a.vers.length) return; const l=log.find(z=>z.aid===aid), v=(l&&a.vers.find(z=>z.id===l.vid))||a.vers[0]; out.push(jcItem(a,v,{n:cnt[aid],when:l?ymd(l.ts):""})); });
-  (S.get(K.signedAlbums,[])||[]).forEach(x=>{ if(x.aid&&albumOf(x.aid)){ const a=albumOf(x.aid), v=verOf(a,x.vid)||a.vers[0]; out.push(jcItem(a,v,{signed:1,sgr:1,ovr:sgrOverlay(x),when:ymd(x.ts)})); return; } const a=getAlbums().find(z=>z.gid===x.group&&z.title===x.title)||{id:"sg_"+x.id,gid:x.group,title:x.title||"",vers:[{id:"s",name:"簽名專輯",w:14.2,h:12.5,t:1}]}, v=a.vers[0];
+  (S.get(K.signedAlbums,[])||[]).filter(x=>x.ev!=="fsshow").forEach(x=>{   /* 示範簽售的不放進櫃子 */ if(x.aid&&albumOf(x.aid)){ const a=albumOf(x.aid), v=verOf(a,x.vid)||a.vers[0]; out.push(jcItem(a,v,{signed:1,sgr:1,ovr:sgrOverlay(x),when:ymd(x.ts)})); return; } const a=getAlbums().find(z=>z.gid===x.group&&z.title===x.title)||{id:"sg_"+x.id,gid:x.group,title:x.title||"",vers:[{id:"s",name:"簽名專輯",w:14.2,h:12.5,t:1}]}, v=a.vers[0];
     let sh=""; try{ sh=fsAlbum({group:x.group,title:x.title,type:x.type,members:x.members,toSign:x.toSign,startTs:x.startTs},x,{to:x.to}); }catch(e){}
     out.push(jcItem(a,v,{signed:1,signHtml:sh,when:ymd(x.ts)})); });
   return out; }
@@ -61,7 +61,7 @@ function viewMyAlbums(){ const L=myAlbumItems(), nm=String(ME.name||"");
   setTimeout(jcFit,0);
   return `<main class="page"><div class="jcw dk-keep-jc"><div class="jcw-bg"></div>
     <header class="jcw-hd"><button class="jcw-bk" data-a="back" aria-label="返回">${I.back}</button><span class="jcw-av">${esc(nm[0]||"")}</span><div class="jcw-t"><b>${esc(nm)}</b><small>我的專輯・${L.length} 張</small></div></header>
-    ${L.length?jcShelf(L,{id:"jcMe",maxH:Math.round(innerHeight*.5),wall:1}):`<p class="jcw-empty">還沒有專輯<small>在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡</small></p>`}
+    ${L.length?jcShelf(L,{id:"jcMe",maxH:Math.round(innerHeight*.44),wall:1}):`<p class="jcw-empty">還沒有專輯<small>在 SHOP 買的專輯、簽售簽好的專輯都會排在這裡</small></p>`}
     ${L.length?`<p class="jcw-tip">點一張抽出來看</p>`:""}</div></main>`; }
 /* 團體頁：這個團出過的專輯，照時間排 */
 function grpDisco(gid){ const L=getAlbums().filter(a=>a.gid===gid&&a.vers&&a.vers.length).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(a=>jcItem(a,a.vers[0]));
