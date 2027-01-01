@@ -244,7 +244,7 @@ function pkNotes(){ const now=Date.now(), L=[], v1=clVolNow(); for(let v=PK_V0;v
 /* 新聞：公告那天，跟官方 SNS 同一時間（新聞會再晚 10 分鐘） */
 function pkNews(){ const L=[]; try{ pkNotes().forEach(({gid,v,ts})=>{ const g=groupOf(gid); if(!g) return; const id=`au_pk_${gid}_${v}`, co=coInfo(coOfGid(gid)).n||"", bk=pkBack(gid,v), P=[...pkPool(gid,v),...bk], sp=P.filter(c=>pkRar(c)==="sp").length, hd=P.some(c=>pkRar(c)==="hd"), M=PK_MON[new Date(2026,10+v,1).getMonth()], mo=clVolMonth(v);
     const first=P.find(c=>pkRar(c)!=="hd"), o=first&&parseIt(first), img=o?pcImg(o.a,o.p,"f"):"", st=pkStart(gid,v);
-    const title=nwP(id,"t",[`${g.name}，${mo} 月號 PHOTOCARD COLLECTION 卡包今晚開賣…隨機 ${PK_N} 張`,`【周邊】${g.name} PHOTOCARD COLLECTION Vol.${v} 公開…${hd?"這期也有 HIDDEN 卡":"一包隨機 "+PK_N+" 張"}`,`${g.name} ${mo} 月號小卡卡包今晚 8 點開賣`]);
+    const title=nwV("pk",{t:ts,g:g.name,mo,v,P:P.length},id,"t",[`${g.name}，${mo} 月號 PHOTOCARD COLLECTION 卡包今晚開賣…隨機 ${PK_N} 張`,`【周邊】${g.name} PHOTOCARD COLLECTION Vol.${v} 公開…${hd?"這期也有 HIDDEN 卡":"一包隨機 "+PK_N+" 張"}`,`${g.name} ${mo} 月號小卡卡包今晚 8 點開賣`]);
     const body=`【${NW_BY}】${co?co+"今天":"今天"}透過 ${g.name} 的官方 SNS 公開了 PHOTOCARD COLLECTION Vol.${v}（${M} ${pkYear(v)}）卡包的販售消息。\n\n卡包將在 ${pkD(st)} 晚上 8 點在 ${g.name} 的 SHOP 開賣，一包 ${fmt(PK_P)} 積分，隨機放入 ${PK_N} 張小卡，販售到 ${pkD(clVolEnd(v)-1)}。這一期目前共有 ${P.length} 款${sp?`，其中 ${sp} 款是比較難抽到的 SPECIAL EDITION`:""}${hd?"，另外還藏了卡面不公開的 HIDDEN CARD":""}。${bk.length?`Vol.1、Vol.2 沒有任何人抽到過的 HIDDEN 也會返場 ${bk.length} 款，只在這一期的卡包裡。`:""}\n\n隨機出貨，不能挑選成員和款式。`;
     L.push({id,tag:"md",ts,gids:[gid],...(img?{img}:{}),title,body}); }); }catch(e){} return L; }
 /* 12/21 退積分：試拆改好以前（12/19～12/21 早上），預覽期的卡包（Vol.1、Vol.2，正式從 Vol.3 才開賣）有真的扣 600 積分

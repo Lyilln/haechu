@@ -131,7 +131,7 @@ const TOURS={
     ['[data-a="tkNew"],.trk-new',"訂一台","選要送給誰、車身顏色、橫幅照片和標語、菜單、杯套、裝飾，再決定自己出錢還是找大家一起出。餐車會在藝人出道或回歸那天送到。"],
     [".trk-list,.trk-new~.section-h","我的餐車","你訂的、你一起出錢的餐車都在這裡，點一下看進度。"]],
   "fan:core:news":[[".wt-tabs","看","新聞、綜藝、代言・雜誌、SKpedia 都在這一頁，上面點一下切換。"],
-    ['[data-a="newsF"]',"篩選","全部，或只看你追蹤的團。"],
+    ['[data-a="newsF"]',"篩選","看全部、只看你追蹤的團，或只看某一家報社。"],
     [".nw-row,.nw-hero","新聞","出道、回歸、拿一位，都會上 HAECHU 娛樂新聞。點進去看全文和照片。"]],
   "fan:core:wiki":[[".wk-box","SKpedia","每個團、每位成員的百科。"],['[data-a="wkRand"]',"隨機","隨便看一篇。"],['[data-a="wkMenu"]',"目錄","所有條目都在這裡。"]],
   "fan:core:fsl":[[".fs-card","簽售","正在報名的簽售都在這裡。"],['[data-a="fsJoin"]',"報名","按這裡報名，等抽籤結果。抽中會收到通知。"],['[data-a="fsBuy"]',"多一次機會","多買一張專輯，抽籤機會就多一次。"],['[data-a="fsRoom"]',"進簽售室","輪到你的時候按這裡，跟藝人視訊。簽名專輯會晚一點送到。"]],
@@ -226,7 +226,7 @@ const TOURS={
   "artist:foc:tour":[['[data-a="trNew"]',"申請世巡","想辦世界巡演，從這裡開始。"],["#trTi","巡演名稱","幫這次巡演取個名字。"],["#trCity","城市","選一個城市。"],["#trWhen","時間","這一站什麼時候開演。"],['[data-a="trStopAdd"]',"加入","加進站點，最多 5 站。"],['[data-a="trSubmit"]',"送出申請","送給管理員審核，核准後粉絲就能買票。一年一次世巡。"],[".tr2 .xv-hero","你的世巡","下一站、拿到的積分和每一站都在這裡。"],['[data-a="trSay"]',"說一句話","開演前留一句話給這一站的粉絲。"]],
   "artist:foc:sign":[[".fsq-h","簽售","公司排好的簽售，報名人數和名單都看得到。"],['[data-a="fsDesk"]',"進簽售台","開場後按這裡，一位一位跟粉絲視訊。名字等通話結束再慢慢簽。"]],
   "artist:foc:stick":[[".ls-box","官方應援棒","你們團的應援棒，可以轉來轉去看。"]],
-  "artist:foc:news":[['[data-a="newsF"]',"篩選","全部，或只看某一團。"],[".nw-row,.nw-hero","新聞","出道、回歸、拿一位，都會上 HAECHU 娛樂新聞。"]],
+  "artist:foc:news":[['[data-a="newsF"]',"篩選","看全部、只看自己團，或只看某一家報社。"],[".nw-row,.nw-hero","新聞","出道、回歸、拿一位，都會上 HAECHU 娛樂新聞。"]],
   "artist:sns":[['[data-a="snsGo"][data-v="new"]',"限時動態","發一則 24 小時後消失的限時動態，可以 @ 粉絲或其他藝人。"],
     ['[data-a="snCreate"]',"新增","發一則貼文。這是你藝人身分的帳號，跟你的粉絲帳號分開。"],
     ['[data-a="snsGo"][data-v="notif"]',"通知","誰按讚、留言、@ 你。"],
@@ -611,7 +611,7 @@ const coNotes=()=>(S.get(CO_NOTE,[])||[]).filter(x=>x&&x.id);
 const coOfGid=gid=>(groupOf(gid)||{}).co||"";
 const coHead=(co,ts)=>!co?`<div class="post-head">${coAv("")}<div class="who"><b>${esc(APP_NAME)} ${I.verified} <span class="badge">官方</span></b><span>${ymdhm(ts)}</span></div></div>`:`<div class="post-head"><button class="co-go" data-a="coPage" data-v="${esc(co)}" aria-label="${esc(coInfo(co).n)}">${coAv(co)}</button><button class="who co-go" data-a="coPage" data-v="${esc(co)}"><b>${esc(coInfo(co).n)} ${I.verified} <span class="badge">官方</span></b><span>${ymdhm(ts)}</span></button></div>`;
 function coNewsPosts(){ const now=Date.now(), H=S.get(K.newsHide,{})||{}, E=S.get(K.newsEd,{})||{}; let N=[]; try{ N=newsAuto(true); }catch(e){}
-  return N.filter(n=>n.co&&n.tag!=="hr"&&!H[n.id]&&n.ts0<=now).map(n=>{ const e=E[n.id], nn=e?{...n,...e}:n; return {k:"news",id:"cn_"+n.id,ts:n.ts0,news:nn,co:n.co,out:n.ts<=now}; }); }
+  return N.filter(n=>n.co&&!n.np&&n.tag!=="hr"&&!H[n.id]&&n.ts0<=now).map(n=>{ const e=E[n.id], nn=e?{...n,...e}:n; return {k:"news",id:"cn_"+n.id,ts:n.ts0,news:nn,co:n.co,out:n.ts<=now}; }); }
 const coNotePosts=()=>coNotes().filter(x=>x.ts<=Date.now()).map(x=>({k:"note",id:"cnt_"+x.id,ts:x.ts,note:x,co:x.co}));
 const coOfPost=x=>x.co||(x.src&&x.src.co)||"";
 /* HAECHU 的出道／回歸預告公告：算是那間公司發的 */

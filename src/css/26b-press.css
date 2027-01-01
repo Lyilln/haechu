@@ -1,7 +1,7 @@
 /* 報社版面 */
 .page.nw{padding-top:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Apple SD Gothic Neo","Noto Sans TC",sans-serif}
 .page.nw button{font-family:inherit;color:inherit;text-align:left;background:none;border:0;padding:0}
-@font-face{font-family:"HcArchivo";src:url(co/ft/archivo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"HcArchivo";src:url(co/ft/archivo.woff2) format("woff2");font-display:swap}@font-face{font-family:"HcArchivo";src:url(co/ft/archivo-n.woff2) format("woff2");font-display:swap;unicode-range:U+0143-0144}
 .nw-mast{display:flex;align-items:baseline;gap:7px;padding:14px 0 11px;border-bottom:2px solid var(--ink);color:var(--ink)}
 .nw-mast b{font:400 23px/1 "HcArchivo","Arial Black",sans-serif;letter-spacing:-.035em}.nw-mast span{font-size:17px;font-weight:800;letter-spacing:-.02em}.nw-mast time{margin-left:auto;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .nw-nav{display:flex;gap:22px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px;border-bottom:1px solid var(--line);scrollbar-width:none}.nw-nav::-webkit-scrollbar{display:none}
@@ -43,3 +43,6 @@
 /* 1/1 主要新聞和下面的清單之間不要兩條線 */
 .nw-top5+.nw-list{border-top:0}.nw-top5{padding-bottom:0}
 .out-h .nw-mast b{font-size:21px;white-space:normal;line-height:1.2}.out-h .nw-mast span{flex:none;white-space:nowrap}
+/* 分頁按報社分：報頭換成那一社 */
+.nw-o .nw-mast b{font-size:26px}.nw-o.out-d .nw-mast b{font-size:30px}.nw-o.out-d .nw-mast time{color:rgba(255,255,255,.65)}
+.page.nw .nw-two button{align-self:flex-start}

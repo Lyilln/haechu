@@ -12,8 +12,8 @@ const nwKind=solo=>solo?"SOLO 歌手":"新團";
 const nwList=a=>a.length<=1?a.join(""):a.slice(0,-1).join("、")+"和"+a[a.length-1];
 
 /* 出道當天 */
-function nwDebut(id,{name,solo,ms,t,song,today,co,rtype}){ const D=nwD(t), M=new Date(t).getMonth()+1, Y=new Date(t).getFullYear(), n=ms.length, k=nwKind(solo), when=today?`今日（${D}日）`:`${M}月${D}日`;
-  const title=nwP(id,"t",[
+function nwDebut(id,{name,solo,ms,t,song,today,co,rtype}){ const D=nwD(t), M=new Date(t).getMonth()+1, Y=new Date(t).getFullYear(), n=ms.length, k=nwKind(solo), when=today?`今日（${D}日）`:`${M}月${D}日`; const V={name,solo,ms,t,song,co,n,D,M};
+  const title=nwV("debut",V,id,"t",[
     `【公式】${k} ${name}，${when}正式出道`,
     `「怪物新人」${name} 登場…${M}月${D}日正式出道`,
     `【焦點】${Y} 年最受矚目的新人？${name} 正式揭開面紗`,
@@ -23,40 +23,40 @@ function nwDebut(id,{name,solo,ms,t,song,today,co,rtype}){ const D=nwD(t), M=new
     ...(!solo&&n>1?[`${n} 人${k} ${name} ${when}出道…「完全體」正式登場`]:[]),
     ...(co?[`【公式】${co} 新人 ${name}，${when}正式出道`,`${co} 推出的${solo?" SOLO 歌手":"新團"} ${name}…${M}月${D}日出道`]:[]),
     ...(solo?[`一個人也能撐起舞台…SOLO 新人 ${name} 出道`]:[])]);
-  const lead=nwP(id,"l",[
+  const lead=nwV("debut",V,id,"l",[
     `${k}「${name}」於${when}正式出道，展開出道後的第一輪活動。`,
     `備受期待的新人 ${name}，終於在 ${M}月${D}日揭開面紗。`,
     `${name} 於 ${M}月${D}日透過 HAECHU 正式出道，成為 ${Y} 年最新加入的${solo?"歌手":"團體"}。`,
     `經過一週的出道預告，${name} 在 ${M}月${D}日正式與大家見面。`,
     `新人 ${name} 在 ${M}月${D}日（星期${nwWD(t)}）正式出道，一出道就成為話題。`,
     ...(co?[`${co} 推出的${solo?" SOLO 歌手":"新團"}「${name}」於${when}正式出道。`,`所屬社 ${co} 宣布，旗下${solo?"新人":"新團"} ${name} 在 ${M}月${D}日正式出道。`]:[])]);
-  const who=solo?nwP(id,"w",[`${name} 以 SOLO 歌手身分出道，一個人撐起整個舞台。`,`和團體不同，${name} 選擇以個人身分出道，從舞台到社群都由自己一手包辦。`,`${name} 是 HAECHU 的 SOLO 新人，出道作品完整展現個人色彩。`])
-    :n?nwP(id,"w",[`${name} 由 ${nwList(ms)} 共 ${n} 位成員組成。`,`成員有 ${nwList(ms)}，${n} 個人各有各的魅力。`,`${n} 位成員 ${nwList(ms)} 從出道第一天起就展現出好默契。`]):"";
-  const work=song?nwP(id,"s",[`出道曲《${song}》${rtype?`以${rtype}形式發行，`:""}與 MV 同步公開，在 HAECHU 上就能欣賞。`,`出道曲《${song}》是 ${name} 交出的第一張成績單，MV 一公開就引起討論。`,`《${song}》作為出道曲，濃縮了 ${name} 想讓大家看見的樣子。`])
-    :nwP(id,"s",[`出道 MV 已在 HAECHU 公開。`,`出道當天，MV 與預告照一起公開，讓人一次看見 ${name} 的完整概念。`,`${name} 的出道 MV 同步上線，成為當天最多人點開的影片。`]);
-  const next=nwP(id,"n",[`接下來 ${name} 將陸續登上音樂節目，展開出道宣傳。`,`新人獎的競爭，也因為 ${name} 的加入變得更激烈。`,`${name} 能不能在出道後拿下第一座音樂節目一位，也備受關注。`,`官方社群與 SKpedia 頁面同步開放，${name} 的出道故事正式開始。`]);
-  const fan=nwP(id,"f",[`粉絲可以搶先加入社群、開通 TIE，第一時間收到 ${name} 的消息。`,`從出道當天起，粉絲就能在 TIE 和 ${name} 直接聊天。`,`想第一個應援的話，現在就可以到 ${name} 的社群留言祝賀。`]);
+  const who=solo?nwV("debut",V,id,"w",[`${name} 以 SOLO 歌手身分出道，一個人撐起整個舞台。`,`和團體不同，${name} 選擇以個人身分出道，從舞台到社群都由自己一手包辦。`,`${name} 是 HAECHU 的 SOLO 新人，出道作品完整展現個人色彩。`])
+    :n?nwV("debut",V,id,"w",[`${name} 由 ${nwList(ms)} 共 ${n} 位成員組成。`,`成員有 ${nwList(ms)}，${n} 個人各有各的魅力。`,`${n} 位成員 ${nwList(ms)} 從出道第一天起就展現出好默契。`]):"";
+  const work=song?nwV("debut",V,id,"s",[`出道曲《${song}》${rtype?`以${rtype}形式發行，`:""}與 MV 同步公開，在 HAECHU 上就能欣賞。`,`出道曲《${song}》是 ${name} 交出的第一張成績單，MV 一公開就引起討論。`,`《${song}》作為出道曲，濃縮了 ${name} 想讓大家看見的樣子。`])
+    :nwV("debut",V,id,"s",[`出道 MV 已在 HAECHU 公開。`,`出道當天，MV 與預告照一起公開，讓人一次看見 ${name} 的完整概念。`,`${name} 的出道 MV 同步上線，成為當天最多人點開的影片。`]);
+  const next=nwV("debut",V,id,"n",[`接下來 ${name} 將陸續登上音樂節目，展開出道宣傳。`,`新人獎的競爭，也因為 ${name} 的加入變得更激烈。`,`${name} 能不能在出道後拿下第一座音樂節目一位，也備受關注。`,`官方社群與 SKpedia 頁面同步開放，${name} 的出道故事正式開始。`]);
+  const fan=nwV("debut",V,id,"f",[`粉絲可以搶先加入社群、開通 TIE，第一時間收到 ${name} 的消息。`,`從出道當天起，粉絲就能在 TIE 和 ${name} 直接聊天。`,`想第一個應援的話，現在就可以到 ${name} 的社群留言祝賀。`]);
   return {title,body:`【${NW_BY}】${lead}\n\n${[who,work].filter(Boolean).join("")}\n\n${next}${fan}`}; }
 
 /* 出道預告（官方公告發出那天） */
-function nwDebutPre(id,{name,day,t,co,grp,nm,nt}){ const M=new Date(day).getMonth()+1, D=nwD(day), left=Math.max(1,Math.round((dayStart(day)-dayStart(t))/864e5)), who=grp?"新團":"新人", W=nwWD(day);
-  const title=nwP(id,"t",[`【公式】新人「${name}」確定 ${M}月${D}日出道`,`下一位新人是誰？${name} ${M}月${D}日出道確定`,`${name} 出道倒數 D-${left}…HAECHU 公開出道預告`,`【快訊】HAECHU 新人 ${name}，${M}月${D}日正式出道`,`「${name}」是誰？出道預告一發出就引起好奇`,...(co?[`【公式】${co} 新${grp?"團":"人"}「${name}」${M}月${D}日出道確定`]:[]),...(grp?[`新團「${name}」${M}月${D}日出道…完整陣容即將公開`]:[])]);
-  const lead=nwP(id,"l",[
+function nwDebutPre(id,{name,day,t,co,grp,nm,nt}){ const M=new Date(day).getMonth()+1, D=nwD(day), left=Math.max(1,Math.round((dayStart(day)-dayStart(t))/864e5)), who=grp?"新團":"新人", W=nwWD(day); const V={name,t,co,grp,nm,nt,M,D,left,W};
+  const title=nwV("dpre",V,id,"t",[`【公式】新人「${name}」確定 ${M}月${D}日出道`,`下一位新人是誰？${name} ${M}月${D}日出道確定`,`${name} 出道倒數 D-${left}…HAECHU 公開出道預告`,`【快訊】HAECHU 新人 ${name}，${M}月${D}日正式出道`,`「${name}」是誰？出道預告一發出就引起好奇`,...(co?[`【公式】${co} 新${grp?"團":"人"}「${name}」${M}月${D}日出道確定`]:[]),...(grp?[`新團「${name}」${M}月${D}日出道…完整陣容即將公開`]:[])]);
+  const lead=nwV("dpre",V,id,"l",[
     `HAECHU 發布出道預告，${who}「${name}」確定將在 ${M}月${D}日（星期${W}）正式出道。`,
     `${who}「${name}」的出道日正式確定，就在 ${M}月${D}日。距離出道只剩 ${left} 天。`,
     `HAECHU 迎來新面孔。官方宣布，「${name}」將在 ${M}月${D}日出道，出道倒數正式開始。`,
     ...(co?[`${co} 準備已久的${who}「${name}」，終於確定出道日：${M}月${D}日。`,`所屬社 ${co} 發布出道預告，旗下${who}「${name}」將在 ${M}月${D}日與大家見面。`]:[])]);
-  const p2=grp?nwP(id,"g",[`「${name}」是一個 ${nm||"多"} 人團體。成員是誰、各自負責什麼位置，官方目前還沒有公開，預計會在出道當天一次揭曉。`,`這次出道的是 ${nm||"多"} 人團體「${name}」。目前只公開了團名和預告照，成員的名字仍是秘密。`,`「${name}」由 ${nm||"多"} 位成員組成，官方表示，完整陣容會在出道當天公開。`])
-    :nwP(id,"g",[`「${name}」將以 SOLO 歌手身分出道，從舞台到社群都由自己一個人撐起。`,`和團體不同，「${name}」選擇以個人身分出道，備受期待。`,`這次出道的是 SOLO 歌手「${name}」，目前公開的資訊只有藝名和預告照。`]);
-  const p3=nt>1?nwP(id,"p",[`官方同步公開了 ${nt} 張預告照，每一張的氛圍都不一樣，粉絲已經開始猜測出道曲的概念。`,`這次一口氣釋出 ${nt} 張預告照，從畫面就能感受到「${name}」想展現的風格。`,`${nt} 張預告照一公開，就在粉絲之間引起討論。`])
-    :nwP(id,"p",[`官方同步公開了預告照，畫面中的「${name}」讓人更好奇出道作品的模樣。`,`預告照已在 HAECHU 官方公告中公開，「${name}」的概念引起粉絲好奇。`,`第一張預告照公開後，「${name}」的名字就開始在粉絲之間流傳。`]);
-  const p4=nwP(id,"s",[`出道當天，出道 MV 會和音源一起公開。HAECHU 也將在同一天開放「${name}」的官方社群、TIE 和 SKpedia 頁面。`,`官方表示，出道 MV 將在 ${M}月${D}日當天公開。出道後，「${name}」會陸續登上音樂節目，展開第一輪宣傳。`,`${M}月${D}日當天，「${name}」的出道 MV、官方社群和 TIE 會同步上線。出道後的音樂節目舞台也已經在準備中。`]);
-  const p5=nwP(id,"e",[`想第一時間認識「${name}」的粉絲，可以先到 HAECHU 公告看預告照，出道當天再加入社群、開通 TIE。`,`距離出道還有 ${left} 天，粉絲可以先在公告留言，為「${name}」的出道加油。`,`出道倒數 D-${left}，「${name}」的故事即將開始。`]);
+  const p2=grp?nwV("dpre",V,id,"g",[`「${name}」是一個 ${nm||"多"} 人團體。成員是誰、各自負責什麼位置，官方目前還沒有公開，預計會在出道當天一次揭曉。`,`這次出道的是 ${nm||"多"} 人團體「${name}」。目前只公開了團名和預告照，成員的名字仍是秘密。`,`「${name}」由 ${nm||"多"} 位成員組成，官方表示，完整陣容會在出道當天公開。`])
+    :nwV("dpre",V,id,"g",[`「${name}」將以 SOLO 歌手身分出道，從舞台到社群都由自己一個人撐起。`,`和團體不同，「${name}」選擇以個人身分出道，備受期待。`,`這次出道的是 SOLO 歌手「${name}」，目前公開的資訊只有藝名和預告照。`]);
+  const p3=nt>1?nwV("dpre",V,id,"p",[`官方同步公開了 ${nt} 張預告照，每一張的氛圍都不一樣，粉絲已經開始猜測出道曲的概念。`,`這次一口氣釋出 ${nt} 張預告照，從畫面就能感受到「${name}」想展現的風格。`,`${nt} 張預告照一公開，就在粉絲之間引起討論。`])
+    :nwV("dpre",V,id,"p",[`官方同步公開了預告照，畫面中的「${name}」讓人更好奇出道作品的模樣。`,`預告照已在 HAECHU 官方公告中公開，「${name}」的概念引起粉絲好奇。`,`第一張預告照公開後，「${name}」的名字就開始在粉絲之間流傳。`]);
+  const p4=nwV("dpre",V,id,"s",[`出道當天，出道 MV 會和音源一起公開。HAECHU 也將在同一天開放「${name}」的官方社群、TIE 和 SKpedia 頁面。`,`官方表示，出道 MV 將在 ${M}月${D}日當天公開。出道後，「${name}」會陸續登上音樂節目，展開第一輪宣傳。`,`${M}月${D}日當天，「${name}」的出道 MV、官方社群和 TIE 會同步上線。出道後的音樂節目舞台也已經在準備中。`]);
+  const p5=nwV("dpre",V,id,"e",[`想第一時間認識「${name}」的粉絲，可以先到 HAECHU 公告看預告照，出道當天再加入社群、開通 TIE。`,`距離出道還有 ${left} 天，粉絲可以先在公告留言，為「${name}」的出道加油。`,`出道倒數 D-${left}，「${name}」的故事即將開始。`]);
   return {title,body:`【${NW_BY}】${lead}\n\n${p2}\n\n${p3}${p4}\n\n${p5}`}; }
 
 /* 回歸當天 */
-function nwCb(id,{g,s,n,t,gap,today,co}){ const D=nwD(t), M=new Date(t).getMonth()+1, when=today?`今日（${D}日）`:`${M}月${D}日`;
-  const title=nwP(id,"t",[
+function nwCb(id,{g,s,n,t,gap,today,co}){ const D=nwD(t), M=new Date(t).getMonth()+1, when=today?`今日（${D}日）`:`${M}月${D}日`; const V={g,s,n,t,gap,co,D,M};
+  const title=nwV("cb",V,id,"t",[
     `${g} 攜新曲《${s}》${n>1?`第 ${n} 次`:""}回歸…本週起登上音樂節目`,
     `【公式】${g}，${when}以《${s}》回歸`,
     `「回歸即話題」${g} 新曲《${s}》今日上線`,
@@ -64,28 +64,28 @@ function nwCb(id,{g,s,n,t,gap,today,co}){ const D=nwD(t), M=new Date(t).getMonth
     `【快訊】${g} 回來了！新曲《${s}》${when}公開`,
     ...(gap>=30?[`${g} 睽違 ${gap} 天回歸…新曲《${s}》公開`]:[]),
     ...(n===1?[`出道後首次回歸，${g} 以《${s}》再出發`]:[])]);
-  const lead=nwP(id,"l",[`${g} 於${when}帶著新曲《${s}》正式回歸。`,`${g} 在 ${M}月${D}日公開新曲《${s}》，正式展開回歸活動。`,`${gap>=30?`睽違 ${gap} 天，`:""}${g} 以《${s}》回到舞台。`,`${g} 的新曲《${s}》在 ${M}月${D}日（星期${nwWD(t)}）上線，宣告回歸。`,...(co?[`${co} 旗下的 ${g}，於${when}帶著新曲《${s}》回歸。`]:[])]);
-  const mid=nwP(id,"m",[`《${s}》是 ${g} ${n>1?`出道以來第 ${n} 次回歸的主打曲`:"的首張主打曲"}。`,`這是 ${g} 的第 ${n} 次回歸，也是一次全新的嘗試。`,`《${s}》延續 ${g} 的風格，又多了不一樣的面貌。`]);
-  const next=nwP(id,"x",[`本週起，${g} 將陸續登上 ${SHOWS.map(x=>x.name).join("、")} 等音樂節目的打歌舞台。`,`${g} 這週就會站上音樂節目的舞台，能不能拿下一位備受關注。`,`接下來的打歌舞台，是《${s}》的第一場考驗。`]);
-  const fan=nwP(id,"f",[`粉絲可以到 FEST →「打歌」為《${s}》應援。`,`想幫 ${g} 衝一位的話，到 FEST →「打歌」投票應援。`,`《${s}》的應援，現在就可以在 FEST →「打歌」開始。`]);
+  const lead=nwV("cb",V,id,"l",[`${g} 於${when}帶著新曲《${s}》正式回歸。`,`${g} 在 ${M}月${D}日公開新曲《${s}》，正式展開回歸活動。`,`${gap>=30?`睽違 ${gap} 天，`:""}${g} 以《${s}》回到舞台。`,`${g} 的新曲《${s}》在 ${M}月${D}日（星期${nwWD(t)}）上線，宣告回歸。`,...(co?[`${co} 旗下的 ${g}，於${when}帶著新曲《${s}》回歸。`]:[])]);
+  const mid=nwV("cb",V,id,"m",[`《${s}》是 ${g} ${n>1?`出道以來第 ${n} 次回歸的主打曲`:"的首張主打曲"}。`,`這是 ${g} 的第 ${n} 次回歸，也是一次全新的嘗試。`,`《${s}》延續 ${g} 的風格，又多了不一樣的面貌。`]);
+  const next=nwV("cb",V,id,"x",[`本週起，${g} 將陸續登上 ${SHOWS.map(x=>x.name).join("、")} 等音樂節目的打歌舞台。`,`${g} 這週就會站上音樂節目的舞台，能不能拿下一位備受關注。`,`接下來的打歌舞台，是《${s}》的第一場考驗。`]);
+  const fan=nwV("cb",V,id,"f",[`粉絲可以到 FEST →「打歌」為《${s}》應援。`,`想幫 ${g} 衝一位的話，到 FEST →「打歌」投票應援。`,`《${s}》的應援，現在就可以在 FEST →「打歌」開始。`]);
   return {title,body:`【${NW_BY}】${lead}\n\n${mid}${next}\n\n${fan}`}; }
 
 /* 回歸預告 */
-function nwCbPre(id,{g,s,day,t,co,n,gap}){ const M=new Date(day).getMonth()+1, D=nwD(day), left=Math.max(1,Math.round((dayStart(day)-dayStart(t))/864e5)), W=nwWD(day);
-  const title=nwP(id,"t",[`【公式】${g} 確定 ${M}月${D}日回歸…新曲《${s}》`,`${g} 回歸倒數 D-${left}…新曲名稱《${s}》公開`,`【快訊】${g} 要回來了！${M}月${D}日帶著《${s}》回歸`,...(co?[`${co} 旗下的 ${g}，${M}月${D}日以《${s}》回歸`]:[]),...(gap>=60?[`睽違 ${gap} 天…${g} 確定回歸`]:[])]);
-  const lead=nwP(id,"l",[`HAECHU 發布回歸預告，${g} 確定將在 ${M}月${D}日（星期${W}）帶著新曲《${s}》回歸。`,`${g} 的回歸日正式確定，新曲《${s}》將在 ${M}月${D}日公開。`,`距離 ${g} 回歸只剩 ${left} 天，新曲名稱《${s}》先一步公開。`,...(co?[`所屬社 ${co} 宣布，${g} 將在 ${M}月${D}日以新曲《${s}》回歸。`]:[])]);
-  const p2=nwP(id,"m",[`這是 ${g} ${n>1?`出道以來的第 ${n} 次回歸`:"出道後的第一次回歸"}${gap?`，距離上一次活動已經過了 ${gap} 天`:""}。`,`${n>1?`第 ${n} 次回歸`:"首次回歸"}的 ${g}，會帶來什麼樣的新面貌，備受關注。`,`《${s}》是 ${g} ${n>1?`的第 ${n} 首主打曲`:"出道後的第一首回歸主打曲"}，官方目前還沒有透露更多細節。`]);
-  const p3=nwP(id,"s",[`回歸當天，《${s}》的 MV 會和音源一起公開，${g} 也將從那一週起登上音樂節目的打歌舞台。`,`《${s}》MV 將在 ${M}月${D}日公開。回歸後，${g} 會陸續站上 ${SHOWS.map(x=>x.name).join("、")} 的舞台。`,`官方表示，回歸當天會同步公開 MV，接下來的打歌行程也已經排定。`]);
-  const p4=nwP(id,"e",[`粉絲可以先在公告留言，回歸當天再到 FEST →「打歌」為《${s}》應援。`,`回歸倒數 D-${left}，粉絲已經開始準備應援。`,`想幫 ${g} 衝一位的粉絲，回歸當天記得到 FEST →「打歌」投票。`]);
+function nwCbPre(id,{g,s,day,t,co,n,gap}){ const M=new Date(day).getMonth()+1, D=nwD(day), left=Math.max(1,Math.round((dayStart(day)-dayStart(t))/864e5)), W=nwWD(day); const V={g,s,t,co,n,gap,M,D,left,W};
+  const title=nwV("cpre",V,id,"t",[`【公式】${g} 確定 ${M}月${D}日回歸…新曲《${s}》`,`${g} 回歸倒數 D-${left}…新曲名稱《${s}》公開`,`【快訊】${g} 要回來了！${M}月${D}日帶著《${s}》回歸`,...(co?[`${co} 旗下的 ${g}，${M}月${D}日以《${s}》回歸`]:[]),...(gap>=60?[`睽違 ${gap} 天…${g} 確定回歸`]:[])]);
+  const lead=nwV("cpre",V,id,"l",[`HAECHU 發布回歸預告，${g} 確定將在 ${M}月${D}日（星期${W}）帶著新曲《${s}》回歸。`,`${g} 的回歸日正式確定，新曲《${s}》將在 ${M}月${D}日公開。`,`距離 ${g} 回歸只剩 ${left} 天，新曲名稱《${s}》先一步公開。`,...(co?[`所屬社 ${co} 宣布，${g} 將在 ${M}月${D}日以新曲《${s}》回歸。`]:[])]);
+  const p2=nwV("cpre",V,id,"m",[`這是 ${g} ${n>1?`出道以來的第 ${n} 次回歸`:"出道後的第一次回歸"}${gap?`，距離上一次活動已經過了 ${gap} 天`:""}。`,`${n>1?`第 ${n} 次回歸`:"首次回歸"}的 ${g}，會帶來什麼樣的新面貌，備受關注。`,`《${s}》是 ${g} ${n>1?`的第 ${n} 首主打曲`:"出道後的第一首回歸主打曲"}，官方目前還沒有透露更多細節。`]);
+  const p3=nwV("cpre",V,id,"s",[`回歸當天，《${s}》的 MV 會和音源一起公開，${g} 也將從那一週起登上音樂節目的打歌舞台。`,`《${s}》MV 將在 ${M}月${D}日公開。回歸後，${g} 會陸續站上 ${SHOWS.map(x=>x.name).join("、")} 的舞台。`,`官方表示，回歸當天會同步公開 MV，接下來的打歌行程也已經排定。`]);
+  const p4=nwV("cpre",V,id,"e",[`粉絲可以先在公告留言，回歸當天再到 FEST →「打歌」為《${s}》應援。`,`回歸倒數 D-${left}，粉絲已經開始準備應援。`,`想幫 ${g} 衝一位的粉絲，回歸當天記得到 FEST →「打歌」投票。`]);
   return {title,body:`【${NW_BY}】${lead}\n\n${p2}${p3}\n\n${p4}`}; }
 
 /* 音樂節目一位 */
-function nwWin(id,{g,s,show,k,n,cr,t,days}){ const D=nwD(t);
-  const title=cr?nwP(id,"t",[`${g}《${s}》${show} 連續三週一位…達成三冠王`,`【快訊】${g} ${show} 三冠王！《${s}》連續三週奪冠`,`三週都是第一…${g}《${s}》${show} 三冠王`])
-    :n===1?nwP(id,"t",[`${g}《${s}》拿下 ${show} 一位…出道後首座音樂節目一位`,`【快訊】${g} 出道${days?` ${days} 天`:""}拿下第一個一位！`,`${g} 首個一位誕生…《${s}》${show} 奪冠`])
-    :nwP(id,"t",[`${g}《${s}》拿下 ${show} 一位…出道以來第 ${n} 座獎盃`,`【快訊】${g} ${show} 一位！《${s}》第 ${k} 冠`,`${g}，${show} 奪冠…《${s}》氣勢正旺`,`《${s}》又拿一位…${g} 第 ${n} 座獎盃`]);
-  const lead=nwP(id,"l",[`${g} 在 ${D}日播出的 ${show} 中，以《${s}》拿下本週一位${cr?"，並以連續三週一位達成這個節目的「三冠王」":""}。`,`${D}日播出的 ${show}，一位由 ${g} 的《${s}》拿下${cr?"，這也是連續第三週，正式達成三冠王":""}。`]);
-  const mid=`這是《${s}》的第 ${k} 座一位獎盃，也是 ${g} 出道以來的第 ${n} 座${n===1?"，意義格外特別":""}。`;
+function nwWin(id,{g,s,show,k,n,cr,t,days}){ const D=nwD(t), V={g,s,show,k,n,cr,t,days,D,rot:n};
+  const title=cr?nwV("win",V,id,"t",[`${g}《${s}》${show} 連續三週一位…達成三冠王`,`【快訊】${g} ${show} 三冠王！《${s}》連續三週奪冠`,`三週都是第一…${g}《${s}》${show} 三冠王`])
+    :n===1?nwV("win",V,id,"t",[`${g}《${s}》拿下 ${show} 一位…出道後首座音樂節目一位`,`【快訊】${g} 出道${days?` ${days} 天`:""}拿下第一個一位！`,`${g} 首個一位誕生…《${s}》${show} 奪冠`])
+    :nwV("win",V,id,"t",[`${g}《${s}》拿下 ${show} 一位…出道以來第 ${n} 座獎盃`,`【快訊】${g} ${show} 一位！《${s}》第 ${k} 冠`,`${g}，${show} 奪冠…《${s}》氣勢正旺`,`《${s}》又拿一位…${g} 第 ${n} 座獎盃`]);
+  const lead=nwV("win",V,id,"l",[`${g} 在 ${D}日播出的 ${show} 中，以《${s}》拿下本週一位${cr?"，並以連續三週一位達成這個節目的「三冠王」":""}。`,`${D}日播出的 ${show}，一位由 ${g} 的《${s}》拿下${cr?"，這也是連續第三週，正式達成三冠王":""}。`]);
+  const mid=nwV("win",V,id,"m",[`這是《${s}》的第 ${k} 座一位獎盃，也是 ${g} 出道以來的第 ${n} 座${n===1?"，意義格外特別":""}。`]);
   return {title,body:`【${NW_BY}】${lead}\n\n${mid}`}; }
 
 /* =========================================================
