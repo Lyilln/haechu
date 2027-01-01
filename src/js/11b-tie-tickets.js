@@ -46,3 +46,21 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(!/^mtk[A-Z]/.test(a)) return; e.stopImmediatePropagation(); if(t.disabled) return; const U=ui.mtkU||{};
   if(a==="mtkRe") mtkRenew(v); else if(a==="mtkPick"){ tieStore(v); ui.mtkFrom=v; } else if(a==="mtkNew") tieStore(v); else if(a==="mtkUse"){ ui.mtkU=null; mtkSheet(v); }
   else if(a==="mtkD") mtkSheet(v); else if(a==="mtkM"){ U.m=v; mtkSheet(); } else if(a==="mtkN"){ U.n=(U.n||1)+(+v); mtkSheet(); } else if(a==="mtkOk") mtkUseOk(); },true);
+
+/* 1/1 修：待選的券以前全站共用，可能被別人選走。每個帳號檢查一次自己的購買紀錄：
+   付了錢、但沒有足夠的成員到期日 ≥ 購買時間＋天數（一定是沒用到）→ 券放回「還沒用」，不扣任何人的東西。
+   做過的記號存在帳號裡；2/1 之後不再跑 */
+const TPF="daisuki_tie_pfix", TPF_END=Date.UTC(2027,0,31,16);
+function tpfOwed(){ const me=myEmail(), sb=subs(), out=[];
+  (S.get(K.sales,[])||[]).forEach(x=>{ if(!x||x.type!=="tie"||x.buyer!==me||!(x.pts>0)) return; const r=/（(續訂 )?(?:(\d+) Tickets?|Ticket)・(\d+) 天）$/.exec(x.label||""); if(!r) return;
+    const gid=x.gid, n=+r[2]||1, days=+r[3], A=groupOf(gid)?groupArtists(gid):[]; if(A.length<n||isSelfGid(gid)) return;
+    const ok=A.filter(m=>sb[m]&&sb[m].expires>=x.ts+days*DAY*(tieAdminMid(m)?.5:1)-60e3).length; if(ok<n) out.push({id:x.id,gid,n,days,ts:x.ts,...(r[1]?{renew:1}:{})}); });
+  return out.sort((a,b)=>a.ts-b.ts); }
+function tpfTick(){ try{ const s=session(); if(!s||s.role!=="fan"||!myEmail()||(s.admin&&!s.uni)||sbxOn()||Date.now()>TPF_END) return; if(HB_ON&&(!HB.tok||!HB.pulled||HB.ver[K.sales]==null)) return;
+  let F=S.get(TPF,null); const P=S.get(TIE_PEND,{})||{}; if(F&&F.done&&!(F.q||[]).length) return;
+  if(!F||!F.done){ const have=Object.keys(P).map(g=>(P[g]||{}).ts||0); F={done:Date.now(),q:tpfOwed().filter(o=>!have.some(t=>Math.abs(t-o.ts)<5000))}; F.ids=F.q.map(o=>o.id); S.set(TPF,F); if(!F.q.length) return; }
+  const put=[], rest=[]; F.q.forEach(o=>{ if((P[o.gid]||{}).n) rest.push(o); else { P[o.gid]={n:o.n,ts:o.ts,days:o.days,...(o.renew?{renew:1}:{})}; put.push(o); } });   /* 同一團有兩張：先放一張，用掉再放下一張 */
+  if(!put.length) return; S.set(TIE_PEND,P); S.set(TPF,{...F,q:rest});
+  put.forEach(o=>logSelf("whisper",groupArtists(o.gid)[0],`你買的 ${groupOf(o.gid).name} ${o.n} 人券（${o.days} 天）還沒選成員，到「我的 TIE 券」選好就開始`));
+  toast("你有買了還沒選成員的 TIE 券，到「我的 TIE 券」選"); if(!layer.innerHTML) render(); }catch(e){} }
+setInterval(tpfTick,6e3);
