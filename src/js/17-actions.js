@@ -953,7 +953,7 @@ function clickLive(a,t,e,r){ switch(a){
     case "ccNow": { const list=S.get(K.concerts,[]), c=list.find(x=>x.id===t.dataset.id); if(!c) break; const len=c.endTs-c.startTs, n=Date.now();
       if(list.some(x=>x.id!==c.id&&!x.ended&&x.startTs<n+len&&x.endTs>n)){ toast("跟另一場演唱會時間重疊了"); break; }
       c.startTs=n; c.endTs=n+len; saveConcerts(list); concertTick(); lsRerender(); toast("演唱會開始了"); break; }
-    case "ccDel": ask("要刪除這場演唱會嗎？",()=>{ saveConcerts(S.get(K.concerts,[]).filter(x=>x.id!==t.dataset.id)); lsRerender(); toast("已刪除"); },{title:"刪除演唱會",ok:"刪除"}); break;
+    case "ccDel": ask("要刪除這場演唱會嗎？還沒開演的話，買過票的人會全部退積分。",()=>{ ccCancelMark(t.dataset.id); saveConcerts(S.get(K.concerts,[]).filter(x=>x.id!==t.dataset.id)); lsRerender(); toast("已刪除"); },{title:"刪除演唱會",ok:"刪除"}); break;
     case "concertOff": concertOff(); break;
     case "goSubs": layer.innerHTML=""; ui.srch=null; go("fan",null,"shop"); window.scrollTo(0,0); break;
     case "buyOpen": openBuySheet(t.dataset.m); break;

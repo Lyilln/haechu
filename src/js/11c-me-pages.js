@@ -20,7 +20,7 @@ function mpStick(gid){ const g=groupOf(gid); if(!g) return; const own=!!((S.get(
     <div class="mpv-b"><b>${esc(g.name)}</b><small>官方應援棒・${own?"永久擁有":`會員附贈，剩 ${msLeft(gid)} 天`}</small><div>${own?"":`<button data-a="cmMs" data-v="${esc(gid)}">續訂會員</button>`}<button class="p" data-a="mpCc">拿去演唱會</button></div></div></div>`,"mpv"); setTimeout(()=>mountSticks(layer),0); }
 
 const MP_CAT=[["all","全部"],["card","專輯・小卡"],["tie","TIE"],["ms","會員・周邊"],["ev","應援・活動"]];
-const MP_TY={album:["card","disc","signed"],pack:["card","card","cards"],gacha:["card","card","cards"],slv:["card","card","cards"],tie:["tie","tie","tie"],npctie:["tie","tie","tie"],membership:["ms","ms","ms"],merch:["ms","stk","merch"],theme:["ms","tint",""],cafe:["ev","cake","cafe"],truck:["ev","cake","truck"],mag:["ev","bag","biz"],tour:["ev","tk","tour"]};
+const MP_TY={album:["card","disc","signed"],pack:["card","card","cards"],gacha:["card","card","cards"],slv:["card","card","cards"],tie:["tie","tie","tie"],npctie:["tie","tie","tie"],membership:["ms","ms","ms"],merch:["ms","stk","merch"],theme:["ms","tint",""],cafe:["ev","cake","cafe"],truck:["ev","cake","truck"],mag:["ev","bag","biz"],tour:["ev","tk","tour"],concert:["ev","tk","concert"]};
 function mpBuy(){ const me=myEmail(), A=(S.get(K.sales,[])||[]).filter(x=>x.buyer===me), ty=x=>MP_TY[x.type]||["ms","bag",""], cat=ui.mpCat||"all", N=ui.mpN||30, L=A.filter(x=>cat==="all"||ty(x)[0]===cat);
   if(!A.length) return `<div class="mbc-no"><b>還沒有購買紀錄</b><p>在 SHOP 買的東西都會記在這裡。</p><button class="btn btn-main" data-a="goSubs">去 SHOP 看看</button></div>`;
   const mk=t=>{ const d=new Date(t); return d.getFullYear()+"-"+d.getMonth(); }, sum={}; L.forEach(x=>{ const k=mk(x.ts); sum[k]=(sum[k]||0)+(pkRfd(x)?0:+x.pts||0); });

@@ -143,7 +143,7 @@ const CORE_SECTIONS={tour:"世巡 世界巡演 巡演 tour 地圖",truck:"應援
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 function coreStickGroup(){ const ls=lightsea(); if(ls) return ls.gid; const f=followed(), p=S.get(K.pick,null), cg=curGrp(); if(cg!=="all"&&f.includes(cg)&&!ui.coreStick) return cg; if(ui.coreStick&&f.includes(ui.coreStick)) return ui.coreStick; return p&&f.includes(p)?p:(f[0]||GROUPS[0].id); }
 /* 粉絲端演唱會入口（11/12 改版）：大卡 → 我的應援棒 → 應援板 → 怎麼玩 → 接下來 → 之前的 */
-function ccFanPage(){ const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickGroup(), fg=followed(), n=Date.now(), nx=getConcerts().filter(c=>!c.ended&&c.startTs>n), nxf=nx.filter(c=>fg.includes(c.gid)), nc=nxf[0]||nx[0], hs=hasStick(sg);
+function ccFanPage(){ try{ ccPre(); }catch(e){} const ls=lightsea(), lg=ls&&groupOf(ls.gid), sg=coreStickGroup(), fg=followed(), n=Date.now(), nx=getConcerts().filter(c=>!c.ended&&c.startTs>n), nxf=nx.filter(c=>fg.includes(c.gid)), nc=nxf[0]||nx[0], hs=hasStick(sg);
   const past=getConcerts().filter(c=>(c.ended||c.endTs<=n)&&fg.includes(c.gid)).slice(-3).reverse();
   const hero=ls?xvHero({tone:"k",tag:"● LIVE",small:`${esc(lg.name)} LIVE`,title:esc(ls.title),meta:`進行到 ${fsWhen(ls.endTs).split(" ")[1]}・藝人正在控燈`,btns:[["進入演唱會・舉起應援棒",`data-a="concertOn"`]]})
     :nc?xvHero({tone:"k",tag:nc.tour?"世巡":"即將開演",small:`${esc(groupOf(nc.gid).name)} LIVE`,title:esc(nc.title),meta:`${evWhen(nc.startTs)}　${ccVenue(nc)}`,cd:xvCd(nc.startTs),btns:!nc.stop||myTix()[nc.stop]?[[ccMySeat(nc)?`${CC_Z[ccMySeat(nc)][0]}　換座位`:"選座位",`data-a="ccSeat" data-id="${nc.id}"`]]:[]})
