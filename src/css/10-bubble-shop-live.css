@@ -83,9 +83,8 @@ html[data-theme="dark"] .ws-cnt b{color:#F2F2F5}html[data-theme="dark"] .ws-plus
 @keyframes micIn{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.9)}}
 .st-mic3{position:absolute;left:0;right:0;top:15%;height:min(54vh,470px);z-index:3;animation:micIn3 .6s var(--mo-spr)}@keyframes micIn3{from{opacity:0;transform:translateY(40px)}}.st-mic3 .ls-halo{opacity:.3}
 .st-bds{position:absolute;inset:0;z-index:4;pointer-events:none}
-.st-bd{position:absolute;width:118px;padding:0;border:0;background:none;pointer-events:auto;transform:rotate(var(--r));animation:bdUp .5s var(--mo-pop);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.st-bd{position:absolute;width:132px;padding:0;border:0;background:none;pointer-events:auto;transform:rotate(var(--r));animation:bdUp .5s var(--mo-pop);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 .st-bd::after{content:"";position:absolute;left:50%;top:100%;width:5px;height:34px;margin-left:-2.5px;border-radius:2px;background:linear-gradient(#E9E2D3,#B9AE98)}
-.st-bd .bd{min-height:66px;font-size:14px}
 .st-bd.out{animation:bdOut .45s ease forwards}.st-bd.hit{animation:bdHit .5s ease forwards}
 @keyframes bdUp{from{opacity:0;transform:translateY(60px) rotate(var(--r))}}
 @keyframes bdOut{to{opacity:0;transform:translateY(40px) rotate(var(--r))}}

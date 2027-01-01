@@ -913,11 +913,11 @@ function clickLive(a,t,e,r){ switch(a){
     case "bdMake": bdMake(t.dataset.v); break;
     case "bdOpen": { if(!ccOn()){ bdMake(t.dataset.v); break; } const c=bdConcert(); if(!c){ toast("演唱會開始後才能舉"); break; } ui.bdC=c.id; ui.bdV=1; bdShow(); break; }
     case "bdClose": bdClose(); break;
-    case "bdSet": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const k=t.dataset.k, v=t.dataset.v; if(k==="act"){ if(v===""){ ui.bd.custom=true; ui.bd.act=null; } else { ui.bd.custom=false; ui.bd.act=v; } } else if(k==="bg") ui.bd.bg=+v; else ui.bd[k]=v; bdRender(); break; }
-    case "bdSave": { const el=document.getElementById("bdText"); if(el) ui.bd.text=el.value; const d=ui.bd, L=bdAll(); if(d.custom&&!(d.text||"").trim()){ toast("先寫一句話"); break; } if(d.custom&&!isAdminAcct()&&banBlock(d.text)) break; if(!myEmail()||ui.bdV) break; if(bdMine(ui.bdG).length>=3){ toast("最多 3 塊，先刪掉一塊"); break; } L.push({id:"bd"+Date.now(),gid:ui.bdG,tg:d.tg,act:d.custom?null:d.act,text:d.custom?d.text.trim().slice(0,15):"",bg:d.bg,br:d.br,st:d.st,up:false,by:myEmail(),ts:Date.now()}); bdSave(L); ui.bd=null; bdNew(ui.bdG); bdShow(); if(location.hash.includes("concert")) { const y=scrollY; render(); scrollTo(0,y); } toast("做好了，演唱會時帶去舉"); break; }
-    case "bdHold": { const L=bdAll(), x=L.find(y=>y.id===t.dataset.v), c=bdFind(ui.bdC); if(!x||!c||x.by!==myEmail()) break; const here=x.cid===c.id; if(here&&x.ans){ toast("這塊這場已經被回應過了，換一塊舉"); break; }
-      if(here&&x.up) x.up=false; else { if(!bdHoldOk(c)){ toast("互動歌的時候才能舉"); break; } L.forEach(y=>{ if(y.by===x.by) y.up=false; }); if(!here){ x.gid=bdGid(x)||c.gid; x.cid=c.id; delete x.ans; delete x.seen; } x.up=true; x.ts=Date.now(); toast("舉起來了，等藝人回應"); } bdSave(L); bdRender(); break; }
-    case "bdDel": { bdSave(bdAll().filter(y=>y.id!==t.dataset.v||y.by!==myEmail())); bdRender(); break; }
+    case "bdSet": bdSet(t.dataset.k,t.dataset.v); break;
+    case "bdSlot": bdSlot(t.dataset.v); bdRender(); break;
+    case "bdSave": bdSaveGo(); break;
+    case "bdHold": bdHoldGo(t.dataset.v); break;
+    case "bdDel": bdDelGo(t.dataset.v); break;
     case "bdPick": { ui.bdSel=t.dataset.v; const c=curConcert(), ss=session(), w=document.getElementById("bdWall"), r=document.getElementById("bdRep"); if(c&&w&&r){ w.innerHTML=bdWallHtml(c,ss.member); r.innerHTML=bdRepHtml(c,ss.member); } break; }
     case "bdReply": { const L=bdAll(), x=L.find(y=>y.id===ui.bdSel), ss=session(); if(!x) break; let txt; if(x.act){ txt=BD_ACTS.find(a=>a[0]===x.act)[2]; } else { const el=document.getElementById("bdRepText"); txt=((el&&el.value)||"").trim(); if(!txt){ toast("先打字再送出"); break; } } x.ans={by:ss.member,text:txt,ts:Date.now()}; x.up=false; bdSave(L); ui.bdSel=null; const c=curConcert(), w=document.getElementById("bdWall"), r=document.getElementById("bdRep"); if(c&&w&&r){ w.innerHTML=bdWallHtml(c,ss.member); r.innerHTML=""; } toast("已回應"); break; }
     case "ccMenu": { const c=layer.querySelector(".concert2"); if(c) c.classList.toggle("menu-on"); break; }
