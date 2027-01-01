@@ -88,7 +88,7 @@ const acKindLb={admin:"管理員",artist:"藝人",tr:"練習生",fan:"粉絲（�
 /* 12/14 帳號列表直接看每個人「現在」的等級（照他現在的積分算，跟他自己 ME 看到的一樣） */
 function acLevel(k,a){ try{ if(a.role==="admin"&&!a.member) return null; const m=a.member&&MEMBERS[a.member]?a.member:"";
   if(m){ const v=artLevel(m); return {code:v.code,p:v.p}; }
-  let p=ptTraceNow(k,""); if(p==null) p=ptTraceRows(k).tot; p=Math.max(0,+p||0);
+  let p=ptTraceNow(k,""); if(p==null) p=ptCurOf(k); if(p==null) p=ptTraceRows(k).tot;   /* 1/1 讀不到他自己的積分時，用他手機回報的；以前直接拿「加過的分」總和，沒扣掉花掉的，等級會算太高 */ p=Math.max(0,+p||0);
   if(isWealth(k)){ const w=wlAt(p); return {code:w.code,p}; }
   let li=0,si=0; LV_TBL.forEach(([,th],i)=>th.forEach((v,j)=>{ if(p>=v){ li=i; si=j; } })); if(li>0){ li=0; si=4; } return {code:lvCode(li,si),p}; }catch(e){ return null; } }
 /* 12/26 每個帳號標建立時間：雲端的 created_at；沒有的話用 App 建帳號時自己記的那筆（只補不蓋） */

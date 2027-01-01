@@ -32,8 +32,10 @@ const LVD_K="daisuki_lvdown";
 /* 12/14 等級掉了：本人收到通知，管理員也收到（以前只要本人不講，管理員就不知道有人被降級） */
 function lvWatch(){ try{ const s=session(); if(!s||!s.email||(typeof sbxOn==="function"&&sbxOn())) return; if(HB_ON&&!HB.pulled) return; const v=myLevel(); if(!v||!v.code) return;
   const k=acK("hc_lv_last_"+s.role), rank=x=>x.li*10+x.si; let last=null; try{ last=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){}
+  /* 1/1 連續兩次（隔一分鐘）都比較低才算真的掉：資料還沒載完的那一下不要亂通知 */
+  const dn=!!last&&rank(v)<rank(last); if(dn&&!(lvWatch.q&&lvWatch.q.k===k&&lvWatch.q.c===v.code&&Date.now()-lvWatch.q.t>4e4)){ if(!lvWatch.q||lvWatch.q.k!==k||lvWatch.q.c!==v.code) lvWatch.q={k,c:v.code,t:Date.now()}; return; } lvWatch.q=null;
   localStorage.setItem(k,JSON.stringify({li:v.li,si:v.si,code:v.code,ts:Date.now()}));
-  if(!last||rank(v)>=rank(last)) return;
+  if(!last||!dn){ if(last&&rank(v)>rank(last)){ const em=String(s.email).toLowerCase(), o=S.get(LVD_K,{})||{}, z=(o.L||[]).find(x=>x.em===em); if(z&&!z.u&&z.ts>((o.d||{})[em]||0)) mkEdit(LVD_K,q=>{ const x={...(q||{})}; x.L=[{em,f:last.code,t:v.code,p:Math.round(+points()||0),ts:Date.now(),u:1}].concat(x.L||[]).slice(0,200); return {v:x}; }).catch(()=>{}); } return; }   /* 升回去也記一筆，後台才知道不用改名字了 */
   const who=s.role==="artist"&&s.member&&MEMBERS[s.member]?artName(s.member,"feed"):((ACCOUNTS[s.email]||{}).name||s.email), txt=`${who}（@${acctUser(s.email)}）從 ${last.code} 掉到 ${v.code}（現在 ${fmt(points())} 積分）`;
   const it={em:String(s.email).toLowerCase(),f:last.code,t:v.code,p:Math.round(+points()||0),ts:Date.now()}; mkEdit(LVD_K,o=>{ const x={...(o||{})}; x.L=[it].concat(x.L||[]).slice(0,200); return {v:x}; }).catch(()=>{});
   feedPush({kind:"core",self:true,text:`你的等級從 ${last.code} 掉到 ${v.code}，積分再回到門檻就會升回去`},"u:"+s.email);
