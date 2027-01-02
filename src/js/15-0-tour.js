@@ -20,7 +20,8 @@ function tourDemo(){ try{ const s=session(); if(!s) return null; const r=route()
     if(r==="artist"&&demoOn()){ const m=MEMBERS[demoMid()]; gid=m&&m.group; } else if(r==="fan"&&sbxOn()){ gid=coreStickGroup(); }
     if(!gid||!groupOf(gid)) return null; const D=864e5, H=36e5, n=Date.now(), d0=new Date(n); d0.setHours(19,0,0,0); const base=d0.getTime();
     const mk=(id,city,st,dur,msg)=>({id:"wtd_"+id,city,startTs:st,msg,dcc:{id:"wtdc_"+id,startTs:st,endTs:st+dur,ended:st+dur<=n}});
-    return {id:"wt_demo",demo:true,gid,title:"示範世巡",status:"approved",ts:n,stops:[mk(1,"首爾",base-6*D,2*H,"首爾，好久不見！"),mk(2,"東京",base-3*D,2*H,"東京的大家，謝謝你們 💜"),mk(3,"台北",n-30*60e3,2*H,"台北！今天也一起玩吧"),mk(4,"新加坡",base+3*D,2*H,""),mk(5,"洛杉磯",base+8*D,2*H,"")]}; }catch(e){ return null; } }
+    /* 1/2 示範也改成新的世巡：首爾辦完、東京開著可以登機 */ const t8=new Date(n); t8.setHours(20,0,0,0); const b8=+t8-D, L3=(x)=>ccRunEnd(x)-x;
+    return {id:"wt_demo",demo:true,v:2,gid,title:"示範世巡",status:"approved",ts:n,stops:[["首爾",-4,"首爾，好久不見！"],["東京",0,"東京的大家，等等見！"],["台北",4,""],["新加坡",8,""],["洛杉磯",12,""]].map(([c,d,m],i)=>mk(i+1,c,ccDayAt(b8,d,20),L3(ccDayAt(b8,d,20)),m))}; }catch(e){ return null; } }
 const toursShown=()=>{ const d=tourDemo(); return d?[d,...getTours()]:getTours(); };
 const tourOf=id=>toursShown().find(t=>t.id===id);
 const myTix=()=>S.get(K.tourTix,{})||{}, myStamps=()=>S.get(K.tourStamp,{})||{};
@@ -77,7 +78,7 @@ function trSeal(st,i,ts,sub){ const en=TR_EN[st.city]||st.city, k=i%5, fs=Math.m
 const TR_POS={1:[[50,50]],2:[[28,50],[72,50]],3:[[20,34],[52,64],[81,34]],4:[[25,28],[73,27],[28,74],[75,74]],5:[[18,27],[50,30],[82,26],[33,75],[68,74]]}, TR_ROT=[-9,5,-4,8,-6];
 function trCovCol(gid){ const m=/#([0-9a-f]{6})/i.exec(gTheme(gid)||""), v=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)/255):[.12,.23,.37], a=Math.max(...v), b=Math.min(...v), d=a-b; let h=216; if(d>.06) h=Math.round(60*(a===v[0]?((v[1]-v[2])/d+6)%6:a===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4)); return `hsl(${h},${d>.06?40:34}%,20%)`; }
 const trEmb='<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="40" cy="40" r="25"/><ellipse cx="40" cy="40" rx="11" ry="25"/><path d="M15 40h50M19 27.5h42M19 52.5h42M40 15v50"/><circle cx="40" cy="40" r="35" stroke-width="1"/><circle cx="40" cy="40" r="38" stroke-width=".8" stroke-dasharray="1 2.4"/></svg>';
-const trStampsOf=t=>{ const s={...myStamps()}; if(t.demo) tourStops(t).slice(0,2).forEach(x=>{ s[x.id]=x.startTs; }); return s; };   /* 示範世巡先蓋兩站，看得到蓋起來的樣子（不存） */
+const trStampsOf=t=>{ const s={...myStamps()}; if(t.demo) tourStops(t).slice(0,ui.trPv?2:1).forEach(x=>{ s[x.id]=x.startTs; }); return s; };   /* 示範世巡先蓋兩站，看得到蓋起來的樣子（不存） */
 function trBuyBtn(t,st){ if(trV(t)) return trFlyOk(t,st)?`<button class="hpt-go" data-a="trGo" data-v="${t.id}" data-s="${st.id}">登機</button>`:trHome(st)&&stopState(st)==="live"?`<button class="hpt-go" data-a="coreGo" data-v="concert">進場</button>`:""; const s=stopState(st), has=t.demo||!!myTix()[st.id]; if(s==="off"||s==="done") return ""; if(s==="live"&&has) return `<button class="hpt-go" ${t.demo?'data-a="lsDemoPlay" data-v="demo"':'data-a="concertOn"'}>進場</button>`; return has?"":`<button class="hpt-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票　${fmt(TOUR_TIX)} 積分</button>`; }
 function trWhen(t,st){ const s=stopState(st), c=stopCC(st), d=c?Math.ceil((dayStart(c.startTs)-dayStart(Date.now()))/864e5):0; return s==="live"?"進行中":d<=0?"今天":d===1?"明天":`還有 ${d} 天`; }
 function viewTourPass(id){ const t=tourOf(id); if(!t||t.status!=="approved") return coreHead("世巡")+`<main class="page"><p class="me-none">這個巡演已經取消</p></main>`;
