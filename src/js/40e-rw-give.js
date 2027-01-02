@@ -30,4 +30,4 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   if(a==="rgGo"){ const to=ui.rgAll?null:Object.keys(ui.rgSel||{}).filter(k=>ui.rgSel[k]), n=ui.rgN||1, why=String(ui.rgWhy||"").trim().slice(0,30); if(to&&!to.length){ toast("先選要發給誰"); return; }
     ask(`${to?`發給 ${to.length} 個人`:"發給全部帳號"}，每人 ${n} 張小卡單抽券？\n對方打開 App 時自己領，每人只領一次。發出去不會收回。`,()=>{
       const d={id:"d"+Date.now().toString(36),type:"gacha",n,why:why||"管理員送的",ts:Date.now(),end:Date.now()+60*864e5,...(to?{to}:{})};
-      Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ toast("發出去了"); ui.rgSel={}; ui.rgWhy=""; const y=window.scrollY; render(); window.scrollTo(0,y); }); },{title:"發小卡單抽券",ok:"發"}); } },true);
+      Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ rwdFeed(d); toast("發出去了"); ui.rgSel={}; ui.rgWhy=""; const y=window.scrollY; render(); window.scrollTo(0,y); }); },{title:"發小卡單抽券",ok:"發"}); } },true);

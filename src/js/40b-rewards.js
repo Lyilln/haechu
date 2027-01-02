@@ -149,8 +149,19 @@ function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!
 function rwDropRun(){ try{ const s=session(); if(!s||!s.email||(typeof isDemoAcct==="function"&&isDemoAcct())) return; if(HB_ON&&(!HB.tok||!HB.pulled||!HB.ver)) return;   /* 12/31 全新帳號雲端還沒有這一份（ver 是空的）：整份同步完就能領，不用重開 App */   /* 自己的資料還沒從雲端載好就先不領，免得蓋掉 */
   const D=S.get(RWDROP,[])||[], now=Date.now(); if(!Array.isArray(D)||!D.length) return; const o=S.get(K.xmas,{})||{}; o.drops=o.drops||{}; const me=String(s.email).toLowerCase(), todo=D.filter(d=>d&&d.id&&!o.drops[d.id]&&now>=d.ts&&now<d.end&&(!Array.isArray(d.to)||d.to.includes(me))); if(!todo.length) return;   /* 12/18 自訂發券：d.to 有名單就只發給名單上的人 */
   todo.forEach(d=>{ o.drops[d.id]=now; }); S.set(K.xmas,o); let n=0; todo.forEach(d=>{ for(let i=0;i<(d.n||1);i++){ rwGive(d.type||"gacha",{why:d.why||"管理員送的"}); n++; } });
-  if(n){ const why=todo.map(d=>d.to&&d.why?d.why:"").filter(Boolean)[0]; toast(`管理員送你 ${n} 張小卡單抽券${why&&why!=="管理員送的"?`（${why}）`:""}，到 ME → 我的獎品去抽`); try{ render(); }catch(e){} } }catch(e){} }
-setInterval(rwDropRun,8000); setTimeout(rwDropRun,3500);
+  if(n){ const why=todo.map(d=>d.why&&!/^機率測試/.test(d.why)?d.why:"").filter(Boolean)[0]; toast(`管理員送你 ${n} 張小卡單抽券${why&&why!=="管理員送的"?`（${why}）`:""}，到 ME → 我的獎品去抽`); try{ render(); }catch(e){} } }catch(e){} }
+/* 1/2 她：發券要出現在通知裡（以前只有打開 App 那一下的小字，錯過就不知道）
+   ・發的時候放進通知動態 → 開了手機通知的人也會跳；編號固定 rwd_＋那一批的編號，同一批只會有一則
+   ・領券時再檢查一次，沒有那一則就補；1/2 起發的才補，補過的記在自己帳號的 dn 裡（會同步） */
+const rwdTxt=d=>`管理員送你 ${d.n||1} 張小卡單抽券${d.why&&d.why!=="管理員送的"&&!/^機率測試/.test(d.why)?`（${d.why}）`:""}，到 ME → 我的獎品去抽`;
+function rwdFeed(d){ try{ const id="rwd_"+d.id, F=S.get(K.feed,[])||[], text=rwdTxt(d); if(F.some(x=>x.id===id)) return; F.unshift({id,kind:"core",self:true,direct:true,rwd:1,text,pt:"HAECHU",pb:text,aud:Array.isArray(d.to)?"us:"+d.to.join(","):"all",ts:Date.now()}); S.set(K.feed,F.slice(0,300)); }catch(e){} }
+function rwdNotif(){ try{ const s=session(); if(!s||!s.email||(typeof isDemoAcct==="function"&&isDemoAcct())) return; if(HB_ON&&(!HB.tok||!HB.pulled||!HB.ver)) return;
+  const o=S.get(K.xmas,{})||{}, dr=o.drops||{}, dn=o.dn||{}, now=Date.now(), L=(S.get(RWDROP,[])||[]).filter(d=>d&&d.id&&d.ts>=Date.UTC(2027,0,1,16)&&now<d.end&&dr[d.id]&&!dn[d.id]); if(!L.length) return;
+  const N=S.get(K.notifs,[])||[], seen=S.get(K.feedSeen,null), add=L.filter(d=>!N.some(n=>n.id==="rwd_"+d.id)).map(d=>({id:"rwd_"+d.id,kind:"core",self:true,direct:true,rwd:1,text:rwdTxt(d),ts:Math.max(d.ts,+dr[d.id]||0)}));
+  L.forEach(d=>{ dn[d.id]=1; }); o.dn=dn; S.set(K.xmas,o); if(!add.length) return; if(Array.isArray(seen)) S.set(K.feedSeen,[...add.map(n=>n.id).filter(i=>!seen.includes(i)),...seen].slice(0,500));
+  S.set(K.notifs,[...add,...N].slice(0,100)); S.set(K.unread,"1"); try{ render(); }catch(e){} }catch(e){} }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwdGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); layer.innerHTML=""; ui.meSec="gift"; go("fan",null,"me"); render(); window.scrollTo(0,0); },true);
+const rwDropTick=()=>{ rwDropRun(); rwdNotif(); }; setInterval(rwDropTick,8000); setTimeout(rwDropTick,3500);
 function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(RWDROP,[])||[]).filter(Boolean), now=Date.now(), act=D.filter(d=>now<d.end);
   const acc=e=>String(e||"").replace(/@.*$/,""), nm=e=>realName(e)||realName(acc(e))||acc(e), tot={cl:0,al:0,mc:0,xm:0,mo:0}; L.forEach(x=>{ tot[x.k]=(tot[x.k]||0)+1; });
   const P={}; L.forEach(x=>{ const p=P[x.e]||(P[x.e]={e:x.e,n:x.n,c:0,cl:0,al:0,mc:0,xm:0,mo:0,last:0}); p.c++; p[x.k]=(p[x.k]||0)+1; p.last=Math.max(p.last,x.ts); if(x.n) p.n=x.n; });
@@ -172,7 +183,7 @@ function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(R
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
   ask("全部帳號各發 15 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
     const d={id:"d"+Date.now().toString(36),type:"gacha",n:15,why:"機率測試・管理員送的",ts:Date.now(),end:+new Date(2027,0,31)};
-    Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ toast("發出去了，大家打開 App 就會領到"); render(); }); },{title:"發小卡單抽券",ok:"發"}); },true);
+    Promise.resolve(mkEdit(RWDROP,v=>{ const L=Array.isArray(v)?v.slice():[]; L.push(d); return {v:L}; })).then(()=>{ rwdFeed(d); toast("發出去了，大家打開 App 就會領到"); render(); }); },{title:"發小卡單抽券",ok:"發"}); },true);
 
 /* 手氣（12/17）：day＝今天的手氣 0.6～1.65 倍（每個帳號每天用帳號＋日期算，不存、不給看）；pity＝連續幾抽沒會動的卡，每抽 +8%，最多 2 倍，抽到就歸零 */
 function rwLuck(){ const em=String(myEmail()||"").toLowerCase(), d=new Date(), day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`, u=(strHash("luck|"+em+"|"+day)%10000)/10000, dl=Math.exp((u-.5)*1);
