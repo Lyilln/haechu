@@ -72,37 +72,39 @@ const STICK3D=(()=>{
         out.g.add(new THREE.Mesh(geo,mat)); out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ models.set(key,null); } building.delete(key); }); }
   /* 第二代：拆零件（旋轉體／鼓起來／環／燈頭裡的立體圖案）＋材質（玻璃、金屬、珍珠、塑膠、發光）；掛繩會晃 */
   function modelParts(ds,key){ Promise.all([lsImg(ds.front||ds.cut),lsImg(ds.side),lsImg(ds.back),lsImg(ds.top),lsImg(ds.depth),lsImg(ds.embImg),lsImg(ds.topImg)]).then(([f,s,b,tp,dp,eb,tq])=>{ try{ if(!f) throw 0;
-        const m=lsPartsMesh(toCanvas(f),s?toCanvas(s):null,b?toCanvas(b):null,tp?toCanvas(tp):null,dp?toCanvas(dp):null,ds.split||.45,ds.pm,eb?toCanvas(eb):null,ds.dims,ds.lbl,tq?toCanvas(tq):null,ds.v3);
+        const hc=im=>{ const c=toCanvas(im); if(!ds.hole) return c; const x=c.getContext('2d'), I=x.getImageData(0,0,c.width,Math.max(1,Math.round(c.height*(ds.split||.45)))), q=I.data; for(let i=3;i<q.length;i+=4) if(q[i]===254||q[i]===253) q[i]=0; x.putImageData(I,0,0); return c; };
+        const m=lsPartsMesh(hc(f),s?toCanvas(s):null,b?hc(b):null,tp?toCanvas(tp):null,dp?toCanvas(dp):null,ds.split||.45,ds.pm,eb?toCanvas(eb):null,ds.dims,ds.lbl,tq?toCanvas(tq):null,ds.v3,ds.hs);
         if(ds.v3&&m.puff&&!ds.depth&&!ds._dr&&ui.lsDraft&&ui.lsDraft.ds===ds){ Object.defineProperty(ds,"_dr",{value:1,enumerable:false,configurable:true}); lsDepthRun(toCanvas(f)); }   /* 1/2 只有不是圓的（愛心、星星）才需要算深度，其他人不用下載 */
         Object.defineProperty(ds,"_parts",{value:m.info,enumerable:false,configurable:true,writable:true});
         const pl=document.getElementById("lsParts"); if(pl&&ui.lsDraft&&ui.lsDraft.ds===ds) pl.innerHTML=lsPartsUI(ds);
         const uni={glowC:{value:new THREE.Color(1,1,1)},glowK:{value:1}}, out={g:new THREE.Group(),headY:m.headY,uni,mat:null,pt:{}};
-        const T=c=>{ const t=new THREE.CanvasTexture(lsDelit(c)); t.anisotropy=8; return t; }, J=m.proj, tF=T(m.front), tB=m.back?T(m.back):tF, tS=m.side?T(m.side):tF;
-        const PU={tF:{value:tF},tB:{value:tB},tS:{value:tS},pF:{value:new THREE.Vector2(...J.f)},pB:{value:new THREE.Vector2(...J.b)},pS:{value:new THREE.Vector2(...(J.s||[.5,0]))},hasS:{value:J.s?1:0}};
-        const hook=(mat,useT,gls)=>{ mat.onBeforeCompile=sh=>{ sh.uniforms.glowC=uni.glowC; sh.uniforms.glowK=uni.glowK; Object.assign(sh.uniforms,PU);
+        const T=c=>{ const t=new THREE.CanvasTexture(lsDelit(c,ds.v3)); t.anisotropy=8; return t; }, J=m.proj, tF=T(m.front), tB=m.back?T(m.back):tF, tS=m.side?T(m.side):tF;
+        const PU={tF:{value:tF},tB:{value:tB},tS:{value:tS},pF:{value:new THREE.Vector2(...J.f)},pB:{value:new THREE.Vector2(...J.b)},pS:{value:new THREE.Vector2(...(J.s||[.5,0]))},hasS:{value:J.s?1:0}}; if(ds.v3&&!J.s){ PU.pF.value.y*=.94; PU.pB.value.y*=.94; }   /* 沒有側面圖：邊邊往裡面一點取色，不要沾到描線 */
+        const PU2={...PU,hasS:{value:-1},pF:{value:new THREE.Vector2(...J.f)},pB:{value:new THREE.Vector2(...J.b)}}; if(ds.v3) uni.v3=1;
+        const hook=(mat,useT,gls,ns)=>{ mat.onBeforeCompile=sh=>{ sh.uniforms.glowC=uni.glowC; sh.uniforms.glowK=uni.glowK; Object.assign(sh.uniforms,ns?PU2:PU);
           sh.vertexShader="attribute float g;\nvarying float vG;\nvarying vec3 vOP;\nvarying vec3 vON;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvG=g;\nvOP=position;\nvON=normal;");
           sh.fragmentShader="uniform vec3 glowC;\nuniform float glowK;\nvarying float vG;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform sampler2D tF;\nuniform sampler2D tB;\nuniform sampler2D tS;\nuniform vec2 pF;\nuniform vec2 pB;\nuniform vec2 pS;\nuniform float hasS;\n"
             +sh.fragmentShader.replace("#include <color_fragment>",useT?`#include <color_fragment>
-  { vec3 n=normalize(vON); float v=(vOP.y+1.3)/2.6; float wf=pow(max(0.,n.z),2.), wb=pow(max(0.,-n.z),2.), ws=n.x*n.x*hasS+.0001;
+  { vec3 n=normalize(vON); float v=(vOP.y+1.3)/2.6; float wf=pow(max(0.,n.z),2.), wb=pow(max(0.,-n.z),2.), ws=n.x*n.x*max(hasS,0.)+.0001;
     vec4 cf=texture2D(tF,vec2(pF.x+pF.y*vOP.x,v)), cb=texture2D(tB,vec2(pB.x+pB.y*vOP.x,v)), cs=texture2D(tS,vec2(pS.x+pS.y*vOP.z,v));
     wf*=cf.a; wb*=cb.a; ws*=cs.a; float t=wf+wb+ws;
-    if(t>.02){ vec3 c=(cf.rgb*wf+cb.rgb*wb+cs.rgb*ws)/t; diffuseColor.rgb=pow(c,vec3(2.2)); } }`:"#include <color_fragment>")
+    if(t>.02){ vec3 c=(cf.rgb*wf+cb.rgb*wb+cs.rgb*ws)/t; c=pow(c,vec3(2.2)); diffuseColor.rgb=hasS<-.5?mix(diffuseColor.rgb,c,smoothstep(.3,.62,abs(n.z))):c; } }`:"#include <color_fragment>")
             .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance += glowC*vG*glowK*(0.25+0.75*diffuseColor.rgb);"+(gls?"\n{ float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.4); totalEmissiveRadiance+=mix(vec3(1.),glowC,.45)*fr*.85; diffuseColor.a=mix(diffuseColor.a,.9,fr*fr); }":"")); }; return mat; };
-        const MAT={plastic:()=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.34,metalness:0,clearcoat:.6,clearcoatRoughness:.15,envMapIntensity:.9}),1),
-          pearl:()=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.22,metalness:.12,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15}),1),
-          metal:()=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.2,metalness:.92,envMapIntensity:1.35}),1),
-          glow:()=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,metalness:0,clearcoat:1,envMapIntensity:.8}),1),
+        const MAT={plastic:ns=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.34,metalness:0,clearcoat:.6,clearcoatRoughness:.15,envMapIntensity:ds.v3?.62:.9}),1,0,ns),
+          pearl:ns=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.22,metalness:.12,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:ds.v3?.85:1.15}),1,0,ns),
+          metal:ns=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.2,metalness:.92,envMapIntensity:1.35}),1,0,ns),
+          glow:ns=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,metalness:0,clearcoat:1,envMapIntensity:.8}),1,0,ns),
           glass:()=>hook(new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:0,transparent:true,opacity:.16,envMapIntensity:1.8,depthWrite:false}),0,1),
           vc:()=>hook(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.25,metalness:.1,clearcoat:1,envMapIntensity:1,side:THREE.DoubleSide}),0)};
-        const geoOf=p=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(p.P,3)); geo.setAttribute("color",new THREE.BufferAttribute(p.C,3)); geo.setAttribute("g",new THREE.BufferAttribute(p.G,1)); geo.setIndex(new THREE.BufferAttribute(p.I,1)); geo.computeVertexNormals(); return geo; };
+        const geoOf=p=>{ if(ds.v3&&p.key==="emb"&&p.G&&!p._g){ p._g=1; p.G=p.G.map(v=>v*2.2); } const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(p.P,3)); geo.setAttribute("color",new THREE.BufferAttribute(p.C,3)); geo.setAttribute("g",new THREE.BufferAttribute(p.G,1)); geo.setIndex(new THREE.BufferAttribute(p.I,1)); geo.computeVertexNormals(); return geo; };
         m.meshes.forEach(p=>{ if(p.crystal||p.ext){ /* 燈頭裡的水晶圖案：自己一組，可以在球裡慢慢轉 */
-            let geo; if(p.crystal) geo=geoOf(p); else { const sh=new THREE.Shape(p.shape.map(([x,y])=>new THREE.Vector2(x,y))); geo=new THREE.ExtrudeGeometry(sh,{depth:p.depth,bevelEnabled:true,bevelThickness:p.bev,bevelSize:p.bev,bevelSegments:3,curveSegments:8}); geo.translate(0,0,-p.depth/2); const n=geo.attributes.position.count; geo.setAttribute("g",new THREE.BufferAttribute(new Float32Array(n).fill(p.g),1)); }
+            let geo; if(p.crystal) geo=geoOf(p); else { const sh=new THREE.Shape(p.shape.map(([x,y])=>new THREE.Vector2(x,y))); geo=new THREE.ExtrudeGeometry(sh,{depth:p.depth,bevelEnabled:true,bevelThickness:p.bev,bevelSize:p.bev,bevelSegments:3,curveSegments:8}); geo.translate(0,0,-p.depth/2); const n=geo.attributes.position.count; geo.setAttribute("g",new THREE.BufferAttribute(new Float32Array(n).fill(p.g*(ds.v3&&p.key==="emb"?2.2:1)),1)); }
             const metal=p.key==="top"&&p.mat==="metal", mt=metal?hook(new THREE.MeshPhysicalMaterial({vertexColors:false,color:new THREE.Color(...(p.color||[.8,.78,.88]).map(v=>Math.min(1,v*.5+.45))),flatShading:!!p.crystal,roughness:.18,metalness:.92,envMapIntensity:1.5,side:THREE.DoubleSide}),0):hook(new THREE.MeshPhysicalMaterial({vertexColors:!!p.crystal,color:p.ext?new THREE.Color(...p.color):0xffffff,flatShading:!!p.crystal,roughness:.08,metalness:.04,clearcoat:1,clearcoatRoughness:0,transparent:true,opacity:.94,envMapIntensity:1.15,side:THREE.DoubleSide}),0);
             const sg=new THREE.Group(); sg.position.set(p.pos[0],p.pos[1],0); sg.add(new THREE.Mesh(geo,mt)); if(p.key==="top"){ sg.rotation.x=-Math.PI/2; sg.position.y=p.pos[1]; } /* 頂部：照爆炸圖，一顆有厚度的切面星星平躺在球頂 */ sg.renderOrder=2; out.g.add(sg); out.pt[p.key]=sg;
             if(p.key==="emb"){ out.spin=sg; out.spinOn=!(ds.pm&&ds.pm.spin==="off"); }
             if(p.post){ const pc=new THREE.Mesh(new THREE.CylinderGeometry(.014,.02,p.post[1],12),new THREE.MeshPhysicalMaterial({color:0xE8E6EA,metalness:.92,roughness:.2,envMapIntensity:1.4})); pc.position.y=p.post[0]+p.post[1]/2; out.g.add(pc); }
             return; }
-          const geo=geoOf(p), me=new THREE.Mesh(geo,(p.key==="emb"||p.key==="thin"?MAT.vc:MAT[p.mat]||MAT.plastic)()); if(p.mat==="glass"){ me.renderOrder=3; }
+          const geo=geoOf(p), me=new THREE.Mesh(geo,(p.key==="emb"||p.key==="thin"?MAT.vc:MAT[p.mat]||MAT.plastic)(p.noS)); if(p.mat==="glass"){ me.renderOrder=3; }
           out.g.add(me); out.pt[p.key]=me; });
         /* 玻璃燈頭裡淡淡的燈光色光暈（看得出玻璃球） */
         if(m.bulbW){ const hz=new THREE.Mesh(new THREE.SphereGeometry(m.bulbW.R*.93,48,32),new THREE.ShaderMaterial({uniforms:{glowC:uni.glowC,glowK:uni.glowK},transparent:true,depthWrite:false,
@@ -186,7 +188,7 @@ const STICK3D=(()=>{
         const M=a.m.mic?modelMic(a.m.c):a.m.ds?modelDs(a.m.ds):model(a.m.key,{...a.m.c,glow:a.m.c.glow}); if(!M) return; models.forEach(x=>{ if(x) x.g.visible=false; }); M.g.visible=true;
         const col=X3.C(st.glow);
         if(M.core){ M.core.material.color.copy(col); M.core.material.emissive.copy(col); M.core.material.emissiveIntensity=(.22+.5*pw)*(st.em?1.35:1); M.btn.material.emissive.copy(col); M.btn.material.color.copy(col); }
-        else if(M.uni){ M.uni.glowC.value.copy(col); M.uni.glowK.value=(.35+.75*pw)*(st.em?1.35:1)*(st.night?2.6:1); }
+        else if(M.uni){ M.uni.glowC.value.copy(col); M.uni.glowK.value=(.35+.75*pw)*(st.em?1.35:1)*(st.night?2.6:M.uni.v3?.42:1); }
         if(M.core&&st.night) M.core.material.emissiveIntensity*=2.2; R.toneMappingExposure=st.night?.5:1.1;
         if(M.pt){ const fl=st.flash&&now-st.flash.t<1100?st.flash.k:null; for(const k in M.pt) M.pt[k].visible=k!==fl||Math.floor((now-st.flash.t)/180)%2===1; }   /* 點零件清單：那一塊閃一下，才知道在講哪裡 */
         // 跟原本一樣的轉法：位置→縮放→以握把底為支點擺動→上下翻→左右轉
@@ -234,9 +236,13 @@ function lsSplitSheet(img,thr=22){
   /* 同一個視圖裡分開的零件（燈頭和握把中間有縫）：x 範圍重疊的就併成同一個視圖 */
   let parts=comps.filter(c=>c.a>=big*.04).sort((a,b)=>a.x0-b.x0), views=[];
   parts.forEach(c=>{ const v=views.find(v=>Math.min(v.x1,c.x1)-Math.max(v.x0,c.x0)>Math.min(v.x1-v.x0,c.x1-c.x0)*.3); if(v){ v.ids.push(c.id); v.a+=c.a; v.x0=Math.min(v.x0,c.x0); v.x1=Math.max(v.x1,c.x1); v.y0=Math.min(v.y0,c.y0); v.y1=Math.max(v.y1,c.y1); } else views.push({ids:[c.id],a:c.a,x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y1}); });
+  /* 1/2 飄在旁邊的小東西（月亮旁的星星、吊飾）：在同一支的範圍裡就留著 */
+  comps.forEach(c=>{ if(c.a>=big*.04||c.a<big*.0025) return; const mx=(c.x0+c.x1)/2, my=(c.y0+c.y1)/2, v=views.find(v=>mx>v.x0&&mx<v.x1&&my>v.y0&&my<v.y1); if(v) v.ids.push(c.id); });
+  /* 被包在裡面、跟底色一樣的地方（空心環的洞，或白色的臉）：記成 254，要不要挖空由上傳的人選 */
+  const hol=new Uint8Array(n); if(!alphaMode){ const sn=new Uint8Array(n); for(let s=0;s<n;s++){ if(isBg[s]||sn[s]||!bgLike(s)) continue; const A=[s]; sn[s]=1; for(let h=0;h<A.length;h++){ const i=A[h], px=i%W, py=(i/W)|0; for(const j of [px>0?i-1:-1,px<W-1?i+1:-1,py>0?i-W:-1,py<H-1?i+W:-1]) if(j>=0&&!isBg[j]&&!sn[j]&&bgLike(j)){ sn[j]=1; A.push(j); } } if(A.length>big*.012) A.forEach(i=>hol[i]=1); } }
   const vbig=Math.max(...views.map(v=>v.a)); views=views.filter(v=>v.a>=vbig*.12).sort((a,b)=>a.x0-b.x0).slice(0,4);
   return views.map(v=>{ const bw=v.x1-v.x0+1, bh=v.y1-v.y0+1, c=document.createElement("canvas"); c.width=bw; c.height=bh; c._r={x:v.x0/k,y:v.y0/k,w:bw/k,h:bh/k}; const cx=c.getContext("2d"), o=cx.createImageData(bw,bh), ids=new Set(v.ids);
-    for(let yy=0;yy<bh;yy++) for(let xx=0;xx<bw;xx++){ const i=(v.y0+yy)*W+v.x0+xx, q=i*4, p=(yy*bw+xx)*4; o.data[p]=d[q]; o.data[p+1]=d[q+1]; o.data[p+2]=d[q+2]; o.data[p+3]=ids.has(lab[i])?255:0; }
+    for(let yy=0;yy<bh;yy++) for(let xx=0;xx<bw;xx++){ const i=(v.y0+yy)*W+v.x0+xx, q=i*4, p=(yy*bw+xx)*4; o.data[p]=d[q]; o.data[p+1]=d[q+1]; o.data[p+2]=d[q+2]; o.data[p+3]=ids.has(lab[i])?hol[i]?254:255:0; }
     cx.putImageData(o,0,0); return c; }); }
 /* 輪廓 × 輪廓 → 立體（Surface Nets：表面圓滑、不會一格一格） */
 function lsHullMesh(front,side,back,split,top){
@@ -283,7 +289,7 @@ const lsImg=src=>new Promise(res=>{ if(!src){ res(null); return; } const i=newIm
 const toCanvas=im=>{ const c=document.createElement("canvas"); c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height; c.getContext("2d").drawImage(im,0,0); return c; };
 /* ===== 三視圖框選：上傳後先自動猜位置，管理員可以自己拖、調大小、開關 =====
    設計稿上有文字、細節圖、尺寸圖也沒關係，只拿框起來的地方 */
-const LS_FR=[["front","正面","#8843FB"],["side","側面","#0A84FF"],["back","背面","#FF375F"],["top","頂面","#30D158"],["emb","圖案特寫","#FF9F0A"],["exp","爆炸圖","#BF5AF2"]];
+const LS_FR=[["front","正面","#8843FB"],["side","側面","#0A84FF"],["back","背面","#FF375F"],["top","頂面","#30D158"],["emb","圖案特寫","#FF9F0A"],["exp","零件圖","#BF5AF2"]];
 function lsFrameOpen(im,only){ const W=im.naturalWidth, H=im.naturalHeight; let A={};
   try{ A=typeof lsSheetDetect==="function"?lsSheetDetect(im):{}; }catch(e){}
   if(!A.front){ let V=[]; try{ V=lsSplitSheet(im).filter(c=>c._r&&c._r.w*c._r.h<W*H*.3); }catch(e){} LS_FR.forEach(([k],i)=>{ const r=V[i]&&V[i]._r; if(r) A[k]={x:Math.max(0,r.x-6),y:Math.max(0,r.y-6),w:Math.min(W,r.w+12),h:Math.min(H,r.h+12)}; }); }
@@ -298,7 +304,7 @@ function lsFrameDraw(){ const f=ui.lsFr; if(!f) return; const pc=(v,t)=>(v/t*100
   setLayer(`<div class="lsf"><header class="lsf-h"><button data-a="lsFrX">取消</button><b>${f.only?`框出${cn}`:"每個角度框一個"}</b><button class="ok" data-a="lsFrOk">做成 3D</button></header>
     ${f.only?"":`<nav class="lsf-seg">${LS_FR.map(([k,l,c])=>`<button class="${f.cur===k?"cur":""} ${f.box[k].on?"on":""}" style="--c:${c}" data-a="lsFrPick" data-v="${k}"><i></i>${l}</button>`).join("")}</nav>`}
     <div class="lsf-wrap"><div class="lsf-img" id="lsfImg" style="width:${f.z*100}%"><img src="${f.im.src}" alt="">${LS_FR.filter(([k])=>f.box[k].on).map(([k,l,c])=>{ const b=f.box[k]; return `<div class="lsf-b ${f.cur===k?"cur":""}" data-k="${k}" style="--c:${c};left:${pc(b.x,f.W)};top:${pc(b.y,f.H)};width:${pc(b.w,f.W)};height:${pc(b.h,f.H)}"><em>${l}</em>${["tl","tr","bl","br"].map(h=>`<i class="lsf-hd ${h}" data-h="${h}"></i>`).join("")}</div>`; }).join("")}</div></div>
-    <div class="lsf-f2"><div class="lsf-t"><span>拖框移動，拉四個角調大小</span><span class="lsf-z"><button data-a="lsFrZ" data-v="-1" aria-label="縮小">－</button><b>${f.z*100}%</b><button data-a="lsFrZ" data-v="1" aria-label="放大">＋</button></span></div>
+    <div class="lsf-f2"><div class="lsf-t"><span>${{front:"框住整支，從頭到尾",side:"從旁邊看的樣子，框住整支",back:"從後面看的樣子，框住整支",top:"從上面往下看的樣子",emb:"燈頭裡面的圖案，放大的那張",exp:"零件拆開來畫的那一區"}[f.cur]}</span><span class="lsf-z"><button data-a="lsFrZ" data-v="-1" aria-label="縮小">－</button><b>${f.z*100}%</b><button data-a="lsFrZ" data-v="1" aria-label="放大">＋</button></span></div>
       <div class="lsf-pv" id="lsfPv"></div>${f.cur!=="front"&&!f.only&&f.box[f.cur].on?`<button class="lsf-off" data-a="lsFrOn">不用${cn}</button>`:""}</div></div>`,"lsframe");
   const w=document.querySelector(".lsf-wrap"); if(w){ if(sl&&!f.jump){ w.scrollLeft=sl[0]*w.scrollWidth; w.scrollTop=sl[1]*w.scrollHeight; } else { f.jump=0; const b=f.box[f.cur]; w.scrollLeft=(b.x+b.w/2)/f.W*w.scrollWidth-w.clientWidth/2; w.scrollTop=(b.y+b.h/2)/f.H*w.scrollHeight-w.clientHeight/2; } }
   lsFramePv(); }
@@ -326,7 +332,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(
   if(a==="lsFrOn"){ const b=f.box[f.cur]; b.on=!b.on; if(!b.on) f.cur="front"; lsFrameDraw(); return; }
   if(a==="lsFrOk"&&f.only){ const c=lsFrameCut(f,f.only), d=ui.lsDraft; if(!c){ toast("框裡找不到應援棒，把框調到應援棒上"); return; } ui.lsFr=null; layer.innerHTML=""; lsPutView(f.only,c); return; }
   if(a==="lsFrOk"){ const fr=lsFrameCut(f,"front"); if(!fr){ toast("正面框裡找不到應援棒，把框調到應援棒上"); return; }
-    ui.lsFr=null; layer.innerHTML=""; if(!lsLoad(fr)) return; const d=ui.lsDraft; if(!d) return; d.fr=f; d.ds.v3=1; d.ds.split=lsSplitGuess(fr)||d.ds.split; const sd=lsFrameCut(f,"side"), bk=lsFrameCut(f,"back"), tp=lsFrameCut(f,"top");
+    ui.lsFr=null; layer.innerHTML=""; if(!lsLoad(fr)) return; const d=ui.lsDraft; if(!d) return; d.fr=f; d.ds.v3=1; d.ds.split=lsSplitGuess(fr)||d.ds.split; d.ds.hol=lsHasHole(fr,d.ds.split); const sd=lsFrameCut(f,"side"), bk=lsFrameCut(f,"back"), tp=lsFrameCut(f,"top");
     const eb0=lsFrameCut(f,"emb"), eb=eb0&&eb0.height/eb0.width<1.8&&eb0.height/eb0.width>.55?eb0:null, xb=f.box.exp, X=xb&&xb.on?(()=>{ try{ const c=document.createElement("canvas"); c.width=Math.round(xb.w); c.height=Math.round(xb.h); c.getContext("2d").drawImage(f.im,xb.x,xb.y,xb.w,xb.h,0,0,c.width,c.height); return lsExpUse(c); }catch(e){ return {}; } })():{};
     d.ds.lbl=X.strapC?{strapC:X.strapC}:null; d.ds.expN=X.n||0; d.ds.side=sd?lsViewURL(sd):null; d.ds.back=bk?lsViewURL(bk):null; d.ds.top=tp?lsViewURL(tp):null; d.ds.embImg=eb?lsViewURL(eb):X.emb?lsViewURL(X.emb):null; d.ds.topImg=X.top?lsViewURL(X.top):null; d.ds.glows=f.glows||null; d.ds.dims=null; d.ds.v2=1; d.ds.front=d.ds.turned||d.ds.flipped?d.ds.cut:lsViewURL(fr); d.ds.pm=null; ui.lsTab=0; ui.lsPk=""; d.ds.depth=null; d.ds._k=null; lsRerender(); lsOcrRun(f.im);
     toast(sd?"做好了，轉轉看":"先用正面做好了，加上側面會更像"); } });

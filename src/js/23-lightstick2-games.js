@@ -31,7 +31,7 @@ function lsSheetDetect(img){ let W=img.naturalWidth||img.width, H=img.naturalHei
     if(g){ g.a+=c.a; g.x0=Math.min(g.x0,c.x0); g.x1=Math.max(g.x1,c.x1); g.y0=Math.min(g.y0,c.y0); g.y1=Math.max(g.y1,c.y1); g.n++; } else G.push({...c,n:1}); });
   G.forEach(g=>{ g.w=g.x1-g.x0+1; g.h=g.y1-g.y0+1; g.fill=g.a/(g.w*g.h); g.asp=g.h/g.w; });
   /* 正面／側面／背面：又高又細、不是實心方框、上下對齊在同一排，最多的那一排 */
-  const tall=G.filter(g=>g.h>=h*.22&&g.asp>=1.7&&(g.fill<.86||g.asp>4&&g.w>w*.018));   /* 1/2 光劍款又長又直，幾乎填滿方框，以前會被當成照片跳過 */
+  const tall=G.filter(g=>g.h>=h*.22&&g.asp>=1.7&&(g.fill<.86||g.asp>4&&g.w>w*.018)||g.h>=h*.22&&g.asp>=.85&&g.fill<.72&&G.some(q=>q!==g&&q.h>=h*.22&&Math.abs(q.y0-g.y0)<h*.05&&Math.abs(q.y1-g.y1)<h*.05&&q.fill<.9));   /* 1/2 光劍款又長又直，幾乎填滿方框，以前會被當成照片跳過 */
   let best=[]; tall.forEach(a=>{ const row=tall.filter(b=>Math.abs(b.y0-a.y0)<h*.06&&Math.abs(b.y1-a.y1)<h*.08&&Math.abs(b.h-a.h)<a.h*.18); if(row.length>best.length||(row.length===best.length&&row.reduce((s,r)=>s+r.a,0)>best.reduce((s,r)=>s+r.a,0))) best=row; });
   best=best.sort((p,q)=>p.x0-q.x0).slice(0,3);
   const out={}; const box=g=>({x:Math.max(0,(g.x0-4)/k),y:Math.max(0,(g.y0-4)/k),w:Math.min(W,(g.w+8)/k),h:Math.min(H,(g.h+8)/k)});
@@ -66,21 +66,40 @@ function lsHeadShape(r,NY,headEnd){ const H=Math.min(NY-1,Math.max(20,Math.round
   if(!best||best.s<.62) return null; let e=Math.round(best.c+best.R*.5); const fit=y=>Math.sqrt(Math.max(0,best.R**2-(y+.5-best.c)**2)); while(e<NY&&e<best.c+best.R*.98&&!(r[e]>fit(e)+Math.max(1.5,best.R*.05))) e++;
   return {ball:1,c:best.c,R:best.R,y0:Math.max(0,Math.round(best.c-best.R)),y1:e}; }
 /* 燈頭和握把的分界：顏色、粗細同時變最多的地方（以最上面那個為準） */
-function lsSplitGuess(c){ const NY=200, V=lsRead(c,NY), R=lsRows(V), mw=Math.max(1,...R.filter(Boolean).map(r=>r.w)), K=7, S=[]; for(let y=Math.round(NY*.12);y<NY*.82;y++){ const g=(a,b)=>{ const q=R.slice(a,b).filter(Boolean); if(!q.length) return null; return {c:[0,1,2].map(i=>q.reduce((s,r)=>s+r.c[i],0)/q.length),w:q.reduce((s,r)=>s+r.w,0)/q.length}; }, a=g(y-K,y), b=g(y,y+K); S.push([y,a&&b?Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2])/255+Math.abs(a.w-b.w)/mw*.8:0]); }
+function lsNeck(R,NY){ const med=a=>{ const b=a.filter(v=>v!=null).sort((p,q)=>p-q); return b[b.length>>1]; }, lo=R.slice(Math.round(NY*.62),Math.round(NY*.92)).filter(Boolean); if(lo.length<20) return null; const gw=med(lo.map(r=>r.w)), cx=med(lo.map(r=>r.cx)), bad=r=>!r||r.w>gw*1.8||Math.abs(r.cx-cx)>gw*.35;
+  let y=Math.round(NY*.72), n=0; for(;y>0;y--){ if(bad(R[y])){ if(++n>=4) break; } else n=0; } if(y<NY*.06) return null; y+=4; let e=y; while(e<y+NY*.12&&R[e+1]&&R[e]&&R[e+1].w<R[e].w-.01) e++; return e+1; }
+function lsSplitGuess(c){ { const V0=lsRead(c,320), nk=lsNeck(lsRows(V0),320); if(nk&&nk>320*.1&&nk<320*.8) return nk/320; }
+  const NY=200, V=lsRead(c,NY), R=lsRows(V), mw=Math.max(1,...R.filter(Boolean).map(r=>r.w)), K=7, S=[]; for(let y=Math.round(NY*.12);y<NY*.82;y++){ const g=(a,b)=>{ const q=R.slice(a,b).filter(Boolean); if(!q.length) return null; return {c:[0,1,2].map(i=>q.reduce((s,r)=>s+r.c[i],0)/q.length),w:q.reduce((s,r)=>s+r.w,0)/q.length}; }, a=g(y-K,y), b=g(y,y+K); S.push([y,a&&b?Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2])/255+Math.abs(a.w-b.w)/mw*.8:0]); }
   const mx=Math.max(...S.map(s=>s[1])); if(mx<.16) return null; let i=S.findIndex(s=>s[1]>=mx*.62); while(i+1<S.length&&S[i+1][1]>S[i][1]) i++; return Math.max(.12,Math.min(.85,(S[i][0]+1)/NY)); }
-function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ pm=pm||{}; lbl=lbl||{};
+function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3,hShape){ pm=pm||{}; lbl=lbl||{};
   const NY=320, F=lsRead(front,NY), S=side?lsRead(side,NY):null, B=back?lsRead(back,NY):null, D=depth?lsRead(depth,NY):null, FR=lsRows(F), SR=S?lsRows(S):null, BR=B?lsRows(B):null;
   const sc=2.6/NY, Y=y=>1.3-y*sc, headEnd=Math.round(NY*(split||.45)), W=F.w;
   const med=a=>{ const b=a.slice().sort((p,q)=>p-q); return b[b.length>>1]; };
-  const CX=med(FR.filter(Boolean).map(r=>r.cx))||W/2, SX=SR?med(SR.filter(Boolean).map(r=>r.cx))||S.w/2:0, BX=BR?med(BR.filter(Boolean).map(r=>r.cx))||B.w/2:0;
+  const axR=R=>{ const a=v3?R.slice(headEnd+6).filter(Boolean):[]; return a.length>20?a:R.filter(Boolean); };   /* 中心線看握把：月亮那種歪一邊的燈頭才不會把整支帶歪 */
+  const CX=med(axR(FR).map(r=>r.cx))||W/2, SX=SR?med(axR(SR).map(r=>r.cx))||S.w/2:0, BX=BR?med(axR(BR).map(r=>r.cx))||B.w/2:0;
   /* 每一行主體半徑（從中心線往兩邊「連續」的那段，算到小數點） */
   const ext=(V,R,cx)=>R.map((r,y)=>{ if(!r) return 0; const al=x=>{ const xx=Math.round(x); return xx<0||xx>=V.w?0:V.d[(y*V.w+xx)*4+3]; }; let a=0,b=0,x;
       for(x=cx;al(x)>=128;x--) a++; a+=al(x)/255; for(x=cx;al(x)>=128;x++) b++; b+=al(x)/255; return Math.min(a,b); });
   const rawF=ext(F,FR,CX), rawS=SR?ext(S,SR,SX):null;
   /* 切段：寬度跳很多、顏色差很多、或燈頭分界 */
-  const HS=v3?lsHeadShape(rawF,NY,headEnd):null, inB=y=>HS&&HS.ball&&y>HS.y0&&y<HS.y1, atB=y=>HS&&HS.ball&&(y===HS.y0||y===HS.y1);
+  let HS=v3?lsHeadShape(rawF,NY,headEnd):null;
+  /* 燈頭是哪一種：圓球／長條／轉一圈的／其他 → 其他一律照輪廓做（月亮、皇冠、方塊、花、空心環、槌子…） */
+  const hr=[]; for(let y=0;y<headEnd;y++) if(FR[y]) hr.push(y); const pct=(A,fn)=>A.length?A.filter(fn).length/A.length:0;
+  const solid=pct(hr,y=>FR[y].fill>.965), hMax=Math.max(1,...hr.map(y=>FR[y].w));
+  if(HS&&HS.ball){ const br=hr.filter(y=>y>HS.y0+HS.R*.25&&y<HS.c+HS.R*.6); let ins=0,op=0; br.forEach(y=>{ const h=Math.sqrt(Math.max(0,(HS.R*.93)**2-(y+.5-HS.c)**2)); for(let x=Math.ceil(CX-h);x<CX+h;x++){ ins++; if(F.d[(y*W+x)*4+3]>128) op++; } }); if(op/Math.max(1,ins)<.985||SR&&Math.abs((SR[Math.round(HS.c)]||{w:0}).w/2-HS.R)>HS.R*.22) HS=null; }
+  const boxy=(()=>{ if(!v3||HS&&(HS.ball||HS.tube)) return false; const fl=pct(hr,y=>FR[y].w>hMax*.93), ar=hMax/Math.max(1,hr.length); if(fl<.68||ar<.55||ar>1.8) return false; if(top){ const T=lsRead(top,60); let n=0; for(let i=3;i<T.d.length;i+=4) if(T.d[i]>128) n++; return n/(T.w*T.h)>.88; }
+    let e=0,c=0,n=0; hr.forEach(y=>{ const r=FR[y]; if(r.w<hMax*.93) return; const L=u=>{ const q=(y*W+Math.round(r.L+r.w*u))*4; return F.d[q]+F.d[q+1]+F.d[q+2]; }; e+=Math.abs(L(.06)-L(.17))+Math.abs(L(.94)-L(.83)); c+=L(.17)+L(.83); n++; }); return n&&e/Math.max(1,c)<.05; })();   /* 圓筒畫起來邊邊會變暗，方塊不會 */
+  const turns=(()=>{ let k=0,dir=0; for(let i=4;i<hr.length;i+=4){ const d=FR[hr[i]].w-FR[hr[i-4]].w, s=d>2.4?1:d<-2.4?-1:0; if(s&&dir&&s!==dir) k++; if(s) dir=s; } return k; })();
+  const latOk=!boxy&&solid>.95&&pct(hr,y=>Math.abs(FR[y].cx-CX)<Math.max(2.5,FR[y].w*.07))>.95&&(SR?pct(hr,y=>SR[y]&&Math.abs(SR[y].w-FR[y].w)<Math.max(5,FR[y].w*.16))>.85&&turns<=3:turns<=2);   /* 左右對稱、側面也一樣寬：本來就是轉一圈的（鈴鐺、燈籠） */
+  /* 翅膀、星環、耳朵跟球黏在一起時，用「圓的邊」來找球：繞一圈看有多少地方剛好是輪廓 */
+  if(v3&&!boxy&&!latOk&&!(HS&&(HS.ball||HS.tube))&&hr.length>20){ const al=(x,y)=>{ x=Math.round(x-.5); y=Math.round(y-.5); return x<0||y<0||x>=W||y>=NY?0:F.d[(y*W+x)*4+3]>128?1:0; }, AN=[...Array(60)].map((_,i)=>(-90+(i-29.5)*4.8)*Math.PI/180), y00=hr[0]; let best=null;
+    for(let R=Math.max(10,hr.length*.22);R<Math.min(hMax*.53,hr.length*.62);R+=1) for(let c=y00+R*.7;c<headEnd-R*.55;c+=1){ let n=0; for(const t of AN){ const a=Math.cos(t), b=Math.sin(t); if(al(CX+a*R*.93,c+b*R*.93)&&!al(CX+a*(R*1.05+1),c+b*(R*1.05+1))) n++; } const s=n/60; if(s<(SR?.42:.58)||best&&s<=best.s+.001*(best.R-R>0?1:0)) continue; let op=0,all=0; for(let y=-.8;y<=.81;y+=.2) for(let x=-.8;x<=.81;x+=.2) if(x*x+y*y<.8){ all++; op+=al(CX+x*R,c+y*R); } if(op<all) continue; best={s,R,c}; }
+    if(best&&(!SR||Math.abs((SR[Math.round(best.c)]||{w:0}).w/2-best.R)<best.R*.2)){ const fit=y=>Math.sqrt(Math.max(0,best.R**2-(y+.5-best.c)**2)); let e=Math.round(best.c+best.R*.5); const rr=rawS||rawF; while(e<NY&&e<best.c+best.R*.98&&!(rr[e]>fit(e)+Math.max(1.5,best.R*.06))) e++; HS={ball:1,c:best.c,R:best.R,y0:Math.max(0,Math.round(best.c-best.R)),y1:Math.min(e,headEnd)}; } }
+  const roundH=HS&&(HS.ball||HS.tube)||latOk;
+  const slabH=v3&&hr.length>8&&(hShape==="flat"||hShape!=="round"&&!roundH); if(slabH) HS=null; const inH=y=>slabH&&y<headEnd;
+  const inB=y=>HS&&HS.ball&&y>HS.y0&&y<HS.y1, atB=y=>HS&&HS.ball&&(y===HS.y0||y===HS.y1);
   const cd=(a,b)=>a&&b?Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2]):0, segs=[]; let s0=-1;
-  for(let y=0;y<=NY;y++){ const on=y<NY&&rawF[y]>.5; if(on&&s0<0) s0=y; const brk=on&&s0>=0&&y>s0&&atB(y)||on&&!inB(y)&&s0>=0&&y>s0+3&&(Math.abs(rawF[y]-rawF[y-1])>Math.max(3,rawF[y-1]*.22)||cd(FR[y],FR[y-1])>60||y===headEnd);
+  for(let y=0;y<=NY;y++){ const on=y<NY&&rawF[y]>.5; if(on&&s0<0) s0=y; const brk=on&&s0>=0&&y>s0&&atB(y)||on&&!inB(y)&&(!inH(y)||y===headEnd)&&s0>=0&&y>s0+3&&(Math.abs(rawF[y]-rawF[y-1])>Math.max(3,rawF[y-1]*.22)||cd(FR[y],FR[y-1])>60||y===headEnd);
     if((!on||brk)&&s0>=0){ segs.push([s0,y]); s0=on?y:-1; } }
   const SG=[]; segs.forEach(s=>{ if(SG.length&&s[1]-s[0]<5&&SG[SG.length-1][1]===s[0]&&!atB(s[0])) SG[SG.length-1][1]=s[1]; else SG.push(s.slice()); });
   if(v3) for(let i=0;i<SG.length;i++){ const a=SG[i], b=SG[i+1]; if(a[1]-a[0]<7&&b&&b[0]===a[1]&&!atB(a[0])&&!(atB(b[0])&&b[0]===HS.y0)){ b[0]=a[0]; SG.splice(i--,1); } else if(a[1]-a[0]<7&&b&&b[0]===a[1]&&atB(a[0])&&a[0]===HS.y1){ b[0]=a[0]; SG.splice(i--,1); } }
@@ -94,15 +113,21 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ 
     let ext2=0, dir=0; for(let i=2;i<fw.length;i+=2){ const d=fw[i]-fw[i-2]; const s=d>1.2?1:d<-1.2?-1:0; if(s&&dir&&s!==dir) ext2++; if(s) dir=s; }   // 寬度忽大忽小（星星、皇冠）就不是轉一圈的形狀
     const col=rows.map(y=>FR[y]).filter(Boolean), mc=[0,1,2].map(i=>col.reduce((s,r)=>s+r.c[i],0)/Math.max(1,col.length)), hs=lsHsl(mc);
     let vr=0; col.forEach(r=>{ const l=(r.c[0]+r.c[1]+r.c[2])/765; vr+=(l-hs.l)**2; }); vr=Math.sqrt(vr/Math.max(1,col.length));
-    const head=y0<headEnd, lathe=HS&&HS.ball&&y0===HS.y0||sym&&ext2<=2&&(!sw||avgS>avgF*.45);
+    const head=y0<headEnd, lathe=slabH&&head?false:HS&&HS.ball&&y0===HS.y0||sym&&ext2<=2&&(!sw||avgS>avgF*.45);
     parts.push({y0,y1,lathe,head,avgF,hs,vr,mc,area:avgF*(y1-y0)}); });
+  /* 圓球裡是不是「一個圖案」：是 → 玻璃球裡放圖案；臉、花紋那種散開的 → 直接畫在球上 */
+  const ballInk=()=>{ if(embC) return true; const R=HS.R, c0=HS.c, A=[[],[],[]], I=[]; for(let y=Math.ceil(c0-R);y<c0+R;y++) for(let x=Math.ceil(CX-R);x<CX+R;x++){ const u=Math.hypot(x-CX,y-c0)/R, q=(y*W+x)*4; if(u<.72||u>.84||F.d[q+3]<128) continue; for(let i=0;i<3;i++) A[i].push(F.d[q+i]); } if(A[0].length<30) return false; const b=A.map(med), r2=Math.ceil(R*.84), w=r2*2+1, M=new Uint8Array(w*w); let n=0;
+    for(let y=-r2;y<=r2;y++) for(let x=-r2;x<=r2;x++){ if(Math.hypot(x,y)>r2) continue; const q=(Math.round(c0+y)*W+Math.round(CX+x))*4; if(F.d[q+3]>128&&Math.hypot(F.d[q]-b[0],F.d[q+1]-b[1],F.d[q+2]-b[2])>50){ M[(y+r2)*w+x+r2]=1; n++; } } if(n<R*R*.12) return false;
+    let best=null; const lab=new Uint8Array(w*w); for(let s=0;s<w*w;s++){ if(!M[s]||lab[s]) continue; const st=[s]; lab[s]=1; let a=0,sx=0; while(st.length){ const i=st.pop(), x=i%w, y=(i/w)|0; a++; sx+=x-r2; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const xx=x+dx, yy=y+dy; if(xx<0||yy<0||xx>=w||yy>=w) continue; const j=yy*w+xx; if(M[j]&&!lab[j]){ lab[j]=1; st.push(j); } } } if(!best||a>best.a) best={a,cx:sx/a}; } return best.a>n*.6&&Math.abs(best.cx)<R*.25; };
   /* 認零件：燈泡（燈頭裡最大的那段）、頂端裝飾、握把（燈頭以外最大）、掛繩（最下面、很細） */
+  if(slabH){ const H=parts.filter(p=>p.head); if(H.length>1){ H[0].y1=H[H.length-1].y1; H.slice(1).forEach(p=>parts.splice(parts.indexOf(p),1)); } if(H[0]){ H[0].y0=Math.min(...hr); H[0].slab=1; } }
   const bulb=parts.filter(p=>p.head&&p.lathe).sort((a,b)=>b.area-a.area)[0], grip=parts.filter(p=>!p.head).sort((a,b)=>b.area-a.area)[0];
   parts.forEach((p,i)=>{ p.key="p"+i;
-    if(p===bulb) p.label="燈頭"; else if(p===grip) p.label="握把"; else if(bulb&&p.y1<=bulb.y0) p.label="頂端裝飾"; else if(p.head) p.label="燈頭底座"; else if(grip&&p.y0>=grip.y1&&p.avgF<grip.avgF*.6&&i===parts.length-1){ p.label="掛繩"; p.swing=1; } else p.label=grip&&p.y0>=grip.y1?"底座":"零件";
-    p.auto=v3&&p===bulb&&HS&&HS.tube?"glow":v3&&p===bulb&&HS&&HS.ball&&p.hs.l>.58?"glass":v3&&p!==bulb&&(p.y1-p.y0)<NY*.14&&p.hs.s>.22&&p.mc[0]>p.mc[1]&&p.mc[1]>p.mc[2]&&p.mc[0]-p.mc[2]>34&&p.mc[0]-p.mc[1]<70&&p.vr>.03?"metal":p===bulb&&p.hs.l>.6&&p.hs.s<.5?"glass":p.hs.s<.14&&p.vr>.04&&p.hs.l>.3&&p.hs.l<.88&&(p.y1-p.y0)<NY*.12?"metal":p.hs.l>.78&&p.hs.s<.25?"pearl":"plastic";
+    if(p===bulb||p.slab) p.label="燈頭"; else if(p===grip) p.label="握把"; else if(bulb&&p.y1<=bulb.y0) p.label="頂端裝飾"; else if(p.head) p.label="燈頭底座"; else if(grip&&p.y0>=grip.y1&&p.avgF<grip.avgF*.6&&i===parts.length-1){ p.label="掛繩"; p.swing=1; } else p.label=grip&&p.y0>=grip.y1?"底座":"零件";
+    p.auto=v3&&p===bulb&&HS&&HS.tube?"glow":v3&&p===bulb&&HS&&HS.ball&&p.hs.l>.58?(ballInk()?"glass":"pearl"):p.slab?"plastic":v3&&p!==bulb&&(p.y1-p.y0)<NY*.14&&p.hs.s>.22&&p.mc[0]>p.mc[1]&&p.mc[1]>p.mc[2]&&p.mc[0]-p.mc[2]>34&&p.mc[0]-p.mc[1]<70&&p.vr>.03?"metal":p===bulb&&p.hs.l>.6&&p.hs.s<.5?"glass":p.hs.s<.14&&p.vr>.04&&p.hs.l>.3&&p.hs.l<.88&&(p.y1-p.y0)<NY*.12?"metal":p.hs.l>.78&&p.hs.s<.25?"pearl":"plastic";
     const kind={頂端裝飾:"top",燈頭:"bulb",燈頭底座:"collar",底座:"collar",握把:"grip",掛繩:"strap"}[p.label]; if(lbl.mat&&lbl.mat[kind]&&lbl.mat[kind]!=="rope") p.auto=lbl.mat[kind]; if(lbl.name&&lbl.name[kind]) p.label=lbl.name[kind];
     p.mat=pm[p.key]||p.auto; });
+  if(v3&&slabH){ const i=parts.findIndex(p=>p.slab), q=parts[i+1]; if(q&&q.label==="零件") q.label="燈頭底座"; }
   if(v3){ let m=0; const cl=parts.filter(p=>p.label==="燈頭底座"); if(cl.length>1) cl.forEach(p=>p.label="燈頭底座 "+(++m)); let n=0; const zs=parts.filter(p=>p.label==="零件"); zs.forEach(p=>{ p.label=p.auto==="metal"?(zs.filter(q=>q.auto==="metal").length>1?"金屬環 "+(++n):"金屬環"):zs.length>1?"零件 "+(++n):"零件"; }); }
   if(v3&&bulb&&HS&&HS.ball&&bulb.y0===HS.y0){ bulb.Rb=HS.R; bulb.sph={c:HS.c,R:HS.R}; bulb.fit=y=>Math.sqrt(Math.max(0,HS.R**2-(y+.5-HS.c)**2)); for(let y=bulb.y0;y<bulb.y1;y++){ const f=bulb.fit(y); if(core[y]>f*1.03+.5) core[y]=Math.max(.5,f); } }
   else if(v3&&bulb){ const v=[]; for(let y=bulb.y0;y<bulb.y1;y++) if(core[y]) v.push(core[y]); bulb.Rb=Math.max(1,...v); }
@@ -116,7 +141,7 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ 
   const colorAt=(x,y,z,nx,nz)=>{ const wf=Math.max(0,nz), wb=Math.max(0,-nz), ws=Math.abs(nx); let c=[0,0,0], t=0; const add=(cc,w)=>{ if(cc&&w>0){ c[0]+=cc[0]*w; c[1]+=cc[1]*w; c[2]+=cc[2]*w; t+=w; } };
     add(lsSample(F,CX+x/sc,y),wf+.0001); if(B) add(lsSample(B,BX-x/sc,y),wb); else add(lsSample(F,CX-x/sc,y),wb*.9); if(S) add(lsSample(S,SX-z/sc,y),ws);
     if(!t) return [.9,.9,.92]; return c.map(v=>Math.pow(v/t,2.2)); };
-  const push=(o,p)=>{ info.push({key:o.key,label:o.label,mat:o.mat,auto:o.auto}); if(o.mat==="off") return; meshes.push(p); };
+  const push=(o,p)=>{ info.push({key:o.key,label:o.label,mat:o.mat,auto:o.auto}); if(o.mat==="off"||!p) return; meshes.push(p); };
   /* 有厚度的「鼓起來」形狀：給一個遮罩，照離邊緣的距離鼓起來 */
   function puff(mask,x0,x1,y0,y1,thick,o){ const w=x1-x0, h=y1-y0, dist=new Float32Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++) dist[y*w+x]=mask(x+x0,y+y0)?1e4:0;
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=y*w+x; if(!dist[i]) continue; let v=Math.min(x?dist[i-1]+1:1,y?dist[i-w]+1:1); dist[i]=Math.min(dist[i],v); }
@@ -129,17 +154,37 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ 
     /* 前後兩面在邊緣接起來 */
     for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const a=at(0,y,x); if(a<0) continue; [[1,0],[0,1]].forEach(([dx,dy])=>{ const b=at(0,y+dy,x+dx); if(b<0) return; const edge=at(0,y-dx,x-dy)<0||at(0,y+dx,x+dy)<0; if(!edge) return; const a2=at(1,y,x), b2=at(1,y+dy,x+dx); I.push(a,a2,b,b,a2,b2); }); }
     return {P:new Float32Array(P),C:new Float32Array(C),G:new Float32Array(G),I:new Uint32Array(I)}; }
+  /* 照輪廓做：正面的形狀（含中間的洞）往前後長出厚度，厚度照側面；邊緣用內插，斜線和圓弧是順的 */
+  let F4=null; const dep0=y=>{ const r=SR&&SR[Math.max(0,Math.min(NY-1,Math.round(y)))]; return r?r.w/2*sc:null; };
+  function slab(own,x0,x1,y0,y1,dz,o){ if(!F4) F4=lsRead(front,NY*3); const k3=F4.w/W, st=Math.max(.8,Math.max(x1-x0,y1-y0)/120), gw=Math.ceil((x1-x0)/st)+5, gh=Math.ceil((y1-y0)/st)+5, gx=i=>x0+(i-2)*st, gy=j=>y0+(j-2)*st, a=new Float32Array(gw*gh), ds=new Float32Array(gw*gh);
+    for(let j=0;j<gh;j++) for(let i=0;i<gw;i++){ const px=gx(i), py=gy(j); let s=0; if(py>=y0-.5&&py<=y1+.01) for(const [dx,dy] of [[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3],[0,0]]){ const xx=Math.round((px+dx*st)*k3), yy=Math.round((py+dy*st)*3); if(xx<0||yy<0||xx>=F4.w||yy>=F4.h||yy>=y1*3) continue; if(own&&!own(Math.round(px+dx*st),Math.round(py+dy*st))) continue; s+=F4.d[(yy*F4.w+xx)*4+3]/255; } a[j*gw+i]=s/5; }
+    for(let t=0;t<(Math.min(x1-x0,y1-y0)/st>34?3:1);t++){ const b=a.slice(); for(let j=1;j<gh-1;j++) for(let i=1;i<gw-1;i++){ const q=j*gw+i; a[q]=b[q]*.4+(b[q-1]+b[q+1]+b[q-gw]+b[q+gw])*.15; } }
+    const inn=q=>a[q]>=.5; for(let q=0;q<gw*gh;q++) ds[q]=inn(q)?1e4:0; const mn=(q,r,c)=>{ if(ds[r]+c<ds[q]) ds[q]=ds[r]+c; };
+    for(let j=1;j<gh-1;j++) for(let i=1;i<gw-1;i++){ const q=j*gw+i; if(!ds[q]) continue; mn(q,q-1,1); mn(q,q-gw,1); mn(q,q-gw-1,1.41); mn(q,q-gw+1,1.41); } for(let j=gh-2;j>0;j--) for(let i=gw-2;i>0;i--){ const q=j*gw+i; if(!ds[q]) continue; mn(q,q+1,1); mn(q,q+gw,1); mn(q,q+gw+1,1.41); mn(q,q+gw-1,1.41); }
+    const V=[], id=new Map(), put=(key,x,y,d)=>{ let n=id.get(key); if(n==null){ n=V.length; id.set(key,n); V.push([x,y,d]); } return n; }, T=[], E=[];
+    for(let j=0;j<gh-1;j++) for(let i=0;i<gw-1;i++){ const q=[j*gw+i,j*gw+i+1,(j+1)*gw+i+1,(j+1)*gw+i], on=q.map(inn); if(!on.some(Boolean)) continue; const cx=[i,i+1,i+1,i], cy=[j,j,j+1,j+1], P=[];
+      for(let k=0;k<4;k++){ const n=(k+1)%4; if(on[k]) P.push([put("n"+q[k],gx(cx[k]),gy(cy[k]),ds[q[k]]),0]); if(on[k]!==on[n]){ const t=Math.max(.04,Math.min(.96,(.5-a[q[k]])/(a[q[n]]-a[q[k]]))), A=Math.min(q[k],q[n]), Z=Math.max(q[k],q[n]); P.push([put("e"+A+"_"+Z,gx(cx[k]+(cx[n]-cx[k])*t),gy(cy[k]+(cy[n]-cy[k])*t),0),on[k]?1:2]); } }
+      for(let k=1;k<P.length-1;k++) T.push(P[0][0],P[k+1][0],P[k][0]); P.forEach((p,k)=>{ const n=P[(k+1)%P.length]; if(p[1]===1&&n[1]===2) E.push([p[0],n[0]]); }); }
+    if(!T.length) return null; const n=V.length, P=[], C=[], G=[], I=[]; for(const s of [1,-1]) V.forEach(([x,y,d])=>{ const [D,z0]=dz(y,x), b=Math.max(1.5,Math.min(9,D/sc/st*(o.soft||.45))), u=Math.min(1,d/b), z=D*((o.lip||.7)+(1-(o.lip||.7))*Math.sqrt(1-(1-u)*(1-u))); P.push((x-CX)*sc,Y(y+(o.dy||0)),z0+s*Math.max(.006,z)); let gx2=0,gy2=0; if(d<2.5){ const i=Math.max(1,Math.min(gw-2,Math.round((x-x0)/st+2))), j=Math.max(1,Math.min(gh-2,Math.round((y-y0)/st+2))); gx2=ds[j*gw+i+1]-ds[j*gw+i-1]; gy2=ds[(j+1)*gw+i]-ds[(j-1)*gw+i]; const l=Math.hypot(gx2,gy2)||1, m=(3.2-d)*st; gx2=gx2/l*m; gy2=gy2/l*m; } const c=lsSample(F,x+gx2,y+gy2)||lsSample(F,x,y)||[.9,.9,.92]; C.push(...c.map(v=>Math.pow(v,2.2))); G.push(o.g); });
+    for(let k=0;k<T.length;k+=3){ I.push(T[k],T[k+1],T[k+2],T[k]+n,T[k+2]+n,T[k+1]+n); } E.forEach(([p,q])=>I.push(p,q,p+n,q,q+n,p+n));
+    return {P:new Float32Array(P),C:new Float32Array(C),G:new Float32Array(G),I:new Uint32Array(I)}; }
   let strap=null;
   /* 頂部裝飾：跟燈頭圖案同一套（星星→工整的立體星；其他→擠出倒角），固定不轉，用小柱子接在球頂 */
   let topS=null; const tops=bulb?parts.filter(q=>q!==bulb&&(q.dy!==undefined||q.y1<=bulb.y0)):[];
-  if(bulb&&tops.length&&pm.top!=="off"){ const ty0=Math.min(...tops.map(q=>q.y0)), ty1=Math.max(...tops.map(q=>q.y1)); let fw=0; for(let y=ty0;y<ty0+Math.max(2,(ty1-ty0)*.75);y++) if(FR[y]) fw=Math.max(fw,FR[y].w);
+  if(bulb&&tops.length&&pm.top!=="off"&&(!v3||topC)){ const ty0=Math.min(...tops.map(q=>q.y0)), ty1=Math.max(...tops.map(q=>q.y1)); let fw=0; for(let y=ty0;y<ty0+Math.max(2,(ty1-ty0)*.75);y++) if(FR[y]) fw=Math.max(fw,FR[y].w);
     const mat=pm.top||(lbl.mat&&lbl.mat.top)||"metal", o={key:"top",label:"頂部裝飾",auto:(lbl.mat&&lbl.mat.top)||"metal",mat};
     if(topC&&topC.width>=40){ const T2=lsRead(topC,120), ps=fw*sc/Math.max(1,T2.w); topS=lsEmbBuild((x,y)=>T2.d[(y*T2.w+x)*4+3]>=128,T2.w,T2.h,x=>x*ps,y=>-y*ps,ps,(x,y)=>{ const q=(y*T2.w+x)*4; return [T2.d[q]/255,T2.d[q+1]/255,T2.d[q+2]/255]; },o); }
     if(!topS){ const F3=lsRead(front,NY*4), y3=ty0*4, h3=(ty1-ty0)*4; const c4=CX*F3.w/W, hw=fw*F3.w/W/2+3; topS=lsEmbBuild((x,y)=>Math.abs(x-c4)<=hw&&F3.d[((y+y3)*F3.w+x)*4+3]>=128,F3.w,h3,x=>x*sc/4,y=>-y*sc/4,sc/4,(x,y)=>{ const q=((y+y3)*F3.w+x)*4; return [F3.d[q]/255,F3.d[q+1]/255,F3.d[q+2]/255]; },o); }   // 用 4 倍解析度看頂端
     if(topS){ const kk=bulb.k||1, sTop=bulb.sph?Y(bulb.sph.c)+bulb.sph.R*sc*kk:Y(bulb.y0), post=Math.max(.02,topS.R*.25); topS.pos=[0,sTop+topS.R*.08]; /* 平躺貼在球頂 */ topS.spin=0; tops.forEach(q=>q.skipTop=1); info.push({key:"top",label:"頂部裝飾",mat,auto:o.auto}); } }
+  if(v3&&bulb&&HS&&HS.ball&&!topS) parts.forEach(p=>{ if(p.y1<=HS.y0+1) p.skipTop=1; });   /* 球上面的東西由「外側裝飾」照輪廓做，不再重複做一次 */
   parts.forEach(p=>{ if(p.skipTop) return; const g=glowOf(p), o={key:p.key,label:p.label,mat:p.mat,auto:p.auto,head:p.head,dy:p.dy||0}, Yp=y=>Y(y+(p.dy||0));
     /* 掛繩：不做成實心，改成真的繩圈（在 3D 那邊做，會晃） */
     if(p.swing){ info.push({key:p.key,label:p.label,mat:p.mat,auto:p.auto}); if(p.mat!=="off") strap={pivot:Y(p.y0),L:(p.y1-p.y0)*sc,w:Math.max(.05,Math.min(.22,p.avgF*2*sc)),color:(lbl.strapC?[1,3,5].map(i=>parseInt(lbl.strapC.slice(i,i+2),16)*.82):p.mc).map(v=>Math.pow(v/255,2.2)),mat:p.mat,ringC:!!lbl.ringMetal}; return; }
+    if(p.slab){ let hw=0; hr.forEach(y=>hw=Math.max(hw,FR[y].w)); const dm=[]; for(let y=p.y0;y<p.y1;y++) dm[y]=dep0(y); const dz=y=>{ let s=0,n=0; const yy=Math.round(y), v0=dm[Math.max(p.y0,Math.min(p.y1-1,yy))]; for(let k=-6;k<=6;k++){ const v=dm[Math.max(p.y0,Math.min(p.y1-1,yy+k))], w=7-Math.abs(k-(y-yy)); if(v!=null&&(v0==null||Math.abs(v-v0)<(Math.abs(k)*1.4+1)*sc)){ s+=v*w; n+=w; } } const r=SR&&SR[Math.max(0,Math.min(NY-1,yy))]; return [n?s/n:hw*sc*.17,r&&Math.abs(SX-r.cx)>1.5?(SX-r.cx)*sc:0]; };
+      /* 分開飄著的小東西（月亮旁的星星）：不要跟主體一樣厚 */
+      const cm=new Int16Array(W*NY), cw=[0]; { let nl=0; for(let y=p.y0;y<p.y1;y++) for(let x=0;x<W;x++){ const s=y*W+x; if(cm[s]||F.d[s*4+3]<128) continue; nl++; const st=[s]; cm[s]=nl; let a=0,x0=W,x1=0; while(st.length){ const i=st.pop(), xx=i%W, yy=(i/W)|0; a++; if(xx<x0)x0=xx; if(xx>x1)x1=xx; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const u=xx+dx, v=yy+dy; if(u>=0&&u<W&&v>=p.y0&&v<p.y1&&!cm[v*W+u]&&F.d[(v*W+u)*4+3]>=128){ cm[v*W+u]=nl; st.push(v*W+u); } } } cw.push([a,x1-x0+1]); } }
+      const big=Math.max(1,...cw.slice(1).map(c=>c[0])), thinOf=(x,y)=>{ for(let r=0;r<4;r++) for(const [dx,dy] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]]){ const u=Math.round(x)+dx, v=Math.round(y)+dy; if(u<0||v<0||u>=W||v>=NY) continue; const k=cm[v*W+u]; if(k) return cw[k][0]<big*.22?cw[k][1]*.2*sc:1e9; } return 1e9; };
+      const m=slab(null,Math.min(...hr.map(y=>FR[y].L)),Math.max(...hr.map(y=>FR[y].R)),p.y0,p.y1,(y,x)=>{ const r=dz(y); return [Math.min(r[0],thinOf(x,y)),r[1]]; },{g,lip:S?.84:.6,soft:S?.3:.8}); if(m) push(o,{...o,slab:1,noS:!S,...m}); return; }
     if(p.lathe){ const P=[],C=[],G=[],I=[], SEG=72;
       for(let y=p.y0;y<=p.y1;y++){ const yy=Math.min(NY-1,y), sp=p===bulb&&bulb.sph, kk=p===bulb&&bulb.k||1, rS=sp?sp.R*Math.sqrt(Math.max(0,1-((y-sp.c)/sp.R)**2)):0, rx=Math.max(.0001,(sp?rS:core[yy])*sc*kk), rz=Math.max(.0001,(sp?rS:(score&&score[yy]&&Math.abs(score[yy]-core[yy])>core[yy]*.3?score[yy]:core[yy]))*sc*kk);   // 側面跟正面差不到三成＝設計稿誤差，做正圓
         for(let k=0;k<=SEG;k++){ const a=k/SEG*Math.PI*2, sx=Math.sin(a), cz=Math.cos(a); P.push(rx*sx,Yp(y),rz*cz); C.push(...colorAt(rx*sx,yy,rz*cz,sx,cz)); G.push(g); } }
@@ -147,16 +192,24 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ 
       [[p.y0,1],[p.y1,-1]].forEach(([y,dir])=>{ const c0=P.length/3; P.push(0,Yp(y),0); C.push(...colorAt(0,Math.min(NY-1,y),.01,0,1)); G.push(g); const base=(y===p.y0?0:(p.y1-p.y0)*rowN); for(let k=0;k<SEG;k++) dir>0?I.push(c0,base+k+1,base+k):I.push(c0,base+k,base+k+1); });
       push(o,{...o,P:new Float32Array(P),C:new Float32Array(C),G:new Float32Array(G),I:new Uint32Array(I)}); }
     else { const th=(x,y)=>(score&&score[y]?score[y]:Math.max(2,(FR[y]?FR[y].w:4)*.22))*sc; push(o,{...o,...puff((x,y)=>y>=p.y0&&y<p.y1&&F.d[(y*W+x)*4+3]>=128,0,W,p.y0,p.y1,th,{g,depth:1,dy:p.dy||0})}); } });
+  /* 圓球外面長出來的東西（兔耳、翅膀、角、頂端的星星）：一塊一塊照輪廓做，直直站著，跟正面圖一樣 */
+  let exT=null; if(v3&&bulb&&HS&&HS.ball){ const R=HS.R, sx=Math.max(...FR.slice(0,headEnd).filter(Boolean).map(r=>r.R))+1, on=(x,y)=>x>=0&&y>=0&&x<W&&y<headEnd&&F.d[(y*W+x)*4+3]>=128&&Math.hypot(x+.5-CX,y+.5-HS.c)>R*1.035+.6&&!(y>HS.c+R*.3&&Math.abs(x-CX)<core[Math.min(NY-1,bulb.y1+3)]+3), L=new Int16Array(W*headEnd), Q=[]; let nl=0;
+    for(let y=0;y<headEnd;y++) for(let x=0;x<sx;x++){ const s=y*W+x; if(L[s]||!on(x,y)) continue; nl++; const c={id:nl,a:0,x0:W,x1:0,y0:NY,y1:0}, st=[s]; L[s]=nl; while(st.length){ const i=st.pop(), xx=i%W, yy=(i/W)|0; c.a++; c.x0=Math.min(c.x0,xx); c.x1=Math.max(c.x1,xx); c.y0=Math.min(c.y0,yy); c.y1=Math.max(c.y1,yy); for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const a=xx+dx, b=yy+dy; if(on(a,b)&&!L[b*W+a]){ L[b*W+a]=nl; st.push(b*W+a); } } } if(c.a>Math.max(25,R*R*.018)) Q.push(c); }
+    const sd=Q.filter(c=>(c.y0+c.y1)/2>HS.c-R*.7), isRing=sd.length>=2&&sd.length<=4&&sd.some(c=>c.x1<CX)&&sd.some(c=>c.x0>CX)&&sd.every(c=>c.y1-c.y0<R*.85&&Math.abs((c.y0+c.y1)/2-HS.c)<R*.35), use=Q.filter(c=>!(isRing&&sd.includes(c))&&!(topS&&c.y1<HS.y0+4)); exT={ring:isRing};
+    use.sort((p,q)=>p.x0-q.x0).forEach((c,i)=>{ const o={key:"x"+i,label:use.length>1?`外側裝飾 ${i+1}`:"外側裝飾",auto:"plastic",mat:pm["x"+i]||"plastic"}, top=(c.y0+c.y1)/2<HS.y0+R*.15, thin=Math.min((c.x1-c.x0+1)*.2,R*.15)*sc; if(o.mat==="off"){ push(o,null); return; }
+      /* 往球裡多吃一點，才不會跟球分開 */
+      const ok=(x,y)=>{ if(x<0||y<0||x>=W||y>=headEnd) return false; if(L[y*W+x]===c.id) return true; const d=Math.hypot(x+.5-CX,y+.5-HS.c); if(d>R*1.06||d<R*.88) return false; const k=(R*1.06+1.5)/Math.max(1,d), ax=Math.round(CX+(x+.5-CX)*k-.5), ay=Math.round(HS.c+(y+.5-HS.c)*k-.5); for(let b=-1;b<=1;b++) for(let a=-1;a<=1;a++) if(L[(ay+b)*W+ax+a]===c.id) return true; return false; };
+      const m=slab(ok,Math.max(0,c.x0-R*.2),Math.min(W-1,c.x1+R*.2),c.y0,Math.min(headEnd,c.y1+R*.2),y=>{ const v=top?dep0(Math.min(y,HS.y0-2)):null; return [v!=null?Math.max(thin,Math.min(v,(c.x1-c.x0)*sc*.6)):thin,0]; },{g:.45,lip:.55,soft:.9}); if(m) push(o,{...o,slab:1,noS:1,...m}); }); }
   /* 燈頭外面多出來的（環、翅膀、吊飾） */
   const isExtra=(x,y)=>{ if(F.d[(y*W+x)*4+3]<128) return false; const p=parts.find(q=>y>=q.y0&&y<q.y1); return !!(p&&p.lathe&&Math.abs(x-CX)>core[y]+2.5); };
   let ring=null;
-  if(bulb){ const pts=[]; for(let y=bulb.y0;y<bulb.y1;y++) for(let x=0;x<W;x++) if(isExtra(x,y)) pts.push([x,y]);
+  if(bulb&&(!exT||exT.ring)){ const pts=[]; for(let y=bulb.y0;y<bulb.y1;y++) for(let x=0;x<W;x++) if(isExtra(x,y)) pts.push([x,y]);
     const L=pts.filter(q=>q[0]<CX), R=pts.filter(q=>q[0]>CX); if(window.__dbg) window.__rg=[L.length,R.length,L.length&&L.reduce((a,b)=>b[0]<a[0]?b:a),R.length&&R.reduce((a,b)=>b[0]>a[0]?b:a),CX,core[Math.round((bulb.y0+bulb.y1)/2)],bulb.y0,bulb.y1];
     if(L.length>8&&R.length>8){ const pl=L.reduce((a,b)=>b[0]<a[0]?b:a), pr=R.reduce((a,b)=>b[0]>a[0]?b:a), rad=Math.hypot(pr[0]-pl[0],pr[1]-pl[1])/2, bulbR=core[Math.round((bulb.y0+bulb.y1)/2)];
-      if(rad>bulbR*(v3?1.14:1.02)&&rad<bulbR*1.9&&(!v3||HS&&HS.ball&&L.length>24&&R.length>24)){ const cols={}; pts.forEach(([x])=>cols[x]=(cols[x]||0)+1); const tube=Math.max(bulbR*.045,Math.min(bulbR*.12,med(Object.values(cols))/2)), cL=[0,1].map(i=>L.reduce((s,q)=>s+q[i],0)/L.length), cR=[0,1].map(i=>R.reduce((s,q)=>s+q[i],0)/R.length);
+      if(rad>bulbR*(v3?1.1:1.02)&&rad<bulbR*(v3?2.3:1.9)&&(!v3||HS&&HS.ball&&L.length>24&&R.length>24)){ const cols={}; pts.forEach(([x])=>cols[x]=(cols[x]||0)+1); const tube=Math.max(bulbR*.045,Math.min(bulbR*.12,med(Object.values(cols))/2)), cL=[0,1].map(i=>L.reduce((s,q)=>s+q[i],0)/L.length), cR=[0,1].map(i=>R.reduce((s,q)=>s+q[i],0)/R.length);
         const cc=[0,1,2].map(i=>pts.reduce((s,[x,y])=>s+F.d[(y*W+x)*4+i],0)/pts.length/255);
-        ring={key:"ring",label:"環",auto:"metal",x:((pl[0]+pr[0])/2-CX)*sc,y:Y((pl[1]+pr[1])/2),R:rad*sc,tube:tube*sc,roll:-Math.atan2(cR[1]-cL[1],cR[0]-cL[0]),tilt:.38,color:cc.map(v=>Math.pow(v,2.2))}; ring.mat=pm.ring||"pearl"; info.push({key:"ring",label:"環",mat:ring.mat,auto:"pearl"}); if(ring.mat==="off") ring=null; } } }
-  { const inRing=y=>ring&&bulb&&y>=bulb.y0&&y<bulb.y1, any=[]; for(let y=0;y<NY;y++) for(let x=0;x<W;x++) if(isExtra(x,y)&&!inRing(y)) any.push(1);
+        ring={key:"ring",label:"環",auto:"metal",x:((pl[0]+pr[0])/2-CX)*sc,y:Y((pl[1]+pr[1])/2),R:rad*sc,tube:tube*sc,roll:-Math.atan2(cR[1]-cL[1],cR[0]-cL[0]),tilt:v3?Math.asin(Math.min(.75,Math.max(.08,(Math.max(...pts.map(q=>q[1]))-Math.min(...pts.map(q=>q[1])))/2/rad))):.38,color:cc.map(v=>Math.pow(v,2.2))}; ring.mat=pm.ring||"pearl"; info.push({key:"ring",label:"環",mat:ring.mat,auto:"pearl"}); if(ring.mat==="off") ring=null; } } }
+  if(!v3){ const inRing=y=>ring&&bulb&&y>=bulb.y0&&y<bulb.y1, any=[]; for(let y=0;y<NY;y++) for(let x=0;x<W;x++) if(isExtra(x,y)&&!inRing(y)) any.push(1);
     if(any.length>(v3?60:12)){ const o={key:"thin",label:"外側裝飾",auto:"pearl",mat:pm.thin||"pearl"}; push(o,{...o,...puff((x,y)=>isExtra(x,y)&&!inRing(y),0,W,0,NY,()=>.03,{g:0})}); } }
   /* 玻璃燈頭裡的圖案：挖出有顏色的部分，做成立體的小物件放進玻璃裡，自己會發光 */
   let emb=null; if(ring&&bulb&&bulb.k){ ring.R*=bulb.k; }
@@ -183,13 +236,13 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ 
   if(topS) meshes.push(topS);
   if(emb){ meshes.push(emb); info.push({key:"spin",label:"圖案自轉",mat:pm.spin==="off"?"off":"on"}); }
   const proj={f:[CX/F.w,1/(sc*F.w)],b:B?[BX/B.w,-1/(sc*B.w)]:[CX/F.w,-1/(sc*F.w)],s:S?[SX/S.w,-1/(sc*S.w)]:null};
-  return {puff:parts.some(p=>!p.lathe&&!p.swing&&!p.skipTop),ball:!!(HS&&HS.ball),meshes,ring,strap,info,bulbW:bulb&&bulb.mat==="glass"?{R:bulb.Rb*sc*(bulb.k||1),y:bulb.sph?Y(bulb.sph.c):Y((bulb.y0+bulb.y1)/2)}:null,headY:bulb?Y(Math.round((bulb.y0+bulb.y1)/2)):Y(Math.round(headEnd/2)),front,side,back,proj}; }
+  return {kind:slabH?"flat":HS&&HS.ball?"ball":"round",puff:parts.some(p=>!p.lathe&&!p.slab&&!p.swing&&!p.skipTop),ball:!!(HS&&HS.ball),meshes,ring,strap,info,bulbW:bulb&&bulb.mat==="glass"?{R:bulb.Rb*sc*(bulb.k||1),y:bulb.sph?Y(bulb.sph.c):Y((bulb.y0+bulb.y1)/2)}:null,headY:bulb?Y(Math.round((bulb.y0+bulb.y1)/2)):Y(Math.round(headEnd/2)),front,side,back,proj}; }
 /* 去掉設計稿上「畫好的光影」：大面積的明暗拉平，只留圖案細節，光影交給 3D */
-function lsDelit(c){ try{ const w=c.width,h=c.height, x=c.getContext("2d",{willReadFrequently:true}), d=x.getImageData(0,0,w,h), q=d.data;
+function lsDelit(c,soft){ try{ const w=c.width,h=c.height, x=c.getContext("2d",{willReadFrequently:true}), d=x.getImageData(0,0,w,h), q=d.data;
     const sw=Math.max(2,Math.round(w/14)), sh=Math.max(2,Math.round(h/14)), s=document.createElement("canvas"); s.width=sw; s.height=sh; const sx=s.getContext("2d"); sx.drawImage(c,0,0,sw,sh);
     const b=document.createElement("canvas"); b.width=w; b.height=h; const bx=b.getContext("2d",{willReadFrequently:true}); bx.imageSmoothingEnabled=true; bx.drawImage(s,0,0,w,h); const bq=bx.getImageData(0,0,w,h).data;
     let gm=0,n=0; for(let i=0;i<q.length;i+=4) if(q[i+3]>128){ gm+=q[i]*.3+q[i+1]*.59+q[i+2]*.11; n++; } gm=n?gm/n:180;
-    for(let i=0;i<q.length;i+=4){ if(q[i+3]<10) continue; const a=bq[i+3]/255||1, lb=(bq[i]*.3+bq[i+1]*.59+bq[i+2]*.11)/a; if(lb<8) continue; const k=Math.max(.7,Math.min(1.45,(lb*.45+gm*.55)/lb)); q[i]=Math.min(255,q[i]*k); q[i+1]=Math.min(255,q[i+1]*k); q[i+2]=Math.min(255,q[i+2]*k); }
+    for(let i=0;i<q.length;i+=4){ if(q[i+3]<10) continue; const a=bq[i+3]/255||1, lb=(bq[i]*.3+bq[i+1]*.59+bq[i+2]*.11)/a; if(lb<8) continue; const k=soft?Math.max(.94,Math.min(1.06,(lb*.45+gm*.55)/lb)):Math.max(.7,Math.min(1.45,(lb*.45+gm*.55)/lb));   /* 第三代：深色的握把不要被洗亮，顏色照設計圖 */ q[i]=Math.min(255,q[i]*k); q[i+1]=Math.min(255,q[i+1]*k); q[i+2]=Math.min(255,q[i+2]*k); }
     const o=document.createElement("canvas"); o.width=w; o.height=h; o.getContext("2d").putImageData(d,0,0); return o; }catch(e){ return c; } }
 /* 零件清單（草稿下面）：點一下換材質 */
 function lsPartsUI(ds){ const L=ds&&ds._parts; if(!L) return `<p class="lsx-p">正在拆零件…</p>`; const op=ui.lsPk;

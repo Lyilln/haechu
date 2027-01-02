@@ -48,7 +48,7 @@ function artShopSheet(){ const s=session()||{}, gid=MEMBERS[s.member]?artGid(s.m
     ${row("artAlb","💿","我的小卡","COLLECTION、CHAPTER、SEASON、LUCKY、公放卡、專輯",mcDone(gid)?"›":"公放卡還沒放",!mcDone(gid))}
     ${(()=>{ if(typeof lnyOn!=="function"||!(lnyOn()||lnyEnded()&&Date.now()<LNY_B+7*864e5)||!lnyArtMine().length) return ""; const n=lnyArtTodo(); return row("lnyArt","年","新年年糕湯",`粉絲煮給你的年糕湯・收到 ${lnyArtMine().length} 碗`,n?"挑一碗 ›":"›",!!n); })()}
     ${(()=>{ const n=typeof sgrMine==="function"?sgrMine().length:0; return row("sgrSheet","✍️","簽名照請求","粉絲用簽名照兌換券請你簽名",n?`${n} 張待簽 ›`:"›",!!n); })()}
-    ${can?row("artShopStick","🪄","官方應援棒","上傳設計圖",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false):row("ashKeep","🪄","官方應援棒",`全團一支，由 ${esc(kn)} 負責`,st.cut||st.front||st.photo?"已上傳":"還沒上傳",false)}
+    ${can?row("artShopStick","🪄","官方應援棒",st.cut||st.front?"上架中，可以調整或換圖":"放一張設計圖就會變 3D，放了 SHOP 才會賣",st.cut||st.front||st.photo?"已上傳 ›":"上傳 ›",false):row("ashKeep","🪄","官方應援棒",`全團一支，由 ${esc(kn)} 負責`,st.cut||st.front||st.photo?"已上傳":"還沒上傳",false)}
     <div class="ash-r ash-ms"><i class="ash-ic">💳</i><span><b>Membership 會員卡</b><small>${can?"橫式卡片，跟信用卡同比例；上傳後 SHOP 和會員卡都換成這張":`全團一張，由 ${esc(kn)} 負責；要換請找 ${esc(kn)}`}</small></span><em>${mk?"已上傳":can?"":"還沒上傳"}</em></div>
     ${can?`<div class="ash-up">${upCell("msc|"+gid,"",'85.6/54')}</div>`:mk?`<div class="ash-up"><div class="ap-cell has" style="aspect-ratio:85.6/54"><img src="${mk}" alt=""></div></div>`:""}</div></div>`); }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="ashKeep"]'); if(!t) return; e.stopImmediatePropagation(); const s=session()||{}, gid=(MEMBERS[s.member]||{}).group, kp=grpKeeper(gid); toast(`官方應援棒全團一支，由 ${kp&&MEMBERS[kp]?artName(kp,"feed"):"隊長"} 負責；要換請找他`); },true);
