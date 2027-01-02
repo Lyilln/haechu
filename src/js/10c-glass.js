@@ -62,7 +62,7 @@ void main(){
 const GLS=(()=>{ const MX=26, MY=22; let cv=null, eng=null, wk=null, bad=0, sig="", cfg=null, on=false, nav0=null, wt=0, cur=0, busy=0, wd=0;
   const IMG=new Map(), root0=document.documentElement;
   const okNav=n=>n&&!n.classList.contains("sn-nav2")&&!root0.hasAttribute("data-th")&&!thCur();
-  const end=()=>{ on=false; busy=0; clearTimeout(wt); wt=setTimeout(prep,120); clearTimeout(wd); root0.classList.remove("gls-on"); const c=cv; requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(c&&!busy) c.style.visibility="hidden"; })); };
+  const end=()=>{ on=false; busy=0; clearTimeout(wt); wt=setTimeout(prep,120); clearTimeout(wd); if(cv) cv.style.visibility="hidden"; root0.classList.remove("gls-on"); };   /* 1/2 她：會閃一下 → 收畫布和放回圖示要在同一格，不能兩個疊著 */
   const got=m=>{ if(m.fail){ kill(); return; } if(m.on&&busy){ on=true; cv.style.visibility="visible"; root0.classList.add("gls-on"); } else if(m.off&&!m.seq||m.off&&m.seq===busy) end(); };
   function kill(){ try{ if(wk) wk.terminate(); }catch(e){} wk=null; eng=null; if(cv) cv.remove(); cv=null; sig=""; end(); }
   function mk(){ if(cv||bad>1) return !!cv; cv=document.createElement("canvas"); cv.id="gls"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv);
