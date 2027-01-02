@@ -5,7 +5,7 @@ const TRUCK_PAL=[{n:"珍珠白",body:"#F2EEE8",trim:"#D9BC8C",deep:"#2C2733",sof
   {n:"午夜藍",body:"#1F2742",trim:"#D9BC8C",deep:"#141A2E",soft:"#E9ECF5"},{n:"鼠尾草",body:"#B7C4B1",trim:"#C6A271",deep:"#2E3A2C",soft:"#EEF2EB"},{n:"薰衣草",body:"#CBBFE3",trim:"#C9A57A",deep:"#352C4A",soft:"#F1EDF8"}];
 /* 裁切框＝餐車上那一格的比例：窗口這側 360×260、另一側大橫幅 340×380、杯套 102×112 */
 const TK_IMG_R={banner:360/260,banner2:340/380,sleeve:102/112};
-const TRUCK_DECO0=()=>({pal:0,slogan:"",from:"",menu:["","",""],banner:null,banner2:null,sleeve:null,balloons:true,lights:true,flowers:true,ribbon:true});
+const TRUCK_DECO0=()=>({pal:0,slogan:"",from:"",menu:["","",""],banner:null,banner2:null,sleeve:null,balloons:true,lights:true,flowers:true,ribbon:true,stand:true});
 const TRUCK3D=(()=>{
   let inst=null;   /* 同一時間只有一台在畫（換頁時把畫布搬到新的位置，不重新載入） */
   function photo(x,img,X,Y,W,H,P,r){ X3.rr(x,X,Y,W,H,r); x.fillStyle=P.soft; x.fill(); x.save(); X3.rr(x,X,Y,W,H,r); x.clip();
@@ -16,12 +16,12 @@ const TRUCK3D=(()=>{
   async function build(I){ const d=I.deco, P=TRUCK_PAL[d.pal]||TRUCK_PAL[0], my=++I.ver;
     const [ban,ban2,slv]=await Promise.all([loadImg(d.banner),loadImg(d.banner2||d.banner),loadImg(d.sleeve)]);   /* 兩側各自一張（舊的餐車只有一張就兩邊共用） */ if(my!==I.ver||I.dead) return;
     try{ await Promise.race([document.fonts.load(`700 40px "Playfair Display"`),new Promise(r=>setTimeout(r,1200))]); }catch(e){}
-    if(I.truck){ I.scene.remove(I.truck); I.truck.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+    if(I.truck){ I.scene.remove(I.truck,I.props); [I.truck,I.props].forEach(G=>G&&G.traverse(o=>{ if(o.geometry) o.geometry.dispose(); [].concat(o.material||[]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); })); }
     const g=new THREE.Group(), A=I.anim={balloons:[],glows:[],steam:[]};
     const add=(geo,m,x,y,z,o={})=>{ const me=new THREE.Mesh(geo,m); me.position.set(x,y,z); if(o.rx) me.rotation.x=o.rx; if(o.ry) me.rotation.y=o.ry; if(o.rz) me.rotation.z=o.rz; if(o.s) me.scale.set(...o.s); me.castShadow=o.shadow!==false; me.receiveShadow=true; (o.to||g).add(me); return me; };
     const plane=(w,h,tex,x,y,z,ry=0,o={})=>{ const m=new THREE.MeshPhysicalMaterial({map:tex,roughness:o.rough??.45,clearcoat:o.coat??.3,clearcoatRoughness:.1,transparent:!!o.alpha,alphaTest:o.alpha?.5:0,side:o.ds?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.5});
       const me=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); me.position.set(x,y,z); me.rotation.y=ry; if(o.rx!=null){ me.rotation.order="YXZ"; me.rotation.x=o.rx; } me.castShadow=!!o.cast; me.receiveShadow=true; g.add(me); return me; };
-    const body=X3.paint(P.body), gold=X3.gold(P.trim), chrome=X3.chrome(), glass=X3.glass(), ink=P.deep;
+    const body=X3.paint(P.body), gold=X3.gold(P.trim), chrome=X3.chrome(), glass=X3.glass(), ink=P.deep, ink2=X3.matte("#3A2E2A",.6);
     const name=d.name||"HAECHU", title=d.title||name, slogan=(d.slogan||"").trim()||"一起加油！", from=(d.from||"").trim()||"粉絲", menu=(d.menu||[]).map(s=>(s||"").trim());
     const M=[menu[0]||`${name} 拿鐵`,menu[1]||"香草可頌",menu[2]||"草莓氣泡飲"];
     /* 12/9 二版：經典復古餐車（圓鼻子、整片車頂一樣高、雙色烤漆、車身直條凹凸紋、門縫） */
@@ -30,6 +30,7 @@ const TRUCK3D=(()=>{
     { const sh=new THREE.Shape(), th=Math.asin(.15/.48), arch=x=>sh.absarc(x,.4,.48,Math.PI-th,th,true);
       sh.moveTo(-1.88,.55); arch(-1.35); sh.lineTo(1.55-.456,.55); arch(1.55); sh.lineTo(2.06,.55); sh.quadraticCurveTo(2.2,.55,2.2,.7); sh.lineTo(2.2,1.06); sh.quadraticCurveTo(2.22,1.3,2.12,1.4);
       sh.lineTo(2.03,2.1); sh.quadraticCurveTo(2,2.42,1.68,2.42); sh.lineTo(-1.72,2.42); sh.quadraticCurveTo(-2,2.42,-2,2.14); sh.lineTo(-2,.67); sh.quadraticCurveTo(-2,.55,-1.88,.55);
+      { const o=new THREE.Path(); o.moveTo(-1.55,1.17); o.lineTo(-1.55,2.03); o.lineTo(-.01,2.03); o.lineTo(-.01,1.17); o.lineTo(-1.55,1.17); sh.holes.push(o); }   /* 1/2 出餐窗口真的挖開（另一側被大橫幅蓋住） */
       const geo=new THREE.ExtrudeGeometry(sh,{depth:1.74,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:8,curveSegments:28}); geo.translate(0,0,-.87); geo.computeVertexNormals();
       body.clippingPlanes=cut(1.04); low.clippingPlanes=cutB(1.04); body.clipShadows=low.clipShadows=true; add(geo,body,0,0,0); add(geo,low,0,0,0); }
     // 腰線（香檳金）
@@ -73,9 +74,26 @@ const TRUCK3D=(()=>{
         const cap=new THREE.Mesh(new THREE.SphereGeometry(.07,24,16),gold); cap.scale.z=.45; cap.position.z=.19; wg.add(cap);
         for(let i=0;i<5;i++){ const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.03,8),gold); n.rotation.x=Math.PI/2; const a=i/5*Math.PI*2; n.position.set(Math.cos(a)*.105,Math.sin(a)*.105,.18); wg.add(n); }
         add(new THREE.TorusGeometry(.5,.04,10,48,Math.PI-.62),low,x,.4,k*.99,{rz:.31,shadow:false}); })); }
-    // 出餐窗口（+z）
-    add(X3.rbox(1.6,.94,.06,.05),gold,-.78,1.6,.95);
-    plane(1.46,.8,X3.ctex(320,176,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#3A3038"); gr.addColorStop(1,"#1C171D"); x.fillStyle=gr; x.fillRect(0,0,w,h); x.fillStyle="rgba(255,226,170,.85)"; for(let i=0;i<4;i++){ x.beginPath(); x.arc(40+i*80,26,7,0,7); x.fill(); } x.fillStyle="rgba(255,255,255,.07)"; x.fillRect(0,h*.55,w,3); }),-.78,1.6,.985,0,{coat:.6});
+    // 出餐窗口（+z）：1/2 三版：挖開的窗口，看得到裡面的吧台、咖啡機、層架、吊燈
+    { const fx=-.78, fy=1.6; [[1.6,.07,0,.44],[1.6,.07,0,-.44]].forEach(([w,h,x,y])=>add(X3.rbox(w,h,.07,.025),gold,fx+x,fy+y,.95)); [-.765,.765].forEach(x=>add(X3.rbox(.07,.94,.07,.025),gold,fx+x,fy,.95));
+      const bm=o=>new THREE.MeshBasicMaterial({side:THREE.BackSide,...o}), wood=(a,b)=>X3.ctex(256,128,(x,w,h)=>{ const q=x.createLinearGradient(0,0,0,h); q.addColorStop(0,a); q.addColorStop(1,b); x.fillStyle=q; x.fillRect(0,0,w,h); x.fillStyle="rgba(60,30,10,.16)"; for(let i=0;i<8;i++) x.fillRect(i*32,0,1.5,h); });
+      const back=X3.ctex(1024,512,(x,w,h)=>{ const q=x.createRadialGradient(w/2,h*.2,40,w/2,h*.4,w*.62); q.addColorStop(0,"#FFE7C2"); q.addColorStop(.55,"#D9AE7C"); q.addColorStop(1,"#8A5F3E"); x.fillStyle=q; x.fillRect(0,0,w,h); x.fillStyle="rgba(80,45,20,.18)"; for(let i=0;i<20;i++) x.fillRect(i*52,0,2,h);
+        const shelf=y=>{ x.fillStyle="#6B4428"; x.fillRect(40,y,w-80,12); x.fillStyle="rgba(0,0,0,.2)"; x.fillRect(40,y+12,w-80,8); }, bot=(X,y,c,W,H)=>{ x.fillStyle=c; X3.rr(x,X,y-H,W,H,8); x.fill(); x.fillRect(X+W*.32,y-H-22,W*.36,24); x.fillStyle="rgba(255,255,255,.55)"; X3.rr(x,X+4,y-H*.66,W-8,H*.34,3); x.fill(); x.fillStyle="rgba(255,255,255,.3)"; x.fillRect(X+4,y-H+6,4,H-12); }, cup=(X,y)=>{ x.fillStyle="#FFFDF8"; x.beginPath(); x.moveTo(X,y-44); x.lineTo(X+38,y-44); x.lineTo(X+32,y); x.lineTo(X+6,y); x.fill(); x.fillStyle=P.trim; x.fillRect(X+3,y-32,32,14); x.fillStyle=ink; x.fillRect(X-2,y-50,42,8); };
+        shelf(190); shelf(345); ["#B4533F","#D69A3C","#7C9A62","#8C6AA8","#C9778A"].forEach((c,i)=>bot(70+i*58,190,c,40,92)); [0,1,2,3,4,5].forEach(i=>cup(420+i*50,190)); [0,1,2].forEach(i=>cup(432+i*50,136));
+        x.fillStyle="#2A221F"; X3.rr(x,770,66,190,118,10); x.fill(); x.strokeStyle=P.trim; x.lineWidth=5; X3.rr(x,770,66,190,118,10); x.stroke(); x.fillStyle="#FFF3DE"; x.textAlign="center"; x.font=`italic 700 40px ${SERIF}`; x.fillText("Thank",865,118); x.fillText("you",865,160);
+        [0,1,2,3].forEach(i=>{ x.fillStyle=i%2?"#E9D8BE":"#F8EFDF"; X3.rr(x,80+i*74,278,62,67,8); x.fill(); x.fillStyle="#6B4428"; x.fillRect(80+i*74,272,62,12); x.fillStyle=["#5A3823","#C98F4E","#E8C9A0","#8B5A3A"][i]; x.beginPath(); x.arc(111+i*74,318,15,0,7); x.fill(); }); ["#C75D52","#E0A84A","#7FA08A"].forEach((c,i)=>bot(430+i*56,345,c,38,76));
+        x.fillStyle="#F4EEE4"; X3.rr(x,700,296,70,49,8); x.fill(); x.fillStyle="#5C8457"; for(let i=0;i<9;i++){ x.beginPath(); x.ellipse(735+Math.cos(i*.7-2.9)*40,284+Math.sin(i*.7-2.9)*30,26,10,i*.7-2.9,0,7); x.fill(); } [0,1,2].forEach(i=>cup(820+i*48,345)); });
+      const side=wood("#F0CD9C","#9A6B45"), top=wood("#FFE9C8","#F3CE9A"), bot=wood("#7A5033","#5B3A25"), box=new THREE.Mesh(new THREE.BoxGeometry(1.4,.72,1.5),[bm({map:side}),bm({map:side}),bm({map:top}),bm({map:bot}),bm({visible:false}),bm({visible:false})]); box.position.set(fx,fy,.2); g.add(box);
+      const bw=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.72),new THREE.MeshBasicMaterial({map:back})); bw.position.set(fx,fy,-.5); g.add(bw); A.room=[box,bw];
+      // 咖啡機
+      { const y=1.25, cx=-1.1, cz=.42; add(X3.rbox(.46,.1,.3,.03),chrome,cx,y+.07,cz,{shadow:false}); add(X3.rbox(.46,.16,.24,.04),X3.paint(P.body),cx,y+.27,cz-.03,{shadow:false}); add(X3.rbox(.4,.02,.2,.008),gold,cx,y+.365,cz-.03,{shadow:false}); [-.11,.11].forEach(k=>{ add(new THREE.CylinderGeometry(.035,.03,.06,20),chrome,cx+k,y+.18,cz+.08,{shadow:false}); add(X3.rbox(.022,.022,.13,.008),X3.matte("#3B2418",.6),cx+k,y+.17,cz+.16,{shadow:false}); add(new THREE.CylinderGeometry(.03,.024,.05,20),X3.paint("#FFFFFF"),cx+k,y+.145,cz+.06,{shadow:false}); }); [-.14,0,.14].forEach(k=>add(new THREE.SphereGeometry(.012,10,8),X3.emit(k?"#FFD48A":"#8CFFB0",1.6),cx+k,y+.27,cz+.095,{shadow:false})); }
+      // 磨豆機、疊起來的杯子、蛋糕罩
+      add(new THREE.CylinderGeometry(.055,.07,.2,24),X3.matte("#2B2429",.45),-.7,1.35,.36,{shadow:false}); add(new THREE.CylinderGeometry(.075,.045,.1,24),X3.glass("#6B4A36",.7),-.7,1.5,.36,{shadow:false});
+      [0,1,2,3].forEach(i=>add(new THREE.CylinderGeometry(.04,.032,.07,20),X3.paint("#FFFCF6"),-.5,1.29+i*.035,.42,{shadow:false}));
+      add(new THREE.CylinderGeometry(.14,.14,.02,32),gold,-.25,1.27,.45,{shadow:false}); add(new THREE.CylinderGeometry(.1,.1,.08,32),X3.paint("#F7D9D5",{rough:.6}),-.25,1.32,.45,{shadow:false}); for(let i=0;i<6;i++) add(new THREE.SphereGeometry(.018,10,8),X3.paint("#C4384A"),-.25+Math.cos(i*1.047)*.07,1.375,.45+Math.sin(i*1.047)*.07,{shadow:false}); add(new THREE.SphereGeometry(.135,28,16,0,7,0,1.57),X3.glass("#FFFFFF",.16),-.25,1.28,.45,{shadow:false});
+      // 吊燈
+      [-1.2,-.78,-.36].forEach((x,i)=>{ add(new THREE.CylinderGeometry(.004,.004,.08,6),ink2,x,1.92,.5,{shadow:false}); add(new THREE.ConeGeometry(.07,.07,24,1,true),gold,x,1.86,.5,{shadow:false}); add(new THREE.SphereGeometry(.03,14,10),X3.emit("#FFE2A6",2.4),x,1.835,.5,{shadow:false}); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),color:X3.C("#FFD08A"),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5})); sp.position.set(x,1.82,.52); sp.scale.set(.3,.3,1); g.add(sp); });
+      const pl=new THREE.PointLight(0xFFD29A,.7,2.6,2); pl.position.set(fx,1.75,1.05); g.add(pl); A.inL=pl; }
     add(X3.rbox(1.78,.06,.42,.03),X3.paint("#EFE6DA",{rough:.2}),-.78,1.15,1.13);
     // 杯子（杯套照片）
     const sleeveT=X3.ctex(256,128,(x,w,h)=>{ x.fillStyle=P.soft; x.fillRect(0,0,w,h); photo(x,slv,w*.3,8,w*.4,h-16,P,10); x.fillStyle=P.trim; x.fillRect(0,0,w,6); x.fillRect(0,h-6,w,6); });
@@ -130,11 +148,30 @@ const TRUCK3D=(()=>{
     // 緞帶（緞面）
     if(d.ribbon){ const m=new THREE.MeshPhysicalMaterial({color:X3.C(P.trim),roughness:.3,metalness:.3,clearcoat:.6}); [1,-1].forEach(s=>{ const r=add(new THREE.ConeGeometry(.13,.26,4),m,.62+s*.13,.7,1.03,{rz:s*Math.PI/2,s:[1,1,.35]}); });
       add(new THREE.SphereGeometry(.055,16,12),m,.62,.7,1.04); }
-    /* 12/9 地上的倒影：整台車上下翻一份、很淡，像展示間的亮面地板 */
-    const ref=g.clone(true); ref.scale.y=-1; ref.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; if(o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; const nm=ms.map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity??1)*.07; if(m.clippingPlanes) c.clippingPlanes=m.clippingPlanes.map(q=>new THREE.Plane(new THREE.Vector3(0,-q.normal.y,0),q.constant)); c.depthWrite=false; return c; }); o.material=Array.isArray(o.material)?nm:nm[0]; } });
-    g.position.set(-.1,0,0); ref.position.set(-.1,0,0); I.truck=new THREE.Group(); I.truck.add(g,ref); I.scene.add(I.truck); I.truck.rotation.y=I.yaw; I.truck.position.x=I.drive?-9:0; if(I.drive) I.dt0=performance.now(); }
+    /* 1/2 車子旁邊：直立海報（放窗口那張照片）、甜點桌；車開到了才擺出來 */
+    const pr=new THREE.Group(), pa=(geo,m,x,y,z,o={})=>add(geo,m,x,y,z,{...o,to:pr});
+    if(d.stand!==false){ const bx=2.98, bz=1.0, t=X3.ctex(480,1120,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#FFFFFF"); gr.addColorStop(1,P.soft); x.fillStyle=gr; x.fillRect(0,0,w,h); photo(x,ban||ban2,26,26,w-52,640,P,16);
+        x.textAlign="center"; x.fillStyle=ink; let f=92; x.font=`700 ${f}px ${SERIF}`; while(f>30&&x.measureText(name).width>w-60){ f-=6; x.font=`700 ${f}px ${SERIF}`; } x.fillText(name,w/2,772); x.fillStyle=P.trim; x.fillRect(w/2-50,800,100,4); x.fillStyle=ink; f=44; x.font=`600 ${f}px ${SANS}`; const a=slogan.slice(0,10), b=slogan.slice(10,20); x.fillText(a,w/2,872); if(b) x.fillText(b,w/2,928);
+        x.fillStyle=P.trim; x.font=`italic 600 34px ${SERIF}`; x.fillText(`From. ${from}`.slice(0,20),w/2,1010); x.fillStyle=P.body; x.fillRect(0,h-34,w,34); x.fillStyle=P.trim; x.fillRect(0,h-38,w,4); });
+      const st=new THREE.Group(); st.position.set(bx,0,bz); st.rotation.y=.42; pr.add(st); const m=new THREE.MeshPhysicalMaterial({map:t,roughness:.5,clearcoat:.3,side:THREE.DoubleSide,envMapIntensity:.5}); const pm=add(new THREE.PlaneGeometry(.78,1.82),m,0,1.06,.03,{to:st}); pm.rotation.x=-.05;
+      [1,-1].forEach(k=>add(new THREE.CylinderGeometry(.012,.012,1.98,10),chrome,0,1.02,-.01,{to:st,rz:k*.4,rx:-.05})); add(new THREE.CylinderGeometry(.06,.06,.05,20),X3.matte("#2A2730",.5),0,1.04,-.03,{to:st,rx:Math.PI/2}); [-.34,.34].forEach(k=>add(X3.rbox(.05,.03,.52,.012),X3.matte("#2A2730",.5),k,.02,-.02,{to:st})); }
+    { const tx=-1.72, tz=1.95; pa(new THREE.CylinderGeometry(.42,.42,.035,48),X3.paint("#F3E7D6",{rough:.35}),tx,.66,tz); pa(new THREE.TorusGeometry(.42,.014,10,56),gold,tx,.66,tz,{rx:Math.PI/2}); pa(new THREE.CylinderGeometry(.025,.025,.62,14),gold,tx,.34,tz); pa(new THREE.CylinderGeometry(.22,.24,.03,36),gold,tx,.02,tz);
+      // 兩層點心架＋馬卡龍
+      pa(new THREE.CylinderGeometry(.006,.006,.34,8),gold,tx-.1,.85,tz-.05); [[.2,.7],[.14,.86]].forEach(([r,y],k)=>{ pa(new THREE.CylinderGeometry(r,r*.94,.014,36),X3.paint("#FFFDF9"),tx-.1,y,tz-.05); const n=k?5:8; for(let i=0;i<n;i++){ const a=i/n*6.283, c=["#F3B8C4","#BFD8C2","#F4DFA8","#CDBBE6"][(i+k)%4], X=tx-.1+Math.cos(a)*r*.68, Z=tz-.05+Math.sin(a)*r*.68; [0,.026].forEach(q=>pa(new THREE.SphereGeometry(.036,16,10),X3.matte(c,.6),X,y+.02+q,Z,{s:[1,.42,1],shadow:false})); pa(new THREE.CylinderGeometry(.031,.031,.012,16),X3.matte("#FFF6EA",.7),X,y+.033,Z,{shadow:false}); } });
+      // 兩杯飲料（杯套照片）
+      [[.17,.12],[.27,-.06]].forEach(([dx,dz])=>{ pa(new THREE.CylinderGeometry(.06,.046,.2,28),X3.paint("#FBFAF7",{rough:.25}),tx+dx,.78,tz+dz); const sl=pa(new THREE.CylinderGeometry(.0615,.0545,.09,28,1,true),new THREE.MeshPhysicalMaterial({map:sleeveT,roughness:.5,clearcoat:.2}),tx+dx,.775,tz+dz); sl.rotation.y=Math.PI/2; pa(new THREE.CylinderGeometry(.065,.065,.02,28),X3.paint(ink,{rough:.3}),tx+dx,.888,tz+dz); });
+      if(d.flowers){ pa(new THREE.CylinderGeometry(.045,.035,.13,20),X3.glass("#DCEFF2",.45),tx+.02,.745,tz-.24); [[0,0,0],[.07,-.02,.03],[-.07,-.01,.02],[.02,.05,-.05]].forEach(([a,b,c],i)=>{ for(let k=0;k<5;k++) pa(new THREE.SphereGeometry(.034,12,8),X3.matte(i%2?"#F7C9D0":"#FFF7F0",.7),tx+.02+a+Math.cos(k*1.257)*.03,.88+b,tz-.24+c+Math.sin(k*1.257)*.03,{s:[1,.7,1],shadow:false}); }); } }
+    g.position.set(-.1,0,0); I.truck=new THREE.Group(); I.truck.add(g); I.scene.add(I.truck); I.truck.rotation.y=I.yaw; I.truck.position.x=I.drive?-9:0; if(I.drive) I.dt0=performance.now();
+    pr.position.set(-.1,0,0); I.props=new THREE.Group(); I.props.add(pr); I.props.rotation.y=I.yaw; I.pin=I.drive?0:I.pin==null?1:I.pin; I.props.scale.setScalar(Math.max(.001,I.pin)); I.scene.add(I.props); light(I); }
+  /* 白天／晚上：晚上把環境光壓低，燈串、招牌、車燈、窗口自己亮 */
+  function light(I){ const n=!!I.night, L=I.lt; L.hemi.intensity=n?.1:.38; L.key.intensity=n?.22:1.15; L.key.color.set(n?0x9FB4FF:0xFFF4E8); L.rim.intensity=n?.5:.45; L.rim.color.set(n?0x8E7BFF:0xE8EEFF); I.R.toneMappingExposure=n?1.12:.96;
+    [I.truck,I.props,I.floor].forEach(G=>G&&G.traverse(o=>{ const m=o.material; if(!m||Array.isArray(m)) return; if(m.envMapIntensity!=null&&m.isMeshStandardMaterial){ if(m.userData.e0==null) m.userData.e0=m.envMapIntensity; m.envMapIntensity=m.userData.e0*(n?.2:1); } }));
+    const nn=new Set(I.anim.neon||[]); [I.truck,I.props].forEach(G=>G&&G.traverse(o=>{ const m=o.material; if(!m||Array.isArray(m)||!m.map||!m.isMeshPhysicalMaterial||nn.has(m)) return; if(!m.emissiveMap){ m.emissive=X3.C("#FFFFFF"); m.emissiveMap=m.map; m.needsUpdate=true; } m.emissiveIntensity=n?.5:0; }));   /* 晚上照片、海報、菜單也看得清楚 */
+    const A=I.anim; if(A.inL) A.inL.intensity=n?1.9:.7; (A.neon||[]).forEach(m=>m.emissiveIntensity=n?1.25:.55); (A.neonGl||[]).forEach(s=>s.material.opacity=n?.6:.3); (A.lamps||[]).forEach(l=>{ l.sp.material.opacity=n?.95:.5; l.sp.scale.set(l.sz*(n?2.1:1),l.sz*(n?2.1:1),1); }); }
+  function night(b){ if(!inst) return; inst.night=!!b; if(inst.truck) light(inst); }
+  function look(y,dist){ if(inst){ inst.hold=y!=null; inst.ty=y; inst.td=dist||(inst.hold?14.2:null); } }
   async function mount(el,deco,o={}){
-    if(inst&&!inst.dead){ el.appendChild(inst.R.domElement); inst.el=el; if(o.drive) { inst.drive=true; inst.dt0=performance.now(); } set(deco); resume(); return inst; }
+    if(inst&&!inst.dead){ el.appendChild(inst.R.domElement); inst.el=el; if(o.night!=null&&inst.night!==!!o.night) night(o.night); if(o.drive) { inst.drive=true; inst.pin=0; inst.dt0=performance.now(); } set(deco); resume(); return inst; }
     let T; try{ T=await loadThree(); }catch(e){ el.innerHTML=`<p class="trk-fail">3D 載入失敗，請重新整理</p>`; return null; }
     if(!el.isConnected) return null;
     const R=X3.renderer(); R.shadowMap.enabled=true; R.localClippingEnabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -142,15 +179,16 @@ const TRUCK3D=(()=>{
     const hemi=new THREE.HemisphereLight(0xFFF8F0,0x3A3238,.35); scene.add(hemi);
     const key=new THREE.DirectionalLight(0xFFF4E8,1.15); key.position.set(4,8,6); key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:25}); key.shadow.radius=5; key.shadow.bias=-.0005; scene.add(key);
     const rim=new THREE.DirectionalLight(0xE8EEFF,.45); rim.position.set(-6,4,-5); scene.add(rim);
-    // 地面：只留柔和的影子（背景用頁面的顏色）＋一圈淡淡的展示台
-    const sh=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),new THREE.ShadowMaterial({opacity:.22})); sh.rotation.x=-Math.PI/2; sh.receiveShadow=true; scene.add(sh);
+    // 地面：一塊石板廣場，邊緣慢慢淡掉
+    const ft=X3.ctex(1024,1024,(x,w,h)=>{ x.fillStyle="#D9D1C7"; x.fillRect(0,0,w,h); const q=64; for(let r=0;r<16;r++) for(let c=-1;c<17;c++){ const v=((r*7+c*13)%9+9)%9; x.fillStyle=`hsl(${30+v},${14+v%3*2}%,${79+v*1.1}%)`; X3.rr(x,c*q+(r%2)*q/2+2,r*q+2,q-4,q-4,5); x.fill(); } x.globalCompositeOperation="destination-in"; const gr=x.createRadialGradient(w/2,h/2,w*.26,w/2,h/2,w*.5); gr.addColorStop(0,"#000"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,w,h); });
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(10.5,10.5),new THREE.MeshStandardMaterial({map:ft,transparent:true,color:0xCFC8C0,roughness:.8,metalness:0,envMapIntensity:.4,depthWrite:false})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; floor.renderOrder=-2; scene.add(floor);
     const cst=X3.ctex(256,256,(x,w,h)=>{ const gr=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,"rgba(0,0,0,.55)"); gr.addColorStop(.55,"rgba(0,0,0,.22)"); gr.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=gr; x.fillRect(0,0,w,h); });
-    const contact=new THREE.Mesh(new THREE.PlaneGeometry(5.6,3.3),new THREE.MeshBasicMaterial({map:cst,transparent:true,depthWrite:false})); contact.rotation.x=-Math.PI/2; contact.position.y=.005; scene.add(contact);
-    inst={R,scene,cam,el,contact,deco:{...TRUCK_DECO0(),...deco},ver:0,yaw:-.55,pitch:.3,dist:12.6,vy:0,idle:0,dead:false,paused:false,drive:!!o.drive,dt0:performance.now(),anim:{balloons:[],glows:[],steam:[]}};
+    const contact=new THREE.Mesh(new THREE.PlaneGeometry(5.6,3.3),new THREE.MeshBasicMaterial({map:cst,transparent:true,depthWrite:false})); contact.rotation.x=-Math.PI/2; contact.position.y=.005; contact.renderOrder=-1; scene.add(contact);
+    inst={R,scene,cam,el,contact,floor,lt:{hemi,key,rim},night:!!o.night,deco:{...TRUCK_DECO0(),...deco},ver:0,yaw:-.55,pitch:.3,dist:14.2,vy:0,idle:0,dead:false,paused:false,drive:!!o.drive,dt0:performance.now(),anim:{balloons:[],glows:[],steam:[]}};
     el.appendChild(R.domElement); R.domElement.className="trk-cv";
     // 拖曳旋轉、兩指縮放；放開後慢慢自己轉
     const cv=R.domElement, ptr=new Map(); let pinch0=0, dist0=12.6;
-    cv.addEventListener("pointerdown",e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); dist0=inst.dist; } inst.idle=0; });
+    cv.addEventListener("pointerdown",e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); dist0=inst.dist; } inst.idle=0; inst.ty=null; });
     cv.addEventListener("pointermove",e=>{ const p=ptr.get(e.pointerId); if(!p) return; const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
       if(ptr.size===1){ inst.yaw+=dx*.011; inst.vy=dx*.011; inst.pitch=Math.max(.05,Math.min(.62,inst.pitch+dy*.006)); }
       else if(ptr.size===2){ const [a,b]=[...ptr.values()], dd=Math.hypot(a.x-b.x,a.y-b.y); if(pinch0) inst.dist=Math.max(8,Math.min(18,dist0*pinch0/dd)); } inst.idle=0; });
@@ -163,11 +201,13 @@ const TRUCK3D=(()=>{
     const f=now=>{ if(I.dead||I!==inst) return; const cv=I.R.domElement; if(!cv.isConnected){ I.paused=true; return; }
       const dt=Math.min(.05,(now-last)/1000); last=now; const t=now/1000;
       const w=cv.clientWidth||I.el.clientWidth, h=cv.clientHeight||I.el.clientHeight; if(w&&h&&(I._w!==w||I._h!==h)){ I._w=w; I._h=h; I.R.setSize(w,h,false); I.cam.aspect=w/h; I.cam.fov=w/h<.8?36:28; I.cam.updateProjectionMatrix(); }
-      if(!I.ptr.size){ I.idle+=dt; I.yaw+=I.vy; I.vy*=.93; if(I.idle>2.5) I.yaw+=dt*.22; }
+      if(I.ptr.size>1) I.td=null; if(I.td){ I.dist+=(I.td-I.dist)*Math.min(1,dt*4); if(Math.abs(I.td-I.dist)<.02) I.td=null; }
+      if(!I.ptr.size){ I.idle+=dt; if(I.ty!=null){ let q=(I.ty-I.yaw)%(Math.PI*2); if(q>Math.PI) q-=Math.PI*2; if(q<-Math.PI) q+=Math.PI*2; I.yaw+=q*Math.min(1,dt*4.5); I.vy=0; if(Math.abs(q)<.01) I.ty=null; } else { I.yaw+=I.vy; I.vy*=.93; if(I.idle>2.5&&!I.hold) I.yaw+=dt*.22; } }
       const wv=dt>0?(I.yaw-(I._py??I.yaw))/dt:0; I._py=I.yaw; I._av=(I._av||0)*.8+wv*.2; const acc=dt>0?(I._av-(I._pav||0))/dt:0; I._pav=I._av;
       let ax=0; if(I.truck){ const px=I.truck.position.x, vx=dt>0?(px-(I._px??px))/dt:0; ax=dt>0?(vx-(I._vx||0))/dt:0; I._px=px; I._vx=vx; }
       const spring=(s,ta,tb)=>{ s.v+=((ta-s.a)*s.k*s.k*9-s.v*2.2)*dt; s.a+=s.v*dt; s.vb+=((tb-s.b)*s.k*s.k*9-s.vb*2.2)*dt; s.b+=s.vb*dt; };
       if(I.contact&&I.truck){ I.contact.rotation.z=I.yaw; I.contact.position.x=I.truck.position.x; }
+      if(I.floor) I.floor.rotation.z=I.yaw; if(I.props){ I.props.rotation.y=I.yaw; if(!I.drive&&I.pin<1){ I.pin=Math.min(1,I.pin+dt*2.2); const e=1-Math.pow(1-I.pin,3); I.props.scale.setScalar(Math.max(.001,e)); } else if(I.drive) I.props.scale.setScalar(.001); }
       if(I.truck){ I.truck.rotation.y=I.yaw;
         if(I.drive){ const u=Math.min(1,(now-I.dt0)/2200), e=1-Math.pow(1-u,3); I.truck.position.x=-9*(1-e); I.truck.position.y=u<1?Math.abs(Math.sin(u*20))*.03*(1-u):0; if(u>=1) I.drive=false; } }
       const ty=1.45; I.cam.position.set(0,ty+Math.sin(I.pitch)*I.dist,Math.cos(I.pitch)*I.dist); I.cam.lookAt(0,ty-.05,0);
@@ -180,6 +220,6 @@ const TRUCK3D=(()=>{
       I.anim.steam.forEach(s=>{ const u=((t*.45+s.ph)%1.6)/1.6; s.sp.position.y=1.48+u*.42; s.sp.position.x=s.cx+Math.sin(u*6+s.ph)*.03; s.sp.material.opacity=Math.sin(u*Math.PI)*.3; s.sp.scale.setScalar(.12+u*.18); });
       I.R.render(I.scene,I.cam); requestAnimationFrame(f); };
     requestAnimationFrame(f); }
-  function drive(){ if(inst){ inst.drive=true; inst.dt0=performance.now(); } }
-  return {mount,set,drive,get inst(){ return inst; }};
+  function drive(){ if(inst){ inst.drive=true; inst.pin=0; inst.dt0=performance.now(); } }
+  return {mount,set,drive,night,look,get inst(){ return inst; }};
 })();

@@ -135,7 +135,7 @@ function clickTie(a,t,e,r){ switch(a){
     case "tkNew": { const ms=tkTargets(); ui.tkD={mid:ms[0]||null,shares:1,deco:{...TRUCK_DECO0(),from:tkNm()||""}}; render(); window.scrollTo(0,0); break; }
     case "tkMid": tkKeep(); ui.tkD.mid=t.dataset.v; render(); break;
     case "tkPal": tkKeep(); ui.tkD.deco.pal=+t.dataset.v; render(); break;
-    case "tkTog": tkKeep(); ui.tkD.deco[t.dataset.v]=!ui.tkD.deco[t.dataset.v]; render(); break;
+    case "tkTog": tkKeep(); ui.tkD.deco[t.dataset.v]=ui.tkD.deco[t.dataset.v]===false||(!ui.tkD.deco[t.dataset.v]&&t.dataset.v!=="stand"); render(); break;
     case "tkShares": tkKeep(); ui.tkD.shares=Math.max(1,Math.min(5,ui.tkD.shares+(+t.dataset.v))); render(); break;
     case "tkCancel": ui.tkD=null; render(); break;
     case "tkImg": { tkKeep(); const k=t.dataset.v, inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";

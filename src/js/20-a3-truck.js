@@ -65,38 +65,47 @@ function tkKind(t){ const m=tkM(t.mid), gid=m&&m.group, d=tkDeliverTs(t); if(!gi
 const tkStTxt=(t,st)=>st==="wait"?`準備中・等${tkKind(t)}那天送到`:TK_ST[st];
 function tkDraftDeco(){ const d=ui.tkD; if(!d) return null; const m=tkM(d.mid), g=m&&tkG(m.group); return {...d.deco,name:m?m.name:"",title:g?g.name:""}; }
 function tkDecoOf(t){ const m=tkM(t.mid), g=m&&tkG(m.group); return {...TRUCK_DECO0(),...(t.deco||{}),name:m?m.name:"",title:g?g.name:""}; }
+/* 1/2 3D 那一框：右下角可以切白天／晚上（沒按過就照現在的時間） */
+const tkNt=()=>ui.tkNight==null?(new Date().getHours()>=18||new Date().getHours()<6):ui.tkNight;
+const tkStage=id=>`<div class="trk-stage ${tkNt()?"night":""} ${ui.tkD?"ed":""}" id="${id}"><span class="trk-load">載入中…</span><button class="trk-nt" data-a="tkNight" aria-label="切換白天、晚上">${tkNt()?"白天":"晚上"}</button></div>`;
+const tkRecent=f=>getTrucks().filter(t=>f.includes(t.gid)&&tkState(t)==="done"&&!tkPaidMe(t)).sort((a,b)=>tkDeliverTs(b)-tkDeliverTs(a)).slice(0,6);
 function viewTruckFan(){ const me=myEmail(), f=followed(), all=getTrucks(), mine=all.filter(tkPaidMe), open=all.filter(t=>f.includes(t.gid)&&!tkFunded(t)&&!tkPaidMe(t)&&!isSelfGid(t.gid));
   const d=ui.tkD, view=!d&&ui.tkView&&all.find(t=>t.id===ui.tkView)||(!d&&mine[mine.length-1])||null;
   const row=(t,act)=>{ const st=tkState(t), m=tkM(t.mid); return `<button class="trk-row ${ui.tkView===t.id&&!d?"on":""}" data-a="tkView" data-v="${t.id}"><span class="trk-dot" style="background:${(TRUCK_PAL[(t.deco||{}).pal]||TRUCK_PAL[0]).body}"></span><span class="trk-ri"><b>${esc(m.name)}</b><small>From. ${esc((t.deco&&t.deco.from)||t.byName||"粉絲")}・${t.shares>1?`${t.paid.length}／${t.shares} 人`:"一個人送"}・${tkStTxt(t,st)}${st==="fund"?`・剩 ${tkLeftTxt(t)}`:""}</small></span>${act?`<span class="trk-join" data-a="tkJoin" data-v="${t.id}">${fmt(tkShare(t))} 一起出</span>`:""}</button>`; };
   ui._tkDeco=d?tkDraftDeco():view?tkDecoOf(view):{...TRUCK_DECO0(),name:"HAECHU",title:"HAECHU"};
   return coreHead("應援餐車")+`<main class="page trk">
-    <div class="trk-stage" id="tk3d"><span class="trk-load">載入中…</span></div>
+    ${tkStage("tk3d")}
     ${d?tkEditor(d):`${points()<=0&&session().role==="fan"?`<button class="btn btn-soft btn-block trk-new" disabled>訂一台應援餐車・${fmt(TRUCK_PRICE)} 積分</button>`:`<button class="btn btn-main btn-block trk-new" data-a="tkNew">訂一台應援餐車・${fmt(TRUCK_PRICE)} 積分</button>`}
       ${open.length?`<div class="section-h">一起出錢</div><section class="card trk-list">${open.map(t=>row(t,true)).join("")}</section>`:""}
-      <div class="section-h">我的餐車</div>${mine.length?`<section class="card trk-list">${mine.slice().reverse().map(t=>row(t,false)).join("")}</section>`:`<p class="me-none">還沒有餐車</p>`}`}
+      <div class="section-h">我的餐車</div>${mine.length?`<section class="card trk-list">${mine.slice().reverse().map(t=>row(t,false)).join("")}</section>`:`<div class="trk-how">${[["設計","選顏色、放照片、寫菜單，邊改邊看車子的樣子"],["付款","可以一個人送，也可以最多 5 個人分攤"],["送到","藝人出道或回歸那天開到他面前，送到前他看不到"]].map(([a,b],i)=>`<div><i>${i+1}</i><span><b>${a}</b><small>${b}</small></span></div>`).join("")}</div>`}
+      ${(()=>{ const R=tkRecent(f); return R.length?`<div class="section-h">最近送到的</div><section class="card trk-list">${R.map(t=>row(t,false)).join("")}</section>`:""; })()}`}
   </main>`; }
-function tkEditor(d){ const ms=tkTargets(), D=d.deco, share=Math.ceil(TRUCK_PRICE/d.shares);
-  const tog=(k,l)=>`<button class="chip ${D[k]?"on":""}" data-a="tkTog" data-v="${k}">${l}</button>`;
-  return `<section class="card trk-ed">
-    <span class="fld-lab">送給誰</span><div class="chips wrap">${ms.length?ms.map(id=>`<button class="chip ${d.mid===id?"on":""}" data-a="tkMid" data-v="${id}">${esc(tkM(id).name)}${tkM(id).pre?` <small>出道 ${mdTxt(tkM(id).pre)}</small>`:""}</button>`).join(""):`<p class="me-none">先加入一個社群</p>`}</div>
-    <span class="fld-lab">車身</span><div class="trk-sw">${TRUCK_PAL.map((p,i)=>`<button class="${D.pal===i?"on":""}" data-a="tkPal" data-v="${i}" aria-label="${p.n}" style="background:${p.body};border-color:${p.trim}"></button>`).join("")}</div>
-    <span class="fld-lab">橫幅</span><div class="trk-ph"><span class="trk-pbs">${[["banner","窗口這側"],["banner2","另一側"]].map(([k,l])=>`<button class="trk-pb ${k} ${D[k]?"has":""}" data-a="tkImg" data-v="${k}" aria-label="${l}照片">${D[k]?`<img src="${D[k]}" alt="">`:`＋<small>${l}</small>`}</button>`).join("")}</span><label class="field"><input id="tkSlogan" maxlength="20" placeholder="輸入文字" value="${esc(D.slogan)}"></label></div>
-    <span class="fld-lab">菜單</span>${[0,1,2].map(i=>`<label class="field trk-mi"><input id="tkM${i}" maxlength="24" placeholder="輸入文字" value="${esc(D.menu[i]||"")}"></label>`).join("")}
-    <span class="fld-lab">杯套</span><div class="trk-ph"><button class="trk-pb ${D.sleeve?"has":""}" data-a="tkImg" data-v="sleeve">${D.sleeve?`<img src="${D.sleeve}" alt="">`:"＋ 照片"}</button></div>
-    <span class="fld-lab">裝飾</span><div class="chips wrap">${tog("balloons","氣球")}${tog("lights","燈串")}${tog("flowers","花")}${tog("ribbon","緞帶")}</div>
-    <span class="fld-lab">From.</span><label class="field"><input id="tkFrom" maxlength="16" placeholder="輸入文字" value="${esc(D.from)}"></label>
-    <span class="fld-lab">付款</span><div class="ls-seg trk-sh"><button data-a="tkShares" data-v="-1">－</button><button class="on">${d.shares>1?`${d.shares} 人分攤`:"一個人買"}</button><button data-a="tkShares" data-v="1">＋</button></div>
-    <div class="ls-btns"><button class="btn btn-soft" data-a="tkCancel">取消</button><button class="btn btn-main" data-a="tkGo">${d.shares>1?`先付 ${fmt(share)}`:`${fmt(share)} 積分`}</button></div></section>`; }
+/* 1/2 訂購改成一步一步，車子固定在上面，改了馬上看得到；每一步車子會轉到正在改的那一面 */
+const TKE=["送給誰","車身","照片","菜單","付款"], TKE_Y=[-.55,-.55,-.12,1.25,-.55];
+function tkEditor(d){ const ms=tkTargets(), D=d.deco, share=Math.ceil(TRUCK_PRICE/d.shares), st=d.st||0, M=tkM(d.mid);
+  const tog=(k,l)=>`<button class="chip ${D[k]!==false&&D[k]!==0&&(D[k]||k==="stand")?"on":""}" data-a="tkTog" data-v="${k}">${l}</button>`, lab=t=>`<span class="fld-lab">${t}</span>`;
+  const gs=[...new Set(ms.map(id=>tkM(id).group))], cg=gs.includes(d.g)?d.g:M?M.group:gs[0];
+  const pb=(k,l,s)=>`<button class="trk-pc" data-a="tkImg" data-v="${k}" aria-label="${l}照片"><span class="trk-pb ${k} ${D[k]?"has":""}">${D[k]?`<img src="${D[k]}" alt="">`:"＋"}</span><b>${l}</b><small>${s}</small></button>`;
+  const body=st===0?(ms.length?`${gs.length>1?`<div class="trk-gs">${gs.map(g=>`<button class="chip ${g===cg?"on":""}" data-a="tkG" data-v="${esc(g)}">${esc((tkG(g)||{}).name||"")}</button>`).join("")}</div>`:""}<div class="trk-ms">${ms.filter(id=>tkM(id).group===cg).map(id=>`<button class="${d.mid===id?"on":""}" data-a="tkMid" data-v="${id}" aria-pressed="${d.mid===id}"><i style="background:${grad(tkM(id).g||0)}">${MEMBERS[id]?mAvIn(id,"feed"):esc(tkM(id).name[0]||"")}</i><b>${esc(tkM(id).name)}</b>${tkM(id).pre?`<small>出道 ${mdTxt(tkM(id).pre)}</small>`:""}</button>`).join("")}</div>`:`<p class="me-none">${tkIsArt()?"現在沒有正在出道或回歸的藝人":"先加入一個社群"}</p>`)
+    :st===1?`${lab("顏色")}<div class="trk-sw">${TRUCK_PAL.map((p,i)=>`<button class="${D.pal===i?"on":""}" data-a="tkPal" data-v="${i}" aria-label="${p.n}"><i style="background:${p.body};border-color:${p.trim}"></i><small>${p.n}</small></button>`).join("")}</div>${lab("裝飾")}<div class="chips wrap">${tog("balloons","氣球")}${tog("lights","燈串")}${tog("flowers","花")}${tog("ribbon","緞帶")}${tog("stand","直立海報")}</div>`
+    :st===2?`<div class="trk-pcs">${pb("banner","窗口這側","也會放在直立海報")}${pb("banner2","另一側","沒放就用同一張")}${pb("sleeve","杯套","杯子上的圖")}</div>${lab("標語")}<label class="field"><input id="tkSlogan" maxlength="20" placeholder="最多 20 個字" value="${esc(D.slogan)}"></label>${lab("From.")}<label class="field"><input id="tkFrom" maxlength="16" placeholder="誰送的" value="${esc(D.from)}"></label>`
+    :st===3?[0,1,2].map(i=>`${lab(`第 ${i+1} 項`)}<label class="field"><input id="tkM${i}" maxlength="24" placeholder="${[`${M?esc(M.name):""} 拿鐵`,"香草可頌","草莓氣泡飲"][i]}" value="${esc(D.menu[i]||"")}"></label>`).join("")+`<p class="trk-n">沒寫的就用灰色字那個</p>`
+    :`<div class="trk-sum"><p><span>送給</span><b>${M?esc(M.name):"還沒選"}</b></p><p><span>餐車</span><b>${fmt(TRUCK_PRICE)} 積分</b></p>${d.shares>1?`<p><span>一個人出</span><b>${fmt(share)} 積分</b></p>`:""}</div>${lab("幾個人送")}<div class="trk-ppl">${[1,2,3,4,5].map(n=>`<button class="${d.shares===n?"on":""}" data-a="tkPpl" data-v="${n}">${n===1?"自己送":n+" 人"}</button>`).join("")}</div>${d.shares>1?`<p class="trk-n">你先付一份，其他人在「一起出錢」加入。3 天內沒湊滿會全部退回。</p>`:""}`;
+  return `<nav class="trk-tabs">${TKE.map((t,i)=>`<button class="${i===st?"on":""}" data-a="tkStp" data-v="${i}">${t}</button>`).join("")}</nav><section class="trk-ed2">${body}</section>
+    <div class="trk-ft"><button class="btn btn-soft" data-a="${st?"tkStp":"tkCancel"}" data-v="${st-1}">${st?"上一步":"取消"}</button>${st<4?`<button class="btn btn-main" data-a="tkStp" data-v="${st+1}" ${d.mid?"":"disabled"}>下一步</button>`:`<button class="btn btn-main" data-a="tkGo">${d.shares>1?`先付 ${fmt(share)} 積分`:`送出・${fmt(share)} 積分`}</button>`}</div>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="tkStp"],[data-a="tkG"],[data-a="tkPpl"],[data-a="tkNight"]'); if(!t) return; const a=t.dataset.a, d=ui.tkD; e.stopImmediatePropagation();
+  if(a==="tkNight"){ ui.tkNight=!tkNt(); document.querySelectorAll(".trk-stage").forEach(s=>s.classList.toggle("night",ui.tkNight)); t.textContent=ui.tkNight?"白天":"晚上"; TRUCK3D.night(ui.tkNight); return; }
+  if(!d||t.disabled) return; tkKeep(); const y=window.scrollY; if(a==="tkStp"){ d.st=Math.max(0,Math.min(4,+t.dataset.v)); render(); window.scrollTo(0,0); TRUCK3D.look(TKE_Y[d.st],[0,0,10.5,9.5,0][d.st]); } else { if(a==="tkG") d.g=t.dataset.v; else d.shares=+t.dataset.v; render(); window.scrollTo(0,y); } },true);
 function tkKeep(){ const d=ui.tkD; if(!d) return; const v=id=>{ const e=document.getElementById(id); return e?e.value:null; }; const s=v("tkSlogan"), fr=v("tkFrom"); if(s!=null) d.deco.slogan=s; if(fr!=null) d.deco.from=fr; [0,1,2].forEach(i=>{ const m=v("tkM"+i); if(m!=null) d.deco.menu[i]=m; }); }
 /* 換頁後：把 3D 放進新的位置 */
 let _tkT=0;
 function truckAttach(){ const el=document.getElementById("tk3d")||document.getElementById("tkA3d"); if(!el) return; const deco=ui._tkDeco||TRUCK_DECO0(), drive=!!ui.tkDrive; ui.tkDrive=false;
-  TRUCK3D.mount(el,deco,{drive}).then(I=>{ const l=el.querySelector(".trk-load"); if(I&&l) l.remove(); }); }
+  if(!ui.tkD) TRUCK3D.look(null); TRUCK3D.mount(el,deco,{drive,night:tkNt()}).then(I=>{ const l=el.querySelector(".trk-load"); if(I&&l) l.remove(); }); }
 function truckLive(){ clearTimeout(_tkT); _tkT=setTimeout(()=>{ tkKeep(); const dd=tkDraftDeco(); if(dd){ ui._tkDeco=dd; TRUCK3D.set(dd); } },260); }
 document.addEventListener("input",e=>{ if(e.target&&/^tk(Slogan|From|M\d)$/.test(e.target.id||"")) truckLive(); });
 
 /* ---------- 藝人：FOC → 應援餐車（送到了才看得到；第一次打開有「餐車到了」） ---------- */
-function viewTruckArtist(mid){ if(ui.tkD){ ui._tkDeco=tkDraftDeco(); return `<main class="page foc trk"><div class="trk-stage" id="tk3d"><span class="trk-load">載入中…</span></div>${tkEditor(ui.tkD)}</main>`; }
+function viewTruckArtist(mid){ if(ui.tkD){ ui._tkDeco=tkDraftDeco(); return `<main class="page foc trk">${tkStage("tk3d")}${tkEditor(ui.tkD)}</main>`; }
   const T=artTkTargets(), send=T.length?(tkBal()<TRUCK_PRICE?`<button class="btn btn-soft btn-block trk-new" disabled>送應援餐車給出道／回歸的藝人・積分不足</button>`:`<button class="btn btn-main btn-block trk-new" data-a="tkNew">送應援餐車給出道／回歸的藝人・${fmt(TRUCK_PRICE)} 積分</button>`):"";
   return viewTruckArtist0(mid,send); }
 /* 藝人端：「收到的」「送出的」分開兩頁 */
@@ -106,7 +115,7 @@ function viewTruckArtist0(mid,send){ const tab=ui.tkTab==="out"?"out":"in", seg=
   if(tab==="out"){ const L=getTrucks().filter(tkPaidMe).sort((a,b)=>(b.ts||0)-(a.ts||0)), top=send?`<div class="trk-bot">${send}</div>`:"";
     if(!L.length) return `<main class="page foc trk">${seg}${P0}<section class="card trk-empty"><b>還沒有送出的餐車</b></section>${top}${P1}</main>`;
     const cur=L.find(t=>t.id===ui.tkView)||L[0]; ui._tkDeco=tkDecoOf(cur);
-    return `<main class="page foc trk">${seg}${P0}<div class="trk-stage" id="tkA3d"><span class="trk-load">載入中…</span></div>${top}
+    return `<main class="page foc trk">${seg}${P0}${tkStage("tkA3d")}${top}
       <div class="section-h">送出的餐車<span class="muted">${L.length} 台</span></div>
       <section class="card trk-list">${L.map(t=>`<button class="trk-row ${t.id===cur.id?"on":""}" data-a="tkView" data-v="${t.id}">${dot(t)}<span class="trk-ri"><b>${esc(tkM(t.mid).name)}</b><small>${t.shares>1?`${t.paid.length}／${t.shares} 人・`:""}${tkStTxt(t,tkState(t))}</small></span></button>`).join("")}</section>${P1}</main>`; }
   const L=getTrucks().filter(t=>t.mid===mid&&tkState(t)==="done").sort((a,b)=>tkDeliverTs(b)-tkDeliverTs(a)), seen=new Set((S.get(K.tkSeen,{})||{})[mid]||[]), fresh=L.filter(t=>!seen.has(t.id));
@@ -115,7 +124,7 @@ function viewTruckArtist0(mid,send){ const tab=ui.tkTab==="out"?"out":"in", seg=
   const cur=L.find(t=>t.id===ui.tkView)||fresh[0]||L[0];
   ui._tkDeco=tkDecoOf(cur); if(fresh.some(t=>t.id===cur.id)){ ui.tkDrive=true; const S2=S.get(K.tkSeen,{})||{}; S2[mid]=[...new Set([...(S2[mid]||[]),cur.id])]; setTimeout(()=>S.set(K.tkSeen,S2),2500); }
   return `<main class="page foc trk">${seg}${P0}${fresh.length?`<div class="trk-arrive"><b>餐車到了！</b><small>From. ${esc((cur.deco&&cur.deco.from)||cur.byName||"粉絲")}</small></div>`:""}
-    <div class="trk-stage" id="tkA3d"><span class="trk-load">載入中…</span></div>
+    ${tkStage("tkA3d")}
     <div class="section-h">收到的餐車<span class="muted">${L.length} 台</span></div>
     <section class="card trk-list">${L.map(t=>`<button class="trk-row ${t.id===cur.id?"on":""}" data-a="tkView" data-v="${t.id}">${dot(t)}<span class="trk-ri"><b>From. ${esc((t.deco&&t.deco.from)||t.byName||"粉絲")}</b><small>${ymd(tkDeliverTs(t)||t.ts)}・${t.shares>1?`${t.paid.length} 位一起送`:"一個人送"}</small></span></button>`).join("")}</section>${P1}</main>`; }
 const tkArtNew=mid=>{ const seen=new Set((S.get(K.tkSeen,{})||{})[mid]||[]); return getTrucks().filter(t=>t.mid===mid&&tkState(t)==="done"&&!seen.has(t.id)).length; };
