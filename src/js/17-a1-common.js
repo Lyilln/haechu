@@ -235,11 +235,11 @@ function clickGen(a,t,e,r){ switch(a){
     case "tPhoto": openPhoto(t.dataset.mid,t.dataset.ts); break;
     case "tVoice": playVoice(t.dataset.mid); break;
     
-    case "lsGroup": ui.lsGid=t.dataset.v; lsRerender(); break;
-    case "lsSample": { const g=groupOf(ui.lsGid||GROUPS[0].id), c=GRADS[g.g%GRADS.length]; if(lsLoad(LS3D.sample(t.dataset.v,c[0],c[1],ini(g.name)))){ lsRerender(); toast("辨識完成，可以旋轉看看"); } break; }
+    case "lsGroup": ui.lsGid=t.dataset.v; ui.lsDraft=null; lsRerender(); break;
+    case "lsSample": { const g=groupOf(ui.lsGid||GROUPS[0].id), c=GRADS[g.g%GRADS.length]; if(lsLoad(LS3D.sample(t.dataset.v,c[0],c[1],ini(g.name)))){ ui.lsTab=1; ui.lsDraft.samp=1; lsRerender(); toast("這是範例，轉轉看"); } break; }
     case "lsMode": { const d=ui.lsDraft; if(!d) break; d.ds.mode=t.dataset.v; lsRerender(); break; }
     case "lsGlow": { const d=ui.lsDraft; if(!d) break; d.ds.glow=t.dataset.v; document.querySelectorAll('[data-a="lsGlow"]').forEach(b=>b.classList.toggle("on",b===t)); const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.set("glow",t.dataset.v); break; }
-    case "lsCancel": ui.lsDraft=null; lsRerender(); break;
+    case "lsCancel": ui.lsDraft=null; ui.lsPk=""; lsRerender(); break;
     case "lsPublish": { const d=ui.lsDraft; if(!d||d.busy) break; const gid=ui.lsGid||GROUPS[0].id, g=groupOf(gid); d.busy=1; t.textContent="發布中…"; const nw={...d.ds,updatedAt:Date.now()};
       lsSave(gid,old=>old&&old.photo&&!nw.photo?{...nw,photo:old.photo}:nw).then(ok=>{ d.busy=0; if(!ok){ lsRerender(); return; } ui.lsDraft=null;
         if(followed().includes(gid)){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now(),kind:"core",direct:true,group:gid,text:`${g.name} 的 3D 官方應援棒上線了！到 FEST 舉起來看看 ✨`,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }

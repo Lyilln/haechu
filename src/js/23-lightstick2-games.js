@@ -31,7 +31,7 @@ function lsSheetDetect(img){ let W=img.naturalWidth||img.width, H=img.naturalHei
     if(g){ g.a+=c.a; g.x0=Math.min(g.x0,c.x0); g.x1=Math.max(g.x1,c.x1); g.y0=Math.min(g.y0,c.y0); g.y1=Math.max(g.y1,c.y1); g.n++; } else G.push({...c,n:1}); });
   G.forEach(g=>{ g.w=g.x1-g.x0+1; g.h=g.y1-g.y0+1; g.fill=g.a/(g.w*g.h); g.asp=g.h/g.w; });
   /* 正面／側面／背面：又高又細、不是實心方框、上下對齊在同一排，最多的那一排 */
-  const tall=G.filter(g=>g.h>=h*.22&&g.asp>=1.7&&g.fill<.86);
+  const tall=G.filter(g=>g.h>=h*.22&&g.asp>=1.7&&(g.fill<.86||g.asp>4&&g.w>w*.018));   /* 1/2 光劍款又長又直，幾乎填滿方框，以前會被當成照片跳過 */
   let best=[]; tall.forEach(a=>{ const row=tall.filter(b=>Math.abs(b.y0-a.y0)<h*.06&&Math.abs(b.y1-a.y1)<h*.08&&Math.abs(b.h-a.h)<a.h*.18); if(row.length>best.length||(row.length===best.length&&row.reduce((s,r)=>s+r.a,0)>best.reduce((s,r)=>s+r.a,0))) best=row; });
   best=best.sort((p,q)=>p.x0-q.x0).slice(0,3);
   const out={}; const box=g=>({x:Math.max(0,(g.x0-4)/k),y:Math.max(0,(g.y0-4)/k),w:Math.min(W,(g.w+8)/k),h:Math.min(H,(g.h+8)/k)});
@@ -58,7 +58,17 @@ const lsHsl=([r,g,b])=>{ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Ma
 function lsSample(V,x,y){ const xx=Math.max(0,Math.min(V.w-1,Math.round(x))), yy=Math.max(0,Math.min(V.h-1,Math.round(y))), q=(yy*V.w+xx)*4; return V.d[q+3]>40?[V.d[q]/255,V.d[q+1]/255,V.d[q+2]/255]:null; }
 /* 零件材質：自動判斷，管理員可以在零件清單點一下改 */
 const LS_MATS=["glass","metal","pearl","plastic","glow","off"], LS_MATN={glass:"玻璃",metal:"金屬",pearl:"珍珠",plastic:"塑膠",glow:"發光",off:"隱藏"};
-function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=pm||{}; lbl=lbl||{};
+/* 1/2 第三代（ds.v3）：先看燈頭是「圓球」還是「長條」，照真的形狀做。以前硬把燈頭套成橢圓 → 圓球被拉長、光劍變鉛筆、還多長出一個環。
+   已經上架的（沒有 v3）一格都不動，零件編號也照舊；要新版由負責的人自己按 */
+function lsHeadShape(r,NY,headEnd){ const H=Math.min(NY-1,Math.max(20,Math.round(headEnd*1.08))), y0=r.findIndex(v=>v>.5); if(y0<0) return null; let mx=0; for(let y=y0;y<H;y++) if(r[y]>mx) mx=r[y];
+  let wide=0; for(let y=y0;y<H;y++) if(r[y]>mx*.75) wide++; if(wide>mx*2.3) return {tube:1};
+  let best=null; for(let R=mx*.8;R<=mx*1.03;R+=Math.max(.5,mx*.02)) for(let c=y0+R*.85;c<=y0+R*1.5&&c<H;c+=Math.max(.5,R*.02)){ let ok=0, n=0; for(let y=Math.ceil(c-R*.96);y<c+R*.8&&y<NY;y++){ if(y<0) continue; n++; if(Math.abs(r[y]-Math.sqrt(Math.max(0,R*R-(y+.5-c)**2)))<Math.max(1.3,R*.045)) ok++; } const s=n?ok/n:0; if(!best||s>best.s+.004) best={s,R,c}; }
+  if(!best||best.s<.62) return null; let e=Math.round(best.c+best.R*.5); const fit=y=>Math.sqrt(Math.max(0,best.R**2-(y+.5-best.c)**2)); while(e<NY&&e<best.c+best.R*.98&&!(r[e]>fit(e)+Math.max(1.5,best.R*.05))) e++;
+  return {ball:1,c:best.c,R:best.R,y0:Math.max(0,Math.round(best.c-best.R)),y1:e}; }
+/* 燈頭和握把的分界：顏色、粗細同時變最多的地方（以最上面那個為準） */
+function lsSplitGuess(c){ const NY=200, V=lsRead(c,NY), R=lsRows(V), mw=Math.max(1,...R.filter(Boolean).map(r=>r.w)), K=7, S=[]; for(let y=Math.round(NY*.12);y<NY*.82;y++){ const g=(a,b)=>{ const q=R.slice(a,b).filter(Boolean); if(!q.length) return null; return {c:[0,1,2].map(i=>q.reduce((s,r)=>s+r.c[i],0)/q.length),w:q.reduce((s,r)=>s+r.w,0)/q.length}; }, a=g(y-K,y), b=g(y,y+K); S.push([y,a&&b?Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2])/255+Math.abs(a.w-b.w)/mw*.8:0]); }
+  const mx=Math.max(...S.map(s=>s[1])); if(mx<.16) return null; let i=S.findIndex(s=>s[1]>=mx*.62); while(i+1<S.length&&S[i+1][1]>S[i][1]) i++; return Math.max(.12,Math.min(.85,(S[i][0]+1)/NY)); }
+function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC,v3){ pm=pm||{}; lbl=lbl||{};
   const NY=320, F=lsRead(front,NY), S=side?lsRead(side,NY):null, B=back?lsRead(back,NY):null, D=depth?lsRead(depth,NY):null, FR=lsRows(F), SR=S?lsRows(S):null, BR=B?lsRows(B):null;
   const sc=2.6/NY, Y=y=>1.3-y*sc, headEnd=Math.round(NY*(split||.45)), W=F.w;
   const med=a=>{ const b=a.slice().sort((p,q)=>p-q); return b[b.length>>1]; };
@@ -68,10 +78,12 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=
       for(x=cx;al(x)>=128;x--) a++; a+=al(x)/255; for(x=cx;al(x)>=128;x++) b++; b+=al(x)/255; return Math.min(a,b); });
   const rawF=ext(F,FR,CX), rawS=SR?ext(S,SR,SX):null;
   /* 切段：寬度跳很多、顏色差很多、或燈頭分界 */
+  const HS=v3?lsHeadShape(rawF,NY,headEnd):null, inB=y=>HS&&HS.ball&&y>HS.y0&&y<HS.y1, atB=y=>HS&&HS.ball&&(y===HS.y0||y===HS.y1);
   const cd=(a,b)=>a&&b?Math.hypot(a.c[0]-b.c[0],a.c[1]-b.c[1],a.c[2]-b.c[2]):0, segs=[]; let s0=-1;
-  for(let y=0;y<=NY;y++){ const on=y<NY&&rawF[y]>.5; if(on&&s0<0) s0=y; const brk=on&&s0>=0&&y>s0+3&&(Math.abs(rawF[y]-rawF[y-1])>Math.max(3,rawF[y-1]*.22)||cd(FR[y],FR[y-1])>60||y===headEnd);
+  for(let y=0;y<=NY;y++){ const on=y<NY&&rawF[y]>.5; if(on&&s0<0) s0=y; const brk=on&&s0>=0&&y>s0&&atB(y)||on&&!inB(y)&&s0>=0&&y>s0+3&&(Math.abs(rawF[y]-rawF[y-1])>Math.max(3,rawF[y-1]*.22)||cd(FR[y],FR[y-1])>60||y===headEnd);
     if((!on||brk)&&s0>=0){ segs.push([s0,y]); s0=on?y:-1; } }
-  const SG=[]; segs.forEach(s=>{ if(SG.length&&s[1]-s[0]<5&&SG[SG.length-1][1]===s[0]) SG[SG.length-1][1]=s[1]; else SG.push(s.slice()); });
+  const SG=[]; segs.forEach(s=>{ if(SG.length&&s[1]-s[0]<5&&SG[SG.length-1][1]===s[0]&&!atB(s[0])) SG[SG.length-1][1]=s[1]; else SG.push(s.slice()); });
+  if(v3) for(let i=0;i<SG.length;i++){ const a=SG[i], b=SG[i+1]; if(a[1]-a[0]<7&&b&&b[0]===a[1]&&!atB(a[0])&&!(atB(b[0])&&b[0]===HS.y0)){ b[0]=a[0]; SG.splice(i--,1); } else if(a[1]-a[0]<7&&b&&b[0]===a[1]&&atB(a[0])&&a[0]===HS.y1){ b[0]=a[0]; SG.splice(i--,1); } }
   /* 段內抹平（不跨段，球和頂端裝飾才不會黏成一顆蛋） */
   const smooth=(raw,y0,y1)=>{ const R=y1-y0>40?9:3; for(let y=y0;y<y1;y++){ let s=0,w=0; for(let k=-R;k<=R;k++){ const u=y+k; if(u<y0||u>=y1||!raw[u]) continue; const q=R+1-Math.abs(k); s+=raw[u]*q; w+=q; } raw.__s=raw.__s||[]; raw.__s[y]=w?s/w:raw[y]; } };
   SG.forEach(([a,b])=>{ smooth(rawF,a,b); if(rawS) smooth(rawS,a,b); });
@@ -82,17 +94,20 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=
     let ext2=0, dir=0; for(let i=2;i<fw.length;i+=2){ const d=fw[i]-fw[i-2]; const s=d>1.2?1:d<-1.2?-1:0; if(s&&dir&&s!==dir) ext2++; if(s) dir=s; }   // 寬度忽大忽小（星星、皇冠）就不是轉一圈的形狀
     const col=rows.map(y=>FR[y]).filter(Boolean), mc=[0,1,2].map(i=>col.reduce((s,r)=>s+r.c[i],0)/Math.max(1,col.length)), hs=lsHsl(mc);
     let vr=0; col.forEach(r=>{ const l=(r.c[0]+r.c[1]+r.c[2])/765; vr+=(l-hs.l)**2; }); vr=Math.sqrt(vr/Math.max(1,col.length));
-    const head=y0<headEnd, lathe=sym&&ext2<=2&&(!sw||avgS>avgF*.45);
+    const head=y0<headEnd, lathe=HS&&HS.ball&&y0===HS.y0||sym&&ext2<=2&&(!sw||avgS>avgF*.45);
     parts.push({y0,y1,lathe,head,avgF,hs,vr,mc,area:avgF*(y1-y0)}); });
   /* 認零件：燈泡（燈頭裡最大的那段）、頂端裝飾、握把（燈頭以外最大）、掛繩（最下面、很細） */
   const bulb=parts.filter(p=>p.head&&p.lathe).sort((a,b)=>b.area-a.area)[0], grip=parts.filter(p=>!p.head).sort((a,b)=>b.area-a.area)[0];
   parts.forEach((p,i)=>{ p.key="p"+i;
     if(p===bulb) p.label="燈頭"; else if(p===grip) p.label="握把"; else if(bulb&&p.y1<=bulb.y0) p.label="頂端裝飾"; else if(p.head) p.label="燈頭底座"; else if(grip&&p.y0>=grip.y1&&p.avgF<grip.avgF*.6&&i===parts.length-1){ p.label="掛繩"; p.swing=1; } else p.label=grip&&p.y0>=grip.y1?"底座":"零件";
-    p.auto=p===bulb&&p.hs.l>.6&&p.hs.s<.5?"glass":p.hs.s<.14&&p.vr>.04&&p.hs.l>.3&&p.hs.l<.88&&(p.y1-p.y0)<NY*.12?"metal":p.hs.l>.78&&p.hs.s<.25?"pearl":"plastic";
+    p.auto=v3&&p===bulb&&HS&&HS.tube?"glow":v3&&p===bulb&&HS&&HS.ball&&p.hs.l>.58?"glass":v3&&p!==bulb&&(p.y1-p.y0)<NY*.14&&p.hs.s>.22&&p.mc[0]>p.mc[1]&&p.mc[1]>p.mc[2]&&p.mc[0]-p.mc[2]>34&&p.mc[0]-p.mc[1]<70&&p.vr>.03?"metal":p===bulb&&p.hs.l>.6&&p.hs.s<.5?"glass":p.hs.s<.14&&p.vr>.04&&p.hs.l>.3&&p.hs.l<.88&&(p.y1-p.y0)<NY*.12?"metal":p.hs.l>.78&&p.hs.s<.25?"pearl":"plastic";
     const kind={頂端裝飾:"top",燈頭:"bulb",燈頭底座:"collar",底座:"collar",握把:"grip",掛繩:"strap"}[p.label]; if(lbl.mat&&lbl.mat[kind]&&lbl.mat[kind]!=="rope") p.auto=lbl.mat[kind]; if(lbl.name&&lbl.name[kind]) p.label=lbl.name[kind];
     p.mat=pm[p.key]||p.auto; });
+  if(v3){ let m=0; const cl=parts.filter(p=>p.label==="燈頭底座"); if(cl.length>1) cl.forEach(p=>p.label="燈頭底座 "+(++m)); let n=0; const zs=parts.filter(p=>p.label==="零件"); zs.forEach(p=>{ p.label=p.auto==="metal"?(zs.filter(q=>q.auto==="metal").length>1?"金屬環 "+(++n):"金屬環"):zs.length>1?"零件 "+(++n):"零件"; }); }
+  if(v3&&bulb&&HS&&HS.ball&&bulb.y0===HS.y0){ bulb.Rb=HS.R; bulb.sph={c:HS.c,R:HS.R}; bulb.fit=y=>Math.sqrt(Math.max(0,HS.R**2-(y+.5-HS.c)**2)); for(let y=bulb.y0;y<bulb.y1;y++){ const f=bulb.fit(y); if(core[y]>f*1.03+.5) core[y]=Math.max(.5,f); } }
+  else if(v3&&bulb){ const v=[]; for(let y=bulb.y0;y<bulb.y1;y++) if(core[y]) v.push(core[y]); bulb.Rb=Math.max(1,...v); }
   /* 燈泡用圓／橢圓來對：環、裝飾黏在球邊時，把它們從球身分出來 */
-  if(bulb){ const cy=(bulb.y0+bulb.y1)/2, ry=(bulb.y1-bulb.y0)/2, mid=[]; for(let y=bulb.y0;y<bulb.y1;y++){ const u=(y+.5-cy)/ry; if(Math.abs(u)<.75&&core[y]) mid.push(core[y]/Math.sqrt(1-u*u)); } mid.sort((a,b)=>a-b); const Rb=Math.min(mid[Math.floor(mid.length*.2)]||1e9,(()=>{ const v=[]; for(let y=bulb.y0;y<bulb.y1;y++) if(core[y]) v.push(core[y]); v.sort((a,b)=>a-b); return v[Math.floor(v.length*.75)]||core[Math.round(cy)]; })());
+  else if(bulb){ const cy=(bulb.y0+bulb.y1)/2, ry=(bulb.y1-bulb.y0)/2, mid=[]; for(let y=bulb.y0;y<bulb.y1;y++){ const u=(y+.5-cy)/ry; if(Math.abs(u)<.75&&core[y]) mid.push(core[y]/Math.sqrt(1-u*u)); } mid.sort((a,b)=>a-b); const Rb=Math.min(mid[Math.floor(mid.length*.2)]||1e9,(()=>{ const v=[]; for(let y=bulb.y0;y<bulb.y1;y++) if(core[y]) v.push(core[y]); v.sort((a,b)=>a-b); return v[Math.floor(v.length*.75)]||core[Math.round(cy)]; })());
     bulb.fit=y=>Rb*Math.sqrt(Math.max(0,1-((y+.5-cy)/ry)**2)); for(let y=bulb.y0;y<bulb.y1;y++){ const f=bulb.fit(y); if(core[y]>f*1.03) core[y]=Math.max(.5,f); }
     /* 燈泡要正圓：上下比左右長的話，用左右的半徑做球（底部貼著底座），上面的裝飾一起往下移 */
     bulb.Rb=Rb; if(Math.abs(ry-Rb)<Rb*.35){ const c2=bulb.y1-Rb, top=Math.round(c2-Rb), dy=top-bulb.y0; bulb.sph={c:c2,R:Rb}; parts.forEach(q=>{ if(q.y1<=bulb.y0) q.dy=dy; }); bulb.y0=Math.max(0,top); } }   // 球幾乎都是正圓：上下左右差不到 35% 就做正球
@@ -138,11 +153,11 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=
   if(bulb){ const pts=[]; for(let y=bulb.y0;y<bulb.y1;y++) for(let x=0;x<W;x++) if(isExtra(x,y)) pts.push([x,y]);
     const L=pts.filter(q=>q[0]<CX), R=pts.filter(q=>q[0]>CX); if(window.__dbg) window.__rg=[L.length,R.length,L.length&&L.reduce((a,b)=>b[0]<a[0]?b:a),R.length&&R.reduce((a,b)=>b[0]>a[0]?b:a),CX,core[Math.round((bulb.y0+bulb.y1)/2)],bulb.y0,bulb.y1];
     if(L.length>8&&R.length>8){ const pl=L.reduce((a,b)=>b[0]<a[0]?b:a), pr=R.reduce((a,b)=>b[0]>a[0]?b:a), rad=Math.hypot(pr[0]-pl[0],pr[1]-pl[1])/2, bulbR=core[Math.round((bulb.y0+bulb.y1)/2)];
-      if(rad>bulbR*1.02&&rad<bulbR*1.9){ const cols={}; pts.forEach(([x])=>cols[x]=(cols[x]||0)+1); const tube=Math.max(bulbR*.045,Math.min(bulbR*.12,med(Object.values(cols))/2)), cL=[0,1].map(i=>L.reduce((s,q)=>s+q[i],0)/L.length), cR=[0,1].map(i=>R.reduce((s,q)=>s+q[i],0)/R.length);
+      if(rad>bulbR*(v3?1.14:1.02)&&rad<bulbR*1.9&&(!v3||HS&&HS.ball&&L.length>24&&R.length>24)){ const cols={}; pts.forEach(([x])=>cols[x]=(cols[x]||0)+1); const tube=Math.max(bulbR*.045,Math.min(bulbR*.12,med(Object.values(cols))/2)), cL=[0,1].map(i=>L.reduce((s,q)=>s+q[i],0)/L.length), cR=[0,1].map(i=>R.reduce((s,q)=>s+q[i],0)/R.length);
         const cc=[0,1,2].map(i=>pts.reduce((s,[x,y])=>s+F.d[(y*W+x)*4+i],0)/pts.length/255);
         ring={key:"ring",label:"環",auto:"metal",x:((pl[0]+pr[0])/2-CX)*sc,y:Y((pl[1]+pr[1])/2),R:rad*sc,tube:tube*sc,roll:-Math.atan2(cR[1]-cL[1],cR[0]-cL[0]),tilt:.38,color:cc.map(v=>Math.pow(v,2.2))}; ring.mat=pm.ring||"pearl"; info.push({key:"ring",label:"環",mat:ring.mat,auto:"pearl"}); if(ring.mat==="off") ring=null; } } }
   { const inRing=y=>ring&&bulb&&y>=bulb.y0&&y<bulb.y1, any=[]; for(let y=0;y<NY;y++) for(let x=0;x<W;x++) if(isExtra(x,y)&&!inRing(y)) any.push(1);
-    if(any.length>12){ const o={key:"thin",label:"外側裝飾",auto:"pearl",mat:pm.thin||"pearl"}; push(o,{...o,...puff((x,y)=>isExtra(x,y)&&!inRing(y),0,W,0,NY,()=>.03,{g:0})}); } }
+    if(any.length>(v3?60:12)){ const o={key:"thin",label:"外側裝飾",auto:"pearl",mat:pm.thin||"pearl"}; push(o,{...o,...puff((x,y)=>isExtra(x,y)&&!inRing(y),0,W,0,NY,()=>.03,{g:0})}); } }
   /* 玻璃燈頭裡的圖案：挖出有顏色的部分，做成立體的小物件放進玻璃裡，自己會發光 */
   let emb=null; if(ring&&bulb&&bulb.k){ ring.R*=bulb.k; }
   /* 有框「燈頭圖案特寫」：直接用特寫圖（清楚很多） */
@@ -151,7 +166,8 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=
     if(o.mat!=="off"){ const E3=lsRead(embC,NE*3), ps=sc/3; emb=lsEmbBuild((x,y)=>E3.d[(y*E3.w+x)*4+3]>=128,E3.w,E3.h,x=>(x-E3.w/2)*ps,y=>Y(cyb)-(y-E3.h/2)*ps,ps,(x,y)=>{ const q=(y*E3.w+x)*4; return [E3.d[q]/255,E3.d[q+1]/255,E3.d[q+2]/255]; },o); } }
   else if(bulb&&bulb.mat==="glass"){ const cy=Math.round((bulb.y0+bulb.y1)/2), br=core[cy], hsAt=(x,y)=>{ const q=(y*W+x)*4; return lsHsl([F.d[q],F.d[q+1],F.d[q+2]]); };
     let ls=0,n=0; for(let y=bulb.y0;y<bulb.y1;y++) for(let x=Math.round(CX-br);x<CX+br;x++){ if(F.d[(y*W+x)*4+3]<128) continue; ls+=hsAt(x,y).l; n++; } const ml=n?ls/n:.8;
-    const ry=(bulb.y1-bulb.y0)/2, inC=(x,y)=>((x-CX)/(br*.86))**2+((y-cy)/(ry*.86))**2<1, mk=(x,y)=>{ if(!inC(x,y)||F.d[(y*W+x)*4+3]<128) return false; const h=hsAt(x,y); return h.s>.2&&h.l<ml+.02||h.l<ml-.14; };
+    let bgC=null; if(v3){ const A=[[],[],[]], c0=bulb.sph?bulb.sph.c:cy, R0=bulb.Rb; for(let y=bulb.y0;y<bulb.y1;y++) for(let x=Math.round(CX-br);x<CX+br;x++){ const u=Math.hypot(x-CX,y-c0)/R0; if(u<.72||u>.84) continue; const q=(y*W+x)*4; if(F.d[q+3]<128) continue; for(let i=0;i<3;i++) A[i].push(F.d[q+i]); } if(A[0].length>40) bgC=A.map(med); }   /* 球本身的顏色（球邊那一圈）：跟它差很多的才是圖案 */
+    const ry=(bulb.y1-bulb.y0)/2, inC=(x,y)=>((x-CX)/(br*.86))**2+((y-cy)/(ry*.86))**2<1, mk=(x,y)=>{ if(!inC(x,y)||F.d[(y*W+x)*4+3]<128) return false; if(bgC){ const q=(y*W+x)*4; return Math.hypot(F.d[q]-bgC[0],F.d[q+1]-bgC[1],F.d[q+2]-bgC[2])>50; } const h=hsAt(x,y); return h.s>.2&&h.l<ml+.02||h.l<ml-.14; };
     /* 只留大塊的（把反光、雜點去掉），再把小洞補起來 */
     const bx0=Math.max(0,Math.round(CX-br)), bw=Math.min(W,Math.round(CX+br))-bx0, bh=bulb.y1-bulb.y0, M0=new Uint8Array(bw*bh); for(let y=0;y<bh;y++) for(let x=0;x<bw;x++) M0[y*bw+x]=mk(x+bx0,y+bulb.y0)?1:0;
     const M1=new Uint8Array(bw*bh); for(let y=1;y<bh-1;y++) for(let x=1;x<bw-1;x++){ let n=0; for(let k=-1;k<=1;k++) for(let j=-1;j<=1;j++) n+=M0[(y+k)*bw+x+j]; M1[y*bw+x]=n>=4?1:0; }
@@ -167,7 +183,7 @@ function lsPartsMesh(front,side,back,top,depth,split,pm,embC,dims,lbl,topC){ pm=
   if(topS) meshes.push(topS);
   if(emb){ meshes.push(emb); info.push({key:"spin",label:"圖案自轉",mat:pm.spin==="off"?"off":"on"}); }
   const proj={f:[CX/F.w,1/(sc*F.w)],b:B?[BX/B.w,-1/(sc*B.w)]:[CX/F.w,-1/(sc*F.w)],s:S?[SX/S.w,-1/(sc*S.w)]:null};
-  return {meshes,ring,strap,info,bulbW:bulb&&bulb.mat==="glass"?{R:bulb.Rb*sc*(bulb.k||1),y:bulb.sph?Y(bulb.sph.c):Y((bulb.y0+bulb.y1)/2)}:null,headY:bulb?Y(Math.round((bulb.y0+bulb.y1)/2)):Y(Math.round(headEnd/2)),front,side,back,proj}; }
+  return {puff:parts.some(p=>!p.lathe&&!p.swing&&!p.skipTop),ball:!!(HS&&HS.ball),meshes,ring,strap,info,bulbW:bulb&&bulb.mat==="glass"?{R:bulb.Rb*sc*(bulb.k||1),y:bulb.sph?Y(bulb.sph.c):Y((bulb.y0+bulb.y1)/2)}:null,headY:bulb?Y(Math.round((bulb.y0+bulb.y1)/2)):Y(Math.round(headEnd/2)),front,side,back,proj}; }
 /* 去掉設計稿上「畫好的光影」：大面積的明暗拉平，只留圖案細節，光影交給 3D */
 function lsDelit(c){ try{ const w=c.width,h=c.height, x=c.getContext("2d",{willReadFrequently:true}), d=x.getImageData(0,0,w,h), q=d.data;
     const sw=Math.max(2,Math.round(w/14)), sh=Math.max(2,Math.round(h/14)), s=document.createElement("canvas"); s.width=sw; s.height=sh; const sx=s.getContext("2d"); sx.drawImage(c,0,0,sw,sh);
@@ -176,9 +192,12 @@ function lsDelit(c){ try{ const w=c.width,h=c.height, x=c.getContext("2d",{willR
     for(let i=0;i<q.length;i+=4){ if(q[i+3]<10) continue; const a=bq[i+3]/255||1, lb=(bq[i]*.3+bq[i+1]*.59+bq[i+2]*.11)/a; if(lb<8) continue; const k=Math.max(.7,Math.min(1.45,(lb*.45+gm*.55)/lb)); q[i]=Math.min(255,q[i]*k); q[i+1]=Math.min(255,q[i+1]*k); q[i+2]=Math.min(255,q[i+2]*k); }
     const o=document.createElement("canvas"); o.width=w; o.height=h; o.getContext("2d").putImageData(d,0,0); return o; }catch(e){ return c; } }
 /* 零件清單（草稿下面）：點一下換材質 */
-function lsPartsUI(ds){ const L=ds&&ds._parts; if(!L) return `<small class="muted">辨識中…</small>`; return L.map(p=>`<button class="chip ${p.mat==="off"?"":"on"}" data-a="lsPart" data-v="${p.key}">${p.label}・${p.key==="spin"?(p.mat==="off"?"關":"開"):LS_MATN[p.mat]||p.mat}</button>`).join(""); }
+function lsPartsUI(ds){ const L=ds&&ds._parts; if(!L) return `<p class="lsx-p">正在拆零件…</p>`; const op=ui.lsPk;
+  return L.map(p=>{ const spin=p.key==="spin", on=op===p.key, v=spin?(p.mat==="off"?"不轉":"會轉"):LS_MATN[p.mat]||p.mat; return `<div class="lsx-pt ${on?"o":""}"><button class="lsx-ph" data-a="lsPartO" data-v="${p.key}" aria-expanded="${on}"><b>${p.label}</b><span class="${p.mat==="off"?"no":""}">${v}</span></button>${on?`<div class="lsx-ms">${(spin?[["on","會轉"],["off","不轉"]]:LS_MATS.map(m=>[m,LS_MATN[m]])).map(([m,l])=>`<button class="${(spin?(p.mat==="off"?"off":"on"):p.mat)===m?"on":""}" data-a="lsPart" data-v="${p.key}" data-m="${m}">${l}</button>`).join("")}</div>`:""}</div>`; }).join(""); }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="lsPartO"]'); if(!t||!ui.lsDraft) return; const k=t.dataset.v; ui.lsPk=ui.lsPk===k?"":k; const pl=document.getElementById("lsParts"); if(pl) pl.innerHTML=lsPartsUI(ui.lsDraft.ds);
+  const el=document.querySelector('.ls-box[data-ls="draft"]'); if(ui.lsPk&&el&&el._ls) el._ls.set("flash",{k,t:performance.now()}); });
 document.addEventListener("click",e=>{ const t=e.target.closest('[data-a="lsPart"]'); if(!t||!ui.lsDraft) return; const ds=ui.lsDraft.ds, k=t.dataset.v, cur=(ds._parts||[]).find(p=>p.key===k); if(!cur) return;
-  ds.pm=ds.pm||{}; ds.pm[k]=k==="spin"?(cur.mat==="off"?"on":"off"):LS_MATS[(LS_MATS.indexOf(cur.mat)+1)%LS_MATS.length]; cur.mat=ds.pm[k]; ds._k=null; const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.update(ds); const pl=document.getElementById("lsParts"); if(pl) pl.innerHTML=lsPartsUI(ds); });
+  ds.pm=ds.pm||{}; ds.pm[k]=t.dataset.m; cur.mat=ds.pm[k]; ds._k=null; const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.update(ds); const pl=document.getElementById("lsParts"); if(pl) pl.innerHTML=lsPartsUI(ds); });
 document.addEventListener("change",e=>{ if(e.target.id==="lsSplit"&&ui.lsDraft&&ui.lsDraft.ds.v2){ const ds=ui.lsDraft.ds; ds._k=null; const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.update(ds); } });
 
 /* ===== 3. 手機上的 AI 深度（可選） ===== */
@@ -194,7 +213,7 @@ async function lsDepth(canvas,onP){ try{
     return o.toDataURL("image/png"); }catch(e){ return null; } }
 /* 做好正面之後，背景偷偷算深度（失敗就照原本的方式，不影響） */
 function lsDepthRun(fr){ const d=ui.lsDraft; if(!d||!navigator.onLine) return; const ds=d.ds; let shown=0;
-  lsDepth(fr,p=>{ const pc=Math.round(p*100); if(pc>=shown+20){ shown=pc; toast(`AI 深度模型下載中 ${pc}%（只有第一次）`); } }).then(url=>{ if(!url||ui.lsDraft!==d||d.ds!==ds) return; ds.depth=url; ds._k=null; lsRerender(); toast("AI 深度完成，立體更細緻了"); }); }
+  lsDepth(fr,p=>{ const pc=Math.round(p*100); if(pc>=shown+20){ shown=pc; toast(`正在把立體做得更細 ${pc}%（只有第一次要等）`); } }).then(url=>{ if(!url||ui.lsDraft!==d||d.ds!==ds) return; ds.depth=url; ds._k=null; lsRerender(); toast("立體做得更細了"); }); }
 /* ===== 4. 讀設計稿上的尺寸（手機上的文字辨識，第一次下載約 10MB，只在管理員手機） =====
    讀到「全長」（最大的 cm）跟「直徑」（前面有 Ø/⌀/Φ/DIA 的數字），燈頭大小照真的比例調 */
 const lsLoadJs=src=>new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); });
@@ -217,10 +236,10 @@ function lsParseSheet(lines){ const out={mat:{},name:{},hex:[],modes:[]}, num=(t
   if(!out.L){ const V=[]; lines.forEach(t=>{ const re=/(\d{1,3}(?:\.\d{1,2})?)(cm|mm)/gi; let m; while((m=re.exec(t))){ let v=parseFloat(m[1]); if(/mm/i.test(m[2])) v/=10; V.push(v); } }); if(V.length) out.L=Math.max(...V); }
   return out; }
 function lsOcrRun(im){ const d=ui.lsDraft; if(!d||!navigator.onLine) return; const ds=d.ds; let shown=-1;
-  lsOcrSheet(im,p=>{ const pc=Math.round(p*100); if(pc>=shown+25){ shown=pc; toast(`讀取設計稿文字中 ${pc}%（第一次要下載）`); } }).then(r=>{ if(!r||ui.lsDraft!==d||d.ds!==ds) return;
+  lsOcrSheet(im,p=>{ const pc=Math.round(p*100); if(pc>=shown+25){ shown=pc; toast(`正在讀圖上寫的字 ${pc}%（只有第一次要等）`); } }).then(r=>{ if(!r||ui.lsDraft!==d||d.ds!==ds) return;
     ds.lbl={...(ds.lbl||{}),mat:r.mat,name:r.name,ringMetal:r.ringMetal}; if(r.L) ds.dims={L:r.L,D:r.D||null}; if(r.hex.length) ds.glows=[...new Set([...r.hex,...(ds.glows||[])])].slice(0,8); if(r.modes.length) ds.modes=r.modes;
     ds._k=null; lsRerender(); const got=[Object.keys(r.mat).length?`材質 ${Object.keys(r.mat).length} 個`:"",r.L?`尺寸`:"",r.hex.length?`色碼 ${r.hex.length} 個`:"",r.modes.length?`發光模式`:""].filter(Boolean);
-    toast(got.length?`讀到設計稿上的：${got.join("、")} ✨`:"設計稿上的字讀不太到，先照圖片辨識"); }); }
+    if(got.length) toast(`圖上寫的也用進去了：${got.join("、")}`); }); }
 /* 背景＝這一塊最常見的顏色（設計稿底色）；跟它差很多的才算東西 */
 function lsFgMode(d,w,h,y0=0,thr=16){ const H={}; for(let y=y0;y<h;y+=3) for(let x=0;x<w;x+=3){ const i=(y*w+x)*4, k=(d[i]>>3)<<10|(d[i+1]>>3)<<5|(d[i+2]>>3); H[k]=(H[k]||0)+1; }
   const top=+Object.keys(H).sort((a,b)=>H[b]-H[a])[0], br=((top>>10)&31)*8+4, bg=((top>>5)&31)*8+4, bb=(top&31)*8+4, fg=new Uint8Array(w*h);

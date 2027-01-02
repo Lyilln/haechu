@@ -124,7 +124,6 @@ document.addEventListener("input",e=>{
   if(e.target.id==="focStage"){ ui.focStage=e.target.value; document.querySelectorAll('[data-a="focPreset"]').forEach(b=>b.classList.toggle("on",b.dataset.v===e.target.value)); }
   if(e.target.id==="atext"){ ui.aDraft=e.target.value; }
   if(e.target.id==="lsSplit"&&ui.lsDraft){ const v=+e.target.value; ui.lsDraft.ds.split=v/100; document.getElementById("lsSplitV").textContent=v+"%"; const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.update(ui.lsDraft.ds); }
-  if(e.target.id==="lsThr"&&ui.lsDraft){ document.getElementById("lsThrV").textContent=e.target.value; }
   if(e.target.id==="lin"){ ui.lDraft=e.target.value; const sb=document.getElementById("lsend"); if(sb){ sb.disabled=session().role==="artist"?!e.target.value.trim():false; sb.classList.toggle("on",!!e.target.value.trim()); }
     if(session().role==="artist"){ const me=session().member, l=myLive(me); if(l){ const k=l.member===me?"typingTs":"typingG"; if(!l[k]||Date.now()-l[k]>2000){ l[k]=Date.now(); saveLive(l); } } } }
   if(e.target.id==="win"){ ui.wDraft=e.target.value; document.getElementById("wsend").classList.toggle("on",!!e.target.value.trim()); }
@@ -173,12 +172,6 @@ document.addEventListener("change",async e=>{
       else { if(f.size>15*1024*1024){ toast("語音檔太大了，請小於 15MB"); return; } const dur=await audioDur(f); await tqAddMedia(mid,"voice",f,{dur}); }
     }catch(err){ toast(isP?"這張照片讀不出來，換一張試試":"這個音檔讀不出來，換成 m4a 或 mp3 試試"); }
     return; }
-  if(e.target.id==="lsThr"&&ui.lsDraft){ const o=ui.lsDraft.ds; lsLoad(ui.lsDraft.src,+e.target.value); if(ui.lsDraft&&o) ["side","back","top","v2","front","pm","split","glow"].forEach(k=>{ if(o[k]!=null) ui.lsDraft.ds[k]=o[k]; }); lsRerender(); return; }
-  if(e.target.id==="lsSheet"||e.target.id==="lsSide"||e.target.id==="lsBack"){ const f=e.target.files&&e.target.files[0], which=e.target.id; e.target.value=""; if(!f) return; const rd=new FileReader();
-    rd.onload=()=>{ const im=new Image(); im.onload=()=>{ if(which==="lsSheet"){ lsFrameOpen(im); return; } if(ui.lsDraft){ lsFrameOpen(im,which==="lsSide"?"side":"back"); return; } const V=lsSplitSheet(im); if(!V.length){ toast("找不到應援棒，換一張背景單純的圖試試"); return; }
-      if(which==="lsSheet"){ if(!lsLoad(V[0])){ return; } const d=ui.lsDraft; if(V[1]){ d.ds.side=lsViewURL(V[1]); if(V[2]) d.ds.back=lsViewURL(V[2]); d.ds._k=null; } lsRerender(); toast(V[1]?`找到 ${V.length} 個視圖，立體重建完成 ✨`:"只找到一個視圖，先用正面做；可以再加側面圖"); }
-      else { const d=ui.lsDraft; if(!d) return; const big=V.slice().sort((a,b)=>b.width*b.height-a.width*a.height)[0]; if(which==="lsSide") d.ds.side=lsViewURL(big); else d.ds.back=lsViewURL(big); d.ds._k=null; lsRerender(); toast("已加上，轉轉看"); } };
-      im.onerror=()=>toast("這個檔案打不開，換一張圖試試"); im.src=rd.result; }; rd.readAsDataURL(f); return; }
   if(e.target.id==="lsFile"){ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ if(lsLoad(im)){ lsRerender(); toast("辨識完成，可以旋轉看看"); } }; im.onerror=()=>toast("這個檔案打不開，換一張圖試試"); im.src=rd.result; }; rd.readAsDataURL(f); return; }
   if(e.target.id!=="tbgAlbum"&&e.target.id!=="tbgCam") return;
   const f0=e.target.files&&e.target.files[0], member=e.target.dataset.m; if(!f0) return; const f=await cropImg(f0,{ratio:cropPhone(),max:1400}); e.target.value=""; if(!f) return;

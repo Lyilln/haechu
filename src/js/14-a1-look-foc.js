@@ -77,7 +77,7 @@ function viewArtistFoc(mid,p){
   if(p==="tour"){ setTimeout(trmScroll,0); return focHead("世巡")+viewTourArtist(mid); }
   if(p==="news"){ const nid=route().id; return focHead("新聞")+(nid?newsDetailHtml(nid):newsListHtml("#/artist?tab=foc&p=news",[gid],g.solo?"我的":"我們團")); }
   if(p==="sign") return viewFsArtist(mid);
-  if(p==="stick"&&grpCanEdit(gid)){ if(ui.lsGid!==gid){ ui.lsGid=gid; ui.lsDraft=null; } return focHead("官方應援棒")+`<main class="page foc">${lsAdminHtml()}</main>`; }   /* 12/27 修：負責的人（隊長）真的可以上傳；以前這頁只能看 */
+  if(p==="stick"&&grpCanEdit(gid)){ if(ui.lsGid!==gid){ ui.lsGid=gid; ui.lsDraft=null; } return focHead("官方應援棒")+`<main class="page foc lsx-pg">${lsAdminHtml()}</main>`; }   /* 12/27 修：負責的人（隊長）真的可以上傳；以前這頁只能看 */
   if(p==="stick") return focHead("官方應援棒")+`<main class="page foc"><section class="card foc-c foc-ls"><div class="ls-stage"><span class="ls-tag">${getSticks()[gid]?"目前使用中":"預設款"}・由 ${esc((k=>k&&MEMBERS[k]?artName(k,"feed"):"隊長")(grpKeeper(gid)))} 負責</span><div class="ls-box" data-ls="${gid}" data-o="ctl"></div></div></section></main>`;
   if(p==="honor") return focHead("打歌戰況")+artPromoPage(mid);
   if(p==="honorOld") return focHead("榮譽與職務")+`<main class="page foc"><section class="card foc-c">

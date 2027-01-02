@@ -188,7 +188,7 @@ function mountSticks(scope){
     el.dataset.mounted="1"; const k=el.dataset.ls, o=(el.dataset.o||"").split(",");
     const ds=k==="draft"?(ui.lsDraft&&ui.lsDraft.ds):k==="generic"||groupOf(k)?stickOf(k):null; if(!ds) return;
     if(!ds._letter){ const gg=groupOf(k==="draft"?(ui.lsGid||""):k); if(gg) ds._letter=ini(gg.name); }
-    try{ el._ls=LS3D.mount(el,ds,{controls:o.includes("ctl"),wave:o.includes("wave"),pulse:o.includes("pulse")?3:0,auto:!o.includes("still"),swing:o.includes("swing"),bright:o.includes("bright"),gold:o.includes("gold"),onSwing:o.includes("swing")?onSwingMove:null}); }catch(e){ el.innerHTML=""; }
+    try{ el._ls=LS3D.mount(el,ds,{controls:o.includes("ctl"),zoom:o.includes("big")?1.2:0,wave:o.includes("wave"),pulse:o.includes("pulse")?3:0,auto:!o.includes("still"),swing:o.includes("swing"),bright:o.includes("bright"),gold:o.includes("gold"),onSwing:o.includes("swing")?onSwingMove:null}); }catch(e){ el.innerHTML=""; }
   });
 }
 /* 看重播時資料更新：留在原本滑到的地方，不跳回開頭 */

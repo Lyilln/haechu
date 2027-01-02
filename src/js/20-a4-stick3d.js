@@ -72,10 +72,11 @@ const STICK3D=(()=>{
         out.g.add(new THREE.Mesh(geo,mat)); out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ models.set(key,null); } building.delete(key); }); }
   /* 第二代：拆零件（旋轉體／鼓起來／環／燈頭裡的立體圖案）＋材質（玻璃、金屬、珍珠、塑膠、發光）；掛繩會晃 */
   function modelParts(ds,key){ Promise.all([lsImg(ds.front||ds.cut),lsImg(ds.side),lsImg(ds.back),lsImg(ds.top),lsImg(ds.depth),lsImg(ds.embImg),lsImg(ds.topImg)]).then(([f,s,b,tp,dp,eb,tq])=>{ try{ if(!f) throw 0;
-        const m=lsPartsMesh(toCanvas(f),s?toCanvas(s):null,b?toCanvas(b):null,tp?toCanvas(tp):null,dp?toCanvas(dp):null,ds.split||.45,ds.pm,eb?toCanvas(eb):null,ds.dims,ds.lbl,tq?toCanvas(tq):null);
+        const m=lsPartsMesh(toCanvas(f),s?toCanvas(s):null,b?toCanvas(b):null,tp?toCanvas(tp):null,dp?toCanvas(dp):null,ds.split||.45,ds.pm,eb?toCanvas(eb):null,ds.dims,ds.lbl,tq?toCanvas(tq):null,ds.v3);
+        if(ds.v3&&m.puff&&!ds.depth&&!ds._dr&&ui.lsDraft&&ui.lsDraft.ds===ds){ Object.defineProperty(ds,"_dr",{value:1,enumerable:false,configurable:true}); lsDepthRun(toCanvas(f)); }   /* 1/2 只有不是圓的（愛心、星星）才需要算深度，其他人不用下載 */
         Object.defineProperty(ds,"_parts",{value:m.info,enumerable:false,configurable:true,writable:true});
         const pl=document.getElementById("lsParts"); if(pl&&ui.lsDraft&&ui.lsDraft.ds===ds) pl.innerHTML=lsPartsUI(ds);
-        const uni={glowC:{value:new THREE.Color(1,1,1)},glowK:{value:1}}, out={g:new THREE.Group(),headY:m.headY,uni,mat:null};
+        const uni={glowC:{value:new THREE.Color(1,1,1)},glowK:{value:1}}, out={g:new THREE.Group(),headY:m.headY,uni,mat:null,pt:{}};
         const T=c=>{ const t=new THREE.CanvasTexture(lsDelit(c)); t.anisotropy=8; return t; }, J=m.proj, tF=T(m.front), tB=m.back?T(m.back):tF, tS=m.side?T(m.side):tF;
         const PU={tF:{value:tF},tB:{value:tB},tS:{value:tS},pF:{value:new THREE.Vector2(...J.f)},pB:{value:new THREE.Vector2(...J.b)},pS:{value:new THREE.Vector2(...(J.s||[.5,0]))},hasS:{value:J.s?1:0}};
         const hook=(mat,useT,gls)=>{ mat.onBeforeCompile=sh=>{ sh.uniforms.glowC=uni.glowC; sh.uniforms.glowK=uni.glowK; Object.assign(sh.uniforms,PU);
@@ -97,12 +98,12 @@ const STICK3D=(()=>{
         m.meshes.forEach(p=>{ if(p.crystal||p.ext){ /* 燈頭裡的水晶圖案：自己一組，可以在球裡慢慢轉 */
             let geo; if(p.crystal) geo=geoOf(p); else { const sh=new THREE.Shape(p.shape.map(([x,y])=>new THREE.Vector2(x,y))); geo=new THREE.ExtrudeGeometry(sh,{depth:p.depth,bevelEnabled:true,bevelThickness:p.bev,bevelSize:p.bev,bevelSegments:3,curveSegments:8}); geo.translate(0,0,-p.depth/2); const n=geo.attributes.position.count; geo.setAttribute("g",new THREE.BufferAttribute(new Float32Array(n).fill(p.g),1)); }
             const metal=p.key==="top"&&p.mat==="metal", mt=metal?hook(new THREE.MeshPhysicalMaterial({vertexColors:false,color:new THREE.Color(...(p.color||[.8,.78,.88]).map(v=>Math.min(1,v*.5+.45))),flatShading:!!p.crystal,roughness:.18,metalness:.92,envMapIntensity:1.5,side:THREE.DoubleSide}),0):hook(new THREE.MeshPhysicalMaterial({vertexColors:!!p.crystal,color:p.ext?new THREE.Color(...p.color):0xffffff,flatShading:!!p.crystal,roughness:.08,metalness:.04,clearcoat:1,clearcoatRoughness:0,transparent:true,opacity:.94,envMapIntensity:1.15,side:THREE.DoubleSide}),0);
-            const sg=new THREE.Group(); sg.position.set(p.pos[0],p.pos[1],0); sg.add(new THREE.Mesh(geo,mt)); if(p.key==="top"){ sg.rotation.x=-Math.PI/2; sg.position.y=p.pos[1]; } /* 頂部：照爆炸圖，一顆有厚度的切面星星平躺在球頂 */ sg.renderOrder=2; out.g.add(sg);
+            const sg=new THREE.Group(); sg.position.set(p.pos[0],p.pos[1],0); sg.add(new THREE.Mesh(geo,mt)); if(p.key==="top"){ sg.rotation.x=-Math.PI/2; sg.position.y=p.pos[1]; } /* 頂部：照爆炸圖，一顆有厚度的切面星星平躺在球頂 */ sg.renderOrder=2; out.g.add(sg); out.pt[p.key]=sg;
             if(p.key==="emb"){ out.spin=sg; out.spinOn=!(ds.pm&&ds.pm.spin==="off"); }
             if(p.post){ const pc=new THREE.Mesh(new THREE.CylinderGeometry(.014,.02,p.post[1],12),new THREE.MeshPhysicalMaterial({color:0xE8E6EA,metalness:.92,roughness:.2,envMapIntensity:1.4})); pc.position.y=p.post[0]+p.post[1]/2; out.g.add(pc); }
             return; }
           const geo=geoOf(p), me=new THREE.Mesh(geo,(p.key==="emb"||p.key==="thin"?MAT.vc:MAT[p.mat]||MAT.plastic)()); if(p.mat==="glass"){ me.renderOrder=3; }
-          out.g.add(me); });
+          out.g.add(me); out.pt[p.key]=me; });
         /* 玻璃燈頭裡淡淡的燈光色光暈（看得出玻璃球） */
         if(m.bulbW){ const hz=new THREE.Mesh(new THREE.SphereGeometry(m.bulbW.R*.93,48,32),new THREE.ShaderMaterial({uniforms:{glowC:uni.glowC,glowK:uni.glowK},transparent:true,depthWrite:false,
             vertexShader:"varying vec3 vN;varying vec3 vV;void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
@@ -117,7 +118,7 @@ const STICK3D=(()=>{
           if(S2.ringC){ const rg=new THREE.Mesh(new THREE.TorusGeometry(a*.75,rr*1.3,10,32),new THREE.MeshPhysicalMaterial({color:0xE8E6EA,metalness:.95,roughness:.18,envMapIntensity:1.4})); rg.rotation.y=Math.PI/2; l1.add(rg); }
           l1.add(l2); out.g.add(l1); out.sw=[{pv:l1,a:0,va:0,b:0,vb:0,k:.09,d:.07},{pv:l2,a:0,va:0,b:0,vb:0,k:.06,d:.05}]; }
         if(m.ring){ const r=m.ring, mt=new THREE.MeshPhysicalMaterial({color:new THREE.Color(...r.color),roughness:r.mat==="metal"?.2:.24,metalness:r.mat==="metal"?.9:.15,clearcoat:1,envMapIntensity:1.2,emissive:new THREE.Color(...r.color),emissiveIntensity:r.mat==="glow"?.6:0,transparent:r.mat==="glass",opacity:r.mat==="glass"?.35:1});
-          const rg=new THREE.Group(), me=new THREE.Mesh(new THREE.TorusGeometry(r.R,r.tube,16,140),mt); me.rotation.x=Math.PI/2-r.tilt; rg.add(me); rg.position.set(r.x,r.y,0); rg.rotation.z=r.roll; out.g.add(rg); }
+          const rg=new THREE.Group(), me=new THREE.Mesh(new THREE.TorusGeometry(r.R,r.tube,16,140),mt); me.rotation.x=Math.PI/2-r.tilt; rg.add(me); rg.position.set(r.x,r.y,0); rg.rotation.z=r.roll; out.g.add(rg); out.pt.ring=rg; }
         out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ console.warn("ls parts",e); models.set(key,null); } building.delete(key); }); }
   function modelDs(ds){ const key=dsKey(ds); if(models.has(key)) return models.get(key); if(building.has(key)) return null; building.add(key);
     if(ds.v2&&ds.cut&&typeof lsPartsMesh==="function"){ modelParts(ds,key); return null; }
@@ -144,24 +145,25 @@ const STICK3D=(()=>{
   function sampleColors(ds,cb){ if(ds._c1||!ds.cut){ cb(); return; } const im=newImg(); im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=24; cv.height=48; const x=cv.getContext("2d"); x.drawImage(im,0,0,24,48); const d=x.getImageData(0,0,24,48).data; const avg=(y0,y1)=>{ let r=0,g=0,b=0,n=0; for(let y=y0;y<y1;y++) for(let i=0;i<24;i++){ const k=(y*24+i)*4; if(d[k+3]<40) continue; r+=d[k]; g+=d[k+1]; b+=d[k+2]; n++; } return n?"#"+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join(""):null; };
       ds._c1=avg(0,20)||ds.glow; ds._c2=avg(28,48)||ds._c1; }catch(e){} cb(); }; im.onerror=()=>cb(); im.src=ds.cut; }
   function mount(el,ds,o={}){
-    el.classList.add("ls3d"); el.innerHTML=`<span class="ls-halo"></span><canvas></canvas>${o.controls?`<span class="ls-ctl"><button type="button" data-m="rot" class="on">↻ 旋轉</button><button type="button" data-m="move">✥ 移動</button><button type="button" data-m="reset">⟲ 重設</button></span>`:""}`;
+    el.classList.add("ls3d"); el.innerHTML=`<span class="ls-halo"></span><canvas></canvas>${o.controls?`<span class="ls-ctl">${el.closest(".ls-stage")?`<button type="button" data-m="night">關燈看</button>`:""}<button type="button" data-m="reset">轉回正面</button></span>`:""}`;
     const cv=el.querySelector("canvas"), halo=el.querySelector(".ls-halo"), ctx=cv.getContext("2d");
     const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,em:o.bright?1:0};
-    if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
+    st.sc=o.zoom||1; if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
     const api={el,cv,ctx,halo,st,ds,o,m:null,set(k,v){ if(k==="rv"){ st.rv+=v; return; } st[k]=v; if(k==="glow") applyGlow(); }, update(nd){ api.ds=nd; ready(); }, destroy(){ st.dead=true; live.delete(api); }};
     function applyGlow(){ halo.style.background=`radial-gradient(circle,${st.glow}cc 0%,${st.glow}55 35%,transparent 68%)`; }
     applyGlow();
     function ready(){ const d=api.ds; if(o.mic){ api.m={mic:1,c:{glow:st.glow}}; return; } if(d&&d.rows&&d.tex){ api.m={ds:d}; return; } sampleColors(d,()=>{ if(st.dead) return; const c=colorsOf(d); api.m={key:[c.glow,c.handle,c.letter].join("|"),c}; }); }
     loadThree().then(()=>{ if(st.dead) return; init(); ready(); live.add(api); kick(); }).catch(()=>{ if(ds.cut) el.innerHTML=`<img class="ls-fb" src="${ds.cut}" alt="應援棒">`; });
     // 手勢：一指旋轉（或移動）、雙擊重設；揮動模式跟著手指甩
-    const pts=new Map(); let lastTap=0; const reset=()=>{ st.yaw=-.5; st.pitch=.12; st.sc=1; st.px=0; st.py=0; st.vy=0; };
+    const pts=new Map(); let lastTap=0; const reset=()=>{ st.yaw=-.5; st.pitch=.12; st.sc=o.zoom||1; st.px=0; st.py=0; st.vy=0; };
     if(o.interactive!==false){ cv.style.touchAction="none";
       cv.addEventListener("pointerdown",e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); st.touch=performance.now(); const now=Date.now(); if(pts.size===1&&now-lastTap<300) reset(); lastTap=now; });
-      cv.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; const p=pts.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; st.touch=performance.now(); const H=cv.clientHeight||300;
+      cv.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; const p=pts.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y; const q=pts.size===2?[...pts].filter(([k])=>k!==e.pointerId).map(x=>x[1])[0]:null, d0=q?Math.hypot(p.x-q.x,p.y-q.y):0; p.x=e.clientX; p.y=e.clientY; st.touch=performance.now(); const H=cv.clientHeight||300;
+        if(q&&!st.swing){ const d1=Math.hypot(p.x-q.x,p.y-q.y); if(d0>8) st.sc=Math.max(.7,Math.min(3,st.sc*d1/d0)); st.px+=dx/H*2.1; st.py-=dy/H*2.1; return; }   /* 兩指：放大、移動 */
         if(pts.size===1&&st.swing){ st.rv=dx*.006; st.roll=Math.max(-.6,Math.min(.6,st.roll+st.rv)); st.sv=dy*.005; st.sw=Math.max(-.6,Math.min(.6,st.sw+st.sv)); if(o.onSwing) o.onSwing(Math.abs(dx)+Math.abs(dy)); return; }
         if(pts.size===1){ if(st.mode==="move"||e.shiftKey){ st.px+=dx/H*4.2; st.py-=dy/H*4.2; } else { st.yaw+=dx*.012; st.vy=dx*.012; st.pitch=Math.max(-1.1,Math.min(1.1,st.pitch+dy*.008)); } } });
       const up=e=>{ pts.delete(e.pointerId); }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
-      el.querySelectorAll(".ls-ctl button").forEach(b=>b.addEventListener("click",ev=>{ ev.stopPropagation(); const m=b.dataset.m; if(m==="reset"){ reset(); return; } st.mode=m; el.querySelectorAll(".ls-ctl button").forEach(x=>x.classList.toggle("on",x.dataset.m===m)); })); }
+      el.querySelectorAll(".ls-ctl button").forEach(b=>b.addEventListener("click",ev=>{ ev.stopPropagation(); const m=b.dataset.m; if(m==="reset"){ reset(); st.yaw=0; st.touch=performance.now()+2500; return; } st.night=!st.night; b.textContent=st.night?"開燈":"關燈看"; b.classList.toggle("on",st.night); const sg=el.closest(".ls-stage"); if(sg) sg.classList.toggle("night",st.night); })); }
     api.pts=pts; return api; }
   /* 12/31 金色應援棒（新年紅包大獎）：畫的時候把棒身換成金屬金，畫完換回來；燈頭（g 高的地方、玻璃、發光的核心）照舊是那一團的燈光色 */
   let goldM=null, goldU=null;
@@ -184,7 +186,9 @@ const STICK3D=(()=>{
         const M=a.m.mic?modelMic(a.m.c):a.m.ds?modelDs(a.m.ds):model(a.m.key,{...a.m.c,glow:a.m.c.glow}); if(!M) return; models.forEach(x=>{ if(x) x.g.visible=false; }); M.g.visible=true;
         const col=X3.C(st.glow);
         if(M.core){ M.core.material.color.copy(col); M.core.material.emissive.copy(col); M.core.material.emissiveIntensity=(.22+.5*pw)*(st.em?1.35:1); M.btn.material.emissive.copy(col); M.btn.material.color.copy(col); }
-        else if(M.uni){ M.uni.glowC.value.copy(col); M.uni.glowK.value=(.35+.75*pw)*(st.em?1.35:1); }
+        else if(M.uni){ M.uni.glowC.value.copy(col); M.uni.glowK.value=(.35+.75*pw)*(st.em?1.35:1)*(st.night?2.6:1); }
+        if(M.core&&st.night) M.core.material.emissiveIntensity*=2.2; R.toneMappingExposure=st.night?.5:1.1;
+        if(M.pt){ const fl=st.flash&&now-st.flash.t<1100?st.flash.k:null; for(const k in M.pt) M.pt[k].visible=k!==fl||Math.floor((now-st.flash.t)/180)%2===1; }   /* 點零件清單：那一塊閃一下，才知道在講哪裡 */
         // 跟原本一樣的轉法：位置→縮放→以握把底為支點擺動→上下翻→左右轉
         const g=M.g; g.position.set(0,0,0); g.rotation.set(0,0,0); g.scale.set(1,1,1); g.updateMatrix();
         const m4=new THREE.Matrix4().makeTranslation(st.px,st.py,0).multiply(new THREE.Matrix4().makeScale(st.sc*(M.core?.88:1.05),st.sc*(M.core?.88:1.05),st.sc*(M.core?.88:1.05))).multiply(new THREE.Matrix4().makeTranslation(0,-.8,0)).multiply(new THREE.Matrix4().makeRotationZ(wave)).multiply(new THREE.Matrix4().makeRotationX(swp)).multiply(new THREE.Matrix4().makeTranslation(0,.8,0)).multiply(new THREE.Matrix4().makeRotationX(st.pitch)).multiply(new THREE.Matrix4().makeRotationY(st.yaw));
@@ -196,7 +200,7 @@ const STICK3D=(()=>{
         R.setViewport(0,RH-h,w,h); R.setScissor(0,RH-h,w,h); R.setScissorTest(true); R.setClearColor(0x000000,0); R.clear(); const gs=o.gold?goldOn(M,col,pw):null; R.render(scene,cam); if(gs) gs.forEach(([m,mt])=>{ m.material=mt; });
         a.ctx.clearRect(0,0,w,h); a.ctx.drawImage(R.domElement,0,0,w,h,0,0,w,h);
         // 光暈跟著燈頭
-        const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc;
+        const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, nt=st.night?1.25:1, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc*nt;
         a.halo.style.width=a.halo.style.height=size+"px"; a.halo.style.transform=`translate(${sx-size/2}px,${sy-size/2}px)`; a.halo.style.opacity=(.35+.55*pw).toFixed(2);
         if(st.onPos){ const ds=a.m.ds, q=V().set(0,ds&&ds.split?1.17-ds.split*2.4:M.headY-.6,0).applyMatrix4(g.matrixWorld).project(cam); st.onPos((q.x*.5+.5)*cw+ch*st.sc*.06,(1-(q.y*.5+.5))*ch,ch*st.sc); } }); }
     requestAnimationFrame(frame); }
@@ -284,36 +288,45 @@ function lsFrameOpen(im,only){ const W=im.naturalWidth, H=im.naturalHeight; let 
   try{ A=typeof lsSheetDetect==="function"?lsSheetDetect(im):{}; }catch(e){}
   if(!A.front){ let V=[]; try{ V=lsSplitSheet(im).filter(c=>c._r&&c._r.w*c._r.h<W*H*.3); }catch(e){} LS_FR.forEach(([k],i)=>{ const r=V[i]&&V[i]._r; if(r) A[k]={x:Math.max(0,r.x-6),y:Math.max(0,r.y-6),w:Math.min(W,r.w+12),h:Math.min(H,r.h+12)}; }); }
   const def=i=>({x:W*(.04+i*.24),y:H*.05,w:W*.2,h:H*.5}), box={};
-  if(only){ const r=A.front||A[only]; LS_FR.forEach(([k],i)=>{ box[k]={...(k===only?(r||{x:W*.1,y:H*.05,w:W*.8,h:H*.9}):def(i)),on:k===only}; }); }
+  if(only){ const r=A[only]||A.front; LS_FR.forEach(([k],i)=>{ box[k]={...(k===only?(r||{x:W*.1,y:H*.05,w:W*.8,h:H*.9}):def(i)),on:k===only}; }); }
   else LS_FR.forEach(([k],i)=>{ box[k]={...(A[k]||def(i%4)),on:i===0||!!A[k]}; });
-  ui.lsFr={im,W,H,box,cur:only||"front",z:1,only,glows:A.glows}; lsFrameDraw(); }
-function lsFrameDraw(){ const f=ui.lsFr; if(!f) return; const pc=(v,t)=>(v/t*100).toFixed(3)+"%";
-  setLayer(`<div class="lsf"><header class="lsf-h"><button data-a="lsFrX">取消</button><b>框選視圖</b><button class="ok" data-a="lsFrOk">完成</button></header>
-    <nav class="lsf-seg">${LS_FR.filter(([k])=>!f.only||k===f.only).map(([k,l,c])=>`<button class="${f.cur===k?"cur":""} ${f.box[k].on?"on":""}" style="--c:${c}" data-a="lsFrPick" data-v="${k}"><i></i>${l}</button>`).join("")}</nav>
-    <div class="lsf-wrap"><div class="lsf-img" id="lsfImg" style="width:${f.z*100}%"><img src="${f.im.src}" alt="">${LS_FR.filter(([k])=>f.box[k].on||f.cur===k).map(([k,l,c])=>{ const b=f.box[k]; return `<div class="lsf-b ${f.cur===k?"cur":""} ${b.on?"":"off"}" data-k="${k}" style="--c:${c};left:${pc(b.x,f.W)};top:${pc(b.y,f.H)};width:${pc(b.w,f.W)};height:${pc(b.h,f.H)}"><em>${l}</em><i class="lsf-hd"></i></div>`; }).join("")}</div></div>
-    <div class="lsf-f"><span class="lsf-z"><button data-a="lsFrZ" data-v="-1" aria-label="縮小">－</button><b>${f.z*100}%</b><button data-a="lsFrZ" data-v="1" aria-label="放大">＋</button></span>${f.cur!=="front"&&!f.only?`<button data-a="lsFrOn">${f.box[f.cur].on?"不用這個視圖":"使用這個視圖"}</button>`:""}</div></div>`,"lsframe"); }
-/* 拖框、拉右下角調大小 */
-document.addEventListener("pointerdown",e=>{ const b=e.target.closest(".lsf-b"); if(!b||!ui.lsFr) return; e.preventDefault(); const f=ui.lsFr, k=b.dataset.k, bx=f.box[k], host=document.getElementById("lsfImg"); if(!host) return;
-  const rc=host.getBoundingClientRect(), sx=f.W/rc.width, sy=f.H/rc.height, rs=e.target.classList.contains("lsf-hd"), o={px:e.clientX,py:e.clientY,...bx};
-  f.cur=k; document.querySelectorAll(".lsf-b").forEach(x=>x.classList.toggle("cur",x===b)); document.querySelectorAll(".lsf-seg button").forEach(x=>x.classList.toggle("cur",x.dataset.v===k));
-  const mv=ev=>{ const dx=(ev.clientX-o.px)*sx, dy=(ev.clientY-o.py)*sy;
-    if(rs){ bx.w=Math.max(20,Math.min(f.W-bx.x,o.w+dx)); bx.h=Math.max(20,Math.min(f.H-bx.y,o.h+dy)); } else { bx.x=Math.max(0,Math.min(f.W-bx.w,o.x+dx)); bx.y=Math.max(0,Math.min(f.H-bx.h,o.y+dy)); }
-    b.style.left=(bx.x/f.W*100)+"%"; b.style.top=(bx.y/f.H*100)+"%"; b.style.width=(bx.w/f.W*100)+"%"; b.style.height=(bx.h/f.H*100)+"%"; };
-  const up=()=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); };
+  const on=LS_FR.filter(([k])=>box[k].on).map(([k])=>box[k]), ux=Math.max(...on.map(b=>b.x+b.w))-Math.min(...on.map(b=>b.x)), uy=Math.max(...on.map(b=>b.y+b.h))-Math.min(...on.map(b=>b.y)), ww=Math.min(430,innerWidth||390);
+  let z=1; [1.5,2].forEach(v=>{ if(W/ux>=v*1.04&&ww*v*uy/W<(innerHeight||800)*.5) z=v; });   /* 一打開就放大到剛好看得到全部的框 */
+  ui.lsFr={im,W,H,box,cur:only||"front",z,only,glows:A.glows,jump:1}; lsFrameDraw(); }
+function lsFrameDraw(){ const f=ui.lsFr; if(!f) return; const pc=(v,t)=>(v/t*100).toFixed(3)+"%", ow=document.querySelector(".lsf-wrap"), sl=ow?[ow.scrollLeft/Math.max(1,ow.scrollWidth),ow.scrollTop/Math.max(1,ow.scrollHeight)]:null;
+  const cn=LS_FR.find(x=>x[0]===f.cur)[1];
+  setLayer(`<div class="lsf"><header class="lsf-h"><button data-a="lsFrX">取消</button><b>${f.only?`框出${cn}`:"每個角度框一個"}</b><button class="ok" data-a="lsFrOk">做成 3D</button></header>
+    ${f.only?"":`<nav class="lsf-seg">${LS_FR.map(([k,l,c])=>`<button class="${f.cur===k?"cur":""} ${f.box[k].on?"on":""}" style="--c:${c}" data-a="lsFrPick" data-v="${k}"><i></i>${l}</button>`).join("")}</nav>`}
+    <div class="lsf-wrap"><div class="lsf-img" id="lsfImg" style="width:${f.z*100}%"><img src="${f.im.src}" alt="">${LS_FR.filter(([k])=>f.box[k].on).map(([k,l,c])=>{ const b=f.box[k]; return `<div class="lsf-b ${f.cur===k?"cur":""}" data-k="${k}" style="--c:${c};left:${pc(b.x,f.W)};top:${pc(b.y,f.H)};width:${pc(b.w,f.W)};height:${pc(b.h,f.H)}"><em>${l}</em>${["tl","tr","bl","br"].map(h=>`<i class="lsf-hd ${h}" data-h="${h}"></i>`).join("")}</div>`; }).join("")}</div></div>
+    <div class="lsf-f2"><div class="lsf-t"><span>拖框移動，拉四個角調大小</span><span class="lsf-z"><button data-a="lsFrZ" data-v="-1" aria-label="縮小">－</button><b>${f.z*100}%</b><button data-a="lsFrZ" data-v="1" aria-label="放大">＋</button></span></div>
+      <div class="lsf-pv" id="lsfPv"></div>${f.cur!=="front"&&!f.only&&f.box[f.cur].on?`<button class="lsf-off" data-a="lsFrOn">不用${cn}</button>`:""}</div></div>`,"lsframe");
+  const w=document.querySelector(".lsf-wrap"); if(w){ if(sl&&!f.jump){ w.scrollLeft=sl[0]*w.scrollWidth; w.scrollTop=sl[1]*w.scrollHeight; } else { f.jump=0; const b=f.box[f.cur]; w.scrollLeft=(b.x+b.w/2)/f.W*w.scrollWidth-w.clientWidth/2; w.scrollTop=(b.y+b.h/2)/f.H*w.scrollHeight-w.clientHeight/2; } }
+  lsFramePv(); }
+/* 下面直接看「抓到的樣子」：框歪了、沒抓到，當場就知道 */
+function lsFramePv(k0){ const f=ui.lsFr, h=document.getElementById("lsfPv"); if(!f||!h) return; f.pv=f.pv||{}; const L=LS_FR.filter(([k])=>f.box[k].on); if(k0) delete f.pv[k0];
+  const draw=()=>{ h.innerHTML=L.map(([k,l,c])=>{ const u=f.pv[k]; return `<button class="${f.cur===k?"cur":""} ${u===0?"bad":""}" style="--c:${c}" data-a="lsFrPick" data-v="${k}"><span>${u?`<img src="${u}" alt="">`:u===0?"沒抓到":"…"}</span><small>${l}</small></button>`; }).join(""); }; draw();
+  const q=L.map(x=>x[0]).filter(k=>f.pv[k]==null); (function nx(){ const k=q.shift(); if(!k||ui.lsFr!==f) return; setTimeout(()=>{ if(ui.lsFr!==f) return; let c=null; try{ if(k==="exp"){ const b=f.box.exp; c=document.createElement("canvas"); const s=200/Math.max(b.w,b.h); c.width=Math.max(4,b.w*s); c.height=Math.max(4,b.h*s); c.getContext("2d").drawImage(f.im,b.x,b.y,b.w,b.h,0,0,c.width,c.height); } else c=lsFrameCut(f,k,260); }catch(e){} f.pv[k]=c?c.toDataURL():0; if(document.getElementById("lsfPv")===h) draw(); nx(); },20); })(); }
+/* 拖框、拉四個角調大小 */
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest(".lsf-b"); if(!b||!ui.lsFr) return; e.preventDefault(); const f=ui.lsFr, k=b.dataset.k, bx=f.box[k], host=document.getElementById("lsfImg"); if(!host) return;
+  const rc=host.getBoundingClientRect(), sx=f.W/rc.width, sy=f.H/rc.height, hd=e.target.dataset.h||"", o={px:e.clientX,py:e.clientY,...bx}, sw=f.cur!==k; f.cur=k; document.querySelectorAll(".lsf-b").forEach(x=>x.classList.toggle("cur",x===b));
+  const mv=ev=>{ const dx=(ev.clientX-o.px)*sx, dy=(ev.clientY-o.py)*sy, m=20; let x0=o.x, y0=o.y, x1=o.x+o.w, y1=o.y+o.h;
+    if(!hd){ x0=Math.max(0,Math.min(f.W-o.w,o.x+dx)); y0=Math.max(0,Math.min(f.H-o.h,o.y+dy)); x1=x0+o.w; y1=y0+o.h; }
+    else { if(hd[1]==="l") x0=Math.max(0,Math.min(x1-m,o.x+dx)); else x1=Math.min(f.W,Math.max(x0+m,o.x+o.w+dx)); if(hd[0]==="t") y0=Math.max(0,Math.min(y1-m,o.y+dy)); else y1=Math.min(f.H,Math.max(y0+m,o.y+o.h+dy)); }
+    bx.x=x0; bx.y=y0; bx.w=x1-x0; bx.h=y1-y0; b.style.left=(bx.x/f.W*100)+"%"; b.style.top=(bx.y/f.H*100)+"%"; b.style.width=(bx.w/f.W*100)+"%"; b.style.height=(bx.h/f.H*100)+"%"; };
+  const up=()=>{ window.removeEventListener("pointermove",mv); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); if(ui.lsFr!==f) return; if(f.pv) delete f.pv[k]; if(sw) lsFrameDraw(); else lsFramePv(k); };
   window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); });
 /* 框起來的地方 → 去背 → 只留最大的那一塊 */
-function lsFrameCut(f,k){ const b=f.box[k]; if(!b||!b.on) return null; const s=Math.min(1,1400/Math.max(b.w,b.h)), c=document.createElement("canvas"); c.width=Math.max(8,Math.round(b.w*s)); c.height=Math.max(8,Math.round(b.h*s));
+function lsFrameCut(f,k,mx){ const b=f.box[k]; if(!b||!b.on) return null; const s=Math.min(1,(mx||1400)/Math.max(b.w,b.h)), c=document.createElement("canvas"); c.width=Math.max(8,Math.round(b.w*s)); c.height=Math.max(8,Math.round(b.h*s));
   c.getContext("2d").drawImage(f.im,b.x,b.y,b.w,b.h,0,0,c.width,c.height); let V=[]; try{ V=lsSplitSheet(c); }catch(e){} if(!V.length) return null;
   return V.sort((p,q)=>q.width*q.height-p.width*p.height)[0]; }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a; if(!/^lsFr/.test(a)) return; const f=ui.lsFr;
   if(a==="lsFrX"){ ui.lsFr=null; layer.innerHTML=""; return; } if(!f) return;
-  if(a==="lsFrPick"){ f.cur=t.dataset.v; lsFrameDraw(); return; }
+  if(a==="lsFrPick"){ f.cur=t.dataset.v; f.box[f.cur].on=true; f.jump=1; lsFrameDraw(); return; }
   if(a==="lsFrZ"){ const Z=[1,1.5,2,3], i=Math.max(0,Math.min(Z.length-1,Z.indexOf(f.z)+(+t.dataset.v))); f.z=Z[i]; lsFrameDraw(); return; }
   if(a==="lsFrOn"){ const b=f.box[f.cur]; b.on=!b.on; if(!b.on) f.cur="front"; lsFrameDraw(); return; }
-  if(a==="lsFrOk"&&f.only){ const c=lsFrameCut(f,f.only), d=ui.lsDraft; if(!c){ toast("框裡找不到應援棒，把框調到應援棒上"); return; } ui.lsFr=null; layer.innerHTML=""; if(!d) return;
-    d.ds[f.only]=lsViewURL(c); d.ds.v2=1; d.ds._k=null; lsRerender(); toast("已加上，轉轉看"); return; }
+  if(a==="lsFrOk"&&f.only){ const c=lsFrameCut(f,f.only), d=ui.lsDraft; if(!c){ toast("框裡找不到應援棒，把框調到應援棒上"); return; } ui.lsFr=null; layer.innerHTML=""; lsPutView(f.only,c); return; }
   if(a==="lsFrOk"){ const fr=lsFrameCut(f,"front"); if(!fr){ toast("正面框裡找不到應援棒，把框調到應援棒上"); return; }
-    ui.lsFr=null; layer.innerHTML=""; if(!lsLoad(fr)) return; const d=ui.lsDraft; if(!d) return; const sd=lsFrameCut(f,"side"), bk=lsFrameCut(f,"back"), tp=lsFrameCut(f,"top");
+    ui.lsFr=null; layer.innerHTML=""; if(!lsLoad(fr)) return; const d=ui.lsDraft; if(!d) return; d.fr=f; d.ds.v3=1; d.ds.split=lsSplitGuess(fr)||d.ds.split; const sd=lsFrameCut(f,"side"), bk=lsFrameCut(f,"back"), tp=lsFrameCut(f,"top");
     const eb0=lsFrameCut(f,"emb"), eb=eb0&&eb0.height/eb0.width<1.8&&eb0.height/eb0.width>.55?eb0:null, xb=f.box.exp, X=xb&&xb.on?(()=>{ try{ const c=document.createElement("canvas"); c.width=Math.round(xb.w); c.height=Math.round(xb.h); c.getContext("2d").drawImage(f.im,xb.x,xb.y,xb.w,xb.h,0,0,c.width,c.height); return lsExpUse(c); }catch(e){ return {}; } })():{};
-    d.ds.lbl=X.strapC?{strapC:X.strapC}:null; d.ds.expN=X.n||0; d.ds.side=sd?lsViewURL(sd):null; d.ds.back=bk?lsViewURL(bk):null; d.ds.top=tp?lsViewURL(tp):null; d.ds.embImg=eb?lsViewURL(eb):X.emb?lsViewURL(X.emb):null; d.ds.topImg=X.top?lsViewURL(X.top):null; d.ds.glows=f.glows||null; d.ds.dims=null; d.ds.v2=1; d.ds.front=lsViewURL(fr); d.ds.pm=null; d.ds.depth=null; d.ds._k=null; lsRerender(); lsDepthRun(fr); lsOcrRun(f.im);
-    toast(sd?`用了 ${[fr,sd,bk,tp].filter(Boolean).length} 個視圖做立體 ✨`:"只用正面做；可以再加側面圖"); } });
+    d.ds.lbl=X.strapC?{strapC:X.strapC}:null; d.ds.expN=X.n||0; d.ds.side=sd?lsViewURL(sd):null; d.ds.back=bk?lsViewURL(bk):null; d.ds.top=tp?lsViewURL(tp):null; d.ds.embImg=eb?lsViewURL(eb):X.emb?lsViewURL(X.emb):null; d.ds.topImg=X.top?lsViewURL(X.top):null; d.ds.glows=f.glows||null; d.ds.dims=null; d.ds.v2=1; d.ds.front=d.ds.turned||d.ds.flipped?d.ds.cut:lsViewURL(fr); d.ds.pm=null; ui.lsTab=0; ui.lsPk=""; d.ds.depth=null; d.ds._k=null; lsRerender(); lsOcrRun(f.im);
+    toast(sd?"做好了，轉轉看":"先用正面做好了，加上側面會更像"); } });

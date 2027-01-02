@@ -70,9 +70,18 @@ function debutForm(){ const f=ui.dbF||(ui.dbF={kind:"solo",name:"",gname:"",co:"
 /* ---------- 出道／回歸申請：獨立一頁（照真實 K-POP 宣傳會有的東西分區） ---------- */
 /* 12/27 她：限定團沒有地方放手燈設計圖。申請時先放圖，出道後在「我的 SHOP → 官方應援棒」做成 3D，不影響送出和核准 */
 /* 手燈設計圖要有什麼（12/27 她：要給她們小字提示）；申請表和藝人端官方應援棒共用 */
-const stkHint=()=>`<ul class="db-stkl">${[["必放","正面，整支從燈頭到握把"],["建議放","側面、背面，跟正面一樣大，由左到右排"],["可以加","頂面、圖案特寫、零件拆解圖"],["可以寫","燈光色碼（#8843FB）、全長幾公分"],["材質","例：燈頭透明、握把霧面"],["發光","單色、漸層、閃爍、呼吸"],["背景","白色，每個角度留空，不要碰在一起"],["先討論","燈頭形狀、Logo 位置、代表色"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>`;
-function dbStkF(f){ const pr=prOf(f), u=pr.stkP||pr.stk; return `${dbG("手燈設計圖","一團一支，全部畫在同一張圖上")}<button class="db-stk" data-a="prImg" data-k="stk" aria-label="上傳手燈設計圖">${u?`<img src="${esc(u)}" alt="手燈設計圖">`:`<b>＋</b><small>上傳設計圖</small>`}</button>${u?`<p class="dbx-d">點圖可以換一張</p>`:""}
-    ${stkHint()}<p class="dbx-d">出道後，隊長到「我的 SHOP → 官方應援棒」就能用這張做成 3D。</p>`; }
+const stkMore=()=>`<details class="lsx-more"><summary>想做得更像，可以再加</summary><ul class="db-stkl">${[["角度","頂面、圖案特寫、零件拆解圖"],["寫字","燈光色碼（#8843FB）、全長幾公分"],["材質","例：燈頭透明、握把霧面"],["發光","單色、漸層、閃爍、呼吸"]].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul></details>`;
+/* 1/2 範例圖：一眼看懂要怎麼排，不用讀八行字 */
+const stkEg=()=>{ const s=(x,k)=>`<g transform="translate(${x},0)"><rect x="-7" y="62" width="14" height="62" rx="6" fill="currentColor" opacity=".28"/><rect x="-10" y="55" width="20" height="9" rx="3" fill="currentColor" opacity=".55"/><circle cy="32" r="24" fill="currentColor" opacity=".16"/><circle cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/>${k===1?`<rect x="-3.500" y="21" width="7" height="22" rx="3.500" fill="currentColor"/>`:`<path d="M0 43c-16-10-13-21-6-21 3 0 5 2 6 4 1-2 3-4 6-4 7 0 10 11-6 21z" fill="currentColor"/>`}${k===0?`<circle cy="80" r="2.600" fill="currentColor"/>`:""}</g>`;
+  return `<svg class="lsx-eg" viewBox="0 0 300 132" aria-hidden="true">${s(55,0)}${s(150,1)}${s(245,2)}</svg><span class="lsx-egl"><i>正面</i><i>側面</i><i>背面</i></span>`; };
+function dbStkF(f){ const pr=prOf(f), u=pr.stkP||pr.stk; if(u) setTimeout(()=>stkLook(u),30);
+  return `${dbG("手燈設計圖","一團一支，三個角度排在同一張圖，白底")}<button class="db-stk lsx-slot ${u?"has":""}" data-a="prImg" data-k="stk" aria-label="${u?"換手燈設計圖":"上傳手燈設計圖"}">${u?`<img src="${esc(u)}" alt="手燈設計圖"><em>換一張</em>`:`${stkEg()}<strong>上傳設計圖</strong>`}</button>${u?`<p class="lsx-see" id="stkSee">${STK_SEE[u]||"正在看圖…"}</p>`:`<p class="dbx-d">只有正面也可以，側面、背面要跟正面一樣大。</p>`}
+    ${stkMore()}<p class="dbx-d">出道後，負責的人到「我的 SHOP → 官方應援棒」就能用這張做成 3D。</p>`; }
+/* 上傳完馬上說抓到哪幾個角度，不用等出道後才發現圖不能用 */
+const STK_SEE={};
+async function stkLook(u){ const put=()=>{ const e=document.getElementById("stkSee"); if(e&&STK_SEE[u]) e.innerHTML=STK_SEE[u]; }; if(STK_SEE[u]){ put(); return; }
+  let h=""; try{ const im=await lsImg(u); if(!im) throw 0; let A=lsSheetDetect(im), n; if(!A.front){ const V=lsSplitSheet(im).filter(c=>c.height>c.width*1.3); A={front:V[0],side:V[1],back:V[2]}; } n=[["front","正面"],["side","側面"],["back","背面"]];
+    h=A.front?`${n.map(([k,l])=>`<span class="${A[k]?"ok":""}">${A[k]?"✓":"–"} ${l}</span>`).join("")}${A.side?"":"<small>側面、背面可以之後再補</small>"}`:"<small>看不太出應援棒在哪。白底、整支拍完整、每個角度分開放會比較準；這張也可以先送出，之後再換。</small>"; }catch(e){ h="<small>圖放好了</small>"; } STK_SEE[u]=h; put(); }
 function dbSpkF(f){ const v=esc((prOf(f)||{}).spk||""); return `<span class="fs-f-lab">拿到一位時想對粉絲說的話 <em>選填</em></span><textarea id="prX_spk" class="a-nick-in dbx-ta" rows="4" maxlength="120" placeholder="例：謝謝一直陪在我們身邊的你們，這個一位是大家一起拿到的💜">${v}</textarea><p class="dbx-d">這首歌拿到一位時，會在一位發表的「得獎感言」出現。之後回歸可以再寫新的。</p>`; }
 /* 12/14 申請表第一頁：主打歌、發行型態放最上面；小卡、公放卡先一行「已上傳幾張」，點開才看正反面 */
 function dbFoldH(f,k){ const pr=prOf(f), L=dbPcList(f); let n=0, all=0;

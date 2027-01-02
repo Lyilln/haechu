@@ -162,32 +162,8 @@ async function lsSave(gid,fn){ if(!lsOkG(gid)){ toast("只有負責的人可以�
 const lsFromDb=gid=>{ const x=getDebut().filter(y=>y&&y.gid===gid&&y.status!=="gone"&&y.pr&&y.pr.stk).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]; return x?x.pr.stk:""; };
 async function lsUseDb(gid){ const u=lsFromDb(gid); if(!u) return; toast("設計圖打開中…"); try{ const b=await (await fetch(u)).blob(), im=new Image(); await new Promise((r,j)=>{ im.onload=r; im.onerror=j; im.src=URL.createObjectURL(b); }); lsFrameOpen(im); }catch(e){ toast("設計圖打不開，按「上傳設計圖」再選一次"); } }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="lsUseDb"]'); if(!t) return; e.stopImmediatePropagation(); lsUseDb(t.dataset.v); },true);
-function lsAdminHtml(){
-  const gid=ui.lsGid&&groupOf(ui.lsGid)?ui.lsGid:GROUPS[0].id, g=groupOf(gid), has=!!getSticks()[gid], dr=ui.lsDraft, ds=dr&&dr.ds;
-  const c=GRADS[g.g%GRADS.length], sw=[...new Set([...((ds&&ds.glows)||[]),ds&&ds.detGlow,c[0],c[1],"#F472B6","#60A5FA","#34D399","#FBBF24","#FFFFFF"].filter(Boolean))];
-  return `<section class="card studio ls-admin" id="lsAdmin"><div class="foc-cfg-h"><h3>應援棒 3D 設計</h3><span class="badge">自動辨識</span></div>
-    
-    ${lsArt()?"":`<div class="chips wrap">${GROUPS.map(x=>`<button class="chip ${x.id===gid?"on":""}" data-a="lsGroup" data-v="${x.id}">${esc(x.name)}${getSticks()[x.id]?" ✓":""}</button>`).join("")}</div>`}
-    <div class="ls-stage"><span class="ls-tag ${ds?"draft":""}">${ds?"預覽・還沒發布":has?"目前使用中":"預設款・還沒上傳設計圖"}</span><div class="ls-box" data-ls="${ds?"draft":gid}" data-o="ctl"></div></div>
-    ${ds?`<div class="ls-det"><img src="${ds.cut}" alt="去背結果"><div><b>辨識結果</b><ul>
-        <li>✓ 已自動去背${ds.turned?"・圖是橫的，已轉正":""}${ds.flipped?"・已上下翻正":""}</li>
-        <li>造型：${ds.v2?`零件拆解立體（${["正面",ds.side&&"側面",ds.back&&"背面",ds.top&&"頂面"].filter(Boolean).join("＋")}${ds.depth?"＋AI 深度":""}）`:ds.side?`三視圖立體重建（照正面＋側面${ds.back?"＋背面":""}雕出來）`:ds.mode==="lathe"?"旋轉立體（左右對稱的燈頭）":"立體造型（愛心、星星這類）"}</li>
-        <li>燈頭：上方 ${Math.round(ds.split*100)}%</li>${ds.expN?`<li>爆炸圖：${ds.expN} 個零件</li>`:""}${ds.modes?`<li>發光模式：${ds.modes.join("・")}</li>`:""}${ds.dims?`<li>尺寸：全長 ${ds.dims.L} cm${ds.dims.D?`・燈頭 ⌀${ds.dims.D} cm`:""}</li>`:""}
-        <li>燈光色：${ds.detGlow?`<i style="background:${ds.detGlow}"></i> 從燈頭抓到的顏色`:"燈頭偏白，先用團色"}</li></ul></div></div>
-      <div class="ls-views"><span><img src="${ds.cut}" alt=""><small>正面</small></span>${ds.side?`<span><img src="${ds.side}" alt=""><small>側面</small></span>`:`<label class="ls-vadd">＋ 側面圖<input type="file" id="lsSide" accept="image/*"></label>`}${ds.side?(ds.back?`<span><img src="${ds.back}" alt=""><small>背面</small></span>`:`<label class="ls-vadd">＋ 背面圖<input type="file" id="lsBack" accept="image/*"></label>`):""}</div>
-      ${ds.side?"":`<div class="ls-row"><span>造型</span><div class="ls-seg"><button class="${ds.mode==="lathe"?"on":""}" data-a="lsMode" data-v="lathe">旋轉立體</button><button class="${ds.mode==="plate"?"on":""}" data-a="lsMode" data-v="plate">立體造型</button></div></div>`}
-      <div class="ls-row"><span>燈頭範圍</span><input type="range" id="lsSplit" min="10" max="85" value="${Math.round(ds.split*100)}"><output id="lsSplitV">${Math.round(ds.split*100)}%</output></div>
-      <div class="ls-row"><span>燈光顏色</span><div class="ls-sw">${sw.map(h=>`<button class="${(ds.glow||"").toLowerCase()===h.toLowerCase()?"on":""}" style="background:${h}" data-a="lsGlow" data-v="${h}" aria-label="燈光色 ${h}"></button>`).join("")}</div></div>
-      ${ds.v2?`<div class="ls-row ls-parts"><span>零件</span><div class="chips wrap" id="lsParts">${lsPartsUI(ds)}</div></div>`:`<div class="ls-row"><span>去背強度</span><input type="range" id="lsThr" min="12" max="90" value="${dr.thr}"><output id="lsThrV">${dr.thr}</output></div>`}
-      <div class="ls-btns"><button class="btn btn-soft" data-a="lsCancel">取消</button><button class="btn btn-main" data-a="lsPublish">發布到 ${esc(g.name)}</button></div>
-      `
-    :`${lsFromDb(gid)&&!has?`<div class="ls-db"><img src="${esc(lsFromDb(gid))}" alt="出道申請的設計圖"><button class="btn btn-main" data-a="lsUseDb" data-v="${gid}">用出道申請的設計圖</button></div>`:""}<div class="ls-btns"><label class="btn ${lsFromDb(gid)&&!has?"btn-soft":"btn-main"} ls-file">上傳設計圖<input type="file" id="lsSheet" accept="image/*"></label>${has?`<label class="btn btn-soft ls-file">${getSticks()[gid].photo?"換商品照":"上傳商品照"}<input type="file" id="lsPhoto" accept="image/*"></label><button class="btn btn-soft" data-a="lsRemove">恢復預設款</button>`:""}</div>${has&&getSticks()[gid].photo?`<img class="ls-photo" src="${getSticks()[gid].photo}" alt="商品照">`:""}
-      <div class="ls-samp">沒有圖？用範例試試：<button data-a="lsSample" data-v="round">圓球款</button><button data-a="lsSample" data-v="heart">愛心款</button><button data-a="lsSample" data-v="star">星星款</button></div>
-      <p class="ls-tip">設計圖全部畫在同一張圖上：</p>${stkHint()}`}
-  </section>`;
-}
 function lsLoad(src,thr=40){   // 設計圖 → 辨識 → 草稿
-  const ds=LS3D.analyze(src,{thr}); if(!ds){ toast("找不到應援棒，換一張背景單純的圖試試"); return false; }
+  const ds=LS3D.analyze(src,{thr}); if(!ds){ toast("找不到應援棒，換一張背景乾淨的圖試試"); return false; }
   const g=groupOf(ui.lsGid||GROUPS[0].id); ds.detGlow=ds.glow; if(!ds.glow) ds.glow=GRADS[g.g%GRADS.length][0];
   ui.lsDraft={src,thr,ds}; return true;
 }
