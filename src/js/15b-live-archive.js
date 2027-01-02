@@ -61,10 +61,10 @@ function laArtConcert(gid){ if(!groupOf(gid)) return ""; const n=Date.now(), don
 /* ---------- 世巡資料夾 ---------- */
 function laTour(t,{artist=false}={}){ if(!t) return ""; const g=groupOf(t.gid); if(!g) return ""; const L=tourStops(t), tix=myTix(), stp=myStamps(), sb=laStubs(), ph=laPh(t.gid);
   const went=st=>!artist&&!!stp[st.id], N=L.filter(st=>stopState(st)!=="off").length, nw=L.filter(went).length;
-  const W=342, xs=L.map((_,i)=>L.length<2?W/2:18+i*(W-36)/(L.length-1));
+  const LR=trFromKr(L), W=342, xs=LR.map((_,i)=>LR.length<2?W/2:18+i*(W-36)/(LR.length-1));
   const path=xs.slice(1).map((x,i)=>`M${xs[i].toFixed(0)} 20 Q${((xs[i]+x)/2).toFixed(0)} ${i%2?36:4} ${x.toFixed(0)} 20`).join(" ");
-  const on=st=>artist?stopState(st)==="done":went(st);
-  const route=`<div class="la-route"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="${artist?"0":"3 4"}"/></svg>${L.map((st,i)=>`<div class="c ${on(st)?"":"no"}" style="left:${(xs[i]/W*100).toFixed(1)}%"><i></i>${esc(laEN(st.city)).slice(0,3)}</div>`).join("")}</div>`;
+  const on=st=>st.kr?true:artist?stopState(st)==="done":went(st);
+  const route=`<div class="la-route"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="${artist?"0":"3 4"}"/></svg>${LR.map((st,i)=>`<div class="c ${on(st)?"":"no"}" style="left:${(xs[i]/W*100).toFixed(1)}%"><i></i>${esc(laEN(st.city)).slice(0,3)}</div>`).join("")}</div>`;
   const fo=(st,i)=>{ const s=stopState(st), c=stopCC(st), ts=c?c.startTs:st.startTs, [f,tc]=LA_F[i%LA_F.length], v2=trV(t), bd=v2&&trFlyOk(t,st,artist), has=!v2&&(t.demo||!!tix[st.id]), me=sb.find(x=>x.stop===st.id), title=laTitle(st.city), ven=laVenue(st.city);
     const tk=`<div class="la-tk"><div class="a"><div class="la-k">World Tour · ${esc(t.title)}</div><b>${esc(title)}</b><p>${esc(g.name)}<br>${laDay(ts)} ${laWk(ts)} ${laHM(ts)}<br>${artist||v2&&!me?esc(ven):v2?esc(me.seat):laSeat(st.id)}</p></div><i class="bc"></i><i class="foil"></i></div>`;
     const pol=ph?`<div class="la-pol" style="--ph:url('${ph}')"><span></span><small>${esc(st.city)}</small></div>`:"";

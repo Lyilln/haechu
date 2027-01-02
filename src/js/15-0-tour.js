@@ -33,10 +33,12 @@ function tourPts(gid,{year=null}={}){ let n=0; getTours().filter(t=>t.gid===gid&
   if(wtDone(t)){ const last=stopCC(L[L.length-1]); if(!year||(last&&new Date(last.endTs).getFullYear()==year)) n+=TOUR_DONE_PTS; } }); return n; }
 const tourMD=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}.${pad(d.getDate())}`; };
 /* 航線圖：自動拉近到「每一站都看得到」的範圍。太平洋兩邊都有站就從中間的空檔切開，首爾→洛杉磯才會往東飛，不會繞過非洲 */
-function tourMapHtml(t){ const L=tourStops(t), P0=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); }); if(!P0.length) return "";
+/* 1/2 她：從南韓出發。第一站不是首爾的話，航線前面補一個首爾（只畫線，不算一站） */
+const trFromKr=L=>L.length&&!["首爾","釜山"].includes(L[0].city)?[{id:"_kr",city:"首爾",startTs:0,kr:1},...L]:L;
+function tourMapHtml(t){ const L=trFromKr(tourStops(t)), P0=L.map(st=>{ const c=cityOf(st.city)||[st.city,0,0]; return tourXY(c[1],c[2]); }); if(!P0.length) return "";
   const X=[...new Set(P0.map(p=>p[0]))].sort((a,b)=>a-b); let st0=X[0], gap=X[0]+1000-X[X.length-1]; X.forEach((x,i)=>{ if(i&&x-X[i-1]>gap){ gap=x-X[i-1]; st0=x; } });
   const P=P0.map(p=>[p[0]<st0?p[0]+1000:p[0],p[1]]), xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
-  const R=1.55, w=Math.max(150,(x1-x0)*1.3,(y1-y0)*1.5*R), h=w/R, vx=(x0+x1)/2-w/2, vy=(y0+y1)/2-h/2, u=w/350, f=n=>n.toFixed(1), nx=L.findIndex(s=>["live","soon"].includes(stopState(s)));
+  const R=1.55, w=Math.max(150,(x1-x0)*1.3,(y1-y0)*1.5*R), h=w/R, vx=(x0+x1)/2-w/2, vy=(y0+y1)/2-h/2, u=w/350, f=n=>n.toFixed(1), nx=L.findIndex(s=>!s.kr&&["live","soon"].includes(stopState(s)));
   const leg=i=>{ const a=P[i-1], p=P[i], d=Math.hypot(p[0]-a[0],p[1]-a[1]); return `M${f(a[0])} ${f(a[1])}Q${f((a[0]+p[0])/2)} ${f((a[1]+p[1])/2-d*.22)} ${f(p[0])} ${f(p[1])}`; };
   /* 城市名：上、右、左、下依序試，挑不會壓到別站和別的字的 */
   const box=[]; P.forEach(p=>box.push([p[0]-9*u,p[1]-9*u,p[0]+9*u,p[1]+9*u])); const lab=L.map((st,i)=>{ const [x,y]=P[i], W=st.city.length*14*u, H=15*u, T=[[x,y-15*u,"middle",x-W/2],[x+14*u,y+5*u,"start",x+14*u],[x-14*u,y+5*u,"end",x-14*u-W],[x,y+25*u,"middle",x-W/2]];
@@ -45,7 +47,7 @@ function tourMapHtml(t){ const L=tourStops(t), P0=L.map(st=>{ const c=cityOf(st.
   return `<div class="trm"><svg viewBox="${f(vx)} ${f(vy)} ${f(w)} ${f(h)}" role="img" aria-label="${esc(t.title)} 航線"><defs><path id="trLand" d="${TOUR_LAND}"/></defs>
     ${[-1000,0,1000].filter(o=>vx<o+1000&&vx+w>o).map(o=>`<use href="#trLand" x="${o}" class="trm-l" stroke-width="${f(.6*u)}"/>`).join("")}
     ${L.slice(1).map((s,i)=>{ const go=stopState(s)==="done"||stopState(s)==="live"; return `<path d="${leg(i+1)}" class="trm-r ${go?"go":""}" stroke-width="${f(1.8*u)}" ${go?"":`stroke-dasharray="${f(.1*u)} ${f(5*u)}"`}/>`; }).join("")}
-    ${L.map((s,i)=>{ const [x,y]=P[i], k=stopState(s), q=lab[i]; return `<g class="trm-p ${k} ${i===nx?"nx":""}">${i===nx?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(13*u)}" class="hl"/>`:""}<circle cx="${f(x)}" cy="${f(y)}" r="${f(6*u)}" stroke-width="${f(2.6*u)}"/><text x="${f(q[0])}" y="${f(q[1])}" text-anchor="${q[2]}" font-size="${f(13.5*u)}" stroke-width="${f(4*u)}">${esc(s.city)}</text></g>`; }).join("")}</svg></div>`; }
+    ${L.map((s,i)=>{ const [x,y]=P[i], k=s.kr?"done":stopState(s), q=lab[i]; return `<g class="trm-p ${k} ${i===nx?"nx":""}">${i===nx?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(13*u)}" class="hl"/>`:""}<circle cx="${f(x)}" cy="${f(y)}" r="${f(6*u)}" stroke-width="${f(2.6*u)}"/><text x="${f(q[0])}" y="${f(q[1])}" text-anchor="${q[2]}" font-size="${f(13.5*u)}" stroke-width="${f(4*u)}">${esc(s.city)}</text></g>`; }).join("")}</svg></div>`; }
 function trmScroll(){}
 /* ---------- 粉絲端（11/12 改版：入口＝大卡＋各站；點進去＝巡演護照） ---------- */
 const TR_FLAG={首爾:"🇰🇷",釜山:"🇰🇷",東京:"🇯🇵",大阪:"🇯🇵",名古屋:"🇯🇵",福岡:"🇯🇵",台北:"🇹🇼",高雄:"🇹🇼",香港:"🇭🇰",澳門:"🇲🇴",曼谷:"🇹🇭",新加坡:"🇸🇬",吉隆坡:"🇲🇾",馬尼拉:"🇵🇭",雅加達:"🇮🇩",胡志明市:"🇻🇳",雪梨:"🇦🇺",墨爾本:"🇦🇺",奧克蘭:"🇳🇿",洛杉磯:"🇺🇸",舊金山:"🇺🇸",西雅圖:"🇺🇸",拉斯維加斯:"🇺🇸",達拉斯:"🇺🇸",芝加哥:"🇺🇸",紐約:"🇺🇸",亞特蘭大:"🇺🇸",多倫多:"🇨🇦",溫哥華:"🇨🇦",墨西哥城:"🇲🇽",聖保羅:"🇧🇷",布宜諾斯艾利斯:"🇦🇷",聖地牙哥:"🇨🇱",倫敦:"🇬🇧",巴黎:"🇫🇷",柏林:"🇩🇪",阿姆斯特丹:"🇳🇱",馬德里:"🇪🇸",米蘭:"🇮🇹",杜拜:"🇦🇪"};
