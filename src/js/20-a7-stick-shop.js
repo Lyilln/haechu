@@ -8,14 +8,25 @@ function skpHtml(p){ const g=groupOf(p.gid), ds=getSticks()[p.gid]||{}, C=[ds.gl
     <section class="skp"><h3>CONTENTS</h3><ul class="skp-c">${it(sbxHtml(p.gid),"外盒")}${it(`<div class="ls-box" data-ls="${p.gid}" data-o="shot" data-yaw="-0.35"></div>`,"應援棒")}${it(sbCardArt(p.gid),grpN(p.gid)>1?"手燈卡 1 張<br>隨機成員":"手燈卡 1 張")}${it(SKP_ST,"手腕吊繩")}${it(skpGd(g),"說明書")}</ul><ul class="wsp-li skp-u">${p.det.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${admSee()||isSelfGid(p.gid)?`<button class="lsx-rf sb-try" data-a="sbTry" data-v="${p.gid}">試拆包裝盒<small>不扣點、不會拿到卡</small></button>`:""}${owns(p.gid,"stick")&&!isSelfGid(p.gid)?sbMeBtn(p.gid,1):""}</section>
     <section class="skp skp-on" id="skpOn"><h3>LIGHT ON</h3><div class="ls-stage"><div class="ls-box" data-ls="${p.gid}" data-o="lit,ctl"></div></div>
       <div class="skp-k" role="group" aria-label="燈光顏色">${C.map((c,i)=>`<button class="${i?"":"on"}" data-a="skpC" data-v="${c}" style="--c:${c}" aria-label="${i?"換顏色":"官方色"}" aria-pressed="${!i}"></button>`).join("")}</div><button class="skp-r" data-a="skpR">再亮一次</button></section>
-    ${ds.pot?`<section class="skp"><button class="skp-po" data-a="pOpen" data-v="m:${p.gid}:pot"><img src="${potImg(ds.pot)}" alt=""><span><b>盆栽燈座</b><small>應援棒可以插上去、拔出來</small></span><em>另外買 ›</em></button></section>`:""}
+    ${ds.pot?`<section class="skp"><button class="skp-po" data-a="pOpen" data-v="m:${p.gid}:pot"><img src="${potImg(ds.pot)}" alt=""><span><b>盆栽燈座${potList(p.gid).length>1?`・${potList(p.gid).length} 色`:""}</b><small>應援棒可以插上去、拔出來</small></span><em>另外買 ›</em></button></section>`:""}
     <details class="skp-n"><summary>注意事項</summary><ul class="wsp-li">${p.note.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`; }
 function skpLight(){ const b=document.querySelector("#skpOn .ls-box"), a=b&&b._ls; if(!a) return; const k=skpLight.k=(skpLight.k||0)+1, t0=performance.now(), low=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches; if(low){ a.set("lit",1); return; } a.set("lit",0);
-  const go=n=>{ if(k!==skpLight.k||!b.isConnected) return; const t=Math.min(1,Math.max(0,(n-t0-500)/2900)); a.set("lit",t*t*(3-2*t));   /* 1/2 她：看不出來一片一片亮 → 先全暗停一下，再一片一片點亮，慢一點 */
+  const go=n=>{ if(k!==skpLight.k||!b.isConnected) return; const t=Math.min(1,Math.max(0,(n-t0-500)/3400)); a.set("lit",t);   /* 1/2 她：看不出來一片一片亮 → 先全暗停一下，再一片一片點亮，慢一點 */
     if(t<1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
 /* 1/2 她：上一版盆栽很醜（裝飾太多、握把露太長）→ 乾淨的霧面圓盆，握把幾乎整支插進去，盆口一圈燈；藝人自己選顏色 */
 const POTS={butter:["奶油黃","#ffd35a"],mint:["薄荷綠","#cfe6c2"],milk:["牛奶白","#fff1df"],pink:["櫻花粉","#ffc9d6"],lilac:["薰衣草","#d9c8f5"],sky:["天空藍","#bcdcf7"]};
 const POTDS={}, potDsOf=k=>POTDS[k=potKey(k)]||(POTDS[k]={glb:"co/stk/pot.bin",rot:[0,0,0],split:.3,glow:"#FFD982",tint:POTS[k][1]});
+/* 盆栽可以賣好幾色（1/2 她）：藝人勾要賣的顏色（pots），粉絲一色一色買，各算各的錢。
+   以前買過的人沒有記顏色 → 算當時賣的那一色（pot0），不會因為藝人換顏色就變 */
+const potList=gid=>{ const d=getSticks()[gid]||{}; if(!d.pot) return []; const L=(d.pots||[]).filter(k=>POTS[k]); return L.length?L:[potKey(d.pot)]; };
+const potOld=gid=>{ const d=getSticks()[gid]||{}; return potKey(d.pot0||d.pot); };
+const potOwn=gid=>{ const w=(S.get(K.owned,{})||{})[gid]||{}; if(!w.pot) return []; const L=Object.keys(w.potc||{}).filter(k=>POTS[k]); return L.length?L:[potOld(gid)]; };
+const potNow=gid=>{ const L=potOwn(gid), w=(S.get(K.owned,{})||{})[gid]||{}; return L.includes(w.potu)?w.potu:L[L.length-1]||potList(gid)[0]||"butter"; };
+const potPick=gid=>{ const L=potList(gid), h=potOwn(gid); return L.includes(ui.potK)?ui.potK:L.find(k=>!h.includes(k))||L[0]||"butter"; };
+const potLeft=gid=>potList(gid).filter(k=>!potOwn(gid).includes(k));
+function potGive(w,gid,k){ const now=Date.now(), c=w.potc?{...w.potc}:w.pot?{[potOld(gid)]:w.pot}:{}; c[k]=now; return {...w,pot:w.pot||now,potc:c,potu:k}; }
+const potSw=(L,cur,own,a,v)=>`<div class="pot-sw" role="group" aria-label="盆栽顏色">${L.map(k=>`<button class="${k===cur?"on":""}" style="--c:${POTS[k][1]}" data-a="${a}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${k===cur}"><i></i>${POTS[k][0]}${own&&own.includes(k)?"<small>已擁有</small>":""}</button>`).join("")}</div>`;
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="potC"],[data-a="potU"]'); if(!t) return; e.stopImmediatePropagation(); const g=t.dataset.v, k=t.dataset.k; if(t.dataset.a==="potC"){ ui.potK=k; openProd("m:"+g+":pot"); return; } const o={...(S.get(K.owned,{})||{})}; o[g]={...(o[g]||{}),potu:k}; S.set(K.owned,o); mpStick(g); },true);
 const potKey=k=>POTS[k]?k:"butter", potImg=k=>`co/stk/pot-${potKey(k)}.webp`;
 /* 盆栽：拔出來／插回去（按鈕，或直接把應援棒往上拉） */
 const POT_BTN=`<button class="pot-b" data-a="potTg">拔出來搖</button>`;
