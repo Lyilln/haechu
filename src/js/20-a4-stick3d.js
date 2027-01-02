@@ -106,6 +106,16 @@ const STICK3D=(()=>{
             return; }
           const geo=geoOf(p), me=new THREE.Mesh(geo,(p.key==="emb"||p.key==="thin"?MAT.vc:MAT[p.mat]||MAT.plastic)(p.noS)); if(p.mat==="glass"){ me.renderOrder=3; }
           out.g.add(me); out.pt[p.key]=me; });
+        /* 1/2 她：要 3D 升級。照真的應援燈：透明壓克力有厚度、裡面一根發光的芯、底下一圈 LED，旁邊有光暈 */
+        if(ds.v3){ const core=(geo,y,k)=>{ const c=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:{glowC:uni.glowC,glowK:uni.glowK,k:{value:k}},vertexShader:"varying vec3 vN;varying vec3 vV;void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+              fragmentShader:"uniform vec3 glowC;uniform float glowK;uniform float k;varying vec3 vN;varying vec3 vV;void main(){ float f=pow(max(dot(vN,vV),0.),1.6); vec3 c=mix(glowC*1.15,vec3(1.),f*.82*k); gl_FragColor=vec4(pow(c,vec3(.4545)),1.); }"})); c.position.y=y; c.renderOrder=1; out.g.add(c); return c; };
+          const shell=(geo,y)=>{ const s2=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:{glowC:uni.glowC},transparent:true,depthWrite:false,side:THREE.BackSide,vertexShader:"varying vec3 vN;varying vec3 vV;void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+              fragmentShader:"uniform vec3 glowC;varying vec3 vN;varying vec3 vV;void main(){ float f=pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor=vec4(pow(mix(vec3(1.),glowC,.55),vec3(.4545)),f*.55); }"})); s2.position.y=y; s2.renderOrder=2; out.g.add(s2); };
+          const bloom=(y,r,sy)=>{ const b=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false})); b.position.y=y; b.scale.set(r,r*(sy||1),1); b.renderOrder=9; out.g.add(b); (out.bl=out.bl||[]).push(b); };
+          if(m.tube){ const T=m.tube, L=T.y0-T.y1, rr=T.R*.2, cy=new THREE.CylinderGeometry(rr,rr,L*.84,24,1); core(cy,T.y1+L*.43,1); core(new THREE.SphereGeometry(rr,24,16),T.y1+L*.85,1); core(new THREE.CylinderGeometry(T.R*.72,T.R*.72,.02,40),T.y1+.018,.4);
+            shell(new THREE.CylinderGeometry(T.R*.84,T.R*.84,L*.9,48,1,true),T.y1+L*.46); bloom(T.y1+L*.5,T.R*7,L*1.5/(T.R*7)); }
+          if(m.bulbW&&m.ball){ const B=m.bulbW; shell(new THREE.SphereGeometry(B.R*.9,48,32),B.y); const r0=B.R*.42; core(new THREE.CylinderGeometry(r0,r0*1.06,.022,40),B.y-Math.sqrt(Math.max(0,B.R*B.R*.94-r0*r0)),.35); bloom(B.y,B.R*3.4); }
+          m.meshes.forEach(p=>{ if(p.orb){ core(new THREE.SphereGeometry(p.orb.r,40,28),p.orb.y,.5); bloom(p.orb.y,p.orb.r*5); } }); }
         /* 玻璃燈頭裡淡淡的燈光色光暈（看得出玻璃球） */
         if(m.bulbW){ const hz=new THREE.Mesh(new THREE.SphereGeometry(m.bulbW.R*.93,48,32),new THREE.ShaderMaterial({uniforms:{glowC:uni.glowC,glowK:uni.glowK},transparent:true,depthWrite:false,
             vertexShader:"varying vec3 vN;varying vec3 vV;void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
@@ -122,7 +132,20 @@ const STICK3D=(()=>{
         if(m.ring){ const r=m.ring, mt=new THREE.MeshPhysicalMaterial({color:new THREE.Color(...r.color),roughness:r.mat==="metal"?.2:.24,metalness:r.mat==="metal"?.9:.15,clearcoat:1,envMapIntensity:1.2,emissive:new THREE.Color(...r.color),emissiveIntensity:r.mat==="glow"?.6:0,transparent:r.mat==="glass",opacity:r.mat==="glass"?.35:1});
           const rg=new THREE.Group(), me=new THREE.Mesh(new THREE.TorusGeometry(r.R,r.tube,16,140),mt); me.rotation.x=Math.PI/2-r.tilt; rg.add(me); rg.position.set(r.x,r.y,0); rg.rotation.z=r.roll; out.g.add(rg); out.pt.ring=rg; }
         out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ console.warn("ls parts",e); models.set(key,null); } building.delete(key); }); }
+  /* 1/2 直接放做好的 3D 模型檔（20-a6-stick-glb.js 先縮小、存起來） */
+  function modelGlb(ds,key){ lsGlbGet(ds.glb).then(buf=>{ try{ if(!buf) throw 0; const K=lsGlbUnpack(buf), uni={glowC:{value:new THREE.Color(1,1,1)},glowK:{value:1},spl:{value:0},v3:1}, out={g:new THREE.Group(),headY:.8,uni,mat:null}, rt=new THREE.Group(), q=ds.rot||[0,0,0]; rt.rotation.set(q[0]*Math.PI/2,q[1]*Math.PI/2,q[2]*Math.PI/2);
+        K.meshes.forEach(p=>{ const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(p.P,3)); if(p.N) geo.setAttribute("normal",new THREE.BufferAttribute(p.N,3)); if(p.U) geo.setAttribute("uv",new THREE.BufferAttribute(p.U,2)); if(p.C) geo.setAttribute("color",new THREE.BufferAttribute(p.C,3)); geo.setIndex(new THREE.BufferAttribute(p.I,1)); if(!p.N) geo.computeVertexNormals();
+          const m=p.m, tx=i=>{ if(i==null) return null; const t=new THREE.Texture(); t.encoding=THREE.sRGBEncoding; t.flipY=false; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; }; im.src=URL.createObjectURL(K.tex[i]); return t; };
+          const clear=m.o<.98||m.cut, mt=new THREE.MeshPhysicalMaterial({color:new THREE.Color(...m.c),map:tx(m.t),vertexColors:!!p.C,metalness:m.me,roughness:Math.max(.06,m.ro),clearcoat:m.me>.5?0:.5,clearcoatRoughness:.12,transparent:clear,opacity:m.o,depthWrite:!clear,side:m.ds?THREE.DoubleSide:THREE.FrontSide,envMapIntensity:.9,emissive:new THREE.Color(...(m.e||[0,0,0]))});
+          mt.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{glowC:uni.glowC,glowK:uni.glowK,spl:uni.spl,rtm:{value:rt.matrix}}); sh.vertexShader="uniform mat4 rtm;\nvarying float vY;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvY=(rtm*vec4(position,1.)).y;");
+            sh.fragmentShader="uniform vec3 glowC;\nuniform float glowK;\nuniform float spl;\nvarying float vY;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance += glowC*smoothstep(spl-.03,spl+.03,vY)*glowK*.34*(.12+.88*diffuseColor.rgb);"); };
+          const me=new THREE.Mesh(geo,mt); if(clear) me.renderOrder=3; rt.add(me); });
+        rt.updateMatrix(); rt.updateMatrixWorld(true); const bx=new THREE.Box3().setFromObject(rt), sz=bx.getSize(new THREE.Vector3()), ct=bx.getCenter(new THREE.Vector3()), k=2.6/Math.max(.001,sz.y,sz.x*.9), wrap=new THREE.Group(); rt.position.sub(ct); wrap.scale.setScalar(k); wrap.add(rt); out.g.add(wrap);
+        out.fit=()=>{ const h=sz.y/2; uni.spl.value=ct.y+h-sz.y*(ds.split||.45); out.headY=(h-sz.y*(ds.split||.45)*.5)*k; (out.bl||[]).forEach(b=>b.position.y=out.headY); }; rt.updateMatrix(); { const M0=new THREE.Matrix4().makeRotationFromEuler(rt.rotation); rt.userData.M0=M0; rt.children.forEach(me=>{ const f=me.material.onBeforeCompile; me.material.onBeforeCompile=s=>{ f(s); s.uniforms.rtm={value:M0}; }; }); }
+        const b=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false})), w=Math.max(.7,sz.y*k*(ds.split||.45)*1.9); b.scale.set(w,w,1); b.renderOrder=9; out.g.add(b); out.bl=[b]; out.fit();
+        out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ console.warn("glb",e); models.set(key,null); } building.delete(key); }).catch(()=>{ models.set(key,null); building.delete(key); }).then(()=>{ if(models.get(key)===null) setTimeout(()=>models.delete(key),8000); }); }   /* 沒載到：等一下再試，不會一直空白 */
   function modelDs(ds){ const key=dsKey(ds); if(models.has(key)) return models.get(key); if(building.has(key)) return null; building.add(key);
+    if(ds.glb){ modelGlb(ds,key); return null; }
     if(ds.v2&&ds.cut&&typeof lsPartsMesh==="function"){ modelParts(ds,key); return null; }
     if(ds.side){ modelHull(ds,key); return null; }
     const go=mask=>{ try{ const m=LS3D.buildMesh(ds,mask); if(!m||!m.I||!m.I.length) throw 0;
@@ -147,14 +170,14 @@ const STICK3D=(()=>{
   function sampleColors(ds,cb){ if(ds._c1||!ds.cut){ cb(); return; } const im=newImg(); im.onload=()=>{ try{ const cv=document.createElement("canvas"); cv.width=24; cv.height=48; const x=cv.getContext("2d"); x.drawImage(im,0,0,24,48); const d=x.getImageData(0,0,24,48).data; const avg=(y0,y1)=>{ let r=0,g=0,b=0,n=0; for(let y=y0;y<y1;y++) for(let i=0;i<24;i++){ const k=(y*24+i)*4; if(d[k+3]<40) continue; r+=d[k]; g+=d[k+1]; b+=d[k+2]; n++; } return n?"#"+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join(""):null; };
       ds._c1=avg(0,20)||ds.glow; ds._c2=avg(28,48)||ds._c1; }catch(e){} cb(); }; im.onerror=()=>cb(); im.src=ds.cut; }
   function mount(el,ds,o={}){
-    el.classList.add("ls3d"); el.innerHTML=`<span class="ls-halo"></span><canvas></canvas>${o.controls?`<span class="ls-ctl">${el.closest(".ls-stage")?`<button type="button" data-m="night">關燈看</button>`:""}<button type="button" data-m="reset">轉回正面</button></span>`:""}`;
+    el.classList.add("ls3d"); el.innerHTML=`<span class="ls-halo"></span><canvas></canvas>${o.controls?`<span class="ls-ctl">${el.closest(".ls-stage")?`<button type="button" data-m="night" class="${o.night?"on":""}">${o.night?"開燈":"關燈看"}</button>`:""}<button type="button" data-m="reset">轉回正面</button></span>`:""}`;
     const cv=el.querySelector("canvas"), halo=el.querySelector(".ls-halo"), ctx=cv.getContext("2d");
-    const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,em:o.bright?1:0};
+    const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,night:!!o.night,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,em:o.bright?1:0};
     st.sc=o.zoom||1; if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
     const api={el,cv,ctx,halo,st,ds,o,m:null,set(k,v){ if(k==="rv"){ st.rv+=v; return; } st[k]=v; if(k==="glow") applyGlow(); }, update(nd){ api.ds=nd; ready(); }, destroy(){ st.dead=true; live.delete(api); }};
     function applyGlow(){ halo.style.background=`radial-gradient(circle,${st.glow}cc 0%,${st.glow}55 35%,transparent 68%)`; }
-    applyGlow();
-    function ready(){ const d=api.ds; if(o.mic){ api.m={mic:1,c:{glow:st.glow}}; return; } if(d&&d.rows&&d.tex){ api.m={ds:d}; return; } sampleColors(d,()=>{ if(st.dead) return; const c=colorsOf(d); api.m={key:[c.glow,c.handle,c.letter].join("|"),c}; }); }
+    applyGlow(); if(st.night&&el.closest(".ls-stage")) el.closest(".ls-stage").classList.add("night");
+    function ready(){ const d=api.ds; if(o.mic){ api.m={mic:1,c:{glow:st.glow}}; return; } if(d&&(d.glb||d.rows&&d.tex)){ api.m={ds:d}; return; } sampleColors(d,()=>{ if(st.dead) return; const c=colorsOf(d); api.m={key:[c.glow,c.handle,c.letter].join("|"),c}; }); }
     loadThree().then(()=>{ if(st.dead) return; init(); ready(); live.add(api); kick(); }).catch(()=>{ if(ds.cut) el.innerHTML=`<img class="ls-fb" src="${ds.cut}" alt="應援棒">`; });
     // 手勢：一指旋轉（或移動）、雙擊重設；揮動模式跟著手指甩
     const pts=new Map(); let lastTap=0; const reset=()=>{ st.yaw=-.5; st.pitch=.12; st.sc=o.zoom||1; st.px=0; st.py=0; st.vy=0; };
@@ -190,6 +213,8 @@ const STICK3D=(()=>{
         if(M.core){ M.core.material.color.copy(col); M.core.material.emissive.copy(col); M.core.material.emissiveIntensity=(.22+.5*pw)*(st.em?1.35:1); M.btn.material.emissive.copy(col); M.btn.material.color.copy(col); }
         else if(M.uni){ M.uni.glowC.value.copy(col); M.uni.glowK.value=(.35+.75*pw)*(st.em?1.35:1)*(st.night?2.6:M.uni.v3?.42:1); }
         if(M.core&&st.night) M.core.material.emissiveIntensity*=2.2; R.toneMappingExposure=st.night?.5:1.1;
+        if(M.fit) M.fit();
+        if(M.bl) M.bl.forEach(b=>{ b.material.color.copy(col); b.material.opacity=(st.night?.95:.16)*(.45+.55*pw); });
         if(M.pt){ const fl=st.flash&&now-st.flash.t<1100?st.flash.k:null; for(const k in M.pt) M.pt[k].visible=k!==fl||Math.floor((now-st.flash.t)/180)%2===1; }   /* 點零件清單：那一塊閃一下，才知道在講哪裡 */
         // 跟原本一樣的轉法：位置→縮放→以握把底為支點擺動→上下翻→左右轉
         const g=M.g; g.position.set(0,0,0); g.rotation.set(0,0,0); g.scale.set(1,1,1); g.updateMatrix();

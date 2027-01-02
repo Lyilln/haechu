@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | anime-4.5.0.min.js | juliangarnier/anime | 4.5.0 | MIT | 全 App 動畫 |
 | three-r128.min.js | mrdoob/three.js | r128 | MIT | 小卡、專輯、燈海、應援棒、餐車 3D |
+| gltf-loader-r128.js | mrdoob/three.js（examples/js） | r128 | MIT | 應援棒：讀 .glb 模型檔 |
 | （寫在 index.html 裡） | ashima/webgl-noise | — | MIT（webgl-noise-LICENSE） | 珠光卡、燈海的 noise |
 | mediabunny/ | Vanilagy/mediabunny | 1.65.2（TypeScript 編譯成 ES 模組） | MPL-2.0（mediabunny/LICENSE） | 影片壓縮、封面、取出聲音 |
 | konva/ | konvajs/konva | 10.9.1（TypeScript 編譯成 ES 模組） | MIT（konva/LICENSE） | 簽售簽名板 |
