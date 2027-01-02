@@ -8,7 +8,12 @@ with sync_playwright() as p:
     b=p.chromium.launch(); g=b.new_page(viewport={'width':1300,'height':1300},device_scale_factor=2)
     for k in KS:
         if k not in C or (only and k not in only): continue
-        g.set_content(f'<body style="margin:0;background:transparent">{svg(C[k])}</body>'); im=Image.open(io.BytesIO(g.screenshot(omit_background=True))).convert('RGBA')
+        g.set_content(f'<body style="margin:0;background:transparent">{svg(C[k])}</body>'); g.wait_for_timeout(250); q=g.screenshot(omit_background=True)
+        while True:   # 連續兩次一樣才算畫完
+            g.wait_for_timeout(150); q2=g.screenshot(omit_background=True)
+            if q2==q: break
+            q=q2
+        im=Image.open(io.BytesIO(q)).convert('RGBA')
         bb=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox(); im=im.crop(bb); n=max(im.size); o=Image.new('RGBA',(n,n),(0,0,0,0)); o.paste(im,((n-im.width)//2,(n-im.height)//2)); o.resize((800,800),Image.LANCZOS).save(f'/tmp/stk/out/{sp}_{k}.png')
     b.close()
 import os
