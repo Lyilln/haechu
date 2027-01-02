@@ -34,3 +34,12 @@ html body main.page .trk-stage.night{background:radial-gradient(circle at 16% 30
 .trk-ppl{display:flex;gap:7px}.trk-ppl button{flex:1;height:44px;padding:0;border-radius:14px;background:var(--s2);color:var(--ink-2);font-size:13.5px;font-weight:800}.trk-ppl button:first-child{flex:1.4}.trk-ppl .on{background:var(--violet);color:#fff}
 .trk-ft{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--bg);border-top:1px solid var(--line)}.trk-ft .btn{flex:1;min-height:50px;box-shadow:none}.trk-ft .btn-soft{flex:.5}
 .trk.foc .trk-ft{bottom:calc(env(safe-area-inset-bottom,0px) + 78px);padding-bottom:10px;border-top:0;background:transparent}.trk.foc .trk-ed2{padding-bottom:180px}
+/* 1/2 卡包：特別卡的光固定在背景，不跟著卡片跑 */
+.pk-gl{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;pointer-events:none;background:radial-gradient(58% 40% at 50% 43%,rgba(196,164,255,.34) 0%,rgba(150,112,235,.17) 46%,rgba(120,80,210,0) 100%)}
+.pk-gl.hd{background:radial-gradient(58% 40% at 50% 43%,rgba(236,172,66,.62) 0%,rgba(150,96,26,.42) 46%,rgba(190,120,40,0) 100%)}
+html.pk-on,html.pk-on.pk-on.pk-on body{background:#131215!important}
+/* 1/2 主題提醒 */
+button.th-warn{align-self:flex-start;border:0;background:rgba(245,158,11,.14);border-radius:999px;height:32px;padding:0 13px;margin:3px 0 0;font-family:inherit;font-size:13px}
+.tmk-wn{margin:2px 2px 8px;font-size:13px;line-height:1.6;color:var(--ink-3)}.tmk-wl{margin-bottom:12px}.tmk-wl>div{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.tmk-wl p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.5;color:var(--ink)}.tmk-wl .tmk-im{width:50px;height:50px}.tmk-wl .no i{width:24px;height:24px;border-radius:50%}
+.tmk-wl button{flex:none;border:0;border-radius:999px;height:36px;padding:0 15px;background:var(--violet-soft);color:var(--violet-ink);font:inherit;font-size:13.5px;font-weight:800}
+/* 列表裡的封面：.row 有上下留白，圖被擠扁 */.th-cov.row{width:66px;height:88px;padding:0!important;align-self:flex-start;aspect-ratio:auto}

@@ -9,8 +9,9 @@ const tmkNm=f=>{ const x=TMK_IM.find(y=>y[0]===f); if(x) return x[1]; const k=f.
 const tmkBg=(d,f)=>{ const m=(d.meta||{})[f]; return f!=="cover"&&m&&!m.alpha; };
 const tmkRe=top=>{ const y=window.scrollY; render(); window.scrollTo(0,top?0:y); };
 function tmkStep(n){ ui.thStep=Math.max(0,Math.min(3,n)); tmkRe(1); }
-function tmkView(id){ const s=session(), adm=s.role==="admin", d=thDraft(id), me=s.member&&MEMBERS[s.member], st=ui.thStep||0, ev=thEdVar(d), W=thCheck(d), miss=W.filter(w=>w.hard);
+function tmkView(id){ const s=session(), adm=s.role==="admin", d=thDraft(id), me=s.member&&MEMBERS[s.member], ev=thEdVar(d), W=thCheck(d), miss=W.filter(w=>w.hard); let st=ui.thStep||0;
   tmkLoad(id); tmkKeep();
+  if(ui.tmkJump){ const J=ui.tmkJump; ui.tmkJump=null; st=ui.thStep=J.s; if(J.f) setTimeout(()=>{ if(ui.thDraft===d&&route().sub==="thedit") tmkSlot(J.f); },480); }
   const tab=i=>{ const w=W.filter(x=>x.s===i), ok=i===0?!miss.length&&!w.length:i===1?Object.keys(d.icons||{}).some(k=>d.icons[k])&&!w.length:i===2?!thIsDefault(d)&&!w.length:!!d.name.trim(); return `<button class="${i===st?"on":""}" data-a="tmkStep" data-v="${i}" aria-current="${i===st?"step":"false"}"><i>${ok?"✓":i+1}</i>${TMK_ST[i]}</button>`; };
   const seg=d.modes==="both"?`<div class="seg2 th-seg sm" style="--i:${ev==="dark"?1:0}"><i class="seg2-ind"></i><button class="${ev==="dark"?"":"on"}" data-a="thEdV" data-v="light">淺色</button><button class="${ev==="dark"?"on":""}" data-a="thEdV" data-v="dark">深色</button></div>`:"";
   return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title">${adm?(id?"編輯主題":"新增主題"):"申請主題"}</div><button class="tmk-hp" data-a="thGuide">說明</button></div></header><main class="page th-ed tmk">
@@ -59,9 +60,13 @@ document.addEventListener("change",e=>{ const t=e.target; if(!t.classList||!t.cl
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a^="tmk"]'); if(!t) return; const a=t.dataset.a, d=ui.thDraft;
   const F={tmkStep:()=>tmkStep(+t.dataset.v),tmkSl:()=>tmkSlot(t.dataset.f),tmkOff:()=>{ thSetF(d,t.dataset.f,""); if(d.meta) delete d.meta[t.dataset.f]; if(t.dataset.f.startsWith("icons.")) delete d.icons[t.dataset.f.slice(6)]; layer.innerHTML=""; tmkRe(); },
     tmkRe:async()=>{ const f=t.dataset.f; try{ const b=await (await fetch(tmkGet(d,f))).blob(); tmkCut(f,await tmkRead(b),b); }catch(x){ toast("這張圖讀不出來，換一張試試"); } },
+    tmkW:()=>tmkWarn(t.dataset.v), tmkWGo:()=>{ layer.innerHTML=""; ui.tmkJump={s:+t.dataset.s,f:t.dataset.f}; ui.thDraft=null; ui.thImportRep=null; navTo("#/"+session().role+"/thedit?id="+t.dataset.v); },
     tmkGo:()=>{ tmkStep(+t.dataset.v); if(t.dataset.f) tmkSlot(t.dataset.f); }, tmkCover:()=>tmkCover(), tmkPal:()=>{ const P=thPalette(+t.dataset.v,.72,+t.dataset.v); if(d.modes!=="dark") d.light=P.light; if(d.modes!=="light") d.dark=P.dark; tmkRe(); },
-    tmkFix:()=>{ tmkFix(d); tmkRe(); toast("調好了"); }, tmkNew:()=>ask("目前做到一半的會清掉，不能復原。",()=>{ tmkDrop(); ui.thDraft=null; ui.tmkRest=0; ui.thImportRep=null; tmkRe(1); },{title:"重新開始？",ok:"清掉"})}[a]; if(!F) return; e.stopImmediatePropagation(); e.preventDefault(); if(a!=="tmkStep"&&!d) return; F(); },true);
+    tmkFix:()=>{ tmkFix(d); tmkRe(); toast("調好了"); }, tmkNew:()=>ask("目前做到一半的會清掉，不能復原。",()=>{ tmkDrop(); ui.thDraft=null; ui.tmkRest=0; ui.thImportRep=null; tmkRe(1); },{title:"重新開始？",ok:"清掉"})}[a]; if(!F) return; e.stopImmediatePropagation(); e.preventDefault(); if(!["tmkStep","tmkW","tmkWGo"].includes(a)&&!d) return; F(); },true);
 
+/* 1/2 主題列表的「N 個提醒」可以點：列出每一項、附那張圖，按「去修」直接到那一格 */
+function tmkWarn(id){ const t0=thById(id)||getThemes().find(x=>x.id===id); if(!t0) return; const t=t0.upd?{...t0,...t0.upd}:t0, W=thCheck(t), adm=session().role==="admin", bg=W.filter(w=>w.bg).length, c=w=>w.f?tmkGet(t,w.f):"";
+  cseSheet(`${W.length} 個提醒`,`<p class="tmk-wn">${esc(t.name)}${bg?`・其中 ${bg} 張圖還有底色，放上去會看到方框`:""}</p><div class="tmk-wl">${W.map(w=>`<div>${c(w)?`<span class="tmk-im dk-keep k-${w.f==="cover"?"cover":"x"}"><img src="${c(w)}" alt=""></span>`:`<span class="tmk-im no">${w.s===2?`<i style="background:${(t.light||t.dark||{}).ac||"#8843FB"}"></i>`:""}</span>`}<p>${w.t}</p>${adm&&t0.upd?"":`<button data-a="tmkWGo" data-v="${id}" data-s="${w.s||0}" data-f="${c(w)?w.f:""}">${w.bg?"去背":"去修"}</button>`}</div>`).join("")}</div><p class="tmk-wn">${adm?(t0.upd?"這是更新，要改的話請退回讓對方修。":t0.status==="pending"?"提醒不會擋住上架。可以直接幫忙修（儲存後就會上架），或退回讓對方自己修。":"提醒不影響使用，想修再修。"):"不修也可以送出，只是會比較不好看。"}</p>`); }
 /* 看不清楚的顏色：往深或往淺一點一點推，推到過關為止 */
 function tmkFix(d){ (d.modes==="both"?["light","dark"]:[d.modes]).forEach(k=>{ const v=d[k]; if(!v) return; const go=(key,ok)=>{ const c0=v[key]; for(let i=1;i<=20&&!ok();i++){ const a=mixHex(c0,"#000000",i*.05), b=mixHex(c0,"#ffffff",i*.05); v[key]=a; if(ok()) return; v[key]=b; } };
     if(k==="light"&&lumHex(v.bg)<.72) for(let i=0;i<12&&lumHex(v.bg)<.72;i++) v.bg=mixHex(v.bg,"#ffffff",.2); if(k==="dark"&&lumHex(v.bg)>.3) for(let i=0;i<12&&lumHex(v.bg)>.25;i++) v.bg=mixHex(v.bg,"#000000",.2);

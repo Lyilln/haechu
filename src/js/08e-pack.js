@@ -86,13 +86,15 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 
 /* ---------- 撕卡包（3D） ---------- */
 const PKO={prev:{}};
-function pkClose(){ const o=document.getElementById("pkO"); if(o) o.remove(); try{ PKO.stop&&PKO.stop(); }catch(e){} PKO.stop=null; try{ const y=window.scrollY; render(); window.scrollTo(0,y); }catch(e){} }
+/* 拆卡包時，手機最上面那條跟著變深色，不會一條白的 */
+function pkBar(on){ try{ const m=document.querySelector('meta[name="theme-color"]'); document.documentElement.classList.toggle("pk-on",!!on); if(!m) return; if(on){ if(ui.pkTc==null) ui.pkTc=m.content; m.content="#131215"; } else if(ui.pkTc!=null){ m.content=ui.pkTc; ui.pkTc=null; } }catch(e){} }
+function pkClose(){ pkBar(0); const o=document.getElementById("pkO"); if(o) o.remove(); try{ PKO.stop&&PKO.stop(); }catch(e){} PKO.stop=null; try{ const y=window.scrollY; render(); window.scrollTo(0,y); }catch(e){} }
 function pkSum(gid,C){ const box=document.getElementById("pkO"); if(!box) return; const s=box.querySelector(".pk-sum"); if(!s) return;
   s.innerHTML=`<b>${PKO.trial?"試拆結果（不扣點、不會放進卡冊）":"這包抽到"}</b><div class="pk-sg">${C.map((c,i)=>{ const o=parseIt(c), r=pkRar(c), m=o&&MEMBERS[o.p.mid]; return `<button class="pk-sc" ${PKO.trial?"":`data-a="pkSee"`} data-v="${c}" style="--d:${i*.08}s">${itemFace(c)}<em class="r-${r}">${r==="hd"?"HIDDEN":r==="sp"?"SPECIAL":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(c)}</em><small>${esc(m?m.name:"")}</small></button>`; }).join("")}</div><button class="pk-done" data-a="pkDone">${PKO.trial?"關閉":"收進卡冊"}</button>`;
   s.classList.add("on"); }
 function pkOpen(gid,v,C,prev,trial){ PKO.prev=prev||{}; PKO.trial=!!trial; const old=document.getElementById("pkO"); if(old) old.remove();
-  const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.style.setProperty("--p1",pkCol(gid)[0]); o.innerHTML=`<canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">按住邊邊撕開，哪一邊都可以</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
-  document.body.appendChild(o); o.addEventListener("touchmove",ev=>{ if(ev.cancelable) ev.preventDefault(); },{passive:false}); const hint=o.querySelector(".pk-hint");
+  const o=document.createElement("div"); o.id="pkO"; o.className="pk-o"; o.style.setProperty("--p1",pkCol(gid)[0]); o.innerHTML=`<i class="pk-gl" aria-hidden="true"></i><canvas class="pk-cv"></canvas><button class="pk-x" data-a="pkDone" aria-label="關閉">${I.x||"×"}</button><p class="pk-hint">按住邊邊撕開，哪一邊都可以</p><div class="pk-lab"></div><div class="pk-sum"></div>`;
+  document.body.appendChild(o); pkBar(1); o.addEventListener("touchmove",ev=>{ if(ev.cancelable) ev.preventDefault(); },{passive:false}); const hint=o.querySelector(".pk-hint");
   if(!(typeof C3!=="undefined"&&C3.gl())){ hint.textContent=""; pkSum(gid,C); return; }
   loadThree().then(T=>pkScene(T,o,gid,v,C)).catch(()=>{ hint.textContent=""; pkSum(gid,C); }); }
 
@@ -177,8 +179,8 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
     const fb=(x,w,h)=>C3.grad(x,w,h,COL[0],COL[1]);
     C3.pic(o?pcImg(o.a,o.p,"f"):"",640,990,fb).then(t=>{ fm.map=t; fm.color.set(0xffffff); fm.needsUpdate=true; });
     const bu=o?(pcImg(o.a,o.p,"b")||PCI[`ib|${o.a.id}|${o.it.id}`]):""; C3.pic(bu,640,990,(x,w,h)=>{ fb(x,w,h); C3.txt(x,NM.toUpperCase(),w/2,h/2,`800 70px ${SANS}`,"rgba(255,255,255,.9)",w*.8); C3.txt(x,"PHOTOCARD",w/2,h/2+70,`500 30px ${SERIF}`,"rgba(255,255,255,.7)",w*.8); }).then(t=>{ bm.map=t; bm.color.set(0xffffff); bm.needsUpdate=true; });
-    const gl=new T.Sprite(new T.SpriteMaterial({map:glT,color:new T.Color(r==="hd"?"#ffcf74":"#c9a7ff"),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false})); gl.scale.set(CW*2.7,CH*2.1,1); gl.position.z=-.6; gl.visible=r!=="n"; gr.add(gl);
-    gr.position.set((i-1)*.04,0,.05-i*.05); gr.rotation.z=(i-1)*.008; pack.add(gr); return {g:gr,gl,c,r,ph:"in",vel:new T.Vector3(),av:new T.Vector3(),a:0,va:0,to:0}; });
+    gr.position.set((i-1)*.04,0,.05-i*.05); gr.rotation.z=(i-1)*.008; pack.add(gr); return {g:gr,c,r,ph:"in",vel:new T.Vector3(),av:new T.Vector3(),a:0,va:0,to:0}; });
+  const glE=box.querySelector(".pk-gl"); let glO=0, glL=0, glR="";
   const spark=[], sMat=new T.SpriteMaterial({map:glT,blending:T.AdditiveBlending,transparent:true,depthWrite:false});
   const burst=(pos,col,n)=>{ for(let i=0;i<n;i++){ const s=new T.Sprite(sMat.clone()); s.material.color=new T.Color(col); const k=.2+Math.random()*.5; s.scale.set(k,k,k); s.position.copy(pos); const a=Math.random()*Math.PI*2, sp=4+Math.random()*9; scene.add(s); spark.push({s,v:new T.Vector3(Math.cos(a)*sp,Math.sin(a)*sp+3,(Math.random()-.5)*6),life:1}); } };
   /* 撕開時掉下來的鋁箔碎屑 */
@@ -224,10 +226,11 @@ function pkScene(T,box,gid,v,C){ const cv=box.querySelector("canvas"), hint=box.
     if(shadow.parent){ shadow.position.x=pack.position.x; shadow.material.opacity=packFall?Math.max(0,shadow.material.opacity-dt*3):.9; if(packFall&&shadow.material.opacity<=0) scene.remove(shadow); }
     if(sPh){ sPh.v.y-=20*dt; sPh.v.multiplyScalar(1-dt*1.1); sPh.v.x+=Math.sin(now/90)*6*dt; sg.position.addScaledVector(sPh.v,dt); sg.rotation.x+=sPh.av.x*dt; sg.rotation.y+=sPh.av.y*dt; sg.rotation.z+=sPh.av.z*dt; if(sg.position.y<-30){ scene.remove(sg); sPh=null; } }
     if(st==="drop"){ packFall.t+=dt*1000; const t=ease(packFall.t/760); cards.forEach((k,i)=>{ tmp.set(i*.06,-i*.06+.25,-i*.12); k.g.position.lerpVectors(k.from,tmp,t); k.g.quaternion.slerpQuaternions(k.fq,new T.Quaternion(),t); }); if(packFall.t>800){ st="flip"; cards.forEach(k=>{ k.ph="stack"; k.home=k.g.position.clone(); k.g.rotation.set(0,0,0); }); say("往旁邊翻開"); } }
+    /* 1/2 她：特別卡後面的光會跟著小卡跑、還有髒髒的黑點（一張 64px 的小圖放大貼在卡片後面）→ 光改成固定在畫面後面的一層，卡片怎麼動它都不動 */
+    { const k=cards[idx], w=!k||k.r==="n"||st!=="flip"?0:k.ph==="stack"?Math.min(1,Math.abs(k.a)/1.4)*.6:k.ph==="flip"?1:k.ph==="shown"?.62:0; glO+=(w-glO)*Math.min(1,dt*5); if(k&&w&&glR!==k.r){ glR=k.r; glE.className="pk-gl "+k.r; } if(Math.abs(glO-glL)>.004){ glL=glO; glE.style.opacity=glO.toFixed(3); } }
     cards.forEach((k,i)=>{ if(k.ph==="stack"||k.ph==="flip"||k.ph==="shown"){ const cur=i===idx, sl=k.ph==="flip"&&k.r!=="n"?(k.r==="hd"?16:26):90; const A=((k.to||0)-k.a)*(k.hold?320:sl)-k.va*(k.hold?30:k.ph==="flip"&&k.r!=="n"?7:15); k.va+=A*dt; k.a+=k.va*dt; if(k.ph==="shown") k.to=Math.PI*Math.sign(k.a);
         const op=Math.sin(Math.min(Math.PI,Math.abs(k.a))); k.px=(k.px||0)+(((k.ox||0)-(k.px||0))*Math.min(1,dt*(k.hold?30:10))); k.py=(k.py||0)+(((k.oy||0)-(k.py||0))*Math.min(1,dt*(k.hold?30:10)));
         k.g.rotation.y=k.a+(k.ph==="shown"&&!k.hold?Math.sin(now/1100)*.08+tl.x*.5:0); k.g.rotation.x=k.ph==="shown"?Math.sin(now/1500)*.05+tl.y*.4:0; k.g.rotation.z=-(k.px||0)*.035; if(k.home) k.g.position.set(k.home.x*(cur?0:1)+(k.px||0),k.home.y+op*.35+(k.py||0),k.home.z+(cur?clr(k.g)+(k.ph==="stack"?0:.25):0));
-        if(k.gl.visible){ const w=cur?(k.ph==="stack"?Math.min(1,Math.abs(k.a)/1.4)*.7:k.ph==="flip"?.95:.42+.08*Math.sin(now/420)):0; k.gl.material.opacity+=(w-k.gl.material.opacity)*Math.min(1,dt*6); k.gl.position.z=Math.cos(k.a)>0?-.6:.6; }
         if(k.ph==="flip"&&Math.abs(k.a)>1.72&&!k.fx){ k.fx=1; try{ hap(k.r==="n"?8:22); }catch(e){} if(k.r!=="n"){ burst(k.g.position.clone().add(new T.Vector3(0,0,1)),k.r==="hd"?"#ffd27a":"#c9a7ff",k.r==="hd"?80:42); au&&au.tick(k.r==="hd"?1760:1480,.12); } const o=parseIt(k.c), m=o&&MEMBERS[o.p.mid]; lab.innerHTML=`<em class="r-${k.r}">${k.r==="hd"?"HIDDEN CARD":k.r==="sp"?"SPECIAL EDITION":(o&&o.p.ty&&CL_TY[o.p.ty])||pkSer(k.c)}</em><b>${esc(m?m.name:"")}</b>`; lab.classList.add("on"); }
         if(k.ph==="flip"&&Math.abs(Math.abs(k.a)-Math.PI)<.06&&Math.abs(k.va)<.8){ k.ph="shown"; say(idx<cards.length-1?"滑開，看下一張":"滑開，看全部"); } }
       if(k.ph==="fly"){ k.vel.y-=22*dt; k.g.position.addScaledVector(k.vel,dt); k.g.rotation.x+=k.av.x*dt; k.g.rotation.y+=k.av.y*dt; k.g.rotation.z+=k.av.z*dt; k.g.position.z=Math.max(k.g.position.z,clr(k.g)+.3); if(k.g.position.y<-40){ scene.remove(k.g); k.ph="gone"; } } });
