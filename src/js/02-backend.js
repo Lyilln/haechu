@@ -180,14 +180,14 @@ function hbMergeArr(b,l,r){
   return [...extra.filter(x=>front.has(hbId(x))),...out,...extra.filter(x=>!front.has(hbId(x)))]; }
 /* 寫入：先存手機，再排隊送上雲端 */
 /* ===== 試玩模式（只有 HUSSEY）：在自己手機上玩，什麼都不上傳、不收別人的更新；結束時從雲端還原 ===== */
-function sbxWho(){ try{ const s=session(); if(!s) return false; if(localStorage.getItem("hc_sbx_dev")==="1") return true;   /* 11/30 管理員在這支手機開了大賞預演：換成其他帳號（例如 text）也能繼續在試玩裡跑 */ const a=ACCOUNTS[s.email]||{}; if(a.role==="admin"||s.uni||s.admin) return true; if(typeof svTester==="function"&&svTester(s)&&localStorage.getItem("hc_sandbox")==="1") return true;   /* 11/24 Bini 測完了：只留著讓她把正在跑的試玩結束（清空），不能再開新的 */   /* 管理員們也能試玩，幫忙給反饋 */
+function sbxWho(){ try{ const s=session(); if(!s) return false; if(localStorage.getItem("hc_sbx_dev")==="1"&&localStorage.getItem("hc_sandbox")==="1") return true;   /* 11/30 管理員在這支手機開了大賞預演：換成其他帳號（例如 text）也能繼續在試玩裡跑。1/2 預演結束就失效（以前會一直留著，這支手機登入誰都看得到開關） */ const a=ACCOUNTS[s.email]||{}; if(a.role==="admin"||!a.role&&(s.uni||s.admin)) return true; if(typeof svTester==="function"&&svTester(s)&&localStorage.getItem("hc_sandbox")==="1") return true;   /* 11/24 Bini 測完了：只留著讓她把正在跑的試玩結束（清空），不能再開新的 */   /* 管理員們也能試玩，幫忙給反饋 */
     const m=MEMBERS[a.member||s.home||""]; if(!m) return false; const g=groupOf(m.group); return String(m.name).toUpperCase()==="HUSSEY"||!!(g&&String(g.name).toUpperCase()==="HUSSEY"); }catch(e){ return false; } }
 function sbxOn(){ try{ return localStorage.getItem("hc_sandbox")==="1"&&sbxWho(); }catch(e){ return false; } }
 /* 試玩開始：先把「只在這支手機、不上雲端」的設定備份起來（積分顯示、各種本機狀態）；雲端那些結束時直接重新抓 */
 /* 1/1 手機的小空間（5MB）滿了時，備份存不進去 → 試玩其實沒打開，後面卻照樣把積分改成 999,999，寫進真的紀錄。
    現在備份放大空間，真的打開了才回 true；沒打開的話呼叫的地方什麼都不准改 */
 const SBXB="hc_sbx_bak", sbxBak=()=>{ try{ const r=localStorage.getItem(SBXB); if(r) return JSON.parse(r); }catch(e){} return mem[SBXB]||null; };
-function sbxStart(){ try{ if(localStorage.getItem("hc_sandbox")==="1"&&sbxBak()) return sbxOn(); const bak={}; Object.keys(localStorage).forEach(k=>{ if(k==="hc_sandbox"||k===SBXB||hbSyncable(k)) return; bak[k]=localStorage.getItem(k); });
+function sbxStart(){ try{ if(localStorage.getItem("hc_sandbox")==="1"&&sbxBak()) return sbxOn(); const bak={}; Object.keys(localStorage).forEach(k=>{ if(k==="hc_sandbox"||k==="hc_sbx_dev"||k===SBXB||hbSyncable(k)) return; bak[k]=localStorage.getItem(k); });
     if(KVX.ok){ mem[SBXB]=bak; kvxPut(SBXB,bak); } else localStorage.setItem(SBXB,JSON.stringify(bak)); localStorage.setItem("hc_sandbox","1"); }catch(e){} const ok=sbxOn(); if(!ok){ try{ localStorage.removeItem("hc_sandbox"); localStorage.removeItem(SBXB); }catch(e){} delete mem[SBXB]; if(KVX.ok) kvxPut(SBXB,null); } return ok; }
 const SBX_NO="手機空間不夠，試玩沒有打開，積分和資料都沒有動";
 /* 試玩送的積分有沒有跑進真的紀錄：一次加三十萬以上、寫著「粉絲身分獲得」的只可能是試玩（正常一次最多幾百） */
@@ -203,7 +203,7 @@ async function sbxOff(fix){ const was=localStorage.getItem("hc_sandbox")==="1"; 
   try{ const raw=sbxBak(), bak=raw||{};
     const keepK=k=>k==="daisuki_hb_auth"||k==="daisuki_session";   /* 11/30 登入狀態不還原：試玩中登入憑證會換新，還原成舊的會被登出 */
     if(raw) Object.keys(localStorage).forEach(k=>{ if(k==="hc_sbx_bak"||hbSyncable(k)||keepK(k)) return; if(!(k in bak)) localStorage.removeItem(k); });   // 試玩時才出現的本機資料：刪掉
-    Object.entries(bak).forEach(([k,v])=>{ if(keepK(k)) return; try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); }catch(e){}
+    Object.entries(bak).forEach(([k,v])=>{ if(keepK(k)) return; try{ localStorage.setItem(k,v); }catch(_){} }); localStorage.removeItem("hc_sandbox"); localStorage.removeItem("hc_sbx_dev"); }catch(e){}
   /* 雲端上的：完全照雲端（試玩時沒有上傳任何東西）。12/31 抓不到就不算結束：留在試玩，不然試玩的積分會被當成真的 */
   try{ await hbPullAll({clean:1}); }catch(e){ try{ if(was) localStorage.setItem("hc_sandbox","1"); }catch(x){} toast(was?"網路不穩，還沒還原。等一下再關一次":"網路不穩，還沒清完。等一下再按一次"); if(typeof sbxPill==="function") sbxPill(); return; }
   if(fix){ try{ const B=sbxLeak(); if(B.length){ const L=S.get(K.ptGrants,[])||[]; L.push(...sbxFixOf(B)); S.set(K.ptGrants,L); await hbFlush(); } localStorage.setItem("hc_sbx_clr","1"); sessionStorage.setItem("hc_sbx_msg",(B.length?"清好了，試玩的積分也收回了。":"清好了，沒有試玩積分跑進真的紀錄。")+"現在是 "+fmt(points())+" 積分"); }catch(e){} }

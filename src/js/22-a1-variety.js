@@ -256,6 +256,7 @@ document.addEventListener("submit",e=>{ if(e.target.id!=="vsCmForm") return; e.p
   const ep=vsGet(e.target.dataset.id); if(!ep) return; const s=session()||{}, mid=s.role==="artist"&&MEMBERS[s.member]?s.member:"";
   (ep.cm=ep.cm||[]).push({id:"c"+Date.now().toString(36),by:myEmail(),name:ME.name,mid,text:v,ts:Date.now()}); ep.cm=ep.cm.slice(-300); vsPut(ep); inp.value=""; fanEarn("vscm",10,{cap:50,why:"綜藝留言應援"}); const y=window.scrollY; render(); window.scrollTo(0,y); });
 /* ===== 試玩模式：開關、畫面最上方的提示 ===== */
+try{ if(localStorage.getItem("hc_sandbox")!=="1") localStorage.removeItem("hc_sbx_dev"); }catch(e){}   /* 以前預演留下的記號清掉 */
 function sbxRow(){ if(!sbxWho()) return ""; const on=sbxOn(); let left=false; try{ left=!on&&(!!sbxBak()||sbxLeak().length>0||(points()>=9e5&&!localStorage.getItem("hc_sbx_clr"))); }catch(e){}
   return `<button class="list-btn sbx-r" data-a="sbxT" role="switch" aria-checked="${on}">試玩模式<i class="sbx-sw ${on?"on":""}"></i></button>${left?`<button class="list-btn" data-a="sbxClr">清掉試玩留下的東西</button>`:""}`; }
 document.addEventListener("click",e=>{ if(!e.target.closest('[data-a="sbxClr"]')) return; ask("清掉試玩留下的東西？\n換回真正的資料，試玩送的積分會收回。真的買過、抽過的不會動。",()=>sbxOff(true),{ok:"清掉",danger:false}); });
