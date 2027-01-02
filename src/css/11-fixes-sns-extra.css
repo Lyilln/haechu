@@ -347,12 +347,9 @@ html.sn-vshrink .sn-shw{background:transparent}html.sn-vshrink .sn-sh{max-height
 .sn-lb{display:flex;align-items:center;gap:6px;margin:0 0 4px!important;font-size:13.5px}
 .sn-lbav{display:inline-flex}.sn-lbav>*{margin-left:-6px;border-radius:50%;box-shadow:0 0 0 1.5px var(--b,#fff)}.sn-lbav>*:first-child{margin-left:0}
 /* TIE「你的回覆」框：跟自己的紫色泡泡同一系，深淺模式各自調 */
-html :is(.t-msgs,.t-page) .t-rp.me{background:rgba(160,124,248,.2)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-html :is(.t-msgs,.t-page) .t-rp.me small{color:#7A55E8!important;font-weight:700}
-html :is(.t-msgs,.t-page) .t-rp.me p{color:#5B3FC4!important}
-html[data-theme="dark"] :is(.t-msgs,.t-page) .t-rp.me{background:rgba(160,124,248,.32)!important}
-html[data-theme="dark"] :is(.t-msgs,.t-page) .t-rp.me small{color:#D9CCFF!important}
-html[data-theme="dark"] :is(.t-msgs,.t-page) .t-rp.me p{color:#F1EBFF!important}
+/* 1/2 她：藝人端的「你的回覆」跟粉絲端同一種底（白底灰字），不要模糊 */
+html :is(.t-msgs,.t-page) .t-rp.me{background:rgba(255,255,255,.94)!important}
+html[data-theme="dark"] :is(.t-msgs,.t-page) .t-rp.me{background:rgba(46,42,58,.94)!important}
 
 /* 星探帳號 */
 .scx-accs{display:flex;gap:12px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}.scx-accs::-webkit-scrollbar{display:none}
