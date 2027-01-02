@@ -130,7 +130,7 @@ const TH_FILES={deco2:"deco2","對話框裝飾2":"deco2",cover:"cover",art:"art"
   nav_love:"icons.home",nav_meet:"icons.live",nav_tie:"icons.whisper",nav_core:"icons.core",nav_foc:"icons.foc",nav_sns:"icons.sns",nav_shop:"icons.shop",nav_me:"icons.me",
   nav_love_on:"icons.home_on",nav_meet_on:"icons.live_on",nav_tie_on:"icons.whisper_on",nav_core_on:"icons.core_on",nav_foc_on:"icons.foc_on",nav_sns_on:"icons.sns_on",nav_shop_on:"icons.shop_on",nav_me_on:"icons.me_on",
   "封面":"cover","主角插圖":"art","插圖":"art","背景圖案":"pattern","圖案":"pattern","花邊":"strip","對話框裝飾":"deco","裝飾":"deco"};
-const thFieldOf=name=>{ const b=String(name).split("/").pop().replace(/\.[a-z0-9]+$/i,"").trim().toLowerCase().replace(/[\s-]+/g,"_"); return TH_FILES[b]||null; };
+const thFieldOf=name=>{ const b=String(name).split("/").pop().replace(/\.[a-z0-9]+$/i,"").trim().toLowerCase().replace(/[\s-]+/g,"_"); const a=/^nav_admin_(home|artist|content|foc|ops)(_on)?$/.exec(b); if(a) return (()=>{ try{ return isAdminAcct(); }catch(e){ return false; } })()?"icons.ad_"+a[1]+(a[2]||""):null; return TH_FILES[b]||null; };
 /* 自己讀 .zip（iPhone 內建的解壓縮），不行再用 JSZip */
 async function thUnzip(file){ const buf=new Uint8Array(await file.arrayBuffer()), dv=new DataView(buf.buffer); let e=-1;
   for(let i=buf.length-22;i>=Math.max(0,buf.length-65558);i--) if(dv.getUint32(i,true)===0x06054b50){ e=i; break; }
@@ -208,6 +208,7 @@ function openThGuide(){ const t=thById("th_ms_cat")||thDraft(route().id); const 
     ["4","對話框裝飾","deco.png","透明 PNG・64×64","放在每個對話框的角落，小小的就好。",""],
     ["4","對話框裝飾（下）","deco2.png","透明 PNG・64×64","放在對話框下面的角，像 LINE 那樣一上一下各一個（例如上面小圓點、下面小雲或星星）。對話框本身的形狀不會變。",""],
     ["5","選單圖示 8 個","nav_love / nav_tie / nav_core / nav_sns / nav_shop / nav_me（粉絲端）＋ nav_meet / nav_foc（藝人端）.png","透明 PNG・128×128","圖放正中間，每個看起來要一樣大。沒放的就用原本的圖示。檔名後面加 _on（例如 nav_love_on）是選中時的那張，可以換一個動作。",""],
+    ...(isAdminAcct()?[["5","管理端圖示 5 個","nav_admin_home / nav_admin_artist / nav_admin_content / nav_admin_foc / nav_admin_ops.png","透明 PNG・128×128","只有管理員看得到。依序是總覽、藝人、內容、活動、營運，檔名後面加 _on 是選中時的。",""]]:[]),
     ["6","封面","cover.png","3:4・600×800","放在 TINT 商店和「我的主題」。","必要"]];
   setLayer(`<div class="thg" role="dialog" aria-label="素材說明"><header><span></span><b>素材說明</b><button data-a="tCloseLayer" aria-label="關閉">${XI}</button></header><div class="thg-b">
     <div class="thg-mk">${[["chat",[pin(1,72,68),pin(2,18,30),pin(3,40,84),pin(4,63,18)]],["home",[pin(5,50,95)]]].map(([k,p])=>`<div class="thg-m">${thMock(k,t,false,.44)}${p.join("")}</div>`).join("")}</div>

@@ -11,7 +11,10 @@
 const TH_STORE="TINT";
 const TH_TABS=[["home","LOVE"],["whisper","TIE"],["core","FEST"],["sns","SNS"],["shop","SHOP"],["me","ME"]];   /* 跟現在的底部選單一樣（11/17 補上 SNS） */
 const TH_TABS_ART=[["home","LOVE"],["live","MEET"],["whisper","TIE"],["foc","FOC"],["sns","SNS"],["me","ME"]];
-const TH_TABS_ALL=[...TH_TABS,["live","MEET"],["foc","FOC"]];
+const TH_TABS_ADM=[["ad_home","總覽"],["ad_artist","藝人"],["ad_content","內容"],["ad_foc","活動"],["ad_ops","營運"]];   /* 1/2 她：管理員自己出的主題，管理端導覽列也要能放圖示；只有管理員帳號看得到這幾格 */
+const TH_TABS_ALL=[...TH_TABS,["live","MEET"],["foc","FOC"],...TH_TABS_ADM];
+/* 這套主題要不要出現管理端的圖示格：自己是管理員，而且是新的、官方的、或管理員出的 */
+const thAdmTh=t=>{ try{ if(!isAdminAcct()) return false; if(!t||!t.owner||t.scope==="app"||t.by==="admin") return true; const a=ACCOUNTS[t.owner]; return t.owner===(session()||{}).email||!!(a&&a.role==="admin"); }catch(e){ return false; } };
 const TH_COLS=[["ac","主色"],["bg","背景"],["ink","文字"],["sub","次要文字"],["bubA","藝人對話框"],["bubAB","藝人對話框邊框"],["bubM","我的對話框"],["bubMB","我的對話框邊框"],["bar","輸入列"]];
 const TH_DEF={light:{ac:"#8843FB",bg:"#FAF9FC",ink:"#1D1A24",sub:"#837D90",bubA:"#FFFFFF",bubAB:"#ECE8F2",bubM:"#8843FB",bubMB:"#8843FB",bar:"#FFFFFF"},
   dark:{ac:"#A48CFF",bg:"#141219",ink:"#F3F1F7",sub:"#9A94A6",bubA:"#2A2733",bubAB:"#2A2733",bubM:"#7B35F0",bubMB:"#7B35F0",bar:"#1B1A21"}};
@@ -127,7 +130,8 @@ function thAcFillSel(){ if(thAcSel) return thAcSel; const out=new Set(), over=ne
   return thAcSel=[...out].filter(x=>!over.has(x)); }
 /* 選單圖示：主題有放就用主題的（藝人端的 FOC 沿用 CORE 的圖） */
 /* 11/17 照 LINE：每個分頁可以放兩張——平常一張、選中時換另一個動作（沒放選中那張就用平常那張） */
-function thIcon(k,on){ const t=session()?thCur():null; if(!t||!t.icons) return ""; const I=t.icons, base=I[k]||(k==="foc"?I.core:""), src=(on&&(I[k+"_on"]||(k==="foc"&&!I.foc?I.core_on:"")))||base; return src?`<img class="th-ic ${on&&src!==base?"th-on":""}" src="${src}" alt="">`:""; }
+function thIcon(k,on){ const t=session()?thCur():null; if(!t||!t.icons) return ""; const I=t.icons; if((session()||{}).role==="admin"){ const b="ad_"+k, s=(on&&I[b+"_on"])||I[b]; return s?`<img class="th-ic ${on&&s!==I[b]?"th-on":""}" src="${s}" alt="">`:""; }   /* 管理端只用管理端自己的圖，不再拿 LOVE、FOC 的圖來頂 */
+  const base=I[k]||(k==="foc"?I.core:""), src=(on&&(I[k+"_on"]||(k==="foc"&&!I.foc?I.core_on:"")))||base; return src?`<img class="th-ic ${on&&src!==base?"th-on":""}" src="${src}" alt="">`:""; }
 /* 每次畫面更新都對一次：淺色／深色／跟隨系統、目前的主題，跟畫面上的不一樣就重新套（別的手機改了主題、系統切換深色時，TIE 才不會一下對一下錯） */
 let thSig="";
 function thSync(){ try{ const t=session()?thCur():null, fz=t?thForce():null, dk=fz==null?themeDark():fz, sig=(t?t.id+":"+(t.ts||0):"-")+"|"+(dk?1:0);
@@ -144,12 +148,12 @@ function thChatBg(cls){ const t=thCur(); if(!t) return ""; const v=thVar(t,thDar
 function thIco(t,k,col,on){ const I=t.icons||{}, src=(on&&I[k+"_on"])||I[k]; return src?`<img src="${src}" alt="">`:`<span style="color:${col}">${NAV[{home:"love",live:"meet",whisper:"tie",core:"core",foc:"foc",sns:"sns",shop:"shop",me:"me"}[k]]||""}</span>`; }
 function thMock(kind,t,dark,k=.5){ const v=thVar(t,dark), card=dark?mixHex(v.bg,"#ffffff",.07):mixHex(v.bg,"#ffffff",.62), pat=thPat(t,v,dark).replace(/"/g,"'"), z=thArtZ(t), art=z==="0"?"":thArtOf(t), pb=(f,l,me)=>t.px?`background:transparent;border-color:transparent;border-image:${thPxB(f,l,me).replace(/"/g,"&quot;")}`:`background:${f};border-color:${l}`;
   let body="";
-  if(kind==="home") body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>
+  if(kind==="home"||kind==="admin") body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>
     <div class="mk-hd"><b style="color:${v.ac}">${esc(APP_NAME)}</b><i style="background:${card}"></i></div>
-    <div class="mk-tabs"><b style="color:${v.ink}">動態</b><span style="color:${v.sub}">探索</span></div>
+    <div class="mk-tabs"><b style="color:${v.ink}">${kind==="admin"?"總覽":"動態"}</b>${kind==="admin"?"":`<span style="color:${v.sub}">探索</span>`}</div>
     ${[0,1].map(i=>`<div class="mk-card" style="background:${card}"><div class="mk-u"><i style="background:linear-gradient(135deg,${mixHex(v.ac,"#ffffff",.3)},${v.ac})"></i><span><b style="background:${v.ink}"></b><s style="background:${v.sub}"></s></span></div>
       <p style="background:${rgba(v.ink,.14)}"></p><p style="background:${rgba(v.ink,.14)};width:62%"></p>${i?"":`<div class="mk-pic" style="background:${rgba(v.ac,.22)}"></div>`}<div class="mk-act"><i style="background:${v.ac}"></i><i style="background:${rgba(v.ink,.25)}"></i></div></div>`).join("")}
-    <div class="mk-nav" style="background:${card}">${TH_TABS.map(([key,l],i)=>`<span class="${i?"":"on"}" style="${i?"":`background:${rgba(v.ac,.14)}`}">${thIco(t,key,i?v.sub:v.ac,!i)}<small style="color:${i?v.sub:v.ink}">${l}</small></span>`).join("")}</div>`;
+    <div class="mk-nav" style="background:${card}">${(kind==="admin"?TH_TABS_ADM:TH_TABS).map(([key,l],i)=>`<span class="${i?"":"on"}" style="${i?"":`background:${rgba(v.ac,.14)}`}">${thIco(t,key,i?v.sub:v.ac,!i)}<small style="color:${i?v.sub:v.ink}">${l}</small></span>`).join("")}</div>`;
   if(kind==="chat"){ const bt=(f,txt)=>thTxtOn(f,v);
     const deco=(t.deco?`<img class="mk-deco" src="${t.deco}" alt="">`:"")+(t.deco2?`<img class="mk-deco mk-deco2" src="${t.deco2}" alt="">`:"");
     body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>${art?`<img class="mk-art${z?" az-"+z:""}" src="${art}" alt="">`:""}${t.strip?`<span class="mk-strip" style="background-image:url('${t.strip}')"></span>`:""}

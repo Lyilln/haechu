@@ -3,7 +3,7 @@ const thBlank=()=>{ const s=session()||{}, m=s.member&&MEMBERS[s.member]; return
 function thDraft(id){ if(!ui.thDraft||ui.thDraft._for!==(id||"new")){ const t=id&&thById(id), b=thBlank(); const d={...b,...(t?JSON.parse(JSON.stringify(session().role!=="admin"&&t.upd?{...t,...t.upd}:t)):{}),_for:id||"new"}; delete d.upd;
     d.light={...TH_DEF.light,...(d.light||{})}; d.dark={...TH_DEF.dark,...(d.dark||{})}; d.icons=d.icons||{}; if(!d.art) d.art=thArtOf(d); ui.thDraft=d; ui.thStep=0; ui.thEdV=ui.thEdV||"light"; } return ui.thDraft; }
 const thEdVar=d=>d.modes==="both"?(ui.thEdV||"light"):d.modes;
-function thEdPv(d){ const dk=thEdVar(d)==="dark"; return (ui.thStep===1?["home","chat"]:["chat","home"]).map(k=>`<figure>${thMock(k,d,dk,.46)}<figcaption>${{home:"主畫面",chat:"TIE 聊天室"}[k]}</figcaption></figure>`).join(""); }
+function thEdPv(d){ const dk=thEdVar(d)==="dark"; return (ui.thStep===1?["home",thAdmTh(d)?"admin":"chat"]:["chat","home"]).map(k=>`<figure>${thMock(k,d,dk,.46)}<figcaption>${{home:"主畫面",chat:"TIE 聊天室",admin:"管理端"}[k]}</figcaption></figure>`).join(""); }
 /* 1/2 她：申請主題 UI、UX 更新 → 一長頁改成四步（圖片、圖示、顏色、資料），預覽一直在最上面；畫面和去背在 18-3-tint-step.js */
 function viewThEdit(id){ return tmkView(id); }
 /* 11/17 送出時把圖片放到圖片伺服器，主題裡只存連結（水彩、透明底的圖很大，整包存在共用資料裡每支手機都要下載） */
@@ -20,15 +20,15 @@ async function thSave(id){ const s=session(), adm=s.role==="admin", d=thDraft(id
   if(base.modes==="light") base.dark=null; if(base.modes==="dark") base.light=null;
   ["light","dark"].forEach(k=>{ if(base[k]) delete base[k].img; });
   try{
-    if(id){ const i=L.findIndex(x=>x.id===id); if(i>=0){ if(!adm&&L[i].status==="on"){ ["id","status","by","owner","ts","ver","upd"].forEach(k=>delete base[k]); L[i]={...L[i],upd:{...base,ts:Date.now()}}; saveThemes(L); ui.thDraft=null; toast("已送出更新，審核期間舊版照樣上架"); navBack(); return; }
+    if(id){ const i=L.findIndex(x=>x.id===id); if(i>=0){ if(!adm&&L[i].status==="on"){ ["id","status","by","owner","ts","ver","upd"].forEach(k=>delete base[k]); L[i]={...L[i],upd:{...base,ts:Date.now()}}; saveThemes(L); ui.thDraft=null; toast(isAdminAcct()?"已送出，按「通過更新」就換新版":"已送出更新，審核期間舊版照樣上架"); navBack(); return; }
       L[i]={...L[i],...base,status:adm?"on":"pending"}; if(adm&&L[i].status==="on") L[i].ver=(L[i].ver||1)+1; } }
     else L.unshift({...base,id:uid("th"),by:adm?"admin":"artist",owner:s.email,status:adm?"on":"pending",ts:Date.now()});
     saveThemes(L);
   }catch(e){ toast("圖片太大，存不下來，請換小一點的圖"); return; }
-  if(!id) tmkDrop(); ui.thDraft=null; applyTheme(); toast(adm?"已上架到 "+TH_STORE:"已送出，等管理員審核"); navBack(); }
+  if(!id) tmkDrop(); ui.thDraft=null; applyTheme(); toast(adm?"已上架到 "+TH_STORE:isAdminAcct()?"已送出，按「通過上架」就上架":"已送出，等管理員審核"); navBack(); }
 const TH_ST={on:"上架中",off:"已下架",pending:"審核中",rejected:"沒有通過"};
 function thAdminRow(t,mine){ return `<div class="th-ar">${thCover(t,"row")}<div class="th-ar-b"><b>${esc(t.name)}</b><small>${t.scope==="member"?"藝人":"團"}・${esc(thFor(t))}・${thModeTxt(t)}・${t.price?fmt(t.price)+" 積分":"免費"}</small><span class="th-st ${t.upd?"pending":t.status}">${t.upd?"更新審核中":TH_ST[t.status]||""}${t.by==="artist"&&!mine?"・藝人申請":""}</span>${(()=>{ const n=thCheck(t.upd?{...t,...t.upd}:t).length; return n?`<button class="th-warn" data-a="tmkW" data-v="${t.id}">${n} 個提醒 ›</button>`:`<span class="th-good">✓ 自動檢查沒問題</span>`; })()}
-  <div class="th-ar-a"><button class="btn btn-soft btn-sm" data-a="thOpen" data-v="${t.id}">預覽</button>${mine?`<button class="btn btn-soft btn-sm" data-a="thEdit" data-v="${t.id}">${t.status==="on"?"更新":"編輯"}</button>`:t.upd?`<button class="btn btn-soft btn-sm" data-a="thOpen" data-v="upd:${t.id}">看更新</button><button class="btn btn-main btn-sm" data-a="thUpOk" data-v="${t.id}">通過更新</button><button class="btn btn-soft btn-sm" data-a="thUpNo" data-v="${t.id}">退回</button>`:t.status==="pending"?`<button class="btn btn-main btn-sm" data-a="thOk" data-v="${t.id}">通過</button><button class="btn btn-soft btn-sm" data-a="thNo" data-v="${t.id}">退回</button>`
+  <div class="th-ar-a"><button class="btn btn-soft btn-sm" data-a="thOpen" data-v="${t.id}">預覽</button>${mine?`<button class="btn btn-soft btn-sm" data-a="thEdit" data-v="${t.id}">${t.status==="on"?"更新":"編輯"}</button>${!isAdminAcct()?"":t.upd?`<button class="btn btn-soft btn-sm" data-a="thOpen" data-v="upd:${t.id}">看更新</button><button class="btn btn-main btn-sm" data-a="thUpOk" data-v="${t.id}">通過更新</button><button class="btn btn-soft btn-sm" data-a="thUpNo" data-v="${t.id}">取消更新</button>`:t.status==="pending"?`<button class="btn btn-main btn-sm" data-a="thOk" data-v="${t.id}">通過上架</button>`:""}`:t.upd?`<button class="btn btn-soft btn-sm" data-a="thOpen" data-v="upd:${t.id}">看更新</button><button class="btn btn-main btn-sm" data-a="thUpOk" data-v="${t.id}">通過更新</button><button class="btn btn-soft btn-sm" data-a="thUpNo" data-v="${t.id}">退回</button>`:t.status==="pending"?`<button class="btn btn-main btn-sm" data-a="thOk" data-v="${t.id}">通過</button><button class="btn btn-soft btn-sm" data-a="thNo" data-v="${t.id}">退回</button>`
     :`<button class="btn btn-soft btn-sm" data-a="thEdit" data-v="${t.id}">編輯</button><button class="btn btn-soft btn-sm" data-a="thOnOff" data-v="${t.id}">${t.status==="on"?"下架":"上架"}</button>`}</div></div></div>`; }
 function viewThAdmin(){ const L=getThemes().filter(t=>t.status!=="deleted"), pend=L.filter(t=>t.status==="pending"||t.upd), rest=L.filter(t=>t.status!=="pending"&&!t.upd);
   /* 11/12：跟營運其他頁一樣（上面三段切換、下面導覽列）；「新增主題」改到右上角＋，不再頂在最上面 */

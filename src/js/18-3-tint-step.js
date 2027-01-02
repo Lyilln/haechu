@@ -3,7 +3,7 @@
    圖有底色就直接開去背畫面（自動去背＋點掉、擦掉、補回、貼上），不用另外找 App */
 const TMK_ST=["圖片","圖示","顏色","資料"];
 const TMK_IM=[["art","主角插圖","站在聊天室右下角",1],["cover","封面","商店和我的主題看到的那張，直的 3:4",1],["pattern","背景圖案","鋪滿整個背景，會一直重複"],["strip","花邊","輸入列上面那一條，左右會重複"],["deco","對話框裝飾（上）","每個對話框上面的角"],["deco2","對話框裝飾（下）","每個對話框下面的角"]];
-const TMK_IC=[["home","LOVE"],["whisper","TIE"],["core","FEST"],["sns","SNS"],["shop","SHOP"],["me","ME"],["live","MEET"],["foc","FOC"]];
+const TMK_IC=[["home","LOVE"],["whisper","TIE"],["core","FEST"],["sns","SNS"],["shop","SHOP"],["me","ME"],["live","MEET"],["foc","FOC"],...TH_TABS_ADM];
 const tmkGet=(d,f)=>f.startsWith("icons.")?(d.icons||{})[f.slice(6)]:d[f];
 const tmkNm=f=>{ const x=TMK_IM.find(y=>y[0]===f); if(x) return x[1]; const k=f.slice(6), on=k.endsWith("_on"), t=TMK_IC.find(y=>y[0]===k.replace("_on","")); return `${t?t[1]:""} 圖示${on?"（選中）":""}`; };
 const tmkBg=(d,f)=>{ const m=(d.meta||{})[f]; return f!=="cover"&&m&&!m.alpha; };
@@ -33,7 +33,7 @@ function tmkImgs(d,W){ const row=([f,n,tip,req])=>{ const c=tmkGet(d,f), w=W.fin
 /* ② 圖示：粉絲端、藝人端共用同一張，以前列兩次（24 格），其實只有 8 個 */
 function tmkIcons(d,W){ const cell=(f,sub)=>{ const c=tmkGet(d,f), bad=W.some(x=>x.f===f); return c?`<button class="tmk-ic has${bad?" w":""}" data-a="tmkSl" data-f="${f}" aria-label="修改 ${tmkNm(f)}"><img src="${c}" alt=""></button>`:`<label class="tmk-ic" aria-label="放 ${tmkNm(f)}"><i>＋</i><input type="file" accept="image/*" class="tmk-up" data-f="${f}" hidden></label>`; };
   const row=([k,l])=>`<div class="tmk-ir"><b>${l}</b>${cell("icons."+k)}${cell("icons."+k+"_on")}</div>`, H=`<div class="tmk-ir h"><b></b><span>平常</span><span>選中時</span></div>`, w=W.filter(x=>x.s===1);
-  return `<section class="tmk-sec"><p class="tmk-p">可以跳過，沒放的用原本的圖示。「選中時」可以換一個動作，沒放就用平常那張</p>${H}${TMK_IC.slice(0,6).map(row).join("")}<h3>藝人端才有的</h3>${TMK_IC.slice(6).map(row).join("")}${w.length?`<div class="tmk-cw">${w.map(x=>`<p>${x.t}</p>`).join("")}</div>`:""}</section>`; }
+  return `<section class="tmk-sec"><p class="tmk-p">可以跳過，沒放的用原本的圖示。「選中時」可以換一個動作，沒放就用平常那張</p>${H}${TMK_IC.slice(0,6).map(row).join("")}<h3>藝人端才有的</h3>${TMK_IC.slice(6,8).map(row).join("")}${thAdmTh(d)?`<h3>管理端導覽列</h3><p class="tmk-p">只有管理員帳號看得到，買這套主題的會員不會有</p>${H}${TMK_IC.slice(8).map(row).join("")}`:""}${w.length?`<div class="tmk-cw">${w.map(x=>`<p>${x.t}</p>`).join("")}</div>`:""}</section>`; }
 /* ③ 顏色 */
 function tmkCols(d,ev){ const v=d[ev], c=(k,l)=>`<label class="tmk-c"><input type="color" class="th-in" data-f="${ev}.${k}" value="${v[k]}"><span>${l}</span></label>`, N=Object.fromEntries(TH_COLS);
   return `<section class="tmk-sec"><div class="tmk-pal">${thArtOf(d)||d.cover?`<button class="tmk-pk im" data-a="thAutoCol"><img src="${d.cover||thArtOf(d)}" alt=""><span>照我的圖</span></button>`:""}${[["粉紅",338],["珊瑚",12],["橘",28],["黃",46],["綠",145],["湖水",178],["藍",215],["紫",266],["桃紫",300]].map(([n,h])=>`<button class="tmk-pk" data-a="tmkPal" data-v="${h}"><i style="background:${hsl(h,.72,.66)}"></i><span>${n}</span></button>`).join("")}</div>
