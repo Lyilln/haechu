@@ -45,7 +45,7 @@ al:{t:"專輯是什麼？",s:[
  ["你要做什麼","1. 按「＋ 新增專輯」或是點已經有的專輯「編輯」<br>2. 放專輯封面、版本<br>3. 每個成員的小卡放正面照片、卡背<br>4. 可以設哪幾張是「貴卡」：比較難拆到（是一般卡的四分之一），還能加特效（珠光／流光）"],
  ["注意","・專輯刪掉之前想清楚，已經買的粉絲還是會有。<br>・傳照片要等到跳「大家都看得到」才算好。"]]}};
 const CM_HELP_ALL=["每張卡都可以設的東西（點一張卡，下面滑出來那張）",
- "・正面：卡的照片，一定要放，不放就抽不到<br>・背面：卡背，可以不放<br>・SIGNATURE：照片上有你的親筆簽名，就打開它，卡上會寫「SIGNATURE」（App 看不出照片上有沒有簽名，所以要你自己標）<br>・動態：可以放影片或 GIF，粉絲長按卡片會動<br>・看效果：先看粉絲看到的樣子<br>・下面一排成員名字：只看某一個人的卡"];
+ "・正面：卡的照片，一定要放，不放就抽不到<br>・背面：卡背，可以不放<br>・SIGNATURE：照片上有你的親筆簽名，就打開它，卡上會寫「SIGNATURE」（App 看不出照片上有沒有簽名，所以要你自己標）<br>・動態：可以放影片或 GIF，這張就會變成光柵卡，粉絲長按會動<br>・看效果：先看粉絲看到的樣子<br>・下面一排成員名字：只看某一個人的卡"];
 function cmHelp(tab){ const h=CM_HELP[tab]||CM_HELP.cl, o=document.createElement("div"); o.className="km-hp"; o.setAttribute("role","dialog"); o.setAttribute("aria-label",h.t);
   o.innerHTML=`<i class="km-dim" data-x="1"></i><div class="km-hps"><i class="km-gr" aria-hidden="true"></i><header><b>${h.t}</b><button class="km-hpx" data-x="1" aria-label="關閉">${I.x||"×"}</button></header>
     <div class="km-hpb">${h.s.map(([a,b])=>`<section><h3>${a}</h3><p>${b}</p></section>`).join("")}${tab!=="al"?`<section class="all"><h3>${CM_HELP_ALL[0]}</h3><p>${CM_HELP_ALL[1]}</p></section>`:""}</div>

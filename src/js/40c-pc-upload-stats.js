@@ -25,7 +25,7 @@ function viewPcUp(){ const G=pcupData(), K4=["cl","al","mc","xm","mo"], tot={cl:
   return `<main class="page pcup">
     <div class="rp-h"><b>卡池裡全部的卡</b><span>${N} 張・${G.filter(x=>x.n).length} 團有放</span></div>
     <div class="pu-f" role="group" aria-label="只看哪一種">${[["","全部",N]].concat(K4.map(k=>[k,RW_NM[k],tot[k]])).map(([k,lb,n])=>`<button class="${f===k?"on":""} ${k?"k-"+k:""}" data-a="pcupF" data-v="${k}">${k?"<i></i>":""}${lb}<em>${n}</em></button>`).join("")}</div>
-    <p class="rp-note">只算抽得到的卡（COLLECTION、專輯小卡、公放卡、冬季限定、會動的卡），特典和簽售卡不算。公放卡還沒傳的節目會先借舊的那張，借的不算張數。點卡面看正反面。</p>
+    <p class="rp-note">只算抽得到的卡（COLLECTION、專輯小卡、公放卡、冬季限定、光柵卡），特典和簽售卡不算。公放卡還沒傳的節目會先借舊的那張，借的不算張數。點卡面看正反面。</p>
     ${G.slice().sort((a,b)=>b.n-a.n).map(x=>`<section class="pu-g"><div class="pu-gh"><b>${esc(x.g.name)}</b><span>${x.n} 張</span></div>${x.R.map(r=>card(r,x.g)).join("")}</section>`).join("")}</main>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="pcupF"],[data-a="pcupV"]'); if(!t) return; e.stopImmediatePropagation();
   if(t.dataset.a==="pcupF"){ ui.pcupF=t.dataset.v; const y=window.scrollY; render(); window.scrollTo(0,y); return; }

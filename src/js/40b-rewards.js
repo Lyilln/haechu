@@ -141,7 +141,7 @@ setTimeout(tstBotOff,9000); setTimeout(tstBotOff,25000);
 /* ---------- 12/17 機率測試：管理員一次發券給所有帳號＋每抽一次記一筆，管理員在「營運 → 小卡抽卡紀錄」看每個帳號的運氣 ----------
    發券：共用的 daisuki_rw_drop = [{id,type,n,why,ts,end}]；每個帳號打開 App 時自己領，領過的記在自己帳號的聖誕資料 drops 裡（會同步、換手機也不會重領），end 以後就不再發
    紀錄：共用的 daisuki_rwpc_log（最新在前，最多 2 萬筆）；只有管理員看得到 */
-const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={cl:30,al:25,mc:15,xm:15,mo:15}, RW_NM={cl:"COLLECTION",al:"專輯小卡",mc:"公放卡",xm:"季節限定",mo:"會動的卡"};
+const RWDROP="daisuki_rw_drop", RWLOG="daisuki_rwpc_log", RW_SET={cl:30,al:25,mc:15,xm:15,mo:15}, RW_NM={cl:"COLLECTION",al:"專輯小卡",mc:"公放卡",xm:"季節限定",mo:"光柵卡"};
 function rwPcCat(c){ const [,aid,iid,pid]=String(c).split("|"); try{ if(motOf(aid,pid)) return "mo"; }catch(e){} if(/^xm_/.test(aid)) return "xm"; if(/^c[lh]_/.test(aid)) return "cl"; if(/^ss_/.test(aid)) return "xm"; if(/^mc_/.test(aid)) return "mc";
   try{ const a=albumOf(aid), it=a&&(a.ex||[]).find(e=>e.id===iid); if(it&&it.rule==="mc") return "mc"; }catch(e){} return "al"; }
 function rwPcLog(c,src){ try{ const em=String(myEmail()||"").toLowerCase(); if(!c||!em) return; const r={e:em,n:ME.name||"",c,k:rwPcCat(c),s:src||"",ts:Date.now()};
@@ -178,7 +178,7 @@ function viewRwPc(){ const L=(S.get(RWLOG,[])||[]).filter(x=>x&&x.e), D=(S.get(R
     <div class="rp-h"><b>全部的人加起來</b><span>${N} 抽・${rows.length} 人</span></div>
     <div class="rp-tls">${K4.map(tile).join("")}</div>
     <p class="rp-note">長條：實際抽出比例。細線：基礎權重。缺卡類別（還沒有卡面的那一種）的機率會重新分配給其他種。</p>
-    <div class="rp-h"><b>每個帳號的運氣</b><span>會動的卡比例高的排前面</span></div>
+    <div class="rp-h"><b>每個帳號的運氣</b><span>光柵卡比例高的排前面</span></div>
     <div class="rp-us">${rows.map(card).join("")||`<p class="rp-empty">還沒有人抽</p>`}</div></main>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-a="rwDropGo"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
   ask("全部帳號各發 15 張小卡單抽券？\n每個帳號打開 App 時自己領，每人只會領一次。發出去不會收回，抽到的卡也不會收回。",()=>{
