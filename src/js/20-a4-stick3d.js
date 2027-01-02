@@ -214,9 +214,9 @@ const STICK3D=(()=>{
     if(st.out&&!a.pts.size||st.pl>0&&st.pl<1){ const y=st.yaw-Math.round(st.yaw/(Math.PI*2))*Math.PI*2; st.yaw=y+((st.out?-.12:-.25)-y)*.07; st.pitch+=((st.out?.06:.2)-st.pitch)*.07; }
     /* 握把幾乎整支插進去，只露一小截，看起來才像一盆花 */
     const ph=(P.hh*2)/P.dk*POT_S, hh=M.hh||1.25, sp=(a.m.ds&&+a.m.ds.split)||.45, inn=Math.min(1.04,(1-sp)*hh*2*.78), p=st.pl, go=ss(0,1,p), shr=ss(.55,1,p), by=-hh+inn-POT_TOP*POT_S, c=(hh+by)/2, hit=st.hit?Math.max(0,1-(now-st.hit)/700):0, dip=hit?-Math.sin(hit*Math.PI*2)*hit*.035:0, b=T(st.px,st.py,0), rot=mul(X(st.pitch),Y(st.yaw)), k0=1.16*st.sc, k=k0+(.98*st.sc-k0)*go;
-    const g=P.g; g.visible=true; g.matrixAutoUpdate=false; g.matrix.copy(mul(b,T(0,(by-c)*k0*(1-go)-1.72*go,0),S(k0*(1-.42*shr)),rot,T(0,ph/2,0),S(POT_S/P.dk))); g.updateMatrixWorld(true);
-    if(a.o.tag&&!a.rg) a.rig(sbTag(a.o.tag,a.o.pot)); if(a.rg){ a.rg.matrix.copy(mul(b,T(0,(by-c)*k0*(1-go)-1.72*go,0),S(k0*(1-.42*shr)*POT_S),rot,T(-.4,.965,.25),Y(-.35),X(-.12),Z(.07))); a.rg.updateMatrixWorld(true); }   /* 小插牌 */
-    const w=wave*shr, m=mul(b,T(0,-c*k0*(1-go)+.5*go+dip,0),S(k),rot,T(0,-hh*.7,0),Z(w),X(swp*shr),T(0,hh*.7,0));
+    const g=P.g; g.visible=true; g.matrixAutoUpdate=false; /* 兩個要繞同一個中心轉，不然往下看的時候手燈會跟盆子分開 */ const po=(by-c)*(1-go); g.matrix.copy(mul(b,T(0,-1.72*go,0),S(k0*(1-.42*shr)),rot,T(0,po+ph/2,0),S(POT_S/P.dk))); g.updateMatrixWorld(true);
+    if(a.o.tag&&!a.rg) a.rig(sbTag(a.o.tag,a.o.pot)); if(a.rg){ a.rg.matrix.copy(mul(b,T(0,-1.72*go,0),S(k0*(1-.42*shr)*POT_S),rot,T(-.4,.965+po/POT_S,.25),Y(-.35),X(-.12),Z(.07))); a.rg.updateMatrixWorld(true); }   /* 小插牌 */
+    const w=wave*shr, m=mul(b,T(0,.5*go,0),S(k),rot,T(0,-c*k0/k*(1-go)+dip,0),T(0,-hh*.7,0),Z(w),X(swp*shr),T(0,hh*.7,0));
     P.uni.glowC.value.copy(X3.C(st.glow)); P.uni.glowK.value=(.35+.75*pw)*(st.night?2.6:.42)*(.4+.6*(1-ss(.2,.9,p))+hit*1.2); P.uni.lit.value=st.lit>=1?2:st.lit*1.35; P.uni.gm.value=.1; if(P.fit) P.fit(); return m; }
   let running=false; const V=()=>new THREE.Vector3();
   function kick(){ if(running) return; running=true; requestAnimationFrame(frame); }
