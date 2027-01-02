@@ -338,7 +338,7 @@ function paint(html,hasNav,navHtml=""){
   setTimeout(()=>{ const s=session(); if(s&&!tutBusy()&&(s.role==="artist"||s.uni)) artBdayCheck(s.role==="artist"?s.member:uniMe()); },900);
   try{ if(ui._ph&&ui._ph!==location.hash&&root.firstElementChild&&!(AN.tab&&performance.now()-AN.tab<700&&NAV_BASE+NAV_D===0)){ SNAP.set(ui._ph,{html:root.innerHTML,y:window.scrollY}); if(SNAP.size>MEMO.snap) SNAP.delete(SNAP.keys().next().value); } }catch(e){}
   if(ui._ph!==location.hash){ const H=NAVSTK; if(H.length>1&&H[H.length-2]===location.hash) H.pop(); else if(H[H.length-1]!==location.hash) H.push(location.hash); if(H.length>30) H.shift(); } ui._ph=location.hash;
-  const pa0=pageAnim(), pa=ui.swiped?"":pa0; ui.swiped=false; const fixedPage=/class="(mr |mr"|t-foot|t-bgl|sticky-cta)/.test(html);
+  const pa0=pageAnim(), pa=ui.swiped||route().role==="auth"?"":pa0; ui.swiped=false; const fixedPage=/class="(mr |mr"|t-foot|t-bgl|sticky-cta)/.test(html);
   const anPa=pa&&AN.ok()?pa:"";
   const pc=pa&&!anPa&&!matchMedia("(prefers-reduced-motion: reduce)").matches?" pg-"+(fixedPage&&pa!=="op"?"op":pa)+(fixedPage&&pa==="push"?" pg-tpush":""):"";
   // 導覽列不要每次重畫：同一組分頁就保留原本的玻璃列，只把鏡片滑過去（才不會卡）
