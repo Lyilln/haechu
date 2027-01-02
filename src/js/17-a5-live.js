@@ -55,6 +55,7 @@ function clickLive(a,t,e,r){ switch(a){
     case "bdMake": bdMake(t.dataset.v); break;
     case "bdOpen": { if(!ccOn()){ bdMake(t.dataset.v); break; } const c=bdConcert(); if(!c){ toast("演唱會開始後才能舉"); break; } ui.bdC=c.id; ui.bdV=1; bdShow(); break; }
     case "bdClose": bdClose(); break;
+    case "bdE": bdEdit(t.dataset.k,t.dataset.v); break;
     case "bdSet": bdSet(t.dataset.k,t.dataset.v); break;
     case "bdSlot": bdSlot(t.dataset.v); bdRender(); break;
     case "bdSave": bdSaveGo(); break;
