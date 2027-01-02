@@ -260,4 +260,13 @@ function pkRefund(){ try{ if(Date.now()>new Date(2027,0,31,23,59).getTime()) ret
     if(!bad.length) return; const have=ptIds(S.get(K.ptGrants,[])); const todo=bad.filter(x=>!have.has("pkrf_"+x.id)); if(!todo.length) return;
     mkEdit(K.ptGrants,v=>{ const G=[...(Array.isArray(v)?v:[])], h=ptIds(G); let n=0; todo.forEach(x=>{ const id="pkrf_"+x.id; if(h.has(id)) return; G.push({id,to:x.buyer,n:x.pts,why:"卡包預覽期誤扣，退回",by:"auto",ts:Date.now()}); n++; }); return n?{v:ptGrKeep(G)}:false; }).catch(()=>{}); }catch(e){} }
 setTimeout(pkRefund,7000); setInterval(pkRefund,60000);
-const pkRfd=x=>x&&x.type==="pack"&&(S.get(K.ptGrants,[])||[]).some(g=>g&&g.id==="pkrf_"+x.id);
+/* 1/3 盆栽改成 HUSSEY 專屬：別團的盆栽，買的人全額退積分，再把盆栽收回（她說的）
+   ・每一筆購買紀錄做一張 potrf_<紀錄 id>，同一筆只退一次；粉絲自己的手機看到積分真的退了，才收盆栽。找不到購買紀錄的不收
+   ・到 2027/3/31 為止 */
+const POTRF_END=+new Date(2027,2,31,23,59), potBad=()=>(S.get(K.sales,[])||[]).filter(x=>x&&x.type==="merch"&&x.buyer&&x.buyer!=="me"&&x.pts>0&&/盆栽燈座/.test(x.label||"")&&groupOf(x.gid)&&!potG(x.gid));
+function potRefund(){ try{ if(Date.now()>POTRF_END||sbxOn()||HB_ON&&(!HB.tok||!HB.pulled||HB.ver[K.ptGrants]==null)) return; const bad=potBad(); if(!bad.length) return; const have=ptIds(S.get(K.ptGrants,[])), todo=bad.filter(x=>!have.has("potrf_"+x.id));
+    if(todo.length) mkEdit(K.ptGrants,v=>{ const G=[...(Array.isArray(v)?v:[])], h=ptIds(G); let n=0; todo.forEach(x=>{ const id="potrf_"+x.id; if(h.has(id)) return; G.push({id,to:x.buyer,n:x.pts,why:`${groupOf(x.gid).name} 的盆栽燈座停賣了，積分退給你，盆栽收回`,by:"auto",ts:Date.now()}); n++; }); return n?{v:ptGrKeep(G)}:false; }).catch(()=>{});
+    const s=session(), me=myEmail(); if(!s||s.role!=="fan"||!me) return; const o={...(S.get(K.owned,{})||{})}; let ch=0;
+    Object.keys(o).forEach(g=>{ if(!o[g]||!o[g].pot||!groupOf(g)||potG(g)) return; const my=bad.filter(x=>x.gid===g&&x.buyer===me); if(!my.length||!my.every(x=>have.has("potrf_"+x.id))) return; const w={...o[g]}; delete w.pot; delete w.potc; delete w.potu; o[g]=w; ch=1; }); if(ch){ S.set(K.owned,o); if(!layer.innerHTML) render(); } }catch(e){} }
+setTimeout(potRefund,8000); setInterval(potRefund,45000);
+const pkRfd=x=>x&&(x.type==="pack"||x.type==="merch")&&(S.get(K.ptGrants,[])||[]).some(g=>g&&(g.id==="pkrf_"+x.id||g.id==="potrf_"+x.id));
