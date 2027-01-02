@@ -13,11 +13,15 @@ const EA_PL=[10,30,60,100,60,30,10];
 function eaNew(id,mids){ const r=obRng(id+"ea"), K=Object.keys(EA_G).sort(()=>r()-.5).slice(0,3); return {g:K,ord:mids.slice().sort((a,b)=>strHash(id+"o"+a)-strHash(id+"o"+b)),mv:{},pv:{},v:2}; }
 const eaMv=(ep,g)=>(ep.ea.mv[g]||[]);
 /* ---------- 疊疊樂 ---------- */
-function eaJState(ep){ const M=eaMv(ep,"jenga"), B={}; for(let l=0;l<EA_JL;l++) B[l]=[1,1,1]; let out=null, k=0, wob=0; const steps=[];
-  for(const m of M){ if(out) break; const [l,p]=m.b; if(!B[l]||!B[l][p]){ k++; continue; } const r=obRng(ep.id+"j"+k)();
+/* 1/2 會員回報：抽掉整層，上面還懸在空中。現在每抽一根就檢查每一層撐不撐得住：
+   這層空了、只剩旁邊一根、或上面的重心跑到外面 → 一定倒。只管修好之後抽的（EA_JFIX），以前集數的輸贏不變 */
+const EA_JFIX=new Date(2027,0,2,17,45).getTime();
+function eaJBad(B){ const o=[]; for(let l=0;l<EA_JL-1;l++){ let m=0, x=0; for(let u=l+1;u<EA_JL;u++) for(let p=0;p<3;p++) if(B[u][p]){ m++; x+=p-1; } if(!m) break; const on=[0,1,2].filter(p=>B[l][p]), cx=x/m; if(!on.length||cx<on[0]-1.5+.08||cx>on[on.length-1]-.5-.08) o.push(l); } return o; }
+function eaJState(ep){ const M=eaMv(ep,"jenga"), B={}; for(let l=0;l<EA_JL;l++) B[l]=[1,1,1]; let out=null, k=0, wob=0, fl=-1; const steps=[];
+  for(const m of M){ if(out) break; const [l,p]=m.b; if(!B[l]||!B[l][p]){ k++; continue; } const r=obRng(ep.id+"j"+k)(), nw=!(m.ts<EA_JFIX), b0=nw?eaJBad(B):null;
     B[l][p]=0; const left=B[l].reduce((a,b)=>a+b,0), lone=left===1&&!B[l][1], base=p===1?.05:.1, low=(EA_JL-l)/EA_JL*.05;
-    const risk=Math.min(.95,base+low+(1-(m.q||0))*.28+(lone?.3:0)+wob); wob+=.012; const fall=r<risk; steps.push({m,risk,fall,wob}); if(fall) out=m.mid; k++; }
-  return {B,out,steps,k,done:!!out||M.length>=EA_JMAX}; }
+    const risk=Math.min(.95,base+low+(1-(m.q||0))*.28+(lone?.3:0)+wob); wob+=.012; const bad=nw?eaJBad(B).find(q=>!b0.includes(q)):null, fall=bad!=null||r<risk; steps.push({m,risk,fall,wob,fl:bad!=null?bad:l}); if(fall){ out=m.mid; fl=bad!=null?bad:l; } k++; }
+  return {B,out,steps,k,fl,done:!!out||M.length>=EA_JMAX}; }
 /* ---------- 動物疊疊塔 ---------- */
 const EA_SH=[{s:"box",w:.9,h:.34},{s:"round",w:.7,h:.42},{s:"tri",w:.95,h:.4},{s:"box",w:.55,h:.5},{s:"bean",w:1.15,h:.26},{s:"round",w:.5,h:.5},{s:"box",w:1.05,h:.3}];
 /* 12/25 換成插畫的動物（新開的集數用 v:2；已經開始的集數照舊，結果不會變） */
@@ -35,7 +39,7 @@ function eaTurn(ep,g){ const st=g==="jenga"?eaJState(ep):eaTState(ep); if(st.don
   return {mid:O[M.length%O.length],dl:Math.max(last,ep.ea.tmAt||0)+(ep.ea.tm||EA_TURN)}; }   /* tmAt：中途改時間那一刻，正在等的人從那時候重新算，不會一改就被跳過 */
 /* 輪到的人 8 小時沒動：系統幫他隨便做一步（誰的手機先看到誰補） */
 function eaAuto(ep){ let ch=false; ["jenga","tower"].filter(g=>ep.ea.g.includes(g)).forEach(g=>{ for(let n=0;n<6;n++){ const t=eaTurn(ep,g); if(!t||Date.now()<t.dl) break; const r=obRng(ep.id+g+"auto"+eaMv(ep,g).length);
-    let m; if(g==="jenga"){ const st=eaJState(ep), C=[]; for(let l=0;l<EA_JL-2;l++) [0,1,2].forEach(p=>{ if(st.B[l][p]) C.push([l,p]); }); if(!C.length) break; m={b:C[Math.floor(r()*C.length)],q:.3+r()*.4}; } else m={x:(r()-.5)*.9};
+    let m; if(g==="jenga"){ const st=eaJState(ep), C=[]; for(let l=0;l<EA_JL-2;l++) [0,1,2].forEach(p=>{ if(st.B[l][p]) C.push([l,p]); }); if(!C.length) break; { const b0=eaJBad(st.B).length, ok=C.filter(([l,p])=>{ st.B[l][p]=0; const g=eaJBad(st.B).length<=b0; st.B[l][p]=1; return g; }); if(ok.length) C.splice(0,C.length,...ok); } m={b:C[Math.floor(r()*C.length)],q:.3+r()*.4}; } else m={x:(r()-.5)*.9};
     (ep.ea.mv[g]=ep.ea.mv[g]||[]).push({...m,mid:t.mid,ts:t.dl,auto:1}); ch=true; } }); return ch; }
 /* ---------- 單人關卡 ---------- */
 const eaTries=(ep,g,mid)=>((ep.ea.mv[g]||[]).filter(m=>m.mid===mid));
@@ -58,7 +62,7 @@ function eaGPts(ep,g,all){ const o={}; if(EA_G[g].turn){ const st=g==="jenga"?ea
 const EA_ICON={claw:"claw",jenga:"j_long",tower:"t_bun",plinko:"ball",coin:"coin"};
 const eaIc=(g,cls)=>`<img class="${cls||""}" src="co/vs/ea/${EA_ICON[g]}.webp?v=1225" alt="">`;
 const EA_INTRO={claw:[["按住爪子左右拖","對準你想要的娃娃"],["放手就夾下去","3 次機會，夾到一隻 100 分"]],
-  jenga:[["先點一根木條","最上面兩層不能抽"],["白線跑到中間時按「抽」","越準越不會倒，弄倒的人這關 0 分"]],
+  jenga:[["先點一根木條","最上面兩層不能抽，一層只剩旁邊一根會撐不住"],["白線跑到中間時按「抽」","越準越不會倒，弄倒的人這關 0 分"]],
   tower:[["動物會左右晃","看準要放的位置"],["點一下機台就放下去","掉下來的人這關 0 分"]],
   plinko:[["左右拖，選珠子的位置","放手珠子就掉下去"],["3 顆珠子","掉到中間那格分數最高"]],
   coin:[["左右拖，選投幣的位置","放手就投下去"],["5 枚硬幣","推下一個獎品 150 分"]]};
@@ -109,9 +113,11 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
   const floor=(y)=>{ const gr=c.createLinearGradient(0,y,0,H); gr.addColorStop(0,"rgba(201,184,232,.28)"); gr.addColorStop(1,"rgba(201,184,232,0)"); c.fillStyle=gr; c.fillRect(0,y,W,H-y); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(0,y,W,1.5); };
   if(g==="jenga"){ const st=an&&an.st||eaJState(ep), bw=Math.min(W/4.1,(H-70)/(EA_JL*.31)), bh=bw*.31, x0=W/2-bw*1.5, y0=H-34; floor(y0);
     c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(W/2,y0+6,bw*2.2,8,0,0,7); c.fill(); const jb=eaI("j_base"); if(jb) c.drawImage(jb,W/2-bw*2.3,y0-2,bw*4.6,bw*4.6*jb.naturalHeight/jb.naturalWidth);
-    c.save(); c.translate(W/2,y0); c.rotate((st.out&&!an?.14:0)+(an&&an.shake&&an.k<.6?Math.sin(t*40)*.012:0)); c.translate(-W/2,-y0);
+    c.save(); c.translate(W/2,y0); const fk=an?(an.fall&&an.k>.45?(an.k-.45)/.55:0):st.out?1:0, fl=an?an.fl:st.fl, lone=st.B&&!fk?Object.values(st.B).filter(r=>r[0]+r[1]+r[2]===1).length:0; c.rotate((an&&an.shake&&an.k<.6?Math.sin(t*40)*(an.fall?.02:.012):0)+Math.sin(t*1.7)*.0016*lone); c.translate(-W/2,-y0);
     const im=eaI("jenga");
     for(let l=0;l<EA_JL;l++) for(let p=0;p<3;p++){ if(!st.B[l][p]) continue; const x=x0+p*bw, y=y0-(l+1)*bh, sel=ui.eaSel&&ui.eaSel[0]===l&&ui.eaSel[1]===p, slide=an&&an.b&&an.b[0]===l&&an.b[1]===p?an.k*bw*2.6:0;
+      if(fk&&l>=fl){ /* 倒下來：撐不住的那層以上真的散掉，掉到桌上 */ if(slide) continue; const rg=obRng(ep.id+"jf"+l+"_"+p), a=rg(), b2=rg(), e2=rg(), q=Math.max(0,Math.min(1,(fk*1.25-(l-fl)*.02))), dir=a<.5?-1:1, tx=Math.max(bw*.55,Math.min(W-bw*.55,W/2+dir*(bw*.7+b2*bw*2.1))), ty=y0-bh*.5-Math.floor(e2*Math.max(1,5-Math.abs(tx-W/2)/bw*1.6))*bh*.9, rt=(a-.5)*(b2<.3?2.9:.7), sx=x+bw/2, sy=y+bh/2, im2=eaI("j_long");
+        c.save(); c.translate(sx+(tx-sx)*(1-(1-q)*(1-q)),sy+(ty-sy)*q*q); c.rotate(rt*q); if(im2) c.drawImage(im2,-bw/2+.5,-bh/2+.5,bw-1,bh-1); else { rr(-bw/2,-bh/2,bw-2,bh-2,3); c.fillStyle="#DDB47F"; c.fill(); } c.restore(); continue; }
       const jl=eaI("j_long"), je=eaI("j_end");
       if(jl&&je){ if(l%2===0) c.drawImage(jl,x+slide+.5,y+.5,bw-1,bh-1); else { const ew=bh*.98; c.drawImage(jl,x+slide+.5,y+.5,bw-1,bh-1); c.globalAlpha=.18; c.fillStyle="#5a3510"; c.fillRect(x+slide+.5,y+bh-2,bw-1,1.5); c.globalAlpha=1; } }
       else { rr(x+1+slide,y+1,bw-2,bh-2,3); c.fillStyle=l%2?"#E9C79A":"#DDB47F"; c.fill(); }
@@ -174,7 +180,7 @@ function eaDraw(cv,ep,g,an){ const c=cv.getContext("2d"), W=cv.clientWidth, H=cv
 function eaAnim(cv,ep,g,list,done){ let i=0; cv._run=1; const run=()=>{ if(i>=list.length){ cv._an=null; cv._run=0; if(done) done(); else if(cv._pend) render(); return; } const a=list[i++], dur=a.dur||1400, t0=performance.now();
     const step=()=>{ if(!cv.isConnected) return; const k=Math.min(1,(performance.now()-t0)/dur); cv._an={...a,k}; if(a.cap){ const b=cv.parentNode.querySelector(".ea-big"); if(b&&k<.05) b.textContent=a.cap; } if(k<1) requestAnimationFrame(step); else setTimeout(run,a.fall||a.r==="got"?700:250); }; step(); }; run(); }
 function eaList(ep,g,m){ const L=[];
-  if(g==="jenga"){ const st=eaJState(ep); const pre=i=>({...eaJState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,jenga:eaMv(ep,"jenga").slice(0,i)}}}),out:null}); st.steps.forEach((s,i)=>L.push({b:s.m.b,st:pre(i),cap:`第 ${i+1} 手・${vsName(s.m.mid)}${s.fall?" 弄倒了！":" 過關"}`,fall:s.fall,shake:1})); }
+  if(g==="jenga"){ const st=eaJState(ep); const pre=i=>({...eaJState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,jenga:eaMv(ep,"jenga").slice(0,i)}}}),out:null}); st.steps.forEach((s,i)=>L.push({b:s.m.b,st:pre(i),cap:`第 ${i+1} 手・${vsName(s.m.mid)}${s.fall?" 弄倒了！":" 過關"}`,fall:s.fall,fl:s.fl,shake:1,dur:s.fall?1900:0})); }
   else if(g==="tower"){ const M=eaMv(ep,"tower"); M.forEach((x,i)=>{ const pc={...eaPiece(ep,i),x:x.x}, st=eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i+1)}}}); L.push({drop:pc,st:{...eaTState({...ep,ea:{...ep.ea,mv:{...ep.ea.mv,tower:M.slice(0,i)}}}),out:null},fall:!!st.out,cap:`第 ${i+1} 手・${vsName(x.mid)}${st.out?" 弄倒了！":" 過關"}`,dur:900}); }); }
   else eaTries(ep,g,m).forEach((x,k)=>{ if(g==="claw") L.push({x:x.x,p:x.p,r:x.r,cap:x.r==="got"?"夾到了！":x.r==="drop"?"啊，掉了":"沒中",dur:2200});
     if(g==="plinko"){ const r=eaPlinkoPath(ep,m,k,x.x); L.push({path:r.path,cap:`+${EA_PL[r.slot]}`,dur:1800}); }
