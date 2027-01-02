@@ -14,7 +14,7 @@ function svPrepSet(fn){ const s=svSeason(); if(!s) return; if(s.demo){ fn(svPrep
   const patch=[]; new Set([...Object.keys(old),...Object.keys(P)]).forEach(k=>{ if(J(old[k])===J(P[k])) return;
     if(k==="mem"){ const o=old.mem||{}, n=P.mem||{}; Object.keys(n).forEach(id=>{ if(J(o[id])!==J(n[id])) patch.push(Q=>{ Q.mem=Q.mem||{}; Q.mem[id]={...(Q.mem[id]||{}),...n[id]}; }); }); }
     else if(k==="polls"){ const o={}; (old.polls||[]).forEach(p=>o[p.id]=J(p)); (P.polls||[]).forEach(p=>{ if(o[p.id]===J(p)) return; const c=JSON.parse(J(p)); patch.push(Q=>{ Q.polls=Q.polls||[]; const x=Q.polls.findIndex(y=>y.id===c.id); if(x>=0) Q.polls[x]=c; else Q.polls.push(c); }); }); }
-    else if(k==="draft"&&P.draft){ const n=JSON.parse(J(P.draft)), o=JSON.parse(J(old.draft))||{}; patch.push(Q=>{ Q.draft=svDbClean(svDbMg(Q.draft,n,o)); }); }
+    else if(k==="draft"&&P.draft){ const n=JSON.parse(J(P.draft)), o=JSON.parse(J(old.draft))||{}; patch.push(Q=>{ Q.draft=svDbClean(svDbMg(Q.draft,n,o)); if(Q.draft.mems) Q.draft.mems=svQuitMems(Q.draft.mems); }); }
     else { const v=P[k]===undefined?undefined:JSON.parse(J(P[k])); patch.push(Q=>{ if(v===undefined) delete Q[k]; else Q[k]=v; }); } });
   if(!patch.length) return;
   try{ hbWriteLocal(SVP,{...A0,[sid]:P}); }catch(e){}

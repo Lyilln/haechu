@@ -200,7 +200,7 @@ function clickCm(a,t,e,r){ switch(a){
     case "xmcXmas": { const gid=t.dataset.g, id=t.dataset.v; xmPoolEdit(gid,L=>{ const p=L.find(x=>x.id===id); if(!p) return false; p.xmas=p.xmas?0:1; }).then(()=>{ artAlbumsSheet(); }); break; }   /* 12/18 冬季限定裡跟聖誕有關的卡，標起來只到 12/26 */
     case "xmcDel": { const gid=t.dataset.g, id=t.dataset.v; const a=xmAlb(gid), p=a&&a.ex[0].pool.find(x=>x.id===id); if(p&&pcImg(a,p,"f")){ toast("已經傳了圖的不能拿掉（可能已經有粉絲抽到）"); break; } xmPoolEdit(gid,L=>{ const i=L.findIndex(x=>x.id===id); if(i<0) return false; L.splice(i,1); }).then(()=>artAlbumsSheet()); break; }   /* 12/15 只能拿掉還沒傳圖的空格 */
     case "shopHc": ui.shopHc=t.dataset.v; { const y=window.scrollY; render(); window.scrollTo(0,y); } break;
-    case "artShopStick": layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
+    case "artShopStick": ui.lsPg="s"; layer.innerHTML=""; navTo("#/artist?tab=foc&p=stick"); window.scrollTo(0,0); break;
     case "mcShT": { ui.mcSh=t.dataset.v; /* 12/15 只切換顯示，不整頁重畫（以前每點一次整頁圖片重新載入） */ layer.querySelectorAll('[data-a="mcShT"]').forEach(b=>b.classList.toggle("on",b===t)); layer.querySelectorAll(".mc-shp").forEach(d=>{ d.hidden=d.dataset.sh!==ui.mcSh; }); break; }
     case "mcGrantOpen": ui.mcSel=null; mcGrantSheet(); break;
     case "mcSelT": { ui.mcSel=ui.mcSel||{}; ui.mcSel[t.dataset.v]=ui.mcSel[t.dataset.v]?0:1; const sc=layer.querySelector(".tiei-body"), y=sc?sc.scrollTop:0; mcGrantSheet(); const s2=layer.querySelector(".tiei-body"); if(s2) s2.scrollTop=y; break; }

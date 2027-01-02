@@ -6,8 +6,8 @@ const LSX_V=[["front","正面"],["side","側面"],["back","背面"],["top","頂�
 const lsGidNow=()=>ui.lsGid&&groupOf(ui.lsGid)?ui.lsGid:GROUPS[0].id;
 function lsAdminHtml(){ const gid=lsGidNow(), g=groupOf(gid), cur=getSticks()[gid], dr=ui.lsDraft, ds=dr&&dr.ds;
   return `<section class="card studio ls-admin lsx${ds&&(ui.lsTab||dr.samp)?" fx":""}" id="lsAdmin">${lsArt()?"":`<h3 class="lsx-t">官方應援棒</h3><div class="chips lsx-gs">${GROUPS.map(x=>`<button class="chip ${x.id===gid?"on":""}" data-a="lsGroup" data-v="${x.id}">${esc(x.name)}${getSticks()[x.id]?" ✓":""}</button>`).join("")}</div>`}
-    <div class="ls-stage"><span class="ls-tag ${ds?"draft":""}">${ds?dr.samp?"範例":"預覽，還沒發布":cur?"使用中":"預設款"}</span><div class="ls-box" data-ls="${ds?"draft":gid}" data-o="ctl,big"></div></div>
-    ${lsAiHtml(dr,gid)}${ds?lsDraftHtml(dr,ds,g):(cur?lsHasHtml(gid,cur):lsNoneHtml(gid))}</section>`; }
+    ${!ds&&cur?lsyTabs(gid):""}${!ds&&cur&&lsyNow()!=="s"?"":`<div class="ls-stage"><span class="ls-tag ${ds?"draft":""}">${ds?dr.samp?"範例":"預覽，還沒發布":cur?"使用中":"預設款"}</span><div class="ls-box" data-ls="${ds?"draft":gid}" data-o="ctl,big"></div></div>${lsAiHtml(dr,gid)}`}
+    ${ds?lsDraftHtml(dr,ds,g):(cur?lsHasHtml(gid,cur):lsNoneHtml(gid))}</section>`; }
 const lsGlbRow=()=>`<div class="lsx-ln"><span><b>想要最像真的</b><small>請 AI 做，或放做好的 3D 檔</small></span><button data-a="lsGlbHelp"><em>教我做</em></button><label><em class="on">選檔</em><input type="file" class="lsx-glb" hidden></label></div>`;
 function lsNoneHtml(gid){ const db=lsFromDb(gid);
   return `<h3 class="lsx-h">一張圖，變成 3D 應援棒</h3><ol class="lsx-st"><li><i>1</i>放設計圖</li><li><i>2</i>轉轉看像不像</li><li><i>3</i>發布到 SHOP</li></ol>
@@ -18,12 +18,13 @@ function lsNoneHtml(gid){ const db=lsFromDb(gid);
     <label class="lsx-ln"><span><b>只有一個角度的圖</b><small>先放正面，側面、背面等一下再補</small></span><em>放正面</em><input type="file" class="lsx-f" data-k="front" accept="image/*" hidden></label>
     ${stkMore()}
     <p class="lsx-sm">還沒有圖？先玩範例${[["round","圓球"],["heart","愛心"],["star","星星"]].map(([k,l])=>`<button data-a="lsSample" data-v="${k}">${l}</button>`).join("")}</p>`; }
-function lsHasHtml(gid,cur){ return `<p class="lsx-p">粉絲在 SHOP 和演唱會看到的就是這支。</p><div class="lsx-ls"><button class="lsx-ln" data-a="lsEdit"><span><b>調整外觀</b><small>哪裡不像就改哪裡，不用重新上傳</small></span><em>調整</em></button>
-    <label class="lsx-ln"><span><b>換一張設計圖</b><small>發布之前，粉絲看到的還是現在這支</small></span><em>選圖</em><input type="file" class="lsx-f" data-k="sheet" accept="image/*" hidden></label>
-    ${lsGlbRow()}
-    <label class="lsx-ln">${cur.photo?`<img src="${cur.photo}" alt="">`:""}<span><b>商品照</b><small>${cur.photo?"SHOP 用這張":"選填。沒放的話，SHOP 用設計圖"}</small></span><em>${cur.photo?"換":"放圖"}</em><input type="file" id="lsPhoto" accept="image/*" hidden></label>
-    <button class="lsx-ln" data-a="lsPot" role="switch" aria-checked="${!!cur.pot}"><img src="${potImg(cur.pot)}" alt="" style="object-fit:contain"><span><b>盆栽燈座</b><small>${cur.pot?"SHOP 正在賣，800 積分":"打開後 SHOP 會賣，800 積分。應援棒可以插上去、拔出來"}</small></span><em class="${cur.pot?"on":""}">${cur.pot?"收起來":"打開"}</em></button>${cur.pot?`<div class="lsx-pots" role="group" aria-label="盆子顏色">${Object.keys(POTS).map(k=>`<button class="${potKey(cur.pot)===k?"on":""}" data-a="lsPotC" data-v="${k}" aria-pressed="${potKey(cur.pot)===k}"><img src="${potImg(k)}" alt=""><small>${POTS[k][0]}</small></button>`).join("")}</div>${sbPotHtml(gid,cur)}`:""}
-    ${sbSetHtml(gid)}</div>
+/* 1/2 她：手燈以外的面板 UI、UX 優化 → 分三頁：應援棒／包裝盒（盒面、手燈卡）／盆栽，一頁只做一件事 */
+const LSY=[["s","應援棒"],["b","包裝盒"],["p","盆栽"]], lsyNow=()=>LSY.some(x=>x[0]===ui.lsPg)?ui.lsPg:"s";
+const lsyTabs=gid=>{ const P=(skAlb(gid)||{ex:[{pool:[]}]}).ex[0].pool, miss=P.length>sbPool(gid).length; return `<div class="lsy-t" role="tablist">${LSY.map(([k,l])=>`<button role="tab" aria-selected="${lsyNow()===k}" class="${lsyNow()===k?"on":""}" data-a="lsPg" data-v="${k}">${l}${k==="b"&&miss?`<i aria-label="手燈卡還沒放齊"></i>`:""}</button>`).join("")}</div>`; };
+function lsHasHtml(gid,cur){ const k=lsyNow(); if(k==="b") return sbSetHtml(gid); if(k==="p") return sbPotHtml(gid,cur);
+  return `<p class="lsy-sub">粉絲在 SHOP 和演唱會看到的就是這支</p><div class="lsy-2"><button class="btn btn-main" data-a="lsEdit">調整外觀</button><label class="btn btn-soft">換設計圖<input type="file" class="lsx-f" data-k="sheet" accept="image/*" hidden></label></div>
+    <div class="lsy-g"><label class="lsy-r"><span class="lsy-im">${cur.photo?`<img src="${esc(cur.photo)}" alt="">`:mpS('<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m4.500 17 5-4.500 3.500 3 3-2.500 4 3.500"/>')}</span><span><b>商品照</b><small>${cur.photo?"SHOP 正在用這張":"選填，沒放就用設計圖"}</small></span><em>${cur.photo?"換一張":"放照片"}</em><input type="file" id="lsPhoto" accept="image/*" hidden></label>
+      <div class="lsy-r"><span class="lsy-im">${mpS('<path d="m12 3.500 7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700z"/><path d="m4.500 7.700 7.500 4.300 7.500-4.300M12 12v8.500"/>')}</span><span><b>3D 模型檔</b><small>想要最像真的，可以請 AI 做</small></span><button data-a="lsGlbHelp">怎麼做</button><label><em>選檔</em><input type="file" class="lsx-glb" hidden></label></div></div>
     <button class="lsx-rm" data-a="lsRemove">恢復預設款</button>`; }
 function lsDraftHtml(dr,ds,g){ const sm=dr.samp&&!ds.v2, tab=sm?1:ui.lsTab||0, c=GRADS[g.g%GRADS.length], sw=[...new Set([...(ds.glows||[]),ds.detGlow,c[0],c[1],"#F472B6","#60A5FA","#34D399","#FBBF24","#FFFFFF"].filter(Boolean).map(h=>h.toUpperCase()))].slice(0,11), gl=(ds.glow||"").toUpperCase(), n=LSX_V.filter(([k])=>k==="front"||ds[k]).length;
   const T=`<nav class="tmk-tabs lsx-tabs">${["看角度","調外觀"].map((l,i)=>`<button class="${tab===i?"on":""}" data-a="lsTab" data-v="${i}"><i>${i+1}</i>${l}</button>`).join("")}</nav>`;
@@ -48,7 +49,8 @@ function lsPick(k,file){ const r=new FileReader(); r.onerror=()=>toast("這張�
 document.addEventListener("change",e=>{ const t=e.target; if(t.classList&&t.classList.contains("lsx-f")){ const f=t.files&&t.files[0]; t.value=""; if(f) lsPick(t.dataset.k,f); } });
 document.addEventListener("input",e=>{ if(e.target.id!=="lsGlowC"||!ui.lsDraft) return; ui.lsDraft.ds.glow=e.target.value; document.querySelectorAll('[data-a="lsGlow"]').forEach(b=>b.classList.remove("on")); e.target.parentNode.classList.add("on"); const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.set("glow",e.target.value); });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
-  const F={lsPotC:()=>{ const gid=lsGidNow(), v=t.dataset.v; lsSave(gid,old=>old?{...old,pot:v}:false).then(ok=>{ if(ok) lsRerender(); }); },
+  const F={lsPg:()=>{ ui.lsPg=t.dataset.v; lsRerender(); const e=document.getElementById("lsAdmin"); if(e&&e.getBoundingClientRect().top<0) window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-120)); },
+    lsPotC:()=>{ const gid=lsGidNow(), v=t.dataset.v; lsSave(gid,old=>old?{...old,pot:v}:false).then(ok=>{ if(ok) lsRerender(); }); },
     lsPot:()=>{ const gid=lsGidNow(), on=!(getSticks()[gid]||{}).pot; lsSave(gid,old=>old?{...old,pot:on?"butter":""}:false).then(ok=>{ if(ok){ lsRerender(); toast(on?"盆栽上架了":"盆栽收起來了，買過的人還是可以用"); } }); },
     lsSec:()=>{ ui.lsSec=ui.lsSec===t.dataset.v||ui.lsSec==null&&t.dataset.v==="light"?"":t.dataset.v; ui.lsPk=""; lsRerender(); },
     lsOpt:()=>{ const d=ui.lsDraft; if(!d) return; d.ds[t.dataset.f]=t.dataset.f==="hole"?(t.dataset.v?1:0):t.dataset.v; d.ds.pm=null; d.ds._k=null; ui.lsPk=""; lsRerender(); },
