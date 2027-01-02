@@ -7,7 +7,7 @@ const lsGidNow=()=>ui.lsGid&&groupOf(ui.lsGid)?ui.lsGid:GROUPS[0].id;
 function lsAdminHtml(){ const gid=lsGidNow(), g=groupOf(gid), cur=getSticks()[gid], dr=ui.lsDraft, ds=dr&&dr.ds;
   return `<section class="card studio ls-admin lsx${ds&&(ui.lsTab||dr.samp)?" fx":""}" id="lsAdmin">${lsArt()?"":`<h3 class="lsx-t">官方應援棒</h3><div class="chips lsx-gs">${GROUPS.map(x=>`<button class="chip ${x.id===gid?"on":""}" data-a="lsGroup" data-v="${x.id}">${esc(x.name)}${getSticks()[x.id]?" ✓":""}</button>`).join("")}</div>`}
     ${!ds&&cur?lsyTabs(gid):""}${!ds&&cur&&lsyNow()!=="s"?"":`<div class="ls-stage"><span class="ls-tag ${ds?"draft":""}">${ds?dr.samp?"範例":"預覽，還沒發布":cur?"使用中":"預設款"}</span><div class="ls-box" data-ls="${ds?"draft":gid}" data-o="ctl,big"></div></div>${lsAiHtml(dr,gid)}`}
-    ${ds?lsDraftHtml(dr,ds,g):(cur?lsHasHtml(gid,cur):lsNoneHtml(gid))}</section>`; }
+    ${ds?lsDraftHtml(dr,ds,g):(cur?lsHasHtml(gid,cur):lsNoneHtml(gid)+(lsArt()?sbCardsHtml(gid):""))}</section>`; }
 const lsGlbRow=()=>`<div class="lsx-ln"><span><b>想要最像真的</b><small>請 AI 做，或放做好的 3D 檔</small></span><button data-a="lsGlbHelp"><em>教我做</em></button><label><em class="on">選檔</em><input type="file" class="lsx-glb" hidden></label></div>`;
 function lsNoneHtml(gid){ const db=lsFromDb(gid);
   return `<h3 class="lsx-h">一張圖，變成 3D 應援棒</h3><ol class="lsx-st"><li><i>1</i>放設計圖</li><li><i>2</i>轉轉看像不像</li><li><i>3</i>發布到 SHOP</li></ol>

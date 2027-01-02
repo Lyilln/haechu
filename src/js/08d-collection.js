@@ -20,12 +20,12 @@ function clEdit(gid,fn){ return mkEdit(COLL,v=>{ const o={...(v||{})}, L=(Array.
 const clLeft=(gid,mid,vol)=>{ const L=clList(gid).filter(x=>x.mid===mid&&x.vol===vol); return {n:CL_MAX.n-L.filter(x=>x.rar!=="hd").length,hd:CL_MAX.hd-L.filter(x=>x.rar==="hd").length}; };
 
 /* ---------- 小卡管理頁（藝人：專輯・小卡） ---------- */
-const CM_TABS=[["cl","COLLECTION"],["ch","CHAPTER"],["ss","SEASON"],["lk","LUCKY"],["sk","手燈卡"],["mc","公放卡"],["al","專輯"]];
+const CM_TABS=[["cl","COLLECTION"],["ch","CHAPTER"],["ss","SEASON"],["lk","LUCKY"],["mc","公放卡"],["al","專輯"]];
 function cmTile(aid,iid,p,sub){ const f=PCI[`ph|${aid}|${p.id}|f`]||(p.base?PCI[`ph|${aid}|${p.base}|f`]:""), own=!!PCI[`ph|${aid}|${p.id}|f`], tg=[];
   if(motOf(aid,p.id)) tg.push("動態"); if(sigOf(aid,p.id)) tg.push("簽名"); if(p.xmas) tg.push("聖誕"); if(p.rar==="sp") tg.push("SPECIAL"); if(p.rar==="hd") tg.push("HIDDEN");
   return `<button class="km-t${own?"":" empty"}" data-id="${aid}|${p.id}" data-a="cmEd" data-k="${aid}|${iid}|${p.id}" aria-label="${esc((MEMBERS[p.mid]||{}).name||"")} ${esc(sub||"")}">${f?`<img src="${f}" alt="" loading="lazy">`:`<span class="km-ph">＋<small>放照片</small></span>`}
     ${tg.length?`<span class="km-tg">${tg.map(x=>`<em>${x}</em>`).join("")}</span>`:""}${sub?`<i class="km-sub">${esc(sub)}</i>`:""}<b class="km-nm">${esc(p.mid&&MEMBERS[p.mid]?artName(p.mid,"feed"):"")}</b></button>`; }
-function artAlbumsSheet(){ if(!layer.querySelector(".art-alb")&&sbRe()) return; ui.itPv=null; const s=session()||{}, gid=MEMBERS[s.member]?artGid(s.member):null; if(!gid) return; ui.albG=gid;
+function artAlbumsSheet(){ if(!layer.querySelector(".art-alb")&&(skBack()||sbRe())) return; ui.itPv=null; const s=session()||{}, gid=MEMBERS[s.member]?artGid(s.member):null; if(!gid) return; ui.albG=gid;
   const tab=CM_TABS.some(t=>t[0]===ui.cmTab)?ui.cmTab:"cl", ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))], fm=ms.includes(ui.cmM)?ui.cmM:"", me=ms.includes(s.member)?s.member:ms[0]||"", who=fm||me, okM=p=>!fm||p.mid===fm;
   const sc=layer.querySelector(".art-alb .tiei-body"), y=sc?sc.scrollTop:0, same=!!layer.querySelector(`.art-alb[data-tab="${tab}"]`);
   let body="";
@@ -48,9 +48,6 @@ function artAlbumsSheet(){ if(!layer.querySelector(".art-alb")&&sbRe()) return; 
   else if(tab==="lk"){ const la=lkAlb(gid), mm=ms.filter(m=>!fm||m===fm);
     body=`<div class="km-q"><div><b>BIRTHDAY LUCKY CARD</b><small>生日當天到店的粉絲拿得到</small></div></div>
       <div class="km-g">${mm.map(m=>{ const y=lkYear(m), it=la.ex.find(e=>e.yr===y), p=it&&it.pool.find(q=>q.mid===m); return p?cmTile(la.id,it.id,p,String(y)):""; }).join("")}</div>`; }
-  else if(tab==="sk"){ const sa=skAlb(gid);
-    body=`<div class="km-q"><div><b>LIGHT STICK CARD</b><small>${ms.length>1?"附在應援棒的盒子裡，隨機一位成員":"附在應援棒的盒子裡"}</small></div></div>
-      <div class="km-g">${sa.ex[0].pool.filter(okM).map(p=>cmTile(sa.id,"sk1",p,"")).join("")}</div>`; }
   else if(tab==="mc"){ const mc=mcAlb(gid), sh=SHOWS.some(x=>x.id===ui.mcSh)?ui.mcSh:SHOWS[0].id, e=mc&&mc.ex.find(q=>q.show===sh);
     body=`<div class="km-q"><div><b>公放卡 <span class="mc-must ${mcDone(gid)?"ok":""}">${mcDone(gid)?"✓ 已放好":"必放"}</span></b><small>每個節目一款・每人都要放</small></div></div>
       <div class="chips wrap mc-shs">${SHOWS.map(x=>`<button class="chip ${x.id===sh?"on":""}" data-a="cmSh" data-v="${x.id}">${esc(x.name)}${mcDone(gid,x.id)?" ✓":""}</button>`).join("")}</div>
