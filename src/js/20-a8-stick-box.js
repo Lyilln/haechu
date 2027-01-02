@@ -17,18 +17,19 @@ function sbCardsHtml(gid,mid){ const a=skAlb(gid); if(!a) return ""; const P=a.e
 /* 在「官方應援棒」那頁放卡：只更新那一塊，不跳去小卡管理 */
 function sbRe(){ const e=document.getElementById("sbSet"); if(!e||!document.getElementById("cmEd")) return false; e.outerHTML=sbSetHtml(lsGidNow()); if(ui.cmEd) cmEdOpen(ui.cmEd); return true; }
 const sbCardArt=gid=>{ const L=sbPool(gid), o=grpN(gid)===1&&L[0]?parseIt(L[0]):null, u=o?pcImg(o.a,o.p,"f"):""; return u?`<i class="sb-ca" style="background-image:url('${esc(u)}')"></i>`:`<i class="sb-ca q">?</i>`; };
-function sbMeBtn(gid){ const w=sbOwn(gid); if(!w.stick) return ""; return `<button class="sb-me" data-a="sbGo" data-v="${esc(gid)}">${!w.ub?"拆包裝盒":!w.sc&&sbPool(gid).length?"領手燈卡":"再拆一次包裝盒"}</button>`; }
+function sbMeBtn(gid,shop){ const w=sbOwn(gid); if(!w.stick) return ""; return `<button class="${shop?"btn btn-soft btn-block sb-mes":"sb-me"}" data-a="sbGo" data-v="${esc(gid)}">${!w.ub?"拆包裝盒":!w.sc&&sbPool(gid).length?"領手燈卡":"再拆一次包裝盒"}</button>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="sbTry"],[data-a="sbGo"]'); if(!t) return; e.stopImmediatePropagation(); sbOpen(t.dataset.v,t.dataset.a==="sbTry",t.dataset.k==="pot"); },true);
 
-function sbOpen(gid,trial,pot){ const g=groupOf(gid); if(!g||document.getElementById("sbO")) return; const w=sbOwn(gid); let cid="";
+function sbOpen(gid,trial,pot,after){ const g=groupOf(gid); if(!g||document.getElementById("sbO")) return; const w=sbOwn(gid); let cid="";
   if(pot){ if(!trial&&!w.pot) return; } else if(trial) cid=sbPick(gid); else { if(!w.stick) return; cid=w.sc||""; if(!cid){ cid=sbPick(gid); if(cid){ giveItem([cid]); try{ rwPcLog(cid,"應援棒"); }catch(e){} } }
-    const o={...(S.get(K.owned,{})||{})}; o[gid]={...(o[gid]||{}),ub:w.ub||Date.now(),...(cid?{sc:cid}:{})}; S.set(K.owned,o); }
+    const o={...(S.get(K.owned,{})||{})}; o[gid]={...(o[gid]||{}),...(cid?{sc:cid}:{})}; S.set(K.owned,o); try{ sessionStorage.setItem("hc_sbgo",JSON.stringify({g:gid,t:Date.now()})); }catch(e){} }
   const ds=pot?potDsOf((getSticks()[gid]||{}).pot):stickOf(gid), c0=/^#[0-9a-f]{6}$/i.test((ds||{}).glow||"")?ds.glow:"#C7AEFF", o=document.createElement("div"); o.id="sbO"; o.className="sb-o"; o.style.setProperty("--b1",mixHex(c0,"#5b5470",.74)); o.style.setProperty("--b2",mixHex(c0,"#16121e",.93)); o.setAttribute("role","dialog"); o.setAttribute("aria-label",`拆 ${g.name} ${pot?"盆栽燈座":"應援棒"}`);
   o.innerHTML=`<div class="ls-box"></div><button class="sb-x" data-x aria-label="關閉">${XSVG}</button><div class="sb-n"><b></b><small></small></div><p class="sb-h"></p><div class="sb-f"></div>`; document.body.appendChild(o); pkBar(1);
-  let ls=null; const close=use=>{ pkBar(0); o.remove(); try{ ls&&ls.destroy(); }catch(e){} if(use||layer.querySelector(".mpv")) mpStick(gid); };
+  const done=()=>{ try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} if(trial||pot||sbOwn(gid).ub) return; const q={...(S.get(K.owned,{})||{})}; q[gid]={...(q[gid]||{}),ub:Date.now()}; S.set(K.owned,q); };
+  let ls=null; const close=use=>{ try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} pkBar(0); o.remove(); try{ after&&after(); }catch(e){} try{ ls&&ls.destroy(); }catch(e){} if(use||layer.querySelector(".mpv")) mpStick(gid); };
   o.addEventListener("touchmove",e=>{ if(e.cancelable) e.preventDefault(); },{passive:false}); o.querySelector("[data-x]").onclick=()=>close();
   if(!ds||!C3.gl()){ close(); if(cid&&!trial) openItemView(cid); return; }
-  const rig=sbRig({o,gid,g,ds,c0,cid,trial,pot,close}); ls=LS3D.mount(o.querySelector(".ls-box"),ds,{interactive:false,auto:false,rig:rig.pose}); rig.bind(ls); }
+  const rig=sbRig({o,gid,g,ds,c0,cid,trial,pot,close,done}); ls=LS3D.mount(o.querySelector(".ls-box"),ds,{interactive:false,auto:false,rig:rig.pose}); rig.bind(ls); }
 
 /* 量真正的形狀：每個高度左右各多寬（可以不對稱）、正面輪廓的遮罩、背面凸多深。塑膠凹槽照這個壓 */
 function sbMeasure(M,H){ H=H||2.6; const N=96, inv=new THREE.Matrix4(), V=new THREE.Vector3(), m=new THREE.Matrix4(), Q=[]; let y0=1e9, y1=-1e9, zf=0, zb=0;
@@ -116,12 +117,12 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
 /* 去背照四周的空白裁掉 */
 function sbTrim(im){ try{ const c=toCanvas(im), w=c.width, h=c.height, D=c.getContext("2d").getImageData(0,0,w,h).data; let a=w,b=h,e=0,f=0; for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(D[(y*w+x)*4+3]>40){ if(x<a) a=x; if(x>e) e=x; if(y<b) b=y; if(y>f) f=y; } if(e<=a||f<=b) return im; const q=document.createElement("canvas"); q.width=e-a+1; q.height=f-b+1; q.getContext("2d").drawImage(c,-a,-b); return q; }catch(x){ return im; } }
 
-function sbRig({o,gid,g,ds,c0,cid,trial,pot,close}){ const say=t=>{ const h=o.querySelector(".sb-h"); h.textContent=t; h.style.opacity=t?1:0; }, foot=L=>{ const f=o.querySelector(".sb-f"); f.innerHTML=L.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""); f.classList.toggle("on",!!L.length); };
+function sbRig({o,gid,g,ds,c0,cid,trial,pot,close,done}){ const say=t=>{ const h=o.querySelector(".sb-h"); h.textContent=t; h.style.opacity=t?1:0; }, foot=L=>{ const f=o.querySelector(".sb-f"); f.innerHTML=L.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join(""); f.classList.toggle("on",!!L.length); };
   const ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }, low=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
   let a=null, B=null, ph=-1, t=0, tt=0, vt=0, last=0, yaw=0, vy=0, tl=0, tlT=0, litT=0, flip=0, flT=0, dr=null, au=null; const box=o.querySelector(".ls-box");
-  const HINT=["往上拉，打開盒子","往上拉，拿掉塑膠蓋",pot?"往上拉，拿出盆栽":"往上拉，拿出應援棒",""];
+  const HINT=["點一下，打開盒子","點一下，拿掉塑膠蓋",pot?"點一下，拿出盆栽":"點一下，拿出應援棒",""];
   const next=()=>{ ph++; t=tt=vt=0; try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} if(au) au.tick([0,300,420,560,760][ph]||500,.16);
-    if(ph===3){ say(""); a.set("night",true); a.set("lit",0); litT=performance.now()+650; } else if(ph<3) say(HINT[ph]);
+    if(ph===3){ done(); say(""); a.set("night",true); a.set("lit",0); litT=performance.now()+650; } else if(ph<3) say(HINT[ph]);
     if(ph===4){ foot([]); say("點一下翻開"); } };
   const fin=()=>{ const q=parseIt(cid), m=q&&MEMBERS[q.p.mid], n=o.querySelector(".sb-n"); n.querySelector("b").textContent=m?m.name:g.name; n.querySelector("small").textContent=trial?"試拆，不會收進卡冊":"LIGHT STICK CARD"; n.classList.add("on"); say(""); foot([["x",trial?"關閉":"收進卡冊"]]); };
   o.querySelector(".sb-f").addEventListener("click",e=>{ const k=e.target.dataset.k; if(k==="card") next(); else if(k==="x") close(); else if(k==="use") close(1); });
@@ -166,7 +167,7 @@ function sbRig({o,gid,g,ds,c0,cid,trial,pot,close}){ const say=t=>{ const h=o.qu
     /* 小卡 */
     if(B.card){ flip+=(flT-flip)*Math.min(1,dt*9); const inb=L(B.cx,B.cyy,B.top-.035), ct=M4(.1,-.05,1.6,0,(ph>=4?tl*.6:0)+flip*Math.PI,0,Math.min(1.9,vw*.86)).multiply(new THREE.Matrix4()); B.card.matrix.copy(c?mixM(M4(0,-3.4,.5,-.6,.5,0,.9),ct,ss(0,1,c)):inb); if(c>=1) B.card.matrix.copy(ct); B.card.visible=ph<3?dn<.99:c>0; }
     /* 燈：拿出來之後房間變暗，再一片一片亮 */
-    if(ph>=3&&litT){ const z=(now-litT)/3400; if(z>=0){ api.set("gk",1); api.set("lit",low?1:Math.min(1,z)); if(z>=1){ litT=0; if(cid&&ph===3){ foot([["card","看手燈卡"]]); } else if(ph===3) foot([[pot&&!trial?"use":"x",trial?"關閉":pot?"插上應援棒":"收好"]]); } } else { api.set("gk",1); api.set("lit",0); } }
+    if(ph>=3&&litT){ const z=(now-litT)/3000; if(z>=0){ api.set("gk",1); api.set("lit",low?1:z>=1?1:z*z*(3-2*z)); if(z>=1){ litT=0; if(cid&&ph===3){ foot([["card","看手燈卡"]]); } else if(ph===3) foot([[pot&&!trial?"use":"x",trial?"關閉":pot?"插上應援棒":"收好"]]); } } else { api.set("gk",1); api.set("lit",0); } }
     B.rg.traverse(x=>{ if(x.matrixAutoUpdate) x.updateMatrix(); }); B.rg.updateMatrixWorld(true); return m; };
   let tlC=0, tgC=0;
   const bind=ls=>{ a=ls; o.addEventListener("pointerdown",e=>{ if(e.target.closest("button")||dr) return; if(!au) au=pkAudio(); try{ au&&au.ac.resume(); }catch(x){} dr={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,t0:t,vy:0,at:performance.now()}; });
@@ -174,3 +175,6 @@ function sbRig({o,gid,g,ds,c0,cid,trial,pot,close}){ const say=t=>{ const h=o.qu
     const up=e=>{ if(!dr||e.pointerId!==dr.id) return; const d=dr, tap=d.mv<9; dr=null; if(ph<3&&ph>=0){ tt=tap||tt>.3||d.vy>7?1:0; vt=Math.max(0,d.vy*.12); } else if(ph===4&&tlC>.9&&(tap||Math.abs(d.lx-d.x)>70)&&!flT){ flT=1; tlT=0; if(au) au.tick(980,.18); setTimeout(()=>{ if(o.isConnected) fin(); },low?50:520); } };
     o.addEventListener("pointermove",mv); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); };
   return {pose,bind}; }
+
+/* 拆到一半 App 被手機關掉重開：接著拆（同一次只接一次，不會一直重開） */
+setTimeout(()=>{ let r=null; try{ r=JSON.parse(sessionStorage.getItem("hc_sbgo")||"null"); sessionStorage.removeItem("hc_sbgo"); }catch(e){} if(!r||Date.now()-r.t>3*60e3) return; let n=0; (function go(){ if(n++>24) return; if(!session()||window.__hcSnap||!groupOf(r.g)||!getSticks()[r.g]||!sbOwn(r.g).stick){ setTimeout(go,500); return; } if(session().role==="fan"&&!sbOwn(r.g).ub&&!layer.innerHTML) ask("剛剛拆到一半就跳掉了，要接著拆嗎？",()=>{ sbOpen(r.g); try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} },{title:"拆包裝盒",ok:"接著拆",danger:false}); })(); },1500);

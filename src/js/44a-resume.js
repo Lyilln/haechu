@@ -17,7 +17,7 @@ function snapOff(){ const s=window.__hcSnap; if(!s) return; window.__hcSnap=null
 setTimeout(()=>{ if(window.__hcSnap){ snapOff(); try{ ui._ph=null; render(); }catch(e){} } },15e3);
 
 /* ---------- 換新版 ---------- */
-const upBusy=()=>!!(layer.innerHTML||ui.snDraft||ui.rc||ui.rg||ui.lsDemo||document.querySelector("#askLayer .t-modal-w,#askTLayer .t-modal-w,#coach,.fv2")||[...document.querySelectorAll("video,audio")].some(v=>!v.paused&&!v.muted)||Object.values(UPQ).some(q=>q&&!q.done)||[...document.querySelectorAll("textarea,input")].some(x=>!["file","range","checkbox","radio","hidden"].includes(x.type)&&String(x.value||"").trim()));
+const upBusy=()=>!!(layer.innerHTML||document.getElementById("sbO")||document.documentElement.classList.contains("pk-on")||ui.snDraft||ui.rc||ui.rg||ui.lsDemo||document.querySelector("#askLayer .t-modal-w,#askTLayer .t-modal-w,#coach,.fv2")||[...document.querySelectorAll("video,audio")].some(v=>!v.paused&&!v.muted)||Object.values(UPQ).some(q=>q&&!q.done)||[...document.querySelectorAll("textarea,input")].some(x=>!["file","range","checkbox","radio","hidden"].includes(x.type)&&String(x.value||"").trim()));
 function upGo(v){ snapSave.sig=""; snapSave(); try{ navSave(); }catch(e){} location.replace(location.pathname+"?v="+encodeURIComponent(v||Date.now().toString(36))+location.hash); }
 /* 剛打開或剛回來（12 秒內）、還沒碰畫面、也沒有事情做到一半 */
 const upCalm=()=>!UPT.tch&&Date.now()-UPT.at<12e3&&!upBusy();
