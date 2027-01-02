@@ -48,3 +48,4 @@
 .lsx-ai .lsx-aib{height:40px;padding:0 18px;border-radius:999px;background:var(--violet);color:#fff}.lsx-ai small{line-height:1.5}
 .amx-stk{display:block;width:100%;max-height:340px;margin-top:14px;border-radius:18px;background:#000;object-fit:contain}
 .amx-day{margin:0 0 22px;padding:16px 18px;border-radius:22px;background:var(--violet-soft)}.amx-day b{display:block;font-size:16px;font-weight:700;color:var(--ink)}.amx-day small{display:block;margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}.amx-day.full{background:var(--s2)}
+.lsx-own{margin-top:22px}.lsx-own label{display:inline-block;padding:10px 8px;font-weight:800;color:var(--violet)}

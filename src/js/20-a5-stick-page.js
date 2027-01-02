@@ -8,7 +8,7 @@ function lsAdminHtml(){ const gid=lsGidNow(), g=groupOf(gid), cur=getSticks()[gi
   return `<section class="card studio ls-admin lsx${ds&&(ui.lsTab||dr.samp)?" fx":""}" id="lsAdmin">${lsArt()?"":`<h3 class="lsx-t">官方應援棒</h3><div class="chips lsx-gs">${GROUPS.map(x=>`<button class="chip ${x.id===gid?"on":""}" data-a="lsGroup" data-v="${x.id}">${esc(x.name)}${getSticks()[x.id]?" ✓":""}</button>`).join("")}</div>`}
     <div class="ls-stage"><span class="ls-tag ${ds?"draft":""}">${ds?dr.samp?"範例":"預覽，還沒發布":cur?"使用中":"預設款"}</span><div class="ls-box" data-ls="${ds?"draft":gid}" data-o="ctl,big"></div></div>
     ${lsAiHtml(dr,gid)}${ds?lsDraftHtml(dr,ds,g):(cur?lsHasHtml(gid,cur):lsNoneHtml(gid))}</section>`; }
-const lsGlbRow=()=>`<div class="lsx-ln"><span><b>想要最像真的</b><small>用免費 AI 做 3D 模型檔，再放進來</small></span><button data-a="lsGlbHelp"><em>教我做</em></button><label><em class="on">選檔</em><input type="file" class="lsx-glb" hidden></label></div>`;
+const lsGlbRow=()=>`<div class="lsx-ln"><span><b>想要最像真的</b><small>請 AI 做，或放做好的 3D 檔</small></span><button data-a="lsGlbHelp"><em>教我做</em></button><label><em class="on">選檔</em><input type="file" class="lsx-glb" hidden></label></div>`;
 function lsNoneHtml(gid){ const db=lsFromDb(gid);
   return `<h3 class="lsx-h">一張圖，變成 3D 應援棒</h3><ol class="lsx-st"><li><i>1</i>放設計圖</li><li><i>2</i>轉轉看像不像</li><li><i>3</i>發布到 SHOP</li></ol>
     ${db?`<div class="lsx-db"><img src="${esc(db)}" alt="出道申請的設計圖"><div><b>出道申請時放的圖</b><button class="btn btn-main btn-sm" data-a="lsUseDb" data-v="${gid}">用這張做</button></div></div>`:""}
@@ -41,7 +41,7 @@ function lsHasHole(c,sp){ try{ const q=c.getContext("2d").getImageData(0,0,c.wid
 function lsPutView(k,c){ let d=ui.lsDraft; if(k==="front"){ const o=d&&!d.samp?d.ds:null; if(!lsLoad(c)) return; d=ui.lsDraft; const n=d.ds; n.v2=1; n.v3=1; n.front=n.turned||n.flipped?n.cut:lsViewURL(c); n.split=lsSplitGuess(c)||n.split; n.hol=lsHasHole(c,n.split); if(o) ["side","back","top","embImg","topImg","glows","photo","glow"].forEach(x=>{ if(o[x]!=null) n[x]=o[x]; }); ui.lsTab=0; ui.lsPk=""; }
   else { if(!d) return; d.ds[k]=lsViewURL(c); d.ds.v2=1; if(!d.ds.front) d.ds.front=d.ds.cut; d.ds._k=null; }
   lsRerender(); toast("放好了，轉轉看"); }
-function lsPick(k,file){ const r=new FileReader(); r.onerror=()=>toast("這張圖讀不出來"); r.onload=()=>{ const im=new Image(); im.onerror=()=>toast("這張圖打不開，換一張試試"); im.onload=()=>{ if(k==="sheet"){ if(ui.lsDraft&&ui.lsDraft.samp) ui.lsDraft=null; lsFrameOpen(im); return; }
+function lsPick(k,file){ const r=new FileReader(); r.onerror=()=>toast("這張圖讀不出來"); r.onload=()=>{ const im=new Image(); im.onerror=()=>toast("這張圖打不開，換一張試試"); im.onload=()=>{ if(k==="sheet"){ if(layer.querySelector(".lsx-hp")) layer.innerHTML=""; if(ui.lsDraft&&ui.lsDraft.samp) ui.lsDraft=null; lsFrameOpen(im); return; }
       let V=[]; try{ V=lsSplitSheet(im); }catch(e){} if(V.length===1&&V[0].height>V[0].width*(k==="top"?0:.9)){ lsPutView(k,V[0]); return; } lsFrameOpen(im,k); }; im.src=r.result; }; r.readAsDataURL(file); }
 document.addEventListener("change",e=>{ const t=e.target; if(t.classList&&t.classList.contains("lsx-f")){ const f=t.files&&t.files[0]; t.value=""; if(f) lsPick(t.dataset.k,f); } });
 document.addEventListener("input",e=>{ if(e.target.id!=="lsGlowC"||!ui.lsDraft) return; ui.lsDraft.ds.glow=e.target.value; document.querySelectorAll('[data-a="lsGlow"]').forEach(b=>b.classList.remove("on")); e.target.parentNode.classList.add("on"); const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.set("glow",e.target.value); });
