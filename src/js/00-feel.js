@@ -55,7 +55,7 @@ var AN={
     AN.run(kids,{y:{from:16,to:0,duration:460,ease:"outBack(1.3)"},opacity:{from:0,to:1,duration:260,ease:"outQuad"},delay:anime.stagger(38)});
   },
   /* 導覽列鏡片：從 f 滑到 i */
-  lens(L,f,i){ if(!L||!(f>=0)||!AN.ok()||!L.animate) return false;   /* 1/2 改用瀏覽器原生動畫：顯示晶片自己跑，頁面在忙也不會卡 */
+  lens(L,f,i){ if(!L||!(f>=0)||!AN.ok()||!L.animate) return false; { const nv=L.closest("#root > .nav"); if(nv&&GLS.ready(nv)){ if(f!==i||GLS.busy) GLS.to(nv,f,i); return false; } }   /* 沒套主題：水滴（10c-glass.js） */   /* 1/2 改用瀏覽器原生動畫：顯示晶片自己跑，頁面在忙也不會卡 */
     try{ if(L.__a){ const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(L).transform); if(m) f=parseFloat(m[1].split(",")[4])/L.offsetWidth; L.__a.cancel(); L.__a=null; } else if(L.style.transform){ const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(L).transform); if(m) f=parseFloat(m[1].split(",")[4])/L.offsetWidth; }
       L.style.transform=""; if(Math.abs(f-i)<.02) return false; const d=Math.abs(i-f), T=(x,a,b)=>`translateX(${(x*100).toFixed(1)}%) scale(${a},${b})`; L.style.transition="none"; L.classList.remove("go"); L.classList.add("mo-run");
       const a=L.__a=L.animate([{transform:T(f,1,1),easing:"cubic-bezier(.35,0,.6,1)"},{offset:.36,transform:T(f+(i-f)*.64,1+Math.min(.2,.07+d*.035),.95),easing:"cubic-bezier(.15,.75,.3,1)"},{transform:T(i,1,1)}],{duration:300+d*24});
@@ -113,10 +113,10 @@ if(window.anime) __anReady();
 /* 液態玻璃：按住導覽列左右拖，鏡片跟著手指走，放開就切過去 */
 (function(){ let st=null;
   const slot=(nav,x)=>{ const r=nav.getBoundingClientRect(), z=ZM(), n=+getComputedStyle(nav).getPropertyValue("--n")||5, w=(r.width/z-12)/n; const px=Math.min(Math.max(x/z-r.left/z-6-w/2,0),w*(n-1)); return {px,i:Math.round(px/w),w}; };
-  document.addEventListener("pointerdown",e=>{ const nav=e.target.closest(".nav-in"); if(!nav) return; st={nav,x:e.clientX,moved:false,lens:nav.querySelector(".nav-lens")}; nav.classList.add("press"); },{passive:true});
-  document.addEventListener("pointermove",e=>{ if(!st||!st.lens) return; if(!st.moved&&Math.abs(e.clientX-st.x)<8) return; if(!st.moved){ st.moved=true; st.nav.classList.add("drag"); st.btns=[...st.nav.querySelectorAll(".nav-btn")]; }
+  document.addEventListener("pointerdown",e=>{ const nav=e.target.closest(".nav-in"); if(!nav) return; st={nav,x:e.clientX,moved:false,lens:nav.querySelector(".nav-lens")}; { const N=nav.closest("#root > .nav"); if(N&&GLS.ready(N)){ st.g=N; st.i0=[...nav.querySelectorAll(".nav-btn")].findIndex(b=>b.classList.contains("on")); const b=e.target.closest(".nav-btn"); if(b&&b.classList.contains("on")){ st.dn=1; GLS.press(N,st.i0); } return; } } nav.classList.add("press"); },{passive:true});
+  document.addEventListener("pointermove",e=>{ if(!st||!st.lens) return; if(!st.moved&&Math.abs(e.clientX-st.x)<8) return; if(st.g){ st.moved=true; st.gi=GLS.drag(st.g,e.clientX,Math.max(0,st.i0)); return; } if(!st.moved){ st.moved=true; st.nav.classList.add("drag"); st.btns=[...st.nav.querySelectorAll(".nav-btn")]; }
     st.cx=e.clientX; if(st.raf) return; st.raf=requestAnimationFrame(()=>{ if(!st) return; st.raf=0; const {px,i}=slot(st.nav,st.cx); st.lens.style.transform=`translate3d(${px}px,0,0) scale(1.14,1.1)`; if(st.hi!==i){ st.hi=i; st.btns.forEach((b,k)=>b.classList.toggle("hov",k===i)); } }); },{passive:true});
-  const end=e=>{ if(!st) return; const s0=st; st=null; if(s0.raf) cancelAnimationFrame(s0.raf); s0.nav.classList.remove("press","drag"); s0.nav.querySelectorAll(".hov").forEach(b=>b.classList.remove("hov"));
+  const end=e=>{ if(!st) return; const s0=st; st=null; if(s0.g){ const B=s0.nav.querySelectorAll(".nav-btn"), i=s0.moved&&s0.gi>=0&&e.type!=="pointercancel"?s0.gi:Math.max(0,s0.i0); if(s0.moved||s0.dn) GLS.to(s0.g,Math.max(0,s0.i0),i); if(s0.moved){ window.__navSw=1; setTimeout(()=>window.__navSw=0,300); if(B[i]&&!B[i].classList.contains("on")) navGo(B[i]); } return; } if(s0.raf) cancelAnimationFrame(s0.raf); s0.nav.classList.remove("press","drag"); s0.nav.querySelectorAll(".hov").forEach(b=>b.classList.remove("hov"));
     if(!s0.moved) return; const {i}=slot(s0.nav,e.clientX), b=s0.nav.querySelectorAll(".nav-btn")[i]; window.__navSw=1; setTimeout(()=>window.__navSw=0,300);
     if(b&&!b.classList.contains("on")) navGo(b); else if(!AN.lens(s0.lens,i,i)) s0.lens.style.transform=""; };
   document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
