@@ -185,11 +185,15 @@ new MutationObserver(ms=>{ if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===
    ========================================================= */
 const STK_SP=["cat","dog","fox","liz"], STK_SPN={cat:"貓咪",dog:"小狗",fox:"狐狸",liz:"蜥蜴"};
 const STK_K=["hi","love","wink","wow","cry","sleep","cheer","thanks"];
+/* 1/2 新版：每隻有自己的性格，16 張（前 8 張代號不變，舊訊息直接換成新圖；後 8 張 xa～xh 是專屬的）。圖在 co/stk/；還沒畫好新版的那幾隻先用下面的向量圖 */
+const STK_KX=[...STK_K,"xa","xb","xc","xd","xe","xf","xg","xh"];
+const STK_NEW={cat:["打招呼","愛你","得意","嚇到","哭哭","晚安","應援","謝謝","哼","沒有在等你","推下去","走開，別走","偷看","好啦","勉強抱一下","無言"]};
+const stkKs=sp=>STK_NEW[sp]?STK_KX:STK_K, stkNm=(sp,k)=>STK_NEW[sp]?STK_NEW[sp][STK_KX.indexOf(k)]||"貼圖":"貼圖";
 const STK_RE=/^\[stk:(cat|dog|fox|liz)_([a-z]+)\]$/;
-const stkOf=t=>{ const m=STK_RE.exec(String(t||"").trim()); return m&&STK_K.includes(m[2])?{sp:m[1],k:m[2]}:null; };
+const stkOf=t=>{ const m=STK_RE.exec(String(t||"").trim()); return m&&stkKs(m[1]).includes(m[2])?{sp:m[1],k:m[2]}:null; };
 const stkTok=(sp,k)=>`[stk:${sp}_${k}]`;
 const STK_URL={};
-function stkUrl(sp,k){ const key=sp+"_"+k; if(STK_URL[key]) return STK_URL[key]; const c=MSC[sp], P="#FF6F91", Y="#FFC94D", B="#7CC4FF";
+function stkUrl(sp,k){ const key=sp+"_"+k; if(STK_URL[key]) return STK_URL[key]; if(STK_NEW[sp]) return STK_URL[key]=`co/stk/${key}.webp`; const c=MSC[sp], P="#FF6F91", Y="#FFC94D", B="#7CC4FF";
   const head=(ex,dy)=>dy!=null?`<g transform="translate(0 ${dy})">${msHead(sp,ex)}</g>`:`<g transform="translate(120 130) scale(1.3) translate(-120 -100)">${msHead(sp,ex)}</g>`;   /* 只有頭的貼圖：放大填滿 */
   const sp4=(pts,col)=>pts.map(([x,y,r])=>ART.spark(x,y,r,col)).join("");
   const hearts=pts=>pts.map(([x,y,s,col])=>ART.heart(x,y,s,col||P,2.6,MS_LN)).join("");
@@ -205,7 +209,7 @@ function stkUrl(sp,k){ const key=sp+"_"+k; if(STK_URL[key]) return STK_URL[key];
     thanks:head("smile",14)+`<g transform="translate(0 6)">${ART.heart(120,184,2.4,P,3.2,MS_LN)}<path d="M100 196 q8 -10 16 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>`+sp4([[36,60,8],[206,56,9]],Y)
   };
   return STK_URL[key]=svgUrl(240,260,A[k]||A.hi); }
-const stkImg=(t,cls="stk-img")=>{ const s=stkOf(t); return s?`<img class="${cls}" src="${stkUrl(s.sp,s.k)}" alt="貼圖" draggable="false">`:""; };
+const stkImg=(t,cls="stk-img")=>{ const s=stkOf(t); return s?`<img class="${cls}" src="${stkUrl(s.sp,s.k)}" alt="${stkNm(s.sp,s.k)}"${STK_NEW[s.sp]?' width="400" height="400"':""} draggable="false">`:""; };
 /* 訊息泡泡裡如果是貼圖代號：換成貼圖（不管是哪一種畫面畫出來的） */
 function stkPaint(root){ (root||document).querySelectorAll(".t-b,.tq-bb,.t-rp p").forEach(el=>{ if(el.dataset.stk) return; const tn=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim(), s=stkOf(tn); if(!s) return; el.dataset.stk="1";
     if(el.closest(".t-rp")){ el.textContent="貼圖"; return; }
@@ -214,7 +218,7 @@ new MutationObserver(ms=>{ if(ms.some(m=>m.addedNodes.length)) requestAnimationF
 /* 貼圖面板（取代原本的表情列） */
 function stkPanel(){ const tab=STK_SP.includes(ui.stkTab)?ui.stkTab:"cat";
   return `<div class="stk-pan"><div class="stk-tabs">${STK_SP.map(sp=>`<button class="${sp===tab?"on":""}" data-a="stkTab" data-v="${sp}" aria-label="${STK_SPN[sp]}"><img src="${stkUrl(sp,"hi")}" alt=""></button>`).join("")}</div>
-    <div class="stk-grid">${STK_K.map(k=>`<button data-a="stkSend" data-v="${stkTok(tab,k)}" aria-label="貼圖"><img src="${stkUrl(tab,k)}" alt=""></button>`).join("")}</div></div>`; }
+    <div class="stk-grid">${stkKs(tab).map(k=>`<button data-a="stkSend" data-v="${stkTok(tab,k)}" aria-label="${stkNm(tab,k)}"><img src="${stkUrl(tab,k)}" alt=""></button>`).join("")}</div></div>`; }
 /* 貼圖區：跟 LINE 一樣，出現在原本鍵盤的位置（輸入列下面），不是另外跳一個框 */
 const stkDockOn=()=>document.documentElement.classList.contains("stko");
 function stkDock(on){ let d=document.getElementById("stkDock"); clearTimeout(stkDock.t);
@@ -398,7 +402,7 @@ function steTextRefresh(){ const t=document.getElementById("steTxt"), p=document
 /* ---- 貼圖 ---- */
 function steStkOpen(){ const p=document.getElementById("stePanel"); if(!p) return; const tab=STK_SP.includes(ui.stkTab)?ui.stkTab:"cat"; p.className="ste-panel stkp on";
   p.innerHTML=`<i class="stk-grab"></i><div class="stk-tabs">${STK_SP.map(sp=>`<button class="${sp===tab?"on":""}" data-a="snEdStkTab" data-v="${sp}"><img src="${stkUrl(sp,"hi")}" alt=""></button>`).join("")}<span class="sn-sp"></span><button class="ste-done" data-a="snEdPanelX">完成</button></div>
-    <div class="stk-grid">${STK_K.map(k=>`<button data-a="snEdStkAdd" data-v="${tab}|${k}"><img src="${stkUrl(tab,k)}" alt=""></button>`).join("")}</div>`; }
+    <div class="stk-grid">${stkKs(tab).map(k=>`<button data-a="snEdStkAdd" data-v="${tab}|${k}" aria-label="${stkNm(tab,k)}"><img src="${stkUrl(tab,k)}" alt=""></button>`).join("")}</div>`; }
 /* ---- 畫筆 ---- */
 let steCur=null;
 function steDrawOpen(){ STE.tool="draw"; document.getElementById("steRoot").classList.add("drawing"); const p=document.getElementById("stePanel"); if(!p) return; p.className="ste-panel drawp on";
@@ -433,7 +437,7 @@ async function steCompose(withBg){ const c=document.createElement("canvas"); c.w
       x.drawImage(im,(STE_W-im.width*sc)/2,(STE_H-im.height*sc)/2,im.width*sc,im.height*sc); } }
   steStroke(x,STE_W,STE_H,1);
   for(const it of STE.items){ if(it.t==="txt"&&it.fx) continue; x.save(); x.translate(it.x*STE_W,it.y*STE_H); x.rotate(it.r); x.scale(it.s,it.s);
-    if(it.t==="stk"){ const im=await steImg(stkUrl(...it.tok)); if(im) x.drawImage(im,-180,-195,360,390); }
+    if(it.t==="stk"){ const im=await steImg(stkUrl(...it.tok)); if(im){ const h=STK_NEW[it.tok[0]]?360:390; x.drawImage(im,-180,-h/2,360,h); } }
     else if(it.t==="men"){ const u=snUser(it.uid), tx="@"+(u?u.u:""), fs=STE_SZ*.8; x.font=`800 ${fs}px -apple-system,'PingFang TC',system-ui,sans-serif`; const w=x.measureText(tx).width; x.fillStyle="#fff"; steRR(x,-w/2-26,-fs*.75,w+52,fs*1.5,18); x.fill();
       const gr=x.createLinearGradient(-w/2,0,w/2,0); gr.addColorStop(0,"#A855F7"); gr.addColorStop(1,"#EC4899"); x.fillStyle=gr; x.textAlign="center"; x.textBaseline="middle"; x.fillText(tx,0,2); }
     else { const L=steLines(it), lh=STE_SZ*1.3, fg=it.bg?(it.col==="#FFFFFF"?"#000":"#FFF"):it.col; x.font=STE_FONT[it.font][1].replace("1em",STE_SZ+"px"); x.textBaseline="middle"; x.textAlign=it.al==="center"?"center":it.al;
