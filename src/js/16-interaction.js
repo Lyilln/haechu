@@ -120,7 +120,6 @@ document.addEventListener("submit",e=>{
     saveRoster(r=>{ r.accounts=r.accounts||{}; r.accounts[em]={pw,role:"fan",name:nm}; }); ACCOUNTS[em]={pw,role:"fan",name:nm}; ui.authMode="login"; login(em,pw); } });
 document.addEventListener("input",e=>{
   if(e.target.id==="buyNick"){ ui.buyNick=e.target.value; }
-  if(e.target.id==="sq"){ ui.selectQuery=e.target.value; const pos=e.target.selectionStart; render(); caretBack(document.getElementById("sq"),e.target,pos); }
   if(e.target.id==="shq"){ ui.srch.q=e.target.value; const pos=e.target.selectionStart; render(); caretBack(document.getElementById("shq"),e.target,pos); }
   if(e.target.id==="focStage"){ ui.focStage=e.target.value; document.querySelectorAll('[data-a="focPreset"]').forEach(b=>b.classList.toggle("on",b.dataset.v===e.target.value)); }
   if(e.target.id==="atext"){ ui.aDraft=e.target.value; }

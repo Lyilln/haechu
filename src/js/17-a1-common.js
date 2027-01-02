@@ -19,14 +19,6 @@ function clickGen(a,t,e,r){ switch(a){
       if(t.dataset.v==="sns"){ ui.srch=null; navTo("#/"+(session().role==="artist"?"artist":"fan")+"/sns"); window.scrollTo(0,0); break; }   /* SNS：自己一頁（自己的分頁列），從導覽列直接跳過去 */
       ui.feedTab="feed"; ui.meSec=null; ui.shopG=null; ui.srch=null; if((t.dataset.v==="whisper"||t.dataset.v==="live")&&session().role==="artist") ui.scrollChat=true; go(session().role,null,t.dataset.v==="home"?null:t.dataset.v); window.scrollTo(0,0); break;
     case "ft": ui.feedTab=t.dataset.v; render(); window.scrollTo(0,0); break;
-    case "sf": ui.selectFilter=t.dataset.v; render(); break;
-    case "sqClear": ui.selectQuery=""; render(); { const i=document.getElementById("sq"); if(i) i.focus(); } break;
-    case "pick": { const id=t.dataset.id; ui.selectDraft.has(id)?ui.selectDraft.delete(id):ui.selectDraft.add(id); render(); break; }
-    case "saveSelect": {
-      const first=!followed().length||!selDoneFor(); { const d=S.get(K.selDone,{}); d[(session()||{}).email||""]=true; S.set(K.selDone,d); }
-      S.set(K.fanArtists,[...ui.selectDraft]); ui.selectDraft=null; ui.selectQuery="";
-      if(first){ go("fan"); toast(`已加入 ${followed().length} 個社群`); } else { navBack(); toast("已更新追蹤"); }
-      break; }
     case "openNotifs": {
       markAllRead(); ui.notifFilter="all"; ui.pinIdx=0; go("fan","notifications"); window.scrollTo(0,0); break; }
     case "nf": ui.notifFilter=t.dataset.v; render(); break;

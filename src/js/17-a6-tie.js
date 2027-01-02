@@ -187,7 +187,7 @@ function clickTie(a,t,e,r){ switch(a){
     case "del": ask("確定要刪除這則動態嗎？",()=>{ deletePost(t.dataset.id); render(); toast("已刪除"); }); break;
     case "swapRole": swapRole(); break;
     case "reset": ask("要清除所有示範資料、回到初始狀態嗎？",()=>{ ui.sheet=null; layer.innerHTML=""; Object.values(K).forEach(k=>S.del(k)); SS.del(); try{ Object.keys(localStorage).filter(k=>k.startsWith("daisuki_")&&k.includes("@")).forEach(k=>localStorage.removeItem(k)); }catch(err){} ui.expanded=new Set(); 
-seedStores(); seedStores2(); seedMascots(); ui.selectDraft=null; ui.feedTab="feed"; go("auth"); }); break;
-    case "logout": if(document.getElementById("coach")) tutClose(); SS.del(); if(HB_ON) hbLogout(); VP.a&&VP.a.pause(); ui.sheet=null; layer.innerHTML=""; ui.selectDraft=null; window.scrollTo(0,0); go("auth"); window.scrollTo(0,0); break;
+seedStores(); seedStores2(); seedMascots(); ui.feedTab="feed"; go("auth"); }); break;
+    case "logout": if(document.getElementById("coach")) tutClose(); SS.del(); if(HB_ON) hbLogout(); VP.a&&VP.a.pause(); ui.sheet=null; layer.innerHTML=""; window.scrollTo(0,0); go("auth"); window.scrollTo(0,0); break;
     default: return CLICK_NO;
   } }

@@ -2,7 +2,7 @@
 /* =========================================================
    2. 路由
    ========================================================= */
-const ui={_wd:{},feedTab:"feed",notifFilter:"all",selectDraft:null,selectFilter:"all",selectQuery:"",composeText:"",composeColor:null,focusPost:null,expanded:new Set(),loginErr:""};
+const ui={_wd:{},feedTab:"feed",notifFilter:"all",composeText:"",composeColor:null,focusPost:null,expanded:new Set(),loginErr:""};
 /* 每個 TIE 聊天室的輸入框草稿各自保留（粉絲端每位藝人一份、藝人端一份）；記在這支手機，關掉 App 也還在 */
 try{ Object.assign(ui._wd,JSON.parse(localStorage.getItem("daisuki_m_wdraft")||"{}")); }catch(e){}
 Object.defineProperty(ui,"wDraft",{get(){ const r=route(), k=((session()||{}).email||"")+":"+(r.role||"")+":"+(r.m||"-"); return ui._wd[k]||""; },
@@ -116,7 +116,7 @@ function askText(title,def="",{ph="",max=60,ok="好"}={}){ return new Promise(re
 const MOON='<svg viewBox="0 0 24 24"><path d="M15 3.4A8.8 8.8 0 1 0 20.6 15.6 6.4 6.4 0 0 1 15 3.4z" fill="#F43F5E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="18.6" cy="6.6" r="1.4" fill="#F9A8D4"/></svg>';
 
 /* ===== 換頁動畫：進到下一層往左滑入、返回往右滑入、切分頁淡入 ===== */
-function routeDepth(r,s){ if(!s) return 0; if(s.uni&&r.role==="admin"){ if(r.sub==="thedit") return 2; if(r.sub==="themes") return 1; return ["home","reports","posts","announce","foc","shopadm","people","artist","ops"].includes(r.tab||"home")?0:1; } if(r.sub==="chat") return r.p?2:1; if(["notifications","live","replay","core","select","look","themes","thmine","write"].includes(r.sub)) return 1; if(r.sub==="tint") return r.id?2:1; if(r.sub==="thedit") return 2; if(r.sub==="grp") return r.m?3:r.p==="about"?2:1; if(s.role==="artist"&&r.tab==="whisper") return 1; return 0; }
+function routeDepth(r,s){ if(!s) return 0; if(s.uni&&r.role==="admin"){ if(r.sub==="thedit") return 2; if(r.sub==="themes") return 1; return ["home","reports","posts","announce","foc","shopadm","people","artist","ops"].includes(r.tab||"home")?0:1; } if(r.sub==="chat") return r.p?2:1; if(["notifications","live","replay","core","look","themes","thmine","write"].includes(r.sub)) return 1; if(r.sub==="tint") return r.id?2:1; if(r.sub==="thedit") return 2; if(r.sub==="grp") return r.m?3:r.p==="about"?2:1; if(s.role==="artist"&&r.tab==="whisper") return 1; return 0; }
 function pageAnim(){
   const r=route(), s=session(), key=location.hash+"|"+(s?s.role:""), d=routeDepth(r,s);
   if(key===ui.pgKey) return null;

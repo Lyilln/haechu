@@ -1,33 +1,4 @@
 /* ---------- 粉絲：選藝人 ---------- */
-const selDoneFor=()=>!!S.get(K.selDone,{})[(session()||{}).email||""];   // 每個帳號第一次進粉絲端都要先選追蹤的藝人
-function viewSelect(){
-  const first=!followed().length||!selDoneFor();
-  if(!ui.selectDraft) ui.selectDraft=new Set(first?[]:followed());
-  const q=nz(ui.selectQuery.trim());
-  const list=GROUPS.filter(g=>(ui.selectFilter==="new"?gNew(g):true)&&hit(q,g.name,...grpMembers(g.id).flatMap(id=>[MEMBERS[id].name,artName(id,"feed"),artName(id,"tie")])));
-  const n=ui.selectDraft.size;
-  const names=GROUPS.filter(g=>ui.selectDraft.has(g.id)).map(g=>g.name).join("、");
-  return `<header class="top"><div class="top-row">
-      ${first?`<div class="logo">${APP_NAME}</div>`:`<button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button>`}
-      <div class="top-title">${first?"":"編輯追蹤"}</div><div style="width:42px"></div></div></header>
-    <main class="page" style="padding-bottom:140px">
-      <h2 style="margin:6px 2px 2px;font-size:22px">請搜尋您有興趣的藝人</h2>
-      <p class="muted" style="margin:0 2px 14px;font-size:14px">選擇後會為你建立專屬社群動態 💜</p>
-      <label class="field">${I.search}<input id="sq" placeholder="輸入文字" value="${esc(ui.selectQuery)}" autocomplete="off">${ui.selectQuery?`<button type="button" class="sh-x" data-a="sqClear" aria-label="清除關鍵字">${XI}</button>`:""}</label>
-      <div class="chips">
-        <button class="chip ${ui.selectFilter==="all"?"on":""}" data-a="sf" data-v="all">全部</button>
-        <button class="chip ${ui.selectFilter==="new"?"on":""}" data-a="sf" data-v="new">New</button>
-      </div>
-      ${list.length?`<div class="grid">${list.map(g=>`
-        <button class="g-card ${ui.selectDraft.has(g.id)?"on":""}" style="background:${grad(g.g)}" data-a="pick" data-id="${g.id}" aria-pressed="${ui.selectDraft.has(g.id)}">
-          <span class="deco d1">${I.heart}</span><span class="deco d2">${I.heart}</span><span class="deco d3">✦</span><span class="chk">${I.check}</span><b>${g.name}</b>${gNew(g)?'<span class="tag">New</span>':""}
-        </button>`).join("")}</div>`
-      :srchEmpty("藝人")}
-    </main>
-    <div class="sticky-cta"><div class="in">
-      <button class="btn btn-main btn-block" data-a="saveSelect" ${n?"":"disabled"}>${n?`加入 ${n} 個社群吧！`:"最少請選擇一個"}</button>
-    </div></div>`;
-}
 
 /* ---------- 共用：貼文卡 ---------- */
 /* 貼文權限：💎 只限 Membership、🔒 私密（要猜中藝人設的密碼） */

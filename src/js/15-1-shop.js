@@ -53,7 +53,7 @@ function openAllBan(){ const f=followed().filter(g=>groupOf(g)&&!isSelfGid(g)), 
     <div class="ab-chips">${[["all","ALL"],...f.map(g=>[g,groupOf(g).name])].map(([k,l])=>`<button class="${fl===k?"on":""}" data-a="banF" data-v="${esc(k)}">${esc(l)}</button>`).join("")}</div>
     <div class="ab-list">${L.length?L.map(p=>`<button class="ab-it" data-a="banGo" data-v="${p.id}">${prodThumb(p)}<span class="ab-tx"><small>${esc(groupOf(p.gid).name)}</small><b>${esc(p.name)}</b><em>${sub(p)}</em></span></button>`).join(""):`<p class="me-none">還沒有商品</p>`}</div></div>`,"allban"); }
 function viewShop(){
-  const q=srchQ("shop"), f=followed();
+  const q=srchQ("shop"), f0=followed(), none=!f0.length, f=none?GROUPS.map(g=>g.id).filter(id=>!isSelfGid(id)&&shopProducts(id).some(p=>p.kind!=="tie")).sort((a,b)=>shopProducts(b).some(p=>p.kind==="album")-shopProducts(a).some(p=>p.kind==="album")):f0;   /* 1/2 還沒加入社群：照 WVS 的版面，先放全部藝人，不是一張空卡 */
   if(ui.shopG&&groupOf(ui.shopG)) return viewShopGroup(ui.shopG);
   const shopHay=gid=>{ const g=groupOf(gid); return g?g.name+" "+grpMembers(gid).map(id=>MEMBERS[id]?MEMBERS[id].name+" "+artName(id,"feed")+" "+artName(id,"tie"):"").join(" "):""; };
   const all=(q?GROUPS.map(g=>g.id):f).flatMap(shopProducts).filter(p=>!q||nz(p.name+" "+shopHay(p.gid)).includes(q));   /* 搜尋：所有團都找，團名、藝名、社群名都可以 */
@@ -65,14 +65,14 @@ function viewShop(){
     ${ban.length&&hc==="all"?`<div class="ws-hero" id="spBan">${ban.map(p=>{const g=groupOf(p.gid), C=GRADS[g.g%GRADS.length];return `<button class="ws-sl" data-a="pOpen" data-v="${p.id}" style="--wl:${mixHex(C[0],"#ffffff",.78)};--wd:${mixHex(C[0],"#17141f",.74)}"><span class="ws-art">${p.kind==="album"&&PCI[`vc|${p.aid}|${p.vid}`]?`<img src="${PCI[`vc|${p.aid}|${p.vid}`]}" alt="">`:prodArt(p)}</span><em class="ws-who">${esc(g.name)}</em><b>${esc(p.name)}</b><small>HAECHU SHOP ${p.pre?"現正預購中！":"現正販售中！"}</small></button>`}).join("")}</div>
     <div class="ws-pg"><span class="ws-track"><i id="spThumb" style="width:${100/ban.length}%"></i></span><span class="ws-cnt"><b id="spCnt">01</b><i></i>${String(ban.length).padStart(2,"0")}</span><button class="ws-plus" data-a="wsPlus" aria-label="看更多">＋</button></div>`:""}
     <section class="ws-pts"><span>我的積分</span><b>${fmt(points())}<i>✦</i></b>${demoOn()?`<button data-a="addPts">示範：補充積分</button>`:""}</section>
-    <section class="ws-my"><h2>My Artist</h2>
+    <section class="ws-my"><h2>${none?"Artist":"My Artist"}</h2>
       ${f.length||(typeof npcShopMy==="function"&&npcShopMy())?`<div class="ws-my-row">${f.map(gid=>{const g=groupOf(gid);return g?`<button class="ws-lg" data-a="shopG" data-v="${gid}"><i style="background:${grad(g.g)}">${gPhoto(gid)?`<span class="ws-lgp" role="img" aria-label="${esc(g.name)}" style="background-image:url('${esc(gPhoto(gid))}')"></span>`:`<span>${esc(g.name)}</span>`}</i><small>${esc(g.name)}</small></button>`:""}).join("")}${typeof npcShopMy==="function"?npcShopMy():""}</div>`:`<p class="me-none">先到 LOVE 的「探索」加入社群吧</p>`}
       <button class="ws-find" data-a="shOpen" data-k="shop">${I.search||"🔍"}<b>藝人</b></button></section>
     ${hc==="all"?thShopCard():""}
     ${hc==="all"&&typeof pkShopHtml==="function"?pkShopHtml(f):""}
     ${hc==="all"||hc==="slv"?slvShopHtml():""}
-    ${hc==="slv"?"":f.map(gid=>{const g=groupOf(gid); if(!g) return ""; const PL=shopProducts(gid).filter(p=>hc==="all"||(hc==="album"?p.cat==="album":p.cat!=="album")); if(!PL.length) return ""; return `<section class="wsp-sec"><button class="wsp-now" data-a="shopG" data-v="${gid}" style="background:${grad(g.g)}"><span class="wsp-shade"></span><small>Now</small><b>${esc(g.name)} ›</b></button>
-      <div class="wsp-row">${PL.map(prodCard).join("")}</div></section>`}).join("")}${hc==="all"&&typeof npcShopSecs==="function"?npcShopSecs():""}
+    ${hc==="slv"?"":(none&&hc==="all"?f.slice(0,4):f).map(gid=>{const g=groupOf(gid); if(!g) return ""; const PL=shopProducts(gid).filter(p=>hc==="all"||(hc==="album"?p.cat==="album":p.cat!=="album")); if(!PL.length) return ""; return `<section class="wsp-sec"><button class="wsp-now" data-a="shopG" data-v="${gid}" style="background:${grad(g.g)}"><span class="wsp-shade"></span><small>Now</small><b>${esc(g.name)} ›</b></button>
+      <div class="wsp-row">${PL.map(prodCard).join("")}</div></section>`}).join("")}${hc==="album"&&!f.some(g=>shopProducts(g).some(p=>p.cat==="album"))?`<p class="me-none">目前沒有販售中的專輯</p>`:""}${hc==="all"&&typeof npcShopSecs==="function"?npcShopSecs():""}
     `}
   </main>`;
 }

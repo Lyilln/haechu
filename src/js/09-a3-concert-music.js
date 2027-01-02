@@ -222,7 +222,6 @@ function render(){ try{ window.__hcZ&&__hcZ(); }catch(e){} try{ albImgApply(); }
   if(r.sub==="themes"&&s.role==="admin") return isUni()?paint(viewThAdmin(),true,""):paint(viewThAdmin(),false);
   if(s.role==="fan"){
     deliverMilestones();
-    if(r.sub==="select") return paint(viewSelect(),false);
     if(r.sub==="notifications") return paint(viewNotifs(),false);
     if(r.sub==="subscribe") return go("fan",null,"shop");
     if(r.sub==="core") return paint(viewCoreSub(r.p,r.id),false);

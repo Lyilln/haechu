@@ -1,0 +1,13 @@
+/* 1/2 打歌：節目名字跟旁邊的字不再黏在一起 */
+.mu3-nm{width:104px}.s-mcd .mu3-nm b:last-child{letter-spacing:.1em!important}.s-mb .mu3-nm b:last-child{font-size:14px!important}.mu3-hd{gap:14px}
+.mu3-ok{flex:none;font-style:normal;font-size:12px;font-weight:800;border:1.5px solid currentColor;border-radius:999px;padding:3px 9px;opacity:.9}
+.mu3-lb{font-size:11px}.mu3-end{font-size:11.5px;opacity:.85}.mu3-hr .mu3-who small{font-size:12px}
+.xv-how b svg{width:22px;height:22px;display:block;margin:1px auto 3px;color:var(--violet)}
+.ap2-tabs button{padding-left:4px;padding-right:4px;white-space:nowrap;overflow:visible}
+/* 1/2 年末大賞 */
+.aw-rp-th{color:#fff}.aw-rp-th b,.aw-rp-th em{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.aw-rp-th em{font-size:11.5px;opacity:.92}
+.aw-hero.aw-poster{align-items:flex-start!important;text-align:left!important}.aw-hero.aw-poster h1{text-align:left!important;margin-left:0!important;margin-right:auto!important;align-self:flex-start}
+.aw-rp-th i{top:10px!important;left:10px!important;-webkit-transform:none!important;transform:none!important;width:30px!important;height:30px!important}
+.aw-nl .aw-n{flex:0 0 112px!important}.aw-nl .aw-cv{width:112px!important;height:112px!important}
+.aw-nl .aw-n b{font-size:13px!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.aw-nl .aw-n small{display:block!important;font-size:12px;color:var(--ink-3);margin-top:-3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

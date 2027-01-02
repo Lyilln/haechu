@@ -125,13 +125,16 @@ function viewPromo(){ setTimeout(muRevealAuto,700);
       .concat(rk&&R.length?NPCS.map(n=>({sc:n.total,h:`<div class="mu3-r npc"><span class="mu3-n">#</span><button class="mu3-song" data-a="muFairyNpc" data-n="${esc(n.name)}" data-t="${esc(n.title)}" data-s="${id}"><span class="mu2-cv npc">${esc(n.name[0])}</span><span class="mu3-t"><b>${esc(n.title)}</b><small>${esc(n.name)}</small></span></button><span class="mu3-sc">${fmt(n.total)}</span>${voted==="npc:"+n.name?`<span class="mu3-stamp ${ui.muStamp===id+"npc:"+n.name?"pop":""}">已投</span>`:rk&&!ended&&!voted&&!won&&!npcWon(id,wk)?`<button class="mu3-vote" data-a="muVote3" data-v="npc:${esc(n.name)}" data-s="${id}">${MU_IC.tk}<span>投票</span></button>`:""}</div>`})):[])
       .sort((a,b)=>b.sc-a.sc).map((r,i)=>r.h.replace('<span class="mu3-n">#</span>',`<span class="mu3-n">${i+1}</span>`)).join("");
     return `<section class="mu3-sh s-${id} ${open[id]?"open":""}"><button class="mu3-hd" data-a="muShow" data-v="${id}" aria-expanded="${open[id]?"true":"false"}">
-      <span class="mu3-nm"><b>${n1}</b><b>${n2}</b></span><span class="mu3-hr">${head}${when}</span><span class="mu3-chev">${MU_IC.chev}</span></button>
+      <span class="mu3-nm"><b>${n1}</b><b>${n2}</b></span><span class="mu3-hr">${head}${when}</span>${voted&&rk&&!ended?`<em class="mu3-ok">已投</em>`:""}<span class="mu3-chev">${MU_IC.chev}</span></button>
       <div class="mu3-bd">${won||(ended&&npcWon(id,wk))?`<button class="mu3-rv" data-a="muReveal" data-v="${id}" data-w="${wk}">▶ 看一位發表</button>`:""}${voted&&rk&&!ended?`<p class="mu3-vt">今天投給了《${esc((songOf(voted)||{}).title||"")}》</p>`:""}${songs.length?rows:`<p class="me-none">目前沒有打歌中的歌</p>`}</div></section>`; };
-  return coreHead("")+`<main class="page mu3">
-    <section class="mu2-wk mu3-wk t-${t==="宣傳週"?"p":t==="打歌週"?"f":"r"}"><span class="mu2-chip">${esc(t)}</span><span class="mu2-wt"><b>${rk?(songs.length?"每個節目每天可以投 1 票":"目前沒有打歌中的歌"):"本週暫停排名、不開放投票"}</b>${pro.length?`<small>${pro.map(x=>`${esc(songName(x))} 宣傳週・下週一開始排名`).join("・")}</small>`:""}</span><button class="mu3-i" data-a="coreTip" aria-label="${(session()||{}).role==="fan"?"打歌週期":"規則"}">${MU_IC.i}</button></section>
+  const A=SHOWS.map(s=>s.id), on=rk&&songs.length?A.filter(id=>!showEnded(id,wk)&&!songOf((getMShow().wins[wk]||{})[id])&&!npcWon(id,wk)):[], todo=on.filter(id=>!muVotedFor(id)), done=A.filter(id=>!on.includes(id)), by=L=>L.map(id=>mod(SHOWS.find(s=>s.id===id))).join("");
+  on.sort((a,b)=>!!muVotedFor(a)-!!muVotedFor(b)||showEndTs(a,wk)-showEndTs(b,wk));
+  if(!ui.muOpen&&todo.length){ const k=on[0]; ui.muOpen={[k]:1}; open[k]=1; }   /* 1/2 一進來就看得到可以投的那一台，不用先猜要點開 */
+  return coreHead("打歌")+`<main class="page mu3">
+    <section class="mu2-wk mu3-wk t-${t==="宣傳週"?"p":t==="打歌週"?"f":"r"}"><span class="mu2-chip">${esc(t)}</span><span class="mu2-wt"><b>${rk?(!songs.length?"目前沒有打歌中的歌":!on.length?"這週的節目都結束了":todo.length?`今天還能投 ${todo.length} 個節目`:"今天的票都投完了"):"本週暫停排名、不開放投票"}</b>${pro.length?`<small>${pro.map(x=>`${esc(songName(x))} 宣傳週・下週一開始排名`).join("・")}</small>`:""}</span><button class="mu3-i" data-a="coreTip" aria-label="${(session()||{}).role==="fan"?"打歌週期":"規則"}">${MU_IC.i}</button></section>
     ${muThrones()}
-    <div class="mu2-h"><h3>音樂節目</h3></div>
-    <div class="mu3-list">${SHOWS.map(mod).join("")}</div>
+    ${on.length?`<div class="mu2-h"><h3>投票中</h3></div><div class="mu3-list">${by(on)}</div>`:""}
+    ${done.length?`<div class="mu2-h"><h3>${on.length?"這週已結束":"音樂節目"}</h3></div><div class="mu3-list">${by(done)}</div>`:""}
   </main>`; }
 /* 三個王座（粉絲端、藝人端都看得到） */
 function muThrones(){ const th=monthThrones(), thr=(k,l,ic)=>{ const L=th[k], s=L[0], g=s&&groupOf(s.gid); return `<div class="mu3-th ${s?"on":""}"><span class="mu3-thi">${MU_IC[ic]}</span><b>${l}</b>${s?`<span class="mu3-thw"><span class="mu2-cv sm">${songCover(s.gid,s.title)}</span><span><i>${esc(g?g.name:"")}</i><small>《${esc(s.title)}》</small></span></span>`:`<small class="mu3-empty">虛位以待</small>`}</div>`; };
