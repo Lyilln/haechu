@@ -157,7 +157,7 @@ function mcGrantRun(){ try{ mcHeal(); }catch(e){} try{ const s=session(); if(!s|
   if(L){ S.set(K.notifs,L.slice(0,100)); S.set(K.unread,"1"); } }catch(e){} }
 
 /* 12/15 動態卡：按住 0.35 秒卡面開始動，放開就停 */
-const motRe=()=>{ const sc=layer.querySelector(".tiei-body,.ae-body"), y=sc?sc.scrollTop:0; if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); const b=layer.querySelector(".tiei-body,.ae-body"); if(b) b.scrollTop=y; };
+const motRe=()=>{ const sc=layer.querySelector(".tiei-body,.ae-body"), y=sc?sc.scrollTop:0; if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); else sbRe(); const b=layer.querySelector(".tiei-body,.ae-body"); if(b) b.scrollTop=y; };
 /* 12/15 動態小卡可以裁剪：存 cr={cx,cy,z}（照片中心點 0~1、放大倍率），播放時照這個位置擺；沒裁過的照舊置中填滿 */
 const MOT_R=5.5/8.5;
 function motFit(el,box,cr,mw,mh){ if(!mw||!mh) return; const W=box.clientWidth, H=box.clientHeight||W/MOT_R, R=W/H, cw0=Math.min(1,R*mh/mw), z=Math.max(1,(cr&&cr.z)||1), cw=cw0/z, ch=cw*mw/(R*mh);

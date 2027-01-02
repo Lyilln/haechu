@@ -181,14 +181,14 @@ function defaultStick(gid){ if(!_defStick[gid]){ const g=groupOf(gid), c=GRADS[g
 let _genStick=null;
 const genericStick=()=>_genStick||(_genStick=Object.assign(LS3D.analyze(LS3D.sample("round","#E9E3F7","#FCE7F3","★")),{glow:"#C7AEFF"}));
 const stickOf=gid=>gid==="generic"?genericStick():getSticks()[gid]||defaultStick(gid);
-const MERCH=[{k:"stick",name:"官方應援棒",pts:1500,ic:"✦",d:"演唱會燈海裡舉起這一團的官方應援棒。單買永久擁有；Membership 會員在會員期間也能用"},{k:"album",name:"最新專輯",pts:1500,ic:"💿",d:"收藏在 ME 的「我的周邊」"},{k:"pot",name:"雛菊盆栽",pts:800,ic:"🌼",d:"把應援棒插進盆口，就是一盆會亮的雛菊；要用的時候再拔出來搖。"},{k:"limited",name:"限定周邊組",pts:1500,ic:"🎀",d:"數量限定的小卡與貼紙"}];
+const MERCH=[{k:"stick",name:"官方應援棒",pts:1500,ic:"✦",d:"演唱會燈海裡舉起這一團的官方應援棒。單買永久擁有；Membership 會員在會員期間也能用"},{k:"album",name:"最新專輯",pts:1500,ic:"💿",d:"收藏在 ME 的「我的周邊」"},{k:"pot",name:"盆栽燈座",pts:800,ic:"🌼",d:"把應援棒插進去，就是一盞放在桌上的小夜燈；要用的時候再拔出來搖。"},{k:"limited",name:"限定周邊組",pts:1500,ic:"🎀",d:"數量限定的小卡與貼紙"}];
 const owns=(gid,k)=>!!(S.get(K.owned,{})[gid]||{})[k];
 function mountSticks(scope){
   scope.querySelectorAll(".ls-box:not([data-mounted])").forEach(el=>{
     el.dataset.mounted="1"; const k=el.dataset.ls, o=(el.dataset.o||"").split(",");
     const ds=k==="draft"?(ui.lsDraft&&ui.lsDraft.ds):k==="generic"||groupOf(k)?stickOf(k):null; if(!ds) return;
     if(!ds._letter){ const gg=groupOf(k==="draft"?(ui.lsGid||""):k); if(gg) ds._letter=ini(gg.name); }
-    try{ el._ls=LS3D.mount(el,ds,{controls:o.includes("ctl"),zoom:o.includes("big")?1.2:o.includes("shot")?1.12:0,night:o.includes("big")||o.includes("pot")||o.includes("lit")||o.includes("ctl")&&o.includes("bright"),shot:o.includes("shot"),pot:o.includes("pot")&&(ds.pot||"daisy"),lit:o.includes("lit")||o.includes("shot")?0:null,yaw:el.dataset.yaw?+el.dataset.yaw:undefined,interactive:!o.includes("shot"),wave:o.includes("wave"),pulse:o.includes("pulse")?3:0,auto:!o.includes("still")&&!o.includes("shot"),swing:o.includes("swing"),bright:o.includes("bright"),gold:o.includes("gold"),onSwing:o.includes("swing")?onSwingMove:null}); }catch(e){ el.innerHTML=""; }
+    try{ el._ls=LS3D.mount(el,ds,{controls:o.includes("ctl"),zoom:o.includes("big")?1.2:o.includes("shot")?1.12:0,night:o.includes("big")||o.includes("pot")||o.includes("lit")||o.includes("ctl")&&o.includes("bright"),shot:o.includes("shot"),pot:o.includes("pot")&&(ds.pot||"butter"),lit:o.includes("lit")||o.includes("shot")?0:null,yaw:el.dataset.yaw?+el.dataset.yaw:undefined,interactive:!o.includes("shot"),wave:o.includes("wave"),pulse:o.includes("pulse")?3:0,auto:!o.includes("still")&&!o.includes("shot"),swing:o.includes("swing"),bright:o.includes("bright"),gold:o.includes("gold"),onSwing:o.includes("swing")?onSwingMove:null}); }catch(e){ el.innerHTML=""; }
   });
 }
 /* 看重播時資料更新：留在原本滑到的地方，不跳回開頭 */
