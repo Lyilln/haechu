@@ -207,7 +207,7 @@ const STICK3D=(()=>{
     goldU.glowC.value.copy(col); goldU.glowK.value=.35+.75*pw; const L=[], keep=M.core?[M.core,M.btn]:[]; M.g.traverse(m=>{ const mt=m.material; if(!m.isMesh||!mt||mt.transparent||!(mt.isMeshStandardMaterial||mt.isMeshPhysicalMaterial)||keep.includes(m)) return; L.push([m,mt]); m.material=goldM; }); return L; }
   /* 1/2 盆栽：應援棒插在盆裡（pl=0）⇄ 拿在手上（pl=1）。拔：先往上抽出來，盆子再縮小讓到下面；插：倒過來，插到底盆口亮一下 */
   const POT_S=1.14, POT_TOP=.98, ss=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }, mul=(...A)=>A.reduce((m,x)=>m.multiply(x),new THREE.Matrix4());
-  const potDs={}; function potOf(k){ k=potKey(k); const P=modelDs(potDs[k]||(potDs[k]={glb:"co/stk/pot.bin",rot:[0,0,0],split:.3,glow:"#FFD982",tint:POTS[k][1]})); return P; }
+  const potOf=k=>modelDs(potDsOf(k));
   function potPose(a,M,now,pw,wave,swp){ const P=potOf(a.o.pot); if(!P||!P.dk) return null; const st=a.st, T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z), S=k=>new THREE.Matrix4().makeScale(k,k,k), X=r=>new THREE.Matrix4().makeRotationX(r), Y=r=>new THREE.Matrix4().makeRotationY(r), Z=r=>new THREE.Matrix4().makeRotationZ(r);
     const dt=Math.min(.05,(now-(st.pn||now))/1000); st.pn=now; const was=st.pl, spd=st.low?9:1/1.1; st.pl=st.out?Math.min(1,st.pl+dt*spd):Math.max(0,st.pl-dt*spd); if(was>0&&st.pl===0){ st.hit=now; st.rv=st.sv=0; }
     if(st.swing!==!!st.out){ st.swing=!!st.out; if(st.out){ st.vy=0; } } if(!st.out){ st.roll*=.86; st.sw*=.86; }
@@ -215,6 +215,7 @@ const STICK3D=(()=>{
     /* 握把幾乎整支插進去，只露一小截，看起來才像一盆花 */
     const ph=(P.hh*2)/P.dk*POT_S, hh=M.hh||1.25, sp=(a.m.ds&&+a.m.ds.split)||.45, inn=Math.min(1.04,(1-sp)*hh*2*.78), p=st.pl, go=ss(0,1,p), shr=ss(.55,1,p), by=-hh+inn-POT_TOP*POT_S, c=(hh+by)/2, hit=st.hit?Math.max(0,1-(now-st.hit)/700):0, dip=hit?-Math.sin(hit*Math.PI*2)*hit*.035:0, b=T(st.px,st.py,0), rot=mul(X(st.pitch),Y(st.yaw)), k0=1.16*st.sc, k=k0+(.98*st.sc-k0)*go;
     const g=P.g; g.visible=true; g.matrixAutoUpdate=false; g.matrix.copy(mul(b,T(0,(by-c)*k0*(1-go)-1.72*go,0),S(k0*(1-.42*shr)),rot,T(0,ph/2,0),S(POT_S/P.dk))); g.updateMatrixWorld(true);
+    if(a.o.tag&&!a.rg) a.rig(sbTag(a.o.tag)); if(a.rg){ a.rg.matrix.copy(mul(b,T(0,(by-c)*k0*(1-go)-1.72*go,0),S(k0*(1-.42*shr)*POT_S),rot,T(-.4,.965,.25),Y(-.35),X(-.12),Z(.07))); a.rg.updateMatrixWorld(true); }   /* 小插牌 */
     const w=wave*shr, m=mul(b,T(0,-c*k0*(1-go)+.5*go+dip,0),S(k),rot,T(0,-hh*.7,0),Z(w),X(swp*shr),T(0,hh*.7,0));
     P.uni.glowC.value.copy(X3.C(st.glow)); P.uni.glowK.value=(.35+.75*pw)*(st.night?2.6:.42)*(.4+.6*(1-ss(.2,.9,p))+hit*1.2); P.uni.lit.value=st.lit>=1?2:st.lit*1.35; P.uni.gm.value=.1; if(P.fit) P.fit(); return m; }
   let running=false; const V=()=>new THREE.Vector3();
