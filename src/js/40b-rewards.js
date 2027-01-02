@@ -90,6 +90,7 @@ function rwRows(){ const L=rwAll().slice().reverse(), C=(S.get(K.coupons,[])||[]
     if(x.type==="sign"){ (x.used?done:act).push(row(rwIco.sign,n,x.used?`已請 ${esc(artName(x.mid,"feed"))} 簽・簽好會放進專輯櫃`:esc(x.why),x.used?"":`<button class="rw-tag on" data-a="rwUse" data-v="${x.id}">兌換</button>`,x.used)); return; }
     act.push(row(rwIco.tie,n,esc(x.why||""))); });
   mtkKinds().forEach(x=>act.push(row(rwIco.tie,`${WHISPER_NAME} ${x.d} 天體驗券${x.L.length>1?` × ${x.L.length}`:""}`,"選一位藝人用",`<button class="rw-tag on" data-a="mtkUse" data-v="${x.d}">使用</button>`)));   /* 1/1 修：以前「去使用」按了沒反應 */
+  try{ trChRows().forEach(x=>keep.push(x)); }catch(e){}
   const empty=!hero&&!act.length&&!done.length&&!keep.length;
   return `<div class="rw-pg">${hero}
     ${act.length?`<div class="rw-sh">可以用的</div><section class="rw-list">${act.join("")}</section>`:""}

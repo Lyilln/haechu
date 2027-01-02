@@ -62,7 +62,7 @@ const K = {
 };
 /* ===== 大資料（TIE 聊天室、SNS、私訊）放手機的大空間（IndexedDB，可以存幾百 MB）=====
    localStorage 只有 5MB，以前塞滿了就存不進去 → 聊天記錄整包讀不到。現在大資料只放記憶體＋大空間 */
-const BIGK=k=>typeof k==="string"&&(/^daisuki_(tie:|dm:|sn_)/.test(k)||k==="daisuki_whispers"||k==="daisuki_ptgr_arch"||k==="daisuki_sales_arch");
+const BIGK=k=>typeof k==="string"&&(/^daisuki_(tie:|dm:|sn_|cc_r[un]*c?_)/.test(k)||k==="daisuki_whispers"||k==="daisuki_ptgr_arch"||k==="daisuki_sales_arch");
 const KVX={db:null,ok:false,ready:false,want:false,t:{},q:{}};
 KVX.open=()=>KVX.db||(KVX.db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("daisuki_kv",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error("blocked")); }catch(e){ rej(e); } }));
 function kvxPut(k,v){ KVX.q[k]={v}; clearTimeout(KVX.t[k]); KVX.t[k]=setTimeout(async()=>{ const it=KVX.q[k]; delete KVX.q[k]; if(!it) return; try{ const d=await KVX.open(), st=d.transaction("kv","readwrite").objectStore("kv"); if(it.v===undefined||it.v===null) st.delete(k); else st.put(JSON.stringify(it.v),k); }catch(e){} },250); }

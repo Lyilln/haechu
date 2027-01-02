@@ -22,7 +22,7 @@ const laStubs=()=>(S.get(K.stubs,[])||[]).filter(x=>x&&groupOf(x.group));
 const _laOff=concertOff;
 concertOff=function(){ try{ const g=ui.ccGroup, t0=ui.ccStart, ls=typeof lightsea==="function"?lightsea():null;
     if(g&&t0&&Date.now()-t0>=20000&&!(ls&&ls.demo&&!(ls.run&&!(ui.lsDemo||{}).view))){ const L=S.get(K.stubs,[])||[], cid=ls&&(ls.cid||ls.id)||"c"+t0, i=L.findIndex(x=>x.cid===cid), m=(groupOf(g)||{}).members||Object.keys(MEMBERS).filter(k=>MEMBERS[k].group===g);
-      const rec={cid,group:g,member:Array.isArray(m)?m[0]:"",ts:Date.now(),title:ls?ls.title:"",stop:ls&&ls.stop||"",seat:ui.ccSeatT||laSeat(cid),swings:ui.swings||0,score:ui.chantBest||0,...(ui.ccRank?{rank:ui.ccRank}:{})};
+      const rec={cid,group:g,member:Array.isArray(m)?m[0]:"",ts:Date.now(),title:ls?ls.title:"",stop:ls&&ls.stop||(ui.lsDemo||{}).stop||"",seat:ui.ccSeatT||laSeat(cid),swings:ui.swings||0,score:ui.chantBest||0,...(ui.ccRank?{rank:ui.ccRank}:{})};
       if(i>=0) L[i]={...L[i],swings:Math.max(L[i].swings||0,rec.swings),score:Math.max(L[i].score||0,rec.score)}; else L.push(rec); S.set(K.stubs,L); } }catch(e){}
   ui.ccStart=0; return _laOff.apply(this,arguments); };
 
@@ -65,11 +65,11 @@ function laTour(t,{artist=false}={}){ if(!t) return ""; const g=groupOf(t.gid); 
   const path=xs.slice(1).map((x,i)=>`M${xs[i].toFixed(0)} 20 Q${((xs[i]+x)/2).toFixed(0)} ${i%2?36:4} ${x.toFixed(0)} 20`).join(" ");
   const on=st=>artist?stopState(st)==="done":went(st);
   const route=`<div class="la-route"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="${artist?"0":"3 4"}"/></svg>${L.map((st,i)=>`<div class="c ${on(st)?"":"no"}" style="left:${(xs[i]/W*100).toFixed(1)}%"><i></i>${esc(laEN(st.city)).slice(0,3)}</div>`).join("")}</div>`;
-  const fo=(st,i)=>{ const s=stopState(st), c=stopCC(st), ts=c?c.startTs:st.startTs, [f,tc]=LA_F[i%LA_F.length], has=t.demo||!!tix[st.id], me=sb.find(x=>x.stop===st.id), title=laTitle(st.city), ven=laVenue(st.city);
-    const tk=`<div class="la-tk"><div class="a"><div class="la-k">World Tour · ${esc(t.title)}</div><b>${esc(title)}</b><p>${esc(g.name)}<br>${laDay(ts)} ${laWk(ts)} ${laHM(ts)}<br>${artist?esc(ven):laSeat(st.id)}</p></div><i class="bc"></i><i class="foil"></i></div>`;
+  const fo=(st,i)=>{ const s=stopState(st), c=stopCC(st), ts=c?c.startTs:st.startTs, [f,tc]=LA_F[i%LA_F.length], v2=trV(t), bd=v2&&trFlyOk(t,st,artist), has=!v2&&(t.demo||!!tix[st.id]), me=sb.find(x=>x.stop===st.id), title=laTitle(st.city), ven=laVenue(st.city);
+    const tk=`<div class="la-tk"><div class="a"><div class="la-k">World Tour · ${esc(t.title)}</div><b>${esc(title)}</b><p>${esc(g.name)}<br>${laDay(ts)} ${laWk(ts)} ${laHM(ts)}<br>${artist||v2&&!me?esc(ven):v2?esc(me.seat):laSeat(st.id)}</p></div><i class="bc"></i><i class="foil"></i></div>`;
     const pol=ph?`<div class="la-pol" style="--ph:url('${ph}')"><span></span><small>${esc(st.city)}</small></div>`:"";
     const wait=(a,b2,c2)=>`<div class="la-wait">${a}<b>${b2}</b>${c2}</div>`;
-    const btn=artist?(s==="live"?`<button class="la-go" data-a="${t.demo?"lsDemo":"stOn"}">進場</button>`:s==="soon"&&!st.msg&&!t.demo?`<button class="la-go" data-a="trSay" data-v="${t.id}" data-s="${st.id}">留一句話</button>`:"")
+    const btn=v2?(bd?`<button class="la-go" data-a="trGo" data-v="${t.id}" data-s="${st.id}">登機</button>`:artist&&(s==="live"||s==="soon")?`<button class="la-go" data-a="trRec" data-v="${st.cid}">錄這一站</button>`:!artist&&s==="live"&&trHome(st)?`<button class="la-go" data-a="coreGo" data-v="concert">進場</button>`:""):artist?(s==="live"?`<button class="la-go" data-a="${t.demo?"lsDemo":"stOn"}">進場</button>`:s==="soon"&&!st.msg&&!t.demo?`<button class="la-go" data-a="trSay" data-v="${t.id}" data-s="${st.id}">留一句話</button>`:"")
       :(s==="live"?(has?`<button class="la-go" data-a="${t.demo?"lsDemoPlay":"concertOn"}" ${t.demo?`data-v="demo"`:""}>進場</button>`:`<button class="la-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票 ${fmt(TOUR_TIX)}</button>`)
         :s==="soon"&&!has?`<button class="la-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票 ${fmt(TOUR_TIX)}</button>`:"");
     let top="", tag="", ft="", off=false, stamp="";
@@ -79,7 +79,7 @@ function laTour(t,{artist=false}={}){ if(!t) return ""; const g=groupOf(t.gid); 
     else if(went(st)){ top=tk+pol; tag="Attended"; stamp=`<div class="la-stamp">${esc(laEN(st.city)).slice(0,9)}<br>${laMon(stp[st.id])}<br>ENTRY</div>`; ft=`<span>${me?fmt(me.swings||0)+" CHEERS":"ENTERED"}</span><span>${me&&me.score?fmt(me.score)+" PTS":laDay(stp[st.id])}</span>`; }
     else if(s==="done"){ off=true; tag="Missed"; ft=`<span>沒去</span>`; }
     else if(has){ top=tk+pol; tag=s==="live"?"● Live now":"Ticketed"; ft=`<span>${s==="live"?"現在進場":evWhen(ts)}</span>`; }
-    else { top=wait(s==="live"?"On stage now":"Tickets open",esc(ven),`— ${laDay(ts)} —`); tag=s==="live"?"● Live now":"Now Booking"; const d=Math.ceil((ts-Date.now())/864e5); ft=`<span>${s==="live"?"進行中":d>0?`還剩 ${d} 天`:"今天"}</span>`; }
+    else { top=wait(s==="live"?"On stage now":v2?(bd?"Boarding":"Next stop"):"Tickets open",esc(ven),`— ${laDay(ts)} —`); tag=s==="live"?"● Live now":v2?(bd?"Now Boarding":"Upcoming"):"Now Booking"; const d=Math.ceil((ts-Date.now())/864e5); ft=`<span>${s==="live"?"進行中":d>0?`還剩 ${d} 天`:"今天"}</span>`; }
     return `<div class="la-fo ${off?"off":""}">${top}<div class="la-fd" style="--f:${f};--tc:${tc}"><div class="tag">${tag}</div><h3>${esc(title)}</h3><p>${esc(ven)} · ${esc(st.city)}</p>${stamp}<div class="ft">${ft}${btn}</div></div></div>`; };
   return `<section class="la-b"><div class="la-hd"><div class="la-k">World Tour Archive</div><h2><span>${esc(t.title)}</span>${esc(g.name)} 世巡</h2>
     <p>${artist?`已完成 ${L.filter(st=>stopState(st)==="done").length} / ${N} 站`:`去過 ${nw} 站・共 ${N} 站`}${!artist?`<button class="la-pass" data-a="tourOpen" data-v="${t.id}">巡演護照 ›</button>`:""}</p></div>

@@ -32,7 +32,7 @@ function focMapHtml(mid,c){ const {gid,g,mine,nc,fsLive,fsOn,wins,hasFive,hasAK,
 
   /* [x,y,地點,[[p,名稱,小字,有事]]]；座標是原圖像素 */
   const P=[
-    [330,228,"機場",[["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
+    [330,228,"機場",[...trPins(gid),["tour","世巡",ts.some(x=>x.status==="pending")?"審核中":ts.some(x=>x.status==="approved"&&!wtDone(x))?"巡演中":"申請世巡",0]]],
     [240,382,"公司大樓",[["cb","回歸行程",cbSub(mid),0],["honor","打歌戰況",wins?`一位 × ${wins}`:"還沒拿到一位",0]],1],
     [945,236,"SCS 電視台",[["honor","打歌舞台","各台成績",0],["show","綜藝",cbTodo(mid)?"● 有節目邀約":vsArtSub(mid),cbTodo(mid)||vsArtTodo(mid)],...(sv?[["survival","選秀",sv,0]]:[])]],
     [1335,246,"小劇場",[["sign","簽售",fsLive?"● 簽售中":fsSubArt(fsOn),!!fsLive]]],
@@ -87,7 +87,7 @@ function fanMapHtml(f){ const g=festSel(f), gids=g?[g]:f, T=ui.festT||[], tl=k=>
   const subOf=(k,t)=>{ if(!g||!GS[k]) return t[3]; const x=today.find(y=>y.k===k); return x?`${x.t}・${x.b}`:k==="cafe"&&cfAny()||GS[k]; };
   const E=k=>{ if(k==="awards"){ try{ if(!awFestShow()) return null; const v=awVoting(); return ["awards","年末大賞",v?"粉絲投票中":"典禮・得獎名單・重播",v,"coreGo"]; }catch(e){ return null; } } if(k==="lny"){ if(typeof lnyOn!=="function"||!lnyOn()) return null; const o=lnyData(), dn=(o.tk||{})[lnyDayKey()]; return ["lny","新年活動",lnyPre()?"預覽中・1/21 開始":dn?"今天的年糕湯送出了":"今天還沒煮年糕湯",!dn,"coreGo"]; } if(k==="xmas"){ const o=xmData(), L=xmPokes(o), go=o.ticket>0&&xmToday()>=25&&!o.draw; return ["xmas","聖誕戳戳樂",go?"金色抽獎券可以抽了！":L?`還可以戳 ${L} 次`:`已戳 ${Object.keys(o.adv||{}).length} / 25`,!!L||go,"coreGo"]; } const t=tl(k); if(!t) return null; const lk=k==="survival"&&!svOpen(); return [k,t[2],subOf(k,t),hot.has(k),lk?"coreLocked":"coreGo"]; };
   const P=[[330,228,"機場",["tour"]],[240,382,"公司大樓",["cards","wiki"]],[945,236,"SCS 電視台",["promo","show","survival"]],[1335,246,"小劇場",["fsl"]],[1720,246,"攝影棚",["biz"]],[2085,214,"報社",["news"]],
-    [755,312,"HOTEL",0],[1425,488,"漢江公園",[...(fmXmas()?["xmas"]:[]),"lny","truck"]],[1500,770,"生日咖啡廳",["cafe"]],[1965,412,"體育館",["concert","awards"]]].map(([x,y,n,ks])=>[x,y,n,ks?ks.map(E).filter(Boolean):FM_HT("coreGo")]).filter(p=>p[3].length);
+    [755,312,"HOTEL",0],[1425,488,"漢江公園",[...(fmXmas()?["xmas"]:[]),"lny","truck"]],[1500,770,"生日咖啡廳",["cafe"]],[1965,412,"體育館",["concert","awards"]]].map(([x,y,n,ks])=>[x,y,n,n==="機場"?[...trPins(null,gids),...ks.map(E).filter(Boolean)]:ks?ks.map(E).filter(Boolean):FM_HT("coreGo")]).filter(p=>p[3].length);
   const t0=today[0], todo=t0?[t0.a?`data-a="${t0.a}"`:`data-a="coreGo" data-v="${t0.v}"`,`${t0.t}・${t0.b}`,/r|y/.test(t0.c||"")?1:0]:[`data-a="coreGo" data-v="promo"`,"今天沒有急的事・去打歌舞台看看",0];
   const L=["",...f], k=Math.max(0,L.indexOf(g)), nx=d=>L[(k+d+L.length)%L.length], gg=g&&groupOf(g);
   const bot=`<div class="fm-sel">${L.length>1?`<button class="fm-ar" data-a="festG" data-v="${esc(nx(-1))}" aria-label="上一位">‹</button>`:"<span></span>"}<div><b>${esc(gg?gg.name:"全部關注")}</b><small>${gg?(gg.solo?"個人":"團體"):`${f.length} 組藝人`}</small></div>${L.length>1?`<button class="fm-ar" data-a="festG" data-v="${esc(nx(1))}" aria-label="下一位">›</button>`:"<span></span>"}</div>`;

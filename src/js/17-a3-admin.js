@@ -14,11 +14,10 @@ function clickAdm(a,t,e,r){ switch(a){
       toast(`買到 ${rest.length} 站的票了，時間到就能進場`); lsRerender(); break; }
     case "trNew": ui.trDraft={title:"",stops:[],city:TOUR_CITIES[0][0],when:""}; lsRerender(); break;
     case "trCancel": ui.trDraft=null; lsRerender(); break;
-    case "trStopAdd": { trKeep(); const d=ui.trDraft; if(!d) break; const ts=d.when?new Date(d.when).getTime():NaN; if(!ts||isNaN(ts)){ toast("請選日期和時間"); break; } if(ts<Date.now()+36e5){ const m=new Date(Date.now()+36e5); toast(`要選 ${m.getMonth()+1}/${m.getDate()} ${pad(m.getHours())}:${pad(m.getMinutes())} 以後`); break; }
-      if(d.stops.length>=TOUR_MAX_STOPS){ toast(`一次世巡最多 ${TOUR_MAX_STOPS} 站`); break; } if(d.stops.some(x=>Math.abs(x.startTs-ts)<TOUR_MINS*60e3)){ toast("跟另一站的時間太近了"); break; } d.stops.push({id:"ts"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),city:d.city,startTs:ts}); d.when=""; lsRerender(); break; }
+    case "trStopAdd": { trKeep(); const d=ui.trDraft; if(!d) break; const bad=trAddStop(d); if(bad) toast(bad); else d.when=""; lsRerender(); break; }
     case "trStopDel": { trKeep(); const d=ui.trDraft; if(d) d.stops=d.stops.filter(x=>x.id!==t.dataset.v); lsRerender(); break; }
     case "trSubmit": { trKeep(); const d=ui.trDraft, mid=session().member||uniMe(); if(!d||!mid) break; if(!d.title.trim()){ toast("請輸入巡演名稱"); break; } if(!d.stops.length){ toast("至少要有一站"); break; } { const gid=MEMBERS[mid].group, y=new Date(d.stops.slice().sort((a,b)=>a.startTs-b.startTs)[0].startTs).getFullYear(); if(tourYearTaken(gid,y)){ toast(`${y} 年已經有一個世巡了，一年一次`); break; } }
-      const tr={id:"tr"+Date.now(),gid:MEMBERS[mid].group,by:mid,title:d.title.trim(),stops:d.stops.slice().sort((a,b)=>a.startTs-b.startTs),status:"pending",ts:Date.now()};
+      const tr={id:"tr"+Date.now(),gid:MEMBERS[mid].group,by:mid,title:d.title.trim(),stops:d.stops.slice().sort((a,b)=>a.startTs-b.startTs),status:"pending",v:2,ts:Date.now()};
       S.set(K.wtours,[...(S.get(K.wtours,[])||[]),tr]); ui.trDraft=null; lsRerender(); toast("已送出，等管理員核准"); break; }
     case "trApprove": tourApprove(t.dataset.v); lsRerender(); break;
     case "trReject": { const all=S.get(K.wtours,[])||[], tr=all.find(x=>x.id===t.dataset.v); if(!tr) break; tr.status="rejected"; S.set(K.wtours,all); lsRerender(); toast("已退回"); break; }
@@ -27,9 +26,9 @@ function clickAdm(a,t,e,r){ switch(a){
     case "trEnd": { const all=S.get(K.wtours,[])||[], tr=all.find(x=>x.id===t.dataset.v); if(!tr) break; const ids=new Set(tr.stops.map(x=>x.cid).filter(Boolean)), n=Date.now();
       saveConcerts(S.get(K.concerts,[]).filter(c=>!ids.has(c.id)||c.startTs<=n)); tr.stops=tr.stops.filter(x=>{ const c=stopCC(x); return c&&c.startTs<=n; }); tr.status=tr.stops.length?"approved":"rejected"; S.set(K.wtours,all); lsRerender(); toast("剩下的站已取消"); break; }
     case "trSay": { const tr=tourOf(t.dataset.v), st=tr&&tr.stops.find(x=>x.id===t.dataset.s); if(!st) break;
-      iosAlert(`${esc(st.city)}站・開場前說一句話`,"買票的粉絲會收到通知",`<button data-a="tCloseLayer">取消</button><button data-a="trSayOk" data-v="${tr.id}" data-s="${st.id}">送出</button>`,`<label class="field tr-say"><input id="trSayIn" maxlength="60" placeholder="輸入文字"></label>`); setTimeout(()=>{ const i=document.getElementById("trSayIn"); if(i) i.focus(); },50); break; }
+      iosAlert(`${esc(st.city)}站・開場前說一句話`,trV(tr)?"粉絲在飛機上會看到":"買票的粉絲會收到通知",`<button data-a="tCloseLayer">取消</button><button data-a="trSayOk" data-v="${tr.id}" data-s="${st.id}">送出</button>`,`<label class="field tr-say"><input id="trSayIn" maxlength="60" placeholder="輸入文字"></label>`); setTimeout(()=>{ const i=document.getElementById("trSayIn"); if(i) i.focus(); },50); break; }
     case "trSayOk": { const txt=((document.getElementById("trSayIn")||{}).value||"").trim(); if(!txt){ toast("請輸入文字"); break; } const all=S.get(K.wtours,[])||[], tr=all.find(x=>x.id===t.dataset.v), st=tr&&tr.stops.find(x=>x.id===t.dataset.s); layer.innerHTML=""; if(!st) break;
-      const mid=session().member||uniMe(); st.msg=txt; st.msgBy=mid; st.msgTs=Date.now(); S.set(K.wtours,all); feedPush({kind:"tour",member:mid,group:tr.gid,text:`${st.city}站・${txt}`,tourId:tr.id,direct:true},"tix:"+st.id); lsRerender(); toast("已送出"); break; }
+      const mid=session().member||uniMe(); st.msg=txt; st.msgBy=mid; st.msgTs=Date.now(); S.set(K.wtours,all); if(!trV(tr)) feedPush({kind:"tour",member:mid,group:tr.gid,text:`${st.city}站・${txt}`,tourId:tr.id,direct:true},"tix:"+st.id); lsRerender(); toast("已送出"); break; }
     case "abLink": { const k=t.dataset.k, gid=t.dataset.g, mm=t.dataset.m; layer.innerHTML="";
       if(k==="sns"){ ui.snsFrom=location.hash; const gg=groupOf(gid); navTo(mm?"#/fan/sns?p=profile&id="+encodeURIComponent("m:"+mm):gg&&!gg.solo?"#/fan/sns?p=profile&id="+encodeURIComponent("o:g_"+gid):"#/fan/sns"); }   /* 12/21 修改清單：團體 About 的 SNS 直達團的官方帳號（例如 TWIN_OFFICIAL） */
       else if(k==="tie"){ if(mm&&tieGate(mm)){} else if(mm){ ui.srch=null; ui.tieEmoji=false; ui.scrollChat=true; navTo("#/fan/chat?m="+mm); } else go("fan",null,"whisper"); }

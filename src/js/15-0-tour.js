@@ -76,7 +76,7 @@ const TR_POS={1:[[50,50]],2:[[28,50],[72,50]],3:[[20,34],[52,64],[81,34]],4:[[25
 function trCovCol(gid){ const m=/#([0-9a-f]{6})/i.exec(gTheme(gid)||""), v=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)/255):[.12,.23,.37], a=Math.max(...v), b=Math.min(...v), d=a-b; let h=216; if(d>.06) h=Math.round(60*(a===v[0]?((v[1]-v[2])/d+6)%6:a===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4)); return `hsl(${h},${d>.06?40:34}%,20%)`; }
 const trEmb='<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="40" cy="40" r="25"/><ellipse cx="40" cy="40" rx="11" ry="25"/><path d="M15 40h50M19 27.5h42M19 52.5h42M40 15v50"/><circle cx="40" cy="40" r="35" stroke-width="1"/><circle cx="40" cy="40" r="38" stroke-width=".8" stroke-dasharray="1 2.4"/></svg>';
 const trStampsOf=t=>{ const s={...myStamps()}; if(t.demo) tourStops(t).slice(0,2).forEach(x=>{ s[x.id]=x.startTs; }); return s; };   /* 示範世巡先蓋兩站，看得到蓋起來的樣子（不存） */
-function trBuyBtn(t,st){ const s=stopState(st), has=t.demo||!!myTix()[st.id]; if(s==="off"||s==="done") return ""; if(s==="live"&&has) return `<button class="hpt-go" ${t.demo?'data-a="lsDemoPlay" data-v="demo"':'data-a="concertOn"'}>進場</button>`; return has?"":`<button class="hpt-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票　${fmt(TOUR_TIX)} 積分</button>`; }
+function trBuyBtn(t,st){ if(trV(t)) return trFlyOk(t,st)?`<button class="hpt-go" data-a="trGo" data-v="${t.id}" data-s="${st.id}">登機</button>`:trHome(st)&&stopState(st)==="live"?`<button class="hpt-go" data-a="coreGo" data-v="concert">進場</button>`:""; const s=stopState(st), has=t.demo||!!myTix()[st.id]; if(s==="off"||s==="done") return ""; if(s==="live"&&has) return `<button class="hpt-go" ${t.demo?'data-a="lsDemoPlay" data-v="demo"':'data-a="concertOn"'}>進場</button>`; return has?"":`<button class="hpt-go" data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票　${fmt(TOUR_TIX)} 積分</button>`; }
 function trWhen(t,st){ const s=stopState(st), c=stopCC(st), d=c?Math.ceil((dayStart(c.startTs)-dayStart(Date.now()))/864e5):0; return s==="live"?"進行中":d<=0?"今天":d===1?"明天":`還有 ${d} 天`; }
 function viewTourPass(id){ const t=tourOf(id); if(!t||t.status!=="approved") return coreHead("世巡")+`<main class="page"><p class="me-none">這個巡演已經取消</p></main>`;
   const g=groupOf(t.gid), L=tourStops(t), live=L.filter(st=>stopState(st)!=="off"), stamps=trStampsOf(t), nS=live.filter(st=>stamps[st.id]).length, full=live.length&&nS===live.length, tix=myTix(), me=myEmail()||"", u=cmAvU(me,t.gid), nm=String(acctUser(me)||"FAN");
@@ -87,8 +87,8 @@ function viewTourPass(id){ const t=tourOf(id); if(!t||t.status!=="approved") ret
   const book=`<div role="button" tabindex="0" class="hpb ${op?"op hpb-n":""} ${full?"gold":""}" data-a="psFlip" data-v="${t.id}" style="--pc:${trCovCol(t.gid)}" aria-label="${op?"闔上":"翻開"}護照"><span class="hpb-in"><span class="hpb-st">${L.map((st,i)=>{ const ts=stamps[st.id], s=stopState(st), q=pos[i]||[50,50]; return `<span class="${ts?"y":""} ${fresh(st)?"in":""}" style="left:${q[0]}%;top:${q[1]}%;--r:${ts?TR_ROT[i%5]:0}deg">${trSeal(st,i,ts,s==="done"?"沒去":s==="off"?"取消":tourMD(st.startTs))}</span>`; }).join("")}</span>
     <span class="hpb-cv"><span class="hpb-f"><small>WORLD TOUR</small>${trEmb}<b>PASSPORT</b><em>${esc(g.name)}</em></span><span class="hpb-b">${data}</span></span></span></div>`;
   const nx=live.find(s=>stopState(s)==="live")||live.find(s=>stopState(s)==="soon"), rest=tourRest(t).filter(s=>stopState(s)!=="off");
-  const tk=nx?`<section class="hpt ${stopState(nx)}"><div class="hpt-h"><span>${trWhen(t,nx)}</span><small>${evWhen((stopCC(nx)||nx).startTs)}</small></div><div class="hpt-m"><b>${trCode(nx.city)}</b><span><strong>${esc(nx.city)}</strong>${nx.msg?`<small>「${esc(nx.msg)}」</small>`:`<small>${t.demo||tix[nx.id]?"票買好了，時間到就能進場":"買票才能進場蓋章"}</small>`}</span></div>${trBuyBtn(t,nx)}</section>`:"";
-  const row=st=>{ const s=stopState(st), has=t.demo||!!tix[st.id], ts=stamps[st.id]; return `<div class="hpr ${s} ${ts?"y":""}"><b>${trCode(st.city)}</b><span><strong>${esc(st.city)}</strong><small>${evWhen((stopCC(st)||st).startTs)}</small>${st.msg?`<small>「${esc(st.msg)}」</small>`:""}</span>${s==="off"?"<em>取消</em>":ts?'<em class="ok">已蓋章</em>':s==="done"?"<em>沒去</em>":has?'<em class="has">有票</em>':`<button data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票</button>`}</div>`; };
+  const tk=nx?`<section class="hpt ${stopState(nx)}"><div class="hpt-h"><span>${trWhen(t,nx)}</span><small>${evWhen((stopCC(nx)||nx).startTs)}</small></div><div class="hpt-m"><b>${trCode(nx.city)}</b><span><strong>${esc(nx.city)}</strong>${nx.msg?`<small>「${esc(nx.msg)}」</small>`:`<small>${trV(t)?trFlyOk(t,nx)?"現在可以登機":`${ccMD(trOpenAt(nx))} 中午 12 點開放登機`:t.demo||tix[nx.id]?"票買好了，時間到就能進場":"買票才能進場蓋章"}</small>`}</span></div>${trBuyBtn(t,nx)}</section>`:"";
+  const row=st=>{ const s=stopState(st), has=t.demo||!!tix[st.id], ts=stamps[st.id]; return `<div class="hpr ${s} ${ts?"y":""}"><b>${trCode(st.city)}</b><span><strong>${esc(st.city)}</strong><small>${evWhen((stopCC(st)||st).startTs)}</small>${st.msg?`<small>「${esc(st.msg)}」</small>`:""}</span>${s==="off"?"<em>取消</em>":ts?'<em class="ok">已蓋章</em>':s==="done"?"<em>沒去</em>":trV(t)?trFlyOk(t,st)?`<button data-a="trGo" data-v="${t.id}" data-s="${st.id}">登機</button>`:"":has?'<em class="has">有票</em>':`<button data-a="tourBuy" data-v="${t.id}" data-s="${st.id}">購票</button>`}</div>`; };
   const O=L.filter(s=>s!==nx);
   return coreHead("我的巡演護照")+`<main class="page hpp">${book}${tk}
     ${full?`<button class="hpt-go" data-a="trShare" data-v="${t.id}">分享護照到 SNS</button>`:""}
@@ -99,15 +99,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 function viewTourArtist(mid){ const gid=MEMBERS[mid].group, mine=toursShown().filter(t=>t.gid===gid), d=ui.trDraft;
   const form=d?`<section class="card studio tr-form"><div class="foc-cfg-h"><h3>申請世巡</h3><span class="badge">最多 ${TOUR_MAX_STOPS} 站</span></div>
       <span class="fld-lab">巡演名稱</span><label class="field"><input id="trTi" maxlength="40" placeholder="輸入文字" value="${esc(d.title)}"></label>
-      <span class="fld-lab">站點（${d.stops.length} / ${TOUR_MAX_STOPS}）</span>${d.stops.length?`<div class="tr-dl">${d.stops.slice().sort((a,b)=>a.startTs-b.startTs).map(st=>`<div class="tr-di"><b>${trFlag(st.city)} ${esc(st.city)}</b><small>${evWhen(st.startTs)}</small><button data-a="trStopDel" data-v="${st.id}" aria-label="刪掉這站">${XI}</button></div>`).join("")}</div>`:""}
-      <div class="tr-add"><label class="field"><select id="trCity">${TOUR_CITIES.map(c=>`<option ${d.city===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select></label><label class="field"><input id="trWhen" type="datetime-local" value="${esc(d.when||dtLocal(Math.ceil((Date.now()+2*36e5)/36e5)*36e5))}" min="${dtLocal(Date.now()+36e5)}"></label><button class="btn btn-soft" data-a="trStopAdd">加入</button></div>
-      <div class="ls-btns"><button class="btn btn-soft" data-a="trCancel">取消</button><button class="btn btn-main" data-a="trSubmit">送出申請</button></div></section>`:"";
+      <span class="fld-lab">站點（${d.stops.length} / ${TOUR_MAX_STOPS}）</span>${d.stops.length?`<div class="tr-dl">${d.stops.slice().sort((a,b)=>a.startTs-b.startTs).map(st=>`<div class="tr-di"><b>${trFlag(st.city)} ${esc(st.city)}</b><small>${ccMD(st.startTs)} 到 ${ccMD(ccRunEnd(st.startTs))}</small><button data-a="trStopDel" data-v="${st.id}" aria-label="刪掉這站">${XI}</button></div>`).join("")}</div>`:""}
+      <div class="tr-add"><label class="field"><select id="trCity">${TOUR_CITIES.map(c=>`<option ${d.city===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select></label><label class="field"><input id="trWhen" type="date" value="${esc(d.when||trNextD(d))}" min="${trYMDi(ccDayAt(Date.now(),2,20))}"></label><button class="btn btn-soft" data-a="trStopAdd">加入</button></div>
+      <p class="ccr-dn2">選每一站的首播日。每一站晚上 8 點首播，開三天，站跟站中間空一天。</p><div class="ls-btns"><button class="btn btn-soft" data-a="trCancel">取消</button><button class="btn btn-main" data-a="trSubmit">送出申請</button></div></section>`:"";
   if(mine.some(t=>t.status==="approved")) setTimeout(trmScroll,0);
   const act=mine.find(t=>t.status==="approved"&&!wtDone(t)), pend=mine.filter(t=>t.status==="pending"||t.status==="rejected"), past=mine.filter(t=>t.status==="approved"&&wtDone(t));
   let top="";
   if(act){ const L=tourStops(act), live=L.filter(st=>stopState(st)!=="off"), dn=live.filter(st=>stopState(st)==="done").length, nx=live.find(st=>stopState(st)==="live")||live.find(st=>stopState(st)==="soon"), c=nx&&stopCC(nx);
     const on=nx&&stopState(nx)==="live", dd=c?Math.ceil((c.startTs-Date.now())/864e5):0;
-    const btns=on?[["進場",`data-a="${act.demo?"lsDemo":"stOn"}"`]]:nx&&!nx.msg&&!act.demo?[["留一句話給粉絲",`data-a="trSay" data-v="${act.id}" data-s="${nx.id}"`]]:[];
+    const btns=trV(act)?[]:on?[["進場",`data-a="${act.demo?"lsDemo":"stOn"}"`]]:nx&&!nx.msg&&!act.demo?[["留一句話給粉絲",`data-a="trSay" data-v="${act.id}" data-s="${nx.id}"`]]:[];
     top=laTour(act,{artist:true})
       +xvStats([[`${dn}/${live.length}`,"已完成"],[`+${fmt(dn*TOUR_STOP_PTS)}`,"已拿到"],[`+${fmt((live.length-dn)*TOUR_STOP_PTS)}`,"還能拿"]])
       
@@ -123,7 +123,7 @@ function viewTourArtist(mid){ const gid=MEMBERS[mid].group, mine=toursShown().fi
 /* ---------- 管理員 ---------- */
 function tourAdminHtml(){ const L=getTours(), P=L.filter(t=>t.status==="pending"), A=L.filter(t=>t.status==="approved"&&!wtDone(t)), D=L.filter(t=>t.status==="approved"&&wtDone(t));
   const cur=xvSegCur("tour",P.length?"pend":"on"), y=new Date().getFullYear();
-  const stops=(t,adm)=>tourStops(t).map(st=>{ const s=t.status==="approved"?stopState(st):"", c=stopCC(st); return `<div class="tr2-s"><span>${trFlag(st.city)} ${esc(st.city)}</span><small>${evWhen(c?c.startTs:st.startTs)}${s==="done"?"・已結束":s==="live"?"・● 進行中":s==="off"?"・已取消":""}</small>${adm&&s!=="done"&&s!=="live"&&s!=="off"?`<button class="xv-bt g" data-a="trStopRm" data-v="${t.id}" data-s="${st.id}">刪除</button>`:""}</div>`; }).join("");
+  const stops=(t,adm)=>tourStops(t).map(st=>{ const s=t.status==="approved"?stopState(st):"", c=stopCC(st); return `<div class="tr2-s"><span>${trFlag(st.city)} ${esc(st.city)}</span><small>${evWhen(c?c.startTs:st.startTs)}${trV(t)?`，開三天`:""}${s==="done"?"・已結束":s==="live"?"・● 進行中":s==="off"?"・已取消":""}</small>${adm&&s!=="done"&&s!=="live"&&s!=="off"?`<button class="xv-bt g" data-a="trStopRm" data-v="${t.id}" data-s="${st.id}">刪除</button>`:""}</div>`; }).join("");
   const card=(t,k)=>{ const g=groupOf(t.gid), Ls=tourStops(t), dn=Ls.filter(st=>stopState(st)==="done").length;
     return `<section class="tr2-c">${xvRow({...xvGAv(t.gid),title:`${esc(g.name)}〈${esc(t.title)}〉`,sub:k==="pend"?`${Ls.length} 站・${Ls.map(st=>esc(st.city)).join(" → ")}`:k==="on"?`${dn}/${Ls.length} 站`:`${Ls.length} 站・巡演完成`,right:xvChip(k==="pend"?"待審核":k==="on"?"巡演中":"已結束",k==="pend"?"w":k==="on"?"ok":"")})}
       <div class="tr2-sl">${stops(t,k==="on")}</div>
@@ -132,9 +132,9 @@ function tourAdminHtml(){ const L=getTours(), P=L.filter(t=>t.status==="pending"
   return `<div class="xv tr2">${xvStats([[P.length,"待審核"],[A.length,"巡演中"],[D.filter(t=>tourStops(t).some(st=>{ const c=stopCC(st); return c&&new Date(c.endTs).getFullYear()===y; })).length,"今年辦完"]])}
     <div style="margin-top:12px">${xvSeg("tour",[["pend",`待審核 ${P.length}`],["on",`巡演中 ${A.length}`],["done",`已結束 ${D.length}`]],cur)}</div>
     <div style="margin-top:12px">${list.length?list.map(t=>card(t,cur)).join(""):xvEmpty(cur==="pend"?"沒有待審核的申請":cur==="on"?"現在沒有巡演":"還沒有辦完的世巡")}</div>
-    <p class="xv-note">世巡由藝人在 FOC 申請：一年一次、最多 ${TOUR_MAX_STOPS} 站，核准後每一站自動排成演唱會</p></div>`; }
+    <p class="xv-note">世巡由藝人在 FOC 申請：一年一次、最多 ${TOUR_MAX_STOPS} 站，核准後每一站自動排成三天的演唱會</p><button class="btn btn-soft btn-block" data-a="trTry">試飛東京</button></div>`; }
 const trKeep=()=>{ const d=ui.trDraft; if(!d) return; const a=document.getElementById("trTi"), b=document.getElementById("trCity"), c=document.getElementById("trWhen"); if(a) d.title=a.value; if(b) d.city=b.value; if(c) d.when=c.value; };
-function tourApprove(id){ const all=S.get(K.wtours,[])||[], t=all.find(x=>x.id===id); if(!t) return;
+function tourApprove(id){ const all=S.get(K.wtours,[])||[], t=all.find(x=>x.id===id); if(!t) return; if(trV(t)){ trApprove2(all,t); return; }
   const list=S.get(K.concerts,[]), add=[];
   for(const st of tourStops(t)){ const s0=st.startTs, e0=s0+TOUR_MINS*60e3, clash=[...list,...add].find(c=>!c.ended&&c.startTs<e0&&c.endTs>s0);
     if(clash){ toast(`${st.city}站跟「${groupOf(clash.gid)?groupOf(clash.gid).name+"・":""}${clash.title}」時間重疊了`); return; }
@@ -149,7 +149,7 @@ function tourBuyAsk(tid,sid){ const t=tourOf(tid), st=t&&t.stops.find(x=>x.id===
   const rest=tourRest(t), all=rest.length>1?Math.round(rest.length*TOUR_TIX*.9):0;
   iosAlert(`${esc(st.city)}站門票`,`${esc(t.title)}<br>${fmt(TOUR_TIX)} 積分・目前有 ${fmt(points())} 積分${all?`<br>一次買剩下 ${rest.length} 站打 9 折：${fmt(all)} 積分`:""}`,`<button data-a="tCloseLayer">取消</button>${all?`<button data-a="tourBuyAll" data-v="${tid}">全部站</button>`:""}<button data-a="tourBuyOk" data-v="${tid}" data-s="${sid}">購買</button>`); }
 /* 世巡還沒買、還沒結束的站（一次全買打 9 折） */
-const tourRest=t=>{ const tx=myTix(); return (t&&t.stops||[]).filter(s=>!tx[s.id]&&(s.startTs||0)+120*60e3>Date.now()); };
+const tourRest=t=>{ if(trV(t)) return []; const tx=myTix(); return (t&&t.stops||[]).filter(s=>!tx[s.id]&&(s.startTs||0)+120*60e3>Date.now()); };
 function viewCoreSub(page,id){
   if(page==="dr"&&id==="watch"){ page="news"; id=null; }
   if(page==="dr") return viewFestDr(id);

@@ -267,10 +267,10 @@ function dtLocal(ts){ const d=new Date(ts); return `${d.getFullYear()}-${pad(d.g
 const TR_DEF=[c=>`${c}的大家，今天見！`,c=>`${c}，我們來了 💜`,c=>`今晚在${c}，一起玩吧！`,c=>`${c}，好想你們！等等見`];
 function tourTick(){ try{ if(!isAdminAcct()||(HB_ON&&HB.ver[K.wtours]==null)) return; const all=S.get(K.wtours,[])||[], n=Date.now(); let ch=false;
   all.forEach(t=>{ if(t.status!=="approved") return; const g=groupOf(t.gid); if(!g) return;
-    tourStops(t).forEach(st=>{ const s=stopState(st); if(s!=="soon"||st.msg) return; const left=st.startTs-n;
+    tourStops(t).forEach(st=>{ const s=stopState(st), v2=trV(t); if(v2&&!trHome(st)&&!st.bo&&n>=trOpenAt(st)&&s!=="done"&&s!=="off"){ st.bo=n; ch=true; muNotify(`${g.name} 世巡到${st.city}了，到 FEST 的機場登機`,t.gid); } if(s!=="soon"||st.msg) return; const left=(v2?trOpenAt(st):st.startTs)-n;
       if(left<=24*36e5&&left>10*60e3&&!st.rem){ st.rem=n; ch=true; const ems=Object.keys(ACCOUNTS).filter(e=>{ const a=ACCOUNTS[e]; return a&&a.member&&MEMBERS[a.member]&&MEMBERS[a.member].group===t.gid; });
         ems.forEach(e=>feedPush({kind:"system",text:`${t.title}・${st.city}站快開唱了，去世巡留一句話給粉絲吧`},"u:"+e)); }
       if(left<=10*60e3){ const h=[...st.id].reduce((a,c)=>a+c.charCodeAt(0),0); st.msg=TR_DEF[h%TR_DEF.length](st.city); st.msgAuto=1; st.msgTs=n; ch=true;
-        feedPush({kind:"tour",group:t.gid,text:`${st.city}站・${st.msg}`,tourId:t.id,direct:true},"tix:"+st.id); } }); });
+        if(!v2) feedPush({kind:"tour",group:t.gid,text:`${st.city}站・${st.msg}`,tourId:t.id,direct:true},"tix:"+st.id); } }); });
   if(ch) S.set(K.wtours,all); }catch(e){} }
 setInterval(tourTick,60e3); setTimeout(tourTick,11e3);

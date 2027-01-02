@@ -197,7 +197,8 @@ const STICK3D=(()=>{
         a.ctx.clearRect(0,0,w,h); a.ctx.drawImage(R.domElement,0,0,w,h,0,0,w,h);
         // 光暈跟著燈頭
         const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc;
-        a.halo.style.width=a.halo.style.height=size+"px"; a.halo.style.transform=`translate(${sx-size/2}px,${sy-size/2}px)`; a.halo.style.opacity=(.35+.55*pw).toFixed(2); }); }
+        a.halo.style.width=a.halo.style.height=size+"px"; a.halo.style.transform=`translate(${sx-size/2}px,${sy-size/2}px)`; a.halo.style.opacity=(.35+.55*pw).toFixed(2);
+        if(st.onPos){ const ds=a.m.ds, q=V().set(0,ds&&ds.split?1.17-ds.split*2.4:M.headY-.6,0).applyMatrix4(g.matrixWorld).project(cam); st.onPos((q.x*.5+.5)*cw+ch*st.sc*.06,(1-(q.y*.5+.5))*ch,ch*st.sc); } }); }
     requestAnimationFrame(frame); }
   return {mount};
 })();
