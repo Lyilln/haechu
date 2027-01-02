@@ -338,7 +338,7 @@ html.sn-vshrink .sn-shw{background:transparent}html.sn-vshrink .sn-sh{max-height
 
 /* FEST：即將出道／回歸 */
 .pre-bn{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:2px 0 14px;scrollbar-width:none}.pre-bn::-webkit-scrollbar{display:none}
-.pre-bn button{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--violet,#8843FB) 12%,var(--card,#fff));color:var(--ink);font:inherit;text-align:left}
+.pre-bn button{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--violet,#8843FB) 12%,var(--s1));color:var(--ink);font:inherit;text-align:left}
 .pre-bn .pre-bi{flex:none;width:28px;height:28px;border-radius:8px;background:center/cover}
 .pre-bn b{flex:none;font-size:13px;color:var(--violet,#8843FB)}.pre-bn span:not(.pre-bi){flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pre-bn em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:var(--violet,#8843FB)}
 .pre-img{display:block;width:100%;max-height:52vh;object-fit:cover;border-radius:14px;margin:4px 0 10px}.pre-tx{margin:0;font-size:15px;line-height:1.6}

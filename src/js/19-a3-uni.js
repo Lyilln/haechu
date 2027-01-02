@@ -69,9 +69,9 @@ const BD_ST=["","💜","⭐","🎀","🌙","🔥","✨"];
 const BD_SIM=["今天是我生日","第一次來演唱會","想被你看到","加油！！","愛你很久了","我從台灣來的"];
 const bdAll=()=>S.get(BD_KEY,[]), bdSave=l=>S.set(BD_KEY,l);
 const bdFind=id=>getConcerts().find(c=>c.id===id)||(ui.lsDemo&&(ui.lsDemo.id||"demo-cc")===id?ui.lsDemo:null);
-function bdConcert(){ const n=Date.now(), cur=curConcert(); if(cur&&cur.startTs<=n&&cur.endTs>n){ if(!cur.id) cur.id="demo-cc"; return cur; }
+function bdConcert(){ const n=Date.now(), cur=curConcert(); if(cur&&cur.run){ const r=bdFind(cur.run); return ccRunLive(r)?r:null; } if(cur&&cur.startTs<=n&&cur.endTs>n){ if(!cur.id) cur.id="demo-cc"; return cur; }
   const f=scopeF(); return getConcerts().find(c=>!c.ended&&c.endTs>n&&c.startTs-n<=600000&&f.includes(c.gid))||null; }
-function bdHoldOk(c){ const n=Date.now(); if(c.startTs>n||c.endTs<=n) return false; const tl=ccTimeline(c); return !tl||tl.ia; }
+function bdHoldOk(c){ const n=Date.now(); if(c.startTs>n||c.endTs<=n) return false; if(c.run) return true; const tl=ccTimeline(c); return !tl||tl.ia; }
 function bdSim(c){ return; const L=bdAll(), have=L.filter(x=>x.cid===c.id&&x.sim).length; if(have>=14||(have>=6&&Math.random()>.4)) return;
   const ms=grpMembers(c.gid).filter(x=>!MEMBERS[x].official); if(!ms.length) return; const r=a=>a[Math.floor(Math.random()*a.length)], custom=Math.random()<.35;
   L.push({id:"bs"+Date.now()+Math.floor(Math.random()*999),cid:c.id,tg:Math.random()<.2?"all":r(ms),act:custom?null:r(BD_ACTS)[0],text:custom?r(BD_SIM):"",bg:Math.floor(Math.random()*BD_BG.length),m:r(["p","s","l"]),st:r(BD_ST),up:true,sim:true,ts:Date.now()}); bdSave(L); }

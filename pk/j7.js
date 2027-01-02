@@ -216,9 +216,11 @@ ${T?`這週沒有人獨占，${nwList(g.filter(C=>$[C]===b).map(C=>groupOf(C).na
 
 ${y?`這次一共拿下 ${y} 座一位，分別在 ${[...g.shows].map(T=>(SHOWS.find(E=>E.id===T)||{}).name).filter(Boolean).join("、")}。${g.pak?"每一週都有獎盃，達成 PAK。":g.five?"五個音樂節目都拿過一位。":""}`:"這次沒有拿到一位，但四週的舞台都完整走完了。"}`})}),getConcerts().forEach(p=>{const m=groupOf(p.gid);if(!c(m)||p.tour||p.demo)return;const h=l(p.id,/^cc(\d{13})/),$=(p.setlist||[]).filter(b=>b&&b.sid).map(b=>{const T=songOf(b.sid);return T?T.title:""}).filter(Boolean),g="au_cc_"+p.id;h&&p.startTs>h&&r({id:g,tag:"plan",ts:h,gids:[m.id],title:o(0,g,"t",[`${m.name}，${nwMD(p.startTs)}開演唱會`,`${m.name} 演唱會「${p.title}」日期定了`,`確認了，${m.name} ${nwMD(p.startTs)}舉辦「${p.title}」`]),body:`${m.name} 要開演唱會了。
 
-演唱會名稱是「${p.title}」，時間是 ${evWhen(p.startTs)}。
+演唱會名稱是「${p.title}」，${p.run?`${evWhen(p.startTs)} 首播，到 ${nwMD(p.endTs)}為止，粉絲隨時都能進場。
 
-開演後，粉絲可以從 FEST 的「演唱會」進場。`});const y=p.ended?Math.min(p.endTs,i):p.endTs;y<=i&&p.startTs<y&&r({id:g+"_e",tag:"live",ts:y+30*6e4,gids:[m.id],title:o(0,g,"e",[`${m.name}「${p.title}」落幕`,`${m.name} 演唱會現場…「${p.title}」`,$.length?`從《${$[0]}》開始…${m.name} 演唱會「${p.title}」結束`:"",`${nwMD(p.startTs)}，${m.name} 和粉絲的「${p.title}」`]),body:`${m.name} 在 ${nwMD(p.startTs)}舉辦了演唱會「${p.title}」。
+趴欄和內場的位子每天會重新開放一次`:`時間是 ${evWhen(p.startTs)}。
+
+開演後，粉絲可以從 FEST 的「演唱會」進場`}。`});const y=p.ended?Math.min(p.endTs,i):p.endTs;y<=i&&p.startTs<y&&r({id:g+"_e",tag:"live",ts:y+30*6e4,gids:[m.id],title:o(0,g,"e",[`${m.name}「${p.title}」落幕`,`${m.name} 演唱會現場…「${p.title}」`,$.length?`從《${$[0]}》開始…${m.name} 演唱會「${p.title}」結束`:"",`${nwMD(p.startTs)}，${m.name} 和粉絲的「${p.title}」`]),body:`${m.name} 在 ${nwMD(p.startTs)}舉辦了演唱會「${p.title}」。
 
 ${$.length?`這場的歌單有${$.slice(0,8).map(b=>`《${b}》`).join("、")}${$.length>8?`等 ${$.length} 首`:""}。
 

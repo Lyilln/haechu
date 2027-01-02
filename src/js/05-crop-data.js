@@ -299,22 +299,23 @@ const STAGE_PRESETS=["打歌週","宣傳週"];
    ・粉絲在 CORE 進演唱會：揮應援棒累積熱度、應援口號挑戰
    ・官方應援棒：SHOP 買，或是那一團的 Membership 會員直接擁有；沒有的話舉通用應援棒 */
 const getConcerts=()=>S.get(K.concerts,[]).filter(c=>groupOf(c.gid)).sort((a,b)=>a.startTs-b.startTs);
-const liveConcert=()=>{ const n=Date.now(); return getConcerts().find(c=>!c.ended&&c.startTs<=n&&c.endTs>n)||null; };
-const nextConcert=gid=>{ const n=Date.now(); return getConcerts().find(c=>!c.ended&&c.startTs>n&&(!gid||c.gid===gid))||null; };
-const lightsea=()=>{ const c=liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null); if(!c) return null;
-  const ctl=S.get(K.lightsea,null); return {...(c.re?ccReCtl(c):ctl&&ctl.cid===c.id?ctl:{}),...(c.setlist&&c.setlist.length?(()=>{ const tl=ccTimeline(c); return {play:tl&&tl.cur?{...tl.cur,ia:tl.ia,ch:tl.ch}:null,tl}; })():{}),cid:c.id,gid:c.gid,title:c.title,size:ccSize(c),tour:c.tour||"",stop:c.stop||"",ts:c.startTs,endTs:c.endTs,demo:!!c.demo}; };
+const liveConcert=()=>{ const n=Date.now(); return getConcerts().find(c=>!c.run&&!c.ended&&c.startTs<=n&&c.endTs>n)||null; };
+const nextConcert=gid=>{ const n=Date.now(); return getConcerts().find(c=>!c.run&&!c.ended&&c.startTs>n&&(!gid||c.gid===gid))||null; };
+const lightsea=()=>{ const c=(ui.lsDemo&&ui.lsDemo.own&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null)||liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null); if(!c) return null;
+  const ctl=S.get(K.lightsea,null); return {...(c.own?ccRunCtl(c):c.re?ccReCtl(c):ctl&&ctl.cid===c.id?ctl:{}),...(c.setlist&&c.setlist.length?(()=>{ const tl=ccTimeline(c); return {play:tl&&tl.cur?{...tl.cur,ia:tl.ia,ch:tl.ch}:null,tl}; })():{}),cid:c.run||c.id,run:c.run||"",own:c.own?1:0,gid:c.gid,title:c.title,size:ccSize(c),tour:c.tour||"",stop:c.stop||"",ts:c.startTs,endTs:c.endTs,demo:!!c.demo}; };
 const hasStick=gid=>owns(gid,"stick")||isMember(gid);
 function saveConcerts(list){ S.set(K.concerts,list); }
-function concertCreate({gid,title,startTs,mins,host,setlist,nIa}){
-  const endTs=startTs+mins*60e3, clash=getConcerts().find(c=>!c.ended&&c.startTs<endTs&&c.endTs>startTs);
+function concertCreate({gid,title,startTs,mins,host,setlist,nIa,run}){
+  const endTs=run?ccRunEnd(startTs):startTs+mins*60e3, clash=getConcerts().find(c=>!c.ended&&!!c.run===!!run&&(!run||c.gid===gid)&&c.startTs<endTs&&c.endTs>startTs);
   if(clash) return {err:`跟「${groupOf(clash.gid).name}・${clash.title}」的時間重疊了`};
-  const c={id:"cc"+Date.now(),gid,title,startTs,endTs,ended:false,notified:false,host:host||null,co:null,setlist:setlist||null,nIa:nIa||0,size:ccSizeNow(gid)}; saveConcerts([...S.get(K.concerts,[]),c]);
-  const g=groupOf(gid); muNotify(`📣 ${g.name} 演唱會「${title}」${evWhen(startTs)} 開始，記得到 FEST 舉起應援棒！`,gid);
+  const c={id:"cc"+Date.now(),gid,title,startTs,endTs,ended:false,notified:false,host:host||null,co:null,setlist:setlist||null,nIa:nIa||0,size:ccSizeNow(gid),...(run?{run:1}:{})}; saveConcerts([...S.get(K.concerts,[]),c]);
+  const g=groupOf(gid); muNotify(run?`📣 ${g.name} 演唱會「${title}」${evWhen(startTs)} 首播，開演三天，隨時都能進場`:`📣 ${g.name} 演唱會「${title}」${evWhen(startTs)} 開始，記得到 FEST 舉起應援棒！`,gid);
   return {c};
 }
 function concertTick(){   // 開演時通知粉絲；畫面上的狀態變了就重畫
   const list=S.get(K.concerts,[]), n=Date.now(); let ch=false;
-  list.forEach(c=>{ if(!c.ended&&!c.notified&&c.startTs<=n&&c.endTs>n){ c.notified=true; ch=true; const g=groupOf(c.gid); if(g) muNotify(`✺ ${g.name} 演唱會「${c.title}」開始了！快到 CORE 加入燈海`,c.gid); } });
+  list.forEach(c=>{ if(!c.ended&&!c.notified&&c.startTs<=n&&c.endTs>n){ c.notified=true; ch=true; const g=groupOf(c.gid); if(g) muNotify(c.run?`✺ ${g.name} 演唱會「${c.title}」開演了，到 ${evWhen(c.endTs)} 隨時都能進場`:`✺ ${g.name} 演唱會「${c.title}」開始了！快到 CORE 加入燈海`,c.gid); }
+    if(c.run&&!c.ended&&!c.fin&&c.endTs<=n&&c.endTs>n-864e5){ c.fin=true; ch=true; const g=groupOf(c.gid); if(g) muNotify(`${g.name} 演唱會「${c.title}」散場了，三天的名次公布了`,c.gid); } });
   if(ch) saveConcerts(list);
   const sig=(lightsea()||{}).cid||""; if(ui.lsSig===undefined) ui.lsSig=sig; if(sig!==ui.lsSig){ const was=ui.lsSig; ui.lsSig=sig;
     if(was&&!sig&&layer.querySelector(".concert2")){ concertOff(); toast("演唱會結束了，謝謝你的應援"); }

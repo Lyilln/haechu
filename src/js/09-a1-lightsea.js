@@ -17,10 +17,10 @@ function lsCtl(patch){ const ls=lightsea(); if(!ls) return; if(patch.fx) patch={
 function lsCmd(type,extra={}){ lsCtl({cmd:{type,ts:Date.now(),until:Date.now()+(type==="mission"?30e3:type==="text"?15e3:10e3),...extra}}); }
 const activeCmd=()=>{ const ls=lightsea(), c=ls&&ls.cmd; return c&&c.until>Date.now()?c:null; };
 
-const curConcert=()=>liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null);
+const curConcert=()=>(ui.lsDemo&&ui.lsDemo.own&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null)||liveConcert()||(ui.lsDemo&&ui.lsDemo.endTs>Date.now()?ui.lsDemo:null);
 const canCtl=(c,mid)=>!c||c.demo||!c.host||c.host===mid||c.co===mid;
 const ccItDur=x=>x.tk?x.tk*1000:((trackOf(x.sid)||{dur:180}).dur||180)*1000;   /* 歌單一項多長（tk＝說話時間，09c） */
-function ccTimeline(c){ if(!c||!c.setlist||!c.setlist.length) return null; const n=Date.now(), L=c.setlist, tot=L.filter(x=>x.sid).length; let t=c.startTs, sn=0;
+function ccTimeline(c){ if(!c||!c.setlist||!c.setlist.length) return null; const n=Math.max(Date.now(),c.lead||0), L=c.setlist, tot=L.filter(x=>x.sid).length; let t=c.startTs, sn=0;
   for(let i=0;i<L.length;i++){ const it=L[i], d=ccItDur(it); if(it.sid) sn++; if(n<t+d) return {i,it,sn,cur:it.tk?null:{sid:it.sid,at:t},talk:it.tk&&n>=t?{at:t,end:t+d}:null,ia:i<(c.nIa||0),ch:it.ch!==0,total:tot,next:L.slice(i+1).find(x=>x.sid)||null}; t+=d; }
   return {i:L.length,it:null,sn,cur:null,talk:null,ia:false,total:tot,ch:true,done:true,next:null}; }
 
@@ -143,9 +143,9 @@ function ccTick(){
   ccTickMis(cmd,ban);
 }
 function ccTickMis(cmd,ban){ const mb=document.getElementById("ccMis");
-  if(mb){ if(cmd&&cmd.type==="mission"&&ui.misHide!==cmd.ts){ const st0=!!layer.querySelector(".concert2.stage"), mine=st0?0:(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine)+(lightsea()||{demo:0}).demo*Math.floor(cmd.target*Math.min(1,(Date.now()-cmd.ts)/16e3)));   /* 真的加總在場每個人揮的，不灌水 */
+  if(mb){ if(cmd&&cmd.type==="mission"&&ui.misHide!==cmd.ts){ const st0=!!layer.querySelector(".concert2.stage"), mine=st0?0:(ui.swings||0)-(ui.misBase||0), v=Math.min(cmd.target,ccMission(cmd,mine)+((lightsea()||{}).demo&&!(lightsea()||{}).own?1:0)*Math.floor(cmd.target*Math.min(1,(Date.now()-cmd.ts)/16e3)));   /* 真的加總在場每個人揮的，不灌水 */
       mb.hidden=false; mb.querySelector("i").style.width=(v/cmd.target*100)+"%"; mb.querySelector("b").textContent=`${fmt(v)}／${fmt(cmd.target)}${st0?"":`　你揮了 ${mine} 下`}`;
-      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=fanEarn("ccmis",20,{once:"ccm_"+((cc&&cc.id)||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); CC.st.ripple(1.4); } if(ban) ban.innerHTML=got?"揮滿了，+20 積分":"揮滿了"; setTimeout(()=>{ const c=activeCmd(); if(c&&c.ts===cmd.ts&&ban){ ban.classList.remove("on"); mb.hidden=true; ui.misHide=cmd.ts; } },3500); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
+      if(v>=cmd.target&&!ui.misDone){ ui.misDone=true; const cc=typeof curConcert==="function"&&curConcert(), got=cc&&cc.own&&(!cc.run||cc.view)?0:fanEarn("ccmis",20,{once:"ccm_"+((cc&&(cc.run||cc.id))||new Date().toISOString().slice(0,10)),why:"演唱會現場任務達成",quiet:1}); if(CC.st){ CC.st.confetti(); CC.st.sparks(3); CC.st.ripple(1.4); } if(ban) ban.innerHTML=got?"揮滿了，+20 積分":"揮滿了"; setTimeout(()=>{ const c=activeCmd(); if(c&&c.ts===cmd.ts&&ban){ ban.classList.remove("on"); mb.hidden=true; ui.misHide=cmd.ts; } },3500); }   /* 11/23 積分表：一場一次，記到 App 自動加分紀錄 */ }
     else mb.hidden=true; }
 }
 function concertOn(){

@@ -584,7 +584,7 @@ html[data-theme="dark"] .fv2-ti,html[data-theme="dark"] .fv2-ti b,html[data-them
 /* 12/8 Position 評價：三個位置組 */
 .sv6-pn{font-size:12.5px;color:var(--ink-3)}
 .sv6-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
-.sv6-pc{border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;background:var(--card,#fff);min-width:0}
+.sv6-pc{border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;background:var(--s1);min-width:0}
 .sv6-ph{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 8px;margin-bottom:6px;border-bottom:2px solid var(--a)}
 .sv6-ph b{font-size:14px;color:var(--a)}.sv6-ph small{font-size:11px;color:var(--ink-3)}
 .sv6-pm{position:relative;display:flex;align-items:center;justify-content:flex-start!important;gap:6px;width:100%;border:0;background:none;padding:5px 2px;text-align:left;font:inherit;cursor:pointer;min-width:0}
