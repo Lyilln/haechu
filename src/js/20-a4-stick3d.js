@@ -264,10 +264,16 @@ function lsSplitSheet(img,thr=22){
   /* 1/2 飄在旁邊的小東西（月亮旁的星星、吊飾）：在同一支的範圍裡就留著 */
   comps.forEach(c=>{ if(c.a>=big*.04||c.a<big*.0025) return; const mx=(c.x0+c.x1)/2, my=(c.y0+c.y1)/2, v=views.find(v=>mx>v.x0&&mx<v.x1&&my>v.y0&&my<v.y1); if(v) v.ids.push(c.id); });
   /* 被包在裡面、跟底色一樣的地方（空心環的洞，或白色的臉）：記成 254，要不要挖空由上傳的人選 */
-  const hol=new Uint8Array(n); if(!alphaMode){ const sn=new Uint8Array(n); for(let s=0;s<n;s++){ if(isBg[s]||sn[s]||!bgLike(s)) continue; const A=[s]; sn[s]=1; for(let h=0;h<A.length;h++){ const i=A[h], px=i%W, py=(i/W)|0; for(const j of [px>0?i-1:-1,px<W-1?i+1:-1,py>0?i-W:-1,py<H-1?i+W:-1]) if(j>=0&&!isBg[j]&&!sn[j]&&bgLike(j)){ sn[j]=1; A.push(j); } } if(A.length>big*.012) A.forEach(i=>hol[i]=1); } }
+  const hol=new Uint8Array(n), tint=!alphaMode&&Math.max(...bg)-Math.min(...bg)>50, FX=new Map();
+  /* 1/2 有顏色的底（白色手燈用）：縫隙裡的底色一定是洞，直接挖掉；邊緣沾到的底色換回旁邊的顏色 */
+  if(tint){ const near=i=>{ const r=d[i*4]-bg[0],g=d[i*4+1]-bg[1],b=d[i*4+2]-bg[2]; return r*r+g*g+b*b<1600; }, sn=new Uint8Array(n); for(let s=0;s<n;s++){ if(isBg[s]||sn[s]||!bgLike(s)) continue; const A=[s]; sn[s]=1; for(let h=0;h<A.length;h++){ const i=A[h], px=i%W; for(const j of [px>0?i-1:-1,px<W-1?i+1:-1,i-W,i+W]) if(j>=0&&j<n&&!isBg[j]&&!sn[j]&&near(j)){ sn[j]=1; A.push(j); } } if(A.length>5) A.forEach(i=>isBg[i]=1); }
+    const L=new Uint8Array(n); let Q=[]; for(let i=0;i<n;i++) if(isBg[i]) Q.push(i); for(let l=1;l<=3;l++){ const N=[]; Q.forEach(i=>{ const px=i%W; for(const j of [px>0?i-1:-1,px<W-1?i+1:-1,i-W,i+W]) if(j>=0&&j<n&&!isBg[j]&&!L[j]){ L[j]=l; N.push(j); } }); Q=N; }
+    for(let i=0;i<n;i++){ if(!L[i]||L[i]>2) continue; const px=i%W, py=(i/W)|0, f=[0,0,0]; let w=0; for(let y=-4;y<=4;y++) for(let q=-4;q<=4;q++){ const u=px+q, v=py+y; if(u<0||v<0||u>=W||v>=H) continue; const j=v*W+u; if(isBg[j]||L[j]&&L[j]<3) continue; const k=1/(1+q*q+y*y); for(let c=0;c<3;c++) f[c]+=d[j*4+c]*k; w+=k; } if(!w) continue;
+      let a=0, m=0; for(let c=0;c<3;c++){ f[c]/=w; a+=(d[i*4+c]-bg[c])*(f[c]-bg[c]); m+=(f[c]-bg[c])**2; } a=m?a/m:1; if(a<.93) FX.set(i,[f[0],f[1],f[2],a<.15?0:Math.min(250,Math.round(a*255))]); } }
+  else if(!alphaMode){ const sn=new Uint8Array(n); for(let s=0;s<n;s++){ if(isBg[s]||sn[s]||!bgLike(s)) continue; const A=[s]; sn[s]=1; for(let h=0;h<A.length;h++){ const i=A[h], px=i%W, py=(i/W)|0; for(const j of [px>0?i-1:-1,px<W-1?i+1:-1,py>0?i-W:-1,py<H-1?i+W:-1]) if(j>=0&&!isBg[j]&&!sn[j]&&bgLike(j)){ sn[j]=1; A.push(j); } } if(A.length>big*.012) A.forEach(i=>hol[i]=1); } }
   const vbig=Math.max(...views.map(v=>v.a)); views=views.filter(v=>v.a>=vbig*.12).sort((a,b)=>a.x0-b.x0).slice(0,4);
   return views.map(v=>{ const bw=v.x1-v.x0+1, bh=v.y1-v.y0+1, c=document.createElement("canvas"); c.width=bw; c.height=bh; c._r={x:v.x0/k,y:v.y0/k,w:bw/k,h:bh/k}; const cx=c.getContext("2d"), o=cx.createImageData(bw,bh), ids=new Set(v.ids);
-    for(let yy=0;yy<bh;yy++) for(let xx=0;xx<bw;xx++){ const i=(v.y0+yy)*W+v.x0+xx, q=i*4, p=(yy*bw+xx)*4; o.data[p]=d[q]; o.data[p+1]=d[q+1]; o.data[p+2]=d[q+2]; o.data[p+3]=ids.has(lab[i])?hol[i]?254:255:0; }
+    for(let yy=0;yy<bh;yy++) for(let xx=0;xx<bw;xx++){ const i=(v.y0+yy)*W+v.x0+xx, q=i*4, p=(yy*bw+xx)*4; o.data[p]=d[q]; o.data[p+1]=d[q+1]; o.data[p+2]=d[q+2]; o.data[p+3]=ids.has(lab[i])&&!isBg[i]?hol[i]?254:255:0; const e=o.data[p+3]&&FX.get(i); if(e){ o.data[p]=e[0]; o.data[p+1]=e[1]; o.data[p+2]=e[2]; o.data[p+3]=e[3]; } }
     cx.putImageData(o,0,0); return c; }); }
 /* 輪廓 × 輪廓 → 立體（Surface Nets：表面圓滑、不會一格一格） */
 function lsHullMesh(front,side,back,split,top){
