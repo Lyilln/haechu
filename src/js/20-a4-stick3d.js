@@ -176,8 +176,8 @@ const STICK3D=(()=>{
   function mount(el,ds,o={}){
     el.classList.add("ls3d"); el.innerHTML=`<span class="ls-halo"></span><canvas></canvas>${o.controls?`<span class="ls-ctl">${el.closest(".ls-stage")?`<button type="button" data-m="night" class="${o.night?"on":""}">${o.night?"開燈":"關燈看"}</button>`:""}<button type="button" data-m="reset">轉回正面</button></span>`:""}`;
     const cv=el.querySelector("canvas"), halo=el.querySelector(".ls-halo"), ctx=cv.getContext("2d");
-    const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,night:!!o.night,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,pl:0,out:0,em:o.bright?1:0,lit:o.lit==null?1:o.lit}; if(o.shot) st.pitch=.04;
-    st.sc=o.zoom||1; if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
+    const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,night:!!o.night,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,pl:0,out:0,em:o.bright?1:0,lit:o.lit==null?1:o.lit}; if(o.shot) st.pitch=o.pitch==null?.04:o.pitch;
+    st.sc=(o.zoom||1)*(o.shot&&Math.abs(o.pitch||0)>1.4?1.9:1); if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
     const api={el,cv,ctx,halo,st,ds,o,m:null,set(k,v){ if(k==="rv"){ st.rv+=v; return; } st[k]=v; if(k==="glow") applyGlow(); }, plug(v){ st.out=v?0:1; st.low=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches); if(o.onPlug) o.onPlug(!!v); el.dispatchEvent(new CustomEvent("lsplug",{bubbles:true,detail:!!v})); },update(nd){ api.ds=nd; ready(); }, rig(g){ api.rg=g; rigs.add(g); scene.add(g); },destroy(){ st.dead=true; live.delete(api); if(api.rg){ rigs.delete(api.rg); scene.remove(api.rg); api.rg.traverse(m=>{ if(m.geometry) m.geometry.dispose(); (Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{ if(x){ if(x.map) x.map.dispose(); x.dispose(); } }); }); api.rg=null; } }};
     function applyGlow(){ if(o.mic||el.closest(".concert-ls")||!/^#[0-9a-f]{6}$/i.test(st.glow||"")){ api.soft=0; halo.style.background=`radial-gradient(circle,${st.glow}cc 0%,${st.glow}55 35%,transparent 68%)`; return; }
       /* 1/2 中間亮、往外慢慢散掉；黃色變暗會像土黃，外圈往橘色偏一點才像燈光 */
@@ -195,7 +195,7 @@ const STICK3D=(()=>{
         if(q&&!st.swing){ const d1=Math.hypot(p.x-q.x,p.y-q.y); if(d0>8) st.sc=Math.max(.7,Math.min(3,st.sc*d1/d0)); st.px+=dx/H*2.1; st.py-=dy/H*2.1; return; }   /* 兩指：放大、移動 */
         if(o.pot&&pts.size===1&&!st.out&&!st.pl){ st.lift=(st.lift||0)*.9-dy; if(st.lift>46&&st.lift>Math.abs(dx)*3){ st.lift=0; api.plug(false); } }   /* 往上一拉就拔出來 */
         if(pts.size===1&&st.swing){ st.rv=dx*.006; st.roll=Math.max(-.6,Math.min(.6,st.roll+st.rv)); st.sv=dy*.005; st.sw=Math.max(-.6,Math.min(.6,st.sw+st.sv)); if(o.onSwing) o.onSwing(Math.abs(dx)+Math.abs(dy)); return; }
-        if(pts.size===1){ if(st.mode==="move"||e.shiftKey){ st.px+=dx/H*4.2; st.py-=dy/H*4.2; } else { st.yaw+=dx*.012; st.vy=dx*.012; st.pitch=Math.max(-1.1,Math.min(1.1,st.pitch+dy*.008)); } } });
+        if(pts.size===1){ if(st.mode==="move"||e.shiftKey){ st.px+=dx/H*4.2; st.py-=dy/H*4.2; } else { st.yaw+=dx*.012; st.vy=dx*.012; st.pitch=Math.max(-1.5,Math.min(1.5,st.pitch+dy*.008)); } } });
       const up=e=>{ pts.delete(e.pointerId); }; cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
       el.querySelectorAll(".ls-ctl button").forEach(b=>b.addEventListener("click",ev=>{ ev.stopPropagation(); const m=b.dataset.m; if(m==="reset"){ reset(); st.yaw=0; st.touch=performance.now()+2500; return; } st.night=!st.night; b.textContent=st.night?"開燈":"關燈看"; b.classList.toggle("on",st.night); const sg=el.closest(".ls-stage"); if(sg) sg.classList.toggle("night",st.night); })); }
     api.pts=pts; return api; }
