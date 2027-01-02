@@ -183,22 +183,22 @@ function thDarkFrom(d){ const [h,s]=rgb2hsl(hexRgb(d.light.ac)); d.dark=thPalett
 const relLum=h=>{ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; const [r,g,b]=hexRgb(h); return .2126*f(r)+.7152*f(g)+.0722*f(b); };
 const contrast=(a,b)=>{ const A=relLum(a), B=relLum(b); return (Math.max(A,B)+.05)/(Math.min(A,B)+.05); };
 function thCheck(d){ const W=[], vs=d.modes==="both"?["light","dark"]:[d.modes];
-  if(!d.cover) W.push({hard:1,t:"還沒放封面"}); if(!thArtOf(d)) W.push({hard:1,t:"還沒放主角插圖"});
+  if(!d.cover) W.push({hard:1,s:0,f:"cover",t:"還沒放封面"}); if(!thArtOf(d)) W.push({hard:1,s:0,f:"art",t:"還沒放主角插圖"});
   vs.forEach(k=>{ const v={...TH_DEF[k],...(d[k]||{})}, nm=k==="dark"?"深色版":"淺色版";
-    if(contrast(v.ink,v.bg)<4.5) W.push({t:`${nm}：文字和背景太接近，會看不清楚`});
-    if(contrast(v.sub,v.bg)<2.6) W.push({t:`${nm}：次要文字太淡`});
-    if(contrast(thTxtOn(v.bubA,v),v.bubA)<3) W.push({t:`${nm}：藝人對話框裡的字會看不清楚`});
-    if(contrast(thTxtOn(v.bubM,v),v.bubM)<3) W.push({t:`${nm}：我的對話框裡的字會看不清楚`});
-    if(contrast(v.ink,v.bar)<3) W.push({t:`${nm}：輸入列的字會看不清楚`});
-    if(contrast(v.ac,v.bg)<1.8) W.push({t:`${nm}：主色和背景太像，按鈕會不明顯`});
-    if(k==="dark"&&lumHex(v.bg)>.35) W.push({t:"深色版的背景太亮了"}); if(k==="light"&&lumHex(v.bg)<.6) W.push({t:"淺色版的背景太暗了"}); });
+    if(contrast(v.ink,v.bg)<4.5) W.push({s:2,t:`${nm}：文字和背景太接近，會看不清楚`});
+    if(contrast(v.sub,v.bg)<2.6) W.push({s:2,t:`${nm}：次要文字太淡`});
+    if(contrast(thTxtOn(v.bubA,v),v.bubA)<3) W.push({s:2,t:`${nm}：藝人對話框裡的字會看不清楚`});
+    if(contrast(thTxtOn(v.bubM,v),v.bubM)<3) W.push({s:2,t:`${nm}：我的對話框裡的字會看不清楚`});
+    if(contrast(v.ink,v.bar)<3) W.push({s:2,t:`${nm}：輸入列的字會看不清楚`});
+    if(contrast(v.ac,v.bg)<1.8) W.push({s:2,t:`${nm}：主色和背景太像，按鈕會不明顯`});
+    if(k==="dark"&&lumHex(v.bg)>.35) W.push({s:2,t:"深色版的背景太亮了"}); if(k==="light"&&lumHex(v.bg)<.6) W.push({s:2,t:"淺色版的背景太暗了"}); });
   const M=d.meta||{}, need=["art","pattern","strip","deco","deco2"].concat(Object.keys(M).filter(f=>f.startsWith("icons.")));
   const NM=f=>({cover:"封面",art:"主角插圖",pattern:"背景圖案",strip:"花邊",deco:"對話框裝飾（上）",deco2:"對話框裝飾（下）"})[f]||("選單圖示 "+((TH_TABS_ALL.find(x=>x[0]===f.slice(6).replace("_on",""))||[])[1]||"")+(f.endsWith("_on")?"（選中）":""));
-  [...new Set(need)].forEach(f=>{ const m=M[f]; if(m&&!m.alpha) W.push({t:`${NM(f)}不是透明底，放在背景上會有一塊方框`}); });
-  Object.entries(M).forEach(([f,m])=>{ const min=f==="cover"?450:f==="art"?400:f==="strip"?600:f==="pattern"?120:f==="deco"||f==="deco2"?40:80, side=f==="strip"?m.w:Math.min(m.w,m.h); if(side<min) W.push({t:`${NM(f)}太小了（${m.w}×${m.h}），放大會糊`}); });
-  const kb=JSON.stringify(d).length/1024; if(kb>900&&!(HB_ON&&MEDIA_URL)) W.push({t:`整套素材太大（約 ${Math.round(kb)} KB），請換小一點的圖`});
+  [...new Set(need)].forEach(f=>{ const m=M[f]; if(m&&!m.alpha) W.push({s:f.startsWith("icons.")?1:0,f,bg:1,t:`${NM(f)}還有底色，會看到一塊方框`}); });
+  Object.entries(M).forEach(([f,m])=>{ const min=f==="cover"?450:f==="art"?400:f==="strip"?600:f==="pattern"?120:f==="deco"||f==="deco2"?40:80, side=f==="strip"?m.w:Math.min(m.w,m.h); if(side<min) W.push({s:f.startsWith("icons.")?1:0,f,t:`${NM(f)}太小了（${m.w}×${m.h}），放大會糊`}); });
+  const kb=JSON.stringify(d).length/1024; if(kb>900&&!(HB_ON&&MEDIA_URL)) W.push({s:0,t:`整套素材太大（約 ${Math.round(kb)} KB），請換小一點的圖`});
   return W; }
-const thCheckHtml=d=>{ const W=thCheck(d); return `<section class="card studio th-chk"><h3>自動檢查</h3>${W.length?`<ul>${W.map(w=>`<li class="${w.hard?"hard":""}">${w.t}</li>`).join("")}</ul>`:`<p class="th-ok">✓ 都沒問題</p>`}</section>`; };
+const thCheckHtml=d=>{ const W=thCheck(d).filter(w=>w.s===2); return `<div class="th-chk tmk-cw">${W.length?`${W.map(w=>`<p>${w.t}</p>`).join("")}<button data-a="tmkFix">幫我調到看得清楚</button>`:""}</div>`; };   /* 顏色那一步：只講顏色的事，按一下就修好 */
 
 /* ④ 素材說明頁（用貓咪主題當範例，數字標出每張圖的位置） */
 function openThGuide(){ const t=thById("th_ms_cat")||thDraft(route().id); const pin=(n,x,y)=>`<i class="thg-pin" style="left:${x}%;top:${y}%">${n}</i>`;
@@ -212,7 +212,7 @@ function openThGuide(){ const t=thById("th_ms_cat")||thDraft(route().id); const 
   setLayer(`<div class="thg" role="dialog" aria-label="素材說明"><header><span></span><b>素材說明</b><button data-a="tCloseLayer" aria-label="關閉">${XI}</button></header><div class="thg-b">
     <div class="thg-mk">${[["chat",[pin(1,72,68),pin(2,18,30),pin(3,40,84),pin(4,63,18)]],["home",[pin(5,50,95)]]].map(([k,p])=>`<div class="thg-m">${thMock(k,t,false,.44)}${p.join("")}</div>`).join("")}</div>
     <h3>每張圖</h3><div class="thg-list">${SPEC.map(([n,nm,file,size,tip,req])=>`<div class="thg-it"><i class="thg-pin s">${n}</i><div><b>${nm}${req?`<em>${req}</em>`:""}</b><code>${file}</code><small>${size}</small><p>${tip}</p></div></div>`).join("")}</div>
-    <h3>一次上傳整包</h3><p class="thg-p">把圖照上面的檔名放進同一個 .zip，按「整包上傳」選這個檔案，App 會自動放到對的位置。也可以不壓縮，直接一次選多張圖。檔名也可以用中文：封面、主角插圖、背景圖案、花邊、對話框裝飾。</p>
-    <h3>顏色</h3><p class="thg-p">放好封面或主角插圖後，App 會自動抓顏色配好淺色和深色兩組，再自己微調就好。字太淡、看不清楚的話，「自動檢查」會提醒。</p>
-    <h3>為什麼要透明 PNG</h3><p class="thg-p">透明底的圖可以疊在任何背景上，淺色深色都不會有白框，App 也會自動裁掉多餘的空白、幫你置中。</p>
+    <h3>一次上傳整包</h3><p class="thg-p">把圖照上面的檔名放進同一個 .zip，在「圖片」那一步最下面按「一次放一整包」選這個檔案，App 會自動放到對的位置。也可以不壓縮，直接一次選多張圖。檔名也可以用中文：封面、主角插圖、背景圖案、花邊、對話框裝飾。</p>
+    <h3>顏色</h3><p class="thg-p">放好封面或主角插圖後，App 會自動抓顏色配好淺色和深色兩組，再自己微調就好。字太淡、看不清楚的話會提醒，按「幫我調到看得清楚」就會修好。</p>
+    <h3>圖要怎麼去背</h3><p class="thg-p">直接放原圖就好。圖有底色的話，App 會跳出去背畫面，先自動去一次，沒去乾淨的地方再用手指點掉或擦掉，去過頭了可以補回來。</p><p class="thg-p">底很花的照片（例如人像），用 iPhone 相簿比較乾淨：在相簿打開照片，長按主角，選「拷貝」，回到去背畫面按「貼上」。</p>
   </div></div>`,"thg"); }

@@ -1,43 +1,17 @@
 /* ---------- 做主題：管理員自己做，或藝人送申請 ---------- */
 const thBlank=()=>{ const s=session()||{}, m=s.member&&MEMBERS[s.member]; return {name:"",desc:"",scope:m?"member":"group",gid:m?m.group:(GROUPS[0]||{}).id||"",mid:s.member||"",price:0,modes:"both",light:{...TH_DEF.light},dark:{...TH_DEF.dark},icons:{},cover:"",pattern:"",art:"",strip:"",deco:"",deco2:""}; };
 function thDraft(id){ if(!ui.thDraft||ui.thDraft._for!==(id||"new")){ const t=id&&thById(id), b=thBlank(); const d={...b,...(t?JSON.parse(JSON.stringify(session().role!=="admin"&&t.upd?{...t,...t.upd}:t)):{}),_for:id||"new"}; delete d.upd;
-    d.light={...TH_DEF.light,...(d.light||{})}; d.dark={...TH_DEF.dark,...(d.dark||{})}; d.icons=d.icons||{}; if(!d.art) d.art=thArtOf(d); ui.thDraft=d; ui.thEdV=ui.thEdV||"light"; } return ui.thDraft; }
+    d.light={...TH_DEF.light,...(d.light||{})}; d.dark={...TH_DEF.dark,...(d.dark||{})}; d.icons=d.icons||{}; if(!d.art) d.art=thArtOf(d); ui.thDraft=d; ui.thStep=0; ui.thEdV=ui.thEdV||"light"; } return ui.thDraft; }
 const thEdVar=d=>d.modes==="both"?(ui.thEdV||"light"):d.modes;
-function thEdPv(d){ const dk=thEdVar(d)==="dark"; return ["home","chat"].map(k=>`<figure>${thMock(k,d,dk,.42)}<figcaption>${{home:"主畫面",chat:"TIE 聊天室"}[k]}</figcaption></figure>`).join(""); }
-function viewThEdit(id){ const s=session(), adm=s.role==="admin", d=thDraft(id), me=s.member&&MEMBERS[s.member], ev=thEdVar(d), v=d[ev];
-  const lab=t=>`<span class="fld-lab">${t}</span>`;
-  const up=(f,cur,ttl,kind="")=>`<div class="th-slot ${kind}">${cur?`<button class="th-icb has" data-a="thImgX" data-f="${f}" aria-label="移除${ttl}"><img src="${cur}" alt=""><i>${XI}</i></button>`:`<label class="th-icb">＋<input type="file" accept="image/*" class="th-up" data-f="${f}" hidden></label>`}<small>${ttl}</small></div>`;
-  const groups=adm?GROUPS:GROUPS.filter(g=>me&&g.id===me.group);
-  const members=adm?Object.entries(MEMBERS).filter(([,m])=>!m.official):me?[[s.member,me]]:[];
-  return `<header class="top core-top"><div class="top-row"><button class="icon-btn" data-a="back" aria-label="返回">${I.back}</button><div class="top-title">${adm?(id?"編輯主題":"新增主題"):"申請主題"}</div><span class="sh-sp"></span></div></header><main class="page th-ed">
-    <div class="thd-pv th-ed-pv">${thEdPv(d)}</div>
-    <div class="th-tools"><button class="btn btn-soft btn-sm" data-a="thGuide">素材說明</button><label class="btn btn-main btn-sm th-upb">整包上傳<input type="file" accept=".zip,application/zip,image/*" multiple class="th-zip" hidden></label></div>
-    ${ui.thImportRep&&ui.thImportRep.skip.length?`<p class="th-rep">這些檔名對不上，沒有放進去：${ui.thImportRep.skip.map(esc).join("、")}</p>`:""}
-    ${thCheckHtml(d)}
-    <section class="card studio"><h3>基本資料</h3>
-      ${lab("主題名稱")}<label class="field"><input class="th-in" data-f="name" maxlength="20" placeholder="輸入文字" value="${esc(d.name)}"></label>
-      ${lab("介紹")}<label class="field th-ta"><textarea class="th-in" data-f="desc" maxlength="200" rows="3" placeholder="輸入文字">${esc(d.desc||"")}</textarea></label>
-      ${lab("對象")}<div class="chips wrap">${adm?`<button class="chip ${d.scope==="app"?"on":""}" data-a="thScope" data-v="app">HAECHU官方</button>`:""}<button class="chip ${d.scope==="group"?"on":""}" data-a="thScope" data-v="group">團</button><button class="chip ${d.scope==="member"?"on":""}" data-a="thScope" data-v="member">藝人</button></div>
-      <div class="chips wrap">${d.scope==="app"?"":d.scope==="group"?groups.map(g=>`<button class="chip ${d.gid===g.id?"on":""}" data-a="thWho" data-v="${g.id}">${esc(g.name)}</button>`).join(""):members.map(([mid,m])=>`<button class="chip ${d.mid===mid?"on":""}" data-a="thWho" data-v="${mid}">${esc(m.name)}</button>`).join("")}</div>
-      ${lab("價格")}<div class="chips wrap th-pxs">${[0,...PX3].map(n=>`<button type="button" class="chip ${pxFit(d.price)===n?"on":""}" data-a="thPx" data-v="${n}">${n?fmt(n)+" 積分":"免費"}</button>`).join("")}<input class="th-in" data-f="price" type="hidden" value="${pxFit(d.price)}"></div>
-      ${lab("淺色／深色")}<div class="chips wrap">${[["both","淺色＋深色"],["light","只有淺色"],["dark","只有深色"]].map(([k,l])=>`<button class="chip ${d.modes===k?"on":""}" data-a="thModes" data-v="${k}">${l}</button>`).join("")}</div>
-    </section>
-    <section class="card studio"><div class="th-edh"><h3>配色</h3>${d.modes==="both"?`<div class="seg2 th-seg sm" style="--i:${ev==="dark"?1:0}"><i class="seg2-ind"></i><button class="${ev==="dark"?"":"on"}" data-a="thEdV" data-v="light">淺色版</button><button class="${ev==="dark"?"on":""}" data-a="thEdV" data-v="dark">深色版</button></div>`:""}</div>
-      <div class="th-tools in"><button class="btn btn-soft btn-sm" data-a="thAutoCol">從圖片自動配色</button>${d.modes==="both"?`<button class="btn btn-soft btn-sm" data-a="thDarkGen">用淺色版產生深色版</button>`:""}</div>
-      <div class="th-cgrid">${TH_COLS.map(([k,l])=>`<label class="th-c"><input type="color" class="th-in" data-f="${ev}.${k}" value="${v[k]}"><span>${l}</span></label>`).join("")}</div></section>
-    <section class="card studio"><h3>圖片</h3><p class="th-need">封面和主角插圖一定要放，其他可以不放。</p>
-      <div class="th-slots">${up("cover",d.cover,"封面（必要）","tall")}${up("art",d.art,"主角插圖（必要）","tall")}${up("pattern",d.pattern,"背景圖案")}${up("strip",d.strip,"花邊","wide")}${up("deco",d.deco,"對話框裝飾（上）")}${up("deco2",d.deco2,"對話框裝飾（下）")}</div>
-
-      ${[["粉絲端",TH_TABS],["藝人端",TH_TABS_ART]].map(([w,L])=>`${lab("選單圖示・"+w)}<div class="th-icons">${L.map(([k,l])=>up("icons."+k,d.icons[k],l)).join("")}</div>
-      <p class="th-need th-sub">選中時（像 LINE 換一個動作；沒放就用上面那張）</p><div class="th-icons">${L.map(([k,l])=>up("icons."+k+"_on",d.icons[k+"_on"],l)).join("")}</div>`).join("")}</section>
-    <button class="btn btn-main btn-block" data-a="thSave" data-v="${id||""}">${adm?"儲存並上架":"送出申請"}</button>
-  </main>`; }
+function thEdPv(d){ const dk=thEdVar(d)==="dark"; return (ui.thStep===1?["home","chat"]:["chat","home"]).map(k=>`<figure>${thMock(k,d,dk,.46)}<figcaption>${{home:"主畫面",chat:"TIE 聊天室"}[k]}</figcaption></figure>`).join(""); }
+/* 1/2 她：申請主題 UI、UX 更新 → 一長頁改成四步（圖片、圖示、顏色、資料），預覽一直在最上面；畫面和去背在 18-3-tint-step.js */
+function viewThEdit(id){ return tmkView(id); }
 /* 11/17 送出時把圖片放到圖片伺服器，主題裡只存連結（水彩、透明底的圖很大，整包存在共用資料裡每支手機都要下載） */
 async function thUpImgs(d){ if(!(HB_ON&&MEDIA_URL)) return; const tag="th_"+Date.now().toString(36)+"_", up=async(o,k)=>{ const v=o[k]; if(typeof v!=="string"||!v.startsWith("data:")) return; try{ const b=await (await fetch(v)).blob(), u=await hbImgUrl(tag+k+(b.type==="image/jpeg"?".jpg":".png"),b); if(u) o[k]=u; }catch(e){} };
   for(const k of ["cover","art","pattern","strip","deco","deco2"]) await up(d,k); for(const k of Object.keys(d.icons||{})) await up(d.icons,k); }
 async function thSave(id){ const s=session(), adm=s.role==="admin", d=thDraft(id);
-  if(!d.name.trim()){ toast("請輸入主題名稱"); return; }
-  { const hard=thCheck(d).filter(w=>w.hard); if(hard.length){ toast(hard.map(w=>w.t).join("、")); return; } }
+  if(!d.name.trim()){ toast("請輸入主題名稱"); tmkStep(3); return; }
+  { const hard=thCheck(d).filter(w=>w.hard); if(hard.length){ toast(hard.map(w=>w.t).join("、")); tmkStep(0); return; } }
   if(d.scope==="member"&&!MEMBERS[d.mid]){ toast("請選藝人"); return; }
   if(d.scope==="group"&&!groupOf(d.gid)){ toast("請選團"); return; }
   if(ui.thSaving) return; if(HB_ON&&MEDIA_URL&&JSON.stringify(d).includes("data:image")){ ui.thSaving=1; toast("正在上傳圖片…"); try{ await thUpImgs(d); }finally{ ui.thSaving=0; } }
@@ -51,7 +25,7 @@ async function thSave(id){ const s=session(), adm=s.role==="admin", d=thDraft(id
     else L.unshift({...base,id:uid("th"),by:adm?"admin":"artist",owner:s.email,status:adm?"on":"pending",ts:Date.now()});
     saveThemes(L);
   }catch(e){ toast("圖片太大，存不下來，請換小一點的圖"); return; }
-  ui.thDraft=null; applyTheme(); toast(adm?"已上架到 "+TH_STORE:"已送出，等管理員審核"); navBack(); }
+  if(!id) tmkDrop(); ui.thDraft=null; applyTheme(); toast(adm?"已上架到 "+TH_STORE:"已送出，等管理員審核"); navBack(); }
 const TH_ST={on:"上架中",off:"已下架",pending:"審核中",rejected:"沒有通過"};
 function thAdminRow(t,mine){ return `<div class="th-ar">${thCover(t,"row")}<div class="th-ar-b"><b>${esc(t.name)}</b><small>${t.scope==="member"?"藝人":"團"}・${esc(thFor(t))}・${thModeTxt(t)}・${t.price?fmt(t.price)+" 積分":"免費"}</small><span class="th-st ${t.upd?"pending":t.status}">${t.upd?"更新審核中":TH_ST[t.status]||""}${t.by==="artist"&&!mine?"・藝人申請":""}</span>${(()=>{ const n=thCheck(t).length; return n?`<span class="th-warn">⚠ ${n} 個提醒</span>`:`<span class="th-good">✓ 自動檢查沒問題</span>`; })()}
   <div class="th-ar-a"><button class="btn btn-soft btn-sm" data-a="thOpen" data-v="${t.id}">預覽</button>${mine?`<button class="btn btn-soft btn-sm" data-a="thEdit" data-v="${t.id}">${t.status==="on"?"更新":"編輯"}</button>`:t.upd?`<button class="btn btn-soft btn-sm" data-a="thOpen" data-v="upd:${t.id}">看更新</button><button class="btn btn-main btn-sm" data-a="thUpOk" data-v="${t.id}">通過更新</button><button class="btn btn-soft btn-sm" data-a="thUpNo" data-v="${t.id}">退回</button>`:t.status==="pending"?`<button class="btn btn-main btn-sm" data-a="thOk" data-v="${t.id}">通過</button><button class="btn btn-soft btn-sm" data-a="thNo" data-v="${t.id}">退回</button>`
