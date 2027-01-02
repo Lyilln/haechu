@@ -393,15 +393,14 @@ html body .snmi-red:not(.x-x){color:rgb(237,73,86)!important}.snmi-red b{font-we
 .smp-hd{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--s2)}
 .smp-cv{flex:none;width:48px;height:48px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--s1)}.smp-cv img,.smp-cv i{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-style:normal;color:#fff;font-weight:800}.smp-ci{background:linear-gradient(135deg,#B794FF,#FF6FA8)}.smp-ci .si{width:22px;height:22px}
 .smp-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.smp-ht b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smp-ht small{font-size:12.5px;color:var(--ink-3)}.smp-ht input{height:36px;padding:0 10px;font-size:15px}
-.smp-pl{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--violet,#8843FB);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px color-mix(in srgb,var(--violet,#8843FB) 40%,transparent)}.smp-pl .si{width:18px;height:18px;fill:currentColor}.smp-pl.on{background:var(--ink,#fff);color:var(--bg,#000)}
-.smp-time{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:18px 0 10px;font-variant-numeric:tabular-nums}.smp-time b{font-size:26px;font-weight:800;letter-spacing:.02em}.smp-time span{font-size:14px;color:var(--ink-3);font-weight:600}
-.smp{position:relative;height:76px;border-radius:16px;overflow:hidden;background:var(--s2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.smp.drag{cursor:grabbing}
-.smp-strip{position:absolute;left:0;top:14px;bottom:14px;display:flex;align-items:center;will-change:transform}.smp:not(.drag) .smp-strip{transition:transform .18s ease-out}
-.smp-strip i{flex:none;width:3px;margin-right:2px;border-radius:2px;background:var(--ink,#fff);opacity:.9}
-.smp-sh{position:absolute;top:0;bottom:0;width:19%;z-index:1;pointer-events:none}.smp-sh.l{left:0;background:linear-gradient(90deg,var(--s2) 30%,color-mix(in srgb,var(--s2) 55%,transparent))}.smp-sh.r{right:0;background:linear-gradient(270deg,var(--s2) 30%,color-mix(in srgb,var(--s2) 55%,transparent))}
-.smp-win{position:absolute;left:50%;top:6px;bottom:6px;transform:translateX(-50%);z-index:2;border-radius:12px;border:2.5px solid var(--violet,#8843FB);box-shadow:0 0 0 999px color-mix(in srgb,var(--s2) 55%,transparent),0 0 18px color-mix(in srgb,var(--violet,#8843FB) 45%,transparent);pointer-events:none;overflow:hidden}
-.smp-win em{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--violet,#8843FB) 30%,transparent)}
-.smp-tip{margin:10px 0 2px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+.smp-pl{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--violet,#8843FB);color:#fff;display:grid;place-items:center;box-shadow:none}.smp-pl .si{width:18px;height:18px;fill:currentColor}
+.smp{position:relative;height:104px;margin:18px -4px 0;color:var(--ink);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.smp.drag{cursor:grabbing}.smp.st{cursor:default}
+.smp canvas,.smp-ov canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.smp-win{position:absolute;left:50%;top:4px;bottom:4px;transform:translateX(-50%);border-radius:18px;border:2px solid var(--violet,#8843FB);background:color-mix(in srgb,var(--violet,#8843FB) 7%,transparent);pointer-events:none;transition:background-color .15s}.smp.drag .smp-win{background:color-mix(in srgb,var(--violet,#8843FB) 14%,transparent)}
+.smp-time{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:10px 0 0;font-variant-numeric:tabular-nums}.smp-time b{font-size:17px;font-weight:800;color:var(--ink)}.smp-time i{font-style:normal;font-size:14px;color:var(--ink-3)}
+.smp-ov{position:relative;height:40px;margin-top:16px;border-radius:12px;background:var(--s2);color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.smp-th{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;border-radius:12px;border:2px solid var(--violet,#8843FB);background:color-mix(in srgb,var(--violet,#8843FB) 12%,transparent);pointer-events:none}
+.smp-tip{display:flex;justify-content:space-between;margin:7px 2px 4px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
 /* 置頂公告右上角的閃爍圓點：iPhone 放大縮小（transform）會被上下裁掉 → 改成往外擴散的光圈，圓點本身不動 */
 .pin-ping{flex:none;animation:pinPing 1.4s ease-out infinite!important;transform:none!important}

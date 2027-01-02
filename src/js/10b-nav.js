@@ -34,7 +34,16 @@ function navGo(b){ const nav=b.closest(".nav"), sn=nav.classList.contains("sn-na
   navLater(b,`.nav .nav-btn[data-v="${b.dataset.v}"]`,()=>{ if(!sn){ if(NAV_BASE+NAV_D===0&&h0!==location.hash) TABY.set(h0,{y:y0,t:Date.now()}); const o=TABY.get(location.hash); if(o&&h0!==location.hash&&Date.now()-o.t<6e5&&o.y>60&&!document.querySelector("#chat-end,main.fm,.sn-nav2")) window.scrollTo(0,o.y); } setTimeout(navFix,120); });
   return true; }
 /* 管理員上面的 粉絲／藝人／管理：一樣先滑過去再換頁 */
-function secMark(sw,r){ const i=["fan","artist","admin"].indexOf(r), W=sw.querySelector(".uni-sw-in"), f=parseFloat(W.style.getPropertyValue("--i")); sw.className="uni-sw s-"+r; W.style.setProperty("--i",i); sw.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===i)); AN.lens(W.querySelector(".uni-sw-ind"),f,i); }
+/* 1/2 換頁時整條切換列會被拿下來再裝回去，動畫會退回起點停住，頁面做完才跳過去（她錄影）。
+   → 滑的那條另外畫一份蓋在上面、不在頁面裡，頁面怎麼重畫都不會斷；字的顏色跟著膠囊經過的地方換，不會黑底灰字 */
+function secMark(sw,r){ const i=["fan","artist","admin"].indexOf(r), W=sw.querySelector(".uni-sw-in"), f=parseFloat(W.style.getPropertyValue("--i")), g=secGhost(sw,f,i); sw.className="uni-sw s-"+r; W.style.setProperty("--i",i); sw.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===i)); if(g) document.body.appendChild(g); if(g) secRun(g,sw,i); }
+function secGhost(sw,f,i){ const o=document.getElementById("usg"); let p=f; if(o){ try{ const P=o.querySelector(".usg-p"), m=/matrix\(([^)]+)\)/.exec(getComputedStyle(P).transform); if(m) p=parseFloat(m[1].split(",")[4])/P.offsetWidth; }catch(e){} o.remove(); } if(!AN.ok()||!sw.animate||!(p>=0)) return null;
+  const B=[...sw.querySelectorAll("button")].map(b=>`<span>${b.innerHTML}</span>`).join(""), g=document.createElement("div"); g.id="usg"; g.setAttribute("aria-hidden","true"); g.innerHTML=`<div class="usg-in"><div class="usg-l">${B}</div><div class="usg-p"><i class="dk-keep"></i><div class="usg-l on">${B}</div></div></div>`; if(i!==1&&Math.abs(i-p)>1) g.className="thru"; g.__p=p; return g; }
+function secRun(g,sw,i){ const W=sw.querySelector(".uni-sw-in"), G=g.firstElementChild, r=W.getBoundingClientRect(); G.style.width=W.offsetWidth+"px"; G.style.height=W.offsetHeight+"px"; G.style.left="0"; G.style.top="0";
+  const q=G.getBoundingClientRect(), z=q.width/(G.offsetWidth||1)||1; G.style.left=(r.left-q.left)/z+"px"; G.style.top=(r.top-q.top)/z+"px";
+  const P=g.querySelector(".usg-p"), D=P.querySelector("i"), L=P.querySelector(".usg-l"), p=g.__p, o={duration:300+Math.abs(i-p)*40,easing:"cubic-bezier(.3,.9,.3,1)",fill:"both"}, T=x=>`translateX(${(x*100).toFixed(2)}%)`, dk=x=>Math.max(0,Math.min(1,x-1));
+  const a=P.animate([{transform:T(p)},{transform:T(i)}],o); L.animate([{transform:T(-p/3)},{transform:T(-i/3)}],o); D.animate([{opacity:dk(p)},{opacity:dk(i)}],o);
+  a.onfinish=()=>setTimeout(()=>g.remove(),60); setTimeout(()=>g.remove(),2500); }
 window.addEventListener("click",e=>{ const t=e.target&&e.target.closest?e.target:null; if(!t) return; const b=t.closest(".nav .nav-btn"), s=b?null:t.closest('.uni-sw [data-a="uniSec"]'), x=b||s; if(!x||x.__go) return;
   const stop=()=>{ e.stopImmediatePropagation(); e.preventDefault(); };
   if(b){ if(window.__navSw&&e.isTrusted){ stop(); return; } if(navGo(b)) stop(); return; }

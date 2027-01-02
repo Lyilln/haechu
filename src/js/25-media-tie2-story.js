@@ -67,39 +67,55 @@ async function snMusSong(sid){ const x=songOf(sid), g=x&&groupOf(x.gid); if(!x||
   }catch(e){} try{ c.close(); }catch(e){}
   if(!buf){ toast(gotAny?"這首歌的音訊讀不出來":v?"MV 影片還沒傳到雲端，請上傳的人打開 App 一次":"這首歌還沒有 MV 或音訊"); return; }
   snMusBuf=buf; ui.snMusT={title:x.title,artist:g.name,gid:x.gid,sid:x.id,src:"app",start:0,dur:buf.duration}; snMusSheet(); }
-/* 挑片段：像 IG 一樣，中間一個固定的 30 秒框，用手指左右拖整條聲波（手機好用，不用對準小小的滑桿） */
-const SMP={bw:5,win:0,pps:0,peaks:null,drag:null};
-function snMusPeaks(buf,n){ const d=buf.getChannelData(0), step=Math.max(1,Math.floor(d.length/n)), out=[]; let mx=0;
-  for(let i=0;i<n;i++){ let m=0; const a=i*step, e=Math.min(d.length,a+step), st=Math.max(1,Math.floor(step/60)); for(let j=a;j<e;j+=st){ const v=Math.abs(d[j]); if(v>m) m=v; } out.push(m); if(m>mx) mx=m; }
-  return out.map(v=>Math.max(.12,Math.pow(v/(mx||1),.8))); }
+/* 挑片段（1/2 重做）：上面大聲波左右拖（放手會順著滑一小段），下面整首歌的縮圖可以直接跳到副歌；
+   聲波畫在畫布上，只畫看得到的那幾根；聽到哪裡，紫色就走到哪裡 */
+const SMP={bw:5,win:0,pps:0,peaks:null,drag:null,prog:-1,raf:0,fl:0};
+function snMusPeaks(buf,n){ const d=buf.getChannelData(0), L=d.length/n, out=[];
+  for(let i=0;i<n;i++){ const a=Math.floor(i*L), e=Math.min(d.length,Math.floor((i+1)*L)), st=Math.max(1,Math.floor((e-a)/240)); let q=0,m=0,c=0; for(let j=a;j<e;j+=st){ const v=Math.abs(d[j]); q+=v*v; c++; if(v>m) m=v; } out.push(Math.sqrt(q/(c||1))*.8+m*.2); }
+  const so=[...out].sort((x,y)=>x-y), lo=so[Math.floor(n*.04)]||0, hi=so[Math.floor(n*.97)]||1, k=Math.max(1e-4,hi-lo*.7);
+  return out.map(v=>Math.max(.07,Math.min(1,Math.pow(Math.max(0,v-lo*.7)/k,1.25)))); }   /* 看平均音量，不是只看最大聲的一點：主歌小、副歌大，看得出來 */
 function snMusSheet(){ const t=ui.snMusT; if(!t) return; { const ste=document.getElementById("steRoot"); if(ste){ STE_NODE=ste; ste.remove(); } }   /* 在限動編輯裡加音樂：先把編輯畫面收起來，選完再放回去 */
-  const cov=t.src==="app"&&t.gid?songCover(t.gid,t.title):`<i class="smp-ci">${si("music")}</i>`;
+  const cov=t.src==="app"&&t.gid?songCover(t.gid,t.title):`<i class="smp-ci">${si("music")}</i>`, long=t.dur>SN_MUS_LEN+1;
   tieModal("加入音樂",`<div class="smp-hd"><span class="smp-cv">${cov}</span><span class="smp-ht">${t.src?`<b>${esc(t.title||"音樂")}</b><small>${esc(snMusArt(t)||"")}</small>`:`<input id="snMusTi" class="a-nick-in" maxlength="40" placeholder="歌名" value="${esc(t.title)}"><small>原始音訊</small>`}</span>
       <button class="smp-pl" data-a="snMusPv" type="button" aria-label="試聽">${si("play")}</button></div>
-    <div class="smp-time"><b id="snMusLb">${fmtDur(t.start)}</b><span id="snMusLb2">– ${fmtDur(Math.min(t.dur,t.start+SN_MUS_LEN))}</span></div>
-    <div class="smp" id="smp"><div class="smp-strip" id="smpS"></div><i class="smp-sh l"></i><i class="smp-sh r"></i><div class="smp-win" id="smpW"><em id="smpPg"></em></div></div>
-    <p class="smp-tip">${t.dur>SN_MUS_LEN+1?"左右拖曳聲波，選要用的 30 秒":"這首不到 30 秒，會用整首"}</p>`,`<button class="t-mbtn main" data-a="snMusOk">完成</button><button class="t-mbtn" data-a="snMusX">取消</button>`);
-  requestAnimationFrame(snMusLay); }
-function snMusLay(){ const box=document.getElementById("smp"), strip=document.getElementById("smpS"), t=ui.snMusT; if(!box||!strip||!t||!snMusBuf) return;
-  const CW=box.clientWidth, W=Math.round(Math.min(CW*.62,240)), bw=SMP.bw; SMP.win=W; SMP.pps=W/SN_MUS_LEN; const n=Math.max(8,Math.ceil(t.dur*SMP.pps/bw));
-  if(!SMP.peaks||SMP.peaks.n!==n||SMP.peaks.buf!==snMusBuf){ SMP.peaks={n,buf:snMusBuf,v:snMusPeaks(snMusBuf,n)}; }
-  strip.innerHTML=SMP.peaks.v.map(v=>`<i style="height:${Math.round(v*100)}%"></i>`).join(""); strip.style.width=n*bw+"px";
-  const w=document.getElementById("smpW"); w.style.width=Math.min(W,n*bw)+"px"; snMusPos(); }
+    <div class="smp${long?"":" st"}" id="smp"><canvas id="smpS"></canvas><div class="smp-win" id="smpW"></div></div>
+    <div class="smp-time"><b id="snMusLb"></b><i>–</i><b id="snMusLb2"></b></div>
+    ${long?`<div class="smp-ov" id="smpO"><canvas id="smpOc"></canvas><div class="smp-th" id="smpTh"></div></div><div class="smp-tip"><span>0:00</span><span>整首歌，點一下跳過去</span><span>${fmtDur(t.dur)}</span></div>`:`<div class="smp-tip"><span></span><span>這首不到 30 秒，會用整首</span><span></span></div>`}`,`<button class="t-mbtn" data-a="snMusX">取消</button><button class="t-mbtn main" data-a="snMusOk">完成</button>`,"row smp-m");
+  SMP.prog=-1; cancelAnimationFrame(SMP.fl); requestAnimationFrame(snMusLay); }
+function smpCv(c){ const k=Math.min(3,window.devicePixelRatio||1), w=c.clientWidth, h=c.clientHeight; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); } const g=c.getContext("2d"); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h); g.lineCap="round"; return [g,w,h]; }
+function snMusLay(){ const box=document.getElementById("smp"), t=ui.snMusT; if(!box||!t||!snMusBuf) return;
+  const W=Math.round(Math.min(box.clientWidth*.66,260)), cs=getComputedStyle(box); SMP.win=W; SMP.pps=W/Math.min(SN_MUS_LEN,t.dur); SMP.ink=cs.color; SMP.vio=getComputedStyle(document.getElementById("smpW")).borderTopColor;
+  const n=Math.max(8,Math.ceil(t.dur*SMP.pps/SMP.bw)), m=Math.max(20,Math.floor((document.getElementById("smpO")||box).clientWidth/3.5));
+  if(!SMP.peaks||SMP.peaks.n!==n||SMP.peaks.m!==m||SMP.peaks.buf!==snMusBuf) SMP.peaks={n,m,buf:snMusBuf,v:snMusPeaks(snMusBuf,n),o:snMusPeaks(snMusBuf,m)};
+  document.getElementById("smpW").style.width=W+"px"; snMusPos(); }
 function snMusMax(){ const t=ui.snMusT; return Math.max(0,t.dur-SN_MUS_LEN); }
-function snMusPos(){ const t=ui.snMusT, box=document.getElementById("smp"), strip=document.getElementById("smpS"); if(!t||!box||!strip) return;
-  const left=(box.clientWidth-Math.min(SMP.win,parseFloat(strip.style.width)||SMP.win))/2; strip.style.transform=`translate3d(${left-t.start*SMP.pps}px,0,0)`;
-  const a=document.getElementById("snMusLb"), b=document.getElementById("snMusLb2"); if(a) a.textContent=fmtDur(t.start); if(b) b.textContent="– "+fmtDur(Math.min(t.dur,t.start+SN_MUS_LEN)); }
-document.addEventListener("pointerdown",e=>{ const box=e.target.closest&&e.target.closest("#smp"); if(!box||!ui.snMusT) return; e.preventDefault(); try{ box.setPointerCapture(e.pointerId); }catch(x){} SMP.drag={x:e.clientX,s:ui.snMusT.start,id:e.pointerId,moved:0}; box.classList.add("drag"); if(snMusPvSrc) snMusPvStop(); });
-document.addEventListener("pointermove",e=>{ const d=SMP.drag; if(!d||e.pointerId!==d.id||!ui.snMusT) return; const dx=e.clientX-d.x; if(Math.abs(dx)>3) d.moved=1; ui.snMusT.start=Math.max(0,Math.min(snMusMax(),d.s-dx/SMP.pps)); snMusPos(); });
-const snMusUp=e=>{ const d=SMP.drag; if(!d||e.pointerId!==d.id) return; SMP.drag=null; const box=document.getElementById("smp"); if(box) box.classList.remove("drag"); if(!ui.snMusT) return; ui.snMusT.start=Math.round(ui.snMusT.start); snMusPos(); if(d.moved) snMusPv(); };   /* 放開就從新的位置試聽 */
+const snMusPos=()=>{ if(!SMP.raf) SMP.raf=requestAnimationFrame(()=>{ SMP.raf=0; smpDraw(); }); };
+function smpDraw(){ const t=ui.snMusT, c=document.getElementById("smpS"), P=SMP.peaks; if(!t||!c||!P) return;
+  const [g,w,h]=smpCv(c), x0=(w-SMP.win)/2, x1=x0+SMP.win, off=x0-t.start*SMP.pps, bw=SMP.bw, mid=h/2, H=h-34, px=SMP.prog>=0?x0+SMP.prog*SMP.win:-1; g.lineWidth=3;
+  for(let i=Math.floor(-off/bw)-1, x; (x=off+i*bw+bw/2)<w+3; i++){ const v=i>=0&&i<P.n?P.v[i]:0, inn=x>x0+1&&x<x1-1, ed=Math.min(1,Math.max(0,Math.min(x,w-x)/46)), l=v?Math.max(0,v*H/2-1.5):0;
+    g.strokeStyle=inn&&px>=x?SMP.vio:SMP.ink; g.globalAlpha=(inn?(px>=0&&px<x?.5:.92):.24)*(v?1:.5)*ed; g.beginPath(); g.moveTo(x,mid-l); g.lineTo(x,mid+l+.01); g.stroke(); }
+  const a=document.getElementById("snMusLb"), b=document.getElementById("snMusLb2"), ta=fmtDur(t.start), tb=fmtDur(Math.min(t.dur,t.start+SN_MUS_LEN)); if(a&&a.textContent!==ta) a.textContent=ta; if(b&&b.textContent!==tb) b.textContent=tb;
+  const oc=document.getElementById("smpOc"), th=document.getElementById("smpTh"); if(!oc) return; const [o,ow,oh]=smpCv(oc), s0=t.start/t.dur*ow, sw=SN_MUS_LEN/t.dur*ow, st=ow/P.m; o.lineWidth=2;
+  for(let i=0;i<P.m;i++){ const x=(i+.5)*st, l=Math.max(0,P.o[i]*(oh-14)/2-1), inn=x>=s0&&x<=s0+sw; o.strokeStyle=inn?SMP.vio:SMP.ink; o.globalAlpha=inn?1:.28; o.beginPath(); o.moveTo(x,oh/2-l); o.lineTo(x,oh/2+l+.01); o.stroke(); }
+  th.style.width=sw+"px"; th.style.transform=`translate3d(${s0}px,0,0)`; }
+const smpSet=v=>{ ui.snMusT.start=Math.max(0,Math.min(snMusMax(),v)); snMusPos(); };
+const smpZ=el=>el.getBoundingClientRect().width/(el.offsetWidth||1)||1;   /* App 整體有縮放：手指走多少，聲波就走多少 */
+const smpOv=(el,x)=>{ const r=el.getBoundingClientRect(); smpSet((x-r.left)/r.width*ui.snMusT.dur-SN_MUS_LEN/2); };
+document.addEventListener("pointerdown",e=>{ const c=e.target.closest, box=c&&e.target.closest("#smp,#smpO"); if(!box||!ui.snMusT||box.classList.contains("st")||SMP.drag) return; e.preventDefault(); try{ box.setPointerCapture(e.pointerId); }catch(x){}
+  cancelAnimationFrame(SMP.fl); snMusPvStop(); SMP.drag={x:e.clientX,s:ui.snMusT.start,id:e.pointerId,ov:box.id==="smpO",el:box,z:smpZ(box),moved:0,v:0,lx:e.clientX,lt:performance.now()}; box.classList.add("drag"); if(SMP.drag.ov) smpOv(box,e.clientX); });
+document.addEventListener("pointermove",e=>{ const d=SMP.drag; if(!d||e.pointerId!==d.id||!ui.snMusT) return; if(d.ov){ smpOv(d.el,e.clientX); return; } const dx=e.clientX-d.x, n=performance.now(), dt=n-d.lt; if(Math.abs(dx)>3) d.moved=1; if(dt>4){ d.v=d.v*.4+(e.clientX-d.lx)/dt*.6; d.lx=e.clientX; d.lt=n; } smpSet(d.s-dx/d.z/SMP.pps); });
+const smpEnd=()=>{ if(!ui.snMusT||!document.getElementById("smp")) return; smpSet(Math.round(ui.snMusT.start)); snMusPv(); };   /* 停下來就從新的位置試聽 */
+const snMusUp=e=>{ const d=SMP.drag; if(!d||e.pointerId!==d.id) return; SMP.drag=null; d.el.classList.remove("drag"); if(!ui.snMusT) return; if(d.ov){ smpEnd(); return; } if(!d.moved) return;
+  let v=performance.now()-d.lt>70?0:Math.max(-3,Math.min(3,d.v))/d.z/SMP.pps, p=performance.now(); if(Math.abs(v)*SMP.pps<.15){ smpEnd(); return; }
+  const go=n=>{ if(!ui.snMusT||!document.getElementById("smp")) return; const dt=Math.min(40,n-p), s=ui.snMusT.start; p=n; smpSet(s-v*dt); v*=Math.pow(.994,dt); if(Math.abs(v)*SMP.pps<.03||ui.snMusT.start===0||ui.snMusT.start===snMusMax()){ smpEnd(); return; } SMP.fl=requestAnimationFrame(go); }; SMP.fl=requestAnimationFrame(go); };
 document.addEventListener("pointerup",snMusUp); document.addEventListener("pointercancel",snMusUp);
 window.addEventListener("resize",()=>{ if(document.getElementById("smp")) snMusLay(); });
 let snMusPvSrc=null, snMusPvCtx=null, snMusPvT=0;
-function snMusPvStop(){ try{ if(snMusPvSrc) snMusPvSrc.stop(); }catch(e){} snMusPvSrc=null; cancelAnimationFrame(snMusPvT); const b=document.querySelector(".smp-pl"); if(b){ b.innerHTML=si("play"); b.classList.remove("on"); } const pg=document.getElementById("smpPg"); if(pg) pg.style.width="0"; }
-function snMusPv(){ if(snMusPvSrc){ snMusPvStop(); return; } try{ const AC=window.AudioContext||window.webkitAudioContext; snMusPvCtx=snMusPvCtx||new AC(); snMusPvCtx.resume&&snMusPvCtx.resume();
-  const s=snMusPvCtx.createBufferSource(), len=Math.min(SN_MUS_LEN,ui.snMusT.dur-ui.snMusT.start); s.buffer=snMusBuf; s.connect(snMusPvCtx.destination); s.start(0,ui.snMusT.start,len); s.onended=()=>{ if(snMusPvSrc===s) snMusPvStop(); }; snMusPvSrc=s;
+function snMusPvStop(){ cancelAnimationFrame(SMP.fl); const s=snMusPvSrc; snMusPvSrc=null; try{ if(s) s.stop(); }catch(e){} cancelAnimationFrame(snMusPvT); const b=document.querySelector(".smp-pl"); if(b&&b.classList.contains("on")){ b.innerHTML=si("play"); b.classList.remove("on"); } SMP.prog=-1; snMusPos(); }
+function snMusPv(){ if(snMusPvSrc){ snMusPvStop(); return; } cancelAnimationFrame(SMP.fl); try{ const AC=window.AudioContext||window.webkitAudioContext; snMusPvCtx=snMusPvCtx||new AC(); snMusPvCtx.resume&&snMusPvCtx.resume();
+  const t=ui.snMusT, s=snMusPvCtx.createBufferSource(), len=Math.min(SN_MUS_LEN,t.dur-t.start); s.buffer=snMusBuf; s.loop=true; s.loopStart=t.start; s.loopEnd=t.start+len; s.connect(snMusPvCtx.destination); s.start(0,t.start); snMusPvSrc=s;   /* 放完自己從頭再放，跟貼文上一樣 */
   const b=document.querySelector(".smp-pl"); if(b){ b.innerHTML=si("stop"); b.classList.add("on"); }
-  const t0=snMusPvCtx.currentTime, tick=()=>{ if(snMusPvSrc!==s) return; const pg=document.getElementById("smpPg"); if(pg) pg.style.width=Math.min(100,(snMusPvCtx.currentTime-t0)/len*100)+"%"; snMusPvT=requestAnimationFrame(tick); }; tick(); }catch(e){} }
+  const t0=snMusPvCtx.currentTime, tick=()=>{ if(snMusPvSrc!==s) return; if(!document.getElementById("smp")){ snMusPvStop(); return; } SMP.prog=((snMusPvCtx.currentTime-t0)%len)/len; smpDraw(); snMusPvT=requestAnimationFrame(tick); }; tick(); }catch(e){} }
 /* 剪出 30 秒；11/11 改成 44.1kHz 立體聲 MP3 128kbps（以前單聲道 22kHz 64kbps，高音都被切掉、聽起來悶悶糊糊） */
 async function snMusCut(buf,start){ const sr=44100, len=Math.min(SN_MUS_LEN,buf.duration-start), OC=window.OfflineAudioContext||window.webkitOfflineAudioContext, oc=new OC(2,Math.ceil(len*sr),sr), s=oc.createBufferSource(); s.buffer=buf;
   const g=oc.createGain(); s.connect(g); g.connect(oc.destination); g.gain.setValueAtTime(0,0); g.gain.linearRampToValueAtTime(1,.4); g.gain.setValueAtTime(1,Math.max(.5,len-1)); g.gain.linearRampToValueAtTime(0,len);   /* 頭尾淡入淡出 */
