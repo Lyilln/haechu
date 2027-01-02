@@ -310,8 +310,8 @@ header.top,.nav-in{-webkit-backface-visibility:hidden;backface-visibility:hidden
 .wsp-stick{width:auto;height:82%;max-width:80%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(80,60,120,.18))}
 .wsp-ls{width:100%;height:360px;border-radius:20px;background:radial-gradient(circle at 50% 40%,#F6F2FF,#EEE9F8)}
 .wsp-th .wsp-stick{position:absolute;top:16%;bottom:6%;left:0;right:0;margin:auto;height:78%;width:auto;max-width:88%}
-.wsp-th .wsp-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}.wsp-th:has(.wsp-ph) small{z-index:1;left:50%;right:auto;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.85);color:#6B6478}
-.wsp-phbig{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;margin-bottom:12px}
+.wsp-ph{position:absolute;z-index:0;top:0;right:0;bottom:0;left:0;overflow:hidden;border-radius:inherit;-webkit-transform:translateZ(0);transform:translateZ(0)}.wsp-ph img,.mp-c .wsp-ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}.wsp-ph img.b,.mp-c .wsp-ph img.b{z-index:0;left:-12%;top:-12%;width:124%;height:124%;object-fit:cover;-webkit-filter:blur(18px);filter:blur(18px)}.wsp-ph img.f,.mp-c .wsp-ph img.f{z-index:1;left:50%;top:50%;width:auto;height:auto;max-width:100%;max-height:100%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}.wsp-th:has(.wsp-ph) small{z-index:1;left:50%;right:auto;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.85);color:#6B6478}
+.wsp-phbig{position:relative;width:100%;padding-top:118%;border-radius:20px;margin-bottom:12px}
 .ls-photo{display:block;width:120px;aspect-ratio:1;object-fit:cover;border-radius:14px;margin:10px auto 0}
 /* 餐車付款：中間那顆不要被擠成直排 */
 .trk-ed .trk-sh{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px}

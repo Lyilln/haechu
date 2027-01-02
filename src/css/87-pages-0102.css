@@ -56,3 +56,4 @@ html[data-theme] body .ws-sl.ph b,html[data-theme] body .ws-sl.ph .ws-who{color:
 /* 1/2 主題：主角大小 */
 .th-chat.az-m .th-art{width:42%;max-width:220px;right:2%}.th-chat.az-s .th-art{width:25%;max-width:130px;right:8%;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 .mk-art.az-m{width:130px;right:6px}.mk-art.az-s{width:78px;right:24px;bottom:100px}
+.ws-sl.ph .ws-art .wsp-ph img.b{display:none}.ws-sl.ph .ws-art .wsp-ph img.f{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}

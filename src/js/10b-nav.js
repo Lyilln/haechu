@@ -14,7 +14,8 @@ let NVI0=null; const NVI=()=>NVI0||(NVI0={home:NVS(`<path d="M178,36c-20.09,0-37
   sns:NVS(`<g transform="scale(10.667)"><rect x="3.6" y="3.6" width="16.8" height="16.800" rx="5" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="16.700" cy="7.300" r="1.200"/></g>`,`<g transform="scale(10.667)"><rect x="3.600" y="3.600" width="16.800" height="16.800" rx="5" opacity=".24"/></g>`)});
 const nvIc=(k,old)=>{ const s=session(); return !s||s.role==="admin"||thCur()?old:NVI()[k]||old; };
 
-/* 通知：嵌在圖示右上角，圖示自己缺一角（沒套主題的人）；套主題的人維持原本的月亮／紅點 */
+/* 通知：嵌在圖示右上角，圖示自己缺一角（1/2 她：套主題的人也要換，不要月亮；圖示本身還是主題的圖） */
+const nvTh=(h,b)=>{ const B=nvBdg(b); return B?`<span class="nvw th c${B.c}"><span class="nvic">${h}</span><span class="nvb" aria-label="${B.c==="d"?"直播中":B.t+" 則未讀"}">${B.t}</span></span>`:h; };
 const nvBdg=b=>{ b=String(b||""); const n=b==="dot"?-1:+b.replace("moon:",""); return !n?null:n<0?{c:"d",t:""}:{c:n>9?2:1,t:n>9?"9+":String(n)}; };
 const nvIco=(k,ic,b)=>{ const s=nvIc(k,ic), B=nvBdg(b); return B?`<span class="nvw c${B.c}">${s}<span class="nvb" aria-label="${B.c==="d"?"直播中":B.t+" 則未讀"}">${B.t}</span></span>`:`<span class="nvw">${s}</span>`; };
 
