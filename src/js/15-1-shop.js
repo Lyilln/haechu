@@ -193,7 +193,7 @@ function viewAdmin(tab){
     if(tab==="banned") return uniHead("禁用字詞")+viewBanned();
     if(tab==="npcph") return uniHead("虛擬歌手照片")+viewNpcPh();
     if(tab==="debut") return viewAdDebut();
-    if(tab==="cbreq") return viewAdCbr();
+    if(tab==="cbreq") return viewAdCbr(); if(tab==="stkai") return viewAdStk();
     if(tab==="roster"){ const r0=route(), g=groupOf(r0.id); hbProfilesNow(); return r0.p==="new"?viewAdNew():g?viewAdGroup(g):viewUniArtist(); }
     if(tab==="cloud") return uniHead("雲端用量")+viewCloud();
     if(tab==="albums") return uniHead("專輯與店家")+`<main class="page">${GROUPS.length?adminAlbumHtml():NOG_HTML()}</main>`;

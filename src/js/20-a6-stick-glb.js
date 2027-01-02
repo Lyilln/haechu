@@ -39,30 +39,68 @@ function lsGlbHelp(){ setLayer(`<div class="tiei lsx-hp"><header class="tiei-top
 document.addEventListener("change",e=>{ const t=e.target; if(!t.classList||!t.classList.contains("lsx-glb")) return; const f=t.files&&t.files[0]; t.value=""; if(f){ if(layer.querySelector(".lsx-hp")) layer.innerHTML=""; lsGlbPick(f); } });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="lsGlbHelp"],[data-a="lsRot"]'); if(!t) return; e.stopImmediatePropagation(); if(t.dataset.a==="lsGlbHelp"){ lsGlbHelp(); return; } const d=ui.lsDraft; if(!d) return; const r=(d.ds.rot||[0,0,0]).slice(), i=+t.dataset.v; r[i]=(r[i]+1)%4; d.ds.rot=r; d.ds._k=null; const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.update(d.ds); },true);
 /* ---------- AI 版：背後請 TRELLIS.2 做（supabase/stick3d 藏金鑰） ----------
-   一個免費帳號一天大約一支，所以不自動送，由上傳的人確認正面圖沒問題再按
+   一個免費帳號一天大約一支 → 1/2 她：全部的人一天只能一支，先送申請，管理員核准才能做；今天核准過一支就不能再審下一支
+   申請記在 AIS_KEY（圖先傳到雲端，換手機、重開 App 都還在）；做好的模型也先傳上去，不會因為關掉就白做
    等結果的連線在手機上，離開頁面就會中斷 → 做的時候保持開著 */
 let lsAiOk=null;   /* null 還沒問、true 可以用、false 還沒開通 */
-function lsAiPing(){ if(lsAiOk!==null||lsAiPing.b||!HB_ON||!HB.tok) return; lsAiPing.b=1; hbFetch("/functions/v1/stick3d",{method:"POST",body:{a:"ping"}}).then(r=>{ lsAiOk=!!(r&&r.ok); }).catch(e=>{ if(e.net) lsAiPing.b=0; else lsAiOk=false; }).then(()=>{ if(lsAiOk&&document.getElementById("lsAdmin")&&ui.lsDraft) lsRerender(); }); }
+function lsAiPing(){ if(lsAiOk!==null||lsAiPing.b||!HB_ON||!HB.tok) return; lsAiPing.b=1; hbFetch("/functions/v1/stick3d",{method:"POST",body:{a:"ping"}}).then(r=>{ lsAiOk=!!(r&&r.ok); }).catch(e=>{ if(e.net) lsAiPing.b=0; else { lsAiOk=false; lsAiPing.e="後台的 stick3d 沒有回應，截圖給我"; } }).then(()=>{ if(lsAiOk!==null&&document.getElementById("lsAdmin")&&!ui.lsFr) lsRerender(); }); }
 /* 正面圖 → 正方形、黑底、主體置中（跟 TRELLIS.2 自己的前處理一樣） */
 async function lsAiImg(ds){ const im=await lsImg(ds.front||ds.cut); if(!im) return ""; const c0=toCanvas(im), x0=c0.getContext("2d"); if(ds.hole){ const I=x0.getImageData(0,0,c0.width,Math.max(1,Math.round(c0.height*ds.split))); for(let i=3;i<I.data.length;i+=4) if(I.data[i]===254) I.data[i]=0; x0.putImageData(I,0,0); }
   const S=1024, k=S*.94/Math.max(c0.width,c0.height), w=c0.width*k, h=c0.height*k, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d"); x.fillStyle="#000"; x.fillRect(0,0,S,S); x.imageSmoothingQuality="high"; x.drawImage(c0,(S-w)/2,(S-h)/2,w,h); return c.toDataURL("image/png"); }
-function lsAiHtml(dr){ const A=ui.lsAi; lsAiPing(); if(dr.alt) return `<div class="lsx-alt" role="tablist">${[["","App 做的"],["1","AI 做的"]].map(([k,l])=>`<button role="tab" aria-selected="${!!dr.ds.glb===!!k}" class="${!!dr.ds.glb===!!k?"on":""}" data-a="lsAlt" data-v="${k}">${l}</button>`).join("")}</div>`;
-  if(A&&A.d===dr) return `<div class="lsx-ai run" id="lsAiBar">${lsAiTxt()}</div>`; if(!lsAiOk||dr.samp||dr.ds.glb||!(dr.ds.front||dr.ds.cut)) return "";
-  return `<button class="lsx-ai" data-a="lsAi"><span><b>請 AI 做更像的版本</b><small>免費，全部的人加起來一天大約一支</small></span><em>開始</em></button>`; }
+const AIS_KEY="daisuki_stk_ai", aiSAll=()=>(S.get(AIS_KEY,[])||[]).filter(x=>x&&x.id), aiSLast=gid=>aiSAll().filter(x=>x.gid===gid&&x.st!=="gone").sort((a,b)=>b.ts-a.ts)[0]||null;
+/* 今天的名額被誰用了：今天核准的、今天真的送去做的、或之前核准但還沒做完的 */
+const aiSUsed=L=>{ const d=dayStart(Date.now()); return (L||aiSAll()).find(x=>x&&(x.st==="ok"||x.okTs>=d&&x.st==="done"||x.run>=d))||null; };
+const aiSWaitN=()=>aiSAll().filter(x=>x.st==="wait").length, aiSTodo=()=>aiSUsed()?0:aiSWaitN();
+const aiSEdit=(id,fn)=>mkEdit(AIS_KEY,v=>{ const L=(Array.isArray(v)?v:[]).slice(), i=L.findIndex(x=>x&&x.id===id); if(i<0) return false; const x=L[i]={...L[i]}; if(fn(x,L)===false) return false; return {v:L}; }).catch(()=>null);
+const AIS_RULE="全部的人加起來一天只能做一支，要等管理員審核";
+function lsAiHtml(dr,gid){ const A=ui.lsAi; lsAiPing(); if(dr&&dr.alt) return `<div class="lsx-alt" role="tablist">${[["","App 做的"],["1","AI 做的"]].map(([k,l])=>`<button role="tab" aria-selected="${!!dr.ds.glb===!!k}" class="${!!dr.ds.glb===!!k?"on":""}" data-a="lsAlt" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if(A&&A.gid===gid) return `<div class="lsx-ai run" id="lsAiBar">${lsAiTxt()}</div>`; if(lsAiOk===false&&isAdminAcct()&&!lsArt()) return `<div class="lsx-ai"><span><b>AI 版還沒開通</b><small>${lsAiPing.e||"後台的 HF_TOKEN 沒有放好"}</small></span></div>`; if(!lsAiOk||dr&&(dr.samp||dr.ds.glb)) return "";
+  const x=aiSLast(gid), can=dr&&(dr.ds.front||dr.ds.cut), row=(b,t,h)=>`<div class="lsx-ai"><span><b>${b}</b><small>${t}</small></span>${h||""}</div>`, B=(a,l)=>`<button class="lsx-aib" data-a="${a}" data-v="${x?x.id:""}">${l}</button>`;
+  if(x&&x.st==="wait"){ const u=aiSUsed(); return row("送出了，等管理員審核",u?"今天的一支已經有人用了，最快明天審":"一天只能做一支，核准後會通知你",isAdminAcct()&&!lsArt()?`<button class="lsx-aib" ${adGo("#/admin?tab=stkai")}>去審核</button>`:`<button data-a="aiSBack" data-v="${x.id}">撤回</button>`); }
+  if(x&&x.st==="ok") return row("核准了，可以開始做","大約幾分鐘，做的時候不要離開 App",B("lsAi","開始"));
+  const see=x&&x.st==="done"&&x.res&&(getSticks()[gid]||{}).glb!==x.res.glb?`<button class="lsx-ai" data-a="lsAiSee" data-v="${x.id}"><span><b>AI 做好了</b><small>看看要不要換成這支</small></span><em>看</em></button>`:"";
+  if(can) return see+`<button class="lsx-ai" data-a="aiSAsk"><span><b>請 AI 做更像的版本</b><small>${x&&x.st==="no"?"上次沒有通過，可以換圖再送":AIS_RULE}</small></span><em>送出申請</em></button>`;
+  return see||row("請 AI 做更像的版本",AIS_RULE+"。先放設計圖，就能送出申請"); }
+/* 送申請：把正面圖先傳到雲端 */
+async function aiSAsk(){ const d=ui.lsDraft, gid=lsGidNow(); if(!d||aiSAsk.b||!lsOkG(gid)) return; aiSAsk.b=1; toast("正在送出申請…"); try{ const u=await lsAiImg(d.ds); if(!u) throw new Error("image"); const id="sa"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); let img=u; if(HB_ON&&HB.tok){ img=await hbImgUrl("stkai_"+id+".png",await (await fetch(u)).blob()); if(!img) throw new Error("net"); }
+    const x={id,gid,by:myEmail(),byName:lsArt()?stageNm(session().member):"管理員",ts:Date.now(),img,glow:d.ds.glow||"",split:d.ds.split||.45,st:"wait"};
+    const ok=await mkEdit(AIS_KEY,v=>{ const L=Array.isArray(v)?v:[]; if(L.some(y=>y&&y.gid===gid&&(y.st==="wait"||y.st==="ok"))) return false; const old=L.filter(y=>y&&y.st!=="wait"&&y.st!=="ok").slice(-80); return {v:[...L.filter(y=>y&&(y.st==="wait"||y.st==="ok")),...old,x]}; });
+    toast(ok?"送出了，核准後會通知你。這支可以先發布":"這一團已經有一支在申請了"); }catch(e){ toast("沒送出去，網路好一點再試"); } aiSAsk.b=0; if(document.getElementById("lsAdmin")) lsRerender(); }
+/* 管理員審核：核准一支，今天就鎖住（別的管理員同時按也只會過一支） */
+async function aiSSay(id,ok){ let full=0; const r=await aiSEdit(id,(x,L)=>{ if(x.st!=="wait") return false; const u=aiSUsed(L); if(u){ full=u.st==="ok"&&u.okTs<dayStart(Date.now())?2:1; return false; } if(ok){ x.st="ok"; x.okTs=Date.now(); x.okBy=myEmail(); } else { x.st="no"; x.end=Date.now(); } });
+  if(r){ const x=aiSAll().find(y=>y.id===id), g=x&&groupOf(x.gid); if(x) feedPush({kind:"core",self:true,text:ok?`${g?g.name:""} 的 AI 應援棒核准了，到「官方應援棒」按「開始」`:`${g?g.name:""} 的 AI 應援棒申請沒有通過，可以換圖再送`,path:"#/artist?tab=foc&p=stick"},"u:"+x.by); toast(ok?"核准了，下一支要明天才能審":"已經退回"); }
+  else toast(r===null?"沒有連上網路":full===2?"前一支核准的還沒做完，做完或取消才能審下一支":full?"今天已經審過一支了，明天再審":"這筆已經處理過了"); render(); }
+function viewAdStk(){ const L=aiSAll().filter(x=>x.st!=="gone").sort((a,b)=>b.ts-a.ts), W=L.filter(x=>x.st==="wait").reverse(), H=L.filter(x=>x.st!=="wait"), u=aiSUsed(), ug=u&&groupOf(u.gid);
+  const row=x=>{ const g=groupOf(x.gid)||{}, B=(c,a,t)=>`<button class="btn ${c}" data-a="${a}" data-v="${x.id}">${t}</button>`; return adReq({...x,status:x.st},{face:adFace(gPhoto(x.gid),g.name,g.g),name:esc(g.name||"已刪除的團"),song:"AI 3D 應援棒",st:x.st==="wait"?["wait",u?"明天再審":"等審核"]:x.st==="ok"?["pre","核准了，還沒做"]:x.st==="done"?["ok","做好了"]:["no","未通過"],
+    info:[["申請人",esc(x.byName||acctUser(x.by))],["申請",ago(x.ts)],["核准",x.okTs?ago(x.okTs):""]],media:x.img?`<img class="amx-stk" src="${esc(x.img)}" alt="送去做的正面圖" loading="lazy">`:"",
+    act:x.st==="wait"?u?"":B("btn-main","aiSOk","核准")+B("btn-soft","aiSNo","不核准"):x.st==="ok"?B("btn-soft","aiSUndo","取消核准"):""}); };
+  return uniHead("AI 應援棒")+`<main class="page amx"><div class="amx-day ${u?"full":""}"><b>${u?u.st==="ok"&&u.okTs<dayStart(Date.now())?"前一支還沒做完":"今天的一支已經用掉了":"今天可以核准一支"}</b><small>${u?u.st==="ok"?`核准給 ${esc(ug?ug.name:"")}，還沒做完。做完或取消核准，隔天才能審下一支`:`給了 ${esc(ug?ug.name:"")}，明天才能審下一支`:"核准之後，要等明天才能再審下一支"}</small></div>${adReqs(W,H,row,"紀錄")}</main>`; }
 const lsAiTxt=()=>{ const A=ui.lsAi; if(!A) return ""; const s=Math.floor((Date.now()-A.t0)/1000); return `<i class="lsx-spin"></i><span><b>${A.txt}</b><small>${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}・先不要離開 App</small></span><button data-a="lsAiStop">停止</button>`; };
-const lsAiErr=m=>/quota|exceeded|limit/i.test(m)?"今天的免費次數用完了，明天再試。App 做的這支可以先發布":/not_allowed/.test(m)?"只有藝人和管理員能用":/no_token/.test(m)?"AI 版還沒開通":/api_changed/.test(m)?"TRELLIS.2 改版了，要更新 App 才能用":/net/.test(m)?"連線斷了，這次沒做完":"AI 這次沒做出來，等一下再試";
+const lsAiErr=m=>/quota|exceeded|limit/i.test(m)?"今天的免費次數還沒恢復。核准會留著，晚一點再按「開始」":/not_allowed/.test(m)?"只有藝人和管理員能用":/no_token/.test(m)?"AI 版還沒開通":/api_changed/.test(m)?"TRELLIS.2 改版了，要更新 App 才能用":/net/.test(m)?"連線斷了，這次沒做完":"AI 這次沒做出來，等一下再試";
 function lsAiEnd(msg){ const A=ui.lsAi; if(!A) return; clearInterval(A.tm); try{ A.es&&A.es.close(); }catch(e){} try{ A.wl&&A.wl.release(); }catch(e){} ui.lsAi=null; if(msg) toast(msg); if(document.getElementById("lsAdmin")) lsRerender(); }
-async function lsAiGo(){ const d=ui.lsDraft; if(!d||ui.lsAi) return; const A=ui.lsAi={d,gid:lsGidNow(),t0:Date.now(),txt:"正在送出設計圖"}; A.tm=setInterval(()=>{ const b=document.getElementById("lsAiBar"); if(b&&ui.lsAi) b.innerHTML=lsAiTxt(); },1000); lsRerender(); try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ if(ui.lsAi===A) A.wl=w; else w.release(); }).catch(()=>{}); }catch(e){}
-  let r; try{ const img=await lsAiImg(d.ds); if(!img) throw new Error("image"); r=await hbFetch("/functions/v1/stick3d",{method:"POST",body:{img}}); if(!r||!r.ok) throw new Error((r&&r.error)||"start"); }catch(e){ if(ui.lsAi===A) lsAiEnd(lsAiErr(e.net?"net":String(e.message||""))); return; } if(ui.lsAi!==A) return; A.txt="排隊中";
+const aiSB64=async u=>{ const r=await fetch(u); if(!r.ok) return ""; const b=await r.blob(); return new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).replace(/^data:[^;]*/,"data:image/png")); f.onerror=no; f.readAsDataURL(b); }); };
+/* 做好的模型 → 草稿（再打開也是這一支） */
+function aiSDraft(x){ const c=GRADS[groupOf(x.gid).g%GRADS.length], ph=LS3D.analyze(LS3D.sample("round",c[0],c[1],"")); return {src:null,thr:40,ds:{...ph,v3:1,glb:x.res.glb,rot:x.res.rot,split:x.split||.45,glow:x.glow||c[0],front:"",cut:"",side:null,back:null,top:null,_k:null}}; }
+async function lsAiGo(id){ const q=aiSAll().find(x=>x.id===id&&x.st==="ok"); if(!q||ui.lsAi) return; const A=ui.lsAi={q,gid:q.gid,t0:Date.now(),txt:"正在送出設計圖"}; A.tm=setInterval(()=>{ const b=document.getElementById("lsAiBar"); if(b&&ui.lsAi) b.innerHTML=lsAiTxt(); },1000); lsRerender(); try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(w=>{ if(ui.lsAi===A) A.wl=w; else w.release(); }).catch(()=>{}); }catch(e){}
+  let r; try{ const img=q.img.startsWith("data:")?q.img:await aiSB64(q.img); if(!img) throw new Error("net"); r=await hbFetch("/functions/v1/stick3d",{method:"POST",body:{img}}); if(!r||!r.ok) throw new Error((r&&r.error)||"start"); }catch(e){ if(ui.lsAi===A) lsAiEnd(lsAiErr(e.net?"net":String(e.message||""))); return; } if(ui.lsAi!==A) return; A.txt="排隊中"; aiSEdit(id,x=>{ x.run=Date.now(); });
   const es=A.es=new EventSource(`${r.base}/queue/data?session_hash=${encodeURIComponent(r.session)}`); let miss=0;
   es.onerror=()=>{ if(ui.lsAi!==A||A.fin) return; es.close(); lsAiEnd(lsAiErr("net")); };
   es.onmessage=ev=>{ if(ui.lsAi!==A) return; let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m.event_id&&m.event_id!==r.event) return;
     if(m.msg==="estimation") A.txt=m.rank>0?`排隊中，前面還有 ${m.rank} 個`:"排隊中，快輪到了"; else if(m.msg==="process_starts"||m.msg==="progress") A.txt="AI 正在做"; else if(m.msg==="unexpected_error"){ lsAiEnd(lsAiErr(String(m.message||""))); }
     else if(m.msg==="process_completed"){ A.fin=1; es.close(); const o=m.output||{}, f=o.data&&o.data[0], F=f&&f.__type__==="update"?f.value:f; if(!m.success||!F||!(F.url||F.path)){ lsAiEnd(lsAiErr(String(o.error||m.title||""))); return; } lsAiGot(A,F.url||`${r.base}/file=${F.path}`); } };
   void miss; }
-async function lsAiGot(A,url){ A.txt="做好了，正在下載"; try{ const r=await fetch(url); if(!r.ok) throw new Error("net"); const buf=await r.arrayBuffer(); if(ui.lsAi!==A) return; A.txt="正在縮小檔案"; const n=await lsGlbDraft(buf,A.gid); n.ds.glow=A.d.ds.glow; n.ds.split=A.d.ds.split||.45; n.alt=A.d; A.d.alt=n; if(ui.lsDraft===A.d&&lsGidNow()===A.gid){ ui.lsDraft=n; ui.lsTab=0; } else ui.lsAiDone={gid:A.gid,d:n}; lsAiEnd("AI 做好了，上面可以切換比較"); }catch(e){ console.warn(e); if(ui.lsAi===A) lsAiEnd(lsAiErr(String(e.message||""))); } }
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="lsAi"],[data-a="lsAiStop"],[data-a="lsAlt"],[data-a="lsAiSee"]'); if(!t) return; e.stopImmediatePropagation(); const a=t.dataset.a, d=ui.lsDraft;
-  if(a==="lsAi") ask("會用掉今天的免費次數，先確認正面圖沒切壞。做的時候不要離開 App，離開就會中斷。",()=>lsAiGo(),{title:"請 AI 做 3D？",ok:"開始"});
-  else if(a==="lsAiStop") ask("停下來的話，這次的免費次數可能還是會算。",()=>lsAiEnd(),{title:"停止嗎？",ok:"停止"});
-  else if(a==="lsAiSee"){ if(ui.lsAiDone){ ui.lsDraft=ui.lsAiDone.d; ui.lsAiDone=null; ui.lsTab=0; lsRerender(); } }
-  else if(d&&d.alt&&!!d.ds.glb!==!!t.dataset.v){ ui.lsDraft=d.alt; ui.lsPk=""; lsRerender(); } },true);
+function aiSShow(n){ const d=ui.lsDraft; if(d&&!d.samp&&!d.ds.glb){ n.alt=d; d.alt=n; } ui.lsDraft=n; ui.lsTab=0; ui.lsPk=""; }
+async function lsAiGot(A,url){ A.txt="做好了，正在下載"; try{ const r=await fetch(url); if(!r.ok) throw new Error("net"); const buf=await r.arrayBuffer(); if(ui.lsAi!==A) return; A.txt="正在縮小檔案"; const n=await lsGlbDraft(buf,A.gid), gl=n.ds.glb, res={glb:gl,rot:n.ds.rot}; if(A.q.glow) n.ds.glow=A.q.glow; n.ds.split=A.q.split||.45; A.txt="正在存起來";
+    if(await hbUpload(gl,new Blob([LSG[gl]],{type:"application/octet-stream"}))) n.glbNew=null; await aiSEdit(A.q.id,x=>{ x.st="done"; x.end=Date.now(); x.res=res; }); if(ui.lsAi!==A) return;
+    if(document.getElementById("lsAdmin")&&lsGidNow()===A.gid) aiSShow(n); else if(n.glbNew) ui.lsAiDone={id:A.q.id,d:n}; lsAiEnd("AI 做好了，轉轉看像不像"); }catch(e){ console.warn(e); if(ui.lsAi===A) lsAiEnd(lsAiErr(String(e.message||""))); } }
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="lsAi"],[data-a="lsAiStop"],[data-a="lsAlt"],[data-a="lsAiSee"],[data-a^="aiS"]'); if(!t) return; const a=t.dataset.a, d=ui.lsDraft, v=t.dataset.v;
+  const F={lsAi:()=>ask("做的時候不要離開 App，離開就會中斷。",()=>lsAiGo(v),{title:"現在開始做嗎？",ok:"開始"}),
+    lsAiStop:()=>ask("停下來的話，今天的免費次數可能還是會算。",()=>lsAiEnd(),{title:"停止嗎？",ok:"停止"}),
+    lsAiSee:()=>{ const x=aiSAll().find(y=>y.id===v); if(!x||!x.res) return; const k=ui.lsAiDone; aiSShow(k&&k.id===v?k.d:aiSDraft(x)); lsRerender(); },
+    lsAlt:()=>{ if(d&&d.alt&&!!d.ds.glb!==!!v){ ui.lsDraft=d.alt; ui.lsPk=""; lsRerender(); } },
+    aiSAsk:()=>ask(`${AIS_RULE}。先確認正面圖沒有切壞，送出後會用這張去做。`,aiSAsk,{title:"送出 AI 應援棒申請？",ok:"送出"}),
+    aiSBack:()=>ask("撤回後可以換圖再送。",()=>aiSEdit(v,x=>{ if(x.st!=="wait") return false; x.st="gone"; }).then(r=>{ toast(r?"撤回了":"沒有撤回成功，重新打開看看"); lsRerender(); }),{title:"撤回申請嗎？",ok:"撤回"}),
+    aiSOk:()=>isAdminAcct()&&ask("核准之後，要等明天才能再審下一支。",()=>aiSSay(v,1),{title:"核准這支嗎？",ok:"核准"}),
+    aiSNo:()=>isAdminAcct()&&ask("對方可以換圖再送。不會用掉今天的一支。",()=>aiSSay(v,0),{title:"不核准嗎？",ok:"不核准"}),
+    aiSUndo:()=>isAdminAcct()&&ask("會回到等你審核。如果已經開始做過，今天還是不能審下一支。",()=>aiSEdit(v,x=>{ if(x.st!=="ok") return false; x.st="wait"; delete x.okTs; }).then(r=>{ toast(r?"取消核准了":"沒有取消成功"); render(); }),{title:"取消核准嗎？",ok:"取消核准"})}[a];
+  if(!F) return; e.stopImmediatePropagation(); F(); },true);

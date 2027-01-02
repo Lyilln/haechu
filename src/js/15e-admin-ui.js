@@ -15,7 +15,7 @@ const adNone=t=>`<p class="amx-no">${t}</p>`;
 /* ---------- 總覽 ---------- */
 function viewUniTodo(){ const T=uniTodo(), on=getLives().filter(l=>!l.endTs), cm=S.get(K.comments,[]).filter(c=>c.ts>Date.now()-864e5).length, U=uniUpcoming(), q=tieQuiet();
   const lv=aaTry(()=>lvdRows().filter(x=>!x.s),[]), nm=x=>x.a&&x.a.member&&MEMBERS[x.a.member]?artName(x.a.member,"feed"):realName(x.k)||(x.a||{}).name||x.k;
-  const rows=[["debut",debutWait(),"出道申請等你審核",adNames(getDebut().filter(x=>x.status==="wait").map(x=>x.name)),"#/admin?tab=debut"],["cb",cbrWait(),"回歸申請等你審核",adNames(getCbr().filter(x=>x.status==="wait").map(x=>(groupOf(x.gid)||{}).name)),"#/admin?tab=cbreq"],
+  const rows=[["debut",debutWait(),"出道申請等你審核",adNames(getDebut().filter(x=>x.status==="wait").map(x=>x.name)),"#/admin?tab=debut"],["cb",cbrWait(),"回歸申請等你審核",adNames(getCbr().filter(x=>x.status==="wait").map(x=>(groupOf(x.gid)||{}).name)),"#/admin?tab=cbreq"],["stage",aiSTodo(),"AI 應援棒等你審核",adNames(aiSAll().filter(x=>x.st==="wait").map(x=>(groupOf(x.gid)||{}).name)),"#/admin?tab=stkai"],
     ["rep",T.rep,"檢舉還沒處理",adNames(openReports().map(r=>r.name)),"#/admin?tab=reports"],["sign",fsLateN(),"簽售超過 48 小時沒簽名","","#/admin?tab=foc&p=fansign"],["try",tryUnread(),"試玩訪客等你回覆","","#/admin?tab=try"],["tint",T.th,"主題等你審核","","#/admin/themes"],
     ["lv",lv.length,"等級掉了，要改名字",lv.length===1&&lv[0].f?`${esc(nm(lv[0]))}　${esc(lv[0].f)} → ${esc(lv[0].now)}`:adNames(lv.map(nm)),"#/admin?tab=lvdown"],["quiet",q.length,"TIE 3 天沒傳訊息",adNames(q.map(x=>artName(x.mid,"feed"))),""]].filter(x=>x[1]);
   const D=["日","一","二","三","四","五","六"];
@@ -30,7 +30,7 @@ function viewUniArtist(){ const real=GROUPS.filter(g=>!g.npc), npc=GROUPS.filter
   const card=g=>{ const n=grpMembers(g.id).length, u=gPhoto(g.id); return `<button class="amx-g" ${adGo("#/admin?tab=roster&id="+g.id)}><span class="amx-gp"${u?` style="background-image:url('${esc(u)}')"`:` style="background:${grad(g.g)}"`}>${u?"":`<s>${esc([...g.name][0])}</s>`}</span><b>${esc(g.name)}</b><small>${[g.co?esc(g.co):"",g.solo?"SOLO":n+" 位"].filter(Boolean).join("・")}</small></button>`; };
   const R=real.filter(g=>!co||g.co===co);
   return `<header class="top uni-top"><div class="top-row"><span class="sh-sp"></span><div class="top-title">藝人</div>${adBtn(adGo("#/admin?tab=roster&p=new"),"新增藝人")}</div></header><main class="page amx">
-    <div class="aa-r amx-top">${[["debut","出道申請",dw?"等你審核":"沒有新的",adGo("#/admin?tab=debut"),dw],["cb","回歸申請",cw?"等你審核":"沒有新的",adGo("#/admin?tab=cbreq"),cw],["scout","星探",sc?`${sc} 人`:"",adGo("#/admin/sns?p=scout")]].map(adTile).join("")}</div>
+    <div class="aa-r amx-top four">${[["debut","出道申請",dw?"等你審核":"沒有新的",adGo("#/admin?tab=debut"),dw],["cb","回歸申請",cw?"等你審核":"沒有新的",adGo("#/admin?tab=cbreq"),cw],["stage","AI 應援棒",aiSTodo()?"等你審核":aiSWaitN()?"明天再審":"一天一支",adGo("#/admin?tab=stkai"),aiSTodo()],["scout","星探",sc?`${sc} 人`:"",adGo("#/admin/sns?p=scout")]].map(adTile).join("")}</div>
     <section class="amx-s"><h2>HAECHU 藝人<i>${real.length}</i></h2>${C.length>1?`<div class="chips amx-ch"><button class="chip ${co?"":"on"}" data-ad="co" data-v="">全部</button>${C.map(c=>`<button class="chip ${co===c?"on":""}" data-ad="co" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}${R.length?`<div class="amx-gr">${R.map(card).join("")}</div>`:real.length?"":adNone("還沒有藝人，按右上角的＋新增")}</section>
     ${npc.length?`<section class="amx-s"><h2>虛擬歌手<i>${npc.length}</i></h2><div class="amx-gr s">${npc.map(card).join("")}</div></section>`:""}
   </main>`; }
