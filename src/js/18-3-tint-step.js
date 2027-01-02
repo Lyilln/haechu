@@ -26,6 +26,8 @@ function tmkImgs(d,W){ const row=([f,n,tip,req])=>{ const c=tmkGet(d,f), w=W.fin
     return c?`<div class="tmk-r"><button class="tmk-im dk-keep k-${f}" data-a="tmkSl" data-f="${f}" aria-label="修改${n}"><img src="${c}" alt=""></button><div><b>${n}</b>${t}</div><button class="tmk-b" data-a="tmkSl" data-f="${f}">修改</button></div>`
       :`<label class="tmk-r"><span class="tmk-im dk-keep k-${f} no"></span><div><b>${n}${req?"<em>必要</em>":""}</b>${t}</div><span class="tmk-b on">放圖</span><input type="file" accept="image/*" class="tmk-up" data-f="${f}" hidden></label>${f==="cover"&&thArtOf(d)?`<button class="tmk-auto" data-a="tmkCover">沒有封面？用主角自動做一張</button>`:""}`; };
   return `<section class="tmk-sec"><p class="tmk-p">不用先去背，放原圖就好，這裡可以去</p>${TMK_IM.slice(0,2).map(row).join("")}<h3>想做得更完整</h3>${TMK_IM.slice(2).map(row).join("")}
+    <h3>主角大小</h3><div class="chips wrap">${[["","大"],["m","中"],["s","小"],["0","不放主角"]].map(([k,l])=>`<button class="chip ${thArtZ(d)===k?"on":""}" data-a="tmkOpt" data-f="artS" data-v="${k}">${l}</button>`).join("")}</div>
+    <h3>對話框的邊</h3><div class="chips wrap">${[["","圓滑"],["1","像素邊"]].map(([k,l])=>`<button class="chip ${!!d.px===!!k?"on":""}" data-a="tmkOpt" data-f="px" data-v="${k}">${l}</button>`).join("")}</div>
     <label class="tmk-r zip"><div><b>一次放一整包</b><small>圖照「說明」裡的檔名命名，會自動放到對的位置</small></div><span class="tmk-b">選檔案</span><input type="file" accept=".zip,application/zip,image/*" multiple class="th-zip" hidden></label>
     ${ui.thImportRep&&ui.thImportRep.skip.length?`<p class="th-rep">這些檔名對不上，沒有放進去：${ui.thImportRep.skip.map(esc).join("、")}</p>`:""}</section>`; }
 /* ② 圖示：粉絲端、藝人端共用同一張，以前列兩次（24 格），其實只有 8 個 */
@@ -61,6 +63,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closes
   const F={tmkStep:()=>tmkStep(+t.dataset.v),tmkSl:()=>tmkSlot(t.dataset.f),tmkOff:()=>{ thSetF(d,t.dataset.f,""); if(d.meta) delete d.meta[t.dataset.f]; if(t.dataset.f.startsWith("icons.")) delete d.icons[t.dataset.f.slice(6)]; layer.innerHTML=""; tmkRe(); },
     tmkRe:async()=>{ const f=t.dataset.f; try{ const b=await (await fetch(tmkGet(d,f))).blob(); tmkCut(f,await tmkRead(b),b); }catch(x){ toast("這張圖讀不出來，換一張試試"); } },
     tmkW:()=>tmkWarn(t.dataset.v), tmkWGo:()=>{ layer.innerHTML=""; ui.tmkJump={s:+t.dataset.s,f:t.dataset.f}; ui.thDraft=null; ui.thImportRep=null; navTo("#/"+session().role+"/thedit?id="+t.dataset.v); },
+    tmkOpt:()=>{ const f=t.dataset.f, x=t.dataset.v; d[f]=f==="px"?(x?1:0):x; tmkRe(); },
     tmkGo:()=>{ tmkStep(+t.dataset.v); if(t.dataset.f) tmkSlot(t.dataset.f); }, tmkCover:()=>tmkCover(), tmkPal:()=>{ const P=thPalette(+t.dataset.v,.72,+t.dataset.v); if(d.modes!=="dark") d.light=P.light; if(d.modes!=="light") d.dark=P.dark; tmkRe(); },
     tmkFix:()=>{ tmkFix(d); tmkRe(); toast("調好了"); }, tmkNew:()=>ask("目前做到一半的會清掉，不能復原。",()=>{ tmkDrop(); ui.thDraft=null; ui.tmkRest=0; ui.thImportRep=null; tmkRe(1); },{title:"重新開始？",ok:"清掉"})}[a]; if(!F) return; e.stopImmediatePropagation(); e.preventDefault(); if(!["tmkStep","tmkW","tmkWGo"].includes(a)&&!d) return; F(); },true);
 

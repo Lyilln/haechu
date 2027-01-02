@@ -183,7 +183,7 @@ function thDarkFrom(d){ const [h,s]=rgb2hsl(hexRgb(d.light.ac)); d.dark=thPalett
 const relLum=h=>{ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; const [r,g,b]=hexRgb(h); return .2126*f(r)+.7152*f(g)+.0722*f(b); };
 const contrast=(a,b)=>{ const A=relLum(a), B=relLum(b); return (Math.max(A,B)+.05)/(Math.min(A,B)+.05); };
 function thCheck(d){ const W=[], vs=d.modes==="both"?["light","dark"]:[d.modes];
-  if(!d.cover) W.push({hard:1,s:0,f:"cover",t:"還沒放封面"}); if(!thArtOf(d)) W.push({hard:1,s:0,f:"art",t:"還沒放主角插圖"});
+  if(!d.cover) W.push({hard:1,s:0,f:"cover",t:"還沒放封面"}); if(!thArtOf(d)&&thArtZ(d)!=="0") W.push({hard:1,s:0,f:"art",t:"還沒放主角插圖"});
   vs.forEach(k=>{ const v={...TH_DEF[k],...(d[k]||{})}, nm=k==="dark"?"深色版":"淺色版";
     if(contrast(v.ink,v.bg)<4.5) W.push({s:2,t:`${nm}：文字和背景太接近，會看不清楚`});
     if(contrast(v.sub,v.bg)<2.6) W.push({s:2,t:`${nm}：次要文字太淡`});
@@ -214,5 +214,5 @@ function openThGuide(){ const t=thById("th_ms_cat")||thDraft(route().id); const 
     <h3>每張圖</h3><div class="thg-list">${SPEC.map(([n,nm,file,size,tip,req])=>`<div class="thg-it"><i class="thg-pin s">${n}</i><div><b>${nm}${req?`<em>${req}</em>`:""}</b><code>${file}</code><small>${size}</small><p>${tip}</p></div></div>`).join("")}</div>
     <h3>一次上傳整包</h3><p class="thg-p">把圖照上面的檔名放進同一個 .zip，在「圖片」那一步最下面按「一次放一整包」選這個檔案，App 會自動放到對的位置。也可以不壓縮，直接一次選多張圖。檔名也可以用中文：封面、主角插圖、背景圖案、花邊、對話框裝飾。</p>
     <h3>顏色</h3><p class="thg-p">放好封面或主角插圖後，App 會自動抓顏色配好淺色和深色兩組，再自己微調就好。字太淡、看不清楚的話會提醒，按「幫我調到看得清楚」就會修好。</p>
-    <h3>圖要怎麼去背</h3><p class="thg-p">直接放原圖就好。圖有底色的話，App 會跳出去背畫面，先自動去一次，沒去乾淨的地方再用手指點掉或擦掉，去過頭了可以補回來。</p><p class="thg-p">底很花的照片（例如人像），用 iPhone 相簿比較乾淨：在相簿打開照片，長按主角，選「拷貝」，回到去背畫面按「貼上」。</p>
+    <h3>像素風</h3><p class="thg-p">「圖片」那一步最下面，對話框的邊可以選「像素邊」。主角太大的話，把大小改成中或小，也可以不放。</p><h3>圖要怎麼去背</h3><p class="thg-p">直接放原圖就好。圖有底色的話，App 會跳出去背畫面，先自動去一次，沒去乾淨的地方再用手指點掉或擦掉，去過頭了可以補回來。</p><p class="thg-p">底很花的照片（例如人像），用 iPhone 相簿比較乾淨：在相簿打開照片，長按主角，選「拷貝」，回到去背畫面按「貼上」。</p>
   </div></div>`,"thg"); }

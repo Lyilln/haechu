@@ -52,6 +52,13 @@ const thArtOf=t=>t.art||(t.light&&t.light.img)||(t.dark&&t.dark.img)||"";
 /* 背景圖案：深色時蓋一層半透明底色，讓圖案淡一點 */
 const thPat=(t,v,dark)=>t.pattern?`${dark?`linear-gradient(${rgba(v.bg,.8)},${rgba(v.bg,.8)}),`:""}url("${t.pattern}") repeat 0 0/150px,`:"";
 
+/* 1/2 她：像素風主題。對話框可以選「像素邊」（階梯狀細邊＋小尾巴），主角可以選大小；沒選的主題跟以前一模一樣 */
+function thPxB(fill,line,me){ const n=8, T=3, W=T+n+2+n, H=2*n+2, r=n-.5, F=[], O=[], dot=(x,y)=>{ const X=x>=T+n+2?x-T-n-2+.5:x<T+n?T+n-x-.5:0, Y=y<n?n-y-.5:y>=n+2?y-n-2+.5:0; return !(X&&Y)||Math.hypot(X,Y)<=r+.15; };
+  const inn=(x,y)=>x>=T&&x<W&&y>=0&&y<H&&dot(x,y), tail=(x,y)=>(y===3&&x<=T+2)||(y===4&&x>=1&&x<=T+2)||(y===5&&x>=2&&x<=T+2), at=(x,y)=>inn(x,y)||tail(x,y);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(at(x,y)) (at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1)?F:O).push([me?W-1-x:x,y]);
+  const P=L=>L.map(([x,y])=>`M${x} ${y}h1v1h-1z`).join(""), S=`<svg xmlns='http://www.w3.org/2000/svg' width='${W*8}' height='${H*8}' viewBox='0 0 ${W} ${H}' shape-rendering='crispEdges'><path fill='${fill}' d='${P(F)}'/><path fill='${line}' d='${P(O)}'/></svg>`, L=(T+n)*8, N=n*8;
+  return `url("data:image/svg+xml,${encodeURIComponent(S).replace(/'/g,"%27")}") ${N} ${me?L:N} ${N} ${me?N:L} fill / 14px ${me?19.25:14}px 14px ${me?14:19.25}px / 0 ${me?5.25:0}px 0 ${me?0:5.25}px stretch`; }
+const thArtZ=t=>["m","s","0"].includes(t&&t.artS)?t.artS:"";
 /* 套用：寫一段樣式蓋在最後面 */
 /* 主題換色：App 裡原本寫死的紫色／粉紅色（卡片底、漸層、標籤、文字…），換主題時全部換成主題的顏色
    照深淺色分開處理，深色模式的顏色不會跑到淺色模式，反過來也一樣 */
@@ -97,7 +104,7 @@ ${H} .nav-in{background:${rgba(card,.92)}!important}
 ${H} .nav-btn.on,${H} .nav-btn.on .nav-ico{color:${vink}!important}
 ${H} .t-b{background:${v.bubA}!important;color:${thTxtOn(v.bubA,v)}!important;border:1.5px solid ${v.bubAB}!important;box-shadow:none!important;position:relative}
 ${H} .t-b.me{background:${v.bubM}!important;color:${thTxtOn(v.bubM,v)}!important;border-color:${v.bubMB}!important;text-shadow:none!important}
-${t.deco2?`${H} .t-b::before{content:"";position:absolute;right:14px;bottom:-11px;width:20px;height:20px;background:url("${t.deco2}") center/contain no-repeat;pointer-events:none;z-index:1}${H} .t-b.me::before{right:auto;left:14px}${H} .t-b.t-stk::before,${H} .t-bw .t-media::before{display:none}`:""}${t.deco?`${H} .t-b::after{content:"";position:absolute;right:12px;top:-12px;width:18px;height:18px;background:url("${t.deco}") center/contain no-repeat;pointer-events:none}${H} .t-b.me::after{right:auto;left:12px}${H} .t-b.t-stk::after,${H} .t-bw .t-media::after,${H} .t-b:has(img,video)::after{display:none}`:""}
+${t.px?`${H} .t-b:not(.t-stk):not(.t-recl){background:transparent!important;border-color:transparent!important;border-image:${thPxB(v.bubA,v.bubAB)}!important}${H} .t-b.me:not(.t-stk):not(.t-recl){border-image:${thPxB(v.bubM,v.bubMB,1)}!important}`:""}${t.deco2?`${H} .t-b::before{content:"";position:absolute;right:14px;bottom:-11px;width:20px;height:20px;background:url("${t.deco2}") center/contain no-repeat;pointer-events:none;z-index:1}${H} .t-b.me::before{right:auto;left:14px}${H} .t-b.t-stk::before,${H} .t-bw .t-media::before{display:none}`:""}${t.deco?`${H} .t-b::after{content:"";position:absolute;right:12px;top:-12px;width:18px;height:18px;background:url("${t.deco}") center/contain no-repeat;pointer-events:none}${H} .t-b.me::after{right:auto;left:12px}${H} .t-b.t-stk::after,${H} .t-bw .t-media::after,${H} .t-b:has(img,video)::after{display:none}`:""}
 ${H} .t-glow{display:none!important}   /* 11/18 主色光暈在主題背景上很突兀 */
 ${H} .t-page{background:${v.bg}!important}
 ${H} .t-bgl.t-default{background:${thPat(t,v,dark)}${v.bg}!important}
@@ -129,12 +136,12 @@ function thRotTick(){ if(!session()) return; const R=thRot(), own=thOwned(), poo
   const cur=thCurId(), i=pool.indexOf(cur), next=pool[(i+1)%pool.length];
   S.set(acK(K.thCur),next); S.set(acK(K.thRot),{...R,last:now}); applyTheme(); }
 /* TIE 聊天室：還在用預設背景時，才換成主題的背景圖案＋主角插圖＋花邊 */
-function thChatBg(cls){ const t=thCur(); if(!t) return ""; const v=thVar(t,thDarkNow()), art=thArtOf(t);
-  return `<div class="${cls} th-chat ${thDarkNow()?"dk":""}" style='background:${thPat(t,v,thDarkNow())}${v.bg}'>${art?`<img class="th-art" src="${art}" alt="">`:""}${t.strip?`<span class="th-strip" style="background-image:url('${t.strip}')"></span>`:""}</div>`; }
+function thChatBg(cls){ const t=thCur(); if(!t) return ""; const v=thVar(t,thDarkNow()), z=thArtZ(t), art=z==="0"?"":thArtOf(t);
+  return `<div class="${cls} th-chat ${thDarkNow()?"dk":""}${z?" az-"+z:""}" style='background:${thPat(t,v,thDarkNow())}${v.bg}'>${art?`<img class="th-art" src="${art}" alt="">`:""}${t.strip?`<span class="th-strip" style="background-image:url('${t.strip}')"></span>`:""}</div>`; }
 
 /* ---------- 預覽：照真的畫面縮小（主畫面、TIE 聊天室） ---------- */
 function thIco(t,k,col,on){ const I=t.icons||{}, src=(on&&I[k+"_on"])||I[k]; return src?`<img src="${src}" alt="">`:`<span style="color:${col}">${NAV[{home:"love",live:"meet",whisper:"tie",core:"core",foc:"foc",sns:"sns",shop:"shop",me:"me"}[k]]||""}</span>`; }
-function thMock(kind,t,dark,k=.5){ const v=thVar(t,dark), card=dark?mixHex(v.bg,"#ffffff",.07):mixHex(v.bg,"#ffffff",.62), pat=thPat(t,v,dark).replace(/"/g,"'"), art=thArtOf(t);
+function thMock(kind,t,dark,k=.5){ const v=thVar(t,dark), card=dark?mixHex(v.bg,"#ffffff",.07):mixHex(v.bg,"#ffffff",.62), pat=thPat(t,v,dark).replace(/"/g,"'"), z=thArtZ(t), art=z==="0"?"":thArtOf(t), pb=(f,l,me)=>t.px?`background:transparent;border-color:transparent;border-image:${thPxB(f,l,me).replace(/"/g,"&quot;")}`:`background:${f};border-color:${l}`;
   let body="";
   if(kind==="home") body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>
     <div class="mk-hd"><b style="color:${v.ac}">${esc(APP_NAME)}</b><i style="background:${card}"></i></div>
@@ -144,13 +151,13 @@ function thMock(kind,t,dark,k=.5){ const v=thVar(t,dark), card=dark?mixHex(v.bg,
     <div class="mk-nav" style="background:${card}">${TH_TABS.map(([key,l],i)=>`<span class="${i?"":"on"}" style="${i?"":`background:${rgba(v.ac,.14)}`}">${thIco(t,key,i?v.sub:v.ac,!i)}<small style="color:${i?v.sub:v.ink}">${l}</small></span>`).join("")}</div>`;
   if(kind==="chat"){ const bt=(f,txt)=>thTxtOn(f,v);
     const deco=(t.deco?`<img class="mk-deco" src="${t.deco}" alt="">`:"")+(t.deco2?`<img class="mk-deco mk-deco2" src="${t.deco2}" alt="">`:"");
-    body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>${art?`<img class="mk-art" src="${art}" alt="">`:""}${t.strip?`<span class="mk-strip" style="background-image:url('${t.strip}')"></span>`:""}
+    body=`<div class="mk-bgf" style="background:${pat}${v.bg}"></div>${art?`<img class="mk-art${z?" az-"+z:""}" src="${art}" alt="">`:""}${t.strip?`<span class="mk-strip" style="background-image:url('${t.strip}')"></span>`:""}
     <div class="mk-ch"><span style="color:${v.ink}">‹</span><b style="color:${v.ink}">${esc(t.scope==="member"&&MEMBERS[t.mid]?MEMBERS[t.mid].name:"藝人")}</b><span style="color:${v.ink}">⋮</span></div>
     <div class="mk-msgs">
-      <div class="mk-l"><i style="background:linear-gradient(135deg,${mixHex(v.ac,"#ffffff",.3)},${v.ac})"></i><span class="mk-b" style="background:${v.bubA};border-color:${v.bubAB};color:${bt(v.bubA)}">今天的舞台好開心！${deco}</span></div>
-      <div class="mk-r"><span class="mk-b" style="background:${v.bubM};border-color:${v.bubMB};color:${bt(v.bubM)}">辛苦了 💜${deco}</span></div>
-      <div class="mk-l"><i style="background:linear-gradient(135deg,${mixHex(v.ac,"#ffffff",.3)},${v.ac})"></i><span class="mk-b" style="background:${v.bubA};border-color:${v.bubAB};color:${bt(v.bubA)}">大家早點睡喔～${deco}</span></div>
-      <div class="mk-r"><span class="mk-b" style="background:${v.bubM};border-color:${v.bubMB};color:${bt(v.bubM)}">晚安！${deco}</span></div></div>
+      <div class="mk-l"><i style="background:linear-gradient(135deg,${mixHex(v.ac,"#ffffff",.3)},${v.ac})"></i><span class="mk-b" style="${pb(v.bubA,v.bubAB)};color:${bt(v.bubA)}">今天的舞台好開心！${deco}</span></div>
+      <div class="mk-r"><span class="mk-b" style="${pb(v.bubM,v.bubMB,1)};color:${bt(v.bubM)}">辛苦了 💜${deco}</span></div>
+      <div class="mk-l"><i style="background:linear-gradient(135deg,${mixHex(v.ac,"#ffffff",.3)},${v.ac})"></i><span class="mk-b" style="${pb(v.bubA,v.bubAB)};color:${bt(v.bubA)}">大家早點睡喔～${deco}</span></div>
+      <div class="mk-r"><span class="mk-b" style="${pb(v.bubM,v.bubMB,1)};color:${bt(v.bubM)}">晚安！${deco}</span></div></div>
     <div class="mk-in" style="background:${v.bar}"><span style="color:${v.ink}">＋</span><i style="background:${dark?mixHex(v.bar,"#ffffff",.08):"#fff"}"></i></div>`; }
   return `<div class="mk" style="--k:${k}"><div class="mk-in0">${body}</div></div>`; }
 
