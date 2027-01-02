@@ -1,12 +1,23 @@
 /* ---------- 應援棒包裝盒、手燈卡（1/2 她：現在買手燈都會附手燈卡；SOLO 放本人、團體隨機一位；要做包裝盒拆盒，裡面有塑膠固定手燈和小卡） ----------
    手燈卡：每位成員一款，藝人自己放；卡的編號 it|sk_<gid>|sk1|<成員>_sk1，卡面 ph|sk_<gid>|<成員>_sk1|f/b
    一支買的應援棒只附一張：owned[gid].sc＝拿到的那張（記在自己的帳號裡，換手機也不會再拿一次）；ub＝拆過盒
-   以前買的人也可以拆；卡還沒放的先拆，之後在 ME 補領。Membership 附贈的沒有盒子 */
+   以前買的人也可以拆；卡還沒放的先拆，之後在 ME 補領。
+   Membership 附贈的也可以拆盒拿卡（1/2 她說做）：msc＝會員那張，一團一張、續訂不再送、到期也不收回；之後自己買手燈會再拿一張 sc，優先給還沒有的成員。
+   團體要每位成員都放好才開始送，不然先領的人只抽得到先放好的那幾位。放齊了會通知還沒領的人一次 */
 const grpN=gid=>new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m])).size;
 function skAlb(gid){ const g=groupOf(gid); if(!g) return null; const ms=[...new Set((grpMembers(gid)||[]).filter(m=>MEMBERS[m]))];
   return {id:"sk_"+gid,gid,title:"LIGHT STICK CARD",ord:"應援棒附贈",sys:1,ts:0,vers:[],ex:[{id:"sk1",rule:"sk",name:"LIGHT STICK CARD",w:5.5,h:8.5,pool:ms.map(m=>({id:m+"_sk1",mid:m}))}]}; }
 const sbPool=gid=>{ const a=skAlb(gid); return a?a.ex[0].pool.filter(p=>PCI[`ph|${a.id}|${p.id}|f`]).map(p=>`it|${a.id}|sk1|${p.id}`):[]; };
 const sbPick=gid=>{ const L=sbPool(gid); return L.length?L[Math.random()*L.length|0]:""; };
+const sbFull=gid=>{ const a=skAlb(gid), n=a?a.ex[0].pool.length:0; return n>0&&sbPool(gid).length===n; };
+/* 手燈怎麼來的：s 自己買的、m 會員附贈 */
+const sbSrc=gid=>sbOwn(gid).stick?"s":!isSelfGid(gid)&&isMember(gid)&&!!getSticks()[gid]?"m":"";
+const sbGot=gid=>{ const w=sbOwn(gid); return sbSrc(gid)==="s"?w.sc||"":w.msc||w.sc||""; };
+function sbDraw(gid){ if(!sbFull(gid)) return ""; const L=sbPool(gid), own=getCards(), N=sbOwn(gid).msc?L.filter(c=>!own[c]):[], A=N.length?N:L; return A[Math.random()*A.length|0]; }
+/* 卡放齊了：還沒領的人通知一次（記在自己的帳號裡，換手機也不會再跳） */
+function sbTell(){ try{ if(Date.now()-(sbTell.t||0)<20e3) return; const s=session(); if(!s||s.role!=="fan"||sbxOn()||HB_ON&&!HB.pulled) return; sbTell.t=Date.now(); const o=S.get(K.owned,{})||{}, ms=getMS()||{}, got=S.get(K.mcGot,{})||{}; let L=null;
+  [...new Set([...Object.keys(o).filter(g=>o[g]&&o[g].stick),...Object.keys(ms)])].forEach(g=>{ if(!groupOf(g)||got["skn:"+g]||!sbSrc(g)||sbGot(g)||!sbFull(g)) return; got["skn:"+g]=Date.now(); L=L||S.get(K.notifs,[]); L.unshift({id:"n"+Date.now()+Math.random().toString(36).slice(2,5),kind:"core",direct:true,group:g,text:`${groupOf(g).name} 的手燈卡可以領了！到 ME 的「周邊・應援棒」點應援棒拆盒`,ts:Date.now()}); });
+  if(L){ S.set(K.mcGot,got); S.set(K.notifs,L.slice(0,100)); S.set(K.unread,"1"); } }catch(e){} }
 /* 正在拆的是哪一色 */
 const sbPotK=gid=>ui.sbPk&&ui.sbPk.g===gid?ui.sbPk.k:potNow(gid);
 const sbOwn=gid=>(S.get(K.owned,{})||{})[gid]||{};
@@ -15,16 +26,16 @@ function sbSetHtml(gid){ const a=skAlb(gid); if(!a) return ""; const bx=(getStic
     <div class="lsy-hd"><span><b>盒子正面</b><small>${bx?"現在是你放的圖":"在下面直接設計，或放自己畫好的圖（直式、平面）"}</small></span></div><div class="lsy-2"><label class="btn btn-soft">${bx?"換一張圖":"放自己的圖"}<input type="file" id="sbBoxIn" data-g="${esc(gid)}" accept="image/*" hidden></label>${bx?`<button class="btn btn-soft" data-a="sbBox0" data-v="${esc(gid)}">改用下面的設計</button>`:""}</div>${sbBdHtml(gid,!!bx)}
     ${sbCardsHtml(gid)}<button class="btn btn-main btn-block lsy-go" data-a="sbTry" data-v="${esc(gid)}">試拆包裝盒</button></div>`; }
 /* 手燈卡的格子。mid＝只顯示自己那張（團體裡不是負責人的成員） */
-function sbCardsHtml(gid,mid){ const a=skAlb(gid); if(!a) return ""; const P=a.ex[0].pool, n=sbPool(gid).length, me=(session()||{}).member, L=P.filter(p=>!mid||p.mid===mid).sort((x,y)=>(y.mid===me)-(x.mid===me)); return `<div class="lsy-hd"><span><b>手燈卡</b><small>${P.length>1?"附在盒子裡，粉絲隨機拿到一位成員":"附在盒子裡，買的人都有一張"}</small></span>${mid?"":`<em class="${n===P.length?"ok":""}">${n}／${P.length}</em>`}</div><div class="km-g${P.length>1&&!mid?"":" one"}">${L.map(p=>cmTile(a.id,"sk1",p,"")).join("")}</div>`; }
+function sbCardsHtml(gid,mid){ const a=skAlb(gid); if(!a) return ""; const P=a.ex[0].pool, n=sbPool(gid).length, me=(session()||{}).member, L=P.filter(p=>!mid||p.mid===mid).sort((x,y)=>(y.mid===me)-(x.mid===me)); return `<div class="lsy-hd"><span><b>手燈卡</b><small>${P.length>1?"全部成員放齊才開始送，粉絲隨機拿到一位":"附在盒子裡，買的人都有一張"}</small></span>${mid?"":`<em class="${n===P.length?"ok":""}">${n}／${P.length}</em>`}</div><div class="km-g${P.length>1&&!mid?"":" one"}">${L.map(p=>cmTile(a.id,"sk1",p,"")).join("")}</div>`; }
 /* 在「官方應援棒」那頁放卡：只更新那一塊，不跳去小卡管理 */
 function sbRe(){ const e=document.getElementById("sbSet"); if(!e||!document.getElementById("cmEd")) return false; e.outerHTML=sbSetHtml(lsGidNow()); if(ui.cmEd) cmEdOpen(ui.cmEd); return true; }
 const sbCardArt=gid=>{ const L=sbPool(gid), o=grpN(gid)===1&&L[0]?parseIt(L[0]):null, u=o?pcImg(o.a,o.p,"f"):""; return u?`<i class="sb-ca" style="background-image:url('${esc(u)}')"></i>`:`<i class="sb-ca q">?</i>`; };
-function sbMeBtn(gid,shop){ const w=sbOwn(gid); if(!w.stick) return ""; return `<button class="${shop?"btn btn-soft btn-block sb-mes":"sb-me"}" data-a="sbGo" data-v="${esc(gid)}">${!w.ub?"拆包裝盒":!w.sc&&sbPool(gid).length?"領手燈卡":"再拆一次包裝盒"}</button>`; }
+function sbMeBtn(gid,shop){ const w=sbOwn(gid); if(!sbSrc(gid)) return ""; return `<button class="${shop?"btn btn-soft btn-block sb-mes":"sb-me"}" data-a="sbGo" data-v="${esc(gid)}">${!w.ub?"拆包裝盒":!sbGot(gid)&&sbFull(gid)?"領手燈卡":"再拆一次包裝盒"}</button>`; }
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="sbTry"],[data-a="sbGo"]'); if(!t) return; e.stopImmediatePropagation(); sbOpen(t.dataset.v,t.dataset.a==="sbTry",t.dataset.k==="pot"); },true);
 
 function sbOpen(gid,trial,pot,after){ const g=groupOf(gid); if(!g||document.getElementById("sbO")) return; const w=sbOwn(gid); let cid="";
-  if(pot){ if(!trial&&!w.pot) return; } else if(trial) cid=sbPick(gid); else { if(!w.stick) return; cid=w.sc||""; if(!cid){ cid=sbPick(gid); if(cid){ giveItem([cid]); try{ rwPcLog(cid,"應援棒"); }catch(e){} } }
-    const o={...(S.get(K.owned,{})||{})}; o[gid]={...(o[gid]||{}),...(cid?{sc:cid}:{})}; S.set(K.owned,o); try{ sessionStorage.setItem("hc_sbgo",JSON.stringify({g:gid,t:Date.now()})); }catch(e){} }
+  if(pot){ if(!trial&&!w.pot) return; } else if(trial) cid=sbPick(gid); else { const src=sbSrc(gid); if(!src) return; cid=sbGot(gid); const nw=!cid; if(nw){ cid=sbDraw(gid); if(cid){ giveItem([cid]); try{ rwPcLog(cid,"應援棒"); }catch(e){} } }
+    const o={...(S.get(K.owned,{})||{})}; o[gid]={...(o[gid]||{}),...(cid&&nw?{[src==="s"?"sc":"msc"]:cid}:{})}; S.set(K.owned,o); try{ sessionStorage.setItem("hc_sbgo",JSON.stringify({g:gid,t:Date.now()})); }catch(e){} }
   ui.sbPk=pot?{g:gid,k:trial?(potList(gid).includes(ui.potV)?ui.potV:potList(gid)[0]):potNow(gid)}:null; const ds=pot?potDsOf(sbPotK(gid)):stickOf(gid), c0=/^#[0-9a-f]{6}$/i.test((ds||{}).glow||"")?ds.glow:"#C7AEFF", o=document.createElement("div"); o.id="sbO"; o.className="sb-o"; o.style.setProperty("--b1",mixHex(c0,"#5b5470",.74)); o.style.setProperty("--b2",mixHex(c0,"#16121e",.93)); o.setAttribute("role","dialog"); o.setAttribute("aria-label",`拆 ${g.name} ${pot?"盆栽燈座":"應援棒"}`);
   o.innerHTML=`<div class="ls-box"></div><button class="sb-x" data-x aria-label="關閉">${XSVG}</button><div class="sb-n"><b></b><small></small></div><p class="sb-h"></p><div class="sb-f"></div>`; document.body.appendChild(o); pkBar(1);
   const done=()=>{ try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} if(trial||pot||sbOwn(gid).ub) return; const q={...(S.get(K.owned,{})||{})}; q[gid]={...(q[gid]||{}),ub:Date.now()}; S.set(K.owned,q); };
@@ -179,4 +190,4 @@ function sbRig({o,gid,g,ds,c0,cid,trial,pot,close,done}){ const say=t=>{ const h
   return {pose,bind}; }
 
 /* 拆到一半 App 被手機關掉重開：接著拆（同一次只接一次，不會一直重開） */
-setTimeout(()=>{ let r=null; try{ r=JSON.parse(sessionStorage.getItem("hc_sbgo")||"null"); sessionStorage.removeItem("hc_sbgo"); }catch(e){} if(!r||Date.now()-r.t>3*60e3) return; let n=0; (function go(){ if(n++>24) return; if(!session()||window.__hcSnap||!groupOf(r.g)||!getSticks()[r.g]||!sbOwn(r.g).stick){ setTimeout(go,500); return; } if(session().role==="fan"&&!sbOwn(r.g).ub&&!layer.innerHTML) ask("剛剛拆到一半就跳掉了，要接著拆嗎？",()=>{ sbOpen(r.g); try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} },{title:"拆包裝盒",ok:"接著拆",danger:false}); })(); },1500);
+setTimeout(()=>{ let r=null; try{ r=JSON.parse(sessionStorage.getItem("hc_sbgo")||"null"); sessionStorage.removeItem("hc_sbgo"); }catch(e){} if(!r||Date.now()-r.t>3*60e3) return; let n=0; (function go(){ if(n++>24) return; if(!session()||window.__hcSnap||!groupOf(r.g)||!getSticks()[r.g]||!sbSrc(r.g)){ setTimeout(go,500); return; } if(session().role==="fan"&&!sbOwn(r.g).ub&&!layer.innerHTML) ask("剛剛拆到一半就跳掉了，要接著拆嗎？",()=>{ sbOpen(r.g); try{ sessionStorage.removeItem("hc_sbgo"); }catch(e){} },{title:"拆包裝盒",ok:"接著拆",danger:false}); })(); },1500);
