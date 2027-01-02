@@ -43,3 +43,13 @@ button.th-warn{align-self:flex-start;border:0;background:rgba(245,158,11,.14);bo
 .tmk-wn{margin:2px 2px 8px;font-size:13px;line-height:1.6;color:var(--ink-3)}.tmk-wl{margin-bottom:12px}.tmk-wl>div{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.tmk-wl p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.5;color:var(--ink)}.tmk-wl .tmk-im{width:50px;height:50px}.tmk-wl .no i{width:24px;height:24px;border-radius:50%}
 .tmk-wl button{flex:none;border:0;border-radius:999px;height:36px;padding:0 15px;background:var(--violet-soft);color:var(--violet-ink);font:inherit;font-size:13.5px;font-weight:800}
 /* 列表裡的封面：.row 有上下留白，圖被擠扁 */.th-cov.row{width:66px;height:88px;padding:0!important;align-self:flex-start;aspect-ratio:auto}
+/* 1/2 SHOP 輪播：圖照自己的比例放，不會溢出去壓到字、也不會上下多兩截 */
+.ws-art>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.ws-art>img.wsp-msc{top:50%;height:auto;aspect-ratio:85.6/54;object-fit:cover;border-radius:5.5%;-webkit-transform:translateY(-50%);transform:translateY(-50%);box-shadow:none}
+/* 應援棒的實拍照：整張卡片就是那張照片，兩側用同一張放大補滿，字放在下面 */
+.ws-bgi{position:absolute;left:-12%;top:-12%;width:124%;height:124%;object-fit:cover;-webkit-filter:blur(26px) brightness(.72);filter:blur(26px) brightness(.72)}
+.ws-sl.ph{background:#120c1c}.ws-sl.ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(10,6,18,0),rgba(10,6,18,.82) 72%);z-index:0}
+.ws-sl.ph .ws-art{top:0;width:100%;height:76%;aspect-ratio:auto;-webkit-filter:none;filter:none}
+.ws-sl.ph .ws-art{-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}.ws-sl.ph .ws-art>img{left:50%;width:auto;max-width:100%;object-fit:contain;-webkit-transform:translateX(-50%);transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.ws-sl.ph>b,.ws-sl.ph>small,.ws-sl.ph>.ws-who{z-index:1}
+html[data-theme] body .ws-sl.ph b,html[data-theme] body .ws-sl.ph .ws-who{color:#fff!important}html[data-theme] body .ws-sl.ph small{color:rgba(255,255,255,.82)!important}
