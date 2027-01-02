@@ -142,7 +142,7 @@ const STICK3D=(()=>{
           const me=new THREE.Mesh(geo,mt); if(clear) me.renderOrder=3; rt.add(me); });
         rt.updateMatrix(); rt.updateMatrixWorld(true); const bx=new THREE.Box3().setFromObject(rt), sz=bx.getSize(new THREE.Vector3()), ct=bx.getCenter(new THREE.Vector3()), k=2.6/Math.max(.001,sz.y,sz.x*.9), wrap=new THREE.Group(); rt.position.sub(ct); wrap.scale.setScalar(k); wrap.add(rt); out.g.add(wrap);
         out.fit=()=>{ const h=sz.y/2; uni.spl.value=ct.y+h-sz.y*(ds.split||.45); out.headY=(h-sz.y*(ds.split||.45)*.5)*k; (out.bl||[]).forEach(b=>b.position.y=out.headY); }; rt.updateMatrix(); { const M0=new THREE.Matrix4().makeRotationFromEuler(rt.rotation); rt.userData.M0=M0; rt.children.forEach(me=>{ const f=me.material.onBeforeCompile; me.material.onBeforeCompile=s=>{ f(s); s.uniforms.rtm={value:M0}; }; }); }
-        const b=new THREE.Sprite(new THREE.SpriteMaterial({map:X3.glowTex(),transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false})), w=Math.max(.7,sz.y*k*(ds.split||.45)*1.9); b.material.onBeforeCompile=s=>{ s.vertexShader=s.vertexShader.replace("#include <logdepthbuf_vertex>","#include <logdepthbuf_vertex>\ngl_Position.z=gl_Position.w*.9999;"); };   /* 光暈放在後面：擋在前面會把花瓣的立體洗白 */ b.scale.set(w,w,1); b.renderOrder=9; out.g.add(b); out.bl=[b]; out.fit();
+        out.fit();   /* 光暈交給後面的 .ls-halo，不疊在模型上：花瓣的立體才不會被洗白 */
         out.g.visible=false; scene.add(out.g); models.set(key,out); }catch(e){ console.warn("glb",e); models.set(key,null); } building.delete(key); }).catch(()=>{ models.set(key,null); building.delete(key); }).then(()=>{ if(models.get(key)===null) setTimeout(()=>models.delete(key),8000); }); }   /* 沒載到：等一下再試，不會一直空白 */
   function modelDs(ds){ const key=dsKey(ds); if(models.has(key)) return models.get(key); if(building.has(key)) return null; building.add(key);
     if(ds.glb){ modelGlb(ds,key); return null; }
@@ -175,7 +175,11 @@ const STICK3D=(()=>{
     const st={yaw:o.yaw??-.5,pitch:.12,sc:1,px:0,py:0,vy:0,auto:o.auto!==false,wave:!!o.wave,pulse:o.pulse||0,glow:o.glow||ds.glow||"#C7AEFF",dead:false,night:!!o.night,mode:"rot",t0:performance.now(),touch:0,swing:!!o.swing,roll:0,rv:0,sw:0,sv:0,em:o.bright?1:0};
     st.sc=o.zoom||1; if(st.swing){ st.yaw=o.mic?-.2:-.32; st.pitch=.08; st.sc=o.mic?1.12:.84; }
     const api={el,cv,ctx,halo,st,ds,o,m:null,set(k,v){ if(k==="rv"){ st.rv+=v; return; } st[k]=v; if(k==="glow") applyGlow(); }, update(nd){ api.ds=nd; ready(); }, destroy(){ st.dead=true; live.delete(api); }};
-    function applyGlow(){ halo.style.background=`radial-gradient(circle,${st.glow}cc 0%,${st.glow}55 35%,transparent 68%)`; }
+    function applyGlow(){ if(o.mic||el.closest(".concert-ls")||!/^#[0-9a-f]{6}$/i.test(st.glow||"")){ api.soft=0; halo.style.background=`radial-gradient(circle,${st.glow}cc 0%,${st.glow}55 35%,transparent 68%)`; return; }
+      /* 1/2 中間亮、往外慢慢散掉；黃色變暗會像土黃，外圈往橘色偏一點才像燈光 */
+      api.soft=1; const v=[1,3,5].map(i=>parseInt(st.glow.slice(i,i+2),16)), c=v.slice(), mx=Math.max(...v), mn=Math.min(...v); if(v[0]===mx&&v[2]===mn&&mx-mn>70&&v[1]-mn>(mx-mn)*.5) c[1]=Math.round(c[1]-(mx-mn)*.17);   /* 3D 程式這時可能還沒載完，不能用 THREE */
+      const q=v.map(x=>Math.round(x+(255-x)*.55)), f=(k,a)=>`rgba(${k.join()},${a})`;
+      halo.style.background=`radial-gradient(closest-side,${f(q,.5)},${f(q,.26)} 16%,${f(q,.08)} 34%,${f(q,0)} 50%),radial-gradient(closest-side,${f(c,.46)},${f(c,.34)} 18%,${f(c,.2)} 36%,${f(c,.1)} 54%,${f(c,.035)} 74%,${f(c,0)} 100%)`; }
     applyGlow(); if(st.night&&el.closest(".ls-stage")) el.closest(".ls-stage").classList.add("night");
     function ready(){ const d=api.ds; if(o.mic){ api.m={mic:1,c:{glow:st.glow}}; return; } if(d&&(d.glb||d.rows&&d.tex)){ api.m={ds:d}; return; } sampleColors(d,()=>{ if(st.dead) return; const c=colorsOf(d); api.m={key:[c.glow,c.handle,c.letter].join("|"),c}; }); }
     loadThree().then(()=>{ if(st.dead) return; init(); ready(); live.add(api); kick(); }).catch(()=>{ if(ds.cut) el.innerHTML=`<img class="ls-fb" src="${ds.cut}" alt="應援棒">`; });
@@ -227,7 +231,7 @@ const STICK3D=(()=>{
         R.setViewport(0,RH-h,w,h); R.setScissor(0,RH-h,w,h); R.setScissorTest(true); R.setClearColor(0x000000,0); R.clear(); const gs=o.gold?goldOn(M,col,pw):null; R.render(scene,cam); if(gs) gs.forEach(([m,mt])=>{ m.material=mt; });
         a.ctx.clearRect(0,0,w,h); a.ctx.drawImage(R.domElement,0,0,w,h,0,0,w,h);
         // 光暈跟著燈頭
-        const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, nt=st.night?1.25:1, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc*nt;
+        const p=V().set(0,M.headY,0).applyMatrix4(g.matrixWorld).project(cam), cw=a.cv.clientWidth, ch=a.cv.clientHeight, nt=st.night?1.25:1, sx=(p.x*.5+.5)*cw, sy=(1-(p.y*.5+.5))*ch, size=ch*(st.em?.8:.62)*st.sc*nt*(a.soft?1.45:1);
         a.halo.style.width=a.halo.style.height=size+"px"; a.halo.style.transform=`translate(${sx-size/2}px,${sy-size/2}px)`; a.halo.style.opacity=(.35+.55*pw).toFixed(2);
         if(st.onPos){ const ds=a.m.ds, q=V().set(0,ds&&ds.split?1.17-ds.split*2.4:M.headY-.6,0).applyMatrix4(g.matrixWorld).project(cam); st.onPos((q.x*.5+.5)*cw+ch*st.sc*.06,(1-(q.y*.5+.5))*ch,ch*st.sc); } }); }
     requestAnimationFrame(frame); }

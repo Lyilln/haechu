@@ -25,7 +25,7 @@ const X3={
     const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:seg,curveSegments:10}); g.center(); g.computeVertexNormals(); return g; },
   ctex(w,h,draw){ const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); draw(x,w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; },
   rr(x,X,Y,W,H,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+W,Y,X+W,Y+H,r); x.arcTo(X+W,Y+H,X,Y+H,r); x.arcTo(X,Y+H,X,Y,r); x.arcTo(X,Y,X+W,Y,r); x.closePath(); },
-  glowTex(){ if(X3._g) return X3._g; const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), gr=x.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(.3,"rgba(255,255,255,.5)"); gr.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=gr; x.fillRect(0,0,64,64); return X3._g=new THREE.CanvasTexture(c); },
+  glowTex(){ if(X3._g) return X3._g; const N=128, D=new Uint8Array(N*N*4); for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const r=Math.min(1,Math.hypot(x+.5-N/2,y+.5-N/2)/(N/2)), i=(y*N+x)*4; D[i]=D[i+1]=D[i+2]=255; D[i+3]=Math.round(255*(r<.3?1-r/.3*.5:.5*(1-(r-.3)/.7))); } const q=new THREE.DataTexture(D,N,N,THREE.RGBAFormat); q.magFilter=q.minFilter=THREE.LinearFilter; q.needsUpdate=true; return X3._g=q; },   /* 1/2 用算的：iPhone 讀畫布會摻紅紅綠綠的雜點 */
   /* 材質：車漆（亮面＋透明漆）、香檳金、鍍鉻、玻璃、珍珠、布料 */
   paint:(hex,o={})=>new THREE.MeshPhysicalMaterial({color:X3.C(hex),metalness:o.metal??.15,roughness:o.rough??.32,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1}),
   gold:(hex="#D8B98A",rough=.22)=>new THREE.MeshStandardMaterial({color:X3.C(hex),metalness:1,roughness:rough,envMapIntensity:1.15}),
