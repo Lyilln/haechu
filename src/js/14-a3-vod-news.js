@@ -105,7 +105,7 @@ function newsAll(withHidden){ const H=S.get(K.newsHide,{})||{}, cut=Date.now()-1
   return [...getNewsM().map(x=>({...x,tag:"off"})),...newsAuto().filter(x=>x.ts>cut).map(x=>{ const e=(S.get(K.newsEd,{})||{})[x.id]; return e?{...x,...e,auto:true}:x; })].filter(x=>withHidden||!H[x.id]).sort((a,b)=>b.ts-a.ts).filter((x,i,A)=>withHidden||A.findIndex(y=>y.title===x.title&&Math.abs(y.ts-x.ts)<2*864e5)===i); }   /* 1/1 同一則發了兩次：只列一次（後台照樣看得到兩則） */
 const newsOf=id=>newsAll(true).find(x=>x.id===id);
 /* 清單和內文的版面在 26b-press.js */
-const newsSub=()=>{ const n=newsAll()[0]; return n?esc(nwT(n)):"還沒有新聞"; };
+const newsSub=()=>{ const ss=session(), g=ss&&ss.role!=="admin"&&route().role==="artist"?artGid(ss.member||""):"", n=g?newsAll().find(x=>(x.gids||[]).includes(g)):newsAll()[0]; return n?esc(nwT(n)):"還沒有新聞"; };
 function newsAdminHtml(){ const d=ui.nwDraft||(ui.nwDraft={title:"",body:"",gids:[],img:""}), H=S.get(K.newsHide,{})||{}, L=newsAll(true);
   return `<section class="card studio" id="nwForm"><div class="foc-cfg-h"><h3>${d.editId?"編輯新聞":"發新聞"}</h3></div>
     <span class="fld-lab">哪一社</span><div class="chips wrap"><button class="chip ${d.out?"":"on"}" data-a="nwOutS" data-v="">看內容自動分</button>${Object.keys(NW_P).map(k=>`<button class="chip ${d.out===k?"on":""}" data-a="nwOutS" data-v="${k}">${NW_P[k][0]}</button>`).join("")}</div>

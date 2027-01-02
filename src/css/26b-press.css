@@ -27,7 +27,7 @@
 .nw-dk{margin:15px 0 0;padding-left:12px;border-left:3px solid var(--ink)}.nw-dk p{margin:0;font-size:16px;font-weight:600;line-height:1.55;color:var(--ink-2)}
 .nw-by{display:flex;align-items:center;margin:20px 0 20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.nw-by span{flex:1}.nw-by b{font-size:14.5px;font-weight:700;color:var(--ink)}.nw-by small{margin-top:2px}
 .page.nw .nw-by button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;text-align:center;font-size:12px;font-weight:700;color:var(--ink)}.nw-by button i{font-style:normal;font-size:17px}
-.nw-body{color:var(--ink);font-size:17.5px;line-height:1.8;letter-spacing:-.005em}.fs-m .nw-body{font-size:19.5px}.fs-l .nw-body{font-size:22px}.nw-body p{margin:0 0 1.15em}.nw-dl{font-weight:700}
+.nw-body{color:var(--ink);font-size:17.5px;line-height:1.8;letter-spacing:-.005em}.nwz-m .nw-body{font-size:19.5px}.nwz-l .nw-body{font-size:22px}.nw-body p{margin:0 0 1.15em}.nw-dl{font-weight:700}
 .nw-body figure{margin:0 0 22px}.nw-body figure img{display:block;width:100%;max-height:560px;object-fit:cover}.nw-body figcaption{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--ink-3)}
 .page.nw .nw-in{display:block;width:100%;margin:4px 0 24px;padding:13px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}.nw-in i{display:block;font-style:normal;font-size:13px;font-weight:700;color:#d6202c}.nw-in b{display:block;margin-top:3px;font-size:16px;font-weight:700;line-height:1.45}
 .nw-body .nw-cp{margin:28px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3)}

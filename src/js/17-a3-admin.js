@@ -36,7 +36,7 @@ function clickAdm(a,t,e,r){ switch(a){
       else { ui.shopG=gid; ui.shopCat="all"; go("fan",null,"shop"); }
       window.scrollTo(0,0); break; }
     case "goArtist": { const mm=MEMBERS[t.dataset.v]; if(!mm) break; layer.innerHTML=""; ui.sheet=null; ui.mpTab="post"; navTo(grpHash(mm.group,"about",t.dataset.v)); window.scrollTo(0,0); break; }
-    case "newsF": ui.newsF=t.dataset.v; lsRerender(); break;
+    case "newsF": ui[route().role==="artist"?"newsFa":"newsF"]=t.dataset.v; lsRerender(); break;
     case "newsOpen": navTo(t.dataset.b+"&id="+encodeURIComponent(t.dataset.v)); window.scrollTo(0,0); break;
     case "openNews": navTo("#/fan/core?p=news"+(t.dataset.id?"&id="+encodeURIComponent(t.dataset.id):"")); window.scrollTo(0,0); break;
     case "nwG": { nwKeep(); const d=ui.nwDraft, v=t.dataset.v; d.gids=d.gids.includes(v)?d.gids.filter(x=>x!==v):[...d.gids,v]; lsRerender(); break; }
