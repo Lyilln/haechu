@@ -158,13 +158,13 @@ const myCardN=()=>{ const own=getCards()||{}; return Object.keys(own).filter(k=>
 const alCount=()=>{ const f=followed(), own=getCards(); let have=0, total=0; [...getAlbums().filter(a=>f.includes(a.gid)),...GROUPS.map(g=>Object.keys(own).some(c=>c.startsWith(`it|mc_${g.id}|`))?mcAlb(g.id):null).filter(Boolean)].forEach(a=>[...a.vers.flatMap(v=>v.inc),...(a.ex||[]).filter(it=>mcShowIt(a,it,own))].forEach(it=>(it.pool||[]).forEach(p=>{ total++; if(own[`it|${a.id}|${it.id}|${p.id}`]) have++; }))); return {have,total}; };
 const parseIt=cid=>{ const [,aid,iid,pid]=String(cid).split("|"), a=albumOf(aid); if(!a) return null; const r=itemOf(a,iid); if(!r) return null; const p=photoOf(r.it,pid); return p?{a,it:r.it,v:r.v,p}:null; };
 /* 一樣東西的正面／背面（沒上傳照片時用成員的顏色做示意） */
-function itemFace(cid,{big=false}={}){ const o=parseIt(cid); if(!o) return ""; const {a,it,p}=o, g=groupOf(a.gid), m=MEMBERS[p.mid], C=GRADS[(m?m.g:g.g)%GRADS.length], img=pcImg(a,p,"f");
+function itemFace(cid,{big=false}={}){ const o=parseIt(cid); if(!o) return ""; const {a,it,p}=o, g=groupOf(a.gid)||{g:0,name:""}, m=MEMBERS[p.mid], C=GRADS[(m?m.g:g.g)%GRADS.length], img=pcImg(a,p,"f");   /* 1/2 修：藝人被刪掉的舊卡沒有團了，不能讓整頁壞掉 */
   return `<div class="itf ${p.sp?"sp":""} ${big?"big":""} k-${it.k}" style="--c1:${C[0]};--c2:${C[1]}">${img?`<img src="${img}" alt="">`:`<div class="itf-ph"><i>${esc(m?ini(m.name):ini(g.name))}</i><b>${esc(m?m.name:g.name)}</b><small>${esc(it.name)}</small></div>`}<span class="apc-gl"></span>${fxSpan(p)}${a.fm?`<i class="fm-badge">FAN MADE</i>`:""}</div>`; }
 /* 11/18 貴卡：藝人決定專輯小卡哪幾張是貴卡（比較難抽到）、要不要特效；特典卡（店家）由管理員決定。特效：珠光（pearl）／流光（holo）／無 */
 const fxOf=p=>p&&p.sp?(p.fx||"pearl"):"";
 const fxSpan=p=>{ const f=fxOf(p); return f==="pearl"?'<span class="apc-rim"></span>':f==="holo"?'<span class="apc-holo"></span>':""; };
 const FX_N={pearl:"珠光",holo:"流光",none:"無特效"};
-function itemBack(cid){ const o=parseIt(cid); if(!o) return ""; const {a,it,p}=o, g=groupOf(a.gid), img=pcImg(a,p,"b")||PCI[`ib|${a.id}|${it.id}`];
+function itemBack(cid){ const o=parseIt(cid); if(!o) return ""; const {a,it,p}=o, g=groupOf(a.gid)||{g:0,name:""}, img=pcImg(a,p,"b")||PCI[`ib|${a.id}|${it.id}`];
   return img?`<div class="itb img ${p.sp?"sp":""}"><img src="${img}" alt="">${fxSpan(p)}</div>`:`<div class="itb ${p.sp?"sp":""}" style="background:${grad(g.g)}"><b>${esc(g.name)}</b><small>${esc(a.title)}</small>${fxSpan(p)}</div>`; }
 const itemDims=(it,scale)=>`width:${(it.w*scale).toFixed(1)}px;height:${(it.h*scale).toFixed(1)}px;--rad:${Math.max(3,.35*scale).toFixed(1)}px`;
 function item3d(cid,maxPx){ const o=parseIt(cid); if(!o) return ""; const sc=Math.min(maxPx/o.it.w,maxPx*1.45/o.it.h); return `<div class="s3-obj s3-it" style="${itemDims(o.it,sc)}"><div class="s3-f">${itemFace(cid,{big:true})}</div><div class="s3-b">${itemBack(cid)}</div><div class="s3-edge"></div></div>`; }
