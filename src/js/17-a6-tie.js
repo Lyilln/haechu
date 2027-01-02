@@ -98,7 +98,7 @@ function clickTie(a,t,e,r){ switch(a){
       if(btns.length&&P){ const n=snRpN(d,P); btns.forEach(b=>{ b.classList.toggle("rpd",!on); b.classList.toggle("on",!on); let c=b.querySelector("b"); if(n){ if(!c){ c=document.createElement("b"); b.appendChild(c); } c.textContent=snN(n); } else if(c&&b.closest(".sn-acts")) c.remove(); AN.bounce(b); }); }
       else { const sc=document.querySelector(".sn"), y=sc?sc.scrollTop:scrollY; render(); const s2=document.querySelector(".sn"); if(s2) s2.scrollTop=y; else scrollTo(0,y); } break; }
     case "snSugTg": ui.snSugOpen=ui.snSugOpen===t.dataset.v?null:t.dataset.v; { const y=scrollY; render(); scrollTo(0,y); } break;
-    case "iosStkX": { if(e.target===t||t.tagName==="BUTTON"){ const w=t.closest(".ios-w.stk"); if(w) w.remove(); ui.amItem=null; } break; }
+    case "iosStkX": { if(e.target===t||t.tagName==="BUTTON"){ const w=t.closest(".ios-w.stk"); if(w){ w.classList.add("bye"); setTimeout(()=>w.remove(),200); } ui.amItem=null; } break; }
     case "snDmNew": { const i=document.getElementById("snDmQ"); if(i){ i.focus(); } break; }
     case "snCallX": toast("SNS 的通話和語音訊息還沒開放"); break;
     case "snDmStk": { const i=document.getElementById("snDmIn"); if(i){ i.value+=["💜","🥹","✨","😆","🫶"][Math.floor(Math.random()*5)]; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); } break; }

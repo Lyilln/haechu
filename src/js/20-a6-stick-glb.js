@@ -4,7 +4,7 @@
    自己的小格式：「HSK1」＋JSON 長度＋JSON＋資料；ds.glb＝檔名，其他欄位照舊（SHOP 的圖用模型拍一張） */
 const LSG={};
 const lsGltfLib=()=>loadThree().then(()=>THREE.GLTFLoader?1:VND.script("vendor/gltf-loader-r128.js","__gltfL").catch(()=>THREE.GLTFLoader?1:Promise.reject(new Error("gltf"))));
-async function lsGlbGet(id){ if(LSG[id]) return LSG[id]; let b=null; try{ b=await MDB.get(id); }catch(e){} if(!b) b=await hbDownload(id); if(!b) return null; const a=await b.arrayBuffer(); if(a.byteLength<16) return null; try{ MDB.put(id,b,true); }catch(e){} return LSG[id]=a; }
+async function lsGlbGet(id){ if(LSG[id]) return LSG[id]; let b=null; try{ b=await MDB.get(id); }catch(e){} if(!b) b=/^co\//.test(id)?await fetch(id).then(r=>r.ok?r.blob():null):await hbDownload(id); if(!b) return null; const a=await b.arrayBuffer(); if(a.byteLength<16) return null; try{ MDB.put(id,b,true); }catch(e){} return LSG[id]=a; }
 /* 讀進來 → 壓小 */
 async function lsGlbPack(buf){ await lsGltfLib(); try{ await MSO.load(); }catch(e){} const g=await new Promise((res,rej)=>new THREE.GLTFLoader().parse(buf,"",res,rej)); g.scene.updateMatrixWorld(true); const L=[]; g.scene.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.attributes.position) L.push(o); }); if(!L.length) throw new Error("empty");
   const bx=new THREE.Box3().setFromObject(g.scene), ct=bx.getCenter(new THREE.Vector3()), sz=bx.getSize(new THREE.Vector3()), S=1/Math.max(sz.x,sz.y,sz.z), tri=L.reduce((a,o)=>a+(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3,0), keep=Math.min(1,60000/tri), J={meshes:[],tex:[]}, B=[]; let off=0; const TX=new Map();

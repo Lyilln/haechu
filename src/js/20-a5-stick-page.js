@@ -21,7 +21,8 @@ function lsNoneHtml(gid){ const db=lsFromDb(gid);
 function lsHasHtml(gid,cur){ return `<p class="lsx-p">粉絲在 SHOP 和演唱會看到的就是這支。</p><div class="lsx-ls"><button class="lsx-ln" data-a="lsEdit"><span><b>調整外觀</b><small>哪裡不像就改哪裡，不用重新上傳</small></span><em>調整</em></button>
     <label class="lsx-ln"><span><b>換一張設計圖</b><small>發布之前，粉絲看到的還是現在這支</small></span><em>選圖</em><input type="file" class="lsx-f" data-k="sheet" accept="image/*" hidden></label>
     ${lsGlbRow()}
-    <label class="lsx-ln">${cur.photo?`<img src="${cur.photo}" alt="">`:""}<span><b>商品照</b><small>${cur.photo?"SHOP 用這張":"選填。沒放的話，SHOP 用設計圖"}</small></span><em>${cur.photo?"換":"放圖"}</em><input type="file" id="lsPhoto" accept="image/*" hidden></label></div>
+    <label class="lsx-ln">${cur.photo?`<img src="${cur.photo}" alt="">`:""}<span><b>商品照</b><small>${cur.photo?"SHOP 用這張":"選填。沒放的話，SHOP 用設計圖"}</small></span><em>${cur.photo?"換":"放圖"}</em><input type="file" id="lsPhoto" accept="image/*" hidden></label>
+    <button class="lsx-ln" data-a="lsPot" role="switch" aria-checked="${!!cur.pot}"><img src="co/stk/pot-daisy.webp" alt="" style="object-fit:contain"><span><b>雛菊盆栽</b><small>${cur.pot?"SHOP 正在賣，800 積分":"打開後 SHOP 會賣，800 積分。應援棒可以插上去、拔出來"}</small></span><em class="${cur.pot?"on":""}">${cur.pot?"收起來":"打開"}</em></button></div>
     <button class="lsx-rm" data-a="lsRemove">恢復預設款</button>`; }
 function lsDraftHtml(dr,ds,g){ const sm=dr.samp&&!ds.v2, tab=sm?1:ui.lsTab||0, c=GRADS[g.g%GRADS.length], sw=[...new Set([...(ds.glows||[]),ds.detGlow,c[0],c[1],"#F472B6","#60A5FA","#34D399","#FBBF24","#FFFFFF"].filter(Boolean).map(h=>h.toUpperCase()))].slice(0,11), gl=(ds.glow||"").toUpperCase(), n=LSX_V.filter(([k])=>k==="front"||ds[k]).length;
   const T=`<nav class="tmk-tabs lsx-tabs">${["看角度","調外觀"].map((l,i)=>`<button class="${tab===i?"on":""}" data-a="lsTab" data-v="${i}"><i>${i+1}</i>${l}</button>`).join("")}</nav>`;
@@ -46,12 +47,13 @@ function lsPick(k,file){ const r=new FileReader(); r.onerror=()=>toast("這張�
 document.addEventListener("change",e=>{ const t=e.target; if(t.classList&&t.classList.contains("lsx-f")){ const f=t.files&&t.files[0]; t.value=""; if(f) lsPick(t.dataset.k,f); } });
 document.addEventListener("input",e=>{ if(e.target.id!=="lsGlowC"||!ui.lsDraft) return; ui.lsDraft.ds.glow=e.target.value; document.querySelectorAll('[data-a="lsGlow"]').forEach(b=>b.classList.remove("on")); e.target.parentNode.classList.add("on"); const el=document.querySelector('.ls-box[data-ls="draft"]'); if(el&&el._ls) el._ls.set("glow",e.target.value); });
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-a]"); if(!t) return; const a=t.dataset.a;
-  const F={lsSec:()=>{ ui.lsSec=ui.lsSec===t.dataset.v||ui.lsSec==null&&t.dataset.v==="light"?"":t.dataset.v; ui.lsPk=""; lsRerender(); },
+  const F={lsPot:()=>{ const gid=lsGidNow(), on=!(getSticks()[gid]||{}).pot; lsSave(gid,old=>old?{...old,pot:on?"daisy":""}:false).then(ok=>{ if(ok){ lsRerender(); toast(on?"盆栽上架了":"盆栽收起來了，買過的人還是可以用"); } }); },
+    lsSec:()=>{ ui.lsSec=ui.lsSec===t.dataset.v||ui.lsSec==null&&t.dataset.v==="light"?"":t.dataset.v; ui.lsPk=""; lsRerender(); },
     lsOpt:()=>{ const d=ui.lsDraft; if(!d) return; d.ds[t.dataset.f]=t.dataset.f==="hole"?(t.dataset.v?1:0):t.dataset.v; d.ds.pm=null; d.ds._k=null; ui.lsPk=""; lsRerender(); },
     lsTab:()=>{ ui.lsTab=+t.dataset.v; lsRerender(); },
     lsEdit:()=>{ const c=getSticks()[lsGidNow()]; if(!c) return; const ds=JSON.parse(JSON.stringify(c)); ds._k=null; ui.lsDraft={src:null,thr:40,ds,edit:1}; ui.lsTab=c.v2||c.glb?1:0; ui.lsPk=""; lsRerender(); },
     lsV3:()=>{ const d=ui.lsDraft; if(!d) return; lsImg(d.ds.front||d.ds.cut).then(im=>{ if(!im||ui.lsDraft!==d) return; d.ds.v3=1; d.ds.pm=null; d.ds._k=null; try{ d.ds.split=lsSplitGuess(toCanvas(im))||d.ds.split; d.ds.hol=lsHasHole(toCanvas(im),d.ds.split); }catch(x){} lsRerender(); toast("重做好了，按「更新」才會換"); }); },
     lsReFr:()=>{ const d=ui.lsDraft; if(d&&d.fr){ ui.lsFr=d.fr; d.fr.pv=null; d.fr.jump=1; lsFrameDraw(); } }}[a]; if(!F) return; e.stopImmediatePropagation(); e.preventDefault(); F(); },true);
-function lsPubGo(d,gid,g){ d.busy=1; const nw={...d.ds,updatedAt:Date.now()}; lsSave(gid,old=>old&&old.photo&&!nw.photo?{...nw,photo:old.photo}:nw).then(ok=>{ d.busy=0; if(!ok){ lsRerender(); return; } ui.lsDraft=null;
+function lsPubGo(d,gid,g){ d.busy=1; const nw={...d.ds,updatedAt:Date.now()}; lsSave(gid,old=>{ const n={...nw}; if(old&&old.photo&&!n.photo) n.photo=old.photo; if(old&&old.pot) n.pot=old.pot; else delete n.pot; return n; }).then(ok=>{ d.busy=0; if(!ok){ lsRerender(); return; } ui.lsDraft=null;
         if(followed().includes(gid)){ const list=S.get(K.notifs,[]); list.unshift({id:"n"+Date.now(),kind:"core",direct:true,group:gid,text:`${g.name} 的 3D 官方應援棒上線了！到 FEST 舉起來看看 ✨`,ts:Date.now()}); S.set(K.notifs,list.slice(0,100)); S.set(K.unread,"1"); }
         lsRerender(); toast(`已發布 ${g.name} 的 3D 應援棒`); }); }

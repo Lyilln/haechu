@@ -3,9 +3,9 @@
 /* iOS 系統選單／提示框（顏色固定，不跟深色模式） */
 .ios-w{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);animation:fadeIn .2s}
 .ios-w.al{align-items:center;padding:24px}
-.ios-sh{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;animation:iosUp .3s var(--mo-out)}
-@keyframes iosUp{from{transform:translateY(100%)}}
-.ios-g{border-radius:14px;overflow:hidden;background:rgba(242,242,244,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.ios-sh{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;will-change:transform;animation:iosUp .26s cubic-bezier(.22,.9,.3,1)}.ios-w{will-change:opacity}.ios-w.bye{pointer-events:none;opacity:0;transition:opacity .18s linear}.ios-w.bye .ios-sh{-webkit-transform:translate3d(0,105%,0);transform:translate3d(0,105%,0);transition:-webkit-transform .2s cubic-bezier(.4,0,.9,.5),transform .2s cubic-bezier(.4,0,.9,.5)}
+@keyframes iosUp{from{-webkit-transform:translate3d(0,100%,0);transform:translate3d(0,100%,0)}}
+.ios-g{border-radius:14px;overflow:hidden;background:#F4F4F6}
 .ios-g button,.ios-c{display:block;width:100%;border:0;background:transparent;padding:17px 10px;font:inherit;font-size:19px;color:#0A7AFF;text-align:center}
 .ios-g button+button{border-top:.5px solid rgba(60,60,67,.29)}
 .ios-c{background:#fff;border-radius:14px;font-weight:700}
@@ -140,13 +140,13 @@ html[data-theme] .tp-12{background-color:#B9967A!important;background-image:url(
 .tpk{background:var(--s2)!important;color:var(--ink)!important}.tpk-f{background:var(--s1)!important}
 .bgc-sh nav{border-bottom-color:var(--line)!important}.bgc-sh nav button{color:var(--ink-3)!important}.bgc-sh nav button.on{color:var(--ink)!important}.bgc-sh nav button.on::after{background:var(--ink)!important}
 .bgc-b{background:#fff!important;color:#111!important}.bgc-b.me{background:#A47BFF!important;color:#fff!important}
-html[data-theme="dark"] .ios-g{background:rgba(44,44,46,.97)!important}
+html[data-theme="dark"] .ios-g{background:#2C2C2E!important}
 html[data-theme="dark"] .ios-g button,html[data-theme="dark"] .ios-c{color:#0A84FF!important}
 html[data-theme="dark"] .ios-g button+button{border-top-color:rgba(84,84,88,.6)!important}
 html[data-theme="dark"] .ios-c{background:#1C1C1E!important}
 html[data-theme="dark"] .ios-al{background:#2C2C2E!important;color:#F2F2F7!important}html[data-theme="dark"] .ios-al p{color:#98989F!important}
 html[data-theme="dark"] .ios-ab button,html[data-theme="dark"] .ios-ck{color:#A47BFF!important}
-html[data-theme="light"] .ios-g{background:rgba(242,242,244,.97)!important}html[data-theme="light"] .ios-c,html[data-theme="light"] .ios-al{background:#fff!important;color:#111!important}
+html[data-theme="light"] .ios-g{background:#F4F4F6!important}html[data-theme="light"] .ios-c,html[data-theme="light"] .ios-al{background:#fff!important;color:#111!important}
 html[data-theme] .cele{background:rgba(28,26,32,.86)!important;color:#fff!important}
 /* ===== SHOW / VOD 頻道 ===== */
 

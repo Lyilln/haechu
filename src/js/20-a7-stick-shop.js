@@ -9,9 +9,15 @@ function skpHtml(p){ const g=groupOf(p.gid), ds=getSticks()[p.gid]||{}, C=[ds.gl
     <section class="skp"><h3>CONTENTS</h3><ul class="skp-c">${it(skpBox(g,ds),"外盒")}${it(`<div class="ls-box" data-ls="${p.gid}" data-o="shot" data-yaw="-0.35"></div>`,"應援棒")}${it(SKP_ST,"手腕吊繩")}${it(skpGd(g),"說明書")}</ul><ul class="wsp-li skp-u">${p.det.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
     <section class="skp skp-on" id="skpOn"><h3>LIGHT ON</h3><div class="ls-stage"><div class="ls-box" data-ls="${p.gid}" data-o="lit,ctl"></div></div>
       <div class="skp-k" role="group" aria-label="燈光顏色">${C.map((c,i)=>`<button class="${i?"":"on"}" data-a="skpC" data-v="${c}" style="--c:${c}" aria-label="${i?"換顏色":"官方色"}" aria-pressed="${!i}"></button>`).join("")}</div><button class="skp-r" data-a="skpR">再亮一次</button></section>
+    ${ds.pot?`<section class="skp"><button class="skp-po" data-a="pOpen" data-v="m:${p.gid}:pot"><img src="co/stk/pot-daisy.webp" alt=""><span><b>雛菊盆栽</b><small>應援棒可以插上去、拔出來</small></span><em>另外買 ›</em></button></section>`:""}
     <details class="skp-n"><summary>注意事項</summary><ul class="wsp-li">${p.note.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`; }
 function skpLight(){ const b=document.querySelector("#skpOn .ls-box"), a=b&&b._ls; if(!a) return; const k=skpLight.k=(skpLight.k||0)+1, t0=performance.now(), low=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches; if(low){ a.set("lit",1); return; } a.set("lit",0);
-  const go=n=>{ if(k!==skpLight.k||!b.isConnected) return; const t=Math.min(1,Math.max(0,(n-t0-250)/2400)); a.set("lit",t<.5?2*t*t:1-2*(1-t)*(1-t)); if(t<1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  const go=n=>{ if(k!==skpLight.k||!b.isConnected) return; const t=Math.min(1,Math.max(0,(n-t0-700)/3600)); a.set("lit",t);   /* 1/2 她：看不出來一片一片亮 → 先全暗停一下，再一片一片點亮，慢一點 */
+    if(t<1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+/* 盆栽：拔出來／插回去（按鈕，或直接把應援棒往上拉） */
+const POT_BTN=`<button class="pot-b" data-a="potTg">拔出來搖</button>`;
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest('[data-a="potTg"]'); if(!t) return; e.stopImmediatePropagation(); const b=t.parentNode.querySelector('.ls-box[data-o*="pot"]')||document.querySelector('.ls-box[data-o*="pot"]'), a=b&&b._ls; if(a&&a.plug) a.plug(!!a.st.out); },true);
+document.addEventListener("lsplug",e=>{ document.querySelectorAll('[data-a="potTg"]').forEach(x=>x.textContent=e.detail?"拔出來搖":"插回盆栽"); });
 /* 滑到 LIGHT ON 才亮 */
 function skpWatch(){ const s=document.getElementById("skpOn"); if(!s||s._w) return; s._w=1; const b=s.querySelector(".ls-box"); let n=0; const rdy=()=>{ const a=b._ls; if(a&&a.painted){ skpLight(); return; } if(b.isConnected&&n++<60) setTimeout(rdy,150); };
   if(!window.IntersectionObserver){ rdy(); return; } const io=new IntersectionObserver(E=>{ if(E.some(e=>e.isIntersecting)){ io.disconnect(); rdy(); } },{threshold:.45}); io.observe(s.querySelector(".ls-stage")); }

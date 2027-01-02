@@ -161,7 +161,7 @@ function clickCm(a,t,e,r){ switch(a){
       if(p.kind==="tie"){ ui.prod=null; layer.innerHTML=""; openBuySheet(p.mid); break; }
       if(p.kind==="album"){ const fm=fsSoloMs(p.gid); if(fm.length&&ui.fsBuyMid===undefined){ fsPickMidSheet(p.id,fm); break; } const r=buyAlbumV(p.aid,p.vid,ui.pQty||1,ui.pStore); ui.fsBuyMid=undefined; if(r.err){ toast(r.err); break; } ui.prod=null; ui.pQty=1; abStart(r,0); break; }
       if(p.kind==="ms"){ const pid=ui.prodPlan||MS_PLANS[0].id; if(!buyMS(p.gid,pid)){ toast("積分不夠，先補充積分吧"); break; } toast(`已加入 ${g.name} Membership`); }
-      else { const it=MERCH.find(x=>x.k===p.k); if(points()<it.pts){ toast("積分不夠，先補充積分吧"); break; } S.set(K.points,points()-it.pts); recordSale("merch",{gid:p.gid,pts:it.pts,label:`${g.name}・${it.name}`}); const o=S.get(K.owned,{}); o[p.gid]={...(o[p.gid]||{}),[it.k]:Date.now()}; S.set(K.owned,o);
+      else { const it=MERCH.find(x=>x.k===p.k); if(p.k==="pot"&&!owns(p.gid,"stick")&&!isMember(p.gid)){ toast("先有應援棒，才能買盆栽"); break; } if(points()<it.pts){ toast("積分不夠，先補充積分吧"); break; } S.set(K.points,points()-it.pts); recordSale("merch",{gid:p.gid,pts:it.pts,label:`${g.name}・${it.name}`}); const o=S.get(K.owned,{}); o[p.gid]={...(o[p.gid]||{}),[it.k]:Date.now()}; S.set(K.owned,o);
         logSelf("core",null,`你買了 ${g.name} 的${it.name}`); toast(it.k==="stick"?`已擁有 ${g.name} 官方應援棒，演唱會時可以舉起來了 ✨`:`已購買 ${g.name}・${it.name}`); }
       { const y=window.scrollY; render(); window.scrollTo(0,y); } openProd(p.id); break; }
     case "apDel": { e.preventDefault(); const key=t.dataset.v; PIMG.del(key).then(()=>{ if(layer.querySelector(".ae")) openAlbumEditor(ui.aeId); else if(layer.querySelector(".art-alb")) artAlbumsSheet(); toast("已刪除照片"); }); break; }

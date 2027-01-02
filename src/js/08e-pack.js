@@ -67,6 +67,8 @@ function pkPoster(gid,v){ const g=groupOf(gid)||{}, co=coOfGid(gid), bk=pkBack(g
     <p class="pkn-f">＊隨機出貨，不能挑成員、款式　＊HIDDEN 卡面不公開　${bk.length?`＊Vol.1、Vol.2 還沒有人抽到的 HIDDEN 返場 ${bk.length} 款，只有這一期　`:""}＊在 ${esc(g.name||"")} 的 SHOP 購買</p></div>`; }
 
 /* ---------- SHOP ---------- */
+/* 1/2 她：藝人自己的頁面只放這位藝人的卡包，跟其他商品一樣大、排在商品後面 */
+function pkCards(gid){ const s=pkSale(gid); if(!s||isSelfGid(gid)&&!s.pre) return ""; return `<div class="wsp-pc pk-pc"><button data-a="pkBuy" data-v="${gid}"><span class="wsp-th">${pkPackArt(gid,s.v,1)}</span><span class="wsp-nm">PHOTOCARD COLLECTION Vol.${s.v}</span><span class="wsp-pr">${s.pre?"<b>試拆</b>":`<b>${fmt(PK_P)}</b> 積分`}</span></button><button class="pk-nl" data-a="pkNote" data-v="${gid}">${s.pre?"預覽中・":`${clVolMonth(s.v)}/${new Date(clVolEnd(s.v)-1).getDate()} 停賣・`}看公告</button></div>`; }
 function pkShopHtml(gids){ let G=[...(gids||[])]; try{ const me=selfGroup(); if(me&&admSee()&&!G.includes(me)) G.unshift(me); }catch(e){}   /* 12/19 她：預覽時先看自己的卡包 */
   const L=G.map(gid=>({gid,s:pkSale(gid)})).filter(x=>x.s&&(!isSelfGid(x.gid)||x.s.pre)); if(!L.length) return "";
   return `<section class="pk-shop"><h2>PHOTOCARD COLLECTION</h2>${L.map(({gid,s})=>{ const g=groupOf(gid);
