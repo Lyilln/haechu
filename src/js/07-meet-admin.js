@@ -121,14 +121,17 @@ const NICK_TK="@@@";
 const saleLbl=x=>{ const g=x&&x.gid&&groupOf(x.gid); return x&&x.type==="membership"&&g?String(x.label||"").replace(/^.*? Membership/,g.name+" Membership"):String((x&&x.label)||""); };
 function recordSale(type,{gid=null,mid=null,pts=0,label=""}={}){ ui.lastSale={lbl:label,ts:Date.now()}; const l=S.get(K.sales,[]); l.unshift({id:"s"+Date.now()+Math.random().toString(36).slice(2,5),type,gid:gid||(mid&&MEMBERS[mid]?MEMBERS[mid].group:null),mid,...(gid&&type!=="tie"&&type!=="truck"?{ms:groupArtists(gid)}:{}),pts,label,ts:Date.now(),buyer:myEmail()||"me"});   /* ms＝買的當下有哪些成員：之後團裡加人、退人，以前的分潤不會重算變少 */ /* 記下是哪個帳號買的：購買紀錄只看得到自己的 */ S.set(K.sales,salesKeep(l)); }
 /* 1/1 購買紀錄最多留 2,000 筆，以前更舊的直接丟掉，藝人的分潤就跟著變少 → 搬去 daisuki_sales_arch（只留算分潤要的） */
+/* 1/3 退款給粉絲的（別團的盆栽）不算銷售：藝人的分潤、月結都跟著不算；原本的紀錄不刪 */
+let _srf=null; const saleRf=x=>{ if(!x||!x.id||x.type!=="merch") return false; const G=S.get(K.ptGrants,[])||[], A=S.get(PT_ARCH,[])||[], k=G.length+"|"+A.length+"|"+((G[G.length-1]||{}).id||""); if(!_srf||_srf.k!==k) _srf={k,s:new Set([...G,...A].filter(g=>g&&/^potrf_/.test(g.id||"")).map(g=>g.id.slice(6)))}; return _srf.s.has(x.id); };
 const SALE_ARCH="daisuki_sales_arch", saleMs=x=>x.ms&&x.ms.length?x.ms:x.gid?groupArtists(x.gid):[];
-function salesKeep(l){ if(l.length<=2000) return l; const cut=l.slice(2000), A=(S.get(SALE_ARCH,[])||[]).slice(), have=new Set(A.map(x=>x.id)); cut.forEach(x=>{ if(x&&x.id&&!have.has(x.id)) A.push({id:x.id,type:x.type,gid:x.gid,...(x.mid?{mid:x.mid}:{}),...(x.ms?{ms:x.ms}:{}),pts:x.pts,ts:x.ts}); }); S.set(SALE_ARCH,saleRoll(A,Date.now())); return l.slice(0,2000); }
+function salesKeep(l){ if(l.length<=2000) return l; const cut=l.slice(2000), A=(S.get(SALE_ARCH,[])||[]).slice(), have=new Set(A.map(x=>x.id)); cut.forEach(x=>{ if(x&&x.id&&!have.has(x.id)&&!saleRf(x)) A.push({id:x.id,type:x.type,gid:x.gid,...(x.mid?{mid:x.mid}:{}),...(x.ms?{ms:x.ms}:{}),pts:x.pts,ts:x.ts}); }); S.set(SALE_ARCH,saleRoll(A,Date.now())); return l.slice(0,2000); }
 /* 1/1 她：當初說超過 2,000 筆刪掉是怕佔空間，不是連賺到的也刪掉 → 35 天前的明細刪掉，同一天、同一位（同一批成員）的只留一筆「總共多少」。
    整天一起加總、編號固定，兩支手機同時做結果也一樣；加總過的那些天，再出現明細就不算（不會算兩次） */
 const saleRk=x=>["r",dayStart(x.ts),x.type,x.gid||"",x.mid||"",(x.ms||[]).slice().sort().join(".")].join("_"), saleRt=A=>A.reduce((m,x)=>x.r&&x.ts>m?x.ts:m,0);
 function saleRoll(A,now){ const lim=dayStart(now-35*864e5), t0=saleRt(A), M={}, out=[]; let n=0; A.forEach(x=>{ if(x.r){ out.push(x); return; } if(x.ts>=lim){ out.push(x); return; } if(dayStart(x.ts)<=t0) return; const k=saleRk(x), o=M[k]; n++; if(o) o.pts+=x.pts; else M[k]={id:k,r:1,type:x.type,gid:x.gid,...(x.mid?{mid:x.mid}:{}),...(x.ms?{ms:x.ms}:{}),pts:x.pts,ts:dayStart(x.ts)}; });
   const live=S.get(K.sales,[])||[], old=live.length?Math.min(...live.slice(0,2000).map(x=>x.ts)):now; if(!n||A.length<3000||old<lim) return A;   /* 明細還不多、或還有很舊的沒搬完，就先不加總 */ return [...Object.values(M),...out].sort((a,b)=>b.ts-a.ts); }
-const salesAll=()=>{ const L=S.get(K.sales,[])||[], A=S.get(SALE_ARCH,[])||[]; if(!A.length) return L; const have=new Set(L.map(x=>x.id)); const t0=saleRt(A); return [...(t0?L.filter(x=>dayStart(x.ts)>t0):L),...A.filter(x=>x.r||!have.has(x.id)&&(!t0||dayStart(x.ts)>t0))]; };
+const salesAll0=()=>{ const L=S.get(K.sales,[])||[], A=S.get(SALE_ARCH,[])||[]; if(!A.length) return L; const have=new Set(L.map(x=>x.id)); const t0=saleRt(A); return [...(t0?L.filter(x=>dayStart(x.ts)>t0):L),...A.filter(x=>x.r||!have.has(x.id)&&(!t0||dayStart(x.ts)>t0))]; };
+const salesAll=()=>salesAll0().filter(x=>!saleRf(x));
 const MS_PLANS=[{id:"m30",days:30,pts:1500,name:"30 天"},{id:"m365",days:365,pts:12000,was:15000,name:"365 天"}];
 const getMS=()=>S.get(K.membership,{});
 const isMember=gid=>{ const r=getMS()[gid]; return !!(r&&r.expires>Date.now()); };
