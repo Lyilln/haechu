@@ -20,6 +20,8 @@ var AN={
   run(t,p,props){ try{ return anime.animate(t,{...p,onComplete:()=>AN.clean(t,props)}); }catch(e){ AN.clean(t,props); } },
   /* 換頁 */
   page(app,pa,fixed){ if(!app) return;
+    /* 按導覽列換分頁：只淡入一下。以前十幾塊各自用程式推上來，照片又同時在載，就卡 */
+    if(AN.tab&&performance.now()-AN.tab<700){ AN.tab=0; const m=app.querySelector(":scope > main")||app.querySelector("main"); if(m&&m.animate) m.animate([{opacity:.2},{opacity:1}],{duration:150,easing:"ease-out"}); return; }
     if(fixed||pa==="op") AN.run(app,{opacity:{from:0,to:1,duration:240,ease:"outQuad"}});
     else if(pa==="push"||pa==="pop"){ const s=pa==="push"?1:-1; AN.run(app,{x:{from:34*s,to:0,duration:380,ease:"outBack(1.1)"},opacity:{from:0,to:1,duration:200,ease:"outQuad"}}); }
     else AN.run(app,{opacity:{from:0,to:1,duration:200,ease:"outQuad"}});
@@ -53,13 +55,11 @@ var AN={
     AN.run(kids,{y:{from:16,to:0,duration:460,ease:"outBack(1.3)"},opacity:{from:0,to:1,duration:260,ease:"outQuad"},delay:anime.stagger(38)});
   },
   /* 導覽列鏡片：從 f 滑到 i */
-  lens(L,f,i){ if(!L||!(f>=0)||f===i||!AN.ok()) return false;
-    try{ L.style.transition="none"; L.classList.remove("go"); L.classList.add("mo-run");
-      anime.animate(L,{ x:{from:f*100+"%",to:i*100+"%",ease:AN.sp(.3,520)},
-        scaleX:[{to:1.18,duration:150,ease:"outQuad"},{to:1,ease:AN.sp(.5,460)}],
-        scaleY:[{to:1.08,duration:150,ease:"outQuad"},{to:1,ease:AN.sp(.5,460)}],
-        onComplete:()=>{ L.style.removeProperty("transform"); L.style.transition=""; L.classList.remove("mo-run"); } });
-      return true; }catch(e){ L.style.transition=""; return false; } },
+  lens(L,f,i){ if(!L||!(f>=0)||!AN.ok()||!L.animate) return false;   /* 1/2 改用瀏覽器原生動畫：顯示晶片自己跑，頁面在忙也不會卡 */
+    try{ if(L.__a){ const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(L).transform); if(m) f=parseFloat(m[1].split(",")[4])/L.offsetWidth; L.__a.cancel(); L.__a=null; } else if(L.style.transform){ const m=/matrix\(([^)]+)\)/.exec(getComputedStyle(L).transform); if(m) f=parseFloat(m[1].split(",")[4])/L.offsetWidth; }
+      L.style.transform=""; if(Math.abs(f-i)<.02) return false; const d=Math.abs(i-f), T=(x,a,b)=>`translateX(${(x*100).toFixed(1)}%) scale(${a},${b})`; L.style.transition="none"; L.classList.remove("go"); L.classList.add("mo-run");
+      const a=L.__a=L.animate([{transform:T(f,1,1),easing:"cubic-bezier(.35,0,.6,1)"},{offset:.36,transform:T(f+(i-f)*.64,1+Math.min(.2,.07+d*.035),.95),easing:"cubic-bezier(.15,.75,.3,1)"},{transform:T(i,1,1)}],{duration:300+d*24});
+      a.onfinish=()=>{ if(L.__a===a){ L.__a=null; L.style.transition=""; L.classList.remove("mo-run"); } }; return true; }catch(e){ L.style.transition=""; return false; } },
   /* 彈窗、底部選單 */
   SH:".ios-sh,.pv-s,.sheet,.t-sheet,.cmx-sh,.btsh>.t-modal,.eds",
   AL:".ios-al,.pv-d,.t-modal",
@@ -111,16 +111,15 @@ if(window.anime) __anReady();
   go(); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.id==="askLayer") watch(n); }).observe(document.body,{childList:true});
 })();
 /* 液態玻璃：按住導覽列左右拖，鏡片跟著手指走，放開就切過去 */
-(function(){ let st=null, swallow=false;
+(function(){ let st=null;
   const slot=(nav,x)=>{ const r=nav.getBoundingClientRect(), z=ZM(), n=+getComputedStyle(nav).getPropertyValue("--n")||5, w=(r.width/z-12)/n; const px=Math.min(Math.max(x/z-r.left/z-6-w/2,0),w*(n-1)); return {px,i:Math.round(px/w),w}; };
   document.addEventListener("pointerdown",e=>{ const nav=e.target.closest(".nav-in"); if(!nav) return; st={nav,x:e.clientX,moved:false,lens:nav.querySelector(".nav-lens")}; nav.classList.add("press"); },{passive:true});
-  document.addEventListener("pointermove",e=>{ if(!st) return; if(!st.moved&&Math.abs(e.clientX-st.x)<8) return; if(!st.moved){ st.moved=true; st.nav.classList.add("drag"); st.btns=[...st.nav.querySelectorAll(".nav-btn")]; }
+  document.addEventListener("pointermove",e=>{ if(!st||!st.lens) return; if(!st.moved&&Math.abs(e.clientX-st.x)<8) return; if(!st.moved){ st.moved=true; st.nav.classList.add("drag"); st.btns=[...st.nav.querySelectorAll(".nav-btn")]; }
     st.cx=e.clientX; if(st.raf) return; st.raf=requestAnimationFrame(()=>{ if(!st) return; st.raf=0; const {px,i}=slot(st.nav,st.cx); st.lens.style.transform=`translate3d(${px}px,0,0) scale(1.14,1.1)`; if(st.hi!==i){ st.hi=i; st.btns.forEach((b,k)=>b.classList.toggle("hov",k===i)); } }); },{passive:true});
   const end=e=>{ if(!st) return; const s0=st; st=null; if(s0.raf) cancelAnimationFrame(s0.raf); s0.nav.classList.remove("press","drag"); s0.nav.querySelectorAll(".hov").forEach(b=>b.classList.remove("hov"));
-    if(!s0.moved) return; const {i}=slot(s0.nav,e.clientX), b=s0.nav.querySelectorAll(".nav-btn")[i]; s0.lens.style.transform=""; s0.lens.style.setProperty("--i",i); s0.lens.style.setProperty("--f",i); swallow=true; setTimeout(()=>swallow=false,350);
-    if(b&&!b.classList.contains("on")) setTimeout(()=>{ swallow=false; b.click(); },160); };
+    if(!s0.moved) return; const {i}=slot(s0.nav,e.clientX), b=s0.nav.querySelectorAll(".nav-btn")[i]; window.__navSw=1; setTimeout(()=>window.__navSw=0,300);
+    if(b&&!b.classList.contains("on")) navGo(b); else if(!AN.lens(s0.lens,i,i)) s0.lens.style.transform=""; };
   document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
-  document.addEventListener("click",e=>{ if(swallow&&e.target.closest(".nav-in")){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
 /* =========================================================
    應援棒 3D（不需要外部套件）

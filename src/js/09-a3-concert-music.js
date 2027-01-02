@@ -336,13 +336,13 @@ function paint(html,hasNav,navHtml=""){
   const KEEP0=new Map(); if(!pgChg) try{ root.querySelectorAll("[data-keep]").forEach(e=>KEEP0.set(e.getAttribute("data-keep"),e)); }catch(e){}
   setTimeout(tutCheck,500);
   setTimeout(()=>{ const s=session(); if(s&&!tutBusy()&&(s.role==="artist"||s.uni)) artBdayCheck(s.role==="artist"?s.member:uniMe()); },900);
-  try{ if(ui._ph&&ui._ph!==location.hash&&root.firstElementChild){ SNAP.set(ui._ph,{html:root.innerHTML,y:window.scrollY}); if(SNAP.size>MEMO.snap) SNAP.delete(SNAP.keys().next().value); } }catch(e){}
+  try{ if(ui._ph&&ui._ph!==location.hash&&root.firstElementChild&&!(AN.tab&&performance.now()-AN.tab<700&&NAV_BASE+NAV_D===0)){ SNAP.set(ui._ph,{html:root.innerHTML,y:window.scrollY}); if(SNAP.size>MEMO.snap) SNAP.delete(SNAP.keys().next().value); } }catch(e){}
   if(ui._ph!==location.hash){ const H=NAVSTK; if(H.length>1&&H[H.length-2]===location.hash) H.pop(); else if(H[H.length-1]!==location.hash) H.push(location.hash); if(H.length>30) H.shift(); } ui._ph=location.hash;
   const pa0=pageAnim(), pa=ui.swiped?"":pa0; ui.swiped=false; const fixedPage=/class="(mr |mr"|t-foot|t-bgl|sticky-cta)/.test(html);
   const anPa=pa&&AN.ok()?pa:"";
   const pc=pa&&!anPa&&!matchMedia("(prefers-reduced-motion: reduce)").matches?" pg-"+(fixedPage&&pa!=="op"?"op":pa)+(fixedPage&&pa==="push"?" pg-tpush":""):"";
   // 導覽列不要每次重畫：同一組分頁就保留原本的玻璃列，只把鏡片滑過去（才不會卡）
-  const oldSn=root.querySelector(".sn-nav2"), oldNav=root.querySelector(":scope > .nav"), tmp=document.createElement("div"); if(hasNav) tmp.innerHTML=navHtml; const newNav=tmp.firstElementChild;
+  const oldSw=root.querySelector(".uni-sw"), oldSn=root.querySelector(".sn-nav2"), oldNav=root.querySelector(":scope > .nav"), tmp=document.createElement("div"); if(hasNav) tmp.innerHTML=navHtml; const newNav=tmp.firstElementChild;
   const sig=n=>n?n.className+(n.querySelector(".nav-lens")?"L":"")+[...n.querySelectorAll(".nav-btn")].map(b=>b.dataset.v).join(","):"";   /* 11/24 圖示（選中／沒選中、紅點）不同不算換了一條導覽列，才不會整條重畫讓光圈跳過去 */
   if(hasNav&&oldNav&&newNav&&sig(oldNav)===sig(newNav)){
     const app=root.querySelector(":scope > .app"); const box=document.createElement("div"); box.innerHTML=`<div class="app ${hasNav?"":"no-nav"}${pc}">${html}</div>`;
@@ -358,6 +358,7 @@ function paint(html,hasNav,navHtml=""){
   /* SNS 下面的分頁列：保留原本那條，鏡片直接滑過去，不要整條重畫（才順） */
   { const nw=root.querySelector(".sn-nav2"); if(oldSn&&nw&&oldSn!==nw){ const oL=oldSn.querySelector(".nav-lens"), nL=nw.querySelector(".nav-lens"), ob=[...oldSn.querySelectorAll(".nav-btn")], nb=[...nw.querySelectorAll(".nav-btn")];
       if(oL&&nL&&ob.length===nb.length){ ob.forEach((b,k)=>{ b.className=nb[k].className; b.querySelector(".nav-ico").innerHTML=nb[k].querySelector(".nav-ico").innerHTML; }); const i=nb.findIndex(b=>b.classList.contains("on")), f0=parseFloat(oL.style.getPropertyValue("--i")); oL.classList.remove("go"); if(i>=0){ oL.style.setProperty("--i",i); oL.style.setProperty("--f",i); } if(!(i>=0&&f0!==i&&navTapped()&&AN.lens(oL,f0,i))) oL.style.transform=""; nw.replaceWith(oldSn); } } }
+  { const sw=root.querySelector(".uni-sw"); if(oldSw&&sw&&oldSw!==sw){ oldSw.className=sw.className; const a=oldSw.querySelector(".uni-sw-in"), b=sw.querySelector(".uni-sw-in"); a.style.setProperty("--i",b.style.getPropertyValue("--i")); const B=b.querySelectorAll("button"); a.querySelectorAll("button").forEach((x,k)=>{ x.className=B[k].className; if(x.innerHTML!==B[k].innerHTML) x.innerHTML=B[k].innerHTML; }); sw.replaceWith(oldSw); } }   /* 1/2 上面的切換保留同一條，才滑得過去 */
   if(AN.ok()){ root.querySelectorAll(".nav-lens.go").forEach(L=>AN.lens(L,parseFloat(L.style.getPropertyValue("--f")),parseFloat(L.style.getPropertyValue("--i")))); if(anPa) AN.page(root.querySelector(":scope > .app"),anPa,fixedPage); }
   hydrateMedia(root); try{ snMusWatch(); }catch(e){} try{ truckAttach(); }catch(e){} tieFootPad(); try{ lvLockSync(); }catch(e){} try{ const sw=document.querySelector(".uni-sw"); document.documentElement.style.setProperty("--uniH",sw?sw.offsetHeight+"px":"0px"); }catch(e){} if(VP.mid) vpUI(); try{ lvMiniMount(); }catch(e){}
   const tev=document.getElementById("tev"); if(tev&&document.activeElement!==tev){ tev.focus(); tev.setSelectionRange(tev.value.length,tev.value.length); }
