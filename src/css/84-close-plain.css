@@ -1,0 +1,10 @@
+/* 1/2 她：關閉的 × 全站都不要有底。照片上的 × 用白色加陰影，才看得到。新的 × 也照這樣做 */
+html body button.ph-x,html body button.rg-x,html body button.cc-x,html body button.try-x,html body button.fv2-x,html body button.cf2-cupv-x,html body button.cfm-x[aria-label="關閉"],html body button.pk-x,html body button.pk-nvx,html body button.ny-x,html body button.svsh-x,html body button.aws-x,html body button.lp-x,html body button.km-hpx,html body button.icon-btn[aria-label="關閉"],html body button.yv-px,html body button.lvm-x,html body button.sh-x,html body button.sp-x,html body button.db-mx,html body button.t-qx,html body button.aw-px,html body button.ob-x,html body button.cm-x,html body button.ap-x,html body button.vs-x,html body .isg2 header button,html body .cw-ims span button,html body .nw-adimg button,html body .pr-tkx svg{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body button.ob-x{color:#E5484D}
+html body button.pk-nvx{color:#fff}html body button.pk-nvx svg{stroke:#fff}
+html body button.yv-px,html body button.lvm-x,html body button.ap-x,html body button.vs-x,html body .cw-ims span button,html body .nw-adimg button,html body .pr-tkx{color:#fff;-webkit-filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 1px 3px rgba(0,0,0,.65));filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+/* 沒有底之後線條要大一點才好認 */
+button.ph-x svg,button.rg-x svg,button.cc-x svg,button.try-x svg,button.fv2-x svg,button.cf2-cupv-x svg,button.pk-x svg,button.svsh-x svg,button.km-hpx svg,button.icon-btn[aria-label="關閉"] svg,button.yv-px svg{width:22px!important;height:22px!important}
+button.lvm-x svg,button.vs-x svg,button.ap-x svg,.cw-ims span button svg,.nw-adimg button svg{width:17px!important;height:17px!important}
+button.ny-x{font-size:28px!important}button.lp-x{font-size:20px!important}
+button.pk-x,button.pk-nvx,button.aws-x{font-size:30px!important}button.pk-x svg,button.aws-x svg{width:22px!important;height:22px!important}
